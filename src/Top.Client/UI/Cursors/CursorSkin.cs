@@ -24,19 +24,16 @@ public class CursorSkin(string themeFolder)
 
     private int _scaleFactor;
 
-    private long _elapsedMilliseconds;
+    private ulong _animationStartMilliseconds;
 
-    private int _generation;
-
-    private bool _isWatchingWindow;
+    private bool _isWatchingTree;
 
     public void Reload()
     {
-        _generation++;
         _entries = null;
         _frames.Clear();
         _shown.Clear();
-        _elapsedMilliseconds = 0;
+        _animationStartMilliseconds = Time.GetTicksMsec();
         _scaleFactor = CursorEntries.ScaleFactorFor(GetWindowHeight());
 
         foreach (var shape in Shapes)
@@ -44,7 +41,7 @@ public class CursorSkin(string themeFolder)
             Input.SetCustomMouseCursor(null, shape);
         }
 
-        WatchWindow();
+        WatchTree();
 
         if (ReadEntries() is not { } entries)
         {
@@ -60,7 +57,10 @@ public class CursorSkin(string themeFolder)
 
         _entries = entries;
 
-        Show();
+        foreach (var shape in Shapes)
+        {
+            Show(shape);
+        }
     }
 
     public void Replace(CursorKey? key, bool isEveryShape)
@@ -73,14 +73,7 @@ public class CursorSkin(string themeFolder)
         _replacementKey = key;
         _isReplacingEveryShape = isEveryShape;
 
-        if (_entries == null)
-        {
-            return;
-        }
-
-        _generation++;
-
-        Show();
+        ShowCurrentShape();
     }
 
     private static int GetWindowHeight()
@@ -137,16 +130,17 @@ public class CursorSkin(string themeFolder)
         return frames;
     }
 
-    private void WatchWindow()
+    private void WatchTree()
     {
-        if (_isWatchingWindow || Engine.GetMainLoop() is not SceneTree tree)
+        if (_isWatchingTree || Engine.GetMainLoop() is not SceneTree tree)
         {
             return;
         }
 
-        _isWatchingWindow = true;
+        _isWatchingTree = true;
 
         tree.Root.SizeChanged += ReloadWhenScaleChanges;
+        tree.ProcessFrame += ShowCurrentShape;
     }
 
     private void ReloadWhenScaleChanges()
@@ -157,41 +151,37 @@ public class CursorSkin(string themeFolder)
         }
     }
 
-    private void Show()
+    private void ShowCurrentShape()
     {
-        var millisecondsToNextShow = 0;
+        Show(Input.GetCurrentCursorShape());
+    }
 
-        foreach (var shape in Shapes)
+    private void Show(Input.CursorShape shape)
+    {
+        if (_entries == null)
         {
-            if (KeyShownFor(shape) is not { } key || FramesFor(key) is not { } frames)
-            {
-                ClearShape(shape);
-
-                continue;
-            }
-
-            var pose = _entries!.PoseAt(key, frames.Length, _elapsedMilliseconds)!.Value;
-            var frameIndex = Math.Min(pose.FrameIndex, frames.Length - 1);
-
-            if (!_shown.TryGetValue(shape, out var shown) || shown.Key != key || shown.FrameIndex != frameIndex)
-            {
-                _shown[shape] = (key, frameIndex);
-
-                Input.SetCustomMouseCursor(frames[frameIndex], shape, pose.Hotspot);
-            }
-
-            if (pose.MillisecondsToNextStep > 0)
-            {
-                millisecondsToNextShow = millisecondsToNextShow == 0
-                    ? pose.MillisecondsToNextStep
-                    : Math.Min(millisecondsToNextShow, pose.MillisecondsToNextStep);
-            }
+            return;
         }
 
-        if (millisecondsToNextShow > 0)
+        if (KeyShownFor(shape) is not { } key || FramesFor(key) is not { } frames)
         {
-            ShowAfter(millisecondsToNextShow);
+            ClearShape(shape);
+
+            return;
         }
+
+        var elapsedMilliseconds = (long)(Time.GetTicksMsec() - _animationStartMilliseconds);
+        var pose = _entries.PoseAt(key, frames.Length, elapsedMilliseconds)!.Value;
+        var frameIndex = Math.Min(pose.FrameIndex, frames.Length - 1);
+
+        if (_shown.TryGetValue(shape, out var shown) && shown.Key == key && shown.FrameIndex == frameIndex)
+        {
+            return;
+        }
+
+        _shown[shape] = (key, frameIndex);
+
+        Input.SetCustomMouseCursor(frames[frameIndex], shape, pose.Hotspot);
     }
 
     private void ClearShape(Input.CursorShape shape)
@@ -200,28 +190,6 @@ public class CursorSkin(string themeFolder)
         {
             Input.SetCustomMouseCursor(null, shape);
         }
-    }
-
-    private void ShowAfter(int milliseconds)
-    {
-        if (Engine.GetMainLoop() is not SceneTree tree)
-        {
-            return;
-        }
-
-        var generation = _generation;
-
-        tree.CreateTimer(milliseconds / 1000.0, true, false, true).Timeout += () =>
-        {
-            if (generation != _generation)
-            {
-                return;
-            }
-
-            _elapsedMilliseconds += milliseconds;
-
-            Show();
-        };
     }
 
     private CursorEntries? ReadEntries()

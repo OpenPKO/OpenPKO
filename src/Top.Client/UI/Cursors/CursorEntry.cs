@@ -23,7 +23,7 @@ public class CursorEntry(
 
         if (durations == null || stepCount == 0)
         {
-            return CreatePose(0, 0);
+            return CreatePose(0);
         }
 
         var total = 0L;
@@ -35,7 +35,7 @@ public class CursorEntry(
 
         if (total <= 0)
         {
-            return CreatePose(0, 0);
+            return CreatePose(0);
         }
 
         var position = elapsedMilliseconds % total;
@@ -46,13 +46,13 @@ public class CursorEntry(
 
             if (position < duration)
             {
-                return CreatePose(step, (int)(duration - position));
+                return CreatePose(step);
             }
 
             position -= duration;
         }
 
-        return CreatePose(0, 0);
+        return CreatePose(0);
     }
 
     private int DurationOf(int step)
@@ -60,12 +60,12 @@ public class CursorEntry(
         return durations!.Count == 1 ? durations[0] : durations[step];
     }
 
-    private CursorPose CreatePose(int step, int millisecondsToNextStep)
+    private CursorPose CreatePose(int step)
     {
         var frameIndex = steps?[step] ?? step;
 
         var hotspot = Hotspots.Count == 1 ? Hotspots[0] : Hotspots[frameIndex];
 
-        return new CursorPose(frameIndex, hotspot * scaleFactor, millisecondsToNextStep);
+        return new CursorPose(frameIndex, hotspot * scaleFactor);
     }
 }

@@ -66,19 +66,19 @@ namespace Top.Client.Tests.UI.Cursors
             Assert.That(entries.Resolve(CursorKey.Normal), Is.Null);
         }
 
-        private static (int FrameIndex, Vector2I Hotspot, int MillisecondsToNextStep) PoseAt(CursorKey key,
+        private static (int FrameIndex, Vector2I Hotspot) PoseAt(CursorKey key,
             long elapsedMilliseconds, int frameCount = 3)
         {
             var pose = Entries.PoseAt(key, frameCount, elapsedMilliseconds)!.Value;
 
-            return (pose.FrameIndex, pose.Hotspot, pose.MillisecondsToNextStep);
+            return (pose.FrameIndex, pose.Hotspot);
         }
 
         [Test]
         public void A_static_entry_shows_its_first_frame_at_any_time()
         {
-            Assert.That(PoseAt(CursorKey.Pick, 0), Is.EqualTo((0, new Vector2I(5, 7), 0)));
-            Assert.That(PoseAt(CursorKey.Pick, 123456), Is.EqualTo((0, new Vector2I(5, 7), 0)));
+            Assert.That(PoseAt(CursorKey.Pick, 0), Is.EqualTo((0, new Vector2I(5, 7))));
+            Assert.That(PoseAt(CursorKey.Pick, 123456), Is.EqualTo((0, new Vector2I(5, 7))));
         }
 
         [Test]
@@ -89,14 +89,6 @@ namespace Top.Client.Tests.UI.Cursors
             Assert.That(PoseAt(CursorKey.Skill, 100).FrameIndex, Is.EqualTo(1));
             Assert.That(PoseAt(CursorKey.Skill, 200).FrameIndex, Is.EqualTo(2));
             Assert.That(PoseAt(CursorKey.Skill, 300).FrameIndex, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void An_animated_entry_gives_the_time_that_is_left_in_its_step()
-        {
-            Assert.That(PoseAt(CursorKey.Skill, 0).MillisecondsToNextStep, Is.EqualTo(100));
-            Assert.That(PoseAt(CursorKey.Skill, 30).MillisecondsToNextStep, Is.EqualTo(70));
-            Assert.That(PoseAt(CursorKey.Skill, 399).MillisecondsToNextStep, Is.EqualTo(1));
         }
 
         [Test]
@@ -116,7 +108,6 @@ namespace Top.Client.Tests.UI.Cursors
             Assert.That(PoseAt(CursorKey.Search, 150).FrameIndex, Is.EqualTo(2));
             Assert.That(PoseAt(CursorKey.Search, 349).FrameIndex, Is.EqualTo(2));
             Assert.That(PoseAt(CursorKey.Search, 350).FrameIndex, Is.EqualTo(0));
-            Assert.That(PoseAt(CursorKey.Search, 120).MillisecondsToNextStep, Is.EqualTo(30));
         }
 
         [Test]
@@ -156,7 +147,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void A_key_that_the_theme_does_not_declare_animates_as_normal()
         {
-            Assert.That(PoseAt(CursorKey.Attack, 500), Is.EqualTo((0, new Vector2I(0, 0), 0)));
+            Assert.That(PoseAt(CursorKey.Attack, 500), Is.EqualTo((0, new Vector2I(0, 0))));
         }
 
         [Test]
