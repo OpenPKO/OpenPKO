@@ -1,14 +1,14 @@
 [gd_resource type="Theme" format=3 uid="uid://b6os3qs1l2eio"]
 
-[ext_resource type="FontFile" uid="uid://c1q2g4mn8ety1" path="res://UI/Assets/Fonts/Barlow-Regular.ttf" id="1_barlow_regular"]
-[ext_resource type="FontFile" uid="uid://c4nnvtqeug3bc" path="res://UI/Assets/Fonts/Barlow-Medium.ttf" id="2_barlow_medium"]
-[ext_resource type="FontFile" uid="uid://kwfmtfaj3jdx" path="res://UI/Assets/Fonts/Barlow-SemiBold.ttf" id="3_barlow_semibold"]
-[ext_resource type="FontFile" uid="uid://duu6a02vjoryu" path="res://UI/Assets/Fonts/BarlowCondensed-Bold.ttf" id="4_barlow_condensed_bold"]
+[ext_resource type="FontFile" uid="uid://c1q2g4mn8ety1" path="res://UI/Theming/Themes/base/fonts/Barlow-Regular.ttf" id="1_barlow_regular"]
+[ext_resource type="FontFile" uid="uid://c4nnvtqeug3bc" path="res://UI/Theming/Themes/base/fonts/Barlow-Medium.ttf" id="2_barlow_medium"]
+[ext_resource type="FontFile" uid="uid://kwfmtfaj3jdx" path="res://UI/Theming/Themes/base/fonts/Barlow-SemiBold.ttf" id="3_barlow_semibold"]
+[ext_resource type="FontFile" uid="uid://duu6a02vjoryu" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-Bold.ttf" id="4_barlow_condensed_bold"]
 [ext_resource type="FontFile" uid="uid://b3ufg7il4qkxh" path="res://UI/Assets/Fonts/Cinzel-Variable.ttf" id="5_cinzel"]
 [ext_resource type="FontFile" uid="uid://d4psm04roxlg" path="res://UI/Assets/Fonts/MaterialSymbolsRounded.woff2" id="6_material_symbols"]
 [ext_resource type="FontFile" uid="uid://cgp5bgei22r7a" path="res://UI/Assets/Fonts/JetBrainsMono-Variable.ttf" id="7_jetbrains_mono"]
-[ext_resource type="FontFile" uid="uid://2xem80wje3tb" path="res://UI/Assets/Fonts/Barlow-Bold.ttf" id="8_barlow_bold"]
-[ext_resource type="FontFile" uid="uid://c3di5l1dd1yon" path="res://UI/Assets/Fonts/BarlowCondensed-SemiBold.ttf" id="9_barlow_condensed_semibold"]
+[ext_resource type="FontFile" uid="uid://2xem80wje3tb" path="res://UI/Theming/Themes/base/fonts/Barlow-Bold.ttf" id="8_barlow_bold"]
+[ext_resource type="FontFile" uid="uid://c3di5l1dd1yon" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-SemiBold.ttf" id="9_barlow_condensed_semibold"]
 
 [sub_resource type="FontVariation" id="FontVariation_caps_semibold_scene"]
 base_font = ExtResource("9_barlow_condensed_semibold")
@@ -144,112 +144,6 @@ content_margin_top = 12.0
 draw_center = false
 border_width_top = 1
 border_color = Color(0.165, 0.169, 0.176, 1)
-
-[sub_resource type="FontVariation" id="FontVariation_caps_bold_16"]
-base_font = ExtResource("4_barlow_condensed_bold")
-spacing_glyph = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill_disabled"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(0.788, 0.282, 0.227, 0.4)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus_pill"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.847, 0.867, 0.886, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill_hover"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(0.863, 0.337, 0.275, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(0.788, 0.282, 0.227, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill_scene_disabled"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(0.788, 0.282, 0.227, 0.4)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus_pill_scene"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.847, 0.867, 0.886, 1)
-corner_radius_top_left = 34
-corner_radius_top_right = 34
-corner_radius_bottom_right = 34
-corner_radius_bottom_left = 34
-corner_detail = 20
-expand_margin_left = 4.0
-expand_margin_top = 4.0
-expand_margin_right = 4.0
-expand_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill_scene_hover"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(0.863, 0.337, 0.275, 1)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-shadow_color = Color(0, 0, 0, 0.15)
-shadow_size = 20
-shadow_offset = Vector2(0, 8)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_pill_scene"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(0.788, 0.282, 0.227, 1)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-shadow_color = Color(0, 0, 0, 0.15)
-shadow_size = 20
-shadow_offset = Vector2(0, 8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diamond"]
 bg_color = Color(1, 0.827, 0.361, 1)
@@ -397,6 +291,12 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="FontVariation" id="FontVariation_hud_mono_bold"]
+base_font = ExtResource("7_jetbrains_mono")
+variation_opentype = {
+2003265652: 700
+}
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_game_menu_dim"]
 bg_color = Color(0.016, 0.039, 0.063, 0.62)
 
@@ -430,180 +330,8 @@ border_color = Color(0.188, 0.192, 0.2, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghost_disabled"]
-content_margin_left = 18.0
-content_margin_top = 7.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.141, 0.145, 0.153, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghost_hover"]
-content_margin_left = 18.0
-content_margin_top = 7.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 1, 1, 0.1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.306, 0.31, 0.314, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghost"]
-content_margin_left = 18.0
-content_margin_top = 7.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.231, 0.235, 0.239, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus_ghost_scene"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.847, 0.867, 0.886, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghost_scene_hover"]
-content_margin_left = 18.0
-content_margin_right = 18.0
-bg_color = Color(1, 1, 1, 0.1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.16)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghost_scene"]
-content_margin_left = 18.0
-content_margin_right = 18.0
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.16)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill_disabled"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 0.827, 0.361, 0.4)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill_hover"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 0.878, 0.541, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill"]
-content_margin_left = 22.0
-content_margin_top = 7.0
-content_margin_right = 22.0
-content_margin_bottom = 7.0
-bg_color = Color(1, 0.827, 0.361, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill_scene_disabled"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(1, 0.827, 0.361, 0.4)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill_scene_hover"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(1, 0.878, 0.541, 1)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-shadow_color = Color(0, 0, 0, 0.15)
-shadow_size = 20
-shadow_offset = Vector2(0, 8)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_pill_scene"]
-content_margin_left = 28.0
-content_margin_right = 28.0
-bg_color = Color(1, 0.827, 0.361, 1)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-corner_detail = 20
-shadow_color = Color(0, 0, 0, 0.15)
-shadow_size = 20
-shadow_offset = Vector2(0, 8)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_divider"]
 bg_color = Color(1, 1, 1, 0.35)
-
-[sub_resource type="FontVariation" id="FontVariation_hud_mono_bold"]
-base_font = ExtResource("7_jetbrains_mono")
-variation_opentype = {
-2003265652: 700
-}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_fairy_orb"]
 bg_color = Color(1, 1, 1, 1)
@@ -1729,36 +1457,6 @@ spacing_glyph = 4
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_divider"]
 bg_color = Color(0.165, 0.169, 0.176, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_gold_pill_disabled"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-bg_color = Color(1, 0.827, 0.361, 0.4)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_gold_pill_hover"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-bg_color = Color(1, 0.878, 0.541, 1)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-corner_detail = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_gold_pill"]
-content_margin_left = 16.0
-content_margin_right = 16.0
-bg_color = Color(1, 0.827, 0.361, 1)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-corner_detail = 20
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_icon_button_hover"]
 bg_color = Color(1, 1, 1, 0.1)
 corner_radius_top_left = 6
@@ -1909,34 +1607,6 @@ CurrencyAmount/font_sizes/font_size = 14
 CurrencyAmount/fonts/font = SubResource("FontVariation_mono_semibold")
 CurrencyRow/base_type = &"PanelContainer"
 CurrencyRow/styles/panel = SubResource("StyleBoxFlat_currency_row")
-DangerPill/base_type = &"Button"
-DangerPill/colors/font_color = Color(1, 1, 1, 1)
-DangerPill/colors/font_disabled_color = Color(1, 1, 1, 0.4)
-DangerPill/colors/font_focus_color = Color(1, 1, 1, 1)
-DangerPill/colors/font_hover_color = Color(1, 1, 1, 1)
-DangerPill/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-DangerPill/colors/font_pressed_color = Color(1, 1, 1, 1)
-DangerPill/font_sizes/font_size = 16
-DangerPill/fonts/font = SubResource("FontVariation_caps_bold_16")
-DangerPill/styles/disabled = SubResource("StyleBoxFlat_danger_pill_disabled")
-DangerPill/styles/focus = SubResource("StyleBoxFlat_focus_pill")
-DangerPill/styles/hover = SubResource("StyleBoxFlat_danger_pill_hover")
-DangerPill/styles/normal = SubResource("StyleBoxFlat_danger_pill")
-DangerPill/styles/pressed = SubResource("StyleBoxFlat_danger_pill_hover")
-DangerPillScene/base_type = &"Button"
-DangerPillScene/colors/font_color = Color(1, 1, 1, 1)
-DangerPillScene/colors/font_disabled_color = Color(1, 1, 1, 0.4)
-DangerPillScene/colors/font_focus_color = Color(1, 1, 1, 1)
-DangerPillScene/colors/font_hover_color = Color(1, 1, 1, 1)
-DangerPillScene/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-DangerPillScene/colors/font_pressed_color = Color(1, 1, 1, 1)
-DangerPillScene/font_sizes/font_size = 22
-DangerPillScene/fonts/font = SubResource("FontVariation_caps_bold_scene")
-DangerPillScene/styles/disabled = SubResource("StyleBoxFlat_danger_pill_scene_disabled")
-DangerPillScene/styles/focus = SubResource("StyleBoxFlat_focus_pill_scene")
-DangerPillScene/styles/hover = SubResource("StyleBoxFlat_danger_pill_scene_hover")
-DangerPillScene/styles/normal = SubResource("StyleBoxFlat_danger_pill_scene")
-DangerPillScene/styles/pressed = SubResource("StyleBoxFlat_danger_pill_scene_hover")
 Diamond/base_type = &"Panel"
 Diamond/styles/panel = SubResource("StyleBoxFlat_diamond")
 DiamondQuiet/base_type = &"Panel"
@@ -2010,60 +1680,6 @@ GameWindow/base_type = &"PanelContainer"
 GameWindow/styles/panel = SubResource("StyleBoxFlat_game_window")
 GameWindowTitleBar/base_type = &"PanelContainer"
 GameWindowTitleBar/styles/panel = SubResource("StyleBoxFlat_game_window_title_bar")
-GhostButton/base_type = &"Button"
-GhostButton/colors/font_color = Color(0.949, 0.953, 0.957, 0.75)
-GhostButton/colors/font_disabled_color = Color(0.949, 0.953, 0.957, 0.3)
-GhostButton/colors/font_focus_color = Color(0.949, 0.953, 0.957, 0.75)
-GhostButton/colors/font_hover_color = Color(0.949, 0.953, 0.957, 1)
-GhostButton/colors/font_hover_pressed_color = Color(0.949, 0.953, 0.957, 1)
-GhostButton/colors/font_pressed_color = Color(0.949, 0.953, 0.957, 1)
-GhostButton/font_sizes/font_size = 16
-GhostButton/fonts/font = SubResource("FontVariation_caps_bold_16")
-GhostButton/styles/disabled = SubResource("StyleBoxFlat_ghost_disabled")
-GhostButton/styles/focus = SubResource("StyleBoxFlat_focus_pill")
-GhostButton/styles/hover = SubResource("StyleBoxFlat_ghost_hover")
-GhostButton/styles/normal = SubResource("StyleBoxFlat_ghost")
-GhostButton/styles/pressed = SubResource("StyleBoxFlat_ghost_hover")
-GhostButtonScene/base_type = &"Button"
-GhostButtonScene/colors/font_color = Color(1, 1, 1, 0.8)
-GhostButtonScene/colors/font_focus_color = Color(1, 1, 1, 0.8)
-GhostButtonScene/colors/font_hover_color = Color(1, 1, 1, 1)
-GhostButtonScene/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-GhostButtonScene/colors/font_pressed_color = Color(1, 1, 1, 1)
-GhostButtonScene/font_sizes/font_size = 16
-GhostButtonScene/fonts/font = SubResource("FontVariation_caps_bold_16")
-GhostButtonScene/styles/focus = SubResource("StyleBoxFlat_focus_ghost_scene")
-GhostButtonScene/styles/hover = SubResource("StyleBoxFlat_ghost_scene_hover")
-GhostButtonScene/styles/normal = SubResource("StyleBoxFlat_ghost_scene")
-GhostButtonScene/styles/pressed = SubResource("StyleBoxFlat_ghost_scene_hover")
-GoldPill/base_type = &"Button"
-GoldPill/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-GoldPill/colors/font_disabled_color = Color(0.11, 0.086, 0.016, 0.4)
-GoldPill/colors/font_focus_color = Color(0.11, 0.086, 0.016, 1)
-GoldPill/colors/font_hover_color = Color(0.11, 0.086, 0.016, 1)
-GoldPill/colors/font_hover_pressed_color = Color(0.11, 0.086, 0.016, 1)
-GoldPill/colors/font_pressed_color = Color(0.11, 0.086, 0.016, 1)
-GoldPill/font_sizes/font_size = 16
-GoldPill/fonts/font = SubResource("FontVariation_caps_bold_16")
-GoldPill/styles/disabled = SubResource("StyleBoxFlat_gold_pill_disabled")
-GoldPill/styles/focus = SubResource("StyleBoxFlat_focus_pill")
-GoldPill/styles/hover = SubResource("StyleBoxFlat_gold_pill_hover")
-GoldPill/styles/normal = SubResource("StyleBoxFlat_gold_pill")
-GoldPill/styles/pressed = SubResource("StyleBoxFlat_gold_pill_hover")
-GoldPillScene/base_type = &"Button"
-GoldPillScene/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-GoldPillScene/colors/font_disabled_color = Color(0.11, 0.086, 0.016, 0.4)
-GoldPillScene/colors/font_focus_color = Color(0.11, 0.086, 0.016, 1)
-GoldPillScene/colors/font_hover_color = Color(0.11, 0.086, 0.016, 1)
-GoldPillScene/colors/font_hover_pressed_color = Color(0.11, 0.086, 0.016, 1)
-GoldPillScene/colors/font_pressed_color = Color(0.11, 0.086, 0.016, 1)
-GoldPillScene/font_sizes/font_size = 22
-GoldPillScene/fonts/font = SubResource("FontVariation_caps_bold_scene")
-GoldPillScene/styles/disabled = SubResource("StyleBoxFlat_gold_pill_scene_disabled")
-GoldPillScene/styles/focus = SubResource("StyleBoxFlat_focus_pill_scene")
-GoldPillScene/styles/hover = SubResource("StyleBoxFlat_gold_pill_scene_hover")
-GoldPillScene/styles/normal = SubResource("StyleBoxFlat_gold_pill_scene")
-GoldPillScene/styles/pressed = SubResource("StyleBoxFlat_gold_pill_scene_hover")
 HeaderAccount/base_type = &"HeaderText"
 HeaderAccount/font_sizes/font_size = 28
 HeaderAccount/fonts/font = ExtResource("3_barlow_semibold")
@@ -2782,20 +2398,6 @@ WindowControlIcon/base_type = &"Icon"
 WindowControlIcon/font_sizes/font_size = 17
 WindowDivider/base_type = &"Panel"
 WindowDivider/styles/panel = SubResource("StyleBoxFlat_window_divider")
-WindowGoldPill/base_type = &"Button"
-WindowGoldPill/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-WindowGoldPill/colors/font_disabled_color = Color(0.11, 0.086, 0.016, 0.4)
-WindowGoldPill/colors/font_focus_color = Color(0.11, 0.086, 0.016, 1)
-WindowGoldPill/colors/font_hover_color = Color(0.11, 0.086, 0.016, 1)
-WindowGoldPill/colors/font_hover_pressed_color = Color(0.11, 0.086, 0.016, 1)
-WindowGoldPill/colors/font_pressed_color = Color(0.11, 0.086, 0.016, 1)
-WindowGoldPill/font_sizes/font_size = 13
-WindowGoldPill/fonts/font = ExtResource("8_barlow_bold")
-WindowGoldPill/styles/disabled = SubResource("StyleBoxFlat_window_gold_pill_disabled")
-WindowGoldPill/styles/focus = SubResource("StyleBoxFlat_focus_pill")
-WindowGoldPill/styles/hover = SubResource("StyleBoxFlat_window_gold_pill_hover")
-WindowGoldPill/styles/normal = SubResource("StyleBoxFlat_window_gold_pill")
-WindowGoldPill/styles/pressed = SubResource("StyleBoxFlat_window_gold_pill_hover")
 WindowIconButton/base_type = &"Button"
 WindowIconButton/colors/font_color = Color(0.949, 0.953, 0.957, 0.6)
 WindowIconButton/colors/font_focus_color = Color(0.949, 0.953, 0.957, 0.6)

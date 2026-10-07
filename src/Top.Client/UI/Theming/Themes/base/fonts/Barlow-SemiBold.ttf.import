@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://c1q2g4mn8ety1"
-path="res://.godot/imported/Barlow-Regular.ttf-4876626ca7a3a5ca6e6e6495737c4b28.fontdata"
+uid="uid://kwfmtfaj3jdx"
+path="res://.godot/imported/Barlow-SemiBold.ttf-a74a17af6d315db0fdfeefb6de1a796e.fontdata"
 
 [deps]
 
-source_file="res://UI/Assets/Fonts/Barlow-Regular.ttf"
-dest_files=["res://.godot/imported/Barlow-Regular.ttf-4876626ca7a3a5ca6e6e6495737c4b28.fontdata"]
+source_file="res://UI/Theming/Themes/base/fonts/Barlow-SemiBold.ttf"
+dest_files=["res://.godot/imported/Barlow-SemiBold.ttf-a74a17af6d315db0fdfeefb6de1a796e.fontdata"]
 
 [params]
 

@@ -79,6 +79,6 @@ text = "CANCEL"
 [node name="Delete" type="Button" parent="Actions"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_type_variation = &"DangerPillScene"
+theme_type_variation = &"SceneDestructiveButton"
 disabled = true
 text = "DELETE"

@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="11_toast"]
 [ext_resource type="Script" path="res://UI/HoledDim.cs" id="12_holed_dim"]
 [ext_resource type="PackedScene" path="res://Features/Lobby/Select/Forms/DeleteCharacterForm.tscn" id="13_delete_form"]
-
 [sub_resource type="Gradient" id="Gradient_bottom_fade"]
 offsets = PackedFloat32Array(0, 0.45, 1)
 colors = PackedColorArray(0.024, 0.086, 0.118, 0, 0.024, 0.086, 0.118, 0.6, 0.024, 0.086, 0.118, 0.85)
@@ -46,7 +45,7 @@ fill = 1
 fill_from = Vector2(1, 0)
 fill_to = Vector2(0, 0)
 
-[node name="CharacterSelectScreen" type="Control" node_paths=PackedStringArray("BottomFade", "Dim", "HoledDim", "AccountLabel", "ServerLine", "LogOutButton", "ActionArea", "SelectActions", "EnterWorldLine", "EnterWorldLabel", "PrimaryPill", "CreateButton", "SecurityCodeButton", "DeleteButton", "FirstCodeForm", "ChangeCodeForm", "DeleteForm", "Toast", "MessagePopup")]
+[node name="CharacterSelectScreen" type="Control" node_paths=PackedStringArray("BottomFade", "Dim", "HoledDim", "AccountLabel", "ServerLine", "LogOutButton", "ActionArea", "SelectActions", "EnterWorldLine", "EnterWorldLabel", "PrimaryButton", "CreateButton", "SecurityCodeButton", "DeleteButton", "FirstCodeForm", "ChangeCodeForm", "DeleteForm", "Toast", "MessagePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,7 +64,7 @@ ActionArea = NodePath("ActionArea")
 SelectActions = NodePath("ActionArea/SelectActions")
 EnterWorldLine = NodePath("ActionArea/EnterWorldLine")
 EnterWorldLabel = NodePath("ActionArea/EnterWorldLine/Text")
-PrimaryPill = NodePath("ActionArea/SelectActions/Primary")
+PrimaryButton = NodePath("ActionArea/SelectActions/Primary")
 CreateButton = NodePath("ActionArea/SelectActions/Create")
 SecurityCodeButton = NodePath("ActionArea/SelectActions/SecurityCode")
 DeleteButton = NodePath("ActionArea/SelectActions/Delete")
@@ -281,7 +280,7 @@ theme_override_constants/separation = 36
 [node name="Primary" type="Button" parent="ActionArea/SelectActions"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_type_variation = &"GoldPillScene"
+theme_type_variation = &"ScenePrimaryButton"
 text = "ENTER WORLD"
 
 [node name="Create" type="Button" parent="ActionArea/SelectActions"]

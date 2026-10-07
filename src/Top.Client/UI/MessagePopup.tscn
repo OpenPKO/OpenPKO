@@ -72,5 +72,5 @@ alignment = 2
 [node name="Ok" type="Button" parent="Center/Window/Layout/Body/Layout/Buttons"]
 custom_minimum_size = Vector2(104, 34)
 layout_mode = 2
-theme_type_variation = &"GoldPill"
+theme_type_variation = &"PrimaryButton"
 text = "OK"

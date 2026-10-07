@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/BagUnlockForm.tscn" id="6_bag_unlock_form"]
 [ext_resource type="PackedScene" path="res://UI/QuantityPopup.tscn" id="7_quantity_popup"]
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/ConfirmPopup.tscn" id="8_confirm_popup"]
-
 [sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
 [node name="InventoryWindow" type="PanelContainer" node_paths=PackedStringArray("TitleBar", "CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "LockIcon", "LockCaption", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton")]
@@ -325,8 +324,8 @@ mouse_filter = 2
 [node name="TakeAll" type="Button" parent="Layout/Body/Columns/Bags/TemporaryBagHeaderMargin/TemporaryBagHeader"]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 size_flags_vertical = 4
-theme_type_variation = &"WindowGoldPill"
 disabled = true
 text = "Take all"
 

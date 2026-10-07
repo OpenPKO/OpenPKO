@@ -17,7 +17,7 @@ public partial class MainMenuScreen : Screen
     [Signal]
     public delegate void ExitPressedEventHandler();
 
-    [Export] public ContinuePill ContinuePill { get; set; } = null!;
+    [Export] public ContinueButton ContinueButton { get; set; } = null!;
 
     [Export] public MenuItem OnlineItem { get; set; } = null!;
 
@@ -25,7 +25,7 @@ public partial class MainMenuScreen : Screen
 
     [Export] public MenuItem ExitItem { get; set; } = null!;
 
-    protected override Control NavigationStart => ContinuePill.Visible ? ContinuePill : OnlineItem;
+    protected override Control NavigationStart => ContinueButton.Visible ? ContinueButton : OnlineItem;
 
     public void Setup(ServerEntry? lastServer)
     {
@@ -34,19 +34,19 @@ public partial class MainMenuScreen : Screen
 
     public override void _Ready()
     {
-        ContinuePill.Pressed += RaiseContinuePressed;
+        ContinueButton.Pressed += RaiseContinuePressed;
         OnlineItem.Pressed += RaiseOnlinePressed;
         ExitItem.Pressed += RaiseExitPressed;
 
         if (_lastServer is { LastAccount: { } account } server)
         {
-            ContinuePill.ShowLogin(account.Name, server.Name);
+            ContinueButton.ShowLogin(account.Name, server.Name);
 
-            StackFocus(ContinuePill, OnlineItem, SettingsItem, ExitItem);
+            StackFocus(ContinueButton, OnlineItem, SettingsItem, ExitItem);
         }
         else
         {
-            ContinuePill.Visible = false;
+            ContinueButton.Visible = false;
 
             StackFocus(OnlineItem, SettingsItem, ExitItem);
         }

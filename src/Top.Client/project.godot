@@ -34,7 +34,7 @@ project/assembly_name="Top.Client"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/TopGltf/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/ThemeGenerator/plugin.cfg", "res://addons/TopGltf/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [gui]
 

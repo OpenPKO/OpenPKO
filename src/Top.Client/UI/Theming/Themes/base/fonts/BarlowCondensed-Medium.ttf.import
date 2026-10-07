@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://c5gerrt5e65cu"
-path="res://.godot/imported/BarlowCondensed-Medium.ttf-6fbe3d50a7d7e7195a686e6587916a0c.fontdata"
+path="res://.godot/imported/BarlowCondensed-Medium.ttf-bb6ff0693ef3e8035f86d1500da94345.fontdata"
 
 [deps]
 
-source_file="res://UI/Assets/Fonts/BarlowCondensed-Medium.ttf"
-dest_files=["res://.godot/imported/BarlowCondensed-Medium.ttf-6fbe3d50a7d7e7195a686e6587916a0c.fontdata"]
+source_file="res://UI/Theming/Themes/base/fonts/BarlowCondensed-Medium.ttf"
+dest_files=["res://.godot/imported/BarlowCondensed-Medium.ttf-bb6ff0693ef3e8035f86d1500da94345.fontdata"]
 
 [params]
 

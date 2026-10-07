@@ -1,13 +1,10 @@
 using Godot;
+using Top.Client.UI.Buttons;
 
 namespace Top.Client.UI;
 
 public partial class ConfirmPopup : PopupBase
 {
-    private static readonly StringName GoldPillVariation = "GoldPill";
-
-    private static readonly StringName DangerPillVariation = "DangerPill";
-
     [Signal]
     public delegate void ConfirmedEventHandler();
 
@@ -39,10 +36,10 @@ public partial class ConfirmPopup : PopupBase
         TitleLabel.Text = title;
         MessageLabel.Text = question;
 
-        ConfirmButton.Text = confirmText.ToUpperInvariant();
-        CancelButton.Text = cancelText.ToUpperInvariant();
+        ConfirmButton.Text = confirmText;
+        CancelButton.Text = cancelText;
 
-        ConfirmButton.ThemeTypeVariation = isDestructive ? DangerPillVariation : GoldPillVariation;
+        ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;
 
         OpenFullScreen();
     }

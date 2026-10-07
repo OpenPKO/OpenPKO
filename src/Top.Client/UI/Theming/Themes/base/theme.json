@@ -1,0 +1,14 @@
+{
+  "id": "top:base",
+  "abstract": true,
+  "fonts": {
+	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "bold": "fonts/Barlow-Bold.ttf" } },
+	"caps": { "files": { "bold": "fonts/BarlowCondensed-Bold.ttf" } }
+  },
+  "shapes": {
+	"radius.button": 999,
+	"border.width": 1,
+	"focus.ring.width": 2,
+	"shadow.raised": { "offset": [0, 8], "size": 20 }
+  }
+}

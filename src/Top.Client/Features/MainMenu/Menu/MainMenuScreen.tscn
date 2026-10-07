@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://Features/MainMenu/Menu/MainMenuScreen.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://UI/MenuItem.tscn" id="2_item"]
-[ext_resource type="Script" path="res://Features/MainMenu/Menu/ContinuePill.cs" id="3_continue"]
+[ext_resource type="Script" path="res://Features/MainMenu/Menu/ContinueButton.cs" id="3_continue"]
 
-[node name="MainMenuScreen" type="Control" node_paths=PackedStringArray("ContinuePill", "OnlineItem", "SettingsItem", "ExitItem")]
+[node name="MainMenuScreen" type="Control" node_paths=PackedStringArray("ContinueButton", "OnlineItem", "SettingsItem", "ExitItem")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_screen")
-ContinuePill = NodePath("Block/Continue")
+ContinueButton = NodePath("Block/Continue")
 OnlineItem = NodePath("Block/Items/Online")
 SettingsItem = NodePath("Block/Items/Settings")
 ExitItem = NodePath("Block/Items/Exit")
@@ -53,8 +53,8 @@ text = "Pirates"
 [node name="Continue" type="Button" parent="Block" node_paths=PackedStringArray("Layout", "Detail")]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
 size_flags_horizontal = 8
-theme_type_variation = &"GoldPillScene"
 script = ExtResource("3_continue")
 Layout = NodePath("Layout")
 Detail = NodePath("Layout/Row/Detail")

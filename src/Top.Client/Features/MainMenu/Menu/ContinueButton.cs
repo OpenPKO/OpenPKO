@@ -2,7 +2,7 @@ using Godot;
 
 namespace Top.Client.Features.MainMenu.Menu;
 
-public partial class ContinuePill : Button
+public partial class ContinueButton : Button
 {
     [Export] public Control Layout { get; set; } = null!;
 

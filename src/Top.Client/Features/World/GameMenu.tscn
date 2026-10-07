@@ -86,7 +86,7 @@ size_flags_vertical = 8
 mouse_filter = 2
 script = ExtResource("4_confirm")
 QuestionLabel = NodePath("Layout/Question")
-ConfirmButton = NodePath("Layout/Buttons/Pill")
+ConfirmButton = NodePath("Layout/Buttons/Accept")
 KeepButton = NodePath("Layout/Buttons/Cancel")
 
 [node name="Layout" type="VBoxContainer" parent="ActionArea/Confirm"]
@@ -119,10 +119,10 @@ alignment = 2
 [node name="Cancel" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]
 custom_minimum_size = Vector2(96, 40)
 layout_mode = 2
-theme_type_variation = &"GhostButtonScene"
-text = "CANCEL"
+theme_type_variation = &"SecondaryButton"
+text = "Cancel"
 
-[node name="Pill" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]
+[node name="Accept" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]
 custom_minimum_size = Vector2(104, 40)
 layout_mode = 2
-theme_type_variation = &"GoldPill"
+theme_type_variation = &"PrimaryButton"

@@ -1,15 +1,12 @@
 using Godot;
 using Top.Client.UI;
+using Top.Client.UI.Buttons;
 
 namespace Top.Client.Features.World;
 
 public partial class GameMenu : Screen
 {
     private const double FadeSeconds = 0.15;
-
-    private const string GoldPillVariation = "GoldPill";
-
-    private const string DangerPillVariation = "DangerPill";
 
     private Choice _choice;
 
@@ -119,17 +116,17 @@ public partial class GameMenu : Screen
 
         _choice = choice;
 
-        var (title, question, pillCaption, pillVariation) = choice switch
+        var (title, question, acceptCaption, acceptStyle) = choice switch
         {
-            Choice.SwitchCharacter => ("SWITCH CHARACTER", "Return to character selection?", "SWITCH",
-                GoldPillVariation),
-            Choice.LogOut => ("LOG OUT", "Log out and return to the main menu?", "LOG OUT", GoldPillVariation),
-            _ => ("EXIT GAME", "Close the game?", "EXIT", DangerPillVariation),
+            Choice.SwitchCharacter => ("SWITCH CHARACTER", "Return to character selection?", "Switch",
+                ButtonStyle.Primary),
+            Choice.LogOut => ("LOG OUT", "Log out and return to the main menu?", "Log out", ButtonStyle.Primary),
+            _ => ("EXIT GAME", "Close the game?", "Exit", ButtonStyle.Destructive),
         };
 
         ConfirmTitle.Text = title;
-        Confirm.ConfirmButton.Text = pillCaption;
-        Confirm.ConfirmButton.ThemeTypeVariation = pillVariation;
+        Confirm.ConfirmButton.Text = acceptCaption;
+        Confirm.ConfirmButton.ThemeTypeVariation = acceptStyle;
 
         ActionArea.Switch(Confirm);
 

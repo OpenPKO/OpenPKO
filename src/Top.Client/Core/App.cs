@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
@@ -11,6 +12,7 @@ using Top.Client.Tools.Debug;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.Core;
@@ -43,8 +45,6 @@ public partial class App : Node
 
     private WorldCursorService _worldCursorService = null!;
 
-    [Export] public string ThemeName { get; set; } = ThemePaths.DefaultName;
-
     public ServerContent Content { get; private set; } = null!;
 
     public ServerStore ServerStore { get; private set; } = null!;
@@ -68,7 +68,7 @@ public partial class App : Node
 
         _session = new Session();
 
-        ProjectTheme.Apply(ThemeLibrary.Load(ThemeName));
+        ProjectTheme.Apply(LoadTheme(ThemeLibrary.NavyId));
 
         _cursorSkin = new CursorSkin(ThemePaths.BaseFolder);
 
@@ -164,6 +164,13 @@ public partial class App : Node
         Log.Error($"{LaunchProfileArgument} needs a profile name");
 
         return null;
+    }
+
+    private static Theme? LoadTheme(string id)
+    {
+        var loaded = Task.Run(() => ThemeLibrary.Load(id)).GetAwaiter().GetResult();
+
+        return loaded == null ? null : ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
     }
 
     private static bool IsDebugModeOn()

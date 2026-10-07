@@ -1,15 +1,12 @@
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.UI.Buttons;
 
 namespace Top.Client.UI;
 
 public partial class QuantityPopup : PopupBase
 {
-    private static readonly StringName GoldPillVariation = "GoldPill";
-
-    private static readonly StringName DangerPillVariation = "DangerPill";
-
     private int _maximum;
 
     [Signal]
@@ -42,8 +39,8 @@ public partial class QuantityPopup : PopupBase
     {
         TitleLabel.Text = title;
         MessageLabel.Text = message;
-        ConfirmButton.Text = confirmText.ToUpperInvariant();
-        ConfirmButton.ThemeTypeVariation = isDestructive ? DangerPillVariation : GoldPillVariation;
+        ConfirmButton.Text = confirmText;
+        ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;
 
         _maximum = maximum;
         QuantityEdit.Text = initial.ToString(CultureInfo.InvariantCulture);

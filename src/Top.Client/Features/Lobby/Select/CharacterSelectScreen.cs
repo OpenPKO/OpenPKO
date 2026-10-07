@@ -79,7 +79,7 @@ public partial class CharacterSelectScreen : Screen
 
     [Export] public Label EnterWorldLabel { get; set; } = null!;
 
-    [Export] public Button PrimaryPill { get; set; } = null!;
+    [Export] public Button PrimaryButton { get; set; } = null!;
 
     [Export] public Button CreateButton { get; set; } = null!;
 
@@ -121,7 +121,7 @@ public partial class CharacterSelectScreen : Screen
 
     public bool IsDeleting => _state == State.Delete;
 
-    protected override Control? NavigationStart => _state == State.Select ? PrimaryPill : FirstField;
+    protected override Control? NavigationStart => _state == State.Select ? PrimaryButton : FirstField;
 
     private SecurityCodeForm? CodeForm => _state switch
     {
@@ -151,7 +151,7 @@ public partial class CharacterSelectScreen : Screen
             ServerLine.ShowServer(server.Name, server.Address);
         }
 
-        PrimaryPill.Pressed += PressPrimary;
+        PrimaryButton.Pressed += PressPrimary;
         LogOutButton.Pressed += Leave;
         SecurityCodeButton.Pressed += OpenChangeCode;
         FirstCodeForm.CreateRequested += CreateSecurityCode;
@@ -242,8 +242,8 @@ public partial class CharacterSelectScreen : Screen
     {
         _hasSelection = hasSelection;
 
-        PrimaryPill.Text = hasSelection || !hasFreeSlot ? EnterWorldCaption : CreateCharacterCaption;
-        PrimaryPill.Disabled = !hasSelection && !hasFreeSlot;
+        PrimaryButton.Text = hasSelection || !hasFreeSlot ? EnterWorldCaption : CreateCharacterCaption;
+        PrimaryButton.Disabled = !hasSelection && !hasFreeSlot;
 
         CreateButton.Visible = hasSelection && hasFreeSlot;
 
@@ -296,7 +296,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void PressPrimary()
     {
-        if (!_hasSelection || PrimaryPill.Disabled)
+        if (!_hasSelection || PrimaryButton.Disabled)
         {
             return;
         }
@@ -306,7 +306,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void LinkActions()
     {
-        var row = new[] { PrimaryPill, CreateButton, SecurityCodeButton, DeleteButton }
+        var row = new[] { PrimaryButton, CreateButton, SecurityCodeButton, DeleteButton }
             .Where(action => action.Visible)
             .Cast<Control>()
             .ToArray();
@@ -331,7 +331,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void LinkHeader()
     {
-        LinkVertically(LogOutButton, null, FirstField ?? PrimaryPill);
+        LinkVertically(LogOutButton, null, FirstField ?? PrimaryButton);
     }
 
     private void CreateSecurityCode(string code)

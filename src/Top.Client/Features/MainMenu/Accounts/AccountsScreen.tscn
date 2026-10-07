@@ -55,7 +55,7 @@ text = "BACK"
 [node name="Next" type="Button" parent="Block/Pages/List/Actions" index="1"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_type_variation = &"GoldPillScene"
+theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "NEXT"
 

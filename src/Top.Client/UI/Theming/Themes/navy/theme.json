@@ -1,0 +1,40 @@
+{
+  "id": "top:navy",
+  "name": "Navy",
+  "extends": "top:base",
+  "palette": {
+	"neutral-100": "#ffffff",
+	"neutral-96": "#f2f3f4",
+	"neutral-90": "#d8dde2",
+	"neutral-0": "#000000",
+	"steel-31": "#4e4f50",
+	"steel-24": "#3b3c3d",
+	"steel-15": "#242527",
+	"gold-91": "#ffe08a",
+	"gold-88": "#ffd35c",
+	"gold-20": "#1c1604",
+	"red-63": "#dc5646",
+	"red-58": "#c9483a"
+  },
+  "colors": {
+	"text.primary": "{neutral-96}",
+	"text.secondary": "{neutral-96} / 0.75",
+	"text.disabled": "{neutral-96} / 0.3",
+	"text.on-accent": "{gold-20}",
+	"text.on-accent.disabled": "{gold-20} / 0.4",
+	"text.on-destructive": "{neutral-100}",
+	"text.on-destructive.disabled": "{neutral-100} / 0.4",
+	"accent.normal": "{gold-88}",
+	"accent.hover": "{gold-91}",
+	"accent.disabled": "{gold-88} / 0.4",
+	"destructive.normal": "{red-58}",
+	"destructive.hover": "{red-63}",
+	"destructive.disabled": "{red-58} / 0.4",
+	"control.background.hover": "{neutral-100} / 0.1",
+	"control.border": "{steel-24}",
+	"control.border.hover": "{steel-31}",
+	"control.border.disabled": "{steel-15}",
+	"focus.ring": "{neutral-90}",
+	"shadow.raised.color": "{neutral-0} / 0.15"
+  }
+}
