@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
@@ -83,6 +84,8 @@ public partial class ItemTooltip : PanelContainer
 
     private readonly List<Control> _sections = [];
 
+    private Action? _contentBuilder;
+
     [Export] public Container Lines { get; set; } = null!;
 
     [Export] public Control EquippedChip { get; set; } = null!;
@@ -97,14 +100,26 @@ public partial class ItemTooltip : PanelContainer
 
     [Export] public Label TypeLine { get; set; } = null!;
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationThemeChanged && Visible && _contentBuilder != null)
+        {
+            Callable.From(RebuildContent).CallDeferred();
+        }
+    }
+
     public void ShowItem(ItemDescription description)
     {
+        _contentBuilder = () => ShowItem(description);
+
         EquippedChip.Hide();
         ShowDescription(description);
     }
 
     public void ShowEquippedItem(ItemDescription description, string slotName)
     {
+        _contentBuilder = () => ShowEquippedItem(description, slotName);
+
         EquippedLabel.Text = $"Equipped · {slotName}";
         EquippedChip.Show();
         ShowDescription(description);
@@ -112,6 +127,8 @@ public partial class ItemTooltip : PanelContainer
 
     public void ShowLockedSlot()
     {
+        _contentBuilder = ShowLockedSlot;
+
         ClearSections();
 
         EquippedChip.Hide();
@@ -527,6 +544,14 @@ public partial class ItemTooltip : PanelContainer
     {
         Lines.AddChild(section);
         _sections.Add(section);
+    }
+
+    private void RebuildContent()
+    {
+        if (Visible)
+        {
+            _contentBuilder?.Invoke();
+        }
     }
 
     private void ClearSections()

@@ -5,6 +5,8 @@ namespace Top.Client.UI;
 
 public partial class ListRow : Button
 {
+    private bool _isHovered;
+
     [Signal]
     public delegate void ActivatedEventHandler();
 
@@ -33,6 +35,7 @@ public partial class ListRow : Button
         switch (what)
         {
             case (int)NotificationThemeChanged when Layout is not null:
+                ShowHover(_isHovered);
                 FitLayout();
                 break;
             case (int)NotificationMouseEnter:
@@ -72,16 +75,35 @@ public partial class ListRow : Button
 
     private void ShowHover(bool isHovered)
     {
+        _isHovered = isHovered;
+
+        var hover = isHovered ? GetThemeStylebox("hover") : null;
+        var hoverPressed = isHovered ? GetThemeStylebox("hover_pressed") : null;
+
+        if (FindStyleOverride("normal") == hover && FindStyleOverride("pressed") == hoverPressed)
+        {
+            return;
+        }
+
+        BeginBulkThemeOverride();
+
         if (isHovered)
         {
-            AddThemeStyleboxOverride("normal", GetThemeStylebox("hover"));
-            AddThemeStyleboxOverride("pressed", GetThemeStylebox("hover_pressed"));
+            AddThemeStyleboxOverride("normal", hover);
+            AddThemeStyleboxOverride("pressed", hoverPressed);
         }
         else
         {
             RemoveThemeStyleboxOverride("normal");
             RemoveThemeStyleboxOverride("pressed");
         }
+
+        EndBulkThemeOverride();
+    }
+
+    private StyleBox? FindStyleOverride(StringName name)
+    {
+        return HasThemeStyleboxOverride(name) ? GetThemeStylebox(name) : null;
     }
 
     private void ShowSelection(bool isSelected)

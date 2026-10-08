@@ -81,6 +81,34 @@ public static class ThemeRegistry
         "shadow.raised.color",
         "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene.");
 
+    public static readonly ColorKey WorldText = new(
+        "world.text",
+        "Text over the 3D world, for example the name of a character on its nameplate.");
+
+    public static readonly ColorKey WorldTextOutline = new(
+        "world.text.outline",
+        "Outline of text over the 3D world. It keeps the text readable over any ground.");
+
+    public static readonly ColorKey WorldTextGuild = new(
+        "world.text.guild",
+        "Guild name and motto on a nameplate.");
+
+    public static readonly ColorKey WorldBarBackground = new(
+        "world.bar.background",
+        "Empty part of a bar over the 3D world, for example the health bar on a nameplate.");
+
+    public static readonly ColorKey HealthHigh = new(
+        "data.health.high",
+        "Health bar and health numbers on a nameplate at full health. The colour changes gradually to data.health.middle at half health.");
+
+    public static readonly ColorKey HealthMiddle = new(
+        "data.health.middle",
+        "Health bar and health numbers on a nameplate at half health.");
+
+    public static readonly ColorKey HealthLow = new(
+        "data.health.low",
+        "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health.");
+
     public static readonly FontKey Body = new(
         "body",
         "Body text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
@@ -90,6 +118,11 @@ public static class ThemeRegistry
         "caps",
         "Upper-case words, for example the buttons on a scene. A wider face can overflow fixed slots.",
         [FontWeight.Bold]);
+
+    public static readonly FontKey World = new(
+        "world",
+        "Text over the 3D world, for example the names on nameplates. A wider face can overflow fixed slots.",
+        [FontWeight.Regular]);
 
     public static readonly ShapeKey ButtonRadius = new(
         "radius.button",
@@ -115,7 +148,9 @@ public static class ThemeRegistry
         DestructiveNormal, DestructiveHover, DestructiveDisabled,
         ControlBackgroundHover, ControlBorder, ControlBorderHover, ControlBorderDisabled,
         FocusRing, RaisedShadowColor,
-        Body, Caps,
+        WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
+        HealthHigh, HealthMiddle, HealthLow,
+        Body, Caps, World,
         ButtonRadius, BorderWidth, FocusRingWidth, RaisedShadow
     ];
 

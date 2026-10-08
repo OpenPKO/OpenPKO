@@ -26,6 +26,7 @@ using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Theming;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.World;
 using Top.Logging;
@@ -62,6 +63,8 @@ public partial class WorldScene : Node
 
     private WorldCursorService _worldCursorService = null!;
 
+    private ActiveTheme _activeTheme = null!;
+
     private FloatingOrigin _floatingOrigin = null!;
 
     private CharacterRegistry _characterRegistry = null!;
@@ -97,7 +100,7 @@ public partial class WorldScene : Node
     public Walkability? Walkability => _walkability;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
-        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService)
+        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, ActiveTheme activeTheme)
     {
         _session = session;
         _connection = connection;
@@ -105,6 +108,7 @@ public partial class WorldScene : Node
         _router = router;
         _payload = payload;
         _worldCursorService = worldCursorService;
+        _activeTheme = activeTheme;
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
     }
@@ -285,8 +289,8 @@ public partial class WorldScene : Node
                 LoadingScreen.ShowDestination(new DestinationLookup(mapEntry, areaTable, mapGrid).FindAt(spawnPoint)),
             cancellationToken);
 
-        _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, characterTable,
-            _content.ModelFactory, rigTable, actionSetTable, itemTable, shipTable, shipPartTable, Map.Grid);
+        _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
+            characterTable, _content.ModelFactory, rigTable, actionSetTable, itemTable, shipTable, shipPartTable, Map.Grid);
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 

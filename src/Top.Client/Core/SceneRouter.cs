@@ -7,6 +7,7 @@ using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Tools;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.Core;
@@ -17,7 +18,8 @@ public class SceneRouter(
     Session session,
     IServerConnection connection,
     ServerContent content,
-    WorldCursorService worldCursorService)
+    WorldCursorService worldCursorService,
+    ActiveTheme activeTheme)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
@@ -25,7 +27,7 @@ public class SceneRouter(
 
     private const string WorldScenePath = "res://Features/World/WorldScene.tscn";
 
-    public void SetupCurrentScene()
+    public void SetupCurrentScene(MainMenuPayload payload)
     {
         Node? scene = tree.CurrentScene;
 
@@ -37,7 +39,7 @@ public class SceneRouter(
         switch (scene)
         {
             case MainMenuScene mainMenu:
-                SetupMainMenu(mainMenu, new MainMenuPayload());
+                SetupMainMenu(mainMenu, payload);
                 break;
             case MapViewer viewer:
                 viewer.Setup(content);
@@ -59,7 +61,7 @@ public class SceneRouter(
     public void GoToWorld(WorldPayload payload)
     {
         GoTo<WorldScene>(WorldScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, worldCursorService));
+            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, activeTheme));
     }
 
     public void LeaveServer()

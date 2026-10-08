@@ -26,6 +26,8 @@ public partial class StandNameplate : PanelContainer
 
     private bool _isFaded;
 
+    private bool _isApplyingTheme;
+
     private Tween? _look;
 
     [Signal]
@@ -41,18 +43,17 @@ public partial class StandNameplate : PanelContainer
 
     public override void _Ready()
     {
-        _normalStyle = GetThemeStylebox(PanelStyle) as StyleBoxFlat;
-        _selectedStyle = GetThemeStylebox(PanelStyle, SelectedType) as StyleBoxFlat;
-        _fadedStyle = GetThemeStylebox(PanelStyle, FadedType) as StyleBoxFlat;
-
-        if (_normalStyle != null)
-        {
-            _style = (StyleBoxFlat)_normalStyle.Duplicate();
-        }
-
-        AddThemeStyleboxOverride(PanelStyle, _style);
-
         Diamond.Modulate = Colors.Transparent;
+
+        ApplyTheme();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationThemeChanged && !_isApplyingTheme)
+        {
+            ApplyTheme();
+        }
     }
 
     public override void _GuiInput(InputEvent received)
@@ -91,11 +92,43 @@ public partial class StandNameplate : PanelContainer
         ShowLook();
     }
 
+    private void ApplyTheme()
+    {
+        _isApplyingTheme = true;
+
+        RemoveThemeStyleboxOverride(PanelStyle);
+
+        _normalStyle = GetThemeStylebox(PanelStyle) as StyleBoxFlat;
+        _selectedStyle = GetThemeStylebox(PanelStyle, SelectedType) as StyleBoxFlat;
+        _fadedStyle = GetThemeStylebox(PanelStyle, FadedType) as StyleBoxFlat;
+        var shown = _look?.IsRunning() == true ? _style : FindLookStyle();
+
+        _style = _normalStyle?.Duplicate() as StyleBoxFlat ?? new StyleBoxFlat();
+
+        if (shown != null)
+        {
+            _style.BgColor = shown.BgColor;
+            _style.BorderColor = shown.BorderColor;
+        }
+
+        AddThemeStyleboxOverride(PanelStyle, _style);
+
+        _isApplyingTheme = false;
+
+        if (_look?.IsRunning() == true)
+        {
+            ShowLook();
+        }
+    }
+
+    private StyleBoxFlat? FindLookStyle()
+    {
+        return _isFaded ? _fadedStyle : _isSelected ? _selectedStyle : _normalStyle;
+    }
+
     private void ShowLook()
     {
-        var target = _isFaded ? _fadedStyle : _isSelected ? _selectedStyle : _normalStyle;
-
-        if (target == null)
+        if (FindLookStyle() is not { } target)
         {
             return;
         }

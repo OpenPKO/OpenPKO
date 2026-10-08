@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://byt641qi1v28v"
-path="res://.godot/imported/simsun.ttc-e28332d6885df63c8624435bb4a2dbec.fontdata"
+path="res://.godot/imported/simsun.ttc-19aeda7f10a48e13d018b8e62a37bd8e.fontdata"
 
 [deps]
 
-source_file="res://UI/Assets/Fonts/simsun.ttc"
-dest_files=["res://.godot/imported/simsun.ttc-e28332d6885df63c8624435bb4a2dbec.fontdata"]
+source_file="res://UI/Theming/Themes/base/fonts/simsun.ttc"
+dest_files=["res://.godot/imported/simsun.ttc-19aeda7f10a48e13d018b8e62a37bd8e.fontdata"]
 
 [params]
 

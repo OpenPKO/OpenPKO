@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Characters/Nameplate.cs" id="1_script"]
-[ext_resource type="FontFile" uid="uid://byt641qi1v28v" path="res://UI/Assets/Fonts/simsun.ttc" id="2_font"]
+[ext_resource type="FontFile" uid="uid://byt641qi1v28v" path="res://UI/Theming/Themes/base/fonts/simsun.ttc" id="2_font"]
 
 [sub_resource type="Gradient" id="Gradient_white"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)

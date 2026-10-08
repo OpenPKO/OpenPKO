@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using Godot;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
@@ -20,6 +19,8 @@ namespace Top.Client.Core;
 public partial class App : Node
 {
     private const string ServerFilePath = "user://servers.json";
+
+    private const string SettingsFilePath = "user://settings.json";
 
     private const string LaunchProfileFolderPath = "user://launch_profiles";
 
@@ -45,6 +46,10 @@ public partial class App : Node
 
     private WorldCursorService _worldCursorService = null!;
 
+    private ClientSettings _settings = null!;
+
+    private ActiveTheme _activeTheme = null!;
+
     public ServerContent Content { get; private set; } = null!;
 
     public ServerStore ServerStore { get; private set; } = null!;
@@ -68,7 +73,11 @@ public partial class App : Node
 
         _session = new Session();
 
-        ProjectTheme.Apply(LoadTheme(ThemeLibrary.NavyId));
+        _settings = new ClientSettings(ProjectSettings.GlobalizePath(SettingsFilePath));
+
+        _activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
+
+        var themeNotice = _activeTheme.Start(_settings.ThemeId);
 
         _cursorSkin = new CursorSkin(ThemePaths.BaseFolder);
 
@@ -79,7 +88,7 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService);
+            Content, _worldCursorService, _activeTheme);
 
         _connectionWatch = new ConnectionWatch(_session, _router);
 
@@ -90,7 +99,7 @@ public partial class App : Node
             _profileLauncher = new ProfileLauncher(_connection, _session, _router);
         }
 
-        _router.SetupCurrentScene();
+        _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice));
 
         if (ReadLaunchProfileArgument() is { } profileName)
         {
@@ -104,7 +113,7 @@ public partial class App : Node
 
         if (_debugOverlay != null)
         {
-            _debugOverlay.Setup(_connection);
+            _debugOverlay.Setup(_connection, _activeTheme, _settings);
 
             AddChild(_debugOverlay);
         }
@@ -164,13 +173,6 @@ public partial class App : Node
         Log.Error($"{LaunchProfileArgument} needs a profile name");
 
         return null;
-    }
-
-    private static Theme? LoadTheme(string id)
-    {
-        var loaded = Task.Run(() => ThemeLibrary.Load(id)).GetAwaiter().GetResult();
-
-        return loaded == null ? null : ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
     }
 
     private static bool IsDebugModeOn()

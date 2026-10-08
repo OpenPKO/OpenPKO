@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Top.Client.Core;
+using Top.Client.UI.Theming;
 using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
@@ -11,8 +12,6 @@ public partial class Nameplate : Node3D
 
     private const float HalfHealth = 0.5f;
 
-    private const byte HealthAlpha = 0xB3;
-
     private const string ShowAllNamesAction = "show_all_names";
 
     private const string ShowTeamNamesAction = "show_team_names";
@@ -20,6 +19,8 @@ public partial class Nameplate : Node3D
     private Camera3D? _camera;
 
     private InputGate? _inputGate;
+
+    private ActiveTheme? _activeTheme;
 
     private CharacterState? _character;
 
@@ -47,13 +48,33 @@ public partial class Nameplate : Node3D
 
     private Vector2 BarSize => HealthBar.Texture.GetSize();
 
-    public void Setup(Camera3D camera, InputGate inputGate, CharacterState character, CharacterState player)
+    public void Setup(Camera3D camera, InputGate inputGate, ActiveTheme activeTheme, CharacterState character,
+        CharacterState player)
     {
         _camera = camera;
         _inputGate = inputGate;
+        _activeTheme = activeTheme;
         _player = player;
 
         ChangeCharacter(character);
+    }
+
+    public override void _EnterTree()
+    {
+        if (_activeTheme != null)
+        {
+            _activeTheme.Changed += ApplyTheme;
+        }
+
+        ApplyTheme();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_activeTheme != null)
+        {
+            _activeTheme.Changed -= ApplyTheme;
+        }
     }
 
     public void ChangeCharacter(CharacterState character)
@@ -74,11 +95,8 @@ public partial class Nameplate : Node3D
         var health = Mathf.Clamp(character.Health, 0, maxHealth);
         _healthFraction = maxHealth > 0 ? (float)health / maxHealth : 0f;
 
-        var color = MeasureHealthColor(_healthFraction);
-
         HealthLabel.Text = $"{health}/{maxHealth}";
-        HealthLabel.Modulate = color;
-        HealthFill.Modulate = color;
+        ShowHealthColor();
         HealthFill.RegionRect = new Rect2(0f, 0f, BarSize.X * _healthFraction, BarSize.Y);
 
         Arrange();
@@ -140,16 +158,54 @@ public partial class Nameplate : Node3D
             : character.GuildName;
     }
 
-    private static Color MeasureHealthColor(float fraction)
+    private static Color MeasureHealthColor(ThemeContext theme, float fraction)
     {
+        var middle = theme.Get(ThemeRegistry.HealthMiddle);
+
         return fraction > HalfHealth
-            ? Color.Color8((byte)(510 - (fraction * 510)), 255, 0, HealthAlpha)
-            : Color.Color8(255, (byte)(fraction * 510), 0, HealthAlpha);
+            ? middle.Lerp(theme.Get(ThemeRegistry.HealthHigh), (fraction - HalfHealth) / HalfHealth)
+            : theme.Get(ThemeRegistry.HealthLow).Lerp(middle, fraction / HalfHealth);
     }
 
     private static float MeasureLineHeight(Label3D label)
     {
         return label.Font.GetHeight(label.FontSize) + label.LineSpacing;
+    }
+
+    private void ApplyTheme()
+    {
+        if (_activeTheme?.Context is not { } theme)
+        {
+            return;
+        }
+
+        var font = theme.Get(ThemeRegistry.World, FontWeight.Regular);
+
+        foreach (var label in new[] { NameLabel, GuildLabel, HealthLabel })
+        {
+            label.Font = font;
+            label.OutlineModulate = theme.Get(ThemeRegistry.WorldTextOutline);
+        }
+
+        NameLabel.Modulate = theme.Get(ThemeRegistry.WorldText);
+        GuildLabel.Modulate = theme.Get(ThemeRegistry.WorldTextGuild);
+        HealthBar.Modulate = theme.Get(ThemeRegistry.WorldBarBackground);
+
+        ShowHealthColor();
+        Arrange();
+    }
+
+    private void ShowHealthColor()
+    {
+        if (_activeTheme?.Context is not { } theme)
+        {
+            return;
+        }
+
+        var color = MeasureHealthColor(theme, _healthFraction);
+
+        HealthLabel.Modulate = color;
+        HealthFill.Modulate = color;
     }
 
     private void ScaleTo(float pixelSize)

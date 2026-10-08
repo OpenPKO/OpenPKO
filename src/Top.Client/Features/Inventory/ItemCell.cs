@@ -51,6 +51,14 @@ public partial class ItemCell : Panel
 
     private float _cooldownLeft;
 
+    private bool _isDragged;
+
+    private bool _isDimmed;
+
+    private ItemNameTone _markTone;
+
+    private int _markGemColor;
+
     private Color? _markColor;
 
     private StyleBox? _markBorder;
@@ -67,9 +75,12 @@ public partial class ItemCell : Panel
 
     [Export] public Control DropRing { get; set; } = null!;
 
-    public override void _Ready()
+    public override void _Notification(int what)
     {
-        Glyph.SelfModulate = GetThemeColor(GlyphColorName);
+        if (what == NotificationThemeChanged && Glyph is not null)
+        {
+            ApplyThemeColors();
+        }
     }
 
     public void Setup(TextureCache textureCache)
@@ -110,22 +121,16 @@ public partial class ItemCell : Panel
 
     public void ShowMark(ItemNameTone tone, int gemColor)
     {
-        var color = MarkColorOf(tone, gemColor);
+        _markTone = tone;
+        _markGemColor = gemColor;
 
-        if (color == _markColor)
-        {
-            return;
-        }
-
-        _markColor = color;
-        _markBorder = color is { } border ? TintStyle(MarkBorderName, border) : null;
-        _markGlow = color is { } glow ? TintStyle(MarkGlowName, glow) : null;
-
-        QueueRedraw();
+        UpdateMark();
     }
 
     public void ShowDragged(bool isDragged)
     {
+        _isDragged = isDragged;
+
         var color = isDragged ? GetThemeColor(DraggedColorName) : Colors.White;
 
         Icon.Modulate = color;
@@ -145,6 +150,8 @@ public partial class ItemCell : Panel
 
     public void ShowDimmed(bool isDimmed)
     {
+        _isDimmed = isDimmed;
+
         Modulate = isDimmed ? GetThemeColor(DimmedColorName) : Colors.White;
     }
 
@@ -213,6 +220,34 @@ public partial class ItemCell : Panel
 
             DrawLine(centre - HatchAlong * reach, centre + HatchAlong * reach, color, width, true);
         }
+    }
+
+    private void ApplyThemeColors()
+    {
+        Glyph.SelfModulate = GetThemeColor(GlyphColorName);
+        Icon.SelfModulate = _isExpired ? GetThemeColor(ExpiredIconColorName) : Colors.White;
+
+        ShowDragged(_isDragged);
+        ShowDimmed(_isDimmed);
+
+        _markColor = null;
+        UpdateMark();
+    }
+
+    private void UpdateMark()
+    {
+        var color = MarkColorOf(_markTone, _markGemColor);
+
+        if (color == _markColor)
+        {
+            return;
+        }
+
+        _markColor = color;
+        _markBorder = color is { } border ? TintStyle(MarkBorderName, border) : null;
+        _markGlow = color is { } glow ? TintStyle(MarkGlowName, glow) : null;
+
+        QueueRedraw();
     }
 
     private Color? MarkColorOf(ItemNameTone tone, int gemColor)

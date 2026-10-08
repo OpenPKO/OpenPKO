@@ -14,7 +14,11 @@
 	"gold-88": "#ffd35c",
 	"gold-20": "#1c1604",
 	"red-63": "#dc5646",
-	"red-58": "#c9483a"
+	"red-58": "#c9483a",
+	"amber-55": "#f79f1f",
+	"green-50": "#00ff00",
+	"yellow-50": "#ffff00",
+	"red-50": "#ff0000"
   },
   "colors": {
 	"text.primary": "{neutral-96}",
@@ -35,6 +39,13 @@
 	"control.border.hover": "{steel-31}",
 	"control.border.disabled": "{steel-15}",
 	"focus.ring": "{neutral-90}",
-	"shadow.raised.color": "{neutral-0} / 0.15"
+	"shadow.raised.color": "{neutral-0} / 0.15",
+	"world.text": "{neutral-100}",
+	"world.text.outline": "{neutral-0}",
+	"world.text.guild": "{amber-55}",
+	"world.bar.background": "{neutral-0} / 0.565",
+	"data.health.high": "{green-50} / 0.7",
+	"data.health.middle": "{yellow-50} / 0.7",
+	"data.health.low": "{red-50} / 0.7"
   }
 }

@@ -13,6 +13,8 @@ public partial class MainMenuScene : Node
 {
     private const double FadeSeconds = 0.15;
 
+    private const string ThemeNoticeTitle = "Theme not loaded";
+
     private ServerStore _serverStore = null!;
 
     private Session _session = null!;
@@ -62,6 +64,11 @@ public partial class MainMenuScene : Node
         if (_payload.LostConnectionText is { } text)
         {
             MessagePopup.Open(Disconnection.Title, text);
+        }
+
+        if (_payload.ThemeNotice is { } notice)
+        {
+            MessagePopup.Open(ThemeNoticeTitle, notice);
         }
     }
 

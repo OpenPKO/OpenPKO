@@ -5,6 +5,7 @@ using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
+using Top.Client.UI.Theming;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -17,6 +18,7 @@ public class CharacterRegistry(
     PackedScene nameplateScene,
     Camera3D camera,
     InputGate inputGate,
+    ActiveTheme activeTheme,
     CharacterTable characterTable,
     ModelFactory modelFactory,
     RigTable rigTable,
@@ -34,7 +36,7 @@ public class CharacterRegistry(
     {
         var nameplate = nameplateScene.Instantiate<Nameplate>();
 
-        nameplate.Setup(camera, inputGate, state, player);
+        nameplate.Setup(camera, inputGate, activeTheme, state, player);
 
         var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, actionSetTable, itemTable,
             shipTable, shipPartTable, mapGrid, nameplate);

@@ -9,7 +9,7 @@ namespace Top.Client.UI.Theming;
 
 public class ThemeContext
 {
-    private static readonly string[] FallbackFontPaths = ["res://UI/Assets/Fonts/simsun.ttc"];
+    private static readonly string[] FallbackFontPaths = ["res://UI/Theming/Themes/base/fonts/simsun.ttc"];
 
     private readonly ResolvedTheme _theme;
 

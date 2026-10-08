@@ -18,6 +18,7 @@ using Top.Client.Messages.Play.Events;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Tools.Launch;
@@ -75,7 +76,8 @@ public class ProfileLauncherTests
         _session = new Session();
         var serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
         var router = new SceneRouter(_tree, serverStore, _session, _connection,
-            TestContent.ServerContent, new WorldCursorService(new CursorSkin(ThemePaths.BaseFolder)));
+            TestContent.ServerContent, new WorldCursorService(new CursorSkin(ThemePaths.BaseFolder)),
+            StartNavy());
 
         _launcher = new ProfileLauncher(_connection, _session, router);
     }
@@ -198,6 +200,15 @@ public class ProfileLauncherTests
         _launcher.Launch(_profile);
 
         AssertThat(_connection.Sent.OfType<LogInCommand>().Count()).IsEqual(2);
+    }
+
+    private static ActiveTheme StartNavy()
+    {
+        var activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
+
+        activeTheme.Start(ThemeLibrary.NavyId);
+
+        return activeTheme;
     }
 
     private static LoginSucceededEvent CreateLoginReply(params string[] characterNames)

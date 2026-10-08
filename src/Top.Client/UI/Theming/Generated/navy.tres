@@ -3,13 +3,13 @@
 [ext_resource type="FontFile" uid="uid://b3ufg7il4qkxh" path="res://UI/Assets/Fonts/Cinzel-Variable.ttf" id="UI_Assets_Fonts_Cinzel_Variable_ttf"]
 [ext_resource type="FontFile" uid="uid://cgp5bgei22r7a" path="res://UI/Assets/Fonts/JetBrainsMono-Variable.ttf" id="UI_Assets_Fonts_JetBrainsMono_Variable_ttf"]
 [ext_resource type="FontFile" uid="uid://d4psm04roxlg" path="res://UI/Assets/Fonts/MaterialSymbolsRounded.woff2" id="UI_Assets_Fonts_MaterialSymbolsRounded_woff2"]
-[ext_resource type="FontFile" uid="uid://byt641qi1v28v" path="res://UI/Assets/Fonts/simsun.ttc" id="UI_Assets_Fonts_simsun_ttc"]
 [ext_resource type="FontFile" uid="uid://duu6a02vjoryu" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-Bold.ttf" id="UI_Theming_Themes_base_fonts_BarlowCondensed_Bold_ttf"]
 [ext_resource type="FontFile" uid="uid://c3di5l1dd1yon" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-SemiBold.ttf" id="UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf"]
 [ext_resource type="FontFile" uid="uid://2xem80wje3tb" path="res://UI/Theming/Themes/base/fonts/Barlow-Bold.ttf" id="UI_Theming_Themes_base_fonts_Barlow_Bold_ttf"]
 [ext_resource type="FontFile" uid="uid://c4nnvtqeug3bc" path="res://UI/Theming/Themes/base/fonts/Barlow-Medium.ttf" id="UI_Theming_Themes_base_fonts_Barlow_Medium_ttf"]
 [ext_resource type="FontFile" uid="uid://c1q2g4mn8ety1" path="res://UI/Theming/Themes/base/fonts/Barlow-Regular.ttf" id="UI_Theming_Themes_base_fonts_Barlow_Regular_ttf"]
 [ext_resource type="FontFile" uid="uid://kwfmtfaj3jdx" path="res://UI/Theming/Themes/base/fonts/Barlow-SemiBold.ttf" id="UI_Theming_Themes_base_fonts_Barlow_SemiBold_ttf"]
+[ext_resource type="FontFile" uid="uid://byt641qi1v28v" path="res://UI/Theming/Themes/base/fonts/simsun.ttc" id="UI_Theming_Themes_base_fonts_simsun_ttc"]
 
 [sub_resource type="FontVariation" id="FontVariation_caps_semibold_scene"]
 base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf")
@@ -147,7 +147,7 @@ border_width_top = 1
 border_color = Color(0.165, 0.169, 0.176, 1)
 
 [sub_resource type="FontVariation" id="DestructiveButton_fonts_font"]
-fallbacks = Array[Font]([ExtResource("UI_Assets_Fonts_simsun_ttc")])
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Bold_ttf")
 
 [sub_resource type="StyleBoxFlat" id="DestructiveButton_styles_disabled"]
@@ -1432,7 +1432,7 @@ expand_margin_bottom = 4.0
 bg_color = Color(0.063, 0.078, 0.094, 1)
 
 [sub_resource type="FontVariation" id="SceneDestructiveButton_fonts_font"]
-fallbacks = Array[Font]([ExtResource("UI_Assets_Fonts_simsun_ttc")])
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_Bold_ttf")
 spacing_glyph = 3
 
@@ -1859,7 +1859,7 @@ base_font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Bold_ttf")
 spacing_glyph = 5
 
 [sub_resource type="FontVariation" id="default_font"]
-fallbacks = Array[Font]([ExtResource("UI_Assets_Fonts_simsun_ttc")])
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Regular_ttf")
 
 [resource]

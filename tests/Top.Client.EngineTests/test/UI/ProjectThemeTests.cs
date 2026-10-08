@@ -21,7 +21,7 @@ public class ProjectThemeTests
     [TestCase]
     public async Task Control_under_canvas_layer_resolves_applied_theme()
     {
-        var loaded = await ThemeLibrary.Load(ThemeLibrary.NavyId);
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var selected = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
 
         ProjectTheme.Apply(selected);

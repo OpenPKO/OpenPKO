@@ -3,7 +3,8 @@
   "abstract": true,
   "fonts": {
 	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "bold": "fonts/Barlow-Bold.ttf" } },
-	"caps": { "files": { "bold": "fonts/BarlowCondensed-Bold.ttf" } }
+	"caps": { "files": { "bold": "fonts/BarlowCondensed-Bold.ttf" } },
+	"world": { "files": { "regular": "fonts/simsun.ttc" } }
   },
   "shapes": {
 	"radius.button": 999,

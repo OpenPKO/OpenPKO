@@ -22,7 +22,7 @@ public partial class FirstPartyThemeTests
     {
         using var log = new CaptureLog();
 
-        var themes = await ThemeLibrary.LoadAll();
+        var themes = await ThemeLibrary.BuiltIn.LoadAll();
 
         AssertThat(log.Warnings.Concat(log.Errors)).IsEmpty();
         AssertThat(themes.Select(theme => theme.Id)).Contains(ThemeLibrary.NavyId);
@@ -60,7 +60,7 @@ public partial class FirstPartyThemeTests
     [TestCase]
     public async Task Each_role_is_a_complete_button()
     {
-        var loaded = await ThemeLibrary.Load(ThemeLibrary.NavyId);
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
         var fills = new Dictionary<StringName, Color>
         {
@@ -84,7 +84,7 @@ public partial class FirstPartyThemeTests
     [TestCase]
     public async Task A_scene_button_takes_its_size_from_the_surface_and_its_colours_from_the_role()
     {
-        var loaded = await ThemeLibrary.Load(ThemeLibrary.NavyId);
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var button = AutoFree(new Button
         {
             Theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders),
@@ -112,7 +112,7 @@ public partial class FirstPartyThemeTests
 
     private static async Task<Theme> BuildNavy()
     {
-        var loaded = await ThemeLibrary.Load(ThemeLibrary.NavyId);
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
 
         return ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
     }

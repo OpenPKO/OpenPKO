@@ -7,7 +7,7 @@ using Top.Logging;
 
 namespace Top.Client.UI.Theming;
 
-public static class ThemeLibrary
+public class ThemeLibrary(IContentSource source)
 {
     public const string NavyId = "top:navy";
 
@@ -15,33 +15,41 @@ public static class ThemeLibrary
 
     private const string GeneratedFolder = "res://UI/Theming/Generated";
 
-    public static async Task<IReadOnlyList<ResolvedTheme>> LoadAll()
+    public static ThemeLibrary BuiltIn { get; } =
+        new ThemeLibrary(new FolderContentSource(ProjectSettings.GlobalizePath(ThemeFolder)));
+
+    public async Task<IReadOnlyList<ResolvedTheme>> LoadAll()
     {
-        return await ThemeLoader.Load(OpenSource());
+        return await ThemeLoader.Load(source);
     }
 
-    public static async Task<LoadedTheme?> Load(string id)
+    public async Task<LoadedTheme?> Load(string id)
     {
         if ((await LoadAll()).FirstOrDefault(theme => theme.Id == id) is not { } theme)
         {
-            Log.Error($"the first-party theme {id} is not available");
+            Log.Error($"the theme {id} is not available");
 
             return null;
         }
 
-        return new LoadedTheme(theme, await ThemeContext.ReadFiles(theme, OpenSource()));
+        return new LoadedTheme(theme, await ThemeContext.ReadFiles(theme, source));
     }
 
     public static Theme Compose(LoadedTheme loaded, IEnumerable<StyleBuilder> builders)
     {
-        return ThemeComposer.MergeOverLegacy(ThemeComposer.Build(ThemeContext.FromBytes(loaded.Theme, loaded.Files), builders));
+        return Compose(ThemeContext.FromBytes(loaded.Theme, loaded.Files), builders);
+    }
+
+    public static Theme Compose(ThemeContext context, IEnumerable<StyleBuilder> builders)
+    {
+        return ThemeComposer.MergeOverLegacy(ThemeComposer.Build(context, builders));
     }
 
     public static async Task<IReadOnlyList<string>> Generate(IReadOnlyList<StyleBuilder> builders)
     {
         var written = new List<string>();
 
-        foreach (var theme in (await LoadAll()))
+        foreach (var theme in await BuiltIn.LoadAll())
         {
             if (ThemeGenerator.Write(ComposeImported(theme, builders), GetGeneratedPath(theme)))
             {
@@ -54,20 +62,15 @@ public static class ThemeLibrary
 
     public static async Task<IReadOnlyList<string>> FindStale(IReadOnlyList<StyleBuilder> builders)
     {
-        return (await LoadAll())
+        return (await BuiltIn.LoadAll())
             .Where(theme => !ThemeGenerator.IsCurrent(ComposeImported(theme, builders), GetGeneratedPath(theme)))
             .Select(GetGeneratedPath)
             .ToList();
     }
 
-    private static IContentSource OpenSource()
-    {
-        return new FolderContentSource(ProjectSettings.GlobalizePath(ThemeFolder));
-    }
-
     private static Theme ComposeImported(ResolvedTheme theme, IEnumerable<StyleBuilder> builders)
     {
-        return ThemeComposer.MergeOverLegacy(ThemeComposer.Build(ThemeContext.FromImported(theme, ThemeFolder), builders));
+        return Compose(ThemeContext.FromImported(theme, ThemeFolder), builders);
     }
 
     private static string GetGeneratedPath(ResolvedTheme theme)

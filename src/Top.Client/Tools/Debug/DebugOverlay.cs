@@ -1,10 +1,13 @@
 using System;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Messages;
 using Top.Client.Tools.Debug.MapOverlays;
 using Top.Client.Tools.Debug.Packets;
 using Top.Client.Tools.Debug.Performance;
 using Top.Client.Tools.Debug.ServerPaths;
+using Top.Client.Tools.Debug.Themes;
+using Top.Client.UI.Theming;
 
 namespace Top.Client.Tools.Debug;
 
@@ -20,11 +23,17 @@ public partial class DebugOverlay : CanvasLayer
 
     private IServerConnection _connection = null!;
 
+    private ActiveTheme _activeTheme = null!;
+
+    private ClientSettings _settings = null!;
+
     public PacketLog PacketLog { get; } = new PacketLog();
 
-    public void Setup(IServerConnection connection)
+    public void Setup(IServerConnection connection, ActiveTheme activeTheme, ClientSettings settings)
     {
         _connection = connection;
+        _activeTheme = activeTheme;
+        _settings = settings;
     }
 
     public override void _Ready()
@@ -47,7 +56,11 @@ public partial class DebugOverlay : CanvasLayer
             new MapOverlayFeature("Blocked cells", (grid, walkability) => new BlockedCellMeshBuilder(grid, walkability))
         ];
 
-        _menu.Setup(_features);
+        var themePicker = new ThemePicker();
+
+        themePicker.Setup(_activeTheme, _settings);
+
+        _menu.Setup(_features, themePicker);
 
         AddWindow(_menu);
     }

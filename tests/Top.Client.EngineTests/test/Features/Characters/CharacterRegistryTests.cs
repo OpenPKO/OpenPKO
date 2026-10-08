@@ -7,6 +7,7 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models.Gltf;
+using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Characters;
@@ -63,6 +64,15 @@ public class CharacterRegistryTests
             0, 0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
     }
 
+    private static ActiveTheme StartNavy()
+    {
+        var activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
+
+        activeTheme.Start(ThemeLibrary.NavyId);
+
+        return activeTheme;
+    }
+
     private async Task<CharacterRegistry> CreateRegistry()
     {
         var content = TestContent.ServerContent;
@@ -74,7 +84,7 @@ public class CharacterRegistryTests
         _characterRoot.AddChild(camera);
 
         return new CharacterRegistry(_characterRoot, GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn"), camera,
-            new InputGate(), await tables.ReadCharacters(), content.ModelFactory, await tables.ReadRigs(),
+            new InputGate(), StartNavy(), await tables.ReadCharacters(), content.ModelFactory, await tables.ReadRigs(),
             await tables.ReadActionSets(), await tables.ReadItems(), await tables.ReadShips(),
             await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath));
     }
