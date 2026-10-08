@@ -27,13 +27,15 @@ namespace Top.Conversion.Pipeline
     /// cursor key, each unique frame once from left to right, with steps for
     /// the play order when the file has a seq chunk, the duration of each step
     /// in milliseconds and a hotspot for each frame when they differ, and
-    /// writes cursors.json beside them in the shape of the cursors group of a
-    /// theme. The output root is the theme folder, so image paths are relative
-    /// to it.
+    /// replaces the cursors group of the theme.json beside them, and nothing
+    /// else in that file. The output root is the theme folder, so image paths
+    /// are relative to it.
     /// </summary>
     public class CursorConverter(ConversionSettings settings)
     {
         private const string Extension = ".ani";
+
+        private const string GroupName = "cursors";
 
         private const double MillisecondsPerJiffy = 1000.0 / 60;
 
@@ -220,19 +222,68 @@ namespace Top.Conversion.Pipeline
             return new RgbaImage(stripWidth, height, pixels);
         }
 
+
         private void WriteMetadata(IReadOnlyList<(string Key, JObject Entry)> entries)
         {
+            var path = settings.Output.ThemeFile;
+            var text = File.Exists(path) ? File.ReadAllText(path) : "{\n}\n";
             var lines = entries.Select(entry =>
-                $"    {JsonConvert.ToString(entry.Key)}: {entry.Entry.ToString(Formatting.None)}");
-            var text = new StringBuilder()
-                .Append("{\n  \"cursors\": {\n")
-                .Append(string.Join(",\n", lines))
-                .Append("\n  }\n}\n")
-                .ToString();
-            var path = settings.Output.CursorMetadata;
+                $"\t{JsonConvert.ToString(entry.Key)}: {entry.Entry.ToString(Formatting.None)}");
+            var group = "{\n" + string.Join(",\n", lines) + "\n  }";
 
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, text);
+            File.WriteAllText(path, ReplaceGroup(text, group));
+        }
+
+        private static string ReplaceGroup(string text, string group)
+        {
+            using var reader = new JsonTextReader(new StringReader(text));
+
+            while (reader.Read())
+            {
+                if (reader.TokenType != JsonToken.PropertyName || reader.Depth != 1 ||
+                    (string)reader.Value != GroupName)
+                {
+                    continue;
+                }
+
+                reader.Read();
+
+                if (reader.TokenType != JsonToken.StartObject)
+                {
+                    throw new InvalidDataException($"the {GroupName} property of the theme file is not an object");
+                }
+
+                var start = IndexAfterToken(text, reader) - 1;
+
+                reader.Skip();
+
+                return text.Substring(0, start) + group + text.Substring(IndexAfterToken(text, reader));
+            }
+
+            var close = text.LastIndexOf('}');
+
+            if (close < 0)
+            {
+                throw new InvalidDataException("the theme file is not a JSON object");
+            }
+
+            var before = text.Substring(0, close).TrimEnd();
+            var separator = before.EndsWith("{") ? "" : ",";
+
+            return $"{before}{separator}\n  \"{GroupName}\": {group}\n{text.Substring(close)}";
+        }
+
+        private static int IndexAfterToken(string text, JsonTextReader reader)
+        {
+            var lineStart = 0;
+
+            for (var line = 1; line < reader.LineNumber; line++)
+            {
+                lineStart = text.IndexOf('\n', lineStart) + 1;
+            }
+
+            return lineStart + reader.LinePosition;
         }
     }
 }

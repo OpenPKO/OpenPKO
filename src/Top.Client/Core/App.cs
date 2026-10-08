@@ -79,9 +79,11 @@ public partial class App : Node
 
         var themeNotice = _activeTheme.Start(_settings.ThemeId);
 
-        _cursorSkin = new CursorSkin(ThemePaths.BaseFolder);
+        _cursorSkin = new CursorSkin();
 
-        _cursorSkin.Reload();
+        _cursorSkin.Reload(_activeTheme.Context);
+
+        _activeTheme.Changed += () => _cursorSkin.Reload(_activeTheme.Context);
 
         _worldCursorService = new WorldCursorService(_cursorSkin);
 

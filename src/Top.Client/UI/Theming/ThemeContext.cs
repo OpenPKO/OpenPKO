@@ -15,23 +15,31 @@ public class ThemeContext
 
     private readonly Func<string, FontFile> _openFile;
 
+    private readonly Func<string, Image?> _openImage;
+
     private readonly Dictionary<string, FontFile> _files = new();
+
+    private readonly Dictionary<string, Image?> _images = new();
 
     private readonly Dictionary<(FontKey Key, FontWeight Weight, int GlyphSpacing), FontVariation> _fonts = new();
 
     private Godot.Collections.Array<Font>? _fallbacks;
 
-    private ThemeContext(ResolvedTheme theme, Func<string, FontFile> openFile)
+    private ThemeContext(ResolvedTheme theme, Func<string, FontFile> openFile, Func<string, Image?> openImage)
     {
         _theme = theme;
         _openFile = openFile;
+        _openImage = openImage;
     }
 
     public static async Task<IReadOnlyDictionary<string, byte[]>> ReadFiles(ResolvedTheme theme, IContentSource source)
     {
         var files = new Dictionary<string, byte[]>();
 
-        foreach (var path in theme.Values.Values.OfType<ThemeFontSource>().SelectMany(font => font.Paths).Distinct())
+        var fontPaths = theme.Values.Values.OfType<ThemeFontSource>().SelectMany(font => font.Paths);
+        var cursorPaths = theme.Values.Values.OfType<ThemeCursor>().Select(cursor => cursor.ImagePath);
+
+        foreach (var path in fontPaths.Concat(cursorPaths).Distinct())
         {
             files[path] = await source.Read(path);
         }
@@ -41,12 +49,13 @@ public class ThemeContext
 
     public static ThemeContext FromBytes(ResolvedTheme theme, IReadOnlyDictionary<string, byte[]> files)
     {
-        return new ThemeContext(theme, path => CreateFontFile(files[path]));
+        return new ThemeContext(theme, path => CreateFontFile(files[path]), path => CreateImage(files[path]));
     }
 
     public static ThemeContext FromImported(ResolvedTheme theme, string resourceFolder)
     {
-        return new ThemeContext(theme, path => GD.Load<FontFile>($"{resourceFolder}/{path}"));
+        return new ThemeContext(theme, path => GD.Load<FontFile>($"{resourceFolder}/{path}"),
+            path => GD.Load<Texture2D>($"{resourceFolder}/{path}")?.GetImage());
     }
 
     public Color Get(ColorKey key)
@@ -62,6 +71,22 @@ public class ThemeContext
     public ThemeShadow Get(ShadowKey key)
     {
         return _theme.Get(key);
+    }
+
+    public ThemeCursor Get(CursorStateKey key)
+    {
+        return _theme.Get(key);
+    }
+
+    public Image? OpenImage(string path)
+    {
+        if (!_images.TryGetValue(path, out var image))
+        {
+            image = _openImage(path);
+            _images[path] = image;
+        }
+
+        return image;
     }
 
     public Font Get(FontKey key, FontWeight weight, int glyphSpacing = 0)
@@ -107,6 +132,13 @@ public class ThemeContext
         }
 
         return file;
+    }
+
+    private static Image? CreateImage(byte[] data)
+    {
+        var image = new Image();
+
+        return image.LoadPngFromBuffer(data) == Error.Ok ? image : null;
     }
 
     private static FontFile CreateFontFile(byte[] data)

@@ -54,6 +54,16 @@
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Text of a disabled control on a window, for example a disabled secondary button."
         },
+        "text.label": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Quiet detail text on windows, for example the error code under a popup message."
+        },
+        "text.placeholder": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Placeholder text in an empty field."
+        },
         "text.on-accent": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
@@ -123,6 +133,136 @@
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Border of a disabled secondary button. Without a value it takes control.border."
+        },
+        "control.text.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a disabled plain button or check box, and the text of a field that cannot be edited."
+        },
+        "control.icon": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The mark of a check box that is not checked, and the clear button of a field."
+        },
+        "control.checked": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The mark of a check box that is checked."
+        },
+        "button.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a plain button at rest, for example the Sort button of the inventory."
+        },
+        "button.background.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a plain button under the pointer and while it is pressed."
+        },
+        "button.background.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a disabled plain button."
+        },
+        "button.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a plain button at rest."
+        },
+        "button.border.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a plain button under the pointer and while it is pressed."
+        },
+        "button.border.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a disabled plain button."
+        },
+        "field.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a text field."
+        },
+        "field.background.read-only": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a text field that cannot be edited."
+        },
+        "field.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a text field."
+        },
+        "field.border.read-only": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a text field that cannot be edited."
+        },
+        "field.selection": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the selected text in a field."
+        },
+        "scroll-bar.track": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The track of a scroll bar."
+        },
+        "scroll-bar.thumb": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of a scroll bar that moves, at rest."
+        },
+        "scroll-bar.thumb.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of a scroll bar that moves, under the pointer."
+        },
+        "scroll-bar.thumb.pressed": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of a scroll bar that moves, while it is dragged."
+        },
+        "window.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of windows and popups."
+        },
+        "window.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of windows and popups."
+        },
+        "window.header.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the title bar of a window, over the window background."
+        },
+        "window.header.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line under the title bar of a window."
+        },
+        "window.divider": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line above the footer of a window."
+        },
+        "shadow.window.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under windows, for example the inventory."
+        },
+        "shadow.modal.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under a popup that blocks the screen, for example a confirm popup."
+        },
+        "scrim": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Layer that dims the screen behind a popup that blocks the screen."
         },
         "focus.ring": {
           "type": "string",
@@ -218,7 +358,51 @@
               }
             }
           ],
-          "description": "Body text and the text of buttons in popups and windows. A wider face can overflow fixed slots."
+          "description": "Body text, window titles, field text and the text of buttons in popups and windows. A wider face can overflow fixed slots."
+        },
+        "mono": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "regular": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "semibold": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "Codes and numbers that must line up, for example the error code under a popup message. A wider face can overflow fixed slots."
         },
         "caps": {
           "oneOf": [
@@ -320,6 +504,21 @@
           "minimum": 0,
           "description": "Corner radius of buttons, in pixels. A value larger than half the height gives fully round ends."
         },
+        "radius.control": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of plain buttons, check boxes, fields and their focus rings, in pixels."
+        },
+        "radius.window": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of windows and popups, in pixels."
+        },
+        "radius.scroll-bar": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of the track and the moving part of a scroll bar, in pixels."
+        },
         "border.width": {
           "type": "number",
           "minimum": 0,
@@ -352,6 +551,52 @@
             }
           },
           "description": "Offset and size of the shadow under controls that stand above a scene background, for example a primary button on a scene, in pixels."
+        },
+        "shadow.window": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under windows, for example the inventory, in pixels."
+        },
+        "shadow.modal": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under a popup that blocks the screen, for example a confirm popup, in pixels."
         }
       }
     },

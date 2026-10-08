@@ -51,9 +51,11 @@ namespace Top.Conversion.Tests.Pipeline
             return Path.Combine(_client.OutputRoot, "cursors", key + ".png");
         }
 
+        private string ThemeFilePath => Path.Combine(_client.OutputRoot, "theme.json");
+
         private JObject ReadCursors()
         {
-            return (JObject)JObject.Parse(File.ReadAllText(Path.Combine(_client.OutputRoot, "cursors.json")))
+            return (JObject)JObject.Parse(File.ReadAllText(ThemeFilePath))
                 ["cursors"];
         }
 
@@ -270,6 +272,92 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(PngPixels.Read(StripPath("block")).At(0, 0), Is.EqualTo(Green));
             Assert.That(JToken.DeepEquals(ReadCursors()["block"],
                 JObject.Parse("""{ "image": "cursors/block.png", "frame": [4, 4], "hotspot": [1, 3] }""")));
+        }
+
+        [Test]
+        public void Without_a_theme_file_the_run_writes_one_with_the_cursors_group()
+        {
+            AddCursor("normal.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Red)));
+
+            Convert();
+
+            Assert.That(File.Exists(Path.Combine(_client.OutputRoot, "cursors.json")), Is.False);
+            Assert.That(ReadCursors()["normal"]!["image"]!.Value<string>(), Is.EqualTo("cursors/normal.png"));
+        }
+
+        [Test]
+        public void A_run_changes_only_the_cursors_group_of_the_theme_file()
+        {
+            const string before = """
+                {
+                  "id": "top:base",
+                	"shapes": { "radius.button": 999 },
+
+                """;
+            const string after = """
+                ,
+                  "fonts": {
+                	"body": { "file": "a.ttf" }
+                  }
+                }
+
+                """;
+
+            Directory.CreateDirectory(_client.OutputRoot);
+            File.WriteAllText(ThemeFilePath,
+                before + "\"cursors\": { \"stale\": { \"image\": \"x.png\" } }" + after);
+            AddCursor("normal.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Red)));
+
+            Convert();
+
+            var text = File.ReadAllText(ThemeFilePath);
+
+            Assert.That(text, Does.StartWith(before + "\"cursors\": {"));
+            Assert.That(text, Does.EndWith("}" + after));
+            Assert.That(ReadCursors().Properties().Select(property => property.Name), Is.EqualTo(new[] { "normal" }));
+        }
+
+        [Test]
+        public void A_theme_file_without_a_cursors_group_gets_the_group_and_keeps_the_rest()
+        {
+            Directory.CreateDirectory(_client.OutputRoot);
+            File.WriteAllText(ThemeFilePath, "{ \"id\": \"top:base\" }");
+            AddCursor("normal.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Red)));
+
+            Convert();
+
+            var theme = JObject.Parse(File.ReadAllText(ThemeFilePath));
+
+            Assert.That(theme["id"]!.Value<string>(), Is.EqualTo("top:base"));
+            Assert.That(theme["cursors"]!["normal"], Is.Not.Null);
+        }
+
+        [TestCase("{ \"cursors\": null }")]
+        [TestCase("{ \"cursors\": [] }")]
+        [TestCase("")]
+        public void A_theme_file_that_cannot_hold_the_group_fails_and_stays_as_it_is(string content)
+        {
+            Directory.CreateDirectory(_client.OutputRoot);
+            File.WriteAllText(ThemeFilePath, content);
+            AddCursor("normal.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Red)));
+
+            Assert.Throws<InvalidDataException>(() => Convert());
+            Assert.That(File.ReadAllText(ThemeFilePath), Is.EqualTo(content));
+        }
+
+        [Test]
+        public void A_second_run_leaves_the_theme_file_as_it_is()
+        {
+            AddCursor("normal.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Red)));
+            AddCursor("wait.ani", AnimatedCursorBytes.Write(new AnimatedCursorFrame(Green)));
+
+            Convert();
+
+            var first = File.ReadAllText(ThemeFilePath);
+
+            Convert();
+
+            Assert.That(File.ReadAllText(ThemeFilePath), Is.EqualTo(first));
         }
 
         [Test]

@@ -11,7 +11,7 @@ namespace Top.Client.Tests.UI.Cursors
         [SetUp]
         public void CreateService()
         {
-            _service = new WorldCursorService(new CursorSkin("res://"));
+            _service = new WorldCursorService(new CursorSkin());
         }
 
         [Test]

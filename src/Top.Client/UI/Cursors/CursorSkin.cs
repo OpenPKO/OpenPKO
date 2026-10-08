@@ -1,15 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using System.Linq;
 using Godot;
+using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.UI.Cursors;
 
-public class CursorSkin(string themeFolder)
+public class CursorSkin
 {
-    private const string MetadataFile = "theme.json";
-
     private static readonly Input.CursorShape[] Shapes = Enum.GetValues<Input.CursorShape>();
 
     private readonly Dictionary<CursorKey, Image[]?> _frames = [];
@@ -20,6 +19,8 @@ public class CursorSkin(string themeFolder)
 
     private bool _isReplacingEveryShape;
 
+    private ThemeContext? _context;
+
     private CursorEntries? _entries;
 
     private int _scaleFactor;
@@ -28,8 +29,9 @@ public class CursorSkin(string themeFolder)
 
     private bool _isWatchingTree;
 
-    public void Reload()
+    public void Reload(ThemeContext? context)
     {
+        _context = context;
         _entries = null;
         _frames.Clear();
         _shown.Clear();
@@ -43,19 +45,13 @@ public class CursorSkin(string themeFolder)
 
         WatchTree();
 
-        if (ReadEntries() is not { } entries)
+        if (context == null)
         {
             return;
         }
 
-        if (entries.Resolve(CursorKey.Normal) == null)
-        {
-            Log.Error($"the theme in {themeFolder} has no {CursorKey.Normal} cursor");
-
-            return;
-        }
-
-        _entries = entries;
+        _entries = CursorEntries.Create(
+            ThemeRegistry.All.OfType<CursorStateKey>().ToDictionary(key => key.Name, context.Get), _scaleFactor);
 
         foreach (var shape in Shapes)
         {
@@ -104,25 +100,23 @@ public class CursorSkin(string themeFolder)
 
     private Image[]? CutFrames(CursorEntry entry)
     {
-        var imagePath = themeFolder + entry.Image;
-
-        if (ResourceLoader.Load<Texture2D>(imagePath)?.GetImage() is not { } image)
+        if (_context!.OpenImage(entry.ImagePath) is not { } image)
         {
-            Log.Error($"cursor image {imagePath} did not load");
+            Log.Error($"cursor image {entry.ImagePath} did not load");
 
             return null;
         }
 
-        var frameCount = Math.Max(1, image.GetWidth() / Math.Max(1, entry.Frame.X));
+        var frameCount = Math.Max(1, image.GetWidth() / Math.Max(1, entry.FrameSize.X));
         var frames = new Image[frameCount];
 
         for (var i = 0; i < frameCount; i++)
         {
-            frames[i] = image.GetRegion(new Rect2I(new Vector2I(i * entry.Frame.X, 0), entry.Frame));
+            frames[i] = image.GetRegion(new Rect2I(new Vector2I(i * entry.FrameSize.X, 0), entry.FrameSize));
 
             if (_scaleFactor > 1)
             {
-                frames[i].Resize(entry.Frame.X * _scaleFactor, entry.Frame.Y * _scaleFactor,
+                frames[i].Resize(entry.FrameSize.X * _scaleFactor, entry.FrameSize.Y * _scaleFactor,
                     Image.Interpolation.Nearest);
             }
         }
@@ -147,7 +141,7 @@ public class CursorSkin(string themeFolder)
     {
         if (CursorEntries.ScaleFactorFor(GetWindowHeight()) != _scaleFactor)
         {
-            Reload();
+            Reload(_context);
         }
     }
 
@@ -189,30 +183,6 @@ public class CursorSkin(string themeFolder)
         if (_shown.Remove(shape))
         {
             Input.SetCustomMouseCursor(null, shape);
-        }
-    }
-
-    private CursorEntries? ReadEntries()
-    {
-        var path = themeFolder + MetadataFile;
-
-        if (!FileAccess.FileExists(path))
-        {
-            Log.Error($"no cursor metadata at {path}");
-
-            return null;
-        }
-
-        try
-        {
-            return CursorEntries.Read(FileAccess.GetFileAsString(path), _scaleFactor);
-        }
-        catch (Exception exception) when (exception is JsonException or KeyNotFoundException
-                                              or InvalidOperationException)
-        {
-            Log.Error($"cursor metadata at {path} did not read", exception);
-
-            return null;
         }
     }
 }

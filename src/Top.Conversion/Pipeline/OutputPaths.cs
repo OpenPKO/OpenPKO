@@ -32,7 +32,7 @@ namespace Top.Conversion.Pipeline
 
         public static string CursorContentPath(string key) => $"cursors/{Lower(key)}.png";
 
-        public string CursorMetadata => At("cursors.json");
+        public string ThemeFile => At("theme.json");
 
         public string TextureDir(string kind) => Path.Combine(root, "textures", Lower(kind));
 

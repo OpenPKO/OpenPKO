@@ -270,6 +270,67 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
+        public async Task A_theme_that_gives_one_cursor_key_changes_only_that_cursor()
+        {
+            var parent = Base();
+
+            parent["cursors"]![ThemeRegistry.CursorDrag.Name] = Cursor("cursors/drag.png");
+
+            var child = Child();
+
+            child["cursors"] = new JsonObject { [ThemeRegistry.CursorWait.Name] = Cursor("cursors/wait.png") };
+
+            var parentTheme = await LoadOne(parent, Child(), "base/cursors/drag.png");
+            var childTheme = await LoadOne(parent, child, "base/cursors/drag.png", "child/cursors/wait.png");
+
+            foreach (var key in ThemeRegistry.All.OfType<CursorStateKey>().Where(key => key != ThemeRegistry.CursorWait))
+            {
+                AssertSameCursor(childTheme.Get(key), parentTheme.Get(key), key.Name);
+            }
+
+            Assert.That(childTheme.Get(ThemeRegistry.CursorWait).ImagePath, Is.EqualTo("child/cursors/wait.png"));
+            Assert.That(parentTheme.Get(ThemeRegistry.CursorWait).ImagePath, Is.EqualTo("base/" + CursorPath));
+        }
+
+        [Test]
+        public async Task A_theme_that_gives_only_the_normal_cursor_shows_it_for_every_cursor_key()
+        {
+            var theme = await LoadOne(Base(), Child());
+
+            foreach (var key in ThemeRegistry.All.OfType<CursorStateKey>())
+            {
+                AssertSameCursor(theme.Get(key), theme.Get(ThemeRegistry.CursorNormal), key.Name);
+            }
+        }
+
+        [Test]
+        public async Task A_cursor_with_a_duration_for_each_step_and_another_number_of_steps_is_not_selectable()
+        {
+            var parent = Base();
+            var cursor = Cursor(CursorPath);
+
+            cursor["steps"] = new JsonArray(0, 1);
+            cursor["ms"] = new JsonArray(100, 100, 100);
+            parent["cursors"]![ThemeRegistry.CursorWait.Name] = cursor;
+
+            using var log = new CaptureLog();
+
+            Assert.That(await ThemeLoader.Load(Source(parent, Child())), Is.Empty);
+            Assert.That(log.Errors, Has.Some.Contain("same number of steps"));
+        }
+
+        [Test]
+        public async Task The_files_of_a_theme_include_the_images_of_its_cursors()
+        {
+            var source = Source(Base(), Child());
+            var theme = await LoadOne(Base(), Child());
+
+            var files = await ThemeContext.ReadFiles(theme, source);
+
+            Assert.That(files.Keys, Does.Contain("base/" + CursorPath));
+        }
+
+        [Test]
         public async Task A_theme_with_no_normal_cursor_is_not_selectable()
         {
             var parent = Base();
@@ -380,6 +441,15 @@ namespace Top.Client.Tests.UI.Theming
             Assert.That(log.Errors, Is.Empty);
 
             return themes.Single();
+        }
+
+        private static void AssertSameCursor(ThemeCursor actual, ThemeCursor expected, string key)
+        {
+            Assert.That(actual.ImagePath, Is.EqualTo(expected.ImagePath), key);
+            Assert.That(actual.FrameSize, Is.EqualTo(expected.FrameSize), key);
+            Assert.That(actual.Hotspots, Is.EqualTo(expected.Hotspots), key);
+            Assert.That(actual.Steps, Is.EqualTo(expected.Steps), key);
+            Assert.That(actual.Durations, Is.EqualTo(expected.Durations), key);
         }
 
         private static MemoryContentSource Source(JsonObject parent, JsonObject child, params string[] files)

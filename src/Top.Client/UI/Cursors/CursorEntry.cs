@@ -1,27 +1,26 @@
 using System.Collections.Generic;
 using Godot;
+using Top.Client.UI.Theming;
 
 namespace Top.Client.UI.Cursors;
 
-public class CursorEntry(
-    string image,
-    Vector2I frame,
-    IReadOnlyList<Vector2I> hotspots,
-    IReadOnlyList<int>? steps,
-    IReadOnlyList<int>? durations,
-    int scaleFactor = 1)
+public class CursorEntry(ThemeCursor cursor, int scaleFactor = 1)
 {
-    public string Image { get; } = image;
+    private readonly IReadOnlyList<int>? _steps = cursor.Steps;
 
-    public Vector2I Frame { get; } = frame;
+    private readonly IReadOnlyList<int>? _durations = cursor.Durations;
 
-    public IReadOnlyList<Vector2I> Hotspots { get; } = hotspots;
+    public string ImagePath { get; } = cursor.ImagePath;
+
+    public Vector2I FrameSize { get; } = cursor.FrameSize;
+
+    public IReadOnlyList<Vector2I> Hotspots { get; } = cursor.Hotspots;
 
     public CursorPose PoseAt(int frameCount, long elapsedMilliseconds)
     {
-        var stepCount = steps?.Count ?? frameCount;
+        var stepCount = _steps?.Count ?? frameCount;
 
-        if (durations == null || stepCount == 0)
+        if (_durations == null || stepCount == 0)
         {
             return CreatePose(0);
         }
@@ -57,12 +56,12 @@ public class CursorEntry(
 
     private int DurationOf(int step)
     {
-        return durations!.Count == 1 ? durations[0] : durations[step];
+        return _durations!.Count == 1 ? _durations[0] : _durations[step];
     }
 
     private CursorPose CreatePose(int step)
     {
-        var frameIndex = steps?[step] ?? step;
+        var frameIndex = _steps?[step] ?? step;
 
         var hotspot = Hotspots.Count == 1 ? Hotspots[0] : Hotspots[frameIndex];
 

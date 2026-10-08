@@ -1,45 +1,51 @@
-using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Theming;
 
 namespace Top.Client.Tests.UI.Cursors
 {
     public class CursorEntriesTests
     {
-        private static readonly CursorEntries Entries = CursorEntries.Read("""
+        private static readonly CursorEntries Entries = CreateEntries();
+
+        private static CursorEntries CreateEntries(int scaleFactor = 1)
+        {
+            return CursorEntries.Create(new Dictionary<string, ThemeCursor>
             {
-              "cursors": {
-                "normal": { "image": "cursors/normal.png", "frame": [32, 32], "hotspot": [0, 0] },
-                "pick": { "image": "cursors/pick.png", "frame": [32, 24], "hotspot": [5, 7] },
-                "skill": { "image": "cursors/skill.png", "frame": [32, 32], "hotspot": [15, 15],
-                           "steps": [0, 1, 2, 1], "ms": 100 },
-                "search": { "image": "cursors/search.png", "frame": [32, 32], "hotspot": [4, 4],
-                            "steps": [0, 1, 2], "ms": [100, 50, 200] },
-                "wait": { "image": "cursors/wait.png", "frame": [32, 32], "hotspot": [16, 16], "ms": 100 },
-                "repair": { "image": "cursors/repair.png", "frame": [32, 32], "hotspot": [[9, 20], [3, 4], [5, 6]],
-                            "ms": 100 },
-                "board": { "image": "cursors/board.png", "frame": [32, 32], "hotspot": [[1, 1], [2, 2]],
-                           "steps": [0, 1, 0], "ms": [100, 100, 100] }
-              }
-            }
-            """);
+                ["normal"] = Cursor("cursors/normal.png", [32, 32], [[0, 0]]),
+                ["pick"] = Cursor("cursors/pick.png", [32, 24], [[5, 7]]),
+                ["skill"] = Cursor("cursors/skill.png", [32, 32], [[15, 15]], [0, 1, 2, 1], [100]),
+                ["search"] = Cursor("cursors/search.png", [32, 32], [[4, 4]], [0, 1, 2], [100, 50, 200]),
+                ["wait"] = Cursor("cursors/wait.png", [32, 32], [[16, 16]], null, [100]),
+                ["repair"] = Cursor("cursors/repair.png", [32, 32], [[9, 20], [3, 4], [5, 6]], null, [100]),
+                ["board"] = Cursor("cursors/board.png", [32, 32], [[1, 1], [2, 2]], [0, 1, 0], [100, 100, 100])
+            }, scaleFactor);
+        }
+
+        private static ThemeCursor Cursor(string image, int[] frame, int[][] hotspots, int[]? steps = null,
+            int[]? durations = null)
+        {
+            return new ThemeCursor(image, new Vector2I(frame[0], frame[1]),
+                hotspots.Select(hotspot => new Vector2I(hotspot[0], hotspot[1])).ToArray(), steps, durations);
+        }
 
         [Test]
         public void A_declared_key_resolves_to_its_own_entry()
         {
             var entry = Entries.Resolve(CursorKey.Pick);
 
-            Assert.That(entry?.Image, Is.EqualTo("cursors/pick.png"));
-            Assert.That(entry?.Frame, Is.EqualTo(new Vector2I(32, 24)));
+            Assert.That(entry?.ImagePath, Is.EqualTo("cursors/pick.png"));
+            Assert.That(entry?.FrameSize, Is.EqualTo(new Vector2I(32, 24)));
             Assert.That(entry?.Hotspots, Is.EqualTo(new[] { new Vector2I(5, 7) }));
         }
 
         [Test]
         public void A_key_that_the_theme_does_not_declare_resolves_to_normal()
         {
-            Assert.That(Entries.Resolve(CursorKey.Attack)?.Image, Is.EqualTo("cursors/normal.png"));
+            Assert.That(Entries.Resolve(CursorKey.Attack)?.ImagePath, Is.EqualTo("cursors/normal.png"));
         }
 
         [Test]
@@ -47,7 +53,7 @@ namespace Top.Client.Tests.UI.Cursors
         {
             var fishing = new CursorKey("fishing", new CursorKey("rod", CursorKey.Pick));
 
-            Assert.That(Entries.Resolve(fishing)?.Image, Is.EqualTo("cursors/pick.png"));
+            Assert.That(Entries.Resolve(fishing)?.ImagePath, Is.EqualTo("cursors/pick.png"));
         }
 
         [Test]
@@ -55,13 +61,13 @@ namespace Top.Client.Tests.UI.Cursors
         {
             var fishing = new CursorKey("fishing", CursorKey.Attack);
 
-            Assert.That(Entries.Resolve(fishing)?.Image, Is.EqualTo("cursors/normal.png"));
+            Assert.That(Entries.Resolve(fishing)?.ImagePath, Is.EqualTo("cursors/normal.png"));
         }
 
         [Test]
         public void A_theme_without_normal_resolves_an_undeclared_key_to_nothing()
         {
-            var entries = CursorEntries.Read("""{ "cursors": {} }""");
+            var entries = CursorEntries.Create(new Dictionary<string, ThemeCursor>());
 
             Assert.That(entries.Resolve(CursorKey.Normal), Is.Null);
         }
@@ -153,7 +159,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void A_theme_without_normal_has_no_pose_for_an_undeclared_key()
         {
-            var entries = CursorEntries.Read("""{ "cursors": {} }""");
+            var entries = CursorEntries.Create(new Dictionary<string, ThemeCursor>());
 
             Assert.That(entries.PoseAt(CursorKey.Attack, 1, 0), Is.Null);
         }
@@ -182,7 +188,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void The_hotspot_of_a_single_value_is_scaled_by_the_scale_factor()
         {
-            var entries = ReadScaled(2);
+            var entries = CreateEntries(2);
 
             Assert.That(entries.PoseAt(CursorKey.Pick, 1, 0)!.Value.Hotspot, Is.EqualTo(new Vector2I(10, 14)));
         }
@@ -190,7 +196,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void The_hotspot_of_each_frame_is_scaled_by_the_scale_factor()
         {
-            var entries = ReadScaled(3);
+            var entries = CreateEntries(3);
 
             Assert.That(entries.PoseAt(CursorKey.Repair, 3, 0)!.Value.Hotspot, Is.EqualTo(new Vector2I(27, 60)));
             Assert.That(entries.PoseAt(CursorKey.Repair, 3, 100)!.Value.Hotspot, Is.EqualTo(new Vector2I(9, 12)));
@@ -199,38 +205,16 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void The_scale_factor_does_not_change_the_frame_size_or_the_hotspots_of_the_entry()
         {
-            var entry = ReadScaled(2).Resolve(CursorKey.Pick);
+            var entry = CreateEntries(2).Resolve(CursorKey.Pick);
 
-            Assert.That(entry?.Frame, Is.EqualTo(new Vector2I(32, 24)));
+            Assert.That(entry?.FrameSize, Is.EqualTo(new Vector2I(32, 24)));
             Assert.That(entry?.Hotspots, Is.EqualTo(new[] { new Vector2I(5, 7) }));
         }
 
         [Test]
         public void A_set_keeps_its_scale_factor()
         {
-            Assert.That(ReadScaled(4).ScaleFactor, Is.EqualTo(4));
-        }
-
-        private static CursorEntries ReadScaled(int scaleFactor)
-        {
-            return CursorEntries.Read("""
-                {
-                  "cursors": {
-                    "pick": { "image": "cursors/pick.png", "frame": [32, 24], "hotspot": [5, 7] },
-                    "repair": { "image": "cursors/repair.png", "frame": [32, 32], "hotspot": [[9, 20], [3, 4], [5, 6]],
-                                "ms": 100 }
-                  }
-                }
-                """, scaleFactor);
-        }
-
-        [Test]
-        public void Durations_that_do_not_match_the_steps_do_not_read()
-        {
-            Assert.Throws<InvalidOperationException>(() => CursorEntries.Read("""
-                { "cursors": { "normal": { "image": "n.png", "frame": [1, 1], "hotspot": [0, 0],
-                                           "steps": [0, 1], "ms": [100, 100, 100] } } }
-                """));
+            Assert.That(CreateEntries(4).ScaleFactor, Is.EqualTo(4));
         }
 
         [Test]
