@@ -40,12 +40,12 @@ layout_mode = 1
 [node name="Fields" type="VBoxContainer" parent="Block/Pages/Form/Body" index="0"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_type_variation = &"VBoxGap16"
 
 [node name="Account" type="VBoxContainer" parent="Block/Pages/Form/Body/Fields"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"VBoxGap8"
 
 [node name="Label" type="Label" parent="Block/Pages/Form/Body/Fields/Account"]
 layout_mode = 2
@@ -60,7 +60,7 @@ theme_type_variation = &"SceneField"
 [node name="Password" type="VBoxContainer" parent="Block/Pages/Form/Body/Fields"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"VBoxGap8"
 
 [node name="Label" type="Label" parent="Block/Pages/Form/Body/Fields/Password"]
 layout_mode = 2
@@ -101,7 +101,7 @@ layout_mode = 1
 [node name="Line" type="HBoxContainer" parent="Block/Pages/Connecting/Body" index="0"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_type_variation = &"HBoxGap12"
 alignment = 2
 
 [node name="Diamond" parent="Block/Pages/Connecting/Body/Line" instance=ExtResource("5_diamond")]
@@ -110,7 +110,7 @@ size_flags_vertical = 4
 
 [node name="Text" type="Label" parent="Block/Pages/Connecting/Body/Line"]
 layout_mode = 2
-theme_type_variation = &"StepMessage"
+theme_type_variation = &"SceneText"
 
 [node name="Cancel" type="Button" parent="Block/Pages/Connecting/Actions" index="0"]
 layout_mode = 2

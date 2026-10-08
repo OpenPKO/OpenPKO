@@ -3,7 +3,7 @@ using Top.Client.UI.Buttons;
 
 namespace Top.Client.Features.MainMenu.Lists;
 
-public partial class AddRow : CaptionButton
+public partial class ListActionRow : CaptionButton
 {
     private const float BorderWidth = 1f;
 

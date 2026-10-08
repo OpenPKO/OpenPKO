@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Servers/Widgets/ServerLine.cs" id="1_server_line"]
+
+[node name="ServerLine" type="MarginContainer" node_paths=PackedStringArray("ServerLabel", "AddressLabel", "Separator", "AccountLabel")]
+visible = false
+mouse_filter = 2
+script = ExtResource("1_server_line")
+ServerLabel = NodePath("Layout/Server")
+AddressLabel = NodePath("Layout/Address")
+Separator = NodePath("Layout/Separator")
+AccountLabel = NodePath("Layout/Account")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap12"
+
+[node name="MarkSlot" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Mark" type="Panel" parent="Layout/MarkSlot"]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
+pivot_offset = Vector2(4, 4)
+rotation = 0.7853982
+mouse_filter = 2
+theme_type_variation = &"ServerLineMark"
+
+[node name="Server" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"NameServerLineText"
+uppercase = true
+
+[node name="Address" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"DetailServerLineText"
+
+[node name="Separator" type="Label" parent="Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"DetailServerLineText"
+text = "·"
+
+[node name="Account" type="Label" parent="Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"ServerLineText"

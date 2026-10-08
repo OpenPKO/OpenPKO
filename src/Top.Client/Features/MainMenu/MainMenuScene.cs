@@ -32,7 +32,7 @@ public partial class MainMenuScene : Node
 
     [Export] public Control ScreenSlot { get; set; } = null!;
 
-    [Export] public Control SmallWordmark { get; set; } = null!;
+    [Export] public Control SmallLogo { get; set; } = null!;
 
     [Export] public MessagePopup MessagePopup { get; set; } = null!;
 
@@ -94,7 +94,7 @@ public partial class MainMenuScene : Node
 
     private void ShowMenu()
     {
-        ShowScreen<Menu.MainMenuScreen>(MainMenuScreen, showsWordmark: false, screen =>
+        ShowScreen<Menu.MainMenuScreen>(MainMenuScreen, showsLogo: false, screen =>
         {
             screen.Setup(_serverStore.LastServer);
 
@@ -130,7 +130,7 @@ public partial class MainMenuScene : Node
 
     private void ShowServers()
     {
-        ShowScreen<ServersScreen>(ServersScreen, showsWordmark: true, screen =>
+        ShowScreen<ServersScreen>(ServersScreen, showsLogo: true, screen =>
         {
             screen.Setup(_serverStore);
 
@@ -175,7 +175,7 @@ public partial class MainMenuScene : Node
 
     private void ShowAccounts(ServerEntry server)
     {
-        ShowScreen<Accounts.AccountsScreen>(AccountsScreen, showsWordmark: true, screen =>
+        ShowScreen<Accounts.AccountsScreen>(AccountsScreen, showsLogo: true, screen =>
         {
             screen.Setup(_serverStore, server);
 
@@ -187,7 +187,7 @@ public partial class MainMenuScene : Node
 
     private void ShowLogin(ServerEntry server, string accountName)
     {
-        ShowScreen<Login.LoginScreen>(LoginScreen, showsWordmark: true, screen =>
+        ShowScreen<Login.LoginScreen>(LoginScreen, showsLogo: true, screen =>
         {
             screen.Setup(_connection, server, accountName);
 
@@ -222,7 +222,7 @@ public partial class MainMenuScene : Node
         GetTree().Quit();
     }
 
-    private void ShowScreen<TScreen>(PackedScene packed, bool showsWordmark, Action<TScreen> setup)
+    private void ShowScreen<TScreen>(PackedScene packed, bool showsLogo, Action<TScreen> setup)
         where TScreen : Screen
     {
         if (packed?.Instantiate() is not TScreen screen)
@@ -251,7 +251,7 @@ public partial class MainMenuScene : Node
         _fade = CreateTween().SetParallel();
 
         _fade.TweenProperty(screen, "modulate:a", 1f, FadeSeconds);
-        _fade.TweenProperty(SmallWordmark, "modulate:a", showsWordmark ? 1f : 0f, FadeSeconds);
+        _fade.TweenProperty(SmallLogo, "modulate:a", showsLogo ? 1f : 0f, FadeSeconds);
 
         if (leaving is null)
         {

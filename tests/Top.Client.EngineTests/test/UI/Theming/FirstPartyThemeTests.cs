@@ -5,8 +5,13 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Lobby.Select;
+using Top.Client.Features.Lobby.Select.Widgets;
+using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Lists;
+using Top.Client.Features.MainMenu.Menu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Fields;
@@ -39,7 +44,21 @@ public partial class FirstPartyThemeTests
         "res://Features/MainMenu/Lists/ConfirmListRow.tscn",
         "res://Features/MainMenu/Servers/Widgets/ServerRow.tscn",
         "res://Features/MainMenu/Accounts/AccountRow.tscn",
-        "res://Features/World/GameMenu.tscn"
+        "res://Features/World/GameMenu.tscn",
+        "res://Features/MainMenu/MainMenuScene.tscn",
+        "res://Features/MainMenu/StepBlock.tscn",
+        "res://Features/MainMenu/StepPage.tscn",
+        "res://Features/MainMenu/Menu/MainMenuScreen.tscn",
+        "res://Features/MainMenu/Menu/ContinueButton.tscn",
+        "res://Features/MainMenu/Login/LoginScreen.tscn",
+        "res://Features/MainMenu/Accounts/AccountsScreen.tscn",
+        "res://Features/MainMenu/Servers/ServersScreen.tscn",
+        "res://Features/MainMenu/Servers/ServerForm.tscn",
+        "res://Features/MainMenu/Servers/Widgets/ServerLine.tscn",
+        "res://Features/Lobby/Select/CharacterSelectScreen.tscn",
+        "res://Features/Lobby/Select/Forms/SecurityCodeForm.tscn",
+        "res://Features/Lobby/Select/Forms/DeleteCharacterForm.tscn",
+        "res://Features/Lobby/Select/Widgets/StandNameplate.tscn"
     ];
 
     private static readonly string[] MigratedTypes =
@@ -51,7 +70,13 @@ public partial class FirstPartyThemeTests
         "SceneActionDanger", "RowIconButton", "RowIconButtonDanger", "SceneField", "SceneFieldCode", "SceneFieldLabel",
         "FilterField", "FilterIcon", "FilterClear", "WindowCodeField", "WindowMenu", "WindowMenuItem", "ListRow",
         "ListRowTitle", "ListRowMeta", "ListRowMetaMono", "ListRowDiamond", "InlineConfirm", "InlineConfirmText",
-        "InlineConfirmDanger", "InlineConfirmKeep", "ListScrollBar", "ListHint"
+        "InlineConfirmDanger", "InlineConfirmKeep", "ListScrollBar", "ListHint", "SceneText", "SceneBackground",
+        "SceneDim", "SceneError", "StepTitle", "StepSubtitle", "StepMessage", "StepLine", "StepLineMono",
+        "VersionLabel", "WordmarkTitle", "WordmarkTitleSmall", "WordmarkCaption", "WordmarkCaptionSmall",
+        "ContinueIcon", "ContinueCaption", "ContinueDetail", "FormPanel", "FormTitle", "FormField", "FormFieldMono",
+        "FormFieldLabel", "ServerLine", "ServerLineServer", "ServerLineAddress", "ServerLineSeparator",
+        "ServerLineDiamond", "HeaderAccount", "HeaderAction", "HeaderDivider", "HeaderIcon", "HeaderText",
+        "Nameplate", "NameplateSelected", "NameplateFaded", "NameplateName", "NameplateMeta", "NameplateDiamond"
     ];
 
     private static readonly string[] ButtonBoxNames = ["normal", "hover", "pressed", "disabled", "focus"];
@@ -216,7 +241,39 @@ public partial class FirstPartyThemeTests
             [InlineConfirmationStyle.Panel] = "PanelContainer",
             [InlineConfirmationStyle.Question] = "Label",
             [FadingListStyle.ScrollBar] = "VScrollBar",
-            [FadingListStyle.EmptyHint] = "Label"
+            [FadingListStyle.EmptyHint] = "Label",
+            [SceneTextStyle.Text] = "Label",
+            [SceneTextStyle.TitleText] = SceneTextStyle.Text,
+            [SceneTextStyle.SecondaryText] = SceneTextStyle.Text,
+            [SceneTextStyle.MonoSecondaryText] = SceneTextStyle.SecondaryText,
+            [SceneTextStyle.ErrorText] = SceneTextStyle.Text,
+            [LogoStyle.Title] = "Label",
+            [LogoStyle.SmallTitle] = LogoStyle.Title,
+            [LogoStyle.Caption] = "Label",
+            [LogoStyle.SmallCaption] = LogoStyle.Caption,
+            [ContinueButtonStyle.Icon] = IconStyle.Icon,
+            [ContinueButtonStyle.Caption] = "Label",
+            [ContinueButtonStyle.Detail] = "Label",
+            [ServerFormStyle.Panel] = "PanelContainer",
+            [ServerFormStyle.Title] = "Label",
+            [ServerFormStyle.FieldLabel] = SceneFieldStyle.Label,
+            [ServerFormStyle.Field] = SceneFieldStyle.Field,
+            [ServerFormStyle.MonoField] = ServerFormStyle.Field,
+            [ServerLineStyle.Text] = "Label",
+            [ServerLineStyle.NameText] = ServerLineStyle.Text,
+            [ServerLineStyle.DetailText] = ServerLineStyle.Text,
+            [ServerLineStyle.Mark] = "Panel",
+            [CharacterSelectStyle.Scrim] = "Panel",
+            [CharacterSelectStyle.HeaderAccountName] = "Label",
+            [CharacterSelectStyle.HeaderDivider] = "Panel",
+            [CharacterSelectStyle.HeaderSceneAction] = SceneActionStyle.Action,
+            [CharacterSelectStyle.HeaderActionIcon] = IconStyle.Icon,
+            [StandNameplateStyle.Plate] = "PanelContainer",
+            [StandNameplateStyle.SelectedPlate] = StandNameplateStyle.Plate,
+            [StandNameplateStyle.FadedPlate] = StandNameplateStyle.Plate,
+            [StandNameplateStyle.Name] = "Label",
+            [StandNameplateStyle.Detail] = "Label",
+            [StandNameplateStyle.Mark] = "Panel"
         };
 
         foreach (var variation in bases)
@@ -273,6 +330,46 @@ public partial class FirstPartyThemeTests
                     .IsTrue();
             }
         }
+    }
+
+    [TestCase]
+    public async Task Each_base_label_variation_is_a_complete_label()
+    {
+        var theme = await BuildNavy();
+        var labels = new[]
+        {
+            SceneTextStyle.Text, LogoStyle.Title, LogoStyle.Caption, ContinueButtonStyle.Caption,
+            ContinueButtonStyle.Detail, ServerFormStyle.Title, ServerLineStyle.Text,
+            CharacterSelectStyle.HeaderAccountName, StandNameplateStyle.Name, StandNameplateStyle.Detail
+        };
+
+        foreach (var label in labels)
+        {
+            AssertThat(theme.HasColor("font_color", label)).OverrideFailureMessage($"{label} has no colour").IsTrue();
+            AssertThat(theme.HasFont("font", label)).OverrideFailureMessage($"{label} has no font").IsTrue();
+            AssertThat(theme.HasFontSize("font_size", label))
+                .OverrideFailureMessage($"{label} has no font size")
+                .IsTrue();
+        }
+    }
+
+    [TestCase]
+    public async Task A_scene_text_takes_its_shadow_from_the_scene_text_keys()
+    {
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
+        var label = AutoFree(new Label
+        {
+            Theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders),
+            ThemeTypeVariation = SceneTextStyle.TitleText
+        })!;
+        var shadow = loaded!.Theme.Get(ThemeRegistry.SceneTextShadow);
+
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(label);
+
+        AssertThat(label.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.SceneTextPrimary));
+        AssertThat(label.GetThemeColor("font_shadow_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.SceneTextShadowColor));
+        AssertThat(label.GetThemeConstant("shadow_offset_y")).IsEqual((int)shadow.Offset.Y);
+        AssertThat(label.GetThemeConstant("shadow_outline_size")).IsEqual(shadow.Size);
     }
 
     [TestCase]

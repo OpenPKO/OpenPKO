@@ -72,7 +72,7 @@ public static class SceneFieldStyle
             CreateLineStyleBox(Colors.Transparent, context.Get(ThemeRegistry.AccentNormal), radius, 0));
     }
 
-    private static StyleBoxFlat CreateLineStyleBox(Color background, Color line, int radius, int horizontalMargin)
+    public static StyleBoxFlat CreateLineStyleBox(Color background, Color line, int radius, int horizontalMargin)
     {
         return new StyleBoxFlat
         {

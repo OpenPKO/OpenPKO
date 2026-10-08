@@ -19,10 +19,10 @@ gradient = SubResource("Gradient_scrim")
 width = 260
 height = 1
 
-[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallWordmark", "MessagePopup", "ExitPopup")]
+[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallLogo", "MessagePopup", "ExitPopup")]
 script = ExtResource("1_scene")
 ScreenSlot = NodePath("Ui/Root/ScreenSlot")
-SmallWordmark = NodePath("Ui/Root/SmallWordmark")
+SmallLogo = NodePath("Ui/Root/SmallLogo")
 MessagePopup = NodePath("Ui/Root/MessagePopup")
 ExitPopup = NodePath("Ui/Root/ExitPopup")
 MainMenuScreen = ExtResource("2_menu")
@@ -53,16 +53,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Background" type="Panel" parent="Ui/Root" unique_id=934811257]
-visible = false
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"SceneBackground"
-
 [node name="Scrim" type="TextureRect" parent="Ui/Root" unique_id=1596886927]
 layout_mode = 1
 anchors_preset = 11
@@ -84,7 +74,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SmallWordmark" type="VBoxContainer" parent="Ui/Root" unique_id=586926134]
+[node name="SmallLogo" type="VBoxContainer" parent="Ui/Root" unique_id=586926134]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 0
 offset_left = 120.0
@@ -92,14 +82,14 @@ offset_top = 64.0
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Caption" type="Label" parent="Ui/Root/SmallWordmark" unique_id=917288767]
+[node name="Caption" type="Label" parent="Ui/Root/SmallLogo" unique_id=917288767]
 layout_mode = 2
-theme_type_variation = &"WordmarkCaptionSmall"
+theme_type_variation = &"SmallLogoCaption"
 text = "TALES OF"
 
-[node name="Title" type="Label" parent="Ui/Root/SmallWordmark" unique_id=1628975345]
+[node name="Title" type="Label" parent="Ui/Root/SmallLogo" unique_id=1628975345]
 layout_mode = 2
-theme_type_variation = &"WordmarkTitleSmall"
+theme_type_variation = &"SmallLogoTitle"
 text = "Pirates"
 
 [node name="Version" type="Label" parent="Ui/Root" unique_id=792753148]
@@ -110,7 +100,7 @@ anchor_bottom = 1.0
 offset_left = 40.0
 offset_bottom = -28.0
 grow_vertical = 0
-theme_type_variation = &"VersionLabel"
+theme_type_variation = &"MonoSecondarySceneText"
 script = ExtResource("9_version")
 
 [node name="MessagePopup" parent="Ui/Root" unique_id=1713795409 instance=ExtResource("7_message_popup")]

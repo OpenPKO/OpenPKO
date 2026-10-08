@@ -300,6 +300,76 @@ public static class ThemeRegistry
         "shadow.selection-mark.color",
         "Colour of the glow around the selection mark of a menu item.");
 
+    public static readonly ColorKey SceneTextError = new(
+        "scene.text.error",
+        "Error text on scenes, for example a wrong security code under the code fields.");
+
+    public static readonly ColorKey SceneScrim = new(
+        "scene.scrim",
+        "Layer that dims a scene behind a form on the scene, the same role as scrim on windows. For example the security code form on the character select screen.");
+
+    public static readonly ColorKey SceneHeaderDivider = new(
+        "scene.header.divider",
+        "Line between the account and the log out button at the top of the character select screen.");
+
+    public static readonly ColorKey SceneServerLineName = new(
+        "scene.server-line.name",
+        "Server name in the line above a menu step and under the account name on the character select screen.");
+
+    public static readonly ColorKey SceneFormBackground = new(
+        "scene.form.background",
+        "Background of a form on a scene, for example the form that adds a server.");
+
+    public static readonly ColorKey SceneFormBorder = new(
+        "scene.form.border",
+        "Border of a form on a scene. The title of the form uses accent.normal.");
+
+    public static readonly ColorKey SceneFormFieldBackground = new(
+        "scene.form.field.background",
+        "Background of a text field in a form on a scene.",
+        SceneFieldBackground);
+
+    public static readonly ColorKey SceneFormFieldBorder = new(
+        "scene.form.field.border",
+        "Line under a text field in a form on a scene.",
+        SceneFieldBorder);
+
+    public static readonly ColorKey SceneStandNameplateBackground = new(
+        "scene.stand-nameplate.background",
+        "Background of the nameplate over a character on the character select screen.",
+        SceneRowBackground);
+
+    public static readonly ColorKey SceneStandNameplateBackgroundSelected = new(
+        "scene.stand-nameplate.background.selected",
+        "Background of the nameplate over the selected character.",
+        SceneRowBackgroundSelected);
+
+    public static readonly ColorKey SceneStandNameplateBackgroundFaded = new(
+        "scene.stand-nameplate.background.faded",
+        "Background of the nameplates of the other characters while a form is open on the character select screen.");
+
+    public static readonly ColorKey SceneStandNameplateBorder = new(
+        "scene.stand-nameplate.border",
+        "Border of the nameplate over a character on the character select screen.",
+        SceneRowBorder);
+
+    public static readonly ColorKey SceneStandNameplateBorderSelected = new(
+        "scene.stand-nameplate.border.selected",
+        "Border of the nameplate over the selected character.",
+        SceneRowBorderSelected);
+
+    public static readonly ColorKey SceneStandNameplateBorderFaded = new(
+        "scene.stand-nameplate.border.faded",
+        "Border of the nameplates of the other characters while a form is open on the character select screen.");
+
+    public static readonly ColorKey SceneTextShadowColor = new(
+        "shadow.scene-text.color",
+        "Colour of the shadow under large text on scenes, for example the step titles and the wordmark.");
+
+    public static readonly ColorKey SceneTextSmallShadowColor = new(
+        "shadow.scene-text.small.color",
+        "Colour of the shadow under small text on scenes, for example the server line and an error line.");
+
     public static readonly ColorKey WorldText = new(
         "world.text",
         "Text over the 3D world, for example the name of a character on its nameplate.");
@@ -336,12 +406,17 @@ public static class ThemeRegistry
     public static readonly FontKey Mono = new(
         "mono",
         "Codes and numbers that must line up, for example the error code under a popup message. A wider face can overflow fixed slots.",
-        [FontWeight.Medium]);
+        [FontWeight.Medium, FontWeight.SemiBold]);
 
     public static readonly FontKey Caps = new(
         "caps",
         "Upper-case words, for example the buttons, menu items and field labels on a scene. A wider face can overflow fixed slots.",
         [FontWeight.SemiBold, FontWeight.Bold]);
+
+    public static readonly FontKey Display = new(
+        "display",
+        "The wordmark and the titles of scene steps, for example Security code. A wider face can overflow fixed slots.",
+        [FontWeight.ExtraBold]);
 
     public static readonly FontKey World = new(
         "world",
@@ -473,6 +548,14 @@ public static class ThemeRegistry
         "feed",
         "NPC feed state.");
 
+    public static readonly ShadowKey SceneTextShadow = new(
+        "shadow.scene-text",
+        "Offset and outline size of the shadow under large text on scenes, in pixels.");
+
+    public static readonly ShadowKey SceneTextSmallShadow = new(
+        "shadow.scene-text.small",
+        "Offset and outline size of the shadow under small text on scenes, in pixels.");
+
     public static readonly ShadowKey DropdownShadow = new(
         "shadow.dropdown",
         "Offset and size of the shadow under a dropdown menu, in pixels.");
@@ -504,12 +587,18 @@ public static class ThemeRegistry
         SceneRowBackground, SceneRowBackgroundSelected, SceneRowBorder, SceneRowBorderSelected, SceneRowBorderDashed,
         SceneScrollBarThumb, SceneScrollBarThumbHover, SceneScrollBarThumbPressed,
         SelectionMarkShadowColor,
+        SceneTextError, SceneScrim, SceneHeaderDivider, SceneServerLineName,
+        SceneFormBackground, SceneFormBorder, SceneFormFieldBackground, SceneFormFieldBorder,
+        SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
+        SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
+        SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
         HealthHigh, HealthMiddle, HealthLow,
-        Body, Mono, Caps, World,
+        Body, Mono, Caps, Display, World,
         ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, BorderWidth,
         FocusRingWidth,
-        RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
+        RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow, SceneTextShadow,
+        SceneTextSmallShadow,
         CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
         CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed

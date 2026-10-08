@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/MainMenu/StepBlock.cs" id="1_block"]
-[ext_resource type="Script" path="res://Features/MainMenu/Servers/Widgets/ServerLine.cs" id="2_server_line"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Servers/Widgets/ServerLine.tscn" id="2_server_line"]
 
 [node name="StepBlock" type="VBoxContainer" node_paths=PackedStringArray("ServerLine", "Subtitle", "Pages")]
 anchors_preset = 3
@@ -16,7 +16,7 @@ offset_bottom = -110.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 28
+theme_type_variation = &"VBoxGap24"
 script = ExtResource("1_block")
 ServerLine = NodePath("Header/ServerLine")
 Subtitle = NodePath("Header/Subtitle")
@@ -25,68 +25,21 @@ Pages = NodePath("Pages")
 [node name="Header" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_type_variation = &"VBoxGap4"
 
-[node name="ServerLine" type="MarginContainer" parent="Header" node_paths=PackedStringArray("ServerLabel", "AddressLabel", "Separator", "AccountLabel")]
-visible = false
+[node name="ServerLine" parent="Header" instance=ExtResource("2_server_line")]
 layout_mode = 2
 size_flags_horizontal = 0
-mouse_filter = 2
 theme_override_constants/margin_bottom = 4
-script = ExtResource("2_server_line")
-ServerLabel = NodePath("Layout/Server")
-AddressLabel = NodePath("Layout/Address")
-Separator = NodePath("Layout/Separator")
-AccountLabel = NodePath("Layout/Account")
-
-[node name="Layout" type="HBoxContainer" parent="Header/ServerLine"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="DiamondSlot" type="Control" parent="Header/ServerLine/Layout"]
-custom_minimum_size = Vector2(8, 8)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Diamond" type="Panel" parent="Header/ServerLine/Layout/DiamondSlot"]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
-pivot_offset = Vector2(4, 4)
-rotation = 0.7853982
-mouse_filter = 2
-theme_type_variation = &"ServerLineDiamond"
-
-[node name="Server" type="Label" parent="Header/ServerLine/Layout"]
-layout_mode = 2
-theme_type_variation = &"ServerLineServer"
-uppercase = true
-
-[node name="Address" type="Label" parent="Header/ServerLine/Layout"]
-layout_mode = 2
-theme_type_variation = &"ServerLineAddress"
-
-[node name="Separator" type="Label" parent="Header/ServerLine/Layout"]
-visible = false
-layout_mode = 2
-theme_type_variation = &"ServerLineSeparator"
-text = "·"
-
-[node name="Account" type="Label" parent="Header/ServerLine/Layout"]
-visible = false
-layout_mode = 2
-theme_type_variation = &"ServerLine"
 
 [node name="Title" type="Label" parent="Header"]
 layout_mode = 2
-theme_type_variation = &"StepTitle"
+theme_type_variation = &"TitleSceneText"
 
 [node name="Subtitle" type="Label" parent="Header"]
 visible = false
 layout_mode = 2
-theme_type_variation = &"StepSubtitle"
+theme_type_variation = &"MonoSecondarySceneText"
 
 [node name="Pages" type="Control" parent="."]
 layout_mode = 2

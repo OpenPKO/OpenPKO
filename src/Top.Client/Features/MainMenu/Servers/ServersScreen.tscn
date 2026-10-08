@@ -43,7 +43,7 @@ text = "Servers"
 layout_mode = 1
 
 [node name="Body" parent="Block/Pages/List" index="0"]
-theme_override_constants/separation = 6
+theme_type_variation = &"VBoxGap4"
 
 [node name="FilterBar" type="MarginContainer" parent="Block/Pages/List/Body" index="0"]
 visible = false

@@ -8,7 +8,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 28
+theme_type_variation = &"VBoxGap24"
 
 [node name="Body" type="VBoxContainer" parent="."]
 layout_mode = 2

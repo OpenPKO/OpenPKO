@@ -404,6 +404,86 @@
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Colour of the glow around the selection mark of a menu item."
         },
+        "scene.text.error": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Error text on scenes, for example a wrong security code under the code fields."
+        },
+        "scene.scrim": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Layer that dims a scene behind a form on the scene, the same role as scrim on windows. For example the security code form on the character select screen."
+        },
+        "scene.header.divider": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line between the account and the log out button at the top of the character select screen."
+        },
+        "scene.server-line.name": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Server name in the line above a menu step and under the account name on the character select screen."
+        },
+        "scene.form.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a form on a scene, for example the form that adds a server."
+        },
+        "scene.form.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a form on a scene. The title of the form uses accent.normal."
+        },
+        "scene.form.field.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a text field in a form on a scene. Without a value it takes scene.field.background."
+        },
+        "scene.form.field.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line under a text field in a form on a scene. Without a value it takes scene.field.border."
+        },
+        "scene.stand-nameplate.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the nameplate over a character on the character select screen. Without a value it takes scene.row.background."
+        },
+        "scene.stand-nameplate.background.selected": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the nameplate over the selected character. Without a value it takes scene.row.background.selected."
+        },
+        "scene.stand-nameplate.background.faded": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the nameplates of the other characters while a form is open on the character select screen."
+        },
+        "scene.stand-nameplate.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the nameplate over a character on the character select screen. Without a value it takes scene.row.border."
+        },
+        "scene.stand-nameplate.border.selected": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the nameplate over the selected character. Without a value it takes scene.row.border.selected."
+        },
+        "scene.stand-nameplate.border.faded": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the nameplates of the other characters while a form is open on the character select screen."
+        },
+        "shadow.scene-text.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under large text on scenes, for example the step titles and the wordmark."
+        },
+        "shadow.scene-text.small.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under small text on scenes, for example the server line and an error line."
+        },
         "world.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
@@ -482,6 +562,9 @@
                     },
                     "bold": {
                       "type": "string"
+                    },
+                    "extrabold": {
+                      "type": "string"
                     }
                   }
                 }
@@ -525,6 +608,9 @@
                       "type": "string"
                     },
                     "bold": {
+                      "type": "string"
+                    },
+                    "extrabold": {
                       "type": "string"
                     }
                   }
@@ -570,6 +656,9 @@
                     },
                     "bold": {
                       "type": "string"
+                    },
+                    "extrabold": {
+                      "type": "string"
                     }
                   }
                 }
@@ -577,6 +666,53 @@
             }
           ],
           "description": "Upper-case words, for example the buttons, menu items and field labels on a scene. A wider face can overflow fixed slots."
+        },
+        "display": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "regular": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "semibold": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "string"
+                    },
+                    "extrabold": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "The wordmark and the titles of scene steps, for example Security code. A wider face can overflow fixed slots."
         },
         "world": {
           "oneOf": [
@@ -613,6 +749,9 @@
                       "type": "string"
                     },
                     "bold": {
+                      "type": "string"
+                    },
+                    "extrabold": {
                       "type": "string"
                     }
                   }
@@ -783,6 +922,52 @@
             }
           },
           "description": "Offset and size of the glow around the selection mark of a menu item, in pixels."
+        },
+        "shadow.scene-text": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and outline size of the shadow under large text on scenes, in pixels."
+        },
+        "shadow.scene-text.small": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and outline size of the shadow under small text on scenes, in pixels."
         }
       }
     },

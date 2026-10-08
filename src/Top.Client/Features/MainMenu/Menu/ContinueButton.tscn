@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Menu/ContinueButton.cs" id="1_continue"]
+
+[node name="ContinueButton" type="Button" node_paths=PackedStringArray("Layout", "Detail")]
+custom_minimum_size = Vector2(0, 60)
+theme_type_variation = &"ScenePrimaryButton"
+script = ExtResource("1_continue")
+Layout = NodePath("Layout")
+Detail = NodePath("Layout/Row/Detail")
+
+[node name="Layout" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 24
+
+[node name="Row" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap12"
+
+[node name="Icon" type="Label" parent="Layout/Row"]
+layout_mode = 2
+theme_type_variation = &"ContinueButtonIcon"
+text = "play_arrow"
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="Layout/Row"]
+layout_mode = 2
+theme_type_variation = &"ContinueButtonCaption"
+text = "CONTINUE"
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Layout/Row"]
+layout_mode = 2
+theme_type_variation = &"ContinueButtonDetail"
+vertical_alignment = 1

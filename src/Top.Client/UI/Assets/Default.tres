@@ -4,7 +4,7 @@
 [ext_resource type="FontFile" uid="uid://c4nnvtqeug3bc" path="res://UI/Theming/Themes/base/fonts/Barlow-Medium.ttf" id="2_barlow_medium"]
 [ext_resource type="FontFile" uid="uid://kwfmtfaj3jdx" path="res://UI/Theming/Themes/base/fonts/Barlow-SemiBold.ttf" id="3_barlow_semibold"]
 [ext_resource type="FontFile" uid="uid://duu6a02vjoryu" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-Bold.ttf" id="4_barlow_condensed_bold"]
-[ext_resource type="FontFile" uid="uid://b3ufg7il4qkxh" path="res://UI/Assets/Fonts/Cinzel-Variable.ttf" id="5_cinzel"]
+[ext_resource type="FontFile" uid="uid://b3ufg7il4qkxh" path="res://UI/Theming/Themes/base/fonts/Cinzel-Variable.ttf" id="5_cinzel"]
 [ext_resource type="FontFile" uid="uid://cgp5bgei22r7a" path="res://UI/Theming/Themes/base/fonts/JetBrainsMono-Variable.ttf" id="7_jetbrains_mono"]
 [ext_resource type="FontFile" uid="uid://2xem80wje3tb" path="res://UI/Theming/Themes/base/fonts/Barlow-Bold.ttf" id="8_barlow_bold"]
 [ext_resource type="FontFile" uid="uid://c3di5l1dd1yon" path="res://UI/Theming/Themes/base/fonts/BarlowCondensed-SemiBold.ttf" id="9_barlow_condensed_semibold"]
@@ -19,10 +19,6 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-
-[sub_resource type="FontVariation" id="FontVariation_caps_bold_scene"]
-base_font = ExtResource("4_barlow_condensed_bold")
-spacing_glyph = 3
 
 [sub_resource type="FontVariation" id="FontVariation_mono_medium"]
 base_font = ExtResource("7_jetbrains_mono")
@@ -42,38 +38,6 @@ draw_center = false
 border_width_top = 1
 border_color = Color(0.165, 0.169, 0.176, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus_scene_field"]
-draw_center = false
-border_width_bottom = 2
-border_color = Color(1, 0.827, 0.361, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_form_field"]
-content_margin_left = 12.0
-content_margin_right = 12.0
-bg_color = Color(0, 0, 0, 0.25)
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.45)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_form_panel"]
-content_margin_left = 20.0
-content_margin_top = 18.0
-content_margin_right = 20.0
-content_margin_bottom = 18.0
-bg_color = Color(0.024, 0.078, 0.118, 0.6)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.827, 0.361, 0.45)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
 [sub_resource type="FontVariation" id="FontVariation_hud_mono_bold"]
 base_font = ExtResource("7_jetbrains_mono")
 variation_opentype = {
@@ -82,9 +46,6 @@ variation_opentype = {
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_game_menu_dim"]
 bg_color = Color(0.016, 0.039, 0.063, 0.62)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_divider"]
-bg_color = Color(1, 1, 1, 0.35)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_fairy_orb"]
 bg_color = Color(1, 1, 1, 1)
@@ -614,9 +575,6 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_server_line_diamond"]
-bg_color = Color(1, 0.827, 0.361, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_background"]
 bg_color = Color(0.031, 0.102, 0.149, 1)
 
@@ -683,74 +641,8 @@ shadow_color = Color(0, 0, 0, 0.18)
 shadow_size = 23
 shadow_offset = Vector2(0, 10)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nameplate"]
-content_margin_left = 21.0
-content_margin_top = 11.0
-content_margin_right = 21.0
-content_margin_bottom = 11.0
-bg_color = Color(0.024, 0.078, 0.118, 0.62)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.16)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nameplate_diamond"]
-bg_color = Color(1, 0.827, 0.361, 1)
-shadow_color = Color(1, 0.827, 0.361, 0.4)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nameplate_faded"]
-content_margin_left = 21.0
-content_margin_top = 11.0
-content_margin_right = 21.0
-content_margin_bottom = 11.0
-bg_color = Color(0.039, 0.063, 0.094, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.06)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nameplate_selected"]
-content_margin_left = 21.0
-content_margin_top = 11.0
-content_margin_right = 21.0
-content_margin_bottom = 11.0
-bg_color = Color(0.235, 0.188, 0.047, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.827, 0.361, 0.75)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_background"]
-bg_color = Color(0.063, 0.078, 0.094, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scene_dim"]
-bg_color = Color(0.016, 0.039, 0.063, 0.72)
-
 [sub_resource type="FontVariation" id="FontVariation_section_caps"]
 base_font = ExtResource("4_barlow_condensed_bold")
-spacing_glyph = 2
-
-[sub_resource type="FontVariation" id="FontVariation_server_line"]
-base_font = ExtResource("7_jetbrains_mono")
-variation_opentype = {
-2003265652: 600
-}
 spacing_glyph = 2
 
 [sub_resource type="FontVariation" id="FontVariation_cinzel_extra_bold"]
@@ -808,30 +700,11 @@ bg_color = Color(1, 0.827, 0.361, 0.07)
 border_width_bottom = 1
 border_color = Color(0.302, 0.263, 0.157, 1)
 
-[sub_resource type="FontVariation" id="FontVariation_wordmark_caption"]
-base_font = ExtResource("8_barlow_bold")
-spacing_glyph = 7
-
-[sub_resource type="FontVariation" id="FontVariation_wordmark_caption_small"]
-base_font = ExtResource("8_barlow_bold")
-spacing_glyph = 5
-
 [resource]
 default_font = ExtResource("1_barlow_regular")
 default_font_size = 14
 CharacterPreview/base_type = &"Panel"
 CharacterPreview/styles/panel = SubResource("StyleBoxFlat_character_preview")
-ContinueCaption/base_type = &"Label"
-ContinueCaption/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-ContinueCaption/font_sizes/font_size = 24
-ContinueCaption/fonts/font = SubResource("FontVariation_caps_bold_scene")
-ContinueDetail/base_type = &"Label"
-ContinueDetail/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-ContinueDetail/font_sizes/font_size = 18
-ContinueDetail/fonts/font = ExtResource("2_barlow_medium")
-ContinueIcon/base_type = &"Icon"
-ContinueIcon/colors/font_color = Color(0.11, 0.086, 0.016, 1)
-ContinueIcon/font_sizes/font_size = 30
 CountLabel/base_type = &"Label"
 CountLabel/colors/font_color = Color(0.949, 0.953, 0.957, 0.6)
 CountLabel/font_sizes/font_size = 11
@@ -842,29 +715,6 @@ CurrencyAmount/font_sizes/font_size = 14
 CurrencyAmount/fonts/font = SubResource("FontVariation_mono_semibold")
 CurrencyRow/base_type = &"PanelContainer"
 CurrencyRow/styles/panel = SubResource("StyleBoxFlat_currency_row")
-FormField/base_type = &"LineEdit"
-FormField/colors/caret_color = Color(1, 1, 1, 1)
-FormField/colors/font_color = Color(1, 1, 1, 1)
-FormField/colors/font_selected_color = Color(1, 1, 1, 1)
-FormField/colors/font_uneditable_color = Color(1, 1, 1, 0.4)
-FormField/font_sizes/font_size = 19
-FormField/fonts/font = ExtResource("2_barlow_medium")
-FormField/styles/focus = SubResource("StyleBoxFlat_focus_scene_field")
-FormField/styles/normal = SubResource("StyleBoxFlat_form_field")
-FormField/styles/read_only = SubResource("StyleBoxFlat_form_field")
-FormFieldLabel/base_type = &"Label"
-FormFieldLabel/colors/font_color = Color(1, 1, 1, 0.7)
-FormFieldLabel/font_sizes/font_size = 13
-FormFieldLabel/fonts/font = SubResource("FontVariation_caps_semibold_scene")
-FormFieldMono/base_type = &"FormField"
-FormFieldMono/font_sizes/font_size = 17
-FormFieldMono/fonts/font = SubResource("FontVariation_mono_medium")
-FormPanel/base_type = &"PanelContainer"
-FormPanel/styles/panel = SubResource("StyleBoxFlat_form_panel")
-FormTitle/base_type = &"Label"
-FormTitle/colors/font_color = Color(1, 0.827, 0.361, 1)
-FormTitle/font_sizes/font_size = 15
-FormTitle/fonts/font = SubResource("FontVariation_caps_semibold_scene")
 FpsLabel/base_type = &"HudWorldText"
 FpsLabel/colors/font_outline_color = Color(0, 0, 0, 0.6)
 FpsLabel/constants/outline_size = 4
@@ -872,27 +722,6 @@ FpsLabel/font_sizes/font_size = 16
 FpsLabel/fonts/font = SubResource("FontVariation_hud_mono_bold")
 GameMenuDim/base_type = &"Panel"
 GameMenuDim/styles/panel = SubResource("StyleBoxFlat_game_menu_dim")
-HeaderAccount/base_type = &"HeaderText"
-HeaderAccount/font_sizes/font_size = 28
-HeaderAccount/fonts/font = ExtResource("3_barlow_semibold")
-HeaderAction/base_type = &"SceneAction"
-HeaderAction/colors/font_color = Color(1, 1, 1, 0.85)
-HeaderAction/colors/font_focus_color = Color(1, 1, 1, 0.85)
-HeaderAction/font_sizes/font_size = 22
-HeaderDivider/base_type = &"Panel"
-HeaderDivider/styles/panel = SubResource("StyleBoxFlat_header_divider")
-HeaderIcon/base_type = &"Icon"
-HeaderIcon/colors/font_shadow_color = Color(0, 0, 0, 0.24)
-HeaderIcon/constants/shadow_offset_x = 0
-HeaderIcon/constants/shadow_offset_y = 2
-HeaderIcon/constants/shadow_outline_size = 8
-HeaderIcon/font_sizes/font_size = 22
-HeaderText/base_type = &"Label"
-HeaderText/colors/font_color = Color(1, 1, 1, 1)
-HeaderText/colors/font_shadow_color = Color(0, 0, 0, 0.24)
-HeaderText/constants/shadow_offset_x = 0
-HeaderText/constants/shadow_offset_y = 2
-HeaderText/constants/shadow_outline_size = 8
 HudExperienceLabel/base_type = &"Label"
 HudExperienceLabel/colors/font_color = Color(0.961, 0.788, 0.416, 1)
 HudExperienceLabel/colors/font_shadow_color = Color(0, 0, 0, 0.21)
@@ -1256,28 +1085,10 @@ LoadingZoneWord/font_sizes/font_size = 14
 LoadingZoneWord/fonts/font = SubResource("FontVariation_caps_semibold_scene")
 MenuPanel/base_type = &"PanelContainer"
 MenuPanel/styles/panel = SubResource("StyleBoxFlat_menu_panel")
-Nameplate/base_type = &"PanelContainer"
-Nameplate/styles/panel = SubResource("StyleBoxFlat_nameplate")
-NameplateDiamond/base_type = &"Panel"
-NameplateDiamond/styles/panel = SubResource("StyleBoxFlat_nameplate_diamond")
-NameplateFaded/base_type = &"PanelContainer"
-NameplateFaded/styles/panel = SubResource("StyleBoxFlat_nameplate_faded")
-NameplateMeta/base_type = &"Label"
-NameplateMeta/colors/font_color = Color(1, 1, 1, 0.7)
-NameplateMeta/font_sizes/font_size = 15
-NameplateMeta/fonts/font = ExtResource("2_barlow_medium")
-NameplateName/base_type = &"Label"
-NameplateName/colors/font_color = Color(1, 1, 1, 1)
-NameplateName/font_sizes/font_size = 22
-NameplateName/fonts/font = ExtResource("3_barlow_semibold")
-NameplateSelected/base_type = &"PanelContainer"
-NameplateSelected/styles/panel = SubResource("StyleBoxFlat_nameplate_selected")
 PulsingDiamond/base_type = &"Panel"
 PulsingDiamond/styles/panel = SubResource("StyleBoxFlat_loading_diamond")
 PulsingDiamondGlow/base_type = &"Panel"
 PulsingDiamondGlow/styles/panel = SubResource("StyleBoxTexture_loading_diamond_glow")
-SceneBackground/base_type = &"Panel"
-SceneBackground/styles/panel = SubResource("StyleBoxFlat_background")
 SceneConfirmText/base_type = &"Label"
 SceneConfirmText/colors/font_color = Color(1, 1, 1, 0.75)
 SceneConfirmText/colors/font_shadow_color = Color(0, 0, 0, 0.15)
@@ -1295,59 +1106,10 @@ SceneConfirmTitle/constants/shadow_offset_y = 1
 SceneConfirmTitle/constants/shadow_outline_size = 2
 SceneConfirmTitle/font_sizes/font_size = 42
 SceneConfirmTitle/fonts/font = SubResource("FontVariation_menu_item")
-SceneDim/base_type = &"Panel"
-SceneDim/styles/panel = SubResource("StyleBoxFlat_scene_dim")
-SceneError/base_type = &"Label"
-SceneError/colors/font_color = Color(1, 0.702, 0.659, 1)
-SceneError/colors/font_shadow_color = Color(0, 0, 0, 0.18)
-SceneError/constants/shadow_offset_x = 0
-SceneError/constants/shadow_offset_y = 1
-SceneError/constants/shadow_outline_size = 5
-SceneError/font_sizes/font_size = 17
-SceneError/fonts/font = ExtResource("2_barlow_medium")
-SceneText/base_type = &"Label"
-SceneText/colors/font_color = Color(1, 1, 1, 1)
-SceneText/colors/font_shadow_color = Color(0, 0, 0, 0.15)
-SceneText/constants/shadow_offset_x = 0
-SceneText/constants/shadow_offset_y = 2
-SceneText/constants/shadow_outline_size = 10
 SectionLabel/base_type = &"Label"
 SectionLabel/colors/font_color = Color(0.949, 0.953, 0.957, 0.5)
 SectionLabel/font_sizes/font_size = 11
 SectionLabel/fonts/font = SubResource("FontVariation_section_caps")
-ServerLine/base_type = &"Label"
-ServerLine/colors/font_color = Color(1, 1, 1, 1)
-ServerLine/colors/font_shadow_color = Color(0, 0, 0, 0.2)
-ServerLine/constants/shadow_offset_x = 0
-ServerLine/constants/shadow_offset_y = 1
-ServerLine/constants/shadow_outline_size = 5
-ServerLine/font_sizes/font_size = 15
-ServerLine/fonts/font = SubResource("FontVariation_server_line")
-ServerLineAddress/base_type = &"ServerLine"
-ServerLineAddress/colors/font_color = Color(1, 1, 1, 0.55)
-ServerLineDiamond/base_type = &"Panel"
-ServerLineDiamond/styles/panel = SubResource("StyleBoxFlat_server_line_diamond")
-ServerLineSeparator/base_type = &"ServerLine"
-ServerLineSeparator/colors/font_color = Color(1, 1, 1, 0.45)
-ServerLineServer/base_type = &"ServerLine"
-ServerLineServer/colors/font_color = Color(1, 0.902, 0.604, 1)
-StepLine/base_type = &"SceneText"
-StepLine/colors/font_color = Color(1, 1, 1, 0.7)
-StepLine/font_sizes/font_size = 18
-StepLine/fonts/font = ExtResource("2_barlow_medium")
-StepLineMono/base_type = &"StepLine"
-StepLineMono/font_sizes/font_size = 15
-StepLineMono/fonts/font = SubResource("FontVariation_mono_medium")
-StepMessage/base_type = &"SceneText"
-StepMessage/font_sizes/font_size = 24
-StepMessage/fonts/font = ExtResource("2_barlow_medium")
-StepSubtitle/base_type = &"SceneText"
-StepSubtitle/colors/font_color = Color(1, 1, 1, 0.65)
-StepSubtitle/font_sizes/font_size = 15
-StepSubtitle/fonts/font = SubResource("FontVariation_mono_medium")
-StepTitle/base_type = &"SceneText"
-StepTitle/font_sizes/font_size = 60
-StepTitle/fonts/font = SubResource("FontVariation_cinzel_extra_bold")
 Title/base_type = &"Label"
 Title/font_sizes/font_size = 34
 Title/fonts/font = SubResource("FontVariation_cinzel_extra_bold")
@@ -1370,10 +1132,6 @@ ToastText/base_type = &"Label"
 ToastText/colors/font_color = Color(1, 1, 1, 1)
 ToastText/font_sizes/font_size = 18
 ToastText/fonts/font = ExtResource("2_barlow_medium")
-VersionLabel/base_type = &"SceneText"
-VersionLabel/colors/font_color = Color(1, 1, 1, 0.7)
-VersionLabel/font_sizes/font_size = 14
-VersionLabel/fonts/font = SubResource("FontVariation_mono_medium")
 WindowControlIcon/base_type = &"Icon"
 WindowControlIcon/font_sizes/font_size = 17
 WindowDivider/base_type = &"Panel"
@@ -1384,15 +1142,3 @@ WindowNoticeText/base_type = &"Label"
 WindowNoticeText/colors/font_color = Color(1, 0.827, 0.361, 1)
 WindowNoticeText/font_sizes/font_size = 13
 WindowNoticeText/fonts/font = ExtResource("3_barlow_semibold")
-WordmarkCaption/base_type = &"SceneText"
-WordmarkCaption/font_sizes/font_size = 16
-WordmarkCaption/fonts/font = SubResource("FontVariation_wordmark_caption")
-WordmarkCaptionSmall/base_type = &"SceneText"
-WordmarkCaptionSmall/font_sizes/font_size = 12
-WordmarkCaptionSmall/fonts/font = SubResource("FontVariation_wordmark_caption_small")
-WordmarkTitle/base_type = &"SceneText"
-WordmarkTitle/font_sizes/font_size = 116
-WordmarkTitle/fonts/font = SubResource("FontVariation_cinzel_extra_bold")
-WordmarkTitleSmall/base_type = &"SceneText"
-WordmarkTitleSmall/font_sizes/font_size = 44
-WordmarkTitleSmall/fonts/font = SubResource("FontVariation_cinzel_extra_bold")

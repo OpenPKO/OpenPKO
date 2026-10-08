@@ -10,10 +10,6 @@ public partial class StandNameplate : PanelContainer
 
     private static readonly StringName PanelStyle = "panel";
 
-    private static readonly StringName SelectedType = "NameplateSelected";
-
-    private static readonly StringName FadedType = "NameplateFaded";
-
     private StyleBoxFlat _style = new StyleBoxFlat();
 
     private StyleBoxFlat? _normalStyle;
@@ -99,8 +95,8 @@ public partial class StandNameplate : PanelContainer
         RemoveThemeStyleboxOverride(PanelStyle);
 
         _normalStyle = GetThemeStylebox(PanelStyle) as StyleBoxFlat;
-        _selectedStyle = GetThemeStylebox(PanelStyle, SelectedType) as StyleBoxFlat;
-        _fadedStyle = GetThemeStylebox(PanelStyle, FadedType) as StyleBoxFlat;
+        _selectedStyle = GetThemeStylebox(PanelStyle, StandNameplateStyle.SelectedPlate) as StyleBoxFlat;
+        _fadedStyle = GetThemeStylebox(PanelStyle, StandNameplateStyle.FadedPlate) as StyleBoxFlat;
         var shown = _look?.IsRunning() == true ? _style : FindLookStyle();
 
         _style = _normalStyle?.Duplicate() as StyleBoxFlat ?? new StyleBoxFlat();

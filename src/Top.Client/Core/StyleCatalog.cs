@@ -1,6 +1,11 @@
 using System.Collections.Generic;
+using Top.Client.Features.Lobby.Select;
+using Top.Client.Features.Lobby.Select.Widgets;
+using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Lists;
+using Top.Client.Features.MainMenu.Menu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Fields;
@@ -30,6 +35,13 @@ public static class StyleCatalog
         FadingListStyle.Build,
         SceneSearchFieldStyle.Build,
         WindowStyle.Build,
-        PopupStyle.Build
+        PopupStyle.Build,
+        SceneTextStyle.Build,
+        LogoStyle.Build,
+        ContinueButtonStyle.Build,
+        ServerFormStyle.Build,
+        ServerLineStyle.Build,
+        CharacterSelectStyle.Build,
+        StandNameplateStyle.Build
     ];
 }
