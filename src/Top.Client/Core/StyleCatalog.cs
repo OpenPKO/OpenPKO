@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Theming;
 
@@ -8,6 +9,7 @@ public static class StyleCatalog
 {
     public static readonly IReadOnlyList<StyleBuilder> Builders =
     [
+        BaseControlStyle.Build,
         ButtonStyle.Build
     ];
 }

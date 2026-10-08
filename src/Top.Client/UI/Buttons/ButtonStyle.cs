@@ -19,19 +19,19 @@ public static class ButtonStyle
 
     private const int FontSize = 16;
 
-    private const int HorizontalContentMargin = 20;
+    private const int HorizontalContentMargin = Spacing.Space20;
 
-    private const int VerticalContentMargin = 8;
+    private const int VerticalContentMargin = Spacing.Space8;
 
     private const int SceneFontSize = 22;
 
     private const int SceneGlyphSpacing = 3;
 
-    private const int SceneHorizontalContentMargin = 28;
+    private const int SceneHorizontalContentMargin = Spacing.Space24;
 
     private const int SceneVerticalContentMargin = 0;
 
-    private const int SceneFocusExpandMargin = 4;
+    private const int SceneFocusExpandMargin = Spacing.Space4;
 
     private static readonly StringName BaseType = "Button";
 

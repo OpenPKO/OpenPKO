@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -16,6 +17,10 @@ namespace Top.Client.EngineTests.Test.UI.Theming;
 public partial class FirstPartyThemeTests
 {
     private static readonly string[] ClientFolders = ["Core", "Features", "Rendering", "Tools", "UI"];
+
+    private static readonly string[] MigratedScenes = [];
+
+    private static readonly string[] MarginNames = ["margin_left", "margin_top", "margin_right", "margin_bottom"];
 
     [TestCase]
     public async Task Navy_builds_with_no_missing_keys()
@@ -101,6 +106,87 @@ public partial class FirstPartyThemeTests
     }
 
     [TestCase]
+    public async Task Each_layout_variation_derives_from_its_container_and_holds_its_spacing_step()
+    {
+        var theme = await BuildNavy();
+        var gaps = new LayoutVariation[]
+        {
+            new LayoutVariation(BaseControlStyle.HBoxGap4, "HBoxContainer", Spacing.Space4),
+            new LayoutVariation(BaseControlStyle.HBoxGap8, "HBoxContainer", Spacing.Space8),
+            new LayoutVariation(BaseControlStyle.HBoxGap12, "HBoxContainer", Spacing.Space12),
+            new LayoutVariation(BaseControlStyle.HBoxGap16, "HBoxContainer", Spacing.Space16),
+            new LayoutVariation(BaseControlStyle.HBoxGap24, "HBoxContainer", Spacing.Space24),
+            new LayoutVariation(BaseControlStyle.VBoxGap4, "VBoxContainer", Spacing.Space4),
+            new LayoutVariation(BaseControlStyle.VBoxGap8, "VBoxContainer", Spacing.Space8),
+            new LayoutVariation(BaseControlStyle.VBoxGap12, "VBoxContainer", Spacing.Space12),
+            new LayoutVariation(BaseControlStyle.VBoxGap16, "VBoxContainer", Spacing.Space16),
+            new LayoutVariation(BaseControlStyle.VBoxGap24, "VBoxContainer", Spacing.Space24)
+        };
+        var insets = new LayoutVariation[]
+        {
+            new LayoutVariation(BaseControlStyle.Inset8, "MarginContainer", Spacing.Space8),
+            new LayoutVariation(BaseControlStyle.Inset12, "MarginContainer", Spacing.Space12),
+            new LayoutVariation(BaseControlStyle.Inset16, "MarginContainer", Spacing.Space16),
+            new LayoutVariation(BaseControlStyle.Inset20, "MarginContainer", Spacing.Space20),
+            new LayoutVariation(BaseControlStyle.Inset24, "MarginContainer", Spacing.Space24)
+        };
+
+        foreach (var gap in gaps)
+        {
+            AssertThat(theme.GetTypeVariationBase(gap.Name)).IsEqual(gap.Container);
+            AssertThat(theme.GetConstant("separation", gap.Name)).IsEqual(gap.Step);
+        }
+
+        foreach (var inset in insets)
+        {
+            AssertThat(theme.GetTypeVariationBase(inset.Name)).IsEqual(inset.Container);
+
+            foreach (var side in MarginNames)
+            {
+                AssertThat(theme.GetConstant(side, inset.Name)).IsEqual(inset.Step);
+            }
+        }
+    }
+
+    [TestCase]
+    public async Task A_container_with_a_layout_variation_shows_the_spacing_step()
+    {
+        var theme = await BuildNavy();
+        var row = AutoFree(new HBoxContainer { Theme = theme, ThemeTypeVariation = BaseControlStyle.HBoxGap12 })!;
+        var column = AutoFree(new VBoxContainer { Theme = theme, ThemeTypeVariation = BaseControlStyle.VBoxGap24 })!;
+        var inset = AutoFree(new MarginContainer { Theme = theme, ThemeTypeVariation = BaseControlStyle.Inset16 })!;
+        var root = ((SceneTree)Engine.GetMainLoop()).Root;
+
+        root.AddChild(row);
+        root.AddChild(column);
+        root.AddChild(inset);
+
+        AssertThat(row.GetThemeConstant("separation")).IsEqual(Spacing.Space12);
+        AssertThat(column.GetThemeConstant("separation")).IsEqual(Spacing.Space24);
+
+        foreach (var side in MarginNames)
+        {
+            AssertThat(inset.GetThemeConstant(side)).IsEqual(Spacing.Space16);
+        }
+    }
+
+    [TestCase]
+    public void Each_separation_or_margin_override_in_a_migrated_scene_is_a_spacing_step()
+    {
+        AssertThat(MigratedScenes.Where(path => !FileAccess.FileExists(path))).IsEmpty();
+
+        var invalid = MigratedScenes
+            .SelectMany(path => SpacingOverridesOf(path)
+                .Where(constant => constant.Value != 0 && !Spacing.Steps.Contains(constant.Value))
+                .Select(constant => $"{path}: {constant.Name} = {constant.Value}"))
+            .ToList();
+
+        AssertThat(invalid)
+            .OverrideFailureMessage($"These overrides are not spacing steps: {string.Join(", ", invalid)}")
+            .IsEmpty();
+    }
+
+    [TestCase]
     public async Task The_committed_theme_resources_match_the_generator_output()
     {
         var stale = await ThemeLibrary.FindStale(StyleCatalog.Builders);
@@ -141,6 +227,20 @@ public partial class FirstPartyThemeTests
             .Distinct();
     }
 
+    private static IEnumerable<ConstantOverride> SpacingOverridesOf(string scenePath)
+    {
+        return SpacingOverride()
+            .Matches(FileAccess.GetFileAsString(scenePath))
+            .Select(match => new ConstantOverride(match.Groups[1].Value, int.Parse(match.Groups[2].Value)));
+    }
+
     [GeneratedRegex("^theme_type_variation = &\"([^\"]+)\"", RegexOptions.Multiline)]
     private static partial Regex ThemeTypeVariation();
+
+    [GeneratedRegex("^theme_override_constants/((?:h_|v_)?separation|margin_(?:left|top|right|bottom)) = (-?\\d+)", RegexOptions.Multiline)]
+    private static partial Regex SpacingOverride();
+
+    private record LayoutVariation(StringName Name, StringName Container, int Step);
+
+    private record ConstantOverride(string Name, int Value);
 }
