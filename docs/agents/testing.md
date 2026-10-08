@@ -20,6 +20,10 @@ logs. The addon runs only in a visible editor. A headless editor skips it. The a
 the server to the same version.
 
 - Read logs with `logs_read` source `game` or `editor`. Source `all` returns mostly plugin readiness lines.
+- To screenshot one component, instance its scene under a new `CanvasLayer` with `game_eval`. Call only C# methods
+  with Variant parameters (`int?` is not one). An eval error stops the game at a break: stop it and run again.
+- Use `editor_screenshot` with `max_resolution` 800 or lower. Larger captures can fail with a transport error.
+- `filesystem_manage move` refuses a file that a scene references by path with no `uid`.
 - godot-ai cannot enable an editor plugin, and `project_manage` refuses the `editor_plugins/*` keys. Ask the user to
   enable the plugin in Project Settings.
 

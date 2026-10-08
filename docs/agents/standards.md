@@ -26,6 +26,7 @@ Each guideline starts with one of these words:
 **DO** name classes and structs with nouns or noun phrases.
 **DO** name interfaces with adjective phrases, or occasionally with nouns or noun phrases.
 **CONSIDER** ending the name of derived classes with the name of the base class.
+**DO** use a singular class name (`ItemTable`, not `ItemTables`). Folders and properties can be plural.
 
 ### Generic type parameters
 
@@ -75,6 +76,15 @@ public class Control {
 ## Architecture
 
 **AVOID** `sealed` modifiers, use only where a type has a real inheritance hazard.
+**DO** use a small private record where code groups values. This applies to tuple types, tuple returns and tuple
+deconstruction, also in tests.
+**DO** put a feature aggregate in its feature folder. `Top.Client.Core` is app plumbing only.
+**DO** design types for the game. Tests use the public seams; no type, split or visibility exists only for a test.
+
+## Theme keys
+
+**DO** name a theme key `<part>.<role>[.<state>]`, for example `button.background.hover`. Data colours start with
+`data.`. All keys of one component share its part prefix.
 
 ## Porting
 
