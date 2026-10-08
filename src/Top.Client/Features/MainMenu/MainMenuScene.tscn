@@ -6,8 +6,8 @@
 [ext_resource type="PackedScene" path="res://Features/MainMenu/Login/LoginScreen.tscn" id="5_login"]
 [ext_resource type="PackedScene" uid="uid://dwboralo0mdrs" path="res://Features/MainMenu/Assets/login.glb" id="6_7t7xn"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/Accounts/AccountsScreen.tscn" id="6_accounts"]
-[ext_resource type="PackedScene" path="res://UI/MessagePopup.tscn" id="7_message_popup"]
-[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/ConfirmPopup.tscn" id="8_confirm_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="7_message_popup"]
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
 [ext_resource type="Script" uid="uid://u32k4f144ur2" path="res://UI/VersionLabel.cs" id="9_version"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]

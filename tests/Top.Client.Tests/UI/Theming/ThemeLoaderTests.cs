@@ -167,10 +167,16 @@ namespace Top.Client.Tests.UI.Theming
 
             parent["fonts"]![ThemeRegistry.Body.Name] = new JsonObject
             {
-                ["files"] = new JsonObject { ["regular"] = FontPath, ["bold"] = "fonts/bold.ttf" }
+                ["files"] = new JsonObject
+                {
+                    ["regular"] = FontPath,
+                    ["medium"] = "fonts/medium.ttf",
+                    ["semibold"] = "fonts/semibold.ttf",
+                    ["bold"] = "fonts/bold.ttf"
+                }
             };
 
-            var theme = await LoadOne(parent, Child(), "base/fonts/bold.ttf");
+            var theme = await LoadOne(parent, Child(), "base/fonts/medium.ttf", "base/fonts/semibold.ttf", "base/fonts/bold.ttf");
 
             Assert.That(theme.Get(ThemeRegistry.Body).Files[FontWeight.Regular], Is.EqualTo("base/" + FontPath));
             Assert.That(theme.Get(ThemeRegistry.Body).Files[FontWeight.Bold], Is.EqualTo("base/fonts/bold.ttf"));

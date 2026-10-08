@@ -1,11 +1,9 @@
 using Godot;
 
-namespace Top.Client.UI;
+namespace Top.Client.UI.Popups;
 
 public partial class MessagePopup : PopupBase
 {
-    [Export] public Label TitleLabel { get; set; } = null!;
-
     [Export] public Label MessageLabel { get; set; } = null!;
 
     [Export] public Label CodeLabel { get; set; } = null!;
@@ -23,7 +21,7 @@ public partial class MessagePopup : PopupBase
 
     public void Open(string title, string message, int? code = null)
     {
-        TitleLabel.Text = title;
+        Frame.Title = title;
         MessageLabel.Text = message;
 
         CodeLabel.Text = code is { } value ? $"Error {value}" : string.Empty;

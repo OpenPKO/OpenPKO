@@ -5,6 +5,7 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Messages;
 using Top.Client.UI;
+using Top.Client.UI.Popups;
 using Top.Logging;
 
 namespace Top.Client.Features.MainMenu;

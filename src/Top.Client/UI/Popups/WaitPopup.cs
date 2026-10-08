@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.UI;
+namespace Top.Client.UI.Popups;
 
 public partial class WaitPopup : PopupBase
 {

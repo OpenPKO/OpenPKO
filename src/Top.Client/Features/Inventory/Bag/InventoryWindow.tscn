@@ -6,14 +6,13 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
 [ext_resource type="Script" path="res://UI/IconAction.cs" id="5_icon_action"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/BagUnlockForm.tscn" id="6_bag_unlock_form"]
-[ext_resource type="PackedScene" path="res://UI/QuantityPopup.tscn" id="7_quantity_popup"]
-[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/ConfirmPopup.tscn" id="8_confirm_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="7_quantity_popup"]
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="9_frame"]
 [sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
-[node name="InventoryWindow" type="PanelContainer" node_paths=PackedStringArray("TitleBar", "CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "LockIcon", "LockCaption", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton")]
-theme_type_variation = &"GameWindow"
+[node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "LockIcon", "LockCaption", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton") instance=ExtResource("9_frame")]
 script = ExtResource("1_window")
-TitleBar = NodePath("Layout/TitleBar")
 CloseButton = NodePath("Layout/TitleBar/Row/Actions/Close")
 GearTab = NodePath("Layout/TitleBar/Row/Tabs/Gear")
 ApparelTab = NodePath("Layout/TitleBar/Row/Tabs/Apparel")
@@ -48,25 +47,8 @@ ConfirmPopup = NodePath("ConfirmPopup")
 DropRing = NodePath("DropRing")
 ItemCellScene = ExtResource("2_item_cell")
 
-[node name="Layout" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="TitleBar" type="PanelContainer" parent="Layout"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_type_variation = &"GameWindowTitleBar"
-
-[node name="Row" type="HBoxContainer" parent="Layout/TitleBar"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 24
-
-[node name="Title" type="Label" parent="Layout/TitleBar/Row"]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
+[node name="Title" parent="Layout/TitleBar/Row" index="0"]
 text = "Inventory"
-vertical_alignment = 1
 
 [node name="Tabs" type="HBoxContainer" parent="Layout/TitleBar/Row"]
 layout_mode = 2
@@ -141,16 +123,9 @@ size_flags_vertical = 4
 theme_type_variation = &"WindowIconButton"
 text = "close"
 
-[node name="UnlockForm" parent="Layout" instance=ExtResource("6_bag_unlock_form")]
+[node name="UnlockForm" parent="Layout" index="1" instance=ExtResource("6_bag_unlock_form")]
 visible = false
 layout_mode = 2
-
-[node name="Body" type="MarginContainer" parent="Layout"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
 
 [node name="Columns" type="HBoxContainer" parent="Layout/Body"]
 layout_mode = 2

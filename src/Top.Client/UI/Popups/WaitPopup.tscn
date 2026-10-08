@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Popups/PopupBase.tscn" id="1_base"]
+[ext_resource type="Script" path="res://UI/Popups/WaitPopup.cs" id="2_wait"]
+
+[node name="WaitPopup" instance=ExtResource("1_base")]
+script = ExtResource("2_wait")
+
+[node name="Scrim" parent="." index="0"]
+visible = false
+
+[node name="TitleBar" parent="Center/Frame/Layout" index="0"]
+visible = false
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_type_variation = &"Inset24"
+
+[node name="Message" type="Label" parent="Center/Frame/Layout/Body" index="0"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+text = "Please wait"
+horizontal_alignment = 1
+
+[editable path="Center/Frame"]

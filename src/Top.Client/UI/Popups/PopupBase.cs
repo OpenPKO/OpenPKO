@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace Top.Client.UI;
+namespace Top.Client.UI.Popups;
 
 public partial class PopupBase : PopupPanel
 {
@@ -10,6 +10,8 @@ public partial class PopupBase : PopupPanel
     private Tween? _fade;
 
     private bool _isFullScreen;
+
+    [Export] public WindowFrame Frame { get; set; } = null!;
 
     public override void _Ready()
     {

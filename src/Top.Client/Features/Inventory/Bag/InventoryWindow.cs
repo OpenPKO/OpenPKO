@@ -8,11 +8,12 @@ using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
+using Top.Client.UI.Popups;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Inventory.Bag;
 
-public partial class InventoryWindow : PanelContainer
+public partial class InventoryWindow : WindowFrame
 {
     private const string SlotGlyphFolder = "res://Features/Inventory/Assets/SlotGlyphs";
 
@@ -165,8 +166,6 @@ public partial class InventoryWindow : PanelContainer
     [Signal]
     public delegate void BagItemThrowRequestedEventHandler(int source, int count);
 
-    [Export] public Control TitleBar { get; set; } = null!;
-
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button GearTab { get; set; } = null!;
@@ -235,6 +234,8 @@ public partial class InventoryWindow : PanelContainer
 
     public override void _Ready()
     {
+        base._Ready();
+
         CloseButton.Pressed += Hide;
         TitleBar.GuiInput += DragByTitleBar;
         GearTab.Pressed += () => ShowEquipmentLayout(GearLayout);

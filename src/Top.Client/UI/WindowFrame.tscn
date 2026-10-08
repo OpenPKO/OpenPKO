@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/WindowFrame.cs" id="1_frame"]
+
+[node name="WindowFrame" type="PanelContainer" node_paths=PackedStringArray("TitleBar", "TitleLabel", "Body", "Footer", "FooterActions")]
+theme_type_variation = &"WindowFrame"
+script = ExtResource("1_frame")
+TitleBar = NodePath("Layout/TitleBar")
+TitleLabel = NodePath("Layout/TitleBar/Row/Title")
+Body = NodePath("Layout/Body")
+Footer = NodePath("Layout/Footer")
+FooterActions = NodePath("Layout/Footer/Actions")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TitleBar" type="PanelContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"WindowTitleBar"
+
+[node name="Row" type="HBoxContainer" parent="Layout/TitleBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap24"
+
+[node name="Title" type="Label" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+theme_type_variation = &"WindowTitle"
+vertical_alignment = 1
+
+[node name="Body" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"Inset16"
+
+[node name="Footer" type="PanelContainer" parent="Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"WindowFooter"
+
+[node name="Actions" type="HBoxContainer" parent="Layout/Footer"]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+alignment = 2

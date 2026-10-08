@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/Popups/PopupBase.cs" id="1_popup"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+
+[node name="PopupBase" type="PopupPanel" node_paths=PackedStringArray("Frame")]
+transparent_bg = true
+visible = false
+transparent = true
+exclusive = true
+theme_type_variation = &"ModalPopup"
+script = ExtResource("1_popup")
+Frame = NodePath("Center/Frame")
+
+[node name="Scrim" type="Panel" parent="."]
+mouse_filter = 2
+theme_type_variation = &"ModalScrim"
+
+[node name="Center" type="CenterContainer" parent="."]
+
+[node name="Frame" parent="Center" instance=ExtResource("2_frame")]
+layout_mode = 2
+theme_type_variation = &"ModalWindowFrame"

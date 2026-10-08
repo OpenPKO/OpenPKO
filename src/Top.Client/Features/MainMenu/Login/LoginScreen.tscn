@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/MainMenu/Login/LoginScreen.cs" id="1_screen"]
-[ext_resource type="PackedScene" path="res://UI/MessagePopup.tscn" id="2_message_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="2_message_popup"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="3_block"]
 [ext_resource type="PackedScene" path="res://UI/AddRow.tscn" id="4_add_row"]
 [ext_resource type="PackedScene" path="res://UI/PulsingDiamond.tscn" id="5_diamond"]

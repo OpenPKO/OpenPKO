@@ -6,6 +6,7 @@ using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Events;
 using Top.Client.UI;
+using Top.Client.UI.Popups;
 using Top.Logging;
 
 namespace Top.Client.Features.MainMenu.Login;

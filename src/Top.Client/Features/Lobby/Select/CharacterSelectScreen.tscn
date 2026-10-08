@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Lobby/Select/CharacterSelectScreen.cs" id="1_screen"]
-[ext_resource type="PackedScene" path="res://UI/MessagePopup.tscn" id="2_message_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="2_message_popup"]
 [ext_resource type="PackedScene" path="res://Features/Lobby/Select/Widgets/StandNameplate.tscn" id="4_nameplate"]
 [ext_resource type="Script" path="res://Features/MainMenu/Servers/Widgets/ServerLine.cs" id="5_server_line"]
 [ext_resource type="Script" path="res://UI/IconAction.cs" id="6_icon_action"]

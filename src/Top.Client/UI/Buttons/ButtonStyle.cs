@@ -160,16 +160,9 @@ public static class ButtonStyle
 
     private static StyleBoxFlat CreateFocusStyleBox(ThemeContext context)
     {
-        var box = new StyleBoxFlat
-        {
-            DrawCenter = false,
-            BorderColor = context.Get(ThemeRegistry.FocusRing),
-            CornerDetail = CornerDetail
-        };
+        var box = FocusStyle.Create(context, (int)context.Get(ThemeRegistry.ButtonRadius));
 
-        box.SetBorderWidthAll((int)context.Get(ThemeRegistry.FocusRingWidth));
-        box.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ButtonRadius));
-        box.SetContentMarginAll(0);
+        box.CornerDetail = CornerDetail;
 
         return box;
     }

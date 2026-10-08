@@ -2,14 +2,20 @@
   "id": "top:base",
   "abstract": true,
   "fonts": {
-	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "bold": "fonts/Barlow-Bold.ttf" } },
+	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "medium": "fonts/Barlow-Medium.ttf", "semibold": "fonts/Barlow-SemiBold.ttf", "bold": "fonts/Barlow-Bold.ttf" } },
+	"mono": { "file": "fonts/JetBrainsMono-Variable.ttf" },
 	"caps": { "files": { "bold": "fonts/BarlowCondensed-Bold.ttf" } },
 	"world": { "files": { "regular": "fonts/simsun.ttc" } }
   },
   "shapes": {
 	"radius.button": 999,
+	"radius.control": 6,
+	"radius.window": 8,
+	"radius.scroll-bar": 3,
 	"border.width": 1,
 	"focus.ring.width": 2,
-	"shadow.raised": { "offset": [0, 8], "size": 20 }
+	"shadow.raised": { "offset": [0, 8], "size": 20 },
+	"shadow.window": { "offset": [0, 10], "size": 22 },
+	"shadow.modal": { "offset": [0, 18], "size": 38 }
   }
 }

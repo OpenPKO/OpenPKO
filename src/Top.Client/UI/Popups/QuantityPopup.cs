@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 using Top.Client.UI.Buttons;
 
-namespace Top.Client.UI;
+namespace Top.Client.UI.Popups;
 
 public partial class QuantityPopup : PopupBase
 {
@@ -11,8 +11,6 @@ public partial class QuantityPopup : PopupBase
 
     [Signal]
     public delegate void ConfirmedEventHandler(int quantity);
-
-    [Export] public Label TitleLabel { get; set; } = null!;
 
     [Export] public Label MessageLabel { get; set; } = null!;
 
@@ -37,7 +35,7 @@ public partial class QuantityPopup : PopupBase
 
     public void Open(string title, string message, string confirmText, int initial, int maximum, bool isDestructive)
     {
-        TitleLabel.Text = title;
+        Frame.Title = title;
         MessageLabel.Text = message;
         ConfirmButton.Text = confirmText;
         ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;

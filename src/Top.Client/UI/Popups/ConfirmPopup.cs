@@ -1,14 +1,12 @@
 using Godot;
 using Top.Client.UI.Buttons;
 
-namespace Top.Client.UI;
+namespace Top.Client.UI.Popups;
 
 public partial class ConfirmPopup : PopupBase
 {
     [Signal]
     public delegate void ConfirmedEventHandler();
-
-    [Export] public Label TitleLabel { get; set; } = null!;
 
     [Export] public Label MessageLabel { get; set; } = null!;
 
@@ -33,7 +31,7 @@ public partial class ConfirmPopup : PopupBase
 
     public void Open(string title, string question, string confirmText, string cancelText, bool isDestructive)
     {
-        TitleLabel.Text = title;
+        Frame.Title = title;
         MessageLabel.Text = question;
 
         ConfirmButton.Text = confirmText;

@@ -17,6 +17,14 @@ public static class ThemeRegistry
         "text.disabled",
         "Text of a disabled control on a window, for example a disabled secondary button.");
 
+    public static readonly ColorKey TextLabel = new(
+        "text.label",
+        "Quiet detail text on windows, for example the error code under a popup message.");
+
+    public static readonly ColorKey TextPlaceholder = new(
+        "text.placeholder",
+        "Placeholder text in an empty field.");
+
     public static readonly ColorKey TextOnAccent = new(
         "text.on-accent",
         "Text on an accent background, for example the text of a primary button.");
@@ -73,6 +81,110 @@ public static class ThemeRegistry
         "control.border.disabled",
         "Border of a disabled secondary button.");
 
+    public static readonly ColorKey ControlTextDisabled = new(
+        "control.text.disabled",
+        "Text of a disabled plain button or check box, and the text of a field that cannot be edited.");
+
+    public static readonly ColorKey ControlIcon = new(
+        "control.icon",
+        "The mark of a check box that is not checked, and the clear button of a field.");
+
+    public static readonly ColorKey ControlChecked = new(
+        "control.checked",
+        "The mark of a check box that is checked.");
+
+    public static readonly ColorKey ButtonBackground = new(
+        "button.background",
+        "Background of a plain button at rest, for example the Sort button of the inventory.");
+
+    public static readonly ColorKey ButtonBackgroundHover = new(
+        "button.background.hover",
+        "Background of a plain button under the pointer and while it is pressed.");
+
+    public static readonly ColorKey ButtonBackgroundDisabled = new(
+        "button.background.disabled",
+        "Background of a disabled plain button.");
+
+    public static readonly ColorKey ButtonBorder = new(
+        "button.border",
+        "Border of a plain button at rest.");
+
+    public static readonly ColorKey ButtonBorderHover = new(
+        "button.border.hover",
+        "Border of a plain button under the pointer and while it is pressed.");
+
+    public static readonly ColorKey ButtonBorderDisabled = new(
+        "button.border.disabled",
+        "Border of a disabled plain button.");
+
+    public static readonly ColorKey FieldBackground = new(
+        "field.background",
+        "Background of a text field.");
+
+    public static readonly ColorKey FieldBackgroundReadOnly = new(
+        "field.background.read-only",
+        "Background of a text field that cannot be edited.");
+
+    public static readonly ColorKey FieldBorder = new(
+        "field.border",
+        "Border of a text field.");
+
+    public static readonly ColorKey FieldBorderReadOnly = new(
+        "field.border.read-only",
+        "Border of a text field that cannot be edited.");
+
+    public static readonly ColorKey FieldSelection = new(
+        "field.selection",
+        "Background of the selected text in a field.");
+
+    public static readonly ColorKey ScrollBarTrack = new(
+        "scroll-bar.track",
+        "The track of a scroll bar.");
+
+    public static readonly ColorKey ScrollBarThumb = new(
+        "scroll-bar.thumb",
+        "The part of a scroll bar that moves, at rest.");
+
+    public static readonly ColorKey ScrollBarThumbHover = new(
+        "scroll-bar.thumb.hover",
+        "The part of a scroll bar that moves, under the pointer.");
+
+    public static readonly ColorKey ScrollBarThumbPressed = new(
+        "scroll-bar.thumb.pressed",
+        "The part of a scroll bar that moves, while it is dragged.");
+
+    public static readonly ColorKey WindowBackground = new(
+        "window.background",
+        "Background of windows and popups.");
+
+    public static readonly ColorKey WindowBorder = new(
+        "window.border",
+        "Border of windows and popups.");
+
+    public static readonly ColorKey WindowHeaderBackground = new(
+        "window.header.background",
+        "Background of the title bar of a window, over the window background.");
+
+    public static readonly ColorKey WindowHeaderBorder = new(
+        "window.header.border",
+        "Line under the title bar of a window.");
+
+    public static readonly ColorKey WindowDivider = new(
+        "window.divider",
+        "Line above the footer of a window.");
+
+    public static readonly ColorKey WindowShadowColor = new(
+        "shadow.window.color",
+        "Colour of the shadow under windows, for example the inventory.");
+
+    public static readonly ColorKey ModalShadowColor = new(
+        "shadow.modal.color",
+        "Colour of the shadow under a popup that blocks the screen, for example a confirm popup.");
+
+    public static readonly ColorKey Scrim = new(
+        "scrim",
+        "Layer that dims the screen behind a popup that blocks the screen.");
+
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
         "Ring around the control that has the keyboard focus.");
@@ -111,8 +223,13 @@ public static class ThemeRegistry
 
     public static readonly FontKey Body = new(
         "body",
-        "Body text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
-        [FontWeight.Regular, FontWeight.Bold]);
+        "Body text, window titles, field text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
+        [FontWeight.Regular, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold]);
+
+    public static readonly FontKey Mono = new(
+        "mono",
+        "Codes and numbers that must line up, for example the error code under a popup message. A wider face can overflow fixed slots.",
+        [FontWeight.Medium]);
 
     public static readonly FontKey Caps = new(
         "caps",
@@ -128,6 +245,18 @@ public static class ThemeRegistry
         "radius.button",
         "Corner radius of buttons, in pixels. A value larger than half the height gives fully round ends.");
 
+    public static readonly ShapeKey ControlRadius = new(
+        "radius.control",
+        "Corner radius of plain buttons, check boxes, fields and their focus rings, in pixels.");
+
+    public static readonly ShapeKey WindowRadius = new(
+        "radius.window",
+        "Corner radius of windows and popups, in pixels.");
+
+    public static readonly ShapeKey ScrollBarRadius = new(
+        "radius.scroll-bar",
+        "Corner radius of the track and the moving part of a scroll bar, in pixels.");
+
     public static readonly ShapeKey BorderWidth = new(
         "border.width",
         "Width of control borders, for example the border of a secondary button, in pixels.");
@@ -140,18 +269,34 @@ public static class ThemeRegistry
         "shadow.raised",
         "Offset and size of the shadow under controls that stand above a scene background, for example a primary button on a scene, in pixels.");
 
+    public static readonly ShadowKey WindowShadow = new(
+        "shadow.window",
+        "Offset and size of the shadow under windows, for example the inventory, in pixels.");
+
+    public static readonly ShadowKey ModalShadow = new(
+        "shadow.modal",
+        "Offset and size of the shadow under a popup that blocks the screen, for example a confirm popup, in pixels.");
+
     public static readonly IReadOnlyList<ThemeKey> All =
     [
-        TextPrimary, TextSecondary, TextDisabled,
+        TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
         TextOnAccent, TextOnAccentDisabled, TextOnDestructive, TextOnDestructiveDisabled,
         AccentNormal, AccentHover, AccentDisabled,
         DestructiveNormal, DestructiveHover, DestructiveDisabled,
         ControlBackgroundHover, ControlBorder, ControlBorderHover, ControlBorderDisabled,
+        ControlTextDisabled, ControlIcon, ControlChecked,
+        ButtonBackground, ButtonBackgroundHover, ButtonBackgroundDisabled,
+        ButtonBorder, ButtonBorderHover, ButtonBorderDisabled,
+        FieldBackground, FieldBackgroundReadOnly, FieldBorder, FieldBorderReadOnly, FieldSelection,
+        ScrollBarTrack, ScrollBarThumb, ScrollBarThumbHover, ScrollBarThumbPressed,
+        WindowBackground, WindowBorder, WindowHeaderBackground, WindowHeaderBorder, WindowDivider,
+        WindowShadowColor, ModalShadowColor, Scrim,
         FocusRing, RaisedShadowColor,
         WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
         HealthHigh, HealthMiddle, HealthLow,
-        Body, Caps, World,
-        ButtonRadius, BorderWidth, FocusRingWidth, RaisedShadow
+        Body, Mono, Caps, World,
+        ButtonRadius, ControlRadius, WindowRadius, ScrollBarRadius, BorderWidth, FocusRingWidth,
+        RaisedShadow, WindowShadow, ModalShadow
     ];
 
     public static readonly IReadOnlyDictionary<string, ThemeKey> ByName = All.ToDictionary(key => key.Name);

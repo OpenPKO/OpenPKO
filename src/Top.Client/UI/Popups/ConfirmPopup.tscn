@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dbk3tqpjfyl0g"]
+
+[ext_resource type="PackedScene" path="res://UI/Popups/PopupBase.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://j05pa42x8i4i" path="res://UI/Popups/ConfirmPopup.cs" id="2_confirm"]
+
+[node name="ConfirmPopup" node_paths=PackedStringArray("MessageLabel", "ConfirmButton", "CancelButton") instance=ExtResource("1_base")]
+script = ExtResource("2_confirm")
+MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Message")
+ConfirmButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Confirm")
+CancelButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Cancel")
+
+[node name="Frame" parent="Center" index="0"]
+custom_minimum_size = Vector2(480, 0)
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_type_variation = &"Inset20"
+
+[node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
+layout_mode = 2
+theme_type_variation = &"VBoxGap24"
+
+[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(438, 0)
+layout_mode = 2
+theme_type_variation = &"WindowText"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Cancel"
+
+[node name="Confirm" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "OK"
+
+[editable path="Center/Frame"]

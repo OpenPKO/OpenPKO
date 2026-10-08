@@ -7,6 +7,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
+using Top.Client.UI.Popups;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
@@ -18,7 +19,26 @@ public partial class FirstPartyThemeTests
 {
     private static readonly string[] ClientFolders = ["Core", "Features", "Rendering", "Tools", "UI"];
 
-    private static readonly string[] MigratedScenes = [];
+    private const string LegacyThemePath = "res://UI/Assets/Default.tres";
+
+    private static readonly string[] MigratedScenes =
+    [
+        "res://UI/WindowFrame.tscn",
+        "res://UI/Popups/PopupBase.tscn",
+        "res://UI/Popups/ConfirmPopup.tscn",
+        "res://UI/Popups/MessagePopup.tscn",
+        "res://UI/Popups/QuantityPopup.tscn",
+        "res://UI/Popups/WaitPopup.tscn"
+    ];
+
+    private static readonly string[] MigratedTypes =
+    [
+        "Label", "Button", "CheckBox", "LineEdit", "VScrollBar", "PopupPanel", "ItemList", "FoldableContainer",
+        "WindowPanel", "GameWindow", "TitleBar", "GameWindowTitleBar", "TitleLabel", "WindowText", "WindowCode",
+        "ModalPopup", "ModalScrim"
+    ];
+
+    private static readonly string[] UnusedBuiltInTypes = ["PopupPanel", "ItemList", "FoldableContainer"];
 
     private static readonly string[] MarginNames = ["margin_left", "margin_top", "margin_right", "margin_bottom"];
 
@@ -103,6 +123,87 @@ public partial class FirstPartyThemeTests
         AssertThat(((StyleBoxFlat)button.GetThemeStylebox("normal")).BgColor).IsEqual(loaded.Theme.Get(ThemeRegistry.AccentNormal));
         AssertThat(((StyleBoxFlat)button.GetThemeStylebox("normal")).ShadowSize).IsGreater(0);
         AssertThat(((StyleBoxFlat)button.GetThemeStylebox("disabled")).ShadowSize).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Each_window_variation_derives_from_its_base_and_the_modal_frame_derives_from_the_frame()
+    {
+        var theme = await BuildNavy();
+        var bases = new Dictionary<StringName, StringName>
+        {
+            [WindowStyle.Frame] = "PanelContainer",
+            [WindowStyle.ModalFrame] = WindowStyle.Frame,
+            [WindowStyle.TitleBar] = "PanelContainer",
+            [WindowStyle.Footer] = "PanelContainer",
+            [WindowStyle.Title] = "Label",
+            [WindowStyle.Text] = "Label",
+            [WindowStyle.Code] = "Label",
+            [PopupStyle.Modal] = "PopupPanel",
+            [PopupStyle.Scrim] = "Panel"
+        };
+
+        foreach (var variation in bases)
+        {
+            AssertThat(theme.GetTypeVariationBase(variation.Key)).IsEqual(variation.Value);
+        }
+    }
+
+    [TestCase]
+    public async Task A_modal_frame_takes_its_surface_from_the_frame_and_its_shadow_from_the_modal_keys()
+    {
+        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
+        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
+        var frame = (StyleBoxFlat)theme.GetStylebox("panel", WindowStyle.Frame);
+        var modal = (StyleBoxFlat)theme.GetStylebox("panel", WindowStyle.ModalFrame);
+
+        AssertThat(frame.BgColor).IsEqual(loaded!.Theme.Get(ThemeRegistry.WindowBackground));
+        AssertThat(modal.BgColor).IsEqual(frame.BgColor);
+        AssertThat(frame.ShadowSize).IsEqual(loaded.Theme.Get(ThemeRegistry.WindowShadow).Size);
+        AssertThat(modal.ShadowSize).IsEqual(loaded.Theme.Get(ThemeRegistry.ModalShadow).Size);
+        AssertThat(modal.ShadowColor).IsEqual(loaded.Theme.Get(ThemeRegistry.ModalShadowColor));
+    }
+
+    [TestCase]
+    public async Task Each_base_control_is_complete()
+    {
+        var theme = await BuildNavy();
+        var boxes = new Dictionary<StringName, string[]>
+        {
+            ["Button"] = ["normal", "hover", "pressed", "disabled", "focus"],
+            ["CheckBox"] = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"],
+            ["LineEdit"] = ["normal", "read_only", "focus"],
+            ["VScrollBar"] = ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]
+        };
+
+        AssertThat(theme.HasColor("font_color", "Label")).IsTrue();
+
+        foreach (var control in boxes)
+        {
+            foreach (var name in control.Value)
+            {
+                AssertThat(theme.HasStylebox(name, control.Key))
+                    .OverrideFailureMessage($"{control.Key} has no {name} StyleBox")
+                    .IsTrue();
+            }
+        }
+    }
+
+    [TestCase]
+    public async Task A_built_in_type_that_no_node_uses_is_not_in_the_built_theme()
+    {
+        var theme = await BuildNavy();
+        var types = theme.GetTypeList().Select(type => type.ToString()).ToList();
+
+        AssertThat(types).NotContains(UnusedBuiltInTypes);
+    }
+
+    [TestCase]
+    public void The_legacy_theme_has_no_entry_for_a_migrated_type()
+    {
+        var legacy = (Theme)ResourceLoader.Load(LegacyThemePath, "", ResourceLoader.CacheMode.Ignore);
+        var types = legacy.GetTypeList().Select(type => type.ToString()).ToList();
+
+        AssertThat(types).NotContains(MigratedTypes);
     }
 
     [TestCase]
