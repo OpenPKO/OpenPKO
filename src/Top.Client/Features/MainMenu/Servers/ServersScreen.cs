@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.UI;
 using Top.Logging;
@@ -35,7 +36,7 @@ public partial class ServersScreen : Screen
 
     [Export] public Button ClearFilterButton { get; set; } = null!;
 
-    [Export] public ScrollList ServerList { get; set; } = null!;
+    [Export] public FadingList ServerList { get; set; } = null!;
 
     [Export] public Label ListHint { get; set; } = null!;
 
@@ -330,7 +331,7 @@ public partial class ServersScreen : Screen
         }
         else if (_rows.FirstOrDefault(row => row.IsConfirming) is { } row)
         {
-            row.Keep();
+            row.Cancel();
         }
         else
         {
@@ -432,8 +433,8 @@ public partial class ServersScreen : Screen
             LinkVertically(row.EditButton, upper?.EditButton ?? above, lower?.EditButton ?? below);
             LinkVertically(row.RemoveButton, upper?.RemoveButton ?? above, lower?.RemoveButton ?? below);
 
-            LinkVertically(row.InlineConfirm.ConfirmButton, row.Row, lower?.Row ?? below);
-            LinkVertically(row.InlineConfirm.KeepButton, row.Row, lower?.Row ?? below);
+            LinkVertically(row.InlineConfirmation.ConfirmButton, row.Row, lower?.Row ?? below);
+            LinkVertically(row.InlineConfirmation.CancelButton, row.Row, lower?.Row ?? below);
 
             order.AddRange([row.Row, row.EditButton, row.RemoveButton]);
         }

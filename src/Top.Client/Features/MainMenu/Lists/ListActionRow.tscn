@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Lists/ListActionRow.cs" id="1_row"]
+
+[node name="ListActionRow" type="Button" node_paths=PackedStringArray("IconLabel", "Caption")]
+custom_minimum_size = Vector2(0, 52)
+theme_type_variation = &"ListActionRow"
+script = ExtResource("1_row")
+IconLabel = NodePath("Layout/Icon")
+Caption = NodePath("Layout/Caption")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap12"
+
+[node name="Icon" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"Icon"
+text = "add"
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="Layout"]
+layout_mode = 2
+vertical_alignment = 1

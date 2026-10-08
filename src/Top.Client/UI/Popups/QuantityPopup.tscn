@@ -29,7 +29,7 @@ autowrap_mode = 3
 [node name="Quantity" type="LineEdit" parent="Center/Frame/Layout/Body/Layout"]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_type_variation = &"WindowCodeField"
+theme_type_variation = &"CodeField"
 virtual_keyboard_type = 2
 select_all_on_focus = true
 

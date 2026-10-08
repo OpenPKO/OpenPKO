@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://Features/MainMenu/Login/LoginScreen.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="2_message_popup"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="3_block"]
-[ext_resource type="PackedScene" path="res://UI/AddRow.tscn" id="4_add_row"]
-[ext_resource type="PackedScene" path="res://UI/PulsingDiamond.tscn" id="5_diamond"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/ListActionRow.tscn" id="4_add_row"]
+[ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="5_diamond"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="6_page"]
 
 [node name="LoginScreen" type="Control" node_paths=PackedStringArray("Block", "FormPage", "AccountEdit", "PasswordEdit", "CreateAccountRow", "LogInButton", "BackButton", "ConnectingPage", "ConnectingLabel", "CancelButton", "MessagePopup")]

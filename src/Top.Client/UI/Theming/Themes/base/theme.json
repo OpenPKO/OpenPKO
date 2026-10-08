@@ -5,19 +5,23 @@
   "fonts": {
 	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "medium": "fonts/Barlow-Medium.ttf", "semibold": "fonts/Barlow-SemiBold.ttf", "bold": "fonts/Barlow-Bold.ttf" } },
 	"mono": { "file": "fonts/JetBrainsMono-Variable.ttf" },
-	"caps": { "files": { "bold": "fonts/BarlowCondensed-Bold.ttf" } },
+	"caps": { "files": { "semibold": "fonts/BarlowCondensed-SemiBold.ttf", "bold": "fonts/BarlowCondensed-Bold.ttf" } },
 	"world": { "files": { "regular": "fonts/simsun.ttc" } }
   },
   "shapes": {
 	"radius.button": 999,
 	"radius.control": 6,
+	"radius.row": 10,
+	"radius.row-button": 8,
 	"radius.window": 8,
 	"radius.scroll-bar": 3,
 	"border.width": 1,
 	"focus.ring.width": 2,
 	"shadow.raised": { "offset": [0, 8], "size": 20 },
 	"shadow.window": { "offset": [0, 10], "size": 22 },
-	"shadow.modal": { "offset": [0, 18], "size": 38 }
+	"shadow.modal": { "offset": [0, 18], "size": 38 },
+	"shadow.dropdown": { "offset": [0, 8], "size": 19 },
+	"shadow.selection-mark": { "offset": [0, 0], "size": 10 }
   },
   "cursors": {
 	"normal": {"image":"cursors/normal.png","frame":[32,32],"hotspot":[0,0]},

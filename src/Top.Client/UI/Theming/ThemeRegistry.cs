@@ -195,6 +195,111 @@ public static class ThemeRegistry
         "shadow.raised.color",
         "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene.");
 
+    public static readonly ColorKey ControlBackgroundToggled = new(
+        "control.background.toggled",
+        "Background of a window control that is toggled on, for example the lock button of the inventory while the bag is locked.");
+
+    public static readonly ColorKey DropdownBackground = new(
+        "dropdown.background",
+        "Background of a dropdown menu, for example the sort menu of the inventory.");
+
+    public static readonly ColorKey DropdownBorder = new(
+        "dropdown.border",
+        "Border of a dropdown menu.");
+
+    public static readonly ColorKey DropdownShadowColor = new(
+        "shadow.dropdown.color",
+        "Colour of the shadow under a dropdown menu.");
+
+    public static readonly ColorKey SceneTextPrimary = new(
+        "scene.text.primary",
+        "Main text on scenes, for example the text in a scene field and a menu item under the pointer.");
+
+    public static readonly ColorKey SceneTextSecondary = new(
+        "scene.text.secondary",
+        "Second text on scenes, for example a menu item, a scene action and a field label at rest.");
+
+    public static readonly ColorKey SceneTextTertiary = new(
+        "scene.text.tertiary",
+        "Quiet text and icons on scenes, for example the detail line of a list row and the icon buttons in a row.");
+
+    public static readonly ColorKey SceneTextPlaceholder = new(
+        "scene.text.placeholder",
+        "Placeholder text in an empty field on a scene.");
+
+    public static readonly ColorKey SceneTextDisabled = new(
+        "scene.text.disabled",
+        "Text of a disabled button on a scene, for example a disabled scene action or menu item.");
+
+    public static readonly ColorKey SceneFieldTextReadOnly = new(
+        "scene.field.text.read-only",
+        "Text of a scene field that cannot be edited.");
+
+    public static readonly ColorKey SceneDestructiveText = new(
+        "scene.destructive.text",
+        "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item.");
+
+    public static readonly ColorKey SceneControlBackgroundHover = new(
+        "scene.control.background.hover",
+        "Background of a control on a scene with no background at rest, under the pointer. For example the action row at the end of a list.");
+
+    public static readonly ColorKey SceneDestructiveBackground = new(
+        "scene.destructive.background",
+        "Background of the delete question under a list row.");
+
+    public static readonly ColorKey SceneControlDestructiveBackgroundHover = new(
+        "scene.control.destructive.background.hover",
+        "Background of a destructive icon button in a list row under the pointer, for example the delete button.");
+
+    public static readonly ColorKey SceneDestructiveBorder = new(
+        "scene.destructive.border",
+        "Border of the delete question under a list row.");
+
+    public static readonly ColorKey SceneRowBorder = new(
+        "scene.row.border",
+        "Border of list rows and of the search field on scenes.");
+
+    public static readonly ColorKey SceneRowBorderDashed = new(
+        "scene.row.border.dashed",
+        "Dashed border of the action row at the end of a list.");
+
+    public static readonly ColorKey SceneFieldBackground = new(
+        "scene.field.background",
+        "Background of a text field on a scene, for example the login fields.");
+
+    public static readonly ColorKey SceneFieldBorder = new(
+        "scene.field.border",
+        "Line under a text field on a scene.");
+
+    public static readonly ColorKey SceneRowBackground = new(
+        "scene.row.background",
+        "Background of a list row on a scene, for example a server row.");
+
+    public static readonly ColorKey SceneRowBackgroundSelected = new(
+        "scene.row.background.selected",
+        "Background of the selected list row on a scene.");
+
+    public static readonly ColorKey SceneRowBorderSelected = new(
+        "scene.row.border.selected",
+        "Border of the selected list row on a scene.");
+
+    public static readonly ColorKey SceneScrollBarThumb = new(
+        "scene.scroll-bar.thumb",
+        "The part of the scroll bar of a scene list that moves, at rest.");
+
+    public static readonly ColorKey SceneScrollBarThumbHover = new(
+        "scene.scroll-bar.thumb.hover",
+        "The part of the scroll bar of a scene list that moves, under the pointer.");
+
+    public static readonly ColorKey SceneScrollBarThumbPressed = new(
+        "scene.scroll-bar.thumb.pressed",
+        "The part of the scroll bar of a scene list that moves, while it is dragged.",
+        ScrollBarThumbPressed);
+
+    public static readonly ColorKey SelectionMarkShadowColor = new(
+        "shadow.selection-mark.color",
+        "Colour of the glow around the selection mark of a menu item.");
+
     public static readonly ColorKey WorldText = new(
         "world.text",
         "Text over the 3D world, for example the name of a character on its nameplate.");
@@ -235,8 +340,8 @@ public static class ThemeRegistry
 
     public static readonly FontKey Caps = new(
         "caps",
-        "Upper-case words, for example the buttons on a scene. A wider face can overflow fixed slots.",
-        [FontWeight.Bold]);
+        "Upper-case words, for example the buttons, menu items and field labels on a scene. A wider face can overflow fixed slots.",
+        [FontWeight.SemiBold, FontWeight.Bold]);
 
     public static readonly FontKey World = new(
         "world",
@@ -254,6 +359,14 @@ public static class ThemeRegistry
     public static readonly ShapeKey WindowRadius = new(
         "radius.window",
         "Corner radius of windows and popups, in pixels.");
+
+    public static readonly ShapeKey RowRadius = new(
+        "radius.row",
+        "Corner radius of list rows, the delete question under a row, the action row at the end of a list and the search field, in pixels.");
+
+    public static readonly ShapeKey RowButtonRadius = new(
+        "radius.row-button",
+        "Corner radius of the icon buttons in a list row and their focus rings, in pixels.");
 
     public static readonly ShapeKey ScrollBarRadius = new(
         "radius.scroll-bar",
@@ -360,6 +473,14 @@ public static class ThemeRegistry
         "feed",
         "NPC feed state.");
 
+    public static readonly ShadowKey DropdownShadow = new(
+        "shadow.dropdown",
+        "Offset and size of the shadow under a dropdown menu, in pixels.");
+
+    public static readonly ShadowKey SelectionMarkShadow = new(
+        "shadow.selection-mark",
+        "Offset and size of the glow around the selection mark of a menu item, in pixels.");
+
     public static readonly IReadOnlyList<ThemeKey> All =
     [
         TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
@@ -375,11 +496,21 @@ public static class ThemeRegistry
         WindowBackground, WindowBorder, WindowHeaderBackground, WindowHeaderBorder, WindowDivider,
         WindowShadowColor, ModalShadowColor, Scrim,
         FocusRing, RaisedShadowColor,
+        ControlBackgroundToggled, DropdownBackground, DropdownBorder, DropdownShadowColor,
+        SceneTextPrimary, SceneTextSecondary, SceneTextTertiary, SceneTextPlaceholder, SceneTextDisabled,
+        SceneFieldTextReadOnly, SceneDestructiveText, SceneControlBackgroundHover,
+        SceneDestructiveBackground, SceneControlDestructiveBackgroundHover, SceneDestructiveBorder,
+        SceneFieldBackground, SceneFieldBorder,
+        SceneRowBackground, SceneRowBackgroundSelected, SceneRowBorder, SceneRowBorderSelected, SceneRowBorderDashed,
+        SceneScrollBarThumb, SceneScrollBarThumbHover, SceneScrollBarThumbPressed,
+        SelectionMarkShadowColor,
         WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
         HealthHigh, HealthMiddle, HealthLow,
         Body, Mono, Caps, World,
-        ButtonRadius, ControlRadius, WindowRadius, ScrollBarRadius, BorderWidth, FocusRingWidth, RaisedShadow,
-        WindowShadow, ModalShadow, CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
+        ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, BorderWidth,
+        FocusRingWidth,
+        RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
+        CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
         CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed
     ];

@@ -11,6 +11,8 @@ public static class ButtonStyle
 
     public static readonly StringName Destructive = "DestructiveButton";
 
+    public static readonly StringName Ghost = "GhostButton";
+
     public static readonly StringName ScenePrimary = "ScenePrimaryButton";
 
     public static readonly StringName SceneDestructive = "SceneDestructiveButton";
@@ -34,11 +36,6 @@ public static class ButtonStyle
     private const int SceneFocusExpandMargin = Spacing.Space4;
 
     private static readonly StringName BaseType = "Button";
-
-    private static readonly string[] TextColorNames = ["font_color", "font_focus_color"];
-
-    private static readonly string[] TextHoverColorNames =
-        ["font_hover_color", "font_hover_pressed_color", "font_pressed_color"];
 
     public static void Build(Theme theme, ThemeContext context)
     {
@@ -78,6 +75,17 @@ public static class ButtonStyle
                 background: context.Get(ThemeRegistry.DestructiveDisabled),
                 text: context.Get(ThemeRegistry.TextOnDestructiveDisabled)));
 
+        AddButtonVariation(theme, context, Ghost,
+            normal: StateColors.Solid(
+                background: Colors.Transparent,
+                text: context.Get(ThemeRegistry.TextPrimary)),
+            hover: StateColors.Solid(
+                background: context.Get(ThemeRegistry.ControlBackgroundHover),
+                text: context.Get(ThemeRegistry.TextPrimary)),
+            disabled: StateColors.Solid(
+                background: Colors.Transparent,
+                text: context.Get(ThemeRegistry.TextDisabled)));
+
         AddSceneButtonVariation(theme, context, ScenePrimary, baseType: Primary);
         AddSceneButtonVariation(theme, context, SceneDestructive, baseType: Destructive);
     }
@@ -97,17 +105,7 @@ public static class ButtonStyle
         theme.SetFont("font", name, context.Get(ThemeRegistry.Body, FontWeight.Bold));
         theme.SetFontSize("font_size", name, FontSize);
 
-        foreach (var colorName in TextColorNames)
-        {
-            theme.SetColor(colorName, name, normal.Text);
-        }
-
-        foreach (var colorName in TextHoverColorNames)
-        {
-            theme.SetColor(colorName, name, hover.Text);
-        }
-
-        theme.SetColor("font_disabled_color", name, disabled.Text);
+        ButtonStateStyle.SetTextColors(theme, name, rest: normal.Text, hover: hover.Text, disabled: disabled.Text);
 
         theme.SetStylebox("normal", name, CreateStyleBox(context, normal));
         theme.SetStylebox("hover", name, hoverBox);

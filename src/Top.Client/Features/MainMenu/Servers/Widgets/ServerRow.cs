@@ -1,18 +1,17 @@
 using System;
 using Godot;
+using Top.Client.Features.MainMenu.Lists;
 using Top.Client.UI;
 
 namespace Top.Client.Features.MainMenu.Servers.Widgets;
 
-public partial class ServerRow : ConfirmRow
+public partial class ServerRow : ConfirmListRow
 {
     [Signal]
     public delegate void EditPressedEventHandler();
 
     [Signal]
     public delegate void RemovePressedEventHandler();
-
-    [Export] public Label NameLabel { get; set; } = null!;
 
     [Export] public Label AddressLabel { get; set; } = null!;
 
@@ -30,7 +29,7 @@ public partial class ServerRow : ConfirmRow
 
         Row.ButtonGroup = group;
 
-        NameLabel.Text = entry.Name;
+        TitleLabel.Text = entry.Name;
         AddressLabel.Text = entry.Address;
         DetailLabel.Text = Describe(entry, now);
     }

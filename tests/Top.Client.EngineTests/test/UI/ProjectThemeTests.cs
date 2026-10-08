@@ -12,7 +12,7 @@ namespace Top.Client.EngineTests.Test.UI;
 [RequireGodotRuntime]
 public class ProjectThemeTests
 {
-    private const string ThemedType = "AddRow";
+    private const string ThemedType = "ListActionRow";
 
     private const string ThemedColorName = "dash_color";
 

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/Buttons/IconCaptionButton.cs" id="1_action"]
+
+[node name="IconCaptionButton" type="Button" node_paths=PackedStringArray("Layout", "IconLabel", "Caption")]
+size_flags_vertical = 4
+theme_type_variation = &"IconCaptionButton"
+script = ExtResource("1_action")
+Layout = NodePath("Layout")
+IconLabel = NodePath("Layout/Row/Icon")
+Caption = NodePath("Layout/Row/Caption")
+
+[node name="Layout" type="MarginContainer" parent="."]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Row" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap4"
+
+[node name="Icon" type="Label" parent="Layout/Row"]
+layout_mode = 2
+theme_type_variation = &"IconCaptionButtonIcon"
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="Layout/Row"]
+layout_mode = 2
+vertical_alignment = 1

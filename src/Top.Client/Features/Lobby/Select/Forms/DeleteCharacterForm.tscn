@@ -53,7 +53,7 @@ text = "SECURITY CODE"
 [node name="Edit" type="LineEdit" parent="Field"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_type_variation = &"SceneFieldCode"
+theme_type_variation = &"CodeSceneField"
 alignment = 1
 secret = true
 script = ExtResource("2_code_edit")

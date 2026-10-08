@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
 
@@ -29,7 +30,7 @@ public partial class AccountsScreen : Screen
 
     [Export] public StepBlock Block { get; set; } = null!;
 
-    [Export] public ScrollList AccountList { get; set; } = null!;
+    [Export] public FadingList AccountList { get; set; } = null!;
 
     [Export] public Button OtherAccountRow { get; set; } = null!;
 
@@ -185,7 +186,7 @@ public partial class AccountsScreen : Screen
     {
         if (_rows.FirstOrDefault(row => row.IsConfirming) is { } row)
         {
-            row.Keep();
+            row.Cancel();
         }
         else
         {
@@ -241,8 +242,8 @@ public partial class AccountsScreen : Screen
             LinkVertically(row.Row, upper?.Row, lower?.Row ?? OtherAccountRow);
             LinkVertically(row.ForgetButton, upper?.ForgetButton, lower?.ForgetButton ?? OtherAccountRow);
 
-            LinkVertically(row.InlineConfirm.ConfirmButton, row.Row, lower?.Row ?? OtherAccountRow);
-            LinkVertically(row.InlineConfirm.KeepButton, row.Row, lower?.Row ?? OtherAccountRow);
+            LinkVertically(row.InlineConfirmation.ConfirmButton, row.Row, lower?.Row ?? OtherAccountRow);
+            LinkVertically(row.InlineConfirmation.CancelButton, row.Row, lower?.Row ?? OtherAccountRow);
 
             order.AddRange([row.Row, row.ForgetButton]);
         }

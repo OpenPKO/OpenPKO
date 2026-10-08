@@ -4,14 +4,14 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="2_item_cell"]
 [ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.svg" id="3_gold"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
-[ext_resource type="Script" path="res://UI/IconAction.cs" id="5_icon_action"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/BagUnlockForm.tscn" id="6_bag_unlock_form"]
 [ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="7_quantity_popup"]
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
 [ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="9_frame"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/IconCaptionButton.tscn" id="10_icon_action"]
 [sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
-[node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "LockIcon", "LockCaption", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton") instance=ExtResource("9_frame")]
+[node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton") instance=ExtResource("9_frame")]
 script = ExtResource("1_window")
 CloseButton = NodePath("Layout/TitleBar/Row/Actions/Close")
 GearTab = NodePath("Layout/TitleBar/Row/Tabs/Gear")
@@ -39,8 +39,6 @@ MenuUnlockButton = NodePath("ItemMenu/Items/Unlock")
 GoldAmount = NodePath("Layout/Body/Columns/Gear/Currency/Row/Gold/Amount")
 Tooltip = NodePath("ItemTooltipGroup")
 LockButton = NodePath("Layout/TitleBar/Row/Actions/Lock")
-LockIcon = NodePath("Layout/TitleBar/Row/Actions/Lock/Layout/Row/Icon")
-LockCaption = NodePath("Layout/TitleBar/Row/Actions/Lock/Layout/Row/Caption")
 UnlockForm = NodePath("Layout/UnlockForm")
 QuantityPopup = NodePath("QuantityPopup")
 ConfirmPopup = NodePath("ConfirmPopup")
@@ -78,49 +76,21 @@ text = "Apparel"
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Lock" type="Button" parent="Layout/TitleBar/Row/Actions" node_paths=PackedStringArray("Layout", "IconLabel", "Caption")]
+[node name="Lock" parent="Layout/TitleBar/Row/Actions" instance=ExtResource("10_icon_action")]
 layout_mode = 2
-size_flags_vertical = 4
 focus_mode = 0
-theme_type_variation = &"WindowAction"
-script = ExtResource("5_icon_action")
-Layout = NodePath("Layout")
-IconLabel = NodePath("Layout/Row/Icon")
-Caption = NodePath("Layout/Row/Caption")
 
-[node name="Layout" type="MarginContainer" parent="Layout/TitleBar/Row/Actions/Lock"]
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 10
-
-[node name="Row" type="HBoxContainer" parent="Layout/TitleBar/Row/Actions/Lock/Layout"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="Icon" type="Label" parent="Layout/TitleBar/Row/Actions/Lock/Layout/Row"]
-layout_mode = 2
-theme_type_variation = &"WindowActionIcon"
+[node name="Icon" parent="Layout/TitleBar/Row/Actions/Lock/Layout/Row" index="0"]
 text = "lock_open"
-vertical_alignment = 1
 
-[node name="Caption" type="Label" parent="Layout/TitleBar/Row/Actions/Lock/Layout/Row"]
-layout_mode = 2
+[node name="Caption" parent="Layout/TitleBar/Row/Actions/Lock/Layout/Row" index="1"]
 text = "Lock"
-vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Layout/TitleBar/Row/Actions"]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"WindowIconButton"
+theme_type_variation = &"IconButton"
 text = "close"
 
 [node name="UnlockForm" parent="Layout" index="1" instance=ExtResource("6_bag_unlock_form")]
@@ -227,42 +197,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Sort" type="Button" parent="Layout/Body/Columns/Bags/BagHeader" node_paths=PackedStringArray("Layout", "IconLabel", "Caption")]
+[node name="Sort" parent="Layout/Body/Columns/Bags/BagHeader" instance=ExtResource("10_icon_action")]
 layout_mode = 2
-size_flags_vertical = 4
 focus_mode = 0
-script = ExtResource("5_icon_action")
-Layout = NodePath("Layout")
-IconLabel = NodePath("Layout/Row/Icon")
-Caption = NodePath("Layout/Row/Caption")
+theme_type_variation = &"Button"
 
-[node name="Layout" type="MarginContainer" parent="Layout/Body/Columns/Bags/BagHeader/Sort"]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 12
-
-[node name="Row" type="HBoxContainer" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="Label" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout/Row"]
-layout_mode = 2
+[node name="Icon" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout/Row" index="0"]
 theme_type_variation = &"WindowControlIcon"
 text = "swap_vert"
-vertical_alignment = 1
 
-[node name="Caption" type="Label" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout/Row"]
-layout_mode = 2
+[node name="Caption" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout/Row" index="1"]
 text = "Sort"
-vertical_alignment = 1
 
 [node name="BagGrid" type="GridContainer" parent="Layout/Body/Columns/Bags"]
 layout_mode = 2
@@ -330,7 +275,7 @@ visible = false
 top_level = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-theme_type_variation = &"WindowMenu"
+theme_type_variation = &"DropdownMenu"
 
 [node name="Items" type="VBoxContainer" parent="SortMenu"]
 layout_mode = 2
@@ -339,21 +284,21 @@ theme_override_constants/separation = 0
 [node name="ByType" type="Button" parent="SortMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "By type"
 alignment = 0
 
 [node name="ByRarity" type="Button" parent="SortMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "By rarity"
 alignment = 0
 
 [node name="ByName" type="Button" parent="SortMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "By name"
 alignment = 0
 
@@ -362,7 +307,7 @@ visible = false
 top_level = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-theme_type_variation = &"WindowMenu"
+theme_type_variation = &"DropdownMenu"
 
 [node name="Items" type="VBoxContainer" parent="ItemMenu"]
 layout_mode = 2
@@ -371,41 +316,41 @@ theme_override_constants/separation = 0
 [node name="Use" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Use"
 alignment = 0
 
 [node name="Equip" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Equip"
 alignment = 0
 
 [node name="Delete" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Delete"
 alignment = 0
 
 [node name="Throw" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Throw"
 alignment = 0
 
 [node name="Lock" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Lock"
 alignment = 0
 
 [node name="Unlock" type="Button" parent="ItemMenu/Items"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WindowMenuItem"
+theme_type_variation = &"DropdownMenuItem"
 text = "Unlock"
 alignment = 0

@@ -1,16 +1,15 @@
 using System;
 using Godot;
+using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
 
 namespace Top.Client.Features.MainMenu.Accounts;
 
-public partial class AccountRow : ConfirmRow
+public partial class AccountRow : ConfirmListRow
 {
     [Signal]
     public delegate void ForgetPressedEventHandler();
-
-    [Export] public Label NameLabel { get; set; } = null!;
 
     [Export] public Label LastLoginLabel { get; set; } = null!;
 
@@ -24,7 +23,7 @@ public partial class AccountRow : ConfirmRow
 
         Row.ButtonGroup = group;
 
-        NameLabel.Text = account.Name;
+        TitleLabel.Text = account.Name;
 
         LastLoginLabel.Visible = account.LastLogin.HasValue;
         LastLoginLabel.Text = account.LastLogin is { } lastLogin

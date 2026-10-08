@@ -4,10 +4,10 @@
 [ext_resource type="PackedScene" path="res://Features/MainMenu/Servers/Widgets/ServerRow.tscn" id="2_server_row"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="3_block"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="4_page"]
-[ext_resource type="PackedScene" path="res://UI/AddRow.tscn" id="5_add_row"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/ListActionRow.tscn" id="5_add_row"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/Servers/ServerForm.tscn" id="6_form"]
-[ext_resource type="PackedScene" path="res://UI/ScrollList.tscn" id="7_scroll_list"]
-[ext_resource type="Script" path="res://UI/ExpandContainer.cs" id="8_expand"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/FadingList.tscn" id="7_scroll_list"]
+[ext_resource type="Script" path="res://Features/MainMenu/Servers/ExpandContainer.cs" id="8_expand"]
 
 [node name="ServersScreen" type="Control" node_paths=PackedStringArray("Block", "FilterBar", "FilterEdit", "ClearFilterButton", "ServerList", "ListHint", "AddRowSlot", "AddRow", "Form", "BackButton", "JoinButton", "CancelButton", "SaveButton")]
 layout_mode = 3
@@ -54,7 +54,7 @@ theme_override_constants/margin_bottom = 4
 [node name="Filter" type="LineEdit" parent="Block/Pages/List/Body/FilterBar"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_type_variation = &"FilterField"
+theme_type_variation = &"SceneSearchField"
 placeholder_text = "Filter by name or address"
 
 [node name="Icon" type="Label" parent="Block/Pages/List/Body/FilterBar/Filter"]
@@ -65,7 +65,7 @@ anchor_bottom = 1.0
 offset_left = 14.0
 offset_right = 36.0
 grow_vertical = 2
-theme_type_variation = &"FilterIcon"
+theme_type_variation = &"SceneSearchIcon"
 text = "search"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -86,7 +86,7 @@ offset_bottom = 15.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_default_cursor_shape = 2
-theme_type_variation = &"FilterClear"
+theme_type_variation = &"SceneSearchClearButton"
 text = "close"
 
 [node name="Servers" parent="Block/Pages/List/Body" index="1" instance=ExtResource("7_scroll_list")]
@@ -95,7 +95,7 @@ layout_mode = 2
 [node name="ListHint" type="Label" parent="Block/Pages/List/Body" index="2"]
 visible = false
 layout_mode = 2
-theme_type_variation = &"ListHint"
+theme_type_variation = &"EmptyListHint"
 text = "No servers yet. Add one to play online."
 
 [node name="Footer" type="VBoxContainer" parent="Block/Pages/List/Body" index="3"]

@@ -1,0 +1,55 @@
+using Godot;
+
+namespace Top.Client.UI;
+
+public static class StyleBoxFactory
+{
+    public const int SquareCorner = 0;
+
+    public static StyleBoxEmpty CreateEmpty(int horizontalMargin = 0, int verticalMargin = 0)
+    {
+        return new StyleBoxEmpty
+        {
+            ContentMarginLeft = horizontalMargin,
+            ContentMarginRight = horizontalMargin,
+            ContentMarginTop = verticalMargin,
+            ContentMarginBottom = verticalMargin
+        };
+    }
+
+    public static StyleBoxFlat CreateFlat(
+        Color background,
+        int cornerRadius,
+        int horizontalMargin = 0,
+        int verticalMargin = 0)
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = background,
+            ContentMarginLeft = horizontalMargin,
+            ContentMarginRight = horizontalMargin,
+            ContentMarginTop = verticalMargin,
+            ContentMarginBottom = verticalMargin
+        };
+
+        box.SetCornerRadiusAll(cornerRadius);
+
+        return box;
+    }
+
+    public static StyleBoxFlat CreateBordered(
+        Color background,
+        Color border,
+        int borderWidth,
+        int cornerRadius,
+        int horizontalMargin = 0,
+        int verticalMargin = 0)
+    {
+        var box = CreateFlat(background, cornerRadius, horizontalMargin, verticalMargin);
+
+        box.BorderColor = border;
+        box.SetBorderWidthAll(borderWidth);
+
+        return box;
+    }
+}

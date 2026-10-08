@@ -1,6 +1,7 @@
 using Godot;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
+using Top.Client.UI.Buttons;
 
 namespace Top.Client.Features.MainMenu.Menu;
 
@@ -19,11 +20,11 @@ public partial class MainMenuScreen : Screen
 
     [Export] public ContinueButton ContinueButton { get; set; } = null!;
 
-    [Export] public MenuItem OnlineItem { get; set; } = null!;
+    [Export] public SceneMenuItem OnlineItem { get; set; } = null!;
 
-    [Export] public MenuItem SettingsItem { get; set; } = null!;
+    [Export] public SceneMenuItem SettingsItem { get; set; } = null!;
 
-    [Export] public MenuItem ExitItem { get; set; } = null!;
+    [Export] public SceneMenuItem ExitItem { get; set; } = null!;
 
     protected override Control NavigationStart => ContinueButton.Visible ? ContinueButton : OnlineItem;
 

@@ -5,8 +5,11 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.MainMenu.Lists;
+using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
+using Top.Client.UI.Fields;
 using Top.Client.UI.Popups;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -28,15 +31,30 @@ public partial class FirstPartyThemeTests
         "res://UI/Popups/ConfirmPopup.tscn",
         "res://UI/Popups/MessagePopup.tscn",
         "res://UI/Popups/QuantityPopup.tscn",
-        "res://UI/Popups/WaitPopup.tscn"
+        "res://Features/MainMenu/Lists/ListActionRow.tscn",
+        "res://UI/Buttons/IconCaptionButton.tscn",
+        "res://UI/Buttons/SceneMenuItem.tscn",
+        "res://Features/MainMenu/Lists/InlineConfirmation.tscn",
+        "res://Features/MainMenu/Lists/FadingList.tscn",
+        "res://Features/MainMenu/Lists/ConfirmListRow.tscn",
+        "res://Features/MainMenu/Servers/Widgets/ServerRow.tscn",
+        "res://Features/MainMenu/Accounts/AccountRow.tscn",
+        "res://Features/World/GameMenu.tscn"
     ];
 
     private static readonly string[] MigratedTypes =
     [
         "Label", "Button", "CheckBox", "LineEdit", "VScrollBar", "PopupPanel", "ItemList", "FoldableContainer",
         "WindowPanel", "GameWindow", "TitleBar", "GameWindowTitleBar", "TitleLabel", "WindowText", "WindowCode",
-        "ModalPopup", "ModalScrim"
+        "ModalPopup", "ModalScrim", "Icon", "WindowAction", "WindowActionLocked", "WindowActionIcon",
+        "WindowIconButton", "MenuItem", "MenuItemQuiet", "Diamond", "DiamondQuiet", "AddRow", "SceneAction",
+        "SceneActionDanger", "RowIconButton", "RowIconButtonDanger", "SceneField", "SceneFieldCode", "SceneFieldLabel",
+        "FilterField", "FilterIcon", "FilterClear", "WindowCodeField", "WindowMenu", "WindowMenuItem", "ListRow",
+        "ListRowTitle", "ListRowMeta", "ListRowMetaMono", "ListRowDiamond", "InlineConfirm", "InlineConfirmText",
+        "InlineConfirmDanger", "InlineConfirmKeep", "ListScrollBar", "ListHint"
     ];
+
+    private static readonly string[] ButtonBoxNames = ["normal", "hover", "pressed", "disabled", "focus"];
 
     private static readonly string[] UnusedBuiltInTypes = ["PopupPanel", "ItemList", "FoldableContainer"];
 
@@ -76,7 +94,7 @@ public partial class FirstPartyThemeTests
         AssertThat(theme.GetTypeVariationBase(ButtonStyle.ScenePrimary)).IsEqual(ButtonStyle.Primary);
         AssertThat(theme.GetTypeVariationBase(ButtonStyle.SceneDestructive)).IsEqual(ButtonStyle.Destructive);
 
-        foreach (var role in new[] { ButtonStyle.Primary, ButtonStyle.Secondary, ButtonStyle.Destructive })
+        foreach (var role in new[] { ButtonStyle.Primary, ButtonStyle.Secondary, ButtonStyle.Destructive, ButtonStyle.Ghost })
         {
             AssertThat(theme.GetTypeVariationBase(role)).IsEqual((StringName)"Button");
         }
@@ -161,6 +179,100 @@ public partial class FirstPartyThemeTests
         AssertThat(frame.ShadowSize).IsEqual(loaded.Theme.Get(ThemeRegistry.WindowShadow).Size);
         AssertThat(modal.ShadowSize).IsEqual(loaded.Theme.Get(ThemeRegistry.ModalShadow).Size);
         AssertThat(modal.ShadowColor).IsEqual(loaded.Theme.Get(ThemeRegistry.ModalShadowColor));
+    }
+
+    [TestCase]
+    public async Task Each_generic_control_variation_derives_from_its_base()
+    {
+        var theme = await BuildNavy();
+        var bases = new Dictionary<StringName, StringName>
+        {
+            [IconStyle.Icon] = "Label",
+            [IconCaptionButtonStyle.Button] = "Button",
+            [IconCaptionButtonStyle.ToggledButton] = IconCaptionButtonStyle.Button,
+            [IconCaptionButtonStyle.Icon] = IconStyle.Icon,
+            [IconButtonStyle.Button] = "Button",
+            [SceneMenuItemStyle.Item] = "Button",
+            [SceneMenuItemStyle.DestructiveItem] = SceneMenuItemStyle.Item,
+            [ListActionRowStyle.Row] = "Button",
+            [SceneActionStyle.Action] = "Button",
+            [SceneActionStyle.DestructiveAction] = SceneActionStyle.Action,
+            [RowIconButtonStyle.Button] = "Button",
+            [RowIconButtonStyle.DestructiveButton] = RowIconButtonStyle.Button,
+            [SceneFieldStyle.Field] = "LineEdit",
+            [SceneFieldStyle.CodeField] = SceneFieldStyle.Field,
+            [SceneFieldStyle.Label] = "Label",
+            [SceneSearchFieldStyle.Field] = "LineEdit",
+            [SceneSearchFieldStyle.Icon] = IconStyle.Icon,
+            [SceneSearchFieldStyle.ClearButton] = "Button",
+            [CodeFieldStyle.CodeField] = "LineEdit",
+            [DropdownStyle.Menu] = "PanelContainer",
+            [DropdownStyle.Item] = "Button",
+            [ListRowStyle.Row] = "Button",
+            [ListRowStyle.Title] = "Label",
+            [ListRowStyle.Detail] = "Label",
+            [ListRowStyle.MonoDetail] = ListRowStyle.Detail,
+            [ListRowStyle.SelectedMark] = "Panel",
+            [InlineConfirmationStyle.Panel] = "PanelContainer",
+            [InlineConfirmationStyle.Question] = "Label",
+            [FadingListStyle.ScrollBar] = "VScrollBar",
+            [FadingListStyle.EmptyHint] = "Label"
+        };
+
+        foreach (var variation in bases)
+        {
+            AssertThat(theme.GetTypeVariationBase(variation.Key))
+                .OverrideFailureMessage($"{variation.Key} does not derive from {variation.Value}")
+                .IsEqual(variation.Value);
+        }
+    }
+
+    [TestCase]
+    public async Task Each_base_button_variation_is_a_complete_button()
+    {
+        var theme = await BuildNavy();
+        var buttons = new[]
+        {
+            IconCaptionButtonStyle.Button, IconButtonStyle.Button, SceneMenuItemStyle.Item, ListActionRowStyle.Row,
+            SceneActionStyle.Action, RowIconButtonStyle.Button, SceneSearchFieldStyle.ClearButton, DropdownStyle.Item,
+            ButtonStyle.Ghost
+        };
+
+        foreach (var button in buttons)
+        {
+            AssertThat(theme.GetFontList(button)).OverrideFailureMessage($"{button} has no font").Contains("font");
+            AssertThat(theme.GetFontSizeList(button))
+                .OverrideFailureMessage($"{button} has no font size")
+                .Contains("font_size");
+        }
+
+        foreach (var button in buttons.Append(ListRowStyle.Row))
+        {
+            foreach (var name in ButtonBoxNames)
+            {
+                AssertThat(theme.HasStylebox(name, button))
+                    .OverrideFailureMessage($"{button} has no {name} StyleBox")
+                    .IsTrue();
+            }
+        }
+    }
+
+    [TestCase]
+    public async Task Each_base_field_variation_is_a_complete_field()
+    {
+        var theme = await BuildNavy();
+
+        foreach (var field in new[] { SceneFieldStyle.Field, SceneSearchFieldStyle.Field })
+        {
+            AssertThat(theme.GetFontList(field)).OverrideFailureMessage($"{field} has no font").Contains("font");
+
+            foreach (var name in new[] { "normal", "read_only", "focus" })
+            {
+                AssertThat(theme.HasStylebox(name, field))
+                    .OverrideFailureMessage($"{field} has no {name} StyleBox")
+                    .IsTrue();
+            }
+        }
     }
 
     [TestCase]

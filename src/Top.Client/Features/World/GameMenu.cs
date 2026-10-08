@@ -25,13 +25,13 @@ public partial class GameMenu : Screen
 
     [Export] public Control Items { get; set; } = null!;
 
-    [Export] public MenuItem SwitchCharacterItem { get; set; } = null!;
+    [Export] public SceneMenuItem SwitchCharacterItem { get; set; } = null!;
 
-    [Export] public MenuItem LogOutItem { get; set; } = null!;
+    [Export] public SceneMenuItem LogOutItem { get; set; } = null!;
 
-    [Export] public MenuItem ExitItem { get; set; } = null!;
+    [Export] public SceneMenuItem ExitItem { get; set; } = null!;
 
-    [Export] public InlineConfirm Confirm { get; set; } = null!;
+    [Export] public InlineConfirmation Confirm { get; set; } = null!;
 
     [Export] public Label ConfirmTitle { get; set; } = null!;
 
@@ -43,7 +43,7 @@ public partial class GameMenu : Screen
 
     protected override Control? NavigationStart => IsOpen && !IsLocked && !IsConfirming ? SwitchCharacterItem : null;
 
-    private MenuItem ChoiceItem => _choice switch
+    private SceneMenuItem ChoiceItem => _choice switch
     {
         Choice.SwitchCharacter => SwitchCharacterItem,
         Choice.LogOut => LogOutItem,
@@ -56,7 +56,7 @@ public partial class GameMenu : Screen
         LogOutItem.Pressed += () => Ask(Choice.LogOut);
         ExitItem.Pressed += () => Ask(Choice.Exit);
         Confirm.Confirmed += ConfirmChoice;
-        Confirm.Kept += ShowItems;
+        Confirm.Cancelled += ShowItems;
 
         StackFocus(SwitchCharacterItem, LogOutItem, ExitItem);
 
@@ -103,7 +103,7 @@ public partial class GameMenu : Screen
     {
         if (!IsLocked)
         {
-            Confirm.Keep();
+            Confirm.Cancel();
         }
     }
 

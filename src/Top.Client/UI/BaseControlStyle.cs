@@ -67,9 +67,6 @@ public static class BaseControlStyle
 
     private static readonly string[] MarginNames = ["margin_left", "margin_top", "margin_right", "margin_bottom"];
 
-    private static readonly string[] PressableTextColorNames =
-        ["font_color", "font_focus_color", "font_hover_color", "font_hover_pressed_color", "font_pressed_color"];
-
     private static readonly GapVariation[] Gaps =
     [
         new GapVariation(HBoxGap4, HBoxType, Spacing.Space4),
@@ -122,12 +119,7 @@ public static class BaseControlStyle
         var hoverBox =
             CreateButtonStyleBox(context, ThemeRegistry.ButtonBackgroundHover, ThemeRegistry.ButtonBorderHover);
 
-        foreach (var colorName in PressableTextColorNames)
-        {
-            theme.SetColor(colorName, ButtonType, context.Get(ThemeRegistry.TextPrimary));
-        }
-
-        theme.SetColor("font_disabled_color", ButtonType, context.Get(ThemeRegistry.ControlTextDisabled));
+        SetPressableTextColors(theme, context, ButtonType);
 
         theme.SetFont("font", ButtonType, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));
         theme.SetFontSize("font_size", ButtonType, ButtonFontSize);
@@ -150,12 +142,7 @@ public static class BaseControlStyle
         hoverBox.SetContentMarginAll(CheckBoxContentMargin);
         hoverBox.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ControlRadius));
 
-        foreach (var colorName in PressableTextColorNames)
-        {
-            theme.SetColor(colorName, CheckBoxType, context.Get(ThemeRegistry.TextPrimary));
-        }
-
-        theme.SetColor("font_disabled_color", CheckBoxType, context.Get(ThemeRegistry.ControlTextDisabled));
+        SetPressableTextColors(theme, context, CheckBoxType);
         theme.SetColor("checkbox_checked_color", CheckBoxType, context.Get(ThemeRegistry.ControlChecked));
         theme.SetColor("checkbox_unchecked_color", CheckBoxType, context.Get(ThemeRegistry.ControlIcon));
 
@@ -201,6 +188,14 @@ public static class BaseControlStyle
             CreateScrollBarStyleBox(context, ThemeRegistry.ScrollBarThumbPressed));
     }
 
+    private static void SetPressableTextColors(Theme theme, ThemeContext context, StringName type)
+    {
+        var text = context.Get(ThemeRegistry.TextPrimary);
+
+        ButtonStateStyle.SetTextColors(theme, type, rest: text, hover: text,
+            disabled: context.Get(ThemeRegistry.ControlTextDisabled));
+    }
+
     private static StyleBoxFlat CreateButtonStyleBox(ThemeContext context, ColorKey background, ColorKey border)
     {
         return CreateBorderedStyleBox(context, background, border,
@@ -220,20 +215,13 @@ public static class BaseControlStyle
         int horizontalContentMargin,
         int verticalContentMargin)
     {
-        var box = new StyleBoxFlat
-        {
-            BgColor = context.Get(background),
-            BorderColor = context.Get(border),
-            ContentMarginLeft = horizontalContentMargin,
-            ContentMarginRight = horizontalContentMargin,
-            ContentMarginTop = verticalContentMargin,
-            ContentMarginBottom = verticalContentMargin
-        };
-
-        box.SetBorderWidthAll((int)context.Get(ThemeRegistry.BorderWidth));
-        box.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ControlRadius));
-
-        return box;
+        return StyleBoxFactory.CreateBordered(
+            context.Get(background),
+            context.Get(border),
+            (int)context.Get(ThemeRegistry.BorderWidth),
+            (int)context.Get(ThemeRegistry.ControlRadius),
+            horizontalContentMargin,
+            verticalContentMargin);
     }
 
     private static StyleBoxFlat CreateScrollBarStyleBox(ThemeContext context, ColorKey background)

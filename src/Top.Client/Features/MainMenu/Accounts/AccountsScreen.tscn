@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" path="res://Features/MainMenu/Accounts/AccountRow.tscn" id="2_account_row"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="3_block"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="4_page"]
-[ext_resource type="PackedScene" path="res://UI/AddRow.tscn" id="5_add_row"]
-[ext_resource type="PackedScene" path="res://UI/ScrollList.tscn" id="6_scroll_list"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/ListActionRow.tscn" id="5_add_row"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/FadingList.tscn" id="6_scroll_list"]
 
 [node name="AccountsScreen" type="Control" node_paths=PackedStringArray("Block", "AccountList", "OtherAccountRow", "BackButton", "NextButton")]
 layout_mode = 3

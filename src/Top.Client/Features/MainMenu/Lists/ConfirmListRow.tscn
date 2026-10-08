@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Lists/ConfirmListRow.cs" id="1_confirm_list_row"]
+[ext_resource type="Script" path="res://Features/MainMenu/Lists/ListRow.cs" id="2_list_row"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Lists/InlineConfirmation.tscn" id="3_inline_confirmation"]
+
+[node name="ConfirmListRow" type="VBoxContainer" node_paths=PackedStringArray("Row", "TitleLabel", "InlineConfirmation")]
+mouse_filter = 2
+theme_type_variation = &"VBoxGap4"
+script = ExtResource("1_confirm_list_row")
+Row = NodePath("Row")
+TitleLabel = NodePath("Row/Layout/Text/Title")
+InlineConfirmation = NodePath("InlineConfirmation")
+
+[node name="Row" type="Button" parent="." node_paths=PackedStringArray("Layout", "SelectedMark")]
+layout_mode = 2
+theme_type_variation = &"ListRow"
+toggle_mode = true
+script = ExtResource("2_list_row")
+Layout = NodePath("Layout")
+SelectedMark = NodePath("Layout/DiamondSlot/Diamond")
+
+[node name="Layout" type="HBoxContainer" parent="Row"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap16"
+
+[node name="DiamondSlot" type="Control" parent="Row/Layout"]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Diamond" type="Panel" parent="Row/Layout/DiamondSlot"]
+visible = false
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 10.0
+pivot_offset = Vector2(5, 5)
+rotation = 0.7853982
+mouse_filter = 2
+theme_type_variation = &"ListRowSelectedMark"
+
+[node name="Text" type="VBoxContainer" parent="Row/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Row/Layout/Text"]
+layout_mode = 2
+theme_type_variation = &"ListRowTitle"
+text_overrun_behavior = 3
+
+[node name="InlineConfirmation" parent="." instance=ExtResource("3_inline_confirmation")]
+layout_mode = 2

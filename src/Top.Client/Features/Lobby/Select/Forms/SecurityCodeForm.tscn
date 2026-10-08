@@ -61,7 +61,7 @@ text = "CURRENT CODE"
 [node name="Edit" type="LineEdit" parent="Fields/CurrentCode"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_type_variation = &"SceneFieldCode"
+theme_type_variation = &"CodeSceneField"
 alignment = 1
 secret = true
 script = ExtResource("2_code_edit")
@@ -80,7 +80,7 @@ text = "NEW CODE"
 [node name="Edit" type="LineEdit" parent="Fields/NewCode"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_type_variation = &"SceneFieldCode"
+theme_type_variation = &"CodeSceneField"
 alignment = 1
 secret = true
 script = ExtResource("2_code_edit")
@@ -99,7 +99,7 @@ text = "REPEAT NEW CODE"
 [node name="Edit" type="LineEdit" parent="Fields/RepeatCode"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_type_variation = &"SceneFieldCode"
+theme_type_variation = &"CodeSceneField"
 alignment = 1
 secret = true
 script = ExtResource("2_code_edit")

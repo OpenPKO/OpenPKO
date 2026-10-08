@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://Features/World/GameMenu.cs" id="1_menu"]
 [ext_resource type="Script" path="res://UI/ActionArea.cs" id="2_action_area"]
-[ext_resource type="PackedScene" path="res://UI/MenuItem.tscn" id="3_item"]
-[ext_resource type="Script" path="res://UI/InlineConfirm.cs" id="4_confirm"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/SceneMenuItem.tscn" id="3_item"]
+[ext_resource type="Script" path="res://UI/InlineConfirmation.cs" id="4_confirm"]
 
 [node name="GameMenu" type="Control" node_paths=PackedStringArray("ActionArea", "Items", "SwitchCharacterItem", "LogOutItem", "ExitItem", "Confirm", "ConfirmTitle")]
 layout_mode = 3
@@ -50,7 +50,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_type_variation = &"VBoxGap4"
 
 [node name="SwitchCharacter" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
@@ -69,15 +69,12 @@ text = "LOG OUT"
 [node name="Exit" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
 size_flags_horizontal = 8
-theme_type_variation = &"MenuItemQuiet"
+theme_type_variation = &"DestructiveSceneMenuItem"
 
 [node name="Caption" parent="ActionArea/Items/Exit/Layout" index="0"]
 text = "EXIT"
 
-[node name="Diamond" parent="ActionArea/Items/Exit/Layout/DiamondSlot" index="0"]
-theme_type_variation = &"DiamondQuiet"
-
-[node name="Confirm" type="MarginContainer" parent="ActionArea" node_paths=PackedStringArray("QuestionLabel", "ConfirmButton", "KeepButton")]
+[node name="Confirm" type="MarginContainer" parent="ActionArea" node_paths=PackedStringArray("QuestionLabel", "ConfirmButton", "CancelButton")]
 visible = false
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
@@ -87,12 +84,12 @@ mouse_filter = 2
 script = ExtResource("4_confirm")
 QuestionLabel = NodePath("Layout/Question")
 ConfirmButton = NodePath("Layout/Buttons/Accept")
-KeepButton = NodePath("Layout/Buttons/Cancel")
+CancelButton = NodePath("Layout/Buttons/Cancel")
 
 [node name="Layout" type="VBoxContainer" parent="ActionArea/Confirm"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_type_variation = &"VBoxGap12"
 
 [node name="Title" type="Label" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
@@ -106,14 +103,14 @@ horizontal_alignment = 2
 autowrap_mode = 3
 
 [node name="Gap" type="Control" parent="ActionArea/Confirm/Layout"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Buttons" type="HBoxContainer" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"HBoxGap8"
 alignment = 2
 
 [node name="Cancel" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]

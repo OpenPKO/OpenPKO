@@ -8,6 +8,7 @@ using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
+using Top.Client.UI.Buttons;
 using Top.Client.UI.Popups;
 using Top.Contracts.Tables.Items;
 
@@ -38,10 +39,6 @@ public partial class InventoryWindow : WindowFrame
     private const string ThrowConfirmText = "Throw";
 
     private const string CancelText = "Cancel";
-
-    private static readonly StringName UnlockedActionVariation = "WindowAction";
-
-    private static readonly StringName LockedActionVariation = "WindowActionLocked";
 
     private static readonly EquipmentLayout GearLayout = new(
         [
@@ -192,11 +189,7 @@ public partial class InventoryWindow : WindowFrame
 
     [Export] public PackedScene ItemCellScene { get; set; } = null!;
 
-    [Export] public Button LockButton { get; set; } = null!;
-
-    [Export] public Label LockIcon { get; set; } = null!;
-
-    [Export] public Label LockCaption { get; set; } = null!;
+    [Export] public IconCaptionButton LockButton { get; set; } = null!;
 
     [Export] public BagUnlockForm UnlockForm { get; set; } = null!;
 
@@ -405,12 +398,11 @@ public partial class InventoryWindow : WindowFrame
 
         _isBagLocked = isLocked;
 
-        LockButton.ThemeTypeVariation = isLocked ? LockedActionVariation : UnlockedActionVariation;
-        LockIcon.Text = isLocked ? "lock" : "lock_open";
-        LockCaption.Text = isLocked ? "Locked" : "Lock";
+        LockButton.IsToggled = isLocked;
+        LockButton.Show(icon: isLocked ? "lock" : "lock_open", caption: isLocked ? "Locked" : "Lock");
 
         foreach (var cells in new[]
-                 { _bagCells, _temporaryBagCells, _leftColumnCells, _rightColumnCells, _companionCells })
+                     { _bagCells, _temporaryBagCells, _leftColumnCells, _rightColumnCells, _companionCells })
         {
             foreach (var cell in cells)
             {

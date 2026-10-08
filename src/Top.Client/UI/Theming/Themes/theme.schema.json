@@ -274,6 +274,136 @@
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene."
         },
+        "control.background.toggled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a window control that is toggled on, for example the lock button of the inventory while the bag is locked."
+        },
+        "dropdown.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a dropdown menu, for example the sort menu of the inventory."
+        },
+        "dropdown.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a dropdown menu."
+        },
+        "shadow.dropdown.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under a dropdown menu."
+        },
+        "scene.text.primary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Main text on scenes, for example the text in a scene field and a menu item under the pointer."
+        },
+        "scene.text.secondary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Second text on scenes, for example a menu item, a scene action and a field label at rest."
+        },
+        "scene.text.tertiary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Quiet text and icons on scenes, for example the detail line of a list row and the icon buttons in a row."
+        },
+        "scene.text.placeholder": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Placeholder text in an empty field on a scene."
+        },
+        "scene.text.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a disabled button on a scene, for example a disabled scene action or menu item."
+        },
+        "scene.field.text.read-only": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a scene field that cannot be edited."
+        },
+        "scene.destructive.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item."
+        },
+        "scene.control.background.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a control on a scene with no background at rest, under the pointer. For example the action row at the end of a list."
+        },
+        "scene.destructive.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the delete question under a list row."
+        },
+        "scene.control.destructive.background.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a destructive icon button in a list row under the pointer, for example the delete button."
+        },
+        "scene.destructive.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the delete question under a list row."
+        },
+        "scene.field.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a text field on a scene, for example the login fields."
+        },
+        "scene.field.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line under a text field on a scene."
+        },
+        "scene.row.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a list row on a scene, for example a server row."
+        },
+        "scene.row.background.selected": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the selected list row on a scene."
+        },
+        "scene.row.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of list rows and of the search field on scenes."
+        },
+        "scene.row.border.selected": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the selected list row on a scene."
+        },
+        "scene.row.border.dashed": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Dashed border of the action row at the end of a list."
+        },
+        "scene.scroll-bar.thumb": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of the scroll bar of a scene list that moves, at rest."
+        },
+        "scene.scroll-bar.thumb.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of the scroll bar of a scene list that moves, under the pointer."
+        },
+        "scene.scroll-bar.thumb.pressed": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The part of the scroll bar of a scene list that moves, while it is dragged. Without a value it takes scroll-bar.thumb.pressed."
+        },
+        "shadow.selection-mark.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the glow around the selection mark of a menu item."
+        },
         "world.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
@@ -446,7 +576,7 @@
               }
             }
           ],
-          "description": "Upper-case words, for example the buttons on a scene. A wider face can overflow fixed slots."
+          "description": "Upper-case words, for example the buttons, menu items and field labels on a scene. A wider face can overflow fixed slots."
         },
         "world": {
           "oneOf": [
@@ -508,6 +638,16 @@
           "type": "number",
           "minimum": 0,
           "description": "Corner radius of plain buttons, check boxes, fields and their focus rings, in pixels."
+        },
+        "radius.row": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of list rows, the delete question under a row, the action row at the end of a list and the search field, in pixels."
+        },
+        "radius.row-button": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of the icon buttons in a list row and their focus rings, in pixels."
         },
         "radius.window": {
           "type": "number",
@@ -597,6 +737,52 @@
             }
           },
           "description": "Offset and size of the shadow under a popup that blocks the screen, for example a confirm popup, in pixels."
+        },
+        "shadow.dropdown": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under a dropdown menu, in pixels."
+        },
+        "shadow.selection-mark": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the glow around the selection mark of a menu item, in pixels."
         }
       }
     },

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/InlineConfirmation.cs" id="1_confirm"]
+
+[node name="InlineConfirmation" type="MarginContainer" node_paths=PackedStringArray("QuestionLabel", "ConfirmButton", "CancelButton")]
+visible = false
+mouse_filter = 2
+theme_override_constants/margin_bottom = 4
+script = ExtResource("1_confirm")
+QuestionLabel = NodePath("Panel/Layout/Question")
+ConfirmButton = NodePath("Panel/Layout/Confirm")
+CancelButton = NodePath("Panel/Layout/Cancel")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"InlineConfirmation"
+
+[node name="Layout" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="Question" type="Label" parent="Panel/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InlineConfirmationQuestion"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Confirm" type="Button" parent="Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"DestructiveButton"
+text = "Confirm"
+
+[node name="Cancel" type="Button" parent="Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GhostButton"
+text = "Cancel"
