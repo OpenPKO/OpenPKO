@@ -30,6 +30,21 @@ public static partial class ThemeGenerator
         return true;
     }
 
+    public static bool WriteText(string text, string path)
+    {
+        if (FileAccess.FileExists(path) && FileAccess.GetFileAsString(path).ReplaceLineEndings("\n") == text)
+        {
+            return false;
+        }
+
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Write)
+                         ?? throw new System.IO.IOException($"the file {path} did not open ({FileAccess.GetOpenError()})");
+
+        file.StoreString(text);
+
+        return true;
+    }
+
     private static string ToComparableText(string text)
     {
         return Uid().Replace(text[(text.IndexOf('\n') + 1)..], "");

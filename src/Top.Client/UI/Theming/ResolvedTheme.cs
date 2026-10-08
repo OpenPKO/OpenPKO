@@ -24,4 +24,9 @@ public record ResolvedTheme(string Id, string Name, IReadOnlyDictionary<ThemeKey
     {
         return (ThemeShadow)Values[key];
     }
+
+    public ThemeCursor Get(CursorStateKey key)
+    {
+        return (ThemeCursor)Values[key];
+    }
 }

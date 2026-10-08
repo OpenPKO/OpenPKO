@@ -18,13 +18,15 @@ public static partial class ThemeLoader
     private static readonly Dictionary<string, ThemeGroup> Groups =
         Enum.GetValues<ThemeGroup>().ToDictionary(ToGroupName);
 
-    private static readonly HashSet<string> HeaderNames = ["id", "name", "extends", "abstract", "palette"];
+    private static readonly HashSet<string> HeaderNames = ["$schema", "id", "name", "extends", "abstract", "palette"];
 
     public static async Task<IReadOnlyList<ResolvedTheme>> Load(IContentSource source)
     {
         var files = new Dictionary<string, ThemeFile>();
 
-        foreach (var path in source.List("").Where(path => path.EndsWith("/" + FileName, StringComparison.Ordinal)))
+        foreach (var path in source.List("")
+                     .Where(path => path.EndsWith("/" + FileName, StringComparison.Ordinal))
+                     .OrderBy(path => path, StringComparer.Ordinal))
         {
             var folder = path[..^(FileName.Length + 1)];
 
@@ -159,22 +161,25 @@ public static partial class ThemeLoader
 
         foreach (var key in ThemeRegistry.All)
         {
-            if (chain.FirstOrDefault(theme => theme.Values.ContainsKey(key)) is not { } declaring)
+            if (FindDeclaration(key, chain) is not { } declaration)
             {
-                missing.Add(key);
+                if (key is not CursorStateKey || key == ThemeRegistry.CursorNormal)
+                {
+                    missing.Add(key);
+                }
 
                 continue;
             }
 
             try
             {
-                values[key] = ParseValue(key, declaring.Values[key], declaring, source);
+                values[key] = ParseValue(declaration.Key, declaration.File.Values[declaration.Key], declaration.File, source);
             }
             catch (Exception exception) when (exception is FormatException or InvalidOperationException
                                                   or KeyNotFoundException or IndexOutOfRangeException)
             {
                 Log.Error(
-                    $"theme {file.Id}, key {key.Name}: the value from {declaring.Id} is not valid: {exception.Message}");
+                    $"theme {file.Id}, key {key.Name}: the value from {declaration.File.Id} is not valid: {exception.Message}");
 
                 isValid = false;
             }
@@ -192,6 +197,31 @@ public static partial class ThemeLoader
         }
 
         return isValid ? new ResolvedTheme(file.Id, file.Name, values) : null;
+    }
+
+    private static Declaration? FindDeclaration(ThemeKey key, List<ThemeFile> chain)
+    {
+        for (var current = key; current != null; current = GetFallback(current))
+        {
+            if (chain.FirstOrDefault(theme => theme.Values.ContainsKey(current)) is { } file)
+            {
+                return new Declaration(current, file);
+            }
+        }
+
+        return key is CursorStateKey && key != ThemeRegistry.CursorNormal
+            ? FindDeclaration(ThemeRegistry.CursorNormal, chain)
+            : null;
+    }
+
+    private static ThemeKey? GetFallback(ThemeKey key)
+    {
+        return key switch
+        {
+            ColorKey color => color.Fallback,
+            CursorStateKey cursor => cursor.Fallback,
+            _ => null
+        };
     }
 
     private static List<ThemeFile>? ResolveInheritanceChain(
@@ -233,6 +263,7 @@ public static partial class ThemeLoader
             ShapeKey => element.GetSingle(),
             ShadowKey => new ThemeShadow(ParseVector(element.GetProperty("offset")),
                 element.GetProperty("size").GetInt32()),
+            CursorStateKey => ParseCursor(element, declaring, source),
             _ => throw new InvalidOperationException($"the key type {key.GetType().Name} has no parser")
         };
     }
@@ -297,6 +328,41 @@ public static partial class ThemeLoader
         return new ThemeFontSource(null, files);
     }
 
+    private static ThemeCursor ParseCursor(JsonElement element, ThemeFile declaring, IContentSource source)
+    {
+        var hotspot = element.GetProperty("hotspot");
+        var steps = element.TryGetProperty("steps", out var stepsElement) ? ParseIntegers(stepsElement) : null;
+        var durations = element.TryGetProperty("ms", out var durationElement)
+            ? durationElement.ValueKind == JsonValueKind.Array ? ParseIntegers(durationElement) : [durationElement.GetInt32()]
+            : null;
+
+        if (steps != null && durations is { Count: > 1 } && durations.Count != steps.Count)
+        {
+            throw new FormatException("a cursor with a duration for each step has the same number of steps");
+        }
+
+        return new ThemeCursor(
+            ResolvePath(element.GetProperty("image").GetString(), declaring, source),
+            ParseVector2I(element.GetProperty("frame")),
+            hotspot[0].ValueKind == JsonValueKind.Array
+                ? hotspot.EnumerateArray().Select(ParseVector2I).ToList()
+                : [ParseVector2I(hotspot)],
+            steps,
+            durations);
+    }
+
+    private static List<int> ParseIntegers(JsonElement element)
+    {
+        return element.EnumerateArray().Select(value => value.GetInt32()).ToList();
+    }
+
+    private static Vector2I ParseVector2I(JsonElement element)
+    {
+        return element.GetArrayLength() == 2
+            ? new Vector2I(element[0].GetInt32(), element[1].GetInt32())
+            : throw new FormatException("a frame size or a hotspot has two numbers: x and y");
+    }
+
     private static string ResolvePath(string? relative, ThemeFile declaring, IContentSource source)
     {
         var segments = relative?.Split('/') ?? [];
@@ -331,6 +397,8 @@ public static partial class ThemeLoader
 
     [GeneratedRegex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
     private static partial Regex HexColor();
+
+    private record Declaration(ThemeKey Key, ThemeFile File);
 
     private record ThemeFile(string Id, string Name, string? Extends, bool IsAbstract, string Folder)
     {

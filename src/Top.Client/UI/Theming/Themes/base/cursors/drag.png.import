@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp7i5na7be77h"
-path="res://.godot/imported/pick.png-79ab1c26f0b46388a626063681d7dd5a.ctex"
+uid="uid://n0urt4ynfcdx"
+path="res://.godot/imported/drag.png-610a69be68e181b4c392d2943885dd4c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI/Assets/Default/cursors/pick.png"
-dest_files=["res://.godot/imported/pick.png-79ab1c26f0b46388a626063681d7dd5a.ctex"]
+source_file="res://UI/Theming/Themes/base/cursors/drag.png"
+dest_files=["res://.godot/imported/drag.png-610a69be68e181b4c392d2943885dd4c.ctex"]
 
 [params]
 

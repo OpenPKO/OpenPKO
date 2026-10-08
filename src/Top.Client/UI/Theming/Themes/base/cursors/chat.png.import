@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://baqupc5678g2y"
-path="res://.godot/imported/forbid.png-a17dcb32ed03d64fbd61192c3b3eaca6.ctex"
+uid="uid://om801erabhby"
+path="res://.godot/imported/chat.png-ebc94c6fd42cb5b250a12e5826817e7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI/Assets/Default/cursors/forbid.png"
-dest_files=["res://.godot/imported/forbid.png-a17dcb32ed03d64fbd61192c3b3eaca6.ctex"]
+source_file="res://UI/Theming/Themes/base/cursors/chat.png"
+dest_files=["res://.godot/imported/chat.png-ebc94c6fd42cb5b250a12e5826817e7e.ctex"]
 
 [params]
 

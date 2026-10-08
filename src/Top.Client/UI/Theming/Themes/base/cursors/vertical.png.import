@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://om801erabhby"
-path="res://.godot/imported/chat.png-5c423368637ceb2f579d4c106480ee8e.ctex"
+uid="uid://bcpnu7t2ygahw"
+path="res://.godot/imported/vertical.png-fa929406b4e0cad71849ca2fc731ddbb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI/Assets/Default/cursors/chat.png"
-dest_files=["res://.godot/imported/chat.png-5c423368637ceb2f579d4c106480ee8e.ctex"]
+source_file="res://UI/Theming/Themes/base/cursors/vertical.png"
+dest_files=["res://.godot/imported/vertical.png-fa929406b4e0cad71849ca2fc731ddbb.ctex"]
 
 [params]
 

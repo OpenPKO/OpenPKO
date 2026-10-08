@@ -4,5 +4,6 @@ public enum ThemeGroup
 {
     Colors,
     Fonts,
-    Shapes
+    Shapes,
+    Cursors
 }

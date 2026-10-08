@@ -32,7 +32,7 @@ enabled=PackedStringArray("res://addons/TopGltf/plugin.cfg")
 [gui]
 
 theme/default_font_antialiasing=2
-theme/custom="uid://dq7k2m4x9vplc"
+theme/custom="uid://dq7k2m4yavplc"
 
 [input]
 

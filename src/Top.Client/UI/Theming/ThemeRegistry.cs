@@ -75,11 +75,13 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlBorderHover = new(
         "control.border.hover",
-        "Border of a secondary button under the pointer and while it is pressed.");
+        "Border of a secondary button under the pointer and while it is pressed.",
+        ControlBorder);
 
     public static readonly ColorKey ControlBorderDisabled = new(
         "control.border.disabled",
-        "Border of a disabled secondary button.");
+        "Border of a disabled secondary button.",
+        ControlBorder);
 
     public static readonly ColorKey ControlTextDisabled = new(
         "control.text.disabled",
@@ -276,6 +278,87 @@ public static class ThemeRegistry
     public static readonly ShadowKey ModalShadow = new(
         "shadow.modal",
         "Offset and size of the shadow under a popup that blocks the screen, for example a confirm popup, in pixels.");
+        
+    public static readonly CursorStateKey CursorNormal = new(
+        "normal",
+        "Default cursor: the pointer over empty UI and the world. Every other cursor falls back to it, so a theme must give it.");
+
+    public static readonly CursorStateKey CursorActive = new(
+        "active",
+        "Link or button under the pointer, also a chair or a wall in the world.");
+
+    public static readonly CursorStateKey CursorClick = new(
+        "click",
+        "Mission text in a memo.",
+        CursorActive);
+
+    public static readonly CursorStateKey CursorDrag = new(
+        "drag",
+        "Drag in progress, also the resize handles.");
+
+    public static readonly CursorStateKey CursorVertical = new(
+        "vertical",
+        "Vertical drag handle.");
+
+    public static readonly CursorStateKey CursorWait = new(
+        "wait",
+        "The client waits for the server.");
+
+    public static readonly CursorStateKey CursorForbid = new(
+        "forbid",
+        "Scene event or item that the character cannot use, or a drop that fails.");
+
+    public static readonly CursorStateKey CursorAttack = new(
+        "attack",
+        "Mouse on a character that can be attacked.");
+
+    public static readonly CursorStateKey CursorSkill = new(
+        "skill",
+        "A skill is ready, also an area skill.");
+
+    public static readonly CursorStateKey CursorLand = new(
+        "land",
+        "Walk from a ship to land.");
+
+    public static readonly CursorStateKey CursorBoard = new(
+        "board",
+        "Board a ship. A scene event can name it.");
+
+    public static readonly CursorStateKey CursorPick = new(
+        "pick",
+        "Mouse on an item that can be picked up.");
+
+    public static readonly CursorStateKey CursorCamera = new(
+        "camera",
+        "The camera turns while the right mouse button is held.");
+
+    public static readonly CursorStateKey CursorChat = new(
+        "chat",
+        "Mouse on an NPC that can talk.");
+
+    public static readonly CursorStateKey CursorPlayer = new(
+        "player",
+        "Mouse on another player character.");
+
+    public static readonly CursorStateKey CursorHide = new(
+        "hide",
+        "A scene event can name it.");
+
+    public static readonly CursorStateKey CursorSearch = new(
+        "search",
+        "A scene event can name it.");
+
+    public static readonly CursorStateKey CursorBlock = new(
+        "block",
+        "Mouse on a blocked terrain cell.");
+
+    public static readonly CursorStateKey CursorRepair = new(
+        "repair",
+        "NPC repair state.");
+
+    public static readonly CursorStateKey CursorFeed = new(
+        "feed",
+        "NPC feed state.");
 
     public static readonly IReadOnlyList<ThemeKey> All =
     [
@@ -295,8 +378,10 @@ public static class ThemeRegistry
         WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
         HealthHigh, HealthMiddle, HealthLow,
         Body, Mono, Caps, World,
-        ButtonRadius, ControlRadius, WindowRadius, ScrollBarRadius, BorderWidth, FocusRingWidth,
-        RaisedShadow, WindowShadow, ModalShadow
+        ButtonRadius, ControlRadius, WindowRadius, ScrollBarRadius, BorderWidth, FocusRingWidth, RaisedShadow,
+        WindowShadow, ModalShadow, CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
+        CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
+        CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed
     ];
 
     public static readonly IReadOnlyDictionary<string, ThemeKey> ByName = All.ToDictionary(key => key.Name);

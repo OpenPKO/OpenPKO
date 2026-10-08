@@ -1,0 +1,1686 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tales of Pirates theme",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "description": "Namespaced ID of the theme. Another theme names it in extends."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the theme in the theme list."
+    },
+    "extends": {
+      "type": "string",
+      "description": "ID of the one theme that this theme takes each key that it does not give from."
+    },
+    "abstract": {
+      "type": "boolean",
+      "description": "An abstract theme is only a base for other themes. A player cannot select it."
+    },
+    "palette": {
+      "type": "object",
+      "description": "Named colours of this theme. A colour value refers to them as {name} or {name} / alpha. A theme that extends this theme cannot use these names.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+      }
+    },
+    "colors": {
+      "type": "object",
+      "description": "Colour of each part of the UI.",
+      "additionalProperties": false,
+      "properties": {
+        "text.primary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Main text on windows. The text of a secondary button under the pointer."
+        },
+        "text.secondary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Second text on windows. The text of a secondary button at rest."
+        },
+        "text.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a disabled control on a window, for example a disabled secondary button."
+        },
+        "text.on-accent": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text on an accent background, for example the text of a primary button."
+        },
+        "text.on-accent.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a disabled primary button."
+        },
+        "text.on-destructive": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text on a destructive background, for example the text of a destructive button."
+        },
+        "text.on-destructive.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a disabled destructive button."
+        },
+        "accent.normal": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The background of the one primary action in a view: the primary button."
+        },
+        "accent.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a primary button under the pointer and while it is pressed."
+        },
+        "accent.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a disabled primary button."
+        },
+        "destructive.normal": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of an action that deletes or ends something: the destructive button."
+        },
+        "destructive.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a destructive button under the pointer and while it is pressed."
+        },
+        "destructive.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a disabled destructive button."
+        },
+        "control.background.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a control with no background at rest, under the pointer. For example a secondary button."
+        },
+        "control.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a control with no background, for example a secondary button."
+        },
+        "control.border.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a secondary button under the pointer and while it is pressed. Without a value it takes control.border."
+        },
+        "control.border.disabled": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a disabled secondary button. Without a value it takes control.border."
+        },
+        "focus.ring": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Ring around the control that has the keyboard focus."
+        },
+        "shadow.raised.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene."
+        },
+        "world.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text over the 3D world, for example the name of a character on its nameplate."
+        },
+        "world.text.outline": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Outline of text over the 3D world. It keeps the text readable over any ground."
+        },
+        "world.text.guild": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Guild name and motto on a nameplate."
+        },
+        "world.bar.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Empty part of a bar over the 3D world, for example the health bar on a nameplate."
+        },
+        "data.health.high": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar and health numbers on a nameplate at full health. The colour changes gradually to data.health.middle at half health."
+        },
+        "data.health.middle": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar and health numbers on a nameplate at half health."
+        },
+        "data.health.low": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health."
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "description": "Font face of each kind of text.",
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "regular": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "semibold": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "Body text and the text of buttons in popups and windows. A wider face can overflow fixed slots."
+        },
+        "caps": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "regular": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "semibold": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "Upper-case words, for example the buttons on a scene. A wider face can overflow fixed slots."
+        },
+        "world": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "file"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "regular": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "semibold": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "Text over the 3D world, for example the names on nameplates. A wider face can overflow fixed slots."
+        }
+      }
+    },
+    "shapes": {
+      "type": "object",
+      "description": "Corner radius, border width and shadow geometry.",
+      "additionalProperties": false,
+      "properties": {
+        "radius.button": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of buttons, in pixels. A value larger than half the height gives fully round ends."
+        },
+        "border.width": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Width of control borders, for example the border of a secondary button, in pixels."
+        },
+        "focus.ring.width": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Width of the keyboard focus ring, in pixels."
+        },
+        "shadow.raised": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under controls that stand above a scene background, for example a primary button on a scene, in pixels."
+        }
+      }
+    },
+    "cursors": {
+      "type": "object",
+      "description": "Cursor art of each cursor state.",
+      "additionalProperties": false,
+      "properties": {
+        "normal": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Default cursor: the pointer over empty UI and the world. Every other cursor falls back to it, so a theme must give it."
+        },
+        "active": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Link or button under the pointer, also a chair or a wall in the world. Without a value it takes normal."
+        },
+        "click": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mission text in a memo. Without a value it takes active, then normal."
+        },
+        "drag": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Drag in progress, also the resize handles. Without a value it takes normal."
+        },
+        "vertical": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Vertical drag handle. Without a value it takes normal."
+        },
+        "wait": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "The client waits for the server. Without a value it takes normal."
+        },
+        "forbid": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Scene event or item that the character cannot use, or a drop that fails. Without a value it takes normal."
+        },
+        "attack": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mouse on a character that can be attacked. Without a value it takes normal."
+        },
+        "skill": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "A skill is ready, also an area skill. Without a value it takes normal."
+        },
+        "land": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Walk from a ship to land. Without a value it takes normal."
+        },
+        "board": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Board a ship. A scene event can name it. Without a value it takes normal."
+        },
+        "pick": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mouse on an item that can be picked up. Without a value it takes normal."
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "The camera turns while the right mouse button is held. Without a value it takes normal."
+        },
+        "chat": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mouse on an NPC that can talk. Without a value it takes normal."
+        },
+        "player": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mouse on another player character. Without a value it takes normal."
+        },
+        "hide": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "A scene event can name it. Without a value it takes normal."
+        },
+        "search": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "A scene event can name it. Without a value it takes normal."
+        },
+        "block": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Mouse on a blocked terrain cell. Without a value it takes normal."
+        },
+        "repair": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "NPC repair state. Without a value it takes normal."
+        },
+        "feed": {
+          "type": "object",
+          "required": [
+            "image",
+            "frame",
+            "hotspot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "PNG strip: the frames in one row, left to right, each unique frame once."
+            },
+            "frame": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "hotspot": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "ms": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            }
+          },
+          "description": "NPC feed state. Without a value it takes normal."
+        }
+      }
+    }
+  }
+}

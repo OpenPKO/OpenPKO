@@ -39,7 +39,7 @@ enabled=PackedStringArray("res://addons/ThemeGenerator/plugin.cfg", "res://addon
 [gui]
 
 theme/default_font_antialiasing=2
-theme/custom="uid://dq7k2m4x9vplc"
+theme/custom="uid://dq7k2m4yavplc"
 
 [input]
 

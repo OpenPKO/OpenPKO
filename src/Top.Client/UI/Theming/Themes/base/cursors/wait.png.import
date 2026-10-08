@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fbrvqpmr6r6v"
-path="res://.godot/imported/block.png-61a8aa45262b31756004b5c973b0f6df.ctex"
+uid="uid://do4hhcv43mpha"
+path="res://.godot/imported/wait.png-f90accff3d91d0a7e2bd145440344775.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI/Assets/Default/cursors/block.png"
-dest_files=["res://.godot/imported/block.png-61a8aa45262b31756004b5c973b0f6df.ctex"]
+source_file="res://UI/Theming/Themes/base/cursors/wait.png"
+dest_files=["res://.godot/imported/wait.png-f90accff3d91d0a7e2bd145440344775.ctex"]
 
 [params]
 

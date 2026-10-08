@@ -13,6 +13,8 @@ public class ThemeLibrary(IContentSource source)
 
     private const string ThemeFolder = "res://UI/Theming/Themes";
 
+    private const string SchemaPath = ThemeFolder + "/theme.schema.json";
+
     private const string GeneratedFolder = "res://UI/Theming/Generated";
 
     public static ThemeLibrary BuiltIn { get; } =
@@ -48,6 +50,11 @@ public class ThemeLibrary(IContentSource source)
     public static async Task<IReadOnlyList<string>> Generate(IReadOnlyList<StyleBuilder> builders)
     {
         var written = new List<string>();
+
+        if (ThemeGenerator.WriteText(ThemeSchema.Generate(), SchemaPath))
+        {
+            written.Add(SchemaPath);
+        }
 
         foreach (var theme in await BuiltIn.LoadAll())
         {

@@ -8,7 +8,7 @@ namespace Top.Client.UI.Cursors;
 
 public class CursorSkin(string themeFolder)
 {
-    private const string MetadataFile = "cursors.json";
+    private const string MetadataFile = "theme.json";
 
     private static readonly Input.CursorShape[] Shapes = Enum.GetValues<Input.CursorShape>();
 

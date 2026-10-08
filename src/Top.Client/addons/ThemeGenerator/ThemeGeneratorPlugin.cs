@@ -1,5 +1,6 @@
 #if TOOLS
 using System;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
 using Top.Client.UI.Theming;
@@ -14,6 +15,15 @@ public partial class ThemeGeneratorPlugin : EditorPlugin
 
     private bool _isGenerating;
 
+    private bool _isGenerationRequested;
+
+    private EditorFileSystem? _fileSystem;
+
+    public ThemeGeneratorPlugin()
+    {
+        Callable.From(Start).CallDeferred();
+    }
+
     public override void _EnterTree()
     {
         Log.Writer ??= new GodotLogWriter();
@@ -24,12 +34,31 @@ public partial class ThemeGeneratorPlugin : EditorPlugin
     public override void _ExitTree()
     {
         RemoveToolMenuItem(MenuItemText);
+
+        if (_fileSystem != null && IsInstanceValid(_fileSystem))
+        {
+            _fileSystem.FilesystemChanged -= Generate;
+        }
+
+        _fileSystem = null;
+    }
+
+    private void Start()
+    {
+        Log.Writer ??= new GodotLogWriter();
+
+        _fileSystem = EditorInterface.Singleton.GetResourceFilesystem();
+        _fileSystem.FilesystemChanged += Generate;
+
+        Generate();
     }
 
     private async void Generate()
     {
         if (_isGenerating)
         {
+            _isGenerationRequested = true;
+
             return;
         }
 
@@ -37,17 +66,13 @@ public partial class ThemeGeneratorPlugin : EditorPlugin
 
         try
         {
-            var written = await ThemeLibrary.Generate(StyleCatalog.Builders);
-
-            foreach (var path in written)
+            do
             {
-                EditorInterface.Singleton.GetResourceFilesystem().UpdateFile(path);
-                ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);
-            }
+                _isGenerationRequested = false;
 
-            Log.Info(written.Count == 0
-                ? "The first-party theme resources are up to date"
-                : $"Regenerated {string.Join(", ", written)}");
+                await GenerateOnce();
+            }
+            while (_isGenerationRequested);
         }
         catch (Exception exception)
         {
@@ -56,6 +81,26 @@ public partial class ThemeGeneratorPlugin : EditorPlugin
         finally
         {
             _isGenerating = false;
+        }
+    }
+
+    private static async Task GenerateOnce()
+    {
+        var written = await ThemeLibrary.Generate(StyleCatalog.Builders);
+
+        foreach (var path in written)
+        {
+            EditorInterface.Singleton.GetResourceFilesystem().UpdateFile(path);
+
+            if (path.EndsWith(".tres", StringComparison.Ordinal))
+            {
+                ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);
+            }
+        }
+
+        if (written.Count > 0)
+        {
+            Log.Info($"Regenerated {string.Join(", ", written)}");
         }
     }
 }
