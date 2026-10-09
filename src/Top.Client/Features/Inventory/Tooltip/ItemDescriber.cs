@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Godot;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Contracts;
@@ -157,7 +158,7 @@ public class ItemDescriber(
         var stats = new ItemStats(item, instance);
         var rows = new List<ItemRow>();
         var level = (int?)null;
-        var fits = (IReadOnlyList<string>)[];
+        var itemTypeNames = (IReadOnlyList<string>)[];
         var gemLevels = (IReadOnlyList<ItemGemLevel>)[];
         var text = item.Description is { Length: > 0 } description ? description : null;
         var isApparel = IsApparel(instance);
@@ -194,7 +195,7 @@ public class ItemDescriber(
             var gem = FindGem(item.Id);
 
             level = instance.MaxEnergy;
-            fits = NameFits(gem);
+            itemTypeNames = NameItemTypes(gem);
 
             if (gem?.Bonus is { } bonus)
             {
@@ -215,12 +216,13 @@ public class ItemDescriber(
 
         return new ItemDescription(
             Name: isApparel ? item.Name : NameOf(item, instance, forge),
-            NameTone: ToneOf(item, instance),
+            Rarity: RarityOf(item, instance),
+            IsQuestItem: item.Type == QuestItemType,
             GemColor: GemColorOf(item),
             Level: level,
             TypeLine: TypeLineOf(item),
             Text: text,
-            Fits: fits,
+            ItemTypes: itemTypeNames,
             GemLevels: gemLevels,
             Rows: rows,
             Sockets: forge.Sockets,
@@ -236,11 +238,6 @@ public class ItemDescriber(
         return ApparelSlotNames.TryGetValue(slot, out var apparelName)
             ? $"Apparel · {apparelName}"
             : GearSlotNames.GetValueOrDefault(slot, string.Empty);
-    }
-
-    public ItemNameTone ToneOf(ItemEntry item, BagItem instance)
-    {
-        return IsApparel(instance) ? ItemNameTone.White : NameToneOf(item, instance);
     }
 
     public static int? RarityOf(ItemEntry item, BagItem instance)
@@ -270,9 +267,9 @@ public class ItemDescriber(
         return restrictions;
     }
 
-    public int GemColorOf(ItemEntry item)
+    public Color? GemColorOf(ItemEntry item)
     {
-        return item.Type == GemType ? FindGem(item.Id)?.Color ?? 0 : 0;
+        return item.Type == GemType && FindGem(item.Id) is { } gem ? ColorOf(gem) : null;
     }
 
     private static bool IsApparel(BagItem instance)
@@ -435,28 +432,9 @@ public class ItemDescriber(
             : name;
     }
 
-    private static ItemNameTone NameToneOf(ItemEntry item, BagItem instance)
+    private static Color ColorOf(GemEntry gem)
     {
-        if (item.Type == GemType)
-        {
-            return ItemNameTone.Gem;
-        }
-
-        if (item.Type == QuestItemType)
-        {
-            return ItemNameTone.Blue;
-        }
-
-        return RarityOf(item, instance) switch
-        {
-            null => ItemNameTone.White,
-            0 => ItemNameTone.Grey,
-            1 or 2 => ItemNameTone.White,
-            3 or 4 => ItemNameTone.Green,
-            5 or 6 => ItemNameTone.Purple,
-            7 or 8 => ItemNameTone.RedOrange,
-            _ => ItemNameTone.Gold,
-        };
+        return Color.Color8((byte)(gem.Color >> 16), (byte)(gem.Color >> 8), (byte)gem.Color);
     }
 
     private string? TypeLineOf(ItemEntry item)
@@ -518,7 +496,7 @@ public class ItemDescriber(
 
             level += gemLevel;
             gemSlots.Add(new ItemSocket(string.Create(CultureInfo.InvariantCulture, $"Lv {gemLevel} {gem.Name}"),
-                gem.Color, gem.Bonus != null ? BonusText(gem.Bonus, gemLevel) : null));
+                ColorOf(gem), gem.Bonus != null ? BonusText(gem.Bonus, gemLevel) : null));
         }
 
         var sockets = Enumerable.Range(0, (int)(value / SocketDivisor))
@@ -528,7 +506,7 @@ public class ItemDescriber(
         return new ItemForge(sockets, level);
     }
 
-    private IReadOnlyList<string> NameFits(GemEntry? gem)
+    private IReadOnlyList<string> NameItemTypes(GemEntry? gem)
     {
         return (gem?.Fits ?? [])
             .Select(type => itemTypes.TryGetById(type, out var itemType) ? itemType.Name : null)

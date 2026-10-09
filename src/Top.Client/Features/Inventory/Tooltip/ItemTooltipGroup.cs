@@ -32,9 +32,9 @@ public partial class ItemTooltipGroup : HBoxContainer
         Place(cell);
     }
 
-    public void ShowLockedSlot(Rect2 cell)
+    public void ShowBlockedSlot(Rect2 cell)
     {
-        HoveredTooltip.ShowLockedSlot();
+        HoveredTooltip.ShowBlockedSlot();
         ShowEquippedItems([]);
         Place(cell);
     }

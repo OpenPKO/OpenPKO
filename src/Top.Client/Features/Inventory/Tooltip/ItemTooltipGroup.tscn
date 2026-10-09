@@ -7,7 +7,7 @@
 visible = false
 top_level = true
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"HBoxGap8"
 script = ExtResource("1_group")
 HoveredTooltip = NodePath("HoveredTooltip")
 EquippedTooltips = NodePath("EquippedTooltips")
@@ -20,4 +20,4 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"VBoxGap8"

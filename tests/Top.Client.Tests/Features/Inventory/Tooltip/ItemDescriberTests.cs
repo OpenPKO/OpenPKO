@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
+using Color = Godot.Color;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Messages.Inventory.Data;
@@ -104,40 +105,16 @@ public class ItemDescriberTests
 
     private static readonly ItemEntry Pouch = new() { Id = 949, Name = "Herbal Pouch", Type = 42, StackLimit = 99 };
 
-    [TestCase(0, ItemNameTone.Grey)]
-    [TestCase(1_000, ItemNameTone.White)]
-    [TestCase(2_990, ItemNameTone.White)]
-    [TestCase(3_000, ItemNameTone.Green)]
-    [TestCase(4_500, ItemNameTone.Green)]
-    [TestCase(5_000, ItemNameTone.Purple)]
-    [TestCase(6_000, ItemNameTone.Purple)]
-    [TestCase(7_000, ItemNameTone.RedOrange)]
-    [TestCase(8_000, ItemNameTone.RedOrange)]
-    [TestCase(9_000, ItemNameTone.Gold)]
-    [TestCase(19_000, ItemNameTone.Gold)]
-    public void Gear_names_itself_in_the_colour_of_the_hundreds_digit_of_its_energy_over_10(int maxEnergy,
-        ItemNameTone tone)
+    [TestCase(0, 0)]
+    [TestCase(1_000, 1)]
+    [TestCase(2_990, 2)]
+    [TestCase(3_000, 3)]
+    [TestCase(4_500, 4)]
+    [TestCase(9_000, 9)]
+    [TestCase(19_000, 9)]
+    public void Gear_takes_its_rarity_from_the_hundreds_digit_of_its_energy_over_10(int maxEnergy, int rarity)
     {
-        Assert.That(Describe(Sword, BuildItem(Sword, maxEnergy: maxEnergy)).NameTone, Is.EqualTo(tone));
-    }
-
-    [Test]
-    public void The_tone_and_gem_colour_of_an_item_are_those_of_its_name()
-    {
-        (ItemEntry Item, BagItem Instance)[] items =
-        [
-            (Sword, BuildItem(Sword, maxEnergy: 5_000)), (Sword, BuildItem(Sword)), (Potion, BuildItem(Potion)),
-            (Pouch, BuildItem(Pouch)), (FieryGem, BuildItem(FieryGem, maxEnergy: 3)),
-            (Sword, BuildItem(Sword, durability: 25_000, maxDurability: 25_000, maxEnergy: 0)),
-        ];
-
-        foreach (var (item, instance) in items)
-        {
-            var description = Describe(item, instance);
-
-            Assert.That((Describer.ToneOf(item, instance), Describer.GemColorOf(item)),
-                Is.EqualTo((description.NameTone, description.GemColor)), item.Name);
-        }
+        Assert.That(Describe(Sword, BuildItem(Sword, maxEnergy: maxEnergy)).Rarity, Is.EqualTo(rarity));
     }
 
     [Test]
@@ -146,7 +123,7 @@ public class ItemDescriberTests
         var description = Describe(Sword, BuildItem(Sword, maxEnergy: 3_360));
 
         Assert.That(description.Name, Is.EqualTo("Uncommon Short Sword"));
-        Assert.That(description.NameTone, Is.EqualTo(ItemNameTone.Green));
+        Assert.That(description.Rarity, Is.EqualTo(3));
     }
 
     [Test]
@@ -156,18 +133,18 @@ public class ItemDescriberTests
     }
 
     [Test]
-    public void An_item_that_is_not_gear_is_white_whatever_its_energy()
+    public void An_item_that_is_not_gear_has_no_rarity_whatever_its_energy()
     {
         var description = Describe(Potion, BuildItem(Potion, maxEnergy: 9_360));
 
         Assert.That(description.Name, Is.EqualTo("Elven Fruit"));
-        Assert.That(description.NameTone, Is.EqualTo(ItemNameTone.White));
+        Assert.That(description.Rarity, Is.Null);
     }
 
     [Test]
-    public void A_quest_item_is_named_in_blue()
+    public void An_item_of_the_quest_type_is_a_quest_item()
     {
-        Assert.That(Describe(Pouch, BuildItem(Pouch)).NameTone, Is.EqualTo(ItemNameTone.Blue));
+        Assert.That(Describe(Pouch, BuildItem(Pouch)).IsQuestItem, Is.True);
     }
 
     [Test]
@@ -175,8 +152,7 @@ public class ItemDescriberTests
     {
         var description = Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 3));
 
-        Assert.That(description.NameTone, Is.EqualTo(ItemNameTone.Gem));
-        Assert.That(description.GemColor, Is.EqualTo(0xF6D243));
+        Assert.That(description.GemColor, Is.EqualTo(new Color(0xF6D243FF)));
         Assert.That(description.Level, Is.Null, "the lit ladder row shows the level");
         Assert.That(description.Rows, Is.Empty, "the level ladder shows the gem bonus");
         Assert.That(description.Text, Is.Null, "the level ladder replaces the description");
@@ -229,9 +205,9 @@ public class ItemDescriberTests
     [Test]
     public void A_gem_names_the_item_types_it_fits_and_leaves_out_a_type_with_no_name()
     {
-        Assert.That(Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 1)).Fits,
+        Assert.That(Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 1)).ItemTypes,
             Is.EqualTo(new[] { "Sword", "Body armor" }));
-        Assert.That(Describe(Sword, BuildItem(Sword)).Fits, Is.Empty, "only a gem fits into an item");
+        Assert.That(Describe(Sword, BuildItem(Sword)).ItemTypes, Is.Empty, "only a gem fits into an item");
     }
 
     [Test]
@@ -308,7 +284,7 @@ public class ItemDescriberTests
 
         var description = Describe(robe, worn);
 
-        Assert.That(description.NameTone, Is.EqualTo(ItemNameTone.White));
+        Assert.That(description.Rarity, Is.Null);
         Assert.That(description.Level, Is.Null);
         Assert.That(description.Rows, Is.EqualTo(new[]
         {
@@ -431,7 +407,7 @@ public class ItemDescriberTests
 
         Assert.That(description.Sockets, Is.EqualTo(new[]
         {
-            new ItemSocket("Lv 3 Fiery Gem", 0xF6D243, "Attack +12"), null,
+            new ItemSocket("Lv 3 Fiery Gem", new Color(0xF6D243FF), "Attack +12"), null,
         }));
         Assert.That(description.Name, Is.EqualTo("Short Sword +3"), "the gem levels add up to the forge level");
     }
@@ -445,8 +421,8 @@ public class ItemDescriberTests
 
         Assert.That(description.Sockets, Is.EqualTo(new[]
         {
-            new ItemSocket("Lv 3 Fiery Gem", 0xF6D243, "Attack +12"),
-            new ItemSocket("Lv 1 Key of Apollo", 0xFFA500, null),
+            new ItemSocket("Lv 3 Fiery Gem", new Color(0xF6D243FF), "Attack +12"),
+            new ItemSocket("Lv 1 Key of Apollo", new Color(0xFFA500FF), null),
             null,
         }));
         Assert.That(description.Name, Is.EqualTo("Short Sword +4"));

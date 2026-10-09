@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Bag;
+using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu;
@@ -52,6 +55,10 @@ public static class StyleCatalog
         ServerFormStyle.Build,
         ServerLineStyle.Build,
         CharacterSelectStyle.Build,
-        StandNameplateStyle.Build
+        StandNameplateStyle.Build,
+        InventoryWindowStyle.Build,
+        BagUnlockFormStyle.Build,
+        ItemCellStyle.Build,
+        ItemTooltipStyle.Build
     ];
 }

@@ -16,7 +16,7 @@ namespace Top.Client.Features.Inventory.Bag;
 
 public partial class InventoryWindow : WindowFrame
 {
-    private const string SlotGlyphFolder = "res://Features/Inventory/Assets/SlotGlyphs";
+    private const string SlotIconFolder = "res://Features/Inventory/Assets/SlotGlyphs";
 
     private const int EquipmentColumnSlotCount = 7;
 
@@ -384,9 +384,9 @@ public partial class InventoryWindow : WindowFrame
         return item is { Expiration: not 0 } && item.Expiration <= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 
-    private static Texture2D LoadSlotGlyph(EquipmentSlot slot)
+    private static Texture2D LoadSlotIcon(EquipmentSlot slot)
     {
-        return GD.Load<Texture2D>($"{SlotGlyphFolder}/{slot}.png");
+        return GD.Load<Texture2D>($"{SlotIconFolder}/{slot}.png");
     }
 
     private void ShowBagLock(bool isLocked, bool isUnlocking)
@@ -467,9 +467,9 @@ public partial class InventoryWindow : WindowFrame
     {
         _equipmentLayout = layout;
 
-        ShowSlotGlyphs(_leftColumnCells, layout.LeftColumn);
-        ShowSlotGlyphs(_rightColumnCells, layout.RightColumn);
-        ShowSlotGlyphs(_companionCells, layout.CompanionRow);
+        ShowSlotIcons(_leftColumnCells, layout.LeftColumn);
+        ShowSlotIcons(_rightColumnCells, layout.RightColumn);
+        ShowSlotIcons(_companionCells, layout.CompanionRow);
         ShowEquipment();
         ShowEquipmentDropHints();
         ShowTooltip();
@@ -519,7 +519,7 @@ public partial class InventoryWindow : WindowFrame
             var isFitting = isEquipmentDrag && index < slots.Count && CanEquipDraggedItem(slots[index]);
 
             cells[index].ShowDropRing(isFitting);
-            cells[index].ShowDimmed(isEquipmentDrag && !isFitting);
+            cells[index].ShowFaded(isEquipmentDrag && !isFitting);
         }
     }
 
@@ -529,12 +529,12 @@ public partial class InventoryWindow : WindowFrame
                && _inventory.CanEquipBagItem(source, target, _itemTable);
     }
 
-    private static void ShowSlotGlyphs(List<ItemCell> cells, IReadOnlyList<EquipmentSlot> slots)
+    private static void ShowSlotIcons(List<ItemCell> cells, IReadOnlyList<EquipmentSlot> slots)
     {
         for (var index = 0; index < cells.Count; index++)
         {
             cells[index].Visible = index < slots.Count;
-            cells[index].ShowGlyph(index < slots.Count ? LoadSlotGlyph(slots[index]) : null);
+            cells[index].ShowSlotIcon(index < slots.Count ? LoadSlotIcon(slots[index]) : null);
         }
     }
 
@@ -926,11 +926,11 @@ public partial class InventoryWindow : WindowFrame
 
         if (item != null && instance != null)
         {
-            cell.ShowMark(_itemDescriber.ToneOf(item, instance), _itemDescriber.GemColorOf(item));
+            cell.ShowMark(ItemDescriber.RarityOf(item, instance), _itemDescriber.GemColorOf(item));
         }
         else
         {
-            cell.ShowMark(ItemNameTone.White, 0);
+            cell.ShowMark(null, null);
         }
     }
 
@@ -973,7 +973,7 @@ public partial class InventoryWindow : WindowFrame
 
         if (slot.IsLocked)
         {
-            Tooltip.ShowLockedSlot(cellRect);
+            Tooltip.ShowBlockedSlot(cellRect);
         }
         else if (slot.Item != null && FindItem(slot.Item.ItemId) is { } item)
         {

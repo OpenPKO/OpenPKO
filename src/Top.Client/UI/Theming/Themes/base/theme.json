@@ -16,6 +16,9 @@
 	"radius.row-button": 8,
 	"radius.window": 8,
 	"radius.scroll-bar": 3,
+	"radius.item-cell": 5,
+	"radius.item-tooltip": 4,
+	"radius.item-tooltip.chip": 3,
 	"border.width": 1,
 	"focus.ring.width": 2,
 	"shadow.raised": { "offset": [0, 8], "size": 20 },
@@ -27,7 +30,9 @@
 	"shadow.scene-text.small": { "offset": [0, 1], "size": 5 },
 	"shadow.hud-invite": { "offset": [0, 8], "size": 19 },
 	"shadow.hud-portrait": { "offset": [0, 8], "size": 16 },
-	"shadow.hud-portrait.party": { "offset": [0, 4], "size": 8 }
+	"shadow.hud-portrait.party": { "offset": [0, 4], "size": 8 },
+	"shadow.item-tooltip": { "offset": [0, 8], "size": 18 },
+	"shadow.item-cell.count": { "offset": [0, 1], "size": 2 }
   },
   "cursors": {
 	"normal": {"image":"cursors/normal.png","frame":[32,32],"hotspot":[0,0]},

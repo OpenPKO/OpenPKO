@@ -4,19 +4,19 @@
 [ext_resource type="Script" uid="uid://bhh0a45up88vr" path="res://Features/Lobby/Select/Widgets/SecurityCodeEdit.cs" id="2_code_edit"]
 
 [node name="BagUnlockForm" type="PanelContainer" unique_id=1430625621 node_paths=PackedStringArray("CodeEdit", "UnlockButton")]
-theme_type_variation = &"WindowNotice"
+theme_type_variation = &"BagUnlockForm"
 script = ExtResource("1_form")
 CodeEdit = NodePath("Row/Code")
 UnlockButton = NodePath("Row/Unlock")
 
 [node name="Row" type="HBoxContainer" parent="." unique_id=1822107012]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_type_variation = &"HBoxGap8"
 
 [node name="Text" type="Label" parent="Row" unique_id=1235304813]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"WindowNoticeText"
+theme_type_variation = &"BagUnlockFormText"
 text = "Locked. Items can't be moved."
 vertical_alignment = 1
 

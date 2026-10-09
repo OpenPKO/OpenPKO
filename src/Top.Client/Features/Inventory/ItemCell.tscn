@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" path="res://Features/Inventory/ItemCell.cs" id="1_cell"]
 
-[node name="ItemCell" type="Panel" node_paths=PackedStringArray("Glyph", "Icon", "CooldownFill", "Count", "DropRing")]
+[node name="ItemCell" type="Panel" node_paths=PackedStringArray("SlotIcon", "Icon", "CooldownFill", "Count", "DropRing")]
 clip_contents = true
 custom_minimum_size = Vector2(44, 44)
 mouse_filter = 1
 theme_type_variation = &"ItemCell"
 script = ExtResource("1_cell")
-Glyph = NodePath("Glyph")
+SlotIcon = NodePath("SlotIcon")
 Icon = NodePath("Icon")
 CooldownFill = NodePath("CooldownFill")
 Count = NodePath("Count")
 DropRing = NodePath("DropRing")
 
-[node name="Glyph" type="TextureRect" parent="."]
+[node name="SlotIcon" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -61,7 +61,7 @@ offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"ItemCooldown"
+theme_type_variation = &"ItemCellCooldown"
 
 [node name="Count" type="Label" parent="."]
 layout_mode = 1
@@ -77,7 +77,7 @@ offset_bottom = -1.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"ItemCount"
+theme_type_variation = &"ItemCellCount"
 horizontal_alignment = 2
 vertical_alignment = 2
 
@@ -86,4 +86,4 @@ visible = false
 top_level = true
 layout_mode = 0
 mouse_filter = 2
-theme_type_variation = &"ItemDropRing"
+theme_type_variation = &"ItemCellDropRing"

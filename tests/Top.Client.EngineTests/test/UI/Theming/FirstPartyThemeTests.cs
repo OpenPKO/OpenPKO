@@ -5,6 +5,9 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Bag;
+using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu;
@@ -63,7 +66,12 @@ public partial class FirstPartyThemeTests
         "res://Features/Hud/PlayerFrame.tscn",
         "res://Features/Hud/PartyFrame.tscn",
         "res://Features/Hud/FairyFrame.tscn",
-        "res://Features/Party/InviteCard.tscn"
+        "res://Features/Party/InviteCard.tscn",
+        "res://Features/Inventory/ItemCell.tscn",
+        "res://Features/Inventory/Tooltip/ItemTooltip.tscn",
+        "res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn",
+        "res://Features/Inventory/Bag/InventoryWindow.tscn",
+        "res://Features/Inventory/Bag/BagUnlockForm.tscn"
     ];
 
     private static readonly string[] MigratedTypes =
@@ -95,7 +103,14 @@ public partial class FirstPartyThemeTests
         "HudFairyOrb", "HudFairyOrbBackground", "HudFairyOrbRing", "HudFairyOrbGlow", "HudFairyOrbGlowFullGrowth",
         "HudInviteCard", "HudInviteCardShadow", "HudInviteStrip", "HudInvitePartyLabel", "HudInviteSeconds",
         "HudInviteName", "HudInviteText", "HudInviteAccept", "HudInviteDecline", "HudInviteMeterBackground",
-        "HudInviteMeterFill"
+        "HudInviteMeterFill",
+        "ItemCell", "ItemCooldown", "ItemCount", "ItemDropRing", "ItemTooltip", "ItemTooltipChip",
+        "ItemTooltipChipLabel", "ItemTooltipDescription", "ItemTooltipEquipped", "ItemTooltipEquippedLabel",
+        "ItemTooltipFit", "ItemTooltipFitLabel", "ItemTooltipFits", "ItemTooltipFooter", "ItemTooltipGemLevel",
+        "ItemTooltipGemLevelCurrent", "ItemTooltipKey", "ItemTooltipLocked", "ItemTooltipName",
+        "ItemTooltipRestriction", "ItemTooltipRestrictionLabel", "ItemTooltipStrong", "ItemTooltipText",
+        "ItemTooltipType", "CharacterPreview", "CountLabel", "CurrencyAmount", "CurrencyRow", "SectionLabel",
+        "TitleTab", "WindowControlIcon", "WindowDivider", "WindowNotice", "WindowNoticeText"
     ];
 
     private static readonly string[] ButtonBoxNames = ["normal", "hover", "pressed", "disabled", "focus"];
@@ -292,7 +307,64 @@ public partial class FirstPartyThemeTests
             [StandNameplateStyle.FadedPlate] = StandNameplateStyle.Plate,
             [StandNameplateStyle.Name] = "Label",
             [StandNameplateStyle.Detail] = "Label",
-            [StandNameplateStyle.Mark] = "Panel"
+            [StandNameplateStyle.Mark] = "Panel",
+            [InventoryWindowStyle.Tab] = "Button",
+            [InventoryWindowStyle.CharacterPreview] = "Panel",
+            [InventoryWindowStyle.CurrencyRow] = "PanelContainer",
+            [InventoryWindowStyle.CurrencyAmount] = "Label",
+            [InventoryWindowStyle.Divider] = "Panel",
+            [InventoryWindowStyle.SectionLabel] = "Label",
+            [InventoryWindowStyle.SlotCount] = "Label",
+            [InventoryWindowStyle.SortIcon] = IconStyle.Icon,
+            [BagUnlockFormStyle.Form] = "PanelContainer",
+            [BagUnlockFormStyle.Text] = "Label",
+            [ItemCellStyle.Cell] = "Panel",
+            [ItemCellStyle.Cooldown] = "Panel",
+            [ItemCellStyle.Count] = "Label",
+            [ItemCellStyle.DropRing] = "Panel",
+            [ItemTooltipStyle.Tooltip] = "PanelContainer",
+            [ItemTooltipStyle.Lines] = "VBoxContainer",
+            [ItemTooltipStyle.Row] = "HBoxContainer",
+            [ItemTooltipStyle.LevelChip] = "PanelContainer",
+            [ItemTooltipStyle.EquippedChip] = "PanelContainer",
+            [ItemTooltipStyle.ItemTypeChip] = "PanelContainer",
+            [ItemTooltipStyle.RestrictionChip] = "PanelContainer",
+            [ItemTooltipStyle.Footer] = "PanelContainer",
+            [ItemTooltipStyle.GemLevel] = "PanelContainer",
+            [ItemTooltipStyle.CurrentGemLevel] = ItemTooltipStyle.GemLevel,
+            [ItemTooltipStyle.Name] = "Label",
+            [ItemTooltipStyle.GreyName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.GreenName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.PurpleName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.RedOrangeName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.GoldName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.QuestName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.GemName] = ItemTooltipStyle.Name,
+            [ItemTooltipStyle.TypeLine] = "Label",
+            [ItemTooltipStyle.LevelChipText] = "Label",
+            [ItemTooltipStyle.EquippedChipText] = "Label",
+            [ItemTooltipStyle.ItemTypeChipText] = "Label",
+            [ItemTooltipStyle.RestrictionChipText] = "Label",
+            [ItemTooltipStyle.Text] = "Label",
+            [ItemTooltipStyle.DescriptionText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.LabelText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.ItemTypesHeadingText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.GemLevelText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.CurrentGemLevelText] = ItemTooltipStyle.GemLevelText,
+            [ItemTooltipStyle.WornStatText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.RequirementText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.UnmetRequirementText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.BonusText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.StaminaText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.GrowthText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.FullGrowthText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.EmptySocketText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.SocketGemText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.SocketBonusText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.LockedText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.ExpiryText] = ItemTooltipStyle.Text,
+            [ItemTooltipStyle.LastDayExpiryText] = ItemTooltipStyle.ExpiryText,
+            [ItemTooltipStyle.ExpiredExpiryText] = ItemTooltipStyle.ExpiryText
         };
 
         foreach (var variation in bases)
@@ -311,7 +383,7 @@ public partial class FirstPartyThemeTests
         {
             IconCaptionButtonStyle.Button, IconButtonStyle.Button, SceneMenuItemStyle.Item, ListActionRowStyle.Row,
             SceneActionStyle.Action, RowIconButtonStyle.Button, SceneSearchFieldStyle.ClearButton, DropdownStyle.Item,
-            ButtonStyle.Ghost
+            ButtonStyle.Ghost, InventoryWindowStyle.Tab
         };
 
         foreach (var button in buttons)
@@ -359,7 +431,12 @@ public partial class FirstPartyThemeTests
         {
             SceneTextStyle.Text, LogoStyle.Title, LogoStyle.Caption, ContinueButtonStyle.Caption,
             ContinueButtonStyle.Detail, ServerFormStyle.Title, ServerLineStyle.Text,
-            CharacterSelectStyle.HeaderAccountName, StandNameplateStyle.Name, StandNameplateStyle.Detail
+            CharacterSelectStyle.HeaderAccountName, StandNameplateStyle.Name, StandNameplateStyle.Detail,
+            InventoryWindowStyle.CurrencyAmount, InventoryWindowStyle.SectionLabel, InventoryWindowStyle.SlotCount,
+            BagUnlockFormStyle.Text, ItemCellStyle.Count, ItemTooltipStyle.Name, ItemTooltipStyle.TypeLine,
+            ItemTooltipStyle.LevelChipText, ItemTooltipStyle.EquippedChipText, ItemTooltipStyle.ItemTypeChipText,
+            ItemTooltipStyle.RestrictionChipText,
+            ItemTooltipStyle.Text
         };
 
         foreach (var label in labels)

@@ -748,6 +748,236 @@
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Growth bar, background and glow of the fairy when growth is full."
+        },
+        "text.tertiary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected."
+        },
+        "inventory.character-preview.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the character preview between the two gear columns of the inventory."
+        },
+        "inventory.divider": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line between the gear and the bags of the inventory, and the line above the currency row."
+        },
+        "inventory.tab.indicator": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line under the selected tab of the inventory, for example Gear."
+        },
+        "bag-unlock-form.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the bag unlock form while the bag is locked. Its text uses accent.normal."
+        },
+        "bag-unlock-form.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line under the bag unlock form while the bag is locked."
+        },
+        "item-cell.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of an item cell in the inventory."
+        },
+        "item-cell.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of an item cell in the inventory."
+        },
+        "item-cell.slot-icon": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Icon of the slot in an empty equipment cell, for example a ring in the ring cell."
+        },
+        "item-cell.overlay.blocked": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Diagonal lines over a bag cell that is blocked, past the size of the bag."
+        },
+        "item-cell.cooldown.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Layer that rises over an item cell while the item cannot be used again."
+        },
+        "item-cell.count.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Stack count in the corner of an item cell."
+        },
+        "shadow.item-cell.count.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under the stack count of an item cell."
+        },
+        "item-cell.tint.faded": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them."
+        },
+        "item-cell.icon.expired": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Tint over the grey icon of an item whose time limit has ended."
+        },
+        "item-tooltip.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of an item tooltip."
+        },
+        "item-tooltip.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of an item tooltip."
+        },
+        "shadow.item-tooltip.color": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the shadow under an item tooltip."
+        },
+        "item-tooltip.text.primary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Main text in an item tooltip, for example a stat row and the level chip."
+        },
+        "item-tooltip.text.secondary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Second text in an item tooltip, for example the description, a requirement row and the item type chips."
+        },
+        "item-tooltip.text.tertiary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Third text in an item tooltip, for example the type line under the name, an empty socket and the gem level list."
+        },
+        "item-tooltip.text.label": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Keys in the footer of an item tooltip, for example Trade value."
+        },
+        "item-tooltip.text.bonus": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Bonus rows in an item tooltip."
+        },
+        "item-tooltip.text.warning": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Warning text in an item tooltip, for example a worn durability and the last day of an item with a time limit."
+        },
+        "item-tooltip.text.error": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item and the Can't chips."
+        },
+        "item-tooltip.text.success": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The time left of an item with a time limit, in an item tooltip."
+        },
+        "item-tooltip.text.locked": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The Locked line at the end of the tooltip of a locked item."
+        },
+        "item-tooltip.gem-level.text.current": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The current level in the gem level list of a gem tooltip."
+        },
+        "item-tooltip.socket.bonus": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Bonus of a gem in a socket, in an item tooltip. The gem name uses the colour of the gem."
+        },
+        "item-tooltip.socket.ring": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Ring of an empty socket in an item tooltip."
+        },
+        "item-tooltip.divider": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Line above the footer of an item tooltip."
+        },
+        "item-tooltip.level-chip.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the level chip next to the item name."
+        },
+        "item-tooltip.item-type-chip.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of an item type chip in the tooltip of a gem, for example the chip of a sword that the gem fits into."
+        },
+        "item-tooltip.equipped-chip.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the Equipped chip at the top of the tooltip of an equipped item."
+        },
+        "item-tooltip.equipped-chip.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of the Equipped chip at the top of the tooltip of an equipped item."
+        },
+        "item-tooltip.restriction-chip.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a Can't chip in an item tooltip, for example Can't trade. Its text uses item-tooltip.text.error."
+        },
+        "data.rarity.white": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a common item in its tooltip, and the name of a blocked bag slot."
+        },
+        "data.rarity.grey": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of an item of the lowest rarity in its tooltip."
+        },
+        "data.rarity.green": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a green rarity item in its tooltip, and the mark on its item cell."
+        },
+        "data.rarity.purple": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a purple rarity item in its tooltip, and the mark on its item cell."
+        },
+        "data.rarity.red-orange": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a red-orange rarity item in its tooltip, and the mark on its item cell."
+        },
+        "data.rarity.gold": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a gold rarity item in its tooltip, and the mark on its item cell."
+        },
+        "data.quest-item": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a quest item in its tooltip."
+        },
+        "data.fairy.stamina": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Stamina row in the tooltip of a fairy."
+        },
+        "data.fairy.growth": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Growth row in the tooltip of a fairy while the growth is not full."
+        },
+        "data.fairy.growth.full": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Growth row in the tooltip of a fairy when the growth is full."
         }
       }
     },
@@ -1021,12 +1251,27 @@
         "radius.window": {
           "type": "number",
           "minimum": 0,
-          "description": "Corner radius of windows and popups, in pixels."
+          "description": "Corner radius of windows and popups, and of the character preview in the inventory, in pixels."
         },
         "radius.scroll-bar": {
           "type": "number",
           "minimum": 0,
           "description": "Corner radius of the track and the moving part of a scroll bar, in pixels."
+        },
+        "radius.item-cell": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of item cells and of the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width."
+        },
+        "radius.item-tooltip": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of item tooltips, in pixels."
+        },
+        "radius.item-tooltip.chip": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of the chips in an item tooltip and of the fill of the current gem level, in pixels."
         },
         "border.width": {
           "type": "number",
@@ -1267,6 +1512,52 @@
             }
           },
           "description": "Offset and outline size of the shadow under small text on scenes, in pixels."
+        },
+        "shadow.item-tooltip": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under an item tooltip, in pixels."
+        },
+        "shadow.item-cell.count": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and outline size of the shadow under the stack count of an item cell, in pixels."
         }
       }
     },

@@ -582,6 +582,190 @@ public static class ThemeRegistry
         "data.hud.growth.full",
         "Growth bar, background and glow of the fairy when growth is full.");
 
+    public static readonly ColorKey TextTertiary = new(
+        "text.tertiary",
+        "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected.");
+
+    public static readonly ColorKey InventoryCharacterPreviewBackground = new(
+        "inventory.character-preview.background",
+        "Background of the character preview between the two gear columns of the inventory.");
+
+    public static readonly ColorKey InventoryDivider = new(
+        "inventory.divider",
+        "Line between the gear and the bags of the inventory, and the line above the currency row.");
+
+    public static readonly ColorKey InventoryTabIndicator = new(
+        "inventory.tab.indicator",
+        "Line under the selected tab of the inventory, for example Gear.");
+
+    public static readonly ColorKey BagUnlockFormBackground = new(
+        "bag-unlock-form.background",
+        "Background of the bag unlock form while the bag is locked. Its text uses accent.normal.");
+
+    public static readonly ColorKey BagUnlockFormBorder = new(
+        "bag-unlock-form.border",
+        "Line under the bag unlock form while the bag is locked.");
+
+    public static readonly ColorKey ItemCellBackground = new(
+        "item-cell.background",
+        "Background of an item cell in the inventory.");
+
+    public static readonly ColorKey ItemCellBorder = new(
+        "item-cell.border",
+        "Border of an item cell in the inventory.");
+
+    public static readonly ColorKey ItemCellSlotIcon = new(
+        "item-cell.slot-icon",
+        "Icon of the slot in an empty equipment cell, for example a ring in the ring cell.");
+
+    public static readonly ColorKey ItemCellOverlayBlocked = new(
+        "item-cell.overlay.blocked",
+        "Diagonal lines over a bag cell that is blocked, past the size of the bag.");
+
+    public static readonly ColorKey ItemCellCooldownBackground = new(
+        "item-cell.cooldown.background",
+        "Layer that rises over an item cell while the item cannot be used again.");
+
+    public static readonly ColorKey ItemCellCountText = new(
+        "item-cell.count.text",
+        "Stack count in the corner of an item cell.");
+
+    public static readonly ColorKey ItemCellCountShadowColor = new(
+        "shadow.item-cell.count.color",
+        "Colour of the shadow under the stack count of an item cell.");
+
+    public static readonly ColorKey ItemCellTintFaded = new(
+        "item-cell.tint.faded",
+        "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them.");
+
+    public static readonly ColorKey ItemCellIconExpired = new(
+        "item-cell.icon.expired",
+        "Tint over the grey icon of an item whose time limit has ended.");
+
+    public static readonly ColorKey ItemTooltipBackground = new(
+        "item-tooltip.background",
+        "Background of an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipBorder = new(
+        "item-tooltip.border",
+        "Border of an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipShadowColor = new(
+        "shadow.item-tooltip.color",
+        "Colour of the shadow under an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipTextPrimary = new(
+        "item-tooltip.text.primary",
+        "Main text in an item tooltip, for example a stat row and the level chip.");
+
+    public static readonly ColorKey ItemTooltipTextSecondary = new(
+        "item-tooltip.text.secondary",
+        "Second text in an item tooltip, for example the description, a requirement row and the item type chips.");
+
+    public static readonly ColorKey ItemTooltipTextTertiary = new(
+        "item-tooltip.text.tertiary",
+        "Third text in an item tooltip, for example the type line under the name, an empty socket and the gem level list.");
+
+    public static readonly ColorKey ItemTooltipTextLabel = new(
+        "item-tooltip.text.label",
+        "Keys in the footer of an item tooltip, for example Trade value.");
+
+    public static readonly ColorKey ItemTooltipTextBonus = new(
+        "item-tooltip.text.bonus",
+        "Bonus rows in an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipTextWarning = new(
+        "item-tooltip.text.warning",
+        "Warning text in an item tooltip, for example a worn durability and the last day of an item with a time limit.");
+
+    public static readonly ColorKey ItemTooltipTextError = new(
+        "item-tooltip.text.error",
+        "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item and the Can't chips.");
+
+    public static readonly ColorKey ItemTooltipTextSuccess = new(
+        "item-tooltip.text.success",
+        "The time left of an item with a time limit, in an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipTextLocked = new(
+        "item-tooltip.text.locked",
+        "The Locked line at the end of the tooltip of a locked item.");
+
+    public static readonly ColorKey ItemTooltipGemLevelTextCurrent = new(
+        "item-tooltip.gem-level.text.current",
+        "The current level in the gem level list of a gem tooltip.");
+
+    public static readonly ColorKey ItemTooltipSocketBonus = new(
+        "item-tooltip.socket.bonus",
+        "Bonus of a gem in a socket, in an item tooltip. The gem name uses the colour of the gem.");
+
+    public static readonly ColorKey ItemTooltipSocketRing = new(
+        "item-tooltip.socket.ring",
+        "Ring of an empty socket in an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipDivider = new(
+        "item-tooltip.divider",
+        "Line above the footer of an item tooltip.");
+
+    public static readonly ColorKey ItemTooltipLevelChipBorder = new(
+        "item-tooltip.level-chip.border",
+        "Border of the level chip next to the item name.");
+
+    public static readonly ColorKey ItemTooltipItemTypeChipBorder = new(
+        "item-tooltip.item-type-chip.border",
+        "Border of an item type chip in the tooltip of a gem, for example the chip of a sword that the gem fits into.");
+
+    public static readonly ColorKey ItemTooltipEquippedChipBackground = new(
+        "item-tooltip.equipped-chip.background",
+        "Background of the Equipped chip at the top of the tooltip of an equipped item.");
+
+    public static readonly ColorKey ItemTooltipEquippedChipText = new(
+        "item-tooltip.equipped-chip.text",
+        "Text of the Equipped chip at the top of the tooltip of an equipped item.");
+
+    public static readonly ColorKey ItemTooltipRestrictionChipBackground = new(
+        "item-tooltip.restriction-chip.background",
+        "Background of a Can't chip in an item tooltip, for example Can't trade. Its text uses item-tooltip.text.error.");
+
+    public static readonly ColorKey RarityWhite = new(
+        "data.rarity.white",
+        "Name of a common item in its tooltip, and the name of a blocked bag slot.");
+
+    public static readonly ColorKey RarityGrey = new(
+        "data.rarity.grey",
+        "Name of an item of the lowest rarity in its tooltip.");
+
+    public static readonly ColorKey RarityGreen = new(
+        "data.rarity.green",
+        "Name of a green rarity item in its tooltip, and the mark on its item cell.");
+
+    public static readonly ColorKey RarityPurple = new(
+        "data.rarity.purple",
+        "Name of a purple rarity item in its tooltip, and the mark on its item cell.");
+
+    public static readonly ColorKey RarityRedOrange = new(
+        "data.rarity.red-orange",
+        "Name of a red-orange rarity item in its tooltip, and the mark on its item cell.");
+
+    public static readonly ColorKey RarityGold = new(
+        "data.rarity.gold",
+        "Name of a gold rarity item in its tooltip, and the mark on its item cell.");
+
+    public static readonly ColorKey QuestItem = new(
+        "data.quest-item",
+        "Name of a quest item in its tooltip.");
+
+    public static readonly ColorKey FairyStamina = new(
+        "data.fairy.stamina",
+        "Stamina row in the tooltip of a fairy.");
+
+    public static readonly ColorKey FairyGrowth = new(
+        "data.fairy.growth",
+        "Growth row in the tooltip of a fairy while the growth is not full.");
+
+    public static readonly ColorKey FairyGrowthFull = new(
+        "data.fairy.growth.full",
+        "Growth row in the tooltip of a fairy when the growth is full.");
+
     public static readonly FontKey Body = new(
         "body",
         "Body text, window titles, field text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
@@ -617,7 +801,19 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey WindowRadius = new(
         "radius.window",
-        "Corner radius of windows and popups, in pixels.");
+        "Corner radius of windows and popups, and of the character preview in the inventory, in pixels.");
+
+    public static readonly ShapeKey ItemCellRadius = new(
+        "radius.item-cell",
+        "Corner radius of item cells and of the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
+
+    public static readonly ShapeKey ItemTooltipRadius = new(
+        "radius.item-tooltip",
+        "Corner radius of item tooltips, in pixels.");
+
+    public static readonly ShapeKey ItemTooltipChipRadius = new(
+        "radius.item-tooltip.chip",
+        "Corner radius of the chips in an item tooltip and of the fill of the current gem level, in pixels.");
 
     public static readonly ShapeKey RowRadius = new(
         "radius.row",
@@ -760,6 +956,14 @@ public static class ThemeRegistry
         "shadow.hud-portrait.party",
         "Offset and size of the shadow around the portrait of a party frame, in pixels.");
 
+    public static readonly ShadowKey ItemTooltipShadow = new(
+        "shadow.item-tooltip",
+        "Offset and size of the shadow under an item tooltip, in pixels.");
+
+    public static readonly ShadowKey ItemCellCountShadow = new(
+        "shadow.item-cell.count",
+        "Offset and outline size of the shadow under the stack count of an item cell, in pixels.");
+
     public static readonly IReadOnlyList<ThemeKey> All =
     [
         TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
@@ -798,12 +1002,24 @@ public static class ThemeRegistry
         HudInviteDeclineText, HudInviteDeclineHover, HudInviteMeterFill, HudInviteMeterBackground, HudHealthHigh,
         HudHealthMiddle, HudHealthLow, HudHealthTrail, HudHealthGlow, HudMana, HudExperience, HudStamina, HudGrowth,
         HudGrowthFull,
+        TextTertiary, InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
+        BagUnlockFormBackground, BagUnlockFormBorder,
+        ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
+        ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconExpired,
+        ItemTooltipBackground, ItemTooltipBorder, ItemTooltipShadowColor,
+        ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
+        ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,
+        ItemTooltipTextLocked, ItemTooltipGemLevelTextCurrent, ItemTooltipSocketBonus, ItemTooltipSocketRing,
+        ItemTooltipDivider, ItemTooltipLevelChipBorder, ItemTooltipItemTypeChipBorder,
+        ItemTooltipEquippedChipBackground, ItemTooltipEquippedChipText, ItemTooltipRestrictionChipBackground,
+        RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
+        FairyStamina, FairyGrowth, FairyGrowthFull,
         Body, Mono, Caps, Display, World,
-        ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, BorderWidth,
-        FocusRingWidth,
+        ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
+        ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,
         RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
         HudInviteShadow, HudPortraitShadow, HudPartyPortraitShadow, SceneTextShadow,
-        SceneTextSmallShadow,
+        SceneTextSmallShadow, ItemTooltipShadow, ItemCellCountShadow,
         CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
         CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed

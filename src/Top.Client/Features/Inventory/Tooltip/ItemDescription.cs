@@ -1,15 +1,17 @@
 using System.Collections.Generic;
+using Godot;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
 public record ItemDescription(
     string Name,
-    ItemNameTone NameTone,
-    int GemColor,
+    int? Rarity,
+    bool IsQuestItem,
+    Color? GemColor,
     int? Level,
     string? TypeLine,
     string? Text,
-    IReadOnlyList<string> Fits,
+    IReadOnlyList<string> ItemTypes,
     IReadOnlyList<ItemGemLevel> GemLevels,
     IReadOnlyList<ItemRow> Rows,
     IReadOnlyList<ItemSocket?> Sockets,

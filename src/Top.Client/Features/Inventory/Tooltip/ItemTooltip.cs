@@ -2,78 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
 public partial class ItemTooltip : PanelContainer
 {
-    private const string ThemeType = "ItemTooltip";
+    private const float SectionGap = Spacing.Space8;
 
-    private const string TextVariation = "ItemTooltipText";
+    private const float FirstRowGap = Spacing.Space4;
 
-    private const string DescriptionVariation = "ItemTooltipDescription";
-
-    private const string KeyVariation = "ItemTooltipKey";
-
-    private const string StrongVariation = "ItemTooltipStrong";
-
-    private const string LockedVariation = "ItemTooltipLocked";
-
-    private const string RestrictionVariation = "ItemTooltipRestriction";
-
-    private const string RestrictionLabelVariation = "ItemTooltipRestrictionLabel";
-
-    private const string FooterVariation = "ItemTooltipFooter";
-
-    private const string FitsVariation = "ItemTooltipFits";
-
-    private const string FitVariation = "ItemTooltipFit";
-
-    private const string FitLabelVariation = "ItemTooltipFitLabel";
-
-    private const string GemLevelVariation = "ItemTooltipGemLevel";
-
-    private const string CurrentGemLevelVariation = "ItemTooltipGemLevelCurrent";
-
-    private const float LineGap = 2f;
-
-    private const float SectionGap = 8f;
-
-    private const float FirstRowGap = 6f;
-
-    private const float NoteGap = 6f;
-
-    private const float RowSeparation = 20f;
-
-    private const float FooterSeparation = 24f;
-
-    private const float SocketSeparation = 8f;
+    private const float NoteGap = Spacing.Space4;
 
     private const float SocketSize = 11f;
 
-    private const int SocketOutlineWidth = 2;
+    private const int SocketRingWidth = 2;
 
-    private const float RestrictionSeparation = 4f;
+    private const float ItemTypeRowGap = Spacing.Space4;
 
-    private const float FitSeparation = 6f;
+    private const float GemLevelListGap = Spacing.Space4;
 
-    private const float FitLineSeparation = 4f;
+    private const string BlockedSlotName = "Locked slot";
 
-    private const float GemLadderGap = 6f;
+    private const string BlockedSlotTypeLine = "Bag";
 
-    private const float CurrentGemLevelShare = 0.22f;
-
-    private const int GemLevelCornerRadius = 3;
-
-    private const float GemLevelOverhang = 6f;
-
-    private const float GemLevelPadding = 1f;
-
-    private const string LockedSlotName = "Locked slot";
-
-    private const string LockedSlotTypeLine = "Bag";
-
-    private const string LockedSlotText = "Use an inventory expansion item to unlock 4 more slots.";
+    private const string BlockedSlotText = "Use an inventory expansion item to unlock 4 more slots.";
 
     private static readonly (ItemRestrictions Restriction, string Text)[] RestrictionTexts =
     [
@@ -125,18 +78,18 @@ public partial class ItemTooltip : PanelContainer
         ShowDescription(description);
     }
 
-    public void ShowLockedSlot()
+    public void ShowBlockedSlot()
     {
-        _contentBuilder = ShowLockedSlot;
+        _contentBuilder = ShowBlockedSlot;
 
         ClearSections();
 
         EquippedChip.Hide();
-        NameLabel.Text = LockedSlotName;
-        NameLabel.AddThemeColorOverride("font_color", GetThemeColor("name_white_color"));
+        NameLabel.Text = BlockedSlotName;
+        ShowNameStyle(ItemTooltipStyle.Name, Colors.White);
         LevelChip.Hide();
-        ShowTypeLine(LockedSlotTypeLine);
-        AddText(LockedSlotText);
+        ShowTypeLine(BlockedSlotTypeLine);
+        AddText(BlockedSlotText);
         Show();
     }
 
@@ -145,7 +98,7 @@ public partial class ItemTooltip : PanelContainer
         ClearSections();
 
         NameLabel.Text = description.Name;
-        NameLabel.AddThemeColorOverride("font_color", NameColorOf(description));
+        ShowNameStyle(NameVariationOf(description), description.GemColor ?? Colors.White);
         LevelChip.Visible = description.Level != null;
         LevelLabel.Text = string.Create(CultureInfo.InvariantCulture, $"Lv {description.Level}");
         ShowTypeLine(description.TypeLine);
@@ -155,8 +108,8 @@ public partial class ItemTooltip : PanelContainer
             AddText(description.Text);
         }
 
-        AddFits(description.Fits);
-        AddGemLevels(description.GemLevels, NameColorOf(description), description.Fits.Count > 0);
+        AddItemTypes(description.ItemTypes);
+        AddGemLevels(description.GemLevels, NameColor(), description.ItemTypes.Count > 0);
         AddRows(description.Rows);
         AddSockets(description.Sockets);
         AddRestrictions(description.Restrictions);
@@ -165,60 +118,61 @@ public partial class ItemTooltip : PanelContainer
         if (description.Expiry != null)
         {
             AddGap(SectionGap);
-            AddLabel(description.Expiry.Text, StrongVariation, ExpiryColorOf(description.Expiry.Stage));
+            AddLabel(description.Expiry.Text, ExpiryVariationOf(description.Expiry.Stage));
         }
 
         if (description.IsLocked)
         {
             AddGap(NoteGap);
-            AddLabel("Locked", LockedVariation);
+            AddLabel("Locked", ItemTooltipStyle.LockedText);
         }
 
         Show();
     }
 
-    private Color GetThemeColor(string name)
+    private void ShowNameStyle(StringName variation, Color contentColor)
     {
-        return GetThemeColor(name, ThemeType);
+        NameLabel.ThemeTypeVariation = variation;
+        NameLabel.SelfModulate = contentColor;
     }
 
-    private Color NameColorOf(ItemDescription description)
+    private static StringName NameVariationOf(ItemDescription description)
     {
-        return description.NameTone switch
+        return description switch
         {
-            ItemNameTone.Grey => GetThemeColor("name_grey_color"),
-            ItemNameTone.Green => GetThemeColor("name_green_color"),
-            ItemNameTone.Purple => GetThemeColor("name_purple_color"),
-            ItemNameTone.RedOrange => GetThemeColor("name_red_orange_color"),
-            ItemNameTone.Gold => GetThemeColor("name_gold_color"),
-            ItemNameTone.Blue => GetThemeColor("name_blue_color"),
-            ItemNameTone.Gem => GemColors.ToColor(description.GemColor),
-            _ => GetThemeColor("name_white_color"),
+            { GemColor: not null } => ItemTooltipStyle.GemName,
+            { IsQuestItem: true } => ItemTooltipStyle.QuestName,
+            _ => ItemTooltipStyle.RarityNames[ItemRarityColors.KeyOf(description.Rarity)],
         };
     }
 
-    private Color RowColorOf(ItemRowKind kind)
+    private Color NameColor()
+    {
+        return NameLabel.GetThemeColor("font_color") * NameLabel.SelfModulate;
+    }
+
+    private static StringName RowVariationOf(ItemRowKind kind)
     {
         return kind switch
         {
-            ItemRowKind.WornStat => GetThemeColor("worn_stat_color"),
-            ItemRowKind.Requirement => GetThemeColor("requirement_color"),
-            ItemRowKind.UnmetRequirement => GetThemeColor("unmet_requirement_color"),
-            ItemRowKind.Bonus => GetThemeColor("bonus_color"),
-            ItemRowKind.Stamina => GetThemeColor("stamina_color"),
-            ItemRowKind.Growth => GetThemeColor("growth_color"),
-            ItemRowKind.FullGrowth => GetThemeColor("full_growth_color"),
-            _ => GetThemeColor("stat_color"),
+            ItemRowKind.WornStat => ItemTooltipStyle.WornStatText,
+            ItemRowKind.Requirement => ItemTooltipStyle.RequirementText,
+            ItemRowKind.UnmetRequirement => ItemTooltipStyle.UnmetRequirementText,
+            ItemRowKind.Bonus => ItemTooltipStyle.BonusText,
+            ItemRowKind.Stamina => ItemTooltipStyle.StaminaText,
+            ItemRowKind.Growth => ItemTooltipStyle.GrowthText,
+            ItemRowKind.FullGrowth => ItemTooltipStyle.FullGrowthText,
+            _ => ItemTooltipStyle.Text,
         };
     }
 
-    private Color ExpiryColorOf(ItemExpiryStage stage)
+    private static StringName ExpiryVariationOf(ItemExpiryStage stage)
     {
         return stage switch
         {
-            ItemExpiryStage.LastDay => GetThemeColor("last_day_color"),
-            ItemExpiryStage.Expired => GetThemeColor("expired_color"),
-            _ => GetThemeColor("running_color"),
+            ItemExpiryStage.LastDay => ItemTooltipStyle.LastDayExpiryText,
+            ItemExpiryStage.Expired => ItemTooltipStyle.ExpiredExpiryText,
+            _ => ItemTooltipStyle.ExpiryText,
         };
     }
 
@@ -242,8 +196,8 @@ public partial class ItemTooltip : PanelContainer
     {
         AddGap(NoteGap);
 
-        var label = AddLabel(text, DescriptionVariation);
-        var width = GetThemeConstant("text_width", ThemeType);
+        var label = AddLabel(text, ItemTooltipStyle.DescriptionText);
+        var width = ItemTooltipStyle.TextWidth;
         var font = label.GetThemeFont("font");
         var fontSize = label.GetThemeFontSize("font_size");
 
@@ -254,101 +208,98 @@ public partial class ItemTooltip : PanelContainer
         }
     }
 
-    private void AddFits(IReadOnlyList<string> fits)
+    private void AddItemTypes(IReadOnlyList<string> itemTypes)
     {
-        if (fits.Count == 0)
+        if (itemTypes.Count == 0)
         {
             return;
         }
 
         AddGap(SectionGap);
 
-        var width = GetThemeConstant("text_width", ThemeType);
-        var chipMargin = GetThemeStylebox("panel", FitVariation).GetMinimumSize().X;
-        var line = AddFitLine();
-        var lineWidth = MeasureText("Fits", FitsVariation);
+        var width = ItemTooltipStyle.TextWidth;
+        var chipMargin = GetThemeStylebox("panel", ItemTooltipStyle.ItemTypeChip).GetMinimumSize().X;
+        var row = AddItemTypeRow();
+        var gap = row.GetThemeConstant("separation");
+        var rowWidth = MeasureText("Fits", ItemTooltipStyle.ItemTypesHeadingText);
 
-        line.AddChild(BuildCentredLabel("Fits", FitsVariation));
+        row.AddChild(BuildCentredLabel("Fits", ItemTooltipStyle.ItemTypesHeadingText));
 
-        foreach (var fit in fits)
+        foreach (var itemType in itemTypes)
         {
-            var chipWidth = MeasureText(fit, FitLabelVariation) + chipMargin;
+            var chipWidth = MeasureText(itemType, ItemTooltipStyle.ItemTypeChipText) + chipMargin;
 
-            if (lineWidth + FitSeparation + chipWidth > width)
+            if (rowWidth + gap + chipWidth > width)
             {
-                AddGap(FitLineSeparation + LineGap * 2f);
-                line = AddFitLine();
-                lineWidth = chipWidth;
+                AddGap(ItemTypeRowGap + ItemTooltipStyle.LineGap * 2f);
+                row = AddItemTypeRow();
+                rowWidth = chipWidth;
             }
             else
             {
-                lineWidth += FitSeparation + chipWidth;
+                rowWidth += gap + chipWidth;
             }
 
             var chip = new PanelContainer
             {
-                ThemeTypeVariation = FitVariation,
+                ThemeTypeVariation = ItemTooltipStyle.ItemTypeChip,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
 
-            chip.AddChild(BuildLabel(fit, FitLabelVariation, null));
-            line.AddChild(chip);
+            chip.AddChild(BuildLabel(itemType, ItemTooltipStyle.ItemTypeChipText));
+            row.AddChild(chip);
         }
     }
 
-    private HBoxContainer AddFitLine()
+    private HBoxContainer AddItemTypeRow()
     {
-        var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var line = new HBoxContainer
+        {
+            ThemeTypeVariation = BaseControlStyle.HBoxGap4, MouseFilter = MouseFilterEnum.Ignore,
+        };
 
-        line.AddThemeConstantOverride("separation", (int)FitSeparation);
         AddSection(line);
 
         return line;
     }
 
-    private static Label BuildCentredLabel(string text, string variation)
+    private static Label BuildCentredLabel(string text, StringName variation)
     {
-        var label = BuildLabel(text, variation, null);
+        var label = BuildLabel(text, variation);
 
         label.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 
         return label;
     }
 
-    private float MeasureText(string text, string variation)
+    private float MeasureText(string text, StringName variation)
     {
         return GetThemeFont("font", variation).GetStringSize(text, fontSize: GetThemeFontSize("font_size", variation))
             .X;
     }
 
-    private void AddGemLevels(IReadOnlyList<ItemGemLevel> gemLevels, Color gemColor, bool isAfterFits)
+    private void AddGemLevels(IReadOnlyList<ItemGemLevel> gemLevels, Color gemColor, bool isAfterItemTypes)
     {
         if (gemLevels.Count == 0)
         {
             return;
         }
 
-        AddGap(isAfterFits ? GemLadderGap : SectionGap);
+        AddGap(isAfterItemTypes ? GemLevelListGap : SectionGap);
 
         foreach (var gemLevel in gemLevels)
         {
-            var style = new StyleBoxFlat
+            var variation = gemLevel.IsCurrent ? ItemTooltipStyle.CurrentGemLevelText : ItemTooltipStyle.GemLevelText;
+            var row = new PanelContainer
             {
-                BgColor = gemColor with { A = CurrentGemLevelShare },
-                DrawCenter = gemLevel.IsCurrent,
-                ContentMarginTop = GemLevelPadding,
-                ContentMarginBottom = GemLevelPadding,
-                ExpandMarginLeft = GemLevelOverhang,
-                ExpandMarginRight = GemLevelOverhang,
+                ThemeTypeVariation = gemLevel.IsCurrent ? ItemTooltipStyle.CurrentGemLevel : ItemTooltipStyle.GemLevel,
+                SelfModulate = gemColor,
+                MouseFilter = MouseFilterEnum.Ignore,
             };
-            var row = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-            var variation = gemLevel.IsCurrent ? CurrentGemLevelVariation : GemLevelVariation;
 
-            style.SetCornerRadiusAll(GemLevelCornerRadius);
-            row.AddThemeStyleboxOverride("panel", style);
             row.AddChild(BuildPair(string.Create(CultureInfo.InvariantCulture, $"Lv {gemLevel.Level}"),
-                gemLevel.Bonus, null, null, variation, RowSeparation, variation));
+                gemLevel.Bonus, variation, variation, ItemTooltipStyle.Row));
             AddSection(row);
         }
     }
@@ -366,9 +317,9 @@ public partial class ItemTooltip : PanelContainer
                 AddGap(SectionGap);
             }
 
-            var color = RowColorOf(rows[index].Kind);
+            var variation = RowVariationOf(rows[index].Kind);
 
-            AddSection(BuildPair(rows[index].Key, rows[index].Value, color, color, TextVariation, RowSeparation));
+            AddSection(BuildPair(rows[index].Key, rows[index].Value, variation, variation, ItemTooltipStyle.Row));
         }
     }
 
@@ -383,17 +334,20 @@ public partial class ItemTooltip : PanelContainer
 
         foreach (var socket in sockets)
         {
-            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            var gemColor = socket != null ? GemColors.ToColor(socket.Color) : Colors.Transparent;
+            var row = new HBoxContainer
+            {
+                ThemeTypeVariation = BaseControlStyle.HBoxGap8, MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var gemColor = socket?.Color ?? Colors.Transparent;
 
-            row.AddThemeConstantOverride("separation", (int)SocketSeparation);
             row.AddChild(BuildSocketDot(gemColor, socket == null));
-            row.AddChild(BuildLabel(socket?.Name ?? "Empty socket", TextVariation,
-                socket != null ? gemColor : GetThemeColor("empty_socket_color"), isExpanding: true));
+            row.AddChild(socket != null
+                ? BuildLabel(socket.Name, ItemTooltipStyle.SocketGemText, gemColor, isExpanding: true)
+                : BuildLabel("Empty socket", ItemTooltipStyle.EmptySocketText, isExpanding: true));
 
             if (socket?.Bonus != null)
             {
-                row.AddChild(BuildLabel(socket.Bonus, TextVariation, GetThemeColor("gem_bonus_color")));
+                row.AddChild(BuildLabel(socket.Bonus, ItemTooltipStyle.SocketBonusText));
             }
 
             AddSection(row);
@@ -402,7 +356,7 @@ public partial class ItemTooltip : PanelContainer
 
     private Control BuildSocketDot(Color gemColor, bool isEmpty)
     {
-        var outlineColor = GetThemeColor("socket_outline_color");
+        var ringColor = GetThemeColor(ItemTooltipStyle.SocketRingColorName);
         var dot = new Control
         {
             CustomMinimumSize = new Vector2(SocketSize, SocketSize),
@@ -416,7 +370,7 @@ public partial class ItemTooltip : PanelContainer
 
             if (isEmpty)
             {
-                dot.DrawCircle(centre, (SocketSize - SocketOutlineWidth) / 2f, outlineColor, false, SocketOutlineWidth,
+                dot.DrawCircle(centre, (SocketSize - SocketRingWidth) / 2f, ringColor, false, SocketRingWidth,
                     true);
             }
             else
@@ -437,9 +391,10 @@ public partial class ItemTooltip : PanelContainer
 
         AddGap(SectionGap);
 
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-
-        row.AddThemeConstantOverride("separation", (int)RestrictionSeparation);
+        var row = new HBoxContainer
+        {
+            ThemeTypeVariation = BaseControlStyle.HBoxGap4, MouseFilter = MouseFilterEnum.Ignore,
+        };
 
         foreach (var (restriction, text) in RestrictionTexts)
         {
@@ -447,10 +402,10 @@ public partial class ItemTooltip : PanelContainer
             {
                 var chip = new PanelContainer
                 {
-                    ThemeTypeVariation = RestrictionVariation, MouseFilter = MouseFilterEnum.Ignore,
+                    ThemeTypeVariation = ItemTooltipStyle.RestrictionChip, MouseFilter = MouseFilterEnum.Ignore,
                 };
 
-                chip.AddChild(BuildLabel(text, RestrictionLabelVariation, null));
+                chip.AddChild(BuildLabel(text, ItemTooltipStyle.RestrictionChipText));
                 row.AddChild(chip);
             }
         }
@@ -479,53 +434,52 @@ public partial class ItemTooltip : PanelContainer
 
         AddGap(SectionGap);
 
-        var footer = new PanelContainer { ThemeTypeVariation = FooterVariation, MouseFilter = MouseFilterEnum.Ignore };
-        var footerLines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-
-        footerLines.AddThemeConstantOverride("separation", (int)LineGap);
+        var footer = new PanelContainer
+        {
+            ThemeTypeVariation = ItemTooltipStyle.Footer, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        var footerLines = new VBoxContainer
+        {
+            ThemeTypeVariation = ItemTooltipStyle.Lines, MouseFilter = MouseFilterEnum.Ignore,
+        };
 
         foreach (var (key, value) in rows)
         {
-            footerLines.AddChild(BuildPair(key, value, null, null, KeyVariation, FooterSeparation, TextVariation));
+            footerLines.AddChild(BuildPair(key, value, ItemTooltipStyle.LabelText, ItemTooltipStyle.Text,
+                BaseControlStyle.HBoxGap24));
         }
 
         footer.AddChild(footerLines);
         AddSection(footer);
     }
 
-    private HBoxContainer BuildPair(string key, string value, Color? keyColor, Color? valueColor,
-        string keyVariation, float separation, string valueVariation = TextVariation)
+    private static HBoxContainer BuildPair(string key, string value, StringName keyVariation,
+        StringName valueVariation, StringName rowVariation)
     {
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var row = new HBoxContainer { ThemeTypeVariation = rowVariation, MouseFilter = MouseFilterEnum.Ignore };
 
-        row.AddThemeConstantOverride("separation", (int)separation);
-        row.AddChild(BuildLabel(key, keyVariation, keyColor, isExpanding: true));
-        row.AddChild(BuildLabel(value, valueVariation, valueColor));
+        row.AddChild(BuildLabel(key, keyVariation, isExpanding: true));
+        row.AddChild(BuildLabel(value, valueVariation));
 
         return row;
     }
 
-    private static Label BuildLabel(string text, string variation, Color? color, bool isExpanding = false)
+    private static Label BuildLabel(string text, StringName variation, Color? contentColor = null,
+        bool isExpanding = false)
     {
-        var label = new Label
+        return new Label
         {
             Text = text,
             ThemeTypeVariation = variation,
+            SelfModulate = contentColor ?? Colors.White,
             MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = isExpanding ? SizeFlags.ExpandFill : SizeFlags.ShrinkEnd,
         };
-
-        if (color != null)
-        {
-            label.AddThemeColorOverride("font_color", color.Value);
-        }
-
-        return label;
     }
 
-    private Label AddLabel(string text, string variation, Color? color = null)
+    private Label AddLabel(string text, StringName variation)
     {
-        var label = BuildLabel(text, variation, color, isExpanding: true);
+        var label = BuildLabel(text, variation, isExpanding: true);
 
         AddSection(label);
 
@@ -536,7 +490,8 @@ public partial class ItemTooltip : PanelContainer
     {
         AddSection(new Control
         {
-            CustomMinimumSize = new Vector2(0f, gap - LineGap * 2f), MouseFilter = MouseFilterEnum.Ignore,
+            CustomMinimumSize = new Vector2(0f, gap - ItemTooltipStyle.LineGap * 2f),
+            MouseFilter = MouseFilterEnum.Ignore,
         });
     }
 

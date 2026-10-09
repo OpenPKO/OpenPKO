@@ -39,6 +39,18 @@ public static class StyleBoxFactory
         return box;
     }
 
+    public static StyleBoxFlat CreateTopDivider(Color divider, int dividerWidth, int topMargin)
+    {
+        var box = CreateFlat(Colors.Transparent, SquareCorner);
+
+        box.DrawCenter = false;
+        box.BorderColor = divider;
+        box.BorderWidthTop = dividerWidth;
+        box.ContentMarginTop = topMargin;
+
+        return box;
+    }
+
     public static StyleBoxFlat CreateBordered(
         Color background,
         Color border,

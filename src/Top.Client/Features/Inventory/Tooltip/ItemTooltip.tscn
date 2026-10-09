@@ -19,7 +19,7 @@ TypeLine = NodePath("Lines/TypeLine")
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_type_variation = &"ItemTooltipLines"
 
 [node name="EquippedChipMargin" type="MarginContainer" parent="Lines"]
 visible = false
@@ -31,17 +31,17 @@ theme_override_constants/margin_bottom = 4
 [node name="EquippedChip" type="PanelContainer" parent="Lines/EquippedChipMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"ItemTooltipEquipped"
+theme_type_variation = &"ItemTooltipEquippedChip"
 
 [node name="Slot" type="Label" parent="Lines/EquippedChipMargin/EquippedChip"]
 layout_mode = 2
-theme_type_variation = &"ItemTooltipEquippedLabel"
+theme_type_variation = &"ItemTooltipEquippedChipText"
 uppercase = true
 
 [node name="NameRow" type="HBoxContainer" parent="Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_type_variation = &"HBoxGap8"
 
 [node name="Name" type="Label" parent="Lines/NameRow"]
 layout_mode = 2
@@ -52,12 +52,12 @@ theme_type_variation = &"ItemTooltipName"
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"ItemTooltipChip"
+theme_type_variation = &"ItemTooltipLevelChip"
 
 [node name="Level" type="Label" parent="Lines/NameRow/LevelChip"]
 layout_mode = 2
-theme_type_variation = &"ItemTooltipChipLabel"
+theme_type_variation = &"ItemTooltipLevelChipText"
 
 [node name="TypeLine" type="Label" parent="Lines"]
 layout_mode = 2
-theme_type_variation = &"ItemTooltipType"
+theme_type_variation = &"ItemTooltipTypeLine"

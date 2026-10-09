@@ -9,35 +9,9 @@ public partial class ItemCell : Panel
 {
     private const float DragPreviewAlpha = 0.85f;
 
-    private static readonly StringName HatchColorName = "hatch_color";
+    private static readonly Vector2 OverlayLineAcross = new Vector2(1f, 1f).Normalized();
 
-    private static readonly StringName GlyphColorName = "glyph_color";
-
-    private static readonly StringName HatchWidthName = "hatch_width";
-
-    private static readonly StringName HatchPeriodName = "hatch_period";
-
-    private static readonly StringName ExpiredIconColorName = "expired_icon_color";
-
-    private static readonly StringName DraggedColorName = "dragged_color";
-
-    private static readonly StringName DimmedColorName = "dimmed_color";
-
-    private static readonly StringName MarkGreenColorName = "mark_green_color";
-
-    private static readonly StringName MarkPurpleColorName = "mark_purple_color";
-
-    private static readonly StringName MarkRedOrangeColorName = "mark_red_orange_color";
-
-    private static readonly StringName MarkGoldColorName = "mark_gold_color";
-
-    private static readonly StringName MarkBorderName = "mark_border";
-
-    private static readonly StringName MarkGlowName = "mark_glow";
-
-    private static readonly Vector2 HatchAcross = new Vector2(1f, 1f).Normalized();
-
-    private static readonly Vector2 HatchAlong = new Vector2(1f, -1f).Normalized();
+    private static readonly Vector2 OverlayLineAlong = new Vector2(1f, -1f).Normalized();
 
     private TextureCache _textureCache = null!;
 
@@ -53,11 +27,11 @@ public partial class ItemCell : Panel
 
     private bool _isDragged;
 
-    private bool _isDimmed;
+    private bool _isFaded;
 
-    private ItemNameTone _markTone;
+    private int? _markRarity;
 
-    private int _markGemColor;
+    private Color? _markGemColor;
 
     private Color? _markColor;
 
@@ -65,7 +39,7 @@ public partial class ItemCell : Panel
 
     private StyleBox? _markGlow;
 
-    [Export] public TextureRect Glyph { get; set; } = null!;
+    [Export] public TextureRect SlotIcon { get; set; } = null!;
 
     [Export] public TextureRect Icon { get; set; } = null!;
 
@@ -77,7 +51,7 @@ public partial class ItemCell : Panel
 
     public override void _Notification(int what)
     {
-        if (what == NotificationThemeChanged && Glyph is not null)
+        if (what == NotificationThemeChanged && SlotIcon is not null)
         {
             ApplyThemeColors();
         }
@@ -88,15 +62,15 @@ public partial class ItemCell : Panel
         _textureCache = textureCache;
     }
 
-    public void ShowGlyph(Texture2D? glyph)
+    public void ShowSlotIcon(Texture2D? slotIcon)
     {
-        Glyph.Texture = glyph;
+        SlotIcon.Texture = slotIcon;
     }
 
     public void ShowItem(ItemEntry? item, int count, bool isExpired)
     {
         Count.Text = count > 1 ? count.ToString(CultureInfo.InvariantCulture) : string.Empty;
-        Glyph.Visible = item == null;
+        SlotIcon.Visible = item == null;
 
         UpdateIcon(item?.IconPath, isExpired && item != null);
     }
@@ -119,9 +93,9 @@ public partial class ItemCell : Panel
         return preview;
     }
 
-    public void ShowMark(ItemNameTone tone, int gemColor)
+    public void ShowMark(int? rarity, Color? gemColor)
     {
-        _markTone = tone;
+        _markRarity = rarity;
         _markGemColor = gemColor;
 
         UpdateMark();
@@ -131,7 +105,7 @@ public partial class ItemCell : Panel
     {
         _isDragged = isDragged;
 
-        var color = isDragged ? GetThemeColor(DraggedColorName) : Colors.White;
+        var color = isDragged ? GetThemeColor(ItemCellStyle.FadedTintName) : Colors.White;
 
         Icon.Modulate = color;
         Count.Modulate = color;
@@ -148,11 +122,11 @@ public partial class ItemCell : Panel
         }
     }
 
-    public void ShowDimmed(bool isDimmed)
+    public void ShowFaded(bool isFaded)
     {
-        _isDimmed = isDimmed;
+        _isFaded = isFaded;
 
-        Modulate = isDimmed ? GetThemeColor(DimmedColorName) : Colors.White;
+        Modulate = isFaded ? GetThemeColor(ItemCellStyle.FadedTintName) : Colors.White;
     }
 
     public void ShowCooldown(float cooldownLeft)
@@ -194,7 +168,7 @@ public partial class ItemCell : Panel
     {
         if (_isBlocked)
         {
-            DrawHatch();
+            DrawBlockedOverlay();
         }
 
         if (_markGlow != null && _markBorder != null)
@@ -206,29 +180,29 @@ public partial class ItemCell : Panel
         }
     }
 
-    private void DrawHatch()
+    private void DrawBlockedOverlay()
     {
-        var color = GetThemeColor(HatchColorName);
-        var width = GetThemeConstant(HatchWidthName);
-        var period = GetThemeConstant(HatchPeriodName);
+        var color = GetThemeColor(ItemCellStyle.BlockedOverlayColorName);
+        var width = GetThemeConstant(ItemCellStyle.BlockedOverlayLineWidthName);
+        var period = GetThemeConstant(ItemCellStyle.BlockedOverlayLinePeriodName);
         var reach = (Size.X + Size.Y) / Mathf.Sqrt2;
-        var start = Size / 2f - HatchAcross * (reach / 2f);
+        var start = Size / 2f - OverlayLineAcross * (reach / 2f);
 
         for (var offset = width / 2f; offset < reach; offset += period)
         {
-            var centre = start + HatchAcross * offset;
+            var centre = start + OverlayLineAcross * offset;
 
-            DrawLine(centre - HatchAlong * reach, centre + HatchAlong * reach, color, width, true);
+            DrawLine(centre - OverlayLineAlong * reach, centre + OverlayLineAlong * reach, color, width, true);
         }
     }
 
     private void ApplyThemeColors()
     {
-        Glyph.SelfModulate = GetThemeColor(GlyphColorName);
-        Icon.SelfModulate = _isExpired ? GetThemeColor(ExpiredIconColorName) : Colors.White;
+        SlotIcon.SelfModulate = GetThemeColor(ItemCellStyle.SlotIconColorName);
+        Icon.SelfModulate = _isExpired ? GetThemeColor(ItemCellStyle.IconExpiredColorName) : Colors.White;
 
         ShowDragged(_isDragged);
-        ShowDimmed(_isDimmed);
+        ShowFaded(_isFaded);
 
         _markColor = null;
         UpdateMark();
@@ -236,7 +210,7 @@ public partial class ItemCell : Panel
 
     private void UpdateMark()
     {
-        var color = MarkColorOf(_markTone, _markGemColor);
+        var color = MarkColorOf(_markRarity, _markGemColor);
 
         if (color == _markColor)
         {
@@ -244,23 +218,22 @@ public partial class ItemCell : Panel
         }
 
         _markColor = color;
-        _markBorder = color is { } border ? TintStyle(MarkBorderName, border) : null;
-        _markGlow = color is { } glow ? TintStyle(MarkGlowName, glow) : null;
+        _markBorder = color is { } border ? TintStyle(ItemCellStyle.MarkBorderName, border) : null;
+        _markGlow = color is { } glow ? TintStyle(ItemCellStyle.MarkGlowName, glow) : null;
 
         QueueRedraw();
     }
 
-    private Color? MarkColorOf(ItemNameTone tone, int gemColor)
+    private Color? MarkColorOf(int? rarity, Color? gemColor)
     {
-        return tone switch
+        if (gemColor != null)
         {
-            ItemNameTone.Green => GetThemeColor(MarkGreenColorName),
-            ItemNameTone.Purple => GetThemeColor(MarkPurpleColorName),
-            ItemNameTone.RedOrange => GetThemeColor(MarkRedOrangeColorName),
-            ItemNameTone.Gold => GetThemeColor(MarkGoldColorName),
-            ItemNameTone.Gem => GemColors.ToColor(gemColor),
-            _ => null,
-        };
+            return gemColor;
+        }
+
+        return ItemCellStyle.MarkColorNames.TryGetValue(ItemRarityColors.KeyOf(rarity), out var name)
+            ? GetThemeColor(name)
+            : null;
     }
 
     private StyleBoxFlat TintStyle(StringName name, Color color)
@@ -297,7 +270,7 @@ public partial class ItemCell : Panel
 
         _iconPath = iconPath;
         _isExpired = isExpired;
-        Icon.SelfModulate = isExpired ? GetThemeColor(ExpiredIconColorName) : Colors.White;
+        Icon.SelfModulate = isExpired ? GetThemeColor(ItemCellStyle.IconExpiredColorName) : Colors.White;
 
         if (iconPath == null)
         {
