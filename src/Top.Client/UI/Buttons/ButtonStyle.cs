@@ -144,11 +144,11 @@ public static class ButtonStyle
             ContentMarginBottom = VerticalContentMargin
         };
 
-        box.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ButtonRadius));
+        box.SetCornerRadiusAll(context.Get(ThemeRegistry.ButtonRadius));
 
         if (colors.Border.A > 0)
         {
-            box.SetBorderWidthAll((int)context.Get(ThemeRegistry.BorderWidth));
+            box.SetBorderWidthAll(context.Get(ThemeRegistry.BorderWidth));
         }
 
         return box;
@@ -156,7 +156,7 @@ public static class ButtonStyle
 
     private static StyleBoxFlat CreateFocusStyleBox(ThemeContext context)
     {
-        var box = FocusStyle.Create(context, (int)context.Get(ThemeRegistry.ButtonRadius));
+        var box = FocusStyle.Create(context, context.Get(ThemeRegistry.ButtonRadius));
 
         box.CornerDetail = StyleBoxFactory.CornerDetail;
 

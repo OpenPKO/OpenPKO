@@ -25,12 +25,12 @@ public static class SceneSearchFieldStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var rowRadius = (int)context.Get(ThemeRegistry.RowRadius);
-        var buttonRadius = (int)context.Get(ThemeRegistry.ButtonRadius);
+        var rowRadius = context.Get(ThemeRegistry.RowRadius);
+        var buttonRadius = context.Get(ThemeRegistry.ButtonRadius);
         var fieldBox = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.SceneFieldBackground),
             context.Get(ThemeRegistry.SceneRowBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.BorderWidth),
             rowRadius);
 
         fieldBox.ContentMarginLeft = Spacing.Space44;

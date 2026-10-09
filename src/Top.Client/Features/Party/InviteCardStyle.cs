@@ -50,7 +50,7 @@ public static class InviteCardStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.ControlRadius);
+        var radius = context.Get(ThemeRegistry.ControlRadius);
 
         theme.SetTypeVariation(Card, PanelType);
         theme.SetStylebox("panel", Card, CreateCard(context, radius));
@@ -129,9 +129,9 @@ public static class InviteCardStyle
 
     private static StyleBoxFlat CreateButtonBox(ThemeContext context, Color background, Color? border, int margin)
     {
-        var width = border == null ? 0 : (int)context.Get(ThemeRegistry.BorderWidth);
+        var width = border == null ? 0 : context.Get(ThemeRegistry.BorderWidth);
         var box = StyleBoxFactory.CreateBordered(background, border ?? Colors.Transparent, width,
-            (int)context.Get(ThemeRegistry.ButtonRadius), margin);
+            context.Get(ThemeRegistry.ButtonRadius), margin);
 
         box.CornerDetail = StyleBoxFactory.CornerDetail;
 
@@ -143,7 +143,7 @@ public static class InviteCardStyle
         var box = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.HudInviteBackground),
             context.Get(ThemeRegistry.HudInviteBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.BorderWidth),
             radius);
 
         box.CornerDetail = StyleBoxFactory.CornerDetail;

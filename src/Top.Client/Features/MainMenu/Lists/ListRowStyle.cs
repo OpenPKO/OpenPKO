@@ -70,8 +70,8 @@ public static class ListRowStyle
         var box = StyleBoxFactory.CreateBordered(
             context.Get(background),
             context.Get(border),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.RowRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.RowRadius),
             verticalMargin: VerticalContentMargin);
 
         box.ContentMarginLeft = StartContentMargin;

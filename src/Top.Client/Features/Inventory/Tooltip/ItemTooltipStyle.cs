@@ -165,8 +165,8 @@ public static class ItemTooltipStyle
         var panel = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.ItemTooltipBackground),
             context.Get(ThemeRegistry.ItemTooltipBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.ItemTooltipRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.ItemTooltipRadius),
             ContentMargin,
             ContentMargin);
 
@@ -181,12 +181,12 @@ public static class ItemTooltipStyle
         theme.SetTypeVariation(Footer, PanelContainerType);
         theme.SetStylebox("panel", Footer, StyleBoxFactory.CreateTopDivider(
             context.Get(ThemeRegistry.ItemTooltipDivider),
-            (int)context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.BorderWidth),
             FooterTopContentMargin));
 
         var currentGemLevel = StyleBoxFactory.CreateFlat(
             new Color(Colors.White, CurrentGemLevelFillAlpha),
-            (int)context.Get(ThemeRegistry.ItemTooltipChipRadius),
+            context.Get(ThemeRegistry.ItemTooltipChipRadius),
             verticalMargin: GemLevelVerticalContentMargin);
 
         currentGemLevel.ExpandMarginLeft = GemLevelOverhang;
@@ -202,7 +202,7 @@ public static class ItemTooltipStyle
 
     private static void BuildChips(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.ItemTooltipChipRadius);
+        var radius = context.Get(ThemeRegistry.ItemTooltipChipRadius);
 
         theme.SetTypeVariation(LevelChip, PanelContainerType);
         theme.SetStylebox("panel", LevelChip, CreateOutlinedChip(context, ThemeRegistry.ItemTooltipLevelChipBorder));
@@ -289,8 +289,8 @@ public static class ItemTooltipStyle
         var chip = StyleBoxFactory.CreateBordered(
             Colors.Transparent,
             context.Get(border),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.ItemTooltipChipRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.ItemTooltipChipRadius),
             ChipHorizontalContentMargin,
             ChipVerticalContentMargin);
 

@@ -58,8 +58,8 @@ public static class ItemCellStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.ItemCellRadius);
-        var borderWidth = (int)context.Get(ThemeRegistry.BorderWidth);
+        var radius = context.Get(ThemeRegistry.ItemCellRadius);
+        var borderWidth = context.Get(ThemeRegistry.BorderWidth);
 
         theme.SetTypeVariation(Cell, PanelType);
         theme.SetStylebox("panel", Cell, StyleBoxFactory.CreateBordered(
@@ -101,7 +101,7 @@ public static class ItemCellStyle
         theme.SetFont("font", Count, context.Get(ThemeRegistry.Caps, FontWeight.SemiBold));
         theme.SetFontSize("font_size", Count, CountFontSize);
 
-        var ringWidth = (int)context.Get(ThemeRegistry.FocusRingWidth);
+        var ringWidth = context.Get(ThemeRegistry.FocusRingWidth);
         var ring = FocusStyle.Create(context, radius + ringWidth);
 
         ring.SetExpandMarginAll(ringWidth);

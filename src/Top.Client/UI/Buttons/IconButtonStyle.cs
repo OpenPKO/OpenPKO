@@ -13,7 +13,7 @@ public static class IconButtonStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.ControlRadius);
+        var radius = context.Get(ThemeRegistry.ControlRadius);
 
         theme.SetTypeVariation(Button, ButtonType);
         ButtonStateStyle.SetTextColors(theme, Button,

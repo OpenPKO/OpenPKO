@@ -90,7 +90,7 @@ public static class ThemeSchema
             ColorKey => new JsonObject { ["type"] = "string", ["pattern"] = ColorPattern },
             FontKey => FontValue(),
             ShadowKey => ShadowValue(),
-            ShapeKey => new JsonObject { ["type"] = "number", ["minimum"] = 0 },
+            ShapeKey => new JsonObject { ["type"] = "integer", ["minimum"] = 0 },
             CursorStateKey => CursorValue(),
             _ => throw new InvalidOperationException($"the key type {key.GetType().Name} has no schema")
         };

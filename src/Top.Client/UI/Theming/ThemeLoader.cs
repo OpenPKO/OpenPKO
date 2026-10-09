@@ -176,7 +176,8 @@ public static partial class ThemeLoader
                 values[key] = ParseValue(declaration.Key, declaration.File.Values[declaration.Key], declaration.File, source);
             }
             catch (Exception exception) when (exception is FormatException or InvalidOperationException
-                                                  or KeyNotFoundException or IndexOutOfRangeException)
+                                                  or KeyNotFoundException or IndexOutOfRangeException
+                                                  or ArgumentException)
             {
                 Log.Error(
                     $"theme {file.Id}, key {key.Name}: the value from {declaration.File.Id} is not valid: {exception.Message}");
@@ -260,7 +261,7 @@ public static partial class ThemeLoader
         {
             ColorKey => ParseColor(element.GetString() ?? "", declaring),
             FontKey fontKey => ParseFont(fontKey, element, declaring, source),
-            ShapeKey => element.GetSingle(),
+            ShapeKey => element.GetInt32(),
             ShadowKey => new ThemeShadow(ParseVector(element.GetProperty("offset")),
                 element.GetProperty("size").GetInt32()),
             CursorStateKey => ParseCursor(element, declaring, source),
@@ -341,12 +342,19 @@ public static partial class ThemeLoader
             throw new FormatException("a cursor with a duration for each step has the same number of steps");
         }
 
+        var hotspots = hotspot[0].ValueKind == JsonValueKind.Array
+            ? hotspot.EnumerateArray().Select(ParseVector2I).ToList()
+            : [ParseVector2I(hotspot)];
+
+        if (steps != null && hotspots.Count > 1 && steps.Any(step => step < 0 || step >= hotspots.Count))
+        {
+            throw new FormatException("a cursor with a hotspot for each frame has a step for each of those frames");
+        }
+
         return new ThemeCursor(
             ResolvePath(element.GetProperty("image").GetString(), declaring, source),
             ParseVector2I(element.GetProperty("frame")),
-            hotspot[0].ValueKind == JsonValueKind.Array
-                ? hotspot.EnumerateArray().Select(ParseVector2I).ToList()
-                : [ParseVector2I(hotspot)],
+            hotspots,
             steps,
             durations);
     }
@@ -365,10 +373,7 @@ public static partial class ThemeLoader
 
     private static string ResolvePath(string? relative, ThemeFile declaring, IContentSource source)
     {
-        var segments = relative?.Split('/') ?? [];
-
-        if (string.IsNullOrEmpty(relative)
-            || segments.Any(segment => segment is "" or "." or ".." || segment.Contains(':') || segment.Contains('\\')))
+        if (string.IsNullOrEmpty(relative))
         {
             throw new FormatException($"\"{relative}\" is not a path in the folder of {declaring.Id}");
         }

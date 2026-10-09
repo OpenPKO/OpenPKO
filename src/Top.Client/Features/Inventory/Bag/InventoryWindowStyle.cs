@@ -55,12 +55,12 @@ public static class InventoryWindowStyle
         theme.SetTypeVariation(CharacterPreview, PanelType);
         theme.SetStylebox("panel", CharacterPreview, StyleBoxFactory.CreateFlat(
             context.Get(ThemeRegistry.InventoryCharacterPreviewBackground),
-            (int)context.Get(ThemeRegistry.WindowRadius)));
+            context.Get(ThemeRegistry.WindowRadius)));
 
         theme.SetTypeVariation(CurrencyRow, PanelContainerType);
         theme.SetStylebox("panel", CurrencyRow, StyleBoxFactory.CreateTopDivider(
             context.Get(ThemeRegistry.InventoryDivider),
-            (int)context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.BorderWidth),
             CurrencyRowTopContentMargin));
 
         theme.SetTypeVariation(Divider, PanelType);

@@ -140,7 +140,7 @@ public static class BaseControlStyle
 
         emptyBox.SetContentMarginAll(CheckBoxContentMargin);
         hoverBox.SetContentMarginAll(CheckBoxContentMargin);
-        hoverBox.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ControlRadius));
+        hoverBox.SetCornerRadiusAll(context.Get(ThemeRegistry.ControlRadius));
 
         SetPressableTextColors(theme, context, CheckBoxType);
         theme.SetColor("checkbox_checked_color", CheckBoxType, context.Get(ThemeRegistry.ControlChecked));
@@ -218,8 +218,8 @@ public static class BaseControlStyle
         return StyleBoxFactory.CreateBordered(
             context.Get(background),
             context.Get(border),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.ControlRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.ControlRadius),
             horizontalContentMargin,
             verticalContentMargin);
     }
@@ -228,7 +228,7 @@ public static class BaseControlStyle
     {
         var box = new StyleBoxFlat { BgColor = context.Get(background) };
 
-        box.SetCornerRadiusAll((int)context.Get(ThemeRegistry.ScrollBarRadius));
+        box.SetCornerRadiusAll(context.Get(ThemeRegistry.ScrollBarRadius));
         box.SetContentMarginAll(0);
 
         return box;
@@ -236,7 +236,7 @@ public static class BaseControlStyle
 
     private static StyleBoxFlat CreateControlFocusStyleBox(ThemeContext context)
     {
-        return FocusStyle.Create(context, (int)context.Get(ThemeRegistry.ControlRadius));
+        return FocusStyle.Create(context, context.Get(ThemeRegistry.ControlRadius));
     }
 
     private static void AddGapVariation(Theme theme, GapVariation gap)

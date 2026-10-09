@@ -63,7 +63,7 @@ public class ThemeContext
         return _theme.Get(key);
     }
 
-    public float Get(ShapeKey key)
+    public int Get(ShapeKey key)
     {
         return _theme.Get(key);
     }

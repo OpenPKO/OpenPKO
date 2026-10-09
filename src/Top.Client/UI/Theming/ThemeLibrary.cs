@@ -17,6 +17,9 @@ public class ThemeLibrary(IContentSource source)
 
     private const string GeneratedFolder = "res://UI/Theming/Generated";
 
+    // TODO: this reads res:// with System.IO, so it works only in the source checkout. An exported build keeps res://
+    // inside the .pck, so it has no themes, custom cursors or nameplate font. Before the first export, read through an
+    // IContentSource on Godot FileAccess and add the theme folders to the export filter.
     public static ThemeLibrary BuiltIn { get; } =
         new ThemeLibrary(new FolderContentSource(ProjectSettings.GlobalizePath(ThemeFolder)));
 

@@ -16,7 +16,7 @@ public static class RowIconButtonStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.RowButtonRadius);
+        var radius = context.Get(ThemeRegistry.RowButtonRadius);
 
         theme.SetTypeVariation(Button, ButtonType);
 

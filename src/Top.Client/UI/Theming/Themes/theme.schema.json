@@ -1304,62 +1304,62 @@
       "additionalProperties": false,
       "properties": {
         "radius.toast": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of a toast, in pixels. A value larger than half the height gives fully round ends."
         },
         "radius.button": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of buttons, in pixels. A value larger than half the height gives fully round ends."
         },
         "radius.control": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of plain buttons, check boxes, fields and their focus rings, in pixels."
         },
         "radius.row": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of list rows, the delete question under a row, the action row at the end of a list and the search field, in pixels."
         },
         "radius.row-button": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of the icon buttons in a list row and their focus rings, in pixels."
         },
         "radius.window": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of windows and popups, and of the character preview in the inventory, in pixels."
         },
         "radius.scroll-bar": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of the track and the moving part of a scroll bar, in pixels."
         },
         "radius.item-cell": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of item cells and of the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width."
         },
         "radius.item-tooltip": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of item tooltips, in pixels."
         },
         "radius.item-tooltip.chip": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Corner radius of the chips in an item tooltip and of the fill of the current gem level, in pixels."
         },
         "border.width": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Width of control borders, for example the border of a secondary button, in pixels."
         },
         "focus.ring.width": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "description": "Width of the keyboard focus ring, in pixels."
         },

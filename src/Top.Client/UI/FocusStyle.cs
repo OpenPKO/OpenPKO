@@ -13,7 +13,7 @@ public static class FocusStyle
             BorderColor = context.Get(ThemeRegistry.FocusRing)
         };
 
-        box.SetBorderWidthAll((int)context.Get(ThemeRegistry.FocusRingWidth));
+        box.SetBorderWidthAll(context.Get(ThemeRegistry.FocusRingWidth));
         box.SetCornerRadiusAll(cornerRadius);
         box.SetContentMarginAll(0);
 

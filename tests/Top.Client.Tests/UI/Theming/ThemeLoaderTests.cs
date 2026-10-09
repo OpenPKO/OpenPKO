@@ -145,9 +145,25 @@ namespace Top.Client.Tests.UI.Theming
             Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key body:"));
         }
 
+        [Test]
+        public async Task A_size_must_be_a_whole_number()
+        {
+            var child = Child();
+
+            child["shapes"] = new JsonObject { [ThemeRegistry.BorderWidth.Name] = 0.5 };
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}"));
+        }
+
         [TestCase("../base/" + FontPath)]
         [TestCase("/base/" + FontPath)]
         [TestCase("C:/base/" + FontPath)]
+        [TestCase("fonts/x ")]
         public async Task A_path_cannot_leave_the_folder_of_its_theme(string path)
         {
             var child = Child();
@@ -267,6 +283,30 @@ namespace Top.Client.Tests.UI.Theming
             Assert.That(cursor.Hotspots, Is.EqualTo(new[] { new Vector2I(1, 2), new Vector2I(3, 4) }));
             Assert.That(cursor.Steps, Is.EqualTo(new[] { 0, 1, 0 }));
             Assert.That(cursor.Durations, Is.EqualTo(new[] { 100, 200, 300 }));
+        }
+
+        [Test]
+        public async Task A_cursor_step_cannot_point_past_the_hotspots()
+        {
+            var child = Child();
+
+            child["cursors"] = new JsonObject
+            {
+                [ThemeRegistry.CursorWait.Name] = new JsonObject
+                {
+                    ["image"] = CursorPath,
+                    ["frame"] = new JsonArray(32, 32),
+                    ["hotspot"] = new JsonArray(new JsonArray(1, 2), new JsonArray(3, 4)),
+                    ["steps"] = new JsonArray(0, 2)
+                }
+            };
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child, "child/" + CursorPath));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key {ThemeRegistry.CursorWait.Name}:"));
         }
 
         [Test]

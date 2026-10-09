@@ -22,8 +22,8 @@ public static class ToastStyle
         var box = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.ToastBackground),
             context.Get(ThemeRegistry.ToastBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.ToastRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.ToastRadius),
             HorizontalContentMargin,
             VerticalContentMargin);
 

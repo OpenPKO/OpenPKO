@@ -26,7 +26,7 @@ public static class ListActionRowStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.RowRadius);
+        var radius = context.Get(ThemeRegistry.RowRadius);
 
         theme.SetTypeVariation(Row, ButtonType);
 

@@ -15,9 +15,9 @@ public record ResolvedTheme(string Id, string Name, IReadOnlyDictionary<ThemeKey
         return (ThemeFontSource)Values[key];
     }
 
-    public float Get(ShapeKey key)
+    public int Get(ShapeKey key)
     {
-        return (float)Values[key];
+        return (int)Values[key];
     }
 
     public ThemeShadow Get(ShadowKey key)

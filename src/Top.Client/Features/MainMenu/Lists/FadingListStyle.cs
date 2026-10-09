@@ -38,6 +38,6 @@ public static class FadingListStyle
 
     private static StyleBoxFlat CreateThumbStyleBox(ThemeContext context, ColorKey color)
     {
-        return StyleBoxFactory.CreateFlat(context.Get(color), (int)context.Get(ThemeRegistry.ScrollBarRadius));
+        return StyleBoxFactory.CreateFlat(context.Get(color), context.Get(ThemeRegistry.ScrollBarRadius));
     }
 }

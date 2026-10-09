@@ -25,8 +25,8 @@ public static class InlineConfirmationStyle
         var panel = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.SceneDestructiveBackground),
             context.Get(ThemeRegistry.SceneDestructiveBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.RowRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.RowRadius),
             ContentMargin,
             ContentMargin);
 

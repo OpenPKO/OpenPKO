@@ -26,7 +26,7 @@ public static class BagUnlockFormStyle
             StyleBoxFactory.SquareCorner, HorizontalContentMargin, VerticalContentMargin);
 
         form.BorderColor = context.Get(ThemeRegistry.BagUnlockFormBorder);
-        form.BorderWidthBottom = (int)context.Get(ThemeRegistry.BorderWidth);
+        form.BorderWidthBottom = context.Get(ThemeRegistry.BorderWidth);
 
         theme.SetTypeVariation(Form, PanelContainerType);
         theme.SetStylebox("panel", Form, form);

@@ -82,8 +82,8 @@ public static class WindowStyle
             ShadowOffset = shadow.Offset
         };
 
-        box.SetBorderWidthAll((int)context.Get(ThemeRegistry.BorderWidth));
-        box.SetCornerRadiusAll((int)context.Get(ThemeRegistry.WindowRadius));
+        box.SetBorderWidthAll(context.Get(ThemeRegistry.BorderWidth));
+        box.SetCornerRadiusAll(context.Get(ThemeRegistry.WindowRadius));
         box.SetContentMarginAll(0);
 
         return box;
@@ -91,13 +91,13 @@ public static class WindowStyle
 
     private static StyleBoxFlat CreateTitleBarStyleBox(ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.WindowRadius);
+        var radius = context.Get(ThemeRegistry.WindowRadius);
 
         return new StyleBoxFlat
         {
             BgColor = context.Get(ThemeRegistry.WindowHeaderBackground),
             BorderColor = context.Get(ThemeRegistry.WindowHeaderBorder),
-            BorderWidthBottom = (int)context.Get(ThemeRegistry.BorderWidth),
+            BorderWidthBottom = context.Get(ThemeRegistry.BorderWidth),
             CornerRadiusTopLeft = radius,
             CornerRadiusTopRight = radius,
             ContentMarginLeft = TitleBarStartContentMargin,
@@ -113,7 +113,7 @@ public static class WindowStyle
         {
             BgColor = Colors.Transparent,
             BorderColor = context.Get(ThemeRegistry.WindowDivider),
-            BorderWidthTop = (int)context.Get(ThemeRegistry.BorderWidth),
+            BorderWidthTop = context.Get(ThemeRegistry.BorderWidth),
             ContentMarginLeft = FooterHorizontalContentMargin,
             ContentMarginRight = FooterHorizontalContentMargin,
             ContentMarginTop = FooterVerticalContentMargin,

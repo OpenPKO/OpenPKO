@@ -43,8 +43,8 @@ public static class ServerFormStyle
         theme.SetStylebox("panel", Panel, StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.SceneFormBackground),
             context.Get(ThemeRegistry.SceneFormBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
-            (int)context.Get(ThemeRegistry.RowRadius),
+            context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.RowRadius),
             HorizontalContentMargin,
             VerticalContentMargin));
 
@@ -59,7 +59,7 @@ public static class ServerFormStyle
         var fieldBox = SceneFieldStyle.CreateLineStyleBox(
             context.Get(ThemeRegistry.SceneFormFieldBackground),
             context.Get(ThemeRegistry.SceneFormFieldBorder),
-            (int)context.Get(ThemeRegistry.ControlRadius),
+            context.Get(ThemeRegistry.ControlRadius),
             FieldHorizontalContentMargin);
 
         theme.SetTypeVariation(Field, SceneFieldStyle.Field);

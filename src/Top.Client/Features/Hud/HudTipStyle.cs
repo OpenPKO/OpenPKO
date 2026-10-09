@@ -37,7 +37,7 @@ public static class HudTipStyle
         var box = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.HudTipBackground),
             context.Get(ThemeRegistry.HudBorder),
-            (int)context.Get(ThemeRegistry.BorderWidth),
+            context.Get(ThemeRegistry.BorderWidth),
             CornerRadius,
             HorizontalContentMargin,
             VerticalContentMargin);

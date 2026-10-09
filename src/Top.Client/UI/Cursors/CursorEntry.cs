@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Top.Client.UI.Theming;
@@ -56,14 +57,14 @@ public class CursorEntry(ThemeCursor cursor, int scaleFactor = 1)
 
     private int DurationOf(int step)
     {
-        return _durations!.Count == 1 ? _durations[0] : _durations[step];
+        return _durations![Math.Min(step, _durations.Count - 1)];
     }
 
     private CursorPose CreatePose(int step)
     {
         var frameIndex = _steps?[step] ?? step;
 
-        var hotspot = Hotspots.Count == 1 ? Hotspots[0] : Hotspots[frameIndex];
+        var hotspot = Hotspots[Math.Min(frameIndex, Hotspots.Count - 1)];
 
         return new CursorPose(frameIndex, hotspot * scaleFactor);
     }

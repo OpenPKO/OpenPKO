@@ -55,7 +55,7 @@ public static class SceneFieldStyle
 
     private static void AddField(Theme theme, ThemeContext context)
     {
-        var radius = (int)context.Get(ThemeRegistry.ControlRadius);
+        var radius = context.Get(ThemeRegistry.ControlRadius);
         var box = CreateLineStyleBox(context.Get(ThemeRegistry.SceneFieldBackground),
             context.Get(ThemeRegistry.SceneFieldBorder), radius, FieldHorizontalContentMargin);
 
