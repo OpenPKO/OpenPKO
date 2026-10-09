@@ -73,7 +73,13 @@
 	"teal-82": "#8fd6c4",
 	"violet-76": "#d68aff",
 	"pink-82": "#f0a8e0",
-	"pink-28": "#33252c"
+	"pink-28": "#33252c",
+	"navy-22": "#081a26",
+	"navy-19": "#06161e",
+	"mint-84": "#8ef0b0",
+	"salmon-82": "#ffb0a4",
+	"blue-58": "#3d9be0",
+	"sand-67": "#e0b25a"
   },
   "colors": {
 	"text.primary": "{neutral-96}",
@@ -262,6 +268,21 @@
 	"data.quest-item": "{sky-81}",
 	"data.fairy.stamina": "{teal-82}",
 	"data.fairy.growth": "{amber-77}",
-	"data.fairy.growth.full": "{lime-78}"
+	"data.fairy.growth.full": "{lime-78}",
+	"data.zone.safe": "{mint-84}",
+	"data.zone.battle": "{salmon-82}",
+	"data.zone.city": "{blue-58}",
+	"data.zone.field": "{sand-67}",
+	"loading.background": "{navy-22}",
+	"loading.bar.track": "{neutral-100} / 0.16",
+	"loading.bar.fill": "{gold-88}",
+	"loading.bar.fill.failed": "{neutral-100} / 0.55",
+	"loading.diamond": "{gold-88}",
+	"loading.text.stage": "{neutral-100} / 0.55",
+	"loading.text.zone": "{neutral-100} / 0.62",
+	"toast.background": "{navy-19} / 0.85",
+	"toast.border": "{gold-88} / 0.5",
+	"toast.text": "{neutral-100}",
+	"debug.fps.outline": "{neutral-0} / 0.6"
   }
 }

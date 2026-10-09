@@ -71,46 +71,10 @@ public partial class FirstPartyThemeTests
         "res://Features/Inventory/Tooltip/ItemTooltip.tscn",
         "res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn",
         "res://Features/Inventory/Bag/InventoryWindow.tscn",
-        "res://Features/Inventory/Bag/BagUnlockForm.tscn"
-    ];
-
-    private static readonly string[] MigratedTypes =
-    [
-        "Label", "Button", "CheckBox", "LineEdit", "VScrollBar", "PopupPanel", "ItemList", "FoldableContainer",
-        "WindowPanel", "GameWindow", "TitleBar", "GameWindowTitleBar", "TitleLabel", "WindowText", "WindowCode",
-        "ModalPopup", "ModalScrim", "Icon", "WindowAction", "WindowActionLocked", "WindowActionIcon",
-        "WindowIconButton", "MenuItem", "MenuItemQuiet", "Diamond", "DiamondQuiet", "AddRow", "SceneAction",
-        "SceneActionDanger", "RowIconButton", "RowIconButtonDanger", "SceneField", "SceneFieldCode", "SceneFieldLabel",
-        "FilterField", "FilterIcon", "FilterClear", "WindowCodeField", "WindowMenu", "WindowMenuItem", "ListRow",
-        "ListRowTitle", "ListRowMeta", "ListRowMetaMono", "ListRowDiamond", "InlineConfirm", "InlineConfirmText",
-        "InlineConfirmDanger", "InlineConfirmKeep", "ListScrollBar", "ListHint", "SceneText", "SceneBackground",
-        "SceneDim", "SceneError", "StepTitle", "StepSubtitle", "StepMessage", "StepLine", "StepLineMono",
-        "VersionLabel", "WordmarkTitle", "WordmarkTitleSmall", "WordmarkCaption", "WordmarkCaptionSmall",
-        "ContinueIcon", "ContinueCaption", "ContinueDetail", "FormPanel", "FormTitle", "FormField", "FormFieldMono",
-        "FormFieldLabel", "ServerLine", "ServerLineServer", "ServerLineAddress", "ServerLineSeparator",
-        "ServerLineDiamond", "HeaderAccount", "HeaderAction", "HeaderDivider", "HeaderIcon", "HeaderText",
-        "Nameplate", "NameplateSelected", "NameplateFaded", "NameplateName", "NameplateMeta", "NameplateDiamond",
-        "HudWorldText", "HudPlayerName", "HudPlayerNameDead", "HudPlayerJob", "HudPlayerHealth", "HudPlayerMaxHealth",
-        "HudPlayerDead", "HudPartyName", "HudPartyNameDead", "HudPartyLevel", "HudPartyHealth", "HudPartyDead",
-        "HudExperienceLabel", "HudLevel", "HudFairyLevel", "HudTip", "HudTipText", "HudTipKey",
-        "HudFairyTipHeader", "HudFairyStaminaKey", "HudFairyGrowthKey", "HudFrameBackground",
-        "HudPlayerFrameBackground", "HudPartyFrameBackground", "HudFairyFrameBackground",
-        "HudFairyFrameBackgroundFullGrowth", "HudHealthBar", "HudPartyHealthBar", "HudManaBar", "HudPartyManaBar",
-        "HudExperienceLine", "HudFairyStaminaBar", "HudFairyGrowthBar", "HudFairyGrowthBarFullGrowth",
-        "HudPortraitHalo", "HudPortraitHaloLeader", "HudPortraitHaloDead", "HudPortraitDisc", "HudPortraitDiscLeader",
-        "HudPortraitDiscDead", "HudPartyPortraitHalo", "HudPartyPortraitHaloLeader", "HudPartyPortraitHaloDead",
-        "HudPartyPortraitDisc", "HudPartyPortraitDiscLeader", "HudPartyPortraitDiscDead", "HudLevelHexagon",
-        "HudFairyOrb", "HudFairyOrbBackground", "HudFairyOrbRing", "HudFairyOrbGlow", "HudFairyOrbGlowFullGrowth",
-        "HudInviteCard", "HudInviteCardShadow", "HudInviteStrip", "HudInvitePartyLabel", "HudInviteSeconds",
-        "HudInviteName", "HudInviteText", "HudInviteAccept", "HudInviteDecline", "HudInviteMeterBackground",
-        "HudInviteMeterFill",
-        "ItemCell", "ItemCooldown", "ItemCount", "ItemDropRing", "ItemTooltip", "ItemTooltipChip",
-        "ItemTooltipChipLabel", "ItemTooltipDescription", "ItemTooltipEquipped", "ItemTooltipEquippedLabel",
-        "ItemTooltipFit", "ItemTooltipFitLabel", "ItemTooltipFits", "ItemTooltipFooter", "ItemTooltipGemLevel",
-        "ItemTooltipGemLevelCurrent", "ItemTooltipKey", "ItemTooltipLocked", "ItemTooltipName",
-        "ItemTooltipRestriction", "ItemTooltipRestrictionLabel", "ItemTooltipStrong", "ItemTooltipText",
-        "ItemTooltipType", "CharacterPreview", "CountLabel", "CurrencyAmount", "CurrencyRow", "SectionLabel",
-        "TitleTab", "WindowControlIcon", "WindowDivider", "WindowNotice", "WindowNoticeText"
+        "res://Features/Inventory/Bag/BagUnlockForm.tscn",
+        "res://Features/World/WorldScene.tscn",
+        "res://UI/Toast.tscn",
+        "res://UI/BusyIndicator.tscn"
     ];
 
     private static readonly string[] ButtonBoxNames = ["normal", "hover", "pressed", "disabled", "focus"];
@@ -318,6 +282,10 @@ public partial class FirstPartyThemeTests
             [InventoryWindowStyle.SortIcon] = IconStyle.Icon,
             [BagUnlockFormStyle.Form] = "PanelContainer",
             [BagUnlockFormStyle.Text] = "Label",
+            [BusyIndicatorStyle.Diamond] = "Panel",
+            [BusyIndicatorStyle.Glow] = "Panel",
+            [ToastStyle.Toast] = "PanelContainer",
+            [ToastStyle.Text] = "Label",
             [ItemCellStyle.Cell] = "Panel",
             [ItemCellStyle.Cooldown] = "Panel",
             [ItemCellStyle.Count] = "Label",
@@ -503,12 +471,11 @@ public partial class FirstPartyThemeTests
     }
 
     [TestCase]
-    public void The_legacy_theme_has_no_entry_for_a_migrated_type()
+    public void The_legacy_theme_has_no_type_entry()
     {
         var legacy = (Theme)ResourceLoader.Load(LegacyThemePath, "", ResourceLoader.CacheMode.Ignore);
-        var types = legacy.GetTypeList().Select(type => type.ToString()).ToList();
 
-        AssertThat(types).NotContains(MigratedTypes);
+        AssertThat(legacy.GetTypeList().Select(type => type.ToString())).IsEmpty();
     }
 
     [TestCase]

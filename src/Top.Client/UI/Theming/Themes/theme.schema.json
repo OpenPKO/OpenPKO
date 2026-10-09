@@ -262,7 +262,7 @@
         "scrim": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Layer that dims the screen behind a popup that blocks the screen."
+          "description": "Layer that dims the screen behind a popup that blocks the screen, and behind the game menu."
         },
         "focus.ring": {
           "type": "string",
@@ -978,6 +978,81 @@
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Growth row in the tooltip of a fairy when the growth is full."
+        },
+        "data.zone.safe": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Safe zone word on the loading screen."
+        },
+        "data.zone.battle": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "PK zone and battle zone word on the loading screen."
+        },
+        "data.zone.city": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "City word on the loading screen."
+        },
+        "data.zone.field": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Field word on the loading screen."
+        },
+        "loading.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the loading screen."
+        },
+        "loading.bar.track": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Empty part of the progress bar on the loading screen."
+        },
+        "loading.bar.fill": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Filled part of the progress bar on the loading screen."
+        },
+        "loading.bar.fill.failed": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Filled part of the progress bar when the loading fails."
+        },
+        "loading.diamond": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The diamond that pulses on the loading screen and in the busy indicator, and its glow."
+        },
+        "loading.text.stage": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of the loading stage under the progress bar, for example Loading models."
+        },
+        "loading.text.zone": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The dot between the zone type and the zone rule on the loading screen. The zone words use the data.zone colours."
+        },
+        "toast.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of a toast, the short message at the top of the screen."
+        },
+        "toast.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a toast."
+        },
+        "toast.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of a toast."
+        },
+        "debug.fps.outline": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Outline of the frame rate text in the debug overlay."
         }
       }
     },
@@ -1172,7 +1247,7 @@
               }
             }
           ],
-          "description": "The wordmark and the titles of scene steps, for example Security code. A wider face can overflow fixed slots."
+          "description": "The wordmark, the titles of scene steps, for example Security code, and the destination name on the loading screen. A wider face can overflow fixed slots."
         },
         "world": {
           "oneOf": [
@@ -1228,6 +1303,11 @@
       "description": "Corner radius, border width and shadow geometry.",
       "additionalProperties": false,
       "properties": {
+        "radius.toast": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Corner radius of a toast, in pixels. A value larger than half the height gives fully round ends."
+        },
         "radius.button": {
           "type": "number",
           "minimum": 0,

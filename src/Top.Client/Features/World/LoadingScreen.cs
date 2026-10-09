@@ -1,15 +1,12 @@
 using System;
 using Godot;
 using Top.Client.Features.Maps;
+using Top.Client.UI;
 
 namespace Top.Client.Features.World;
 
 public partial class LoadingScreen : Panel
 {
-    private const double PulseSeconds = 1.6;
-
-    private const float PulseLowOpacity = 0.35f;
-
     private const double FadeSeconds = 0.3;
 
     private const double EaseRate = 1.2;
@@ -20,10 +17,6 @@ public partial class LoadingScreen : Panel
 
     private const string ReturnText = "Returning to character select";
 
-    private const string BarType = "LoadingBar";
-
-    private const string FailedBarType = "LoadingBarFailed";
-
     private static readonly StageShare[] StageShares =
     [
         new StageShare(MapLoadStage.Tables, "Reading tables", 5),
@@ -32,8 +25,6 @@ public partial class LoadingScreen : Panel
         new StageShare(MapLoadStage.ModelCache, "Loading models", 60),
         new StageShare(MapLoadStage.TerrainAndWater, "Building world", 15)
     ];
-
-    private Tween? _pulse;
 
     private Tween? _fade;
 
@@ -45,7 +36,7 @@ public partial class LoadingScreen : Panel
 
     private bool _isRunning;
 
-    [Export] public Control Diamond { get; set; } = null!;
+    [Export] public BusyIndicator Diamond { get; set; } = null!;
 
     [Export] public ProgressBar Bar { get; set; } = null!;
 
@@ -157,26 +148,26 @@ public partial class LoadingScreen : Panel
 
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 0f, FadeSeconds);
-        _fade.TweenCallback(Callable.From(Close));
+        _fade.TweenCallback(Callable.From(Hide));
     }
 
     public void Fail()
     {
         _isRunning = false;
 
-        StopPulse();
+        Diamond.IsPulsing = false;
 
         StageWord.Text = ReturnText;
         Percent.Hide();
-        Bar.ThemeTypeVariation = FailedBarType;
+        Bar.ThemeTypeVariation = LoadingScreenStyle.FailedBar;
     }
 
     private static ZoneWord ToZoneWord(ZoneType type)
     {
         return type switch
         {
-            ZoneType.City => new ZoneWord("CITY", "LoadingZoneCity"),
-            ZoneType.Field => new ZoneWord("FIELD", "LoadingZoneField"),
+            ZoneType.City => new ZoneWord("CITY", LoadingScreenStyle.CityZoneWord),
+            ZoneType.Field => new ZoneWord("FIELD", LoadingScreenStyle.FieldZoneWord),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "The loading screen has no word for this type.")
         };
     }
@@ -185,9 +176,9 @@ public partial class LoadingScreen : Panel
     {
         return rule switch
         {
-            ZoneRule.Safe => new ZoneWord("SAFE ZONE", "LoadingZoneSafe"),
-            ZoneRule.PlayerKilling => new ZoneWord("PK ZONE", "LoadingZoneBattle"),
-            ZoneRule.Battle => new ZoneWord("BATTLE ZONE", "LoadingZoneBattle"),
+            ZoneRule.Safe => new ZoneWord("SAFE ZONE", LoadingScreenStyle.SafeZoneWord),
+            ZoneRule.PlayerKilling => new ZoneWord("PK ZONE", LoadingScreenStyle.BattleZoneWord),
+            ZoneRule.Battle => new ZoneWord("BATTLE ZONE", LoadingScreenStyle.BattleZoneWord),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "The loading screen has no word for this rule.")
         };
     }
@@ -214,10 +205,10 @@ public partial class LoadingScreen : Panel
         Tip.Hide();
 
         Modulate = Colors.White;
-        Bar.ThemeTypeVariation = BarType;
+        Bar.ThemeTypeVariation = LoadingScreenStyle.Bar;
+        Diamond.IsPulsing = true;
 
         ShowProgress(0);
-        StartPulse();
         Show();
     }
 
@@ -229,30 +220,7 @@ public partial class LoadingScreen : Panel
         Percent.Text = $"{Math.Floor(progress)}%";
     }
 
-    private void StartPulse()
-    {
-        StopPulse();
-
-        _pulse = CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-        _pulse.TweenProperty(Diamond, "modulate:a", PulseLowOpacity, PulseSeconds / 2);
-        _pulse.TweenProperty(Diamond, "modulate:a", 1f, PulseSeconds / 2);
-    }
-
-    private void StopPulse()
-    {
-        _pulse?.Kill();
-        _pulse = null;
-
-        Diamond.Modulate = Colors.White;
-    }
-
-    private void Close()
-    {
-        StopPulse();
-        Hide();
-    }
-
     private record StageShare(MapLoadStage Stage, string Word, double Share);
 
-    private record ZoneWord(string Text, string ThemeType);
+    private record ZoneWord(string Text, StringName ThemeType);
 }

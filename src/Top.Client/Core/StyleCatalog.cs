@@ -11,6 +11,8 @@ using Top.Client.Features.MainMenu.Menu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.Features.Party;
+using Top.Client.Features.World;
+using Top.Client.Tools.Debug.Performance;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Fields;
@@ -59,6 +61,11 @@ public static class StyleCatalog
         InventoryWindowStyle.Build,
         BagUnlockFormStyle.Build,
         ItemCellStyle.Build,
-        ItemTooltipStyle.Build
+        ItemTooltipStyle.Build,
+        BusyIndicatorStyle.Build,
+        ToastStyle.Build,
+        LoadingScreenStyle.Build,
+        GameMenuStyle.Build,
+        FpsLabelStyle.Build
     ];
 }

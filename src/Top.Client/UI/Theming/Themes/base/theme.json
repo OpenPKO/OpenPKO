@@ -10,6 +10,7 @@
 	"world": { "files": { "regular": "fonts/simsun.ttc" } }
   },
   "shapes": {
+	"radius.toast": 30,
 	"radius.button": 999,
 	"radius.control": 6,
 	"radius.row": 10,

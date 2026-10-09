@@ -352,14 +352,21 @@ border_color = Color(1, 1, 1, 0.45)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 
-[sub_resource type="FontVariation" id="FontVariation_hud_mono_bold"]
+[sub_resource type="FontVariation" id="FpsLabel_fonts_font"]
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_JetBrainsMono_Variable_ttf")
 variation_opentype = {
 2003265652: 700
 }
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_game_menu_dim"]
-bg_color = Color(0.016, 0.039, 0.063, 0.62)
+[sub_resource type="FontVariation" id="default_font"]
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
+base_font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Regular_ttf")
+
+[sub_resource type="FontVariation" id="GameMenuConfirmTitle_fonts_font"]
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
+base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf")
+spacing_glyph = 6
 
 [sub_resource type="StyleBoxFlat" id="GhostButton_styles_disabled"]
 content_margin_left = 20.0
@@ -423,13 +430,6 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(1, 1, 1, 0.35)
-
-[sub_resource type="FontVariation" id="HudExperienceLabel_fonts_font"]
-fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
-base_font = ExtResource("UI_Theming_Themes_base_fonts_JetBrainsMono_Variable_ttf")
-variation_opentype = {
-2003265652: 700
-}
 
 [sub_resource type="Gradient" id="HudFairyFrameBackground_icons_gradient_gradient"]
 offsets = PackedFloat32Array(0, 0.7, 1)
@@ -653,10 +653,6 @@ bg_color = Color(1, 1, 1, 0.04)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_detail = 20
-
-[sub_resource type="FontVariation" id="default_font"]
-fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
-base_font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Regular_ttf")
 
 [sub_resource type="FontVariation" id="HudPartyDead_fonts_font"]
 fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
@@ -1335,52 +1331,48 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(1, 0.827451, 0.36078432, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_background"]
-bg_color = Color(0.031, 0.102, 0.149, 1)
+[sub_resource type="StyleBoxFlat" id="LoadingBackground_styles_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.03137255, 0.101960786, 0.14901961, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_bar_track"]
+[sub_resource type="StyleBoxFlat" id="LoadingBar_styles_background"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 bg_color = Color(1, 1, 1, 0.16)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_bar_fill"]
-bg_color = Color(1, 0.827, 0.361, 1)
+[sub_resource type="StyleBoxFlat" id="LoadingBar_styles_fill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.827451, 0.36078432, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_bar_fill_failed"]
+[sub_resource type="StyleBoxFlat" id="LoadingBarFailed_styles_fill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 bg_color = Color(1, 1, 1, 0.55)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_loading_diamond"]
-bg_color = Color(1, 0.827, 0.361, 1)
-
-[sub_resource type="Gradient" id="Gradient_loading_diamond_glow"]
-offsets = PackedFloat32Array(0, 0.27, 0.385, 0.46, 0.54, 0.615, 0.69, 0.77, 0.846, 0.923, 1)
-colors = PackedColorArray(1, 0.827, 0.361, 0.13, 1, 0.827, 0.361, 0.13, 1, 0.827, 0.361, 0.11, 1, 0.827, 0.361, 0.09, 1, 0.827, 0.361, 0.07, 1, 0.827, 0.361, 0.047, 1, 0.827, 0.361, 0.033, 1, 0.827, 0.361, 0.02, 1, 0.827, 0.361, 0.012, 1, 0.827, 0.361, 0.006, 1, 0.827, 0.361, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_loading_diamond_glow"]
-gradient = SubResource("Gradient_loading_diamond_glow")
-width = 52
-height = 52
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_loading_diamond_glow"]
-texture = SubResource("GradientTexture2D_loading_diamond_glow")
-
-[sub_resource type="FontVariation" id="FontVariation_loading_stage"]
+[sub_resource type="FontVariation" id="LoadingStageWord_fonts_font"]
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_JetBrainsMono_Variable_ttf")
 variation_opentype = {
 2003265652: 400
 }
 spacing_glyph = 1
 
-[sub_resource type="FontVariation" id="FontVariation_loading_title"]
+[sub_resource type="FontVariation" id="LoadingTitle_fonts_font"]
+fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
 base_font = ExtResource("UI_Theming_Themes_base_fonts_Cinzel_Variable_ttf")
 variation_opentype = {
 2003265652: 700
 }
-
-[sub_resource type="FontVariation" id="FontVariation_caps_semibold_scene"]
-base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf")
-spacing_glyph = 3
 
 [sub_resource type="FontVariation" id="LogoCaption_fonts_font"]
 fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
@@ -1393,25 +1385,6 @@ base_font = ExtResource("UI_Theming_Themes_base_fonts_Cinzel_Variable_ttf")
 variation_opentype = {
 2003265652: 800
 }
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_panel"]
-content_margin_left = 32.0
-content_margin_top = 24.0
-content_margin_right = 32.0
-content_margin_bottom = 24.0
-bg_color = Color(0.078, 0.082, 0.09, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.196, 0.2, 0.204, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.18)
-shadow_size = 23
-shadow_offset = Vector2(0, 10)
 
 [sub_resource type="StyleBoxEmpty" id="ModalPopup_styles_panel"]
 content_margin_left = 0.0
@@ -1501,6 +1474,28 @@ corner_radius_bottom_right = 999
 corner_radius_bottom_left = 999
 corner_detail = 20
 
+[sub_resource type="StyleBoxFlat" id="PulsingDiamond_styles_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.827451, 0.36078432, 1)
+
+[sub_resource type="Gradient" id="PulsingDiamondGlow_styles_panel_texture_gradient"]
+offsets = PackedFloat32Array(0, 0.27, 0.385, 0.46, 0.54, 0.615, 0.69, 0.77, 0.846, 0.923, 1)
+colors = PackedColorArray(1, 0.827451, 0.36078432, 0.13, 1, 0.827451, 0.36078432, 0.13, 1, 0.827451, 0.36078432, 0.11, 1, 0.827451, 0.36078432, 0.09, 1, 0.827451, 0.36078432, 0.07, 1, 0.827451, 0.36078432, 0.047, 1, 0.827451, 0.36078432, 0.033, 1, 0.827451, 0.36078432, 0.02, 1, 0.827451, 0.36078432, 0.012, 1, 0.827451, 0.36078432, 0.006, 1, 0.827451, 0.36078432, 0)
+
+[sub_resource type="GradientTexture2D" id="PulsingDiamondGlow_styles_panel_texture"]
+gradient = SubResource("PulsingDiamondGlow_styles_panel_texture_gradient")
+width = 52
+height = 52
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxTexture" id="PulsingDiamondGlow_styles_panel"]
+texture = SubResource("PulsingDiamondGlow_styles_panel_texture")
+
 [sub_resource type="StyleBoxEmpty" id="RowIconButton_styles_disabled"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -1559,10 +1554,6 @@ expand_margin_left = 8.0
 expand_margin_top = 4.0
 expand_margin_right = 8.0
 expand_margin_bottom = 4.0
-
-[sub_resource type="FontVariation" id="FontVariation_menu_item"]
-base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf")
-spacing_glyph = 6
 
 [sub_resource type="StyleBoxFlat" id="SceneDestructiveButton_styles_disabled"]
 content_margin_left = 24.0
@@ -1652,11 +1643,6 @@ border_width_bottom = 2
 border_color = Color(0.6745098, 0.69411767, 0.7058824, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
-
-[sub_resource type="FontVariation" id="SceneMenuItem_fonts_font"]
-fallbacks = Array[Font]([ExtResource("UI_Theming_Themes_base_fonts_simsun_ttc")])
-base_font = ExtResource("UI_Theming_Themes_base_fonts_BarlowCondensed_SemiBold_ttf")
-spacing_glyph = 6
 
 [sub_resource type="StyleBoxFlat" id="SceneMenuItem_styles_diamond"]
 content_margin_left = 0.0
@@ -1949,23 +1935,17 @@ bg_color = Color(1, 0.827451, 0.36078432, 1)
 shadow_color = Color(1, 0.827451, 0.36078432, 0.2)
 shadow_size = 10
 
-[sub_resource type="FontVariation" id="FontVariation_cinzel_extra_bold"]
-base_font = ExtResource("UI_Theming_Themes_base_fonts_Cinzel_Variable_ttf")
-variation_opentype = {
-2003265652: 800
-}
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
-content_margin_left = 22.0
+[sub_resource type="StyleBoxFlat" id="Toast_styles_panel"]
+content_margin_left = 24.0
 content_margin_top = 12.0
-content_margin_right = 22.0
+content_margin_right = 24.0
 content_margin_bottom = 12.0
-bg_color = Color(0.024, 0.086, 0.118, 0.85)
+bg_color = Color(0.023529412, 0.08627451, 0.11764706, 0.85)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.827, 0.361, 0.5)
+border_color = Color(1, 0.827451, 0.36078432, 0.5)
 corner_radius_top_left = 30
 corner_radius_top_right = 30
 corner_radius_bottom_right = 30
@@ -2217,11 +2197,26 @@ FpsLabel/base_type = &"HudWorldText"
 FpsLabel/colors/font_outline_color = Color(0, 0, 0, 0.6)
 FpsLabel/constants/outline_size = 4
 FpsLabel/font_sizes/font_size = 16
-FpsLabel/fonts/font = SubResource("FontVariation_hud_mono_bold")
+FpsLabel/fonts/font = SubResource("FpsLabel_fonts_font")
 FullGrowthItemTooltipText/base_type = &"ItemTooltipText"
 FullGrowthItemTooltipText/colors/font_color = Color(0.4862745, 0.8117647, 0.3529412, 1)
-GameMenuDim/base_type = &"Panel"
-GameMenuDim/styles/panel = SubResource("StyleBoxFlat_game_menu_dim")
+GameMenuConfirmText/base_type = &"Label"
+GameMenuConfirmText/colors/font_color = Color(1, 1, 1, 0.75)
+GameMenuConfirmText/colors/font_shadow_color = Color(0, 0, 0, 0.15)
+GameMenuConfirmText/constants/line_spacing = 6
+GameMenuConfirmText/constants/shadow_offset_x = 0
+GameMenuConfirmText/constants/shadow_offset_y = 1
+GameMenuConfirmText/constants/shadow_outline_size = 2
+GameMenuConfirmText/font_sizes/font_size = 20
+GameMenuConfirmText/fonts/font = SubResource("default_font")
+GameMenuConfirmTitle/base_type = &"Label"
+GameMenuConfirmTitle/colors/font_color = Color(1, 1, 1, 1)
+GameMenuConfirmTitle/colors/font_shadow_color = Color(0, 0, 0, 0.15)
+GameMenuConfirmTitle/constants/shadow_offset_x = 0
+GameMenuConfirmTitle/constants/shadow_offset_y = 1
+GameMenuConfirmTitle/constants/shadow_outline_size = 2
+GameMenuConfirmTitle/font_sizes/font_size = 42
+GameMenuConfirmTitle/fonts/font = SubResource("GameMenuConfirmTitle_fonts_font")
 GemItemTooltipName/base_type = &"ItemTooltipName"
 GemItemTooltipName/colors/font_color = Color(1, 1, 1, 1)
 GemLevelItemTooltipText/base_type = &"ItemTooltipText"
@@ -2280,7 +2275,7 @@ HeaderSceneAction/font_sizes/font_size = 22
 HudExperienceLabel/base_type = &"HudWorldText"
 HudExperienceLabel/colors/font_color = Color(0.9607843, 0.7882353, 0.41568628, 1)
 HudExperienceLabel/font_sizes/font_size = 10
-HudExperienceLabel/fonts/font = SubResource("HudExperienceLabel_fonts_font")
+HudExperienceLabel/fonts/font = SubResource("FpsLabel_fonts_font")
 HudExperienceLine/base_type = &"Control"
 HudExperienceLine/colors/fill = Color(0.9607843, 0.7882353, 0.41568628, 1)
 HudExperienceLine/colors/track = Color(1, 1, 1, 0.18)
@@ -2716,51 +2711,39 @@ ListRowTitle/colors/font_color = Color(1, 1, 1, 1)
 ListRowTitle/font_sizes/font_size = 22
 ListRowTitle/fonts/font = SubResource("BagUnlockFormText_fonts_font")
 LoadingBackground/base_type = &"Panel"
-LoadingBackground/styles/panel = SubResource("StyleBoxFlat_loading_background")
+LoadingBackground/styles/panel = SubResource("LoadingBackground_styles_panel")
 LoadingBar/base_type = &"ProgressBar"
-LoadingBar/styles/background = SubResource("StyleBoxFlat_loading_bar_track")
-LoadingBar/styles/fill = SubResource("StyleBoxFlat_loading_bar_fill")
+LoadingBar/styles/background = SubResource("LoadingBar_styles_background")
+LoadingBar/styles/fill = SubResource("LoadingBar_styles_fill")
 LoadingBarFailed/base_type = &"LoadingBar"
-LoadingBarFailed/styles/fill = SubResource("StyleBoxFlat_loading_bar_fill_failed")
-LoadingBarSlot/base_type = &"MarginContainer"
-LoadingBarSlot/constants/margin_top = 18
-LoadingColumn/base_type = &"VBoxContainer"
-LoadingColumn/constants/separation = 18
-LoadingDiamond/base_type = &"Panel"
-LoadingDiamond/styles/panel = SubResource("StyleBoxFlat_loading_diamond")
-LoadingDiamondGlow/base_type = &"Panel"
-LoadingDiamondGlow/styles/panel = SubResource("StyleBoxTexture_loading_diamond_glow")
+LoadingBarFailed/styles/fill = SubResource("LoadingBarFailed_styles_fill")
 LoadingPercent/base_type = &"LoadingStageWord"
 LoadingPercent/colors/font_color = Color(1, 1, 1, 1)
-LoadingStageLine/base_type = &"HBoxContainer"
-LoadingStageLine/constants/separation = 12
 LoadingStageWord/base_type = &"Label"
 LoadingStageWord/colors/font_color = Color(1, 1, 1, 0.55)
 LoadingStageWord/font_sizes/font_size = 13
-LoadingStageWord/fonts/font = SubResource("FontVariation_loading_stage")
+LoadingStageWord/fonts/font = SubResource("LoadingStageWord_fonts_font")
 LoadingTip/base_type = &"Label"
 LoadingTip/colors/font_color = Color(1, 1, 1, 0.6)
 LoadingTip/constants/line_spacing = 4
 LoadingTip/font_sizes/font_size = 17
-LoadingTip/fonts/font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Regular_ttf")
+LoadingTip/fonts/font = SubResource("default_font")
 LoadingTitle/base_type = &"Label"
 LoadingTitle/colors/font_color = Color(1, 1, 1, 1)
 LoadingTitle/font_sizes/font_size = 44
-LoadingTitle/fonts/font = SubResource("FontVariation_loading_title")
+LoadingTitle/fonts/font = SubResource("LoadingTitle_fonts_font")
 LoadingZoneBattle/base_type = &"LoadingZoneWord"
-LoadingZoneBattle/colors/font_color = Color(1, 0.69, 0.643, 1)
+LoadingZoneBattle/colors/font_color = Color(1, 0.6901961, 0.6431373, 1)
 LoadingZoneCity/base_type = &"LoadingZoneWord"
-LoadingZoneCity/colors/font_color = Color(0.239, 0.608, 0.878, 1)
+LoadingZoneCity/colors/font_color = Color(0.23921569, 0.60784316, 0.8784314, 1)
 LoadingZoneField/base_type = &"LoadingZoneWord"
-LoadingZoneField/colors/font_color = Color(0.878, 0.698, 0.353, 1)
-LoadingZoneLine/base_type = &"HBoxContainer"
-LoadingZoneLine/constants/separation = 0
+LoadingZoneField/colors/font_color = Color(0.8784314, 0.69803923, 0.3529412, 1)
 LoadingZoneSafe/base_type = &"LoadingZoneWord"
-LoadingZoneSafe/colors/font_color = Color(0.557, 0.941, 0.69, 1)
+LoadingZoneSafe/colors/font_color = Color(0.5568628, 0.9411765, 0.6901961, 1)
 LoadingZoneWord/base_type = &"Label"
 LoadingZoneWord/colors/font_color = Color(1, 1, 1, 0.62)
 LoadingZoneWord/font_sizes/font_size = 14
-LoadingZoneWord/fonts/font = SubResource("FontVariation_caps_semibold_scene")
+LoadingZoneWord/fonts/font = SubResource("ListActionRow_fonts_font")
 LockedItemTooltipText/base_type = &"ItemTooltipText"
 LockedItemTooltipText/colors/font_color = Color(1, 0.64705884, 0, 1)
 LockedItemTooltipText/fonts/font = SubResource("CurrentGemLevelItemTooltipText_fonts_font")
@@ -2780,8 +2763,6 @@ LogoTitle/constants/shadow_offset_y = 2
 LogoTitle/constants/shadow_outline_size = 10
 LogoTitle/font_sizes/font_size = 116
 LogoTitle/fonts/font = SubResource("LogoTitle_fonts_font")
-MenuPanel/base_type = &"PanelContainer"
-MenuPanel/styles/panel = SubResource("StyleBoxFlat_menu_panel")
 ModalPopup/base_type = &"PopupPanel"
 ModalPopup/styles/panel = SubResource("ModalPopup_styles_panel")
 ModalScrim/base_type = &"Panel"
@@ -2813,9 +2794,9 @@ PrimaryButton/styles/hover = SubResource("PrimaryButton_styles_hover")
 PrimaryButton/styles/normal = SubResource("PrimaryButton_styles_normal")
 PrimaryButton/styles/pressed = SubResource("PrimaryButton_styles_hover")
 PulsingDiamond/base_type = &"Panel"
-PulsingDiamond/styles/panel = SubResource("StyleBoxFlat_loading_diamond")
+PulsingDiamond/styles/panel = SubResource("PulsingDiamond_styles_panel")
 PulsingDiamondGlow/base_type = &"Panel"
-PulsingDiamondGlow/styles/panel = SubResource("StyleBoxTexture_loading_diamond_glow")
+PulsingDiamondGlow/styles/panel = SubResource("PulsingDiamondGlow_styles_panel")
 PurpleItemTooltipName/base_type = &"ItemTooltipName"
 PurpleItemTooltipName/colors/font_color = Color(0.8392157, 0.5411765, 1, 1)
 QuestItemTooltipName/base_type = &"ItemTooltipName"
@@ -2852,23 +2833,6 @@ SceneAction/styles/focus = SubResource("SceneAction_styles_focus")
 SceneAction/styles/hover = SubResource("SceneAction_styles_disabled")
 SceneAction/styles/normal = SubResource("SceneAction_styles_disabled")
 SceneAction/styles/pressed = SubResource("SceneAction_styles_disabled")
-SceneConfirmText/base_type = &"Label"
-SceneConfirmText/colors/font_color = Color(1, 1, 1, 0.75)
-SceneConfirmText/colors/font_shadow_color = Color(0, 0, 0, 0.15)
-SceneConfirmText/constants/line_spacing = 6
-SceneConfirmText/constants/shadow_offset_x = 0
-SceneConfirmText/constants/shadow_offset_y = 1
-SceneConfirmText/constants/shadow_outline_size = 2
-SceneConfirmText/font_sizes/font_size = 20
-SceneConfirmText/fonts/font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Regular_ttf")
-SceneConfirmTitle/base_type = &"Label"
-SceneConfirmTitle/colors/font_color = Color(1, 1, 1, 1)
-SceneConfirmTitle/colors/font_shadow_color = Color(0, 0, 0, 0.15)
-SceneConfirmTitle/constants/shadow_offset_x = 0
-SceneConfirmTitle/constants/shadow_offset_y = 1
-SceneConfirmTitle/constants/shadow_outline_size = 2
-SceneConfirmTitle/font_sizes/font_size = 42
-SceneConfirmTitle/fonts/font = SubResource("FontVariation_menu_item")
 SceneDestructiveButton/base_type = &"DestructiveButton"
 SceneDestructiveButton/font_sizes/font_size = 22
 SceneDestructiveButton/fonts/font = SubResource("ContinueButtonCaption_fonts_font")
@@ -2900,7 +2864,7 @@ SceneMenuItem/colors/font_hover_color = Color(1, 1, 1, 1)
 SceneMenuItem/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 SceneMenuItem/colors/font_pressed_color = Color(1, 1, 1, 1)
 SceneMenuItem/font_sizes/font_size = 42
-SceneMenuItem/fonts/font = SubResource("SceneMenuItem_fonts_font")
+SceneMenuItem/fonts/font = SubResource("GameMenuConfirmTitle_fonts_font")
 SceneMenuItem/styles/diamond = SubResource("SceneMenuItem_styles_diamond")
 SceneMenuItem/styles/disabled = SubResource("SceneMenuItem_styles_disabled")
 SceneMenuItem/styles/focus = SubResource("SceneMenuItem_styles_disabled")
@@ -3008,18 +2972,15 @@ StandNameplateName/base_type = &"Label"
 StandNameplateName/colors/font_color = Color(1, 1, 1, 1)
 StandNameplateName/font_sizes/font_size = 22
 StandNameplateName/fonts/font = SubResource("BagUnlockFormText_fonts_font")
-Title/base_type = &"Label"
-Title/font_sizes/font_size = 34
-Title/fonts/font = SubResource("FontVariation_cinzel_extra_bold")
 TitleSceneText/base_type = &"SceneText"
 TitleSceneText/font_sizes/font_size = 60
 TitleSceneText/fonts/font = SubResource("LogoTitle_fonts_font")
 Toast/base_type = &"PanelContainer"
-Toast/styles/panel = SubResource("StyleBoxFlat_toast")
+Toast/styles/panel = SubResource("Toast_styles_panel")
 ToastText/base_type = &"Label"
 ToastText/colors/font_color = Color(1, 1, 1, 1)
 ToastText/font_sizes/font_size = 18
-ToastText/fonts/font = ExtResource("UI_Theming_Themes_base_fonts_Barlow_Medium_ttf")
+ToastText/fonts/font = SubResource("ContinueButtonDetail_fonts_font")
 ToggledIconCaptionButton/base_type = &"IconCaptionButton"
 ToggledIconCaptionButton/colors/font_color = Color(1, 0.827451, 0.36078432, 1)
 ToggledIconCaptionButton/colors/font_focus_color = Color(1, 0.827451, 0.36078432, 1)

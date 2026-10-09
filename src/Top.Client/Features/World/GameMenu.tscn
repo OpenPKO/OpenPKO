@@ -29,7 +29,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"GameMenuDim"
+theme_type_variation = &"ModalScrim"
 
 [node name="ActionArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -93,12 +93,12 @@ theme_type_variation = &"VBoxGap12"
 
 [node name="Title" type="Label" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
-theme_type_variation = &"SceneConfirmTitle"
+theme_type_variation = &"GameMenuConfirmTitle"
 horizontal_alignment = 2
 
 [node name="Question" type="Label" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
-theme_type_variation = &"SceneConfirmText"
+theme_type_variation = &"GameMenuConfirmText"
 horizontal_alignment = 2
 autowrap_mode = 3
 

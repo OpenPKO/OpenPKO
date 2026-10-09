@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://dyhkuh0lc7s1i" path="res://Features/World/LoadingScreen.cs" id="7_loading"]
 [ext_resource type="PackedScene" path="res://Features/World/GameMenu.tscn" id="8_game_menu"]
 [ext_resource type="PackedScene" path="res://Features/Hud/HudScreen.tscn" id="9_hud"]
+[ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="10_busy"]
 
 [node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "PlayerController", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
@@ -68,7 +69,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"LoadingBackground"
 script = ExtResource("7_loading")
-Diamond = NodePath("Column/DiamondSlot/Diamond")
+Diamond = NodePath("Column/Diamond")
 Bar = NodePath("Column/BarSlot/Bar")
 StageWord = NodePath("Column/StageLine/StageWord")
 Percent = NodePath("Column/StageLine/Percent")
@@ -89,32 +90,12 @@ offset_top = 430.0
 offset_right = 300.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"LoadingColumn"
+theme_type_variation = &"VBoxGap16"
 
-[node name="DiamondSlot" type="Control" parent="Ui/Root/LoadingScreen/Column"]
+[node name="Diamond" parent="Ui/Root/LoadingScreen/Column" instance=ExtResource("10_busy")]
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-
-[node name="Diamond" type="Panel" parent="Ui/Root/LoadingScreen/Column/DiamondSlot"]
-layout_mode = 0
-offset_right = 14.0
-offset_bottom = 14.0
-rotation = 0.7853982
-pivot_offset = Vector2(7, 7)
-mouse_filter = 2
-theme_type_variation = &"LoadingDiamond"
-
-[node name="Glow" type="Panel" parent="Ui/Root/LoadingScreen/Column/DiamondSlot/Diamond"]
-show_behind_parent = true
-layout_mode = 0
-offset_left = -19.0
-offset_top = -19.0
-offset_right = 33.0
-offset_bottom = 33.0
-mouse_filter = 2
-theme_type_variation = &"LoadingDiamondGlow"
 
 [node name="TitleSlot" type="Control" parent="Ui/Root/LoadingScreen/Column"]
 custom_minimum_size = Vector2(0, 44)
@@ -138,7 +119,7 @@ modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"LoadingZoneLine"
+theme_override_constants/separation = 0
 
 [node name="ZoneType" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
 layout_mode = 2
@@ -157,7 +138,7 @@ theme_type_variation = &"LoadingZoneWord"
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"LoadingBarSlot"
+theme_override_constants/margin_top = 16
 
 [node name="Bar" type="ProgressBar" parent="Ui/Root/LoadingScreen/Column/BarSlot"]
 custom_minimum_size = Vector2(360, 2)
@@ -171,7 +152,7 @@ show_percentage = false
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"LoadingStageLine"
+theme_type_variation = &"HBoxGap12"
 
 [node name="StageWord" type="Label" parent="Ui/Root/LoadingScreen/Column/StageLine"]
 layout_mode = 2

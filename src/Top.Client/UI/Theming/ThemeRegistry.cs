@@ -185,7 +185,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey Scrim = new(
         "scrim",
-        "Layer that dims the screen behind a popup that blocks the screen.");
+        "Layer that dims the screen behind a popup that blocks the screen, and behind the game menu.");
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
@@ -766,6 +766,66 @@ public static class ThemeRegistry
         "data.fairy.growth.full",
         "Growth row in the tooltip of a fairy when the growth is full.");
 
+    public static readonly ColorKey ZoneSafe = new(
+        "data.zone.safe",
+        "Safe zone word on the loading screen.");
+
+    public static readonly ColorKey ZoneBattle = new(
+        "data.zone.battle",
+        "PK zone and battle zone word on the loading screen.");
+
+    public static readonly ColorKey ZoneCity = new(
+        "data.zone.city",
+        "City word on the loading screen.");
+
+    public static readonly ColorKey ZoneField = new(
+        "data.zone.field",
+        "Field word on the loading screen.");
+
+    public static readonly ColorKey LoadingBackground = new(
+        "loading.background",
+        "Background of the loading screen.");
+
+    public static readonly ColorKey LoadingBarTrack = new(
+        "loading.bar.track",
+        "Empty part of the progress bar on the loading screen.");
+
+    public static readonly ColorKey LoadingBarFill = new(
+        "loading.bar.fill",
+        "Filled part of the progress bar on the loading screen.");
+
+    public static readonly ColorKey LoadingBarFillFailed = new(
+        "loading.bar.fill.failed",
+        "Filled part of the progress bar when the loading fails.");
+
+    public static readonly ColorKey LoadingDiamond = new(
+        "loading.diamond",
+        "The diamond that pulses on the loading screen and in the busy indicator, and its glow.");
+
+    public static readonly ColorKey LoadingTextStage = new(
+        "loading.text.stage",
+        "Name of the loading stage under the progress bar, for example Loading models.");
+
+    public static readonly ColorKey LoadingTextZone = new(
+        "loading.text.zone",
+        "The dot between the zone type and the zone rule on the loading screen. The zone words use the data.zone colours.");
+
+    public static readonly ColorKey ToastBackground = new(
+        "toast.background",
+        "Background of a toast, the short message at the top of the screen.");
+
+    public static readonly ColorKey ToastBorder = new(
+        "toast.border",
+        "Border of a toast.");
+
+    public static readonly ColorKey ToastText = new(
+        "toast.text",
+        "Text of a toast.");
+
+    public static readonly ColorKey DebugFpsOutline = new(
+        "debug.fps.outline",
+        "Outline of the frame rate text in the debug overlay.");
+
     public static readonly FontKey Body = new(
         "body",
         "Body text, window titles, field text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
@@ -774,7 +834,7 @@ public static class ThemeRegistry
     public static readonly FontKey Mono = new(
         "mono",
         "Codes and numbers that must line up, for example the error code under a popup message. A wider face can overflow fixed slots.",
-        [FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold]);
+        [FontWeight.Regular, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold]);
 
     public static readonly FontKey Caps = new(
         "caps",
@@ -783,13 +843,17 @@ public static class ThemeRegistry
 
     public static readonly FontKey Display = new(
         "display",
-        "The wordmark and the titles of scene steps, for example Security code. A wider face can overflow fixed slots.",
-        [FontWeight.ExtraBold]);
+        "The wordmark, the titles of scene steps, for example Security code, and the destination name on the loading screen. A wider face can overflow fixed slots.",
+        [FontWeight.Bold, FontWeight.ExtraBold]);
 
     public static readonly FontKey World = new(
         "world",
         "Text over the 3D world, for example the names on nameplates. A wider face can overflow fixed slots.",
         [FontWeight.Regular]);
+
+    public static readonly ShapeKey ToastRadius = new(
+        "radius.toast",
+        "Corner radius of a toast, in pixels. A value larger than half the height gives fully round ends.");
 
     public static readonly ShapeKey ButtonRadius = new(
         "radius.button",
@@ -1014,8 +1078,11 @@ public static class ThemeRegistry
         ItemTooltipEquippedChipBackground, ItemTooltipEquippedChipText, ItemTooltipRestrictionChipBackground,
         RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
         FairyStamina, FairyGrowth, FairyGrowthFull,
+        ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
+        LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingDiamond, LoadingTextStage,
+        LoadingTextZone, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
         Body, Mono, Caps, Display, World,
-        ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
+        ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,
         RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
         HudInviteShadow, HudPortraitShadow, HudPartyPortraitShadow, SceneTextShadow,

@@ -15,4 +15,18 @@ public static class GradientFactory
 
         return colors;
     }
+
+    public static GradientTexture2D CreateRadialTexture(float[] offsets, Color[] colors, int size, Vector2 from,
+        Vector2 to)
+    {
+        return new GradientTexture2D
+        {
+            Gradient = new Gradient { Offsets = offsets, Colors = colors },
+            Width = size,
+            Height = size,
+            Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = from,
+            FillTo = to
+        };
+    }
 }

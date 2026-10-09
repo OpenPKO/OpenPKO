@@ -56,7 +56,7 @@ public static class FairyOrbStyle
         theme.SetTypeVariation(Background, PanelType);
         theme.SetStylebox("panel", Background, new StyleBoxTexture
         {
-            Texture = CreateRadialTexture(
+            Texture = GradientFactory.CreateRadialTexture(
                 [0f, 1f],
                 [context.Get(ThemeRegistry.HudFairyOrbInner), context.Get(ThemeRegistry.HudFairyOrbOuter)],
                 BackgroundSize, BackgroundCentre, BackgroundEdge)
@@ -76,21 +76,10 @@ public static class FairyOrbStyle
 
         theme.SetTypeVariation(name, PanelType);
         theme.SetStylebox("panel", name,
-            new StyleBoxTexture { Texture = CreateRadialTexture(offsets, colors, GlowSize, GlowCentre, GlowEdge) });
-    }
-
-    private static GradientTexture2D CreateRadialTexture(float[] offsets, Color[] colors, int size, Vector2 from,
-        Vector2 to)
-    {
-        return new GradientTexture2D
-        {
-            Gradient = new Gradient { Offsets = offsets, Colors = colors },
-            Width = size,
-            Height = size,
-            Fill = GradientTexture2D.FillEnum.Radial,
-            FillFrom = from,
-            FillTo = to
-        };
+            new StyleBoxTexture
+            {
+                Texture = GradientFactory.CreateRadialTexture(offsets, colors, GlowSize, GlowCentre, GlowEdge)
+            });
     }
 
     private static StyleBoxFlat CreateDisc(Color color, int radius)

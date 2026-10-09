@@ -13,7 +13,7 @@ public partial class FpsLabel : Label
     public FpsLabel()
     {
         Name = nameof(FpsLabel);
-        ThemeTypeVariation = "FpsLabel";
+        ThemeTypeVariation = FpsLabelStyle.Label;
         HorizontalAlignment = HorizontalAlignment.Right;
         MouseFilter = MouseFilterEnum.Ignore;
 
