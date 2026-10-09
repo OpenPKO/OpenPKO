@@ -518,6 +518,236 @@
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health."
+        },
+        "hud.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Main text of the HUD: names, health numbers and the text of tips."
+        },
+        "hud.text.shadow": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Shadow under HUD text, so that it stays readable over the 3D world."
+        },
+        "hud.text.dead": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of a dead player or party member."
+        },
+        "hud.job.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Job name under the name of the player."
+        },
+        "hud.vitals.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health numbers of a party member."
+        },
+        "hud.vitals.text.maximum": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Maximum health next to the health of the player."
+        },
+        "hud.level.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Level of a party member and of the fairy."
+        },
+        "hud.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of a tip, and of the decline button of an invite."
+        },
+        "hud.tip.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of the tip that shows over a bar of the HUD."
+        },
+        "hud.tip.text.key": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Name of the value in a tip, for example HP."
+        },
+        "hud.frame.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Colour of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right."
+        },
+        "hud.accent": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite."
+        },
+        "hud.accent.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Accept button of an invite under the pointer."
+        },
+        "hud.accent.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text on the accept button of an invite."
+        },
+        "hud.shadow": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Shadow under the portrait ring and under an invite card."
+        },
+        "hud.portrait.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Disc behind a portrait, and the level hexagon."
+        },
+        "hud.portrait.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the portrait disc and of the level hexagon."
+        },
+        "hud.portrait.background.dead": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Disc behind the portrait of a dead character."
+        },
+        "hud.portrait.border.dead": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of the portrait disc of a dead character."
+        },
+        "hud.portrait.halo": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Halo around a portrait. A party leader has the colour hud.accent with the alpha of this colour."
+        },
+        "hud.bar.track": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Empty part of a bar of the HUD."
+        },
+        "hud.bar.track.experience": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Empty part of the experience line."
+        },
+        "hud.bar.highlight": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Light line on the top edge of the health bar of the player."
+        },
+        "hud.fairy.orb.inner": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Centre of the orb of the fairy frame."
+        },
+        "hud.fairy.orb.outer": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Edge of the orb of the fairy frame."
+        },
+        "hud.fairy.orb.ring": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Ring around the orb of the fairy frame."
+        },
+        "hud.invite.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Background of an invite card."
+        },
+        "hud.invite.border": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Border of an invite card."
+        },
+        "hud.invite.strip": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Strip with the title at the top of an invite card."
+        },
+        "hud.invite.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of an invite."
+        },
+        "hud.invite.text.secondary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Title in the strip of an invite card."
+        },
+        "hud.invite.text.tertiary": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Seconds left in the strip of an invite card."
+        },
+        "hud.invite.decline.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Text of the decline button of an invite."
+        },
+        "hud.invite.decline.hover": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Decline button of an invite under the pointer."
+        },
+        "hud.invite.meter.fill": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Time left on an invite."
+        },
+        "hud.invite.meter.background": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Time that has passed on an invite."
+        },
+        "data.hud.health.high": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar of the HUD at more than half health."
+        },
+        "data.hud.health.middle": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar of the HUD at half health or less."
+        },
+        "data.hud.health.low": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Health bar of the HUD at low health, and the text DEAD."
+        },
+        "data.hud.health.trail": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Part of the health bar that the character has just lost."
+        },
+        "data.hud.health.glow": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Glow under the health bar of the HUD at low health."
+        },
+        "data.hud.mana": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Mana bar of the HUD."
+        },
+        "data.hud.experience": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Experience line and experience percent of the HUD."
+        },
+        "data.hud.stamina": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Stamina bar of the fairy and its name in the tip."
+        },
+        "data.hud.growth": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Growth bar of the fairy and its name in the tip."
+        },
+        "data.hud.growth.full": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Growth bar, background and glow of the fairy when growth is full."
         }
       }
     },
@@ -922,6 +1152,75 @@
             }
           },
           "description": "Offset and size of the glow around the selection mark of a menu item, in pixels."
+        },
+        "shadow.hud-invite": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow under an invite card, in pixels."
+        },
+        "shadow.hud-portrait": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow around the portrait of the player frame, in pixels."
+        },
+        "shadow.hud-portrait.party": {
+          "type": "object",
+          "required": [
+            "offset",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Offset and size of the shadow around the portrait of a party frame, in pixels."
         },
         "shadow.scene-text": {
           "type": "object",

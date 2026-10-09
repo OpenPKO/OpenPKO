@@ -6,6 +6,8 @@ public static class StyleBoxFactory
 {
     public const int SquareCorner = 0;
 
+    public const int CornerDetail = 20;
+
     public static StyleBoxEmpty CreateEmpty(int horizontalMargin = 0, int verticalMargin = 0)
     {
         return new StyleBoxEmpty

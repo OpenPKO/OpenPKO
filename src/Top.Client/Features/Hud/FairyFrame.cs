@@ -6,25 +6,17 @@ using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Hud;
 
-public partial class FairyPlate : Control
+public partial class FairyFrame : Control
 {
     private const double BlinkSeconds = 0.55;
 
     private const float DimmedOverlayOpacity = 0.35f;
 
-    private const string OrbGlowVariation = "HudFairyOrbGlow";
-
-    private const string GrowthFullOrbGlowVariation = "HudFairyOrbGlowGrowthFull";
-
-    private const string GrowthBarVariation = "HudFairyGrowthBar";
-
-    private const string GrowthFullBarVariation = "HudFairyGrowthBarGrowthFull";
-
     private double _blinkElapsed;
 
     private bool _isBlinkLit;
 
-    private bool _isGrowthFull;
+    private bool _isFullGrowth;
 
     private ItemTable _itemTable = null!;
 
@@ -32,15 +24,15 @@ public partial class FairyPlate : Control
 
     private string? _iconPath;
 
-    [Export] public Panel OrbGlow { get; set; } = null!;
+    [Export] public FairyOrbGlow OrbGlow { get; set; } = null!;
 
     [Export] public TextureRect Icon { get; set; } = null!;
 
-    [Export] public Control GrowthFullPlate { get; set; } = null!;
+    [Export] public Control FullGrowthBackground { get; set; } = null!;
 
     [Export] public HudBar StaminaBar { get; set; } = null!;
 
-    [Export] public HudBar GrowthBar { get; set; } = null!;
+    [Export] public FairyGrowthBar GrowthBar { get; set; } = null!;
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
@@ -86,7 +78,7 @@ public partial class FairyPlate : Control
         if (fairy == null)
         {
             Tip.Hide();
-            SetGrowthFull(false);
+            SetFullGrowth(false);
 
             return;
         }
@@ -101,7 +93,7 @@ public partial class FairyPlate : Control
         StaminaBar.UpdateAmount(fairy.Stamina, fairy.MaxStamina);
         GrowthBar.UpdateAmount(fairy.Growth, fairy.MaxGrowth);
 
-        SetGrowthFull(fairy.MaxGrowth > 0 && fairy.Growth >= fairy.MaxGrowth);
+        SetFullGrowth(fairy.MaxGrowth > 0 && fairy.Growth >= fairy.MaxGrowth);
     }
 
     private ItemEntry? FindItem(int itemId)
@@ -139,19 +131,19 @@ public partial class FairyPlate : Control
         Icon.Visible = texture != null;
     }
 
-    private void SetGrowthFull(bool isFull)
+    private void SetFullGrowth(bool isFull)
     {
-        if (isFull == _isGrowthFull)
+        if (isFull == _isFullGrowth)
         {
             return;
         }
 
-        _isGrowthFull = isFull;
+        _isFullGrowth = isFull;
         _isBlinkLit = false;
         _blinkElapsed = 0.0;
 
-        OrbGlow.ThemeTypeVariation = isFull ? GrowthFullOrbGlowVariation : OrbGlowVariation;
-        GrowthFullPlate.Visible = isFull;
+        OrbGlow.IsFull = isFull;
+        FullGrowthBackground.Visible = isFull;
 
         SetProcess(isFull);
         ShowBlink();
@@ -159,7 +151,7 @@ public partial class FairyPlate : Control
 
     private void ShowBlink()
     {
-        GrowthBar.ThemeTypeVariation = _isBlinkLit ? GrowthFullBarVariation : GrowthBarVariation;
-        GrowthFullPlate.Modulate = new Color(1f, 1f, 1f, _isBlinkLit ? 1f : DimmedOverlayOpacity);
+        GrowthBar.IsFull = _isBlinkLit;
+        FullGrowthBackground.Modulate = new Color(1f, 1f, 1f, _isBlinkLit ? 1f : DimmedOverlayOpacity);
     }
 }

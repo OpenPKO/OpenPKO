@@ -2,7 +2,7 @@ using Godot;
 
 namespace Top.Client.Features.Hud;
 
-public partial class HudPlate : Control
+public partial class HudFrameBackground : Control
 {
     private static readonly StringName GradientIcon = "gradient";
 

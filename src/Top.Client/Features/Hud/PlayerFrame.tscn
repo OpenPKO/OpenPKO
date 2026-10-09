@@ -1,14 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Hud/PlayerFrame.cs" id="1_frame"]
-[ext_resource type="Script" path="res://Features/Hud/HudPlate.cs" id="2_plate"]
+[ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
 [ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
 [ext_resource type="Script" path="res://Features/Hud/LevelHexagon.cs" id="5_hexagon"]
 [ext_resource type="Script" path="res://Features/Hud/BaselineRow.cs" id="6_baseline_row"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Portrait/CharacterPortrait.tscn" id="7_portrait"]
+[ext_resource type="Script" path="res://Features/Hud/PortraitRing.cs" id="8_ring"]
+[ext_resource type="Script" path="res://Features/Hud/HudNameLabel.cs" id="9_name_label"]
 
-[node name="PlayerFrame" type="Control" node_paths=PackedStringArray("PortraitHalo", "PortraitDisc", "Portrait", "LevelLabel", "NameLabel", "JobLabel", "HealthNumbers", "HealthLabel", "MaxHealthLabel", "DeadLabel", "HealthBar", "ManaBar", "ExperienceLine", "ExperienceLabel")]
+[node name="PlayerFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "LevelLabel", "NameLabel", "JobLabel", "HealthNumbers", "HealthLabel", "MaxHealthLabel", "DeadLabel", "HealthBar", "ManaBar", "ExperienceLine", "ExperienceLabel")]
 custom_minimum_size = Vector2(446, 96)
 layout_mode = 3
 anchors_preset = 0
@@ -16,8 +18,7 @@ offset_right = 446.0
 offset_bottom = 96.0
 mouse_filter = 2
 script = ExtResource("1_frame")
-PortraitHalo = NodePath("Portrait/Halo")
-PortraitDisc = NodePath("Portrait/Disc")
+Ring = NodePath("Portrait")
 Portrait = NodePath("Portrait/Character")
 LevelLabel = NodePath("Portrait/LevelHexagon/Level")
 NameLabel = NodePath("Column/NameMargin/NameLine/Name")
@@ -31,15 +32,15 @@ ManaBar = NodePath("Column/ManaBar")
 ExperienceLine = NodePath("ExperienceRow/Line")
 ExperienceLabel = NodePath("ExperienceRow/Percent")
 
-[node name="Plate" type="Control" parent="."]
+[node name="Background" type="Control" parent="."]
 layout_mode = 0
 offset_left = 46.0
 offset_top = 12.0
 offset_right = 446.0
 offset_bottom = 84.0
 mouse_filter = 2
-theme_type_variation = &"HudPlate"
-script = ExtResource("2_plate")
+theme_type_variation = &"HudPlayerFrameBackground"
+script = ExtResource("2_background")
 
 [node name="ExperienceRow" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -48,7 +49,7 @@ offset_top = 78.0
 offset_right = 416.0
 offset_bottom = 91.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Line" type="Control" parent="ExperienceRow"]
 custom_minimum_size = Vector2(0, 3)
@@ -64,18 +65,20 @@ layout_mode = 2
 theme_type_variation = &"HudExperienceLabel"
 text = "0.00%"
 
-[node name="Portrait" type="Control" parent="."]
+[node name="Portrait" type="Control" parent="." node_paths=PackedStringArray("Halo", "Disc")]
 layout_mode = 0
 offset_right = 96.0
 offset_bottom = 96.0
 mouse_filter = 2
+script = ExtResource("8_ring")
+Halo = NodePath("Halo")
+Disc = NodePath("Disc")
 
 [node name="Halo" type="Panel" parent="Portrait"]
 layout_mode = 0
 offset_right = 96.0
 offset_bottom = 96.0
 mouse_filter = 2
-theme_type_variation = &"HudPortraitHalo"
 
 [node name="Disc" type="Panel" parent="Portrait"]
 layout_mode = 0
@@ -84,7 +87,6 @@ offset_top = 4.0
 offset_right = 92.0
 offset_bottom = 92.0
 mouse_filter = 2
-theme_type_variation = &"HudPortraitDisc"
 
 [node name="Character" parent="Portrait" instance=ExtResource("7_portrait")]
 layout_mode = 0
@@ -124,25 +126,25 @@ offset_left = 108.0
 offset_right = 408.0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="NameMargin" type="MarginContainer" parent="Column"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 18
+theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 0
 
 [node name="NameLine" type="Container" parent="Column/NameMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 script = ExtResource("6_baseline_row")
 
 [node name="Name" type="Label" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
-theme_type_variation = &"HudPlayerName"
+script = ExtResource("9_name_label")
 
 [node name="Job" type="Label" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
@@ -199,7 +201,7 @@ theme_type_variation = &"HudTip"
 [node name="Line" type="HBoxContainer" parent="Column/HealthBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Key" type="Label" parent="Column/HealthBar/Tip/Line"]
 layout_mode = 2
@@ -236,7 +238,7 @@ theme_type_variation = &"HudTip"
 [node name="Line" type="HBoxContainer" parent="Column/ManaBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Key" type="Label" parent="Column/ManaBar/Tip/Line"]
 layout_mode = 2

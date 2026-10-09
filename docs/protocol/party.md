@@ -217,7 +217,7 @@ See [README.md](README.md) for the file path conventions.
   - `// TODO` in the decoder: the chat message for the join, the leave and the kick.
 - `WorldScene.ChangeParty` passes it to `PartyRoster.ChangeMembers`: a list without the player is no party; otherwise
   the members are the list without the player, in list order, the first entry leads, and a member that stays keeps its
-  vitals. `HudScreen.ShowParty` then shows one `PartyRow` for each member and the gold ring on the player frame when
+  vitals. `HudScreen.ShowParty` then shows one `PartyFrame` for each member and the gold ring on the player frame when
   the player leads.
 
 **Gaps**

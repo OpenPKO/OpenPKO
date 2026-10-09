@@ -24,7 +24,10 @@
 	"shadow.dropdown": { "offset": [0, 8], "size": 19 },
 	"shadow.selection-mark": { "offset": [0, 0], "size": 10 },
 	"shadow.scene-text": { "offset": [0, 2], "size": 10 },
-	"shadow.scene-text.small": { "offset": [0, 1], "size": 5 }
+	"shadow.scene-text.small": { "offset": [0, 1], "size": 5 },
+	"shadow.hud-invite": { "offset": [0, 8], "size": 19 },
+	"shadow.hud-portrait": { "offset": [0, 8], "size": 16 },
+	"shadow.hud-portrait.party": { "offset": [0, 4], "size": 8 }
   },
   "cursors": {
 	"normal": {"image":"cursors/normal.png","frame":[32,32],"hotspot":[0,0]},

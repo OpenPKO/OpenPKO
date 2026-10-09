@@ -12,37 +12,19 @@ namespace Top.Client.Features.Hud;
 
 public partial class PlayerFrame : Control
 {
-    private const string HaloVariation = "HudPortraitHalo";
-
-    private const string LeaderHaloVariation = "HudPortraitHaloLeader";
-
-    private const string DeadHaloVariation = "HudPortraitHaloDead";
-
-    private const string DiscVariation = "HudPortraitDisc";
-
-    private const string LeaderDiscVariation = "HudPortraitDiscLeader";
-
-    private const string DeadDiscVariation = "HudPortraitDiscDead";
-
-    private const string NameVariation = "HudPlayerName";
-
-    private const string DeadNameVariation = "HudPlayerNameDead";
-
     private const string MaximumLevelText = "MAX";
 
     private bool _isDead;
 
     private bool _isLeader;
 
-    [Export] public Panel PortraitHalo { get; set; } = null!;
-
-    [Export] public Panel PortraitDisc { get; set; } = null!;
+    [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
-    [Export] public Label NameLabel { get; set; } = null!;
+    [Export] public HudNameLabel NameLabel { get; set; } = null!;
 
     [Export] public Label JobLabel { get; set; } = null!;
 
@@ -80,7 +62,7 @@ public partial class PlayerFrame : Control
         NameLabel.Text = character.Name;
         JobLabel.Text = jobs.NameOf(character.Job).ToUpperInvariant();
 
-        NameLabel.ThemeTypeVariation = isDead ? DeadNameVariation : NameVariation;
+        NameLabel.IsDead = isDead;
 
         _isDead = isDead;
         ShowRing();
@@ -107,8 +89,7 @@ public partial class PlayerFrame : Control
 
     private void ShowRing()
     {
-        PortraitHalo.ThemeTypeVariation = _isDead ? DeadHaloVariation : _isLeader ? LeaderHaloVariation : HaloVariation;
-        PortraitDisc.ThemeTypeVariation = _isDead ? DeadDiscVariation : _isLeader ? LeaderDiscVariation : DiscVariation;
+        Ring.State = _isDead ? PortraitRingState.Dead : _isLeader ? PortraitRingState.Leader : PortraitRingState.Normal;
     }
 
     private void ShowExperience(long experience, long levelThreshold, long nextLevelThreshold)

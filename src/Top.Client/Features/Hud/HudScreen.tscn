@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://Features/Hud/HudScreen.cs" id="1_screen"]
 [ext_resource type="PackedScene" path="res://Features/Hud/PlayerFrame.tscn" id="2_player_frame"]
-[ext_resource type="PackedScene" path="res://Features/Hud/FairyPlate.tscn" id="3_fairy_plate"]
+[ext_resource type="PackedScene" path="res://Features/Hud/FairyFrame.tscn" id="3_fairy_frame"]
 [ext_resource type="PackedScene" path="res://Features/Party/InviteCard.tscn" id="4_invite_card"]
-[ext_resource type="PackedScene" path="res://Features/Hud/PartyRow.tscn" id="5_party_row"]
+[ext_resource type="PackedScene" path="res://Features/Hud/PartyFrame.tscn" id="5_party_frame"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/InventoryWindow.tscn" id="6_inventory_window"]
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="7_toast"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyPlate", "Stack", "PartyBlock", "PartyRows", "InviteCard0", "InviteCard1", "InventoryWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCard0", "InviteCard1", "InventoryWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,11 +18,11 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_screen")
 PlayerFrame = NodePath("PlayerFrame")
-FairyPlate = NodePath("FairyPlate")
+FairyFrame = NodePath("FairyFrame")
 Stack = NodePath("Stack")
 PartyBlock = NodePath("Stack/PartyBlock")
-PartyRows = NodePath("Stack/PartyBlock/PartyRows")
-PartyRowScene = ExtResource("5_party_row")
+PartyFrames = NodePath("Stack/PartyBlock/PartyFrames")
+PartyFrameScene = ExtResource("5_party_frame")
 InviteCard0 = NodePath("Stack/InviteBlock/Invites/InviteCard0")
 InviteCard1 = NodePath("Stack/InviteBlock/Invites/InviteCard1")
 InventoryWindow = NodePath("InventoryWindow")
@@ -35,7 +35,7 @@ offset_top = 14.0
 offset_right = 462.0
 offset_bottom = 110.0
 
-[node name="FairyPlate" parent="." instance=ExtResource("3_fairy_plate")]
+[node name="FairyFrame" parent="." instance=ExtResource("3_fairy_frame")]
 visible = false
 layout_mode = 0
 offset_left = 120.0
@@ -56,20 +56,20 @@ theme_override_constants/separation = 16
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 27
+theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 
-[node name="PartyRows" type="VBoxContainer" parent="Stack/PartyBlock"]
+[node name="PartyFrames" type="VBoxContainer" parent="Stack/PartyBlock"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="InviteBlock" type="MarginContainer" parent="Stack"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 35
+theme_override_constants/margin_left = 36
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0

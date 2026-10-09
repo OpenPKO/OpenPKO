@@ -193,7 +193,7 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    merges the fields that are not null into `State`. `Nameplate.ChangeCharacter` (`Nameplate.cs:58-84`) updates the
    name text (monster `Lv` or `???`) and the HP label, bar and colour.
 3. For the own character: `Hud.ShowPlayer`, then `PlayerFrame.ShowCharacter` (`PlayerFrame.cs:51-95`) shows level, job
-   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyPlate.ShowFairy` also runs.
+   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs.
 4. If `MoveSpeed` is present: `PredictedMotion.ChangeSpeed` (`PredictedMotion.cs:108`) for the own character,
    `CharacterMotion.ChangeSpeed` (`CharacterMotion.cs:117`) for others.
 

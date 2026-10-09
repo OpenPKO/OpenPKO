@@ -398,6 +398,190 @@ public static class ThemeRegistry
         "data.health.low",
         "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health.");
 
+    public static readonly ColorKey HudText = new(
+        "hud.text",
+        "Main text of the HUD: names, health numbers and the text of tips.");
+
+    public static readonly ColorKey HudTextShadow = new(
+        "hud.text.shadow",
+        "Shadow under HUD text, so that it stays readable over the 3D world.");
+
+    public static readonly ColorKey HudTextDead = new(
+        "hud.text.dead",
+        "Name of a dead player or party member.");
+
+    public static readonly ColorKey HudJobText = new(
+        "hud.job.text",
+        "Job name under the name of the player.");
+
+    public static readonly ColorKey HudVitalsText = new(
+        "hud.vitals.text",
+        "Health numbers of a party member.");
+
+    public static readonly ColorKey HudVitalsTextMaximum = new(
+        "hud.vitals.text.maximum",
+        "Maximum health next to the health of the player.");
+
+    public static readonly ColorKey HudLevelText = new(
+        "hud.level.text",
+        "Level of a party member and of the fairy.");
+
+    public static readonly ColorKey HudBorder = new(
+        "hud.border",
+        "Border of a tip, and of the decline button of an invite.");
+
+    public static readonly ColorKey HudTipBackground = new(
+        "hud.tip.background",
+        "Background of the tip that shows over a bar of the HUD.");
+
+    public static readonly ColorKey HudTipKeyText = new(
+        "hud.tip.text.key",
+        "Name of the value in a tip, for example HP.");
+
+    public static readonly ColorKey HudFrameBackground = new(
+        "hud.frame.background",
+        "Colour of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right.");
+
+    public static readonly ColorKey HudAccent = new(
+        "hud.accent",
+        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite.");
+
+    public static readonly ColorKey HudAccentHover = new(
+        "hud.accent.hover",
+        "Accept button of an invite under the pointer.");
+
+    public static readonly ColorKey HudAccentText = new(
+        "hud.accent.text",
+        "Text on the accept button of an invite.");
+
+    public static readonly ColorKey HudShadow = new(
+        "hud.shadow",
+        "Shadow under the portrait ring and under an invite card.");
+
+    public static readonly ColorKey HudPortraitBackground = new(
+        "hud.portrait.background",
+        "Disc behind a portrait, and the level hexagon.");
+
+    public static readonly ColorKey HudPortraitBorder = new(
+        "hud.portrait.border",
+        "Border of the portrait disc and of the level hexagon.");
+
+    public static readonly ColorKey HudPortraitBackgroundDead = new(
+        "hud.portrait.background.dead",
+        "Disc behind the portrait of a dead character.");
+
+    public static readonly ColorKey HudPortraitBorderDead = new(
+        "hud.portrait.border.dead",
+        "Border of the portrait disc of a dead character.");
+
+    public static readonly ColorKey HudPortraitHalo = new(
+        "hud.portrait.halo",
+        "Halo around a portrait. A party leader has the colour hud.accent with the alpha of this colour.");
+
+    public static readonly ColorKey HudBarTrack = new(
+        "hud.bar.track",
+        "Empty part of a bar of the HUD.");
+
+    public static readonly ColorKey HudBarTrackExperience = new(
+        "hud.bar.track.experience",
+        "Empty part of the experience line.");
+
+    public static readonly ColorKey HudBarHighlight = new(
+        "hud.bar.highlight",
+        "Light line on the top edge of the health bar of the player.");
+
+    public static readonly ColorKey HudFairyOrbInner = new(
+        "hud.fairy.orb.inner",
+        "Centre of the orb of the fairy frame.");
+
+    public static readonly ColorKey HudFairyOrbOuter = new(
+        "hud.fairy.orb.outer",
+        "Edge of the orb of the fairy frame.");
+
+    public static readonly ColorKey HudFairyOrbRing = new(
+        "hud.fairy.orb.ring",
+        "Ring around the orb of the fairy frame.");
+
+    public static readonly ColorKey HudInviteBackground = new(
+        "hud.invite.background",
+        "Background of an invite card.");
+
+    public static readonly ColorKey HudInviteBorder = new(
+        "hud.invite.border",
+        "Border of an invite card.");
+
+    public static readonly ColorKey HudInviteStrip = new(
+        "hud.invite.strip",
+        "Strip with the title at the top of an invite card.");
+
+    public static readonly ColorKey HudInviteText = new(
+        "hud.invite.text",
+        "Text of an invite.");
+
+    public static readonly ColorKey HudInviteTextSecondary = new(
+        "hud.invite.text.secondary",
+        "Title in the strip of an invite card.");
+
+    public static readonly ColorKey HudInviteTextTertiary = new(
+        "hud.invite.text.tertiary",
+        "Seconds left in the strip of an invite card.");
+
+    public static readonly ColorKey HudInviteDeclineText = new(
+        "hud.invite.decline.text",
+        "Text of the decline button of an invite.");
+
+    public static readonly ColorKey HudInviteDeclineHover = new(
+        "hud.invite.decline.hover",
+        "Decline button of an invite under the pointer.");
+
+    public static readonly ColorKey HudInviteMeterFill = new(
+        "hud.invite.meter.fill",
+        "Time left on an invite.");
+
+    public static readonly ColorKey HudInviteMeterBackground = new(
+        "hud.invite.meter.background",
+        "Time that has passed on an invite.");
+
+    public static readonly ColorKey HudHealthHigh = new(
+        "data.hud.health.high",
+        "Health bar of the HUD at more than half health.");
+
+    public static readonly ColorKey HudHealthMiddle = new(
+        "data.hud.health.middle",
+        "Health bar of the HUD at half health or less.");
+
+    public static readonly ColorKey HudHealthLow = new(
+        "data.hud.health.low",
+        "Health bar of the HUD at low health, and the text DEAD.");
+
+    public static readonly ColorKey HudHealthTrail = new(
+        "data.hud.health.trail",
+        "Part of the health bar that the character has just lost.");
+
+    public static readonly ColorKey HudHealthGlow = new(
+        "data.hud.health.glow",
+        "Glow under the health bar of the HUD at low health.");
+
+    public static readonly ColorKey HudMana = new(
+        "data.hud.mana",
+        "Mana bar of the HUD.");
+
+    public static readonly ColorKey HudExperience = new(
+        "data.hud.experience",
+        "Experience line and experience percent of the HUD.");
+
+    public static readonly ColorKey HudStamina = new(
+        "data.hud.stamina",
+        "Stamina bar of the fairy and its name in the tip.");
+
+    public static readonly ColorKey HudGrowth = new(
+        "data.hud.growth",
+        "Growth bar of the fairy and its name in the tip.");
+
+    public static readonly ColorKey HudGrowthFull = new(
+        "data.hud.growth.full",
+        "Growth bar, background and glow of the fairy when growth is full.");
+
     public static readonly FontKey Body = new(
         "body",
         "Body text, window titles, field text and the text of buttons in popups and windows. A wider face can overflow fixed slots.",
@@ -406,7 +590,7 @@ public static class ThemeRegistry
     public static readonly FontKey Mono = new(
         "mono",
         "Codes and numbers that must line up, for example the error code under a popup message. A wider face can overflow fixed slots.",
-        [FontWeight.Medium, FontWeight.SemiBold]);
+        [FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold]);
 
     public static readonly FontKey Caps = new(
         "caps",
@@ -564,6 +748,18 @@ public static class ThemeRegistry
         "shadow.selection-mark",
         "Offset and size of the glow around the selection mark of a menu item, in pixels.");
 
+    public static readonly ShadowKey HudInviteShadow = new(
+        "shadow.hud-invite",
+        "Offset and size of the shadow under an invite card, in pixels.");
+
+    public static readonly ShadowKey HudPortraitShadow = new(
+        "shadow.hud-portrait",
+        "Offset and size of the shadow around the portrait of the player frame, in pixels.");
+
+    public static readonly ShadowKey HudPartyPortraitShadow = new(
+        "shadow.hud-portrait.party",
+        "Offset and size of the shadow around the portrait of a party frame, in pixels.");
+
     public static readonly IReadOnlyList<ThemeKey> All =
     [
         TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
@@ -594,10 +790,19 @@ public static class ThemeRegistry
         SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
         HealthHigh, HealthMiddle, HealthLow,
+        HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
+        HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
+        HudPortraitBackground, HudPortraitBorder, HudPortraitBackgroundDead, HudPortraitBorderDead, HudPortraitHalo,
+        HudBarTrack, HudBarTrackExperience, HudBarHighlight, HudFairyOrbInner, HudFairyOrbOuter, HudFairyOrbRing,
+        HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteText, HudInviteTextSecondary, HudInviteTextTertiary,
+        HudInviteDeclineText, HudInviteDeclineHover, HudInviteMeterFill, HudInviteMeterBackground, HudHealthHigh,
+        HudHealthMiddle, HudHealthLow, HudHealthTrail, HudHealthGlow, HudMana, HudExperience, HudStamina, HudGrowth,
+        HudGrowthFull,
         Body, Mono, Caps, Display, World,
         ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, BorderWidth,
         FocusRingWidth,
-        RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow, SceneTextShadow,
+        RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
+        HudInviteShadow, HudPortraitShadow, HudPartyPortraitShadow, SceneTextShadow,
         SceneTextSmallShadow,
         CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,

@@ -10,31 +10,13 @@ using Top.Contracts.Tables.Rigs;
 
 namespace Top.Client.Features.Hud;
 
-public partial class PartyRow : Control
+public partial class PartyFrame : Control
 {
-    private const string HaloVariation = "HudPartyPortraitHalo";
-
-    private const string LeaderHaloVariation = "HudPartyPortraitHaloLeader";
-
-    private const string DeadHaloVariation = "HudPartyPortraitHaloDead";
-
-    private const string DiscVariation = "HudPartyPortraitDisc";
-
-    private const string LeaderDiscVariation = "HudPartyPortraitDiscLeader";
-
-    private const string DeadDiscVariation = "HudPartyPortraitDiscDead";
-
-    private const string NameVariation = "HudPartyName";
-
-    private const string DeadNameVariation = "HudPartyNameDead";
-
-    [Export] public Panel PortraitHalo { get; set; } = null!;
-
-    [Export] public Panel PortraitDisc { get; set; } = null!;
+    [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
 
-    [Export] public Label NameLabel { get; set; } = null!;
+    [Export] public HudNameLabel NameLabel { get; set; } = null!;
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
@@ -62,7 +44,7 @@ public partial class PartyRow : Control
         var isDead = vitals != null && health == 0;
 
         NameLabel.Text = member.Name;
-        NameLabel.ThemeTypeVariation = isDead ? DeadNameVariation : NameVariation;
+        NameLabel.IsDead = isDead;
 
         LevelLabel.Visible = vitals != null;
         LevelLabel.Text = string.Create(CultureInfo.InvariantCulture, $"LV {vitals?.Level}");
@@ -71,8 +53,9 @@ public partial class PartyRow : Control
         HealthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{health} / {maxHealth}");
         DeadLabel.Visible = isDead;
 
-        PortraitHalo.ThemeTypeVariation = isDead ? DeadHaloVariation : member.IsLeader ? LeaderHaloVariation : HaloVariation;
-        PortraitDisc.ThemeTypeVariation = isDead ? DeadDiscVariation : member.IsLeader ? LeaderDiscVariation : DiscVariation;
+        Ring.State = isDead
+            ? PortraitRingState.Dead
+            : member.IsLeader ? PortraitRingState.Leader : PortraitRingState.Normal;
 
         Portrait.Visible = vitals != null;
 

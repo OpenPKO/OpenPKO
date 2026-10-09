@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu;
+using Top.Client.Features.Hud;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Menu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.MainMenu.Servers.Widgets;
+using Top.Client.Features.Party;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Fields;
@@ -34,6 +36,14 @@ public static class StyleCatalog
         InlineConfirmationStyle.Build,
         FadingListStyle.Build,
         SceneSearchFieldStyle.Build,
+        HudTextStyle.Build,
+        HudTipStyle.Build,
+        HudFrameBackgroundStyle.Build,
+        HudBarStyle.Build,
+        PortraitRingStyle.Build,
+        LevelHexagonStyle.Build,
+        FairyOrbStyle.Build,
+        InviteCardStyle.Build,
         WindowStyle.Build,
         PopupStyle.Build,
         SceneTextStyle.Build,

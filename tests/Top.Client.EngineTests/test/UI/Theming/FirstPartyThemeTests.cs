@@ -58,7 +58,12 @@ public partial class FirstPartyThemeTests
         "res://Features/Lobby/Select/CharacterSelectScreen.tscn",
         "res://Features/Lobby/Select/Forms/SecurityCodeForm.tscn",
         "res://Features/Lobby/Select/Forms/DeleteCharacterForm.tscn",
-        "res://Features/Lobby/Select/Widgets/StandNameplate.tscn"
+        "res://Features/Lobby/Select/Widgets/StandNameplate.tscn",
+        "res://Features/Hud/HudScreen.tscn",
+        "res://Features/Hud/PlayerFrame.tscn",
+        "res://Features/Hud/PartyFrame.tscn",
+        "res://Features/Hud/FairyFrame.tscn",
+        "res://Features/Party/InviteCard.tscn"
     ];
 
     private static readonly string[] MigratedTypes =
@@ -76,7 +81,21 @@ public partial class FirstPartyThemeTests
         "ContinueIcon", "ContinueCaption", "ContinueDetail", "FormPanel", "FormTitle", "FormField", "FormFieldMono",
         "FormFieldLabel", "ServerLine", "ServerLineServer", "ServerLineAddress", "ServerLineSeparator",
         "ServerLineDiamond", "HeaderAccount", "HeaderAction", "HeaderDivider", "HeaderIcon", "HeaderText",
-        "Nameplate", "NameplateSelected", "NameplateFaded", "NameplateName", "NameplateMeta", "NameplateDiamond"
+        "Nameplate", "NameplateSelected", "NameplateFaded", "NameplateName", "NameplateMeta", "NameplateDiamond",
+        "HudWorldText", "HudPlayerName", "HudPlayerNameDead", "HudPlayerJob", "HudPlayerHealth", "HudPlayerMaxHealth",
+        "HudPlayerDead", "HudPartyName", "HudPartyNameDead", "HudPartyLevel", "HudPartyHealth", "HudPartyDead",
+        "HudExperienceLabel", "HudLevel", "HudFairyLevel", "HudTip", "HudTipText", "HudTipKey",
+        "HudFairyTipHeader", "HudFairyStaminaKey", "HudFairyGrowthKey", "HudFrameBackground",
+        "HudPlayerFrameBackground", "HudPartyFrameBackground", "HudFairyFrameBackground",
+        "HudFairyFrameBackgroundFullGrowth", "HudHealthBar", "HudPartyHealthBar", "HudManaBar", "HudPartyManaBar",
+        "HudExperienceLine", "HudFairyStaminaBar", "HudFairyGrowthBar", "HudFairyGrowthBarFullGrowth",
+        "HudPortraitHalo", "HudPortraitHaloLeader", "HudPortraitHaloDead", "HudPortraitDisc", "HudPortraitDiscLeader",
+        "HudPortraitDiscDead", "HudPartyPortraitHalo", "HudPartyPortraitHaloLeader", "HudPartyPortraitHaloDead",
+        "HudPartyPortraitDisc", "HudPartyPortraitDiscLeader", "HudPartyPortraitDiscDead", "HudLevelHexagon",
+        "HudFairyOrb", "HudFairyOrbBackground", "HudFairyOrbRing", "HudFairyOrbGlow", "HudFairyOrbGlowFullGrowth",
+        "HudInviteCard", "HudInviteCardShadow", "HudInviteStrip", "HudInvitePartyLabel", "HudInviteSeconds",
+        "HudInviteName", "HudInviteText", "HudInviteAccept", "HudInviteDecline", "HudInviteMeterBackground",
+        "HudInviteMeterFill"
     ];
 
     private static readonly string[] ButtonBoxNames = ["normal", "hover", "pressed", "disabled", "focus"];

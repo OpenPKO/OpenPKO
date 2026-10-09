@@ -17,8 +17,6 @@ public static class ButtonStyle
 
     public static readonly StringName SceneDestructive = "SceneDestructiveButton";
 
-    private const int CornerDetail = 20;
-
     private const int FontSize = 16;
 
     private const int HorizontalContentMargin = Spacing.Space20;
@@ -139,7 +137,7 @@ public static class ButtonStyle
         {
             BgColor = colors.Background,
             BorderColor = colors.Border,
-            CornerDetail = CornerDetail,
+            CornerDetail = StyleBoxFactory.CornerDetail,
             ContentMarginLeft = HorizontalContentMargin,
             ContentMarginRight = HorizontalContentMargin,
             ContentMarginTop = VerticalContentMargin,
@@ -160,7 +158,7 @@ public static class ButtonStyle
     {
         var box = FocusStyle.Create(context, (int)context.Get(ThemeRegistry.ButtonRadius));
 
-        box.CornerDetail = CornerDetail;
+        box.CornerDetail = StyleBoxFactory.CornerDetail;
 
         return box;
     }

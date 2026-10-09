@@ -20,9 +20,9 @@ public partial class HudScreen : Screen
 {
     private const float StackSeparation = 16f;
 
-    private const float FairyPlateMarginBottom = 4f;
+    private const float FairyFrameMarginBottom = 4f;
 
-    private readonly Dictionary<uint, PartyRow> _partyRows = [];
+    private readonly Dictionary<uint, PartyFrame> _partyFrames = [];
 
     private JobTable _jobTable = null!;
 
@@ -72,15 +72,15 @@ public partial class HudScreen : Screen
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
-    [Export] public FairyPlate FairyPlate { get; set; } = null!;
+    [Export] public FairyFrame FairyFrame { get; set; } = null!;
 
     [Export] public Control Stack { get; set; } = null!;
 
     [Export] public Control PartyBlock { get; set; } = null!;
 
-    [Export] public Container PartyRows { get; set; } = null!;
+    [Export] public Container PartyFrames { get; set; } = null!;
 
-    [Export] public PackedScene PartyRowScene { get; set; } = null!;
+    [Export] public PackedScene PartyFrameScene { get; set; } = null!;
 
     [Export] public InviteCard InviteCard0 { get; set; } = null!;
 
@@ -104,7 +104,7 @@ public partial class HudScreen : Screen
         _itemTable = items;
 
         PlayerFrame.Setup(characters, portraitCameras, modelFactory, rigs, actionSets, items);
-        FairyPlate.Setup(items, textures);
+        FairyFrame.Setup(items, textures);
         InventoryWindow.Setup(items, itemDescriber, textures);
     }
 
@@ -140,11 +140,11 @@ public partial class HudScreen : Screen
     public void SetPlayer(CharacterState player)
     {
         PlayerFrame.ShowCharacter(player, _jobTable);
-        FairyPlate.ShowFairy(player.Look?.Fairy);
+        FairyFrame.ShowFairy(player.Look?.Fairy);
         InventoryWindow.ShowPlayer(player);
 
-        Stack.Position = new Vector2(Stack.Position.X, FairyPlate.Visible
-            ? FairyPlate.Position.Y + FairyPlate.Size.Y + FairyPlateMarginBottom + StackSeparation
+        Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
+            ? FairyFrame.Position.Y + FairyFrame.Size.Y + FairyFrameMarginBottom + StackSeparation
             : PlayerFrame.Position.Y + PlayerFrame.Size.Y + StackSeparation);
     }
 
@@ -152,14 +152,14 @@ public partial class HudScreen : Screen
     {
         PlayerFrame.ShowLeader(isPlayerLeader);
 
-        RemoveLeftRows(members);
+        RemoveLeftFrames(members);
 
         for (var index = 0; index < members.Count; index++)
         {
-            var row = FindOrAddRow(members[index].CharacterId);
+            var frame = FindOrAddFrame(members[index].CharacterId);
 
-            PartyRows.MoveChild(row, index);
-            row.ShowMember(members[index]);
+            PartyFrames.MoveChild(frame, index);
+            frame.ShowMember(members[index]);
         }
 
         PartyBlock.Visible = members.Count > 0;
@@ -196,36 +196,36 @@ public partial class HudScreen : Screen
         ShowCard(InviteCard1, invites.Count > 1 ? invites[1] : null);
     }
 
-    private void RemoveLeftRows(IReadOnlyList<PartyRosterMember> members)
+    private void RemoveLeftFrames(IReadOnlyList<PartyRosterMember> members)
     {
-        var leftIds = _partyRows.Keys
+        var leftIds = _partyFrames.Keys
             .Where(characterId => members.All(member => member.CharacterId != characterId))
             .ToList();
 
         foreach (var characterId in leftIds)
         {
-            var row = _partyRows[characterId];
+            var frame = _partyFrames[characterId];
 
-            _partyRows.Remove(characterId);
-            PartyRows.RemoveChild(row);
-            row.QueueFree();
+            _partyFrames.Remove(characterId);
+            PartyFrames.RemoveChild(frame);
+            frame.QueueFree();
         }
     }
 
-    private PartyRow FindOrAddRow(uint characterId)
+    private PartyFrame FindOrAddFrame(uint characterId)
     {
-        if (_partyRows.TryGetValue(characterId, out var row))
+        if (_partyFrames.TryGetValue(characterId, out var frame))
         {
-            return row;
+            return frame;
         }
 
-        row = PartyRowScene.Instantiate<PartyRow>();
-        row.Setup(_characterTable, _portraitCameraTable, _modelFactory, _rigTable, _actionSetTable, _itemTable);
+        frame = PartyFrameScene.Instantiate<PartyFrame>();
+        frame.Setup(_characterTable, _portraitCameraTable, _modelFactory, _rigTable, _actionSetTable, _itemTable);
 
-        PartyRows.AddChild(row);
-        _partyRows[characterId] = row;
+        PartyFrames.AddChild(frame);
+        _partyFrames[characterId] = frame;
 
-        return row;
+        return frame;
     }
 
     private void ConnectCard(InviteCard card)

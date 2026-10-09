@@ -77,9 +77,9 @@ text = "30s"
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="Row" type="VBoxContainer" parent="Background/Content/Body"]
 layout_mode = 2
@@ -139,7 +139,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"HudInviteMeterTrack"
+theme_type_variation = &"HudInviteMeterBackground"
 
 [node name="Fill" type="Panel" parent="Background/Content/Meter"]
 layout_mode = 1

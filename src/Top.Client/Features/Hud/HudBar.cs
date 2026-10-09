@@ -12,7 +12,7 @@ public partial class HudBar : Control
 
     private static readonly StringName HighlightColor = "highlight";
 
-    private static readonly StringName SlantConstant = "slant";
+    private static readonly StringName BevelConstant = "bevel";
 
     private static readonly StringName HighlightHeightConstant = "highlight_height";
 
@@ -144,8 +144,8 @@ public partial class HudBar : Control
     private Vector2[] BuildShape()
     {
         var size = Size;
-        var slant = Mathf.Min(GetThemeConstant(SlantConstant), size.X);
+        var bevel = Mathf.Min(GetThemeConstant(BevelConstant), size.X);
 
-        return [Vector2.Zero, new Vector2(size.X, 0f), new Vector2(size.X - slant, size.Y), new Vector2(0f, size.Y)];
+        return [Vector2.Zero, new Vector2(size.X, 0f), new Vector2(size.X - bevel, size.Y), new Vector2(0f, size.Y)];
     }
 }
