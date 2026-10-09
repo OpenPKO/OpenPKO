@@ -1,6 +1,7 @@
 # Coding standards
 
-The Standards axis of a code review checks changed code against this file.
+The Standards axis of a code review checks changed code against this file. For UI code, also apply
+`docs/agents/ui-standards.md`.
 
 ## How to read this document
 
@@ -80,11 +81,6 @@ public class Control {
 deconstruction, also in tests.
 **DO** put a feature aggregate in its feature folder. `Top.Client.Core` is app plumbing only.
 **DO** design types for the game. Tests use the public seams; no type, split or visibility exists only for a test.
-
-## Theme keys
-
-**DO** name a theme key `<part>.<role>[.<state>]`, for example `button.background.hover`. Data colours start with
-`data.`. All keys of one component share its part prefix.
 
 ## Porting
 

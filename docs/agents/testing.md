@@ -23,6 +23,8 @@ the server to the same version.
 - To screenshot one component, instance its scene under a new `CanvasLayer` with `game_eval`. Call only C# methods
   with Variant parameters (`int?` is not one). An eval error stops the game at a break: stop it and run again.
 - Use `editor_screenshot` with `max_resolution` 800 or lower. Larger captures can fail with a transport error.
+- Give `game_manage get_ui_elements` a `root_path` and a small `max_depth`. With no root, one call returns the full
+  UI tree, about 30 KB.
 - `filesystem_manage move` refuses a file that a scene references by path with no `uid`.
 - godot-ai cannot enable an editor plugin, and `project_manage` refuses the `editor_plugins/*` keys. Ask the user to
   enable the plugin in Project Settings.
