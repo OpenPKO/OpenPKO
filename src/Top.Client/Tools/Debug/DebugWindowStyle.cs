@@ -12,6 +12,8 @@ public static class DebugWindowStyle
 
     private const int TitleFontSize = 15;
 
+    private const int CloseIconSize = 16;
+
     private const int SideBorderMargin = Spacing.Space4;
 
     private static readonly StringName WindowType = "Window";
@@ -27,6 +29,24 @@ public static class DebugWindowStyle
         theme.SetFont("title_font", Window, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));
         theme.SetFontSize("title_font_size", Window, TitleFontSize);
         theme.SetConstant("title_height", Window, TitleHeight);
+        theme.SetIcon("close", Window, CreateCloseIcon(context.Get(ThemeRegistry.TextPrimary)));
+        theme.SetIcon("close_pressed", Window, CreateCloseIcon(context.Get(ThemeRegistry.AccentText)));
+    }
+
+    private static ImageTexture CreateCloseIcon(Color color)
+    {
+        var image = Image.CreateEmpty(CloseIconSize, CloseIconSize, false, Image.Format.Rgba8);
+
+        for (var i = 3; i < CloseIconSize - 3; i++)
+        {
+            foreach (var offset in new[] { 0, 1 })
+            {
+                image.SetPixel(i + offset, i, color);
+                image.SetPixel(CloseIconSize - 1 - i - offset, i, color);
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static StyleBoxFlat CreateBorderStyleBox(ThemeContext context)

@@ -196,11 +196,11 @@ public class HudStyleTests
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
         var bar = AddScene<FairyGrowthBar>(FairyFramePath, "Row/Bars/Growth", theme);
 
-        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HudGrowth));
+        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded!.Theme.Get(ThemeRegistry.FairyGrowth));
 
         bar.IsFull = true;
 
-        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded.Theme.Get(ThemeRegistry.HudGrowthFull));
+        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded.Theme.Get(ThemeRegistry.FairyGrowthFull));
     }
 
     [TestCase]
@@ -223,9 +223,9 @@ public class HudStyleTests
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
         var bar = AddScene<HealthBar>(PlayerFramePath, "Column/HealthBar", theme);
 
-        AssertThat(bar.GetThemeColor("high")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HudHealthHigh));
-        AssertThat(bar.GetThemeColor("middle")).IsEqual(loaded.Theme.Get(ThemeRegistry.HudHealthMiddle));
-        AssertThat(bar.GetThemeColor("low")).IsEqual(loaded.Theme.Get(ThemeRegistry.HudHealthLow));
+        AssertThat(bar.GetThemeColor("high")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HealthHigh));
+        AssertThat(bar.GetThemeColor("middle")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthMiddle));
+        AssertThat(bar.GetThemeColor("low")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthLow));
         AssertThat(bar.GetThemeConstant("bevel")).IsGreater(0);
     }
 

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Godot;
 using Top.Content;
@@ -11,14 +9,16 @@ using Top.Logging;
 
 namespace Top.Client.UI.Theming;
 
-public static partial class ThemeLoader
+public static class ThemeLoader
 {
+    private const string BaseId = "top:base";
+
     private const string FileName = "theme.json";
 
     private static readonly Dictionary<string, ThemeGroup> Groups =
         Enum.GetValues<ThemeGroup>().ToDictionary(ToGroupName);
 
-    private static readonly HashSet<string> HeaderNames = ["$schema", "id", "name", "extends", "abstract", "palette"];
+    private static readonly HashSet<string> HeaderNames = ["$schema", "id", "name", "extends", "abstract"];
 
     public static async Task<IReadOnlyList<ResolvedTheme>> Load(IContentSource source)
     {
@@ -91,9 +91,12 @@ public static partial class ThemeLoader
         {
             if (property.Name == "palette")
             {
-                ParsePalette(file, property.Value);
+                Log.Error($"theme {id}: the palette group is not supported, give each colour as a hex value");
+
+                return null;
             }
-            else if (Groups.TryGetValue(property.Name, out var group))
+
+            if (Groups.TryGetValue(property.Name, out var group))
             {
                 ParseGroup(file, group, property.Name, property.Value);
             }
@@ -104,21 +107,6 @@ public static partial class ThemeLoader
         }
 
         return file;
-    }
-
-    private static void ParsePalette(ThemeFile file, JsonElement palette)
-    {
-        foreach (var entry in palette.EnumerateObject())
-        {
-            if (entry.Value.ValueKind == JsonValueKind.String && ParseHex(entry.Value.GetString()!) is { } color)
-            {
-                file.Palette[entry.Name] = color;
-            }
-            else
-            {
-                Log.Error($"theme {file.Id}: the palette entry {entry.Name} is not a hex colour");
-            }
-        }
     }
 
     private static void ParseGroup(
@@ -155,32 +143,47 @@ public static partial class ThemeLoader
             return null;
         }
 
-        var values = new Dictionary<ThemeKey, object>();
+        if (chain.All(theme => theme.Id != BaseId))
+        {
+            Log.Error($"theme {file.Id}: the theme does not extend {BaseId} and is not selectable");
+
+            return null;
+        }
+
+        var declarations = new Dictionary<ThemeKey, Declaration>();
         var missing = new List<ThemeKey>();
-        var isValid = true;
 
         foreach (var key in ThemeRegistry.All)
         {
-            if (FindDeclaration(key, chain) is not { } declaration)
+            if (FindDeclaration(key, chain) is { } declaration)
             {
-                if (key is not CursorStateKey || key == ThemeRegistry.CursorNormal)
-                {
-                    missing.Add(key);
-                }
-
-                continue;
+                declarations[key] = declaration;
             }
+            else if (key is not CursorStateKey || key == ThemeRegistry.CursorNormal)
+            {
+                missing.Add(key);
+            }
+        }
 
+        var colors = new ColorResolver(file, declarations);
+        var values = new Dictionary<ThemeKey, object>();
+        var isValid = true;
+
+        foreach (var (key, declaration) in declarations)
+        {
             try
             {
-                values[key] = ParseValue(declaration.Key, declaration.File.Values[declaration.Key], declaration.File, source);
+                values[key] = key is ColorKey colorKey
+                    ? colors.Get(colorKey)
+                    : ParseValue(declaration.Key, declaration.File.Values[declaration.Key], declaration.File, source);
             }
-            catch (Exception exception) when (exception is FormatException or InvalidOperationException
-                                                  or KeyNotFoundException or IndexOutOfRangeException
-                                                  or ArgumentException)
+            catch (ReportedException)
             {
-                Log.Error(
-                    $"theme {file.Id}, key {key.Name}: the value from {declaration.File.Id} is not valid: {exception.Message}");
+                isValid = false;
+            }
+            catch (Exception exception) when (IsValueError(exception))
+            {
+                LogValueError(file, key, declaration, exception);
 
                 isValid = false;
             }
@@ -200,6 +203,18 @@ public static partial class ThemeLoader
         return isValid ? new ResolvedTheme(file.Id, file.Name, values) : null;
     }
 
+    private static bool IsValueError(Exception exception)
+    {
+        return exception is FormatException or InvalidOperationException or KeyNotFoundException
+            or IndexOutOfRangeException or ArgumentException;
+    }
+
+    private static void LogValueError(ThemeFile theme, ThemeKey key, Declaration declaration, Exception exception)
+    {
+        Log.Error(
+            $"theme {theme.Id}, key {key.Name}: the value from {declaration.File.Id} is not valid: {exception.Message}");
+    }
+
     private static Declaration? FindDeclaration(ThemeKey key, List<ThemeFile> chain)
     {
         for (var current = key; current != null; current = GetFallback(current))
@@ -217,12 +232,7 @@ public static partial class ThemeLoader
 
     private static ThemeKey? GetFallback(ThemeKey key)
     {
-        return key switch
-        {
-            ColorKey color => color.Fallback,
-            CursorStateKey cursor => cursor.Fallback,
-            _ => null
-        };
+        return (key as CursorStateKey)?.Fallback;
     }
 
     private static List<ThemeFile>? ResolveInheritanceChain(
@@ -259,7 +269,6 @@ public static partial class ThemeLoader
     {
         return key switch
         {
-            ColorKey => ParseColor(element.GetString() ?? "", declaring),
             FontKey fontKey => ParseFont(fontKey, element, declaring, source),
             ShapeKey => element.GetInt32(),
             ShadowKey => new ThemeShadow(ParseVector(element.GetProperty("offset")),
@@ -267,36 +276,6 @@ public static partial class ThemeLoader
             CursorStateKey => ParseCursor(element, declaring, source),
             _ => throw new InvalidOperationException($"the key type {key.GetType().Name} has no parser")
         };
-    }
-
-    private static Color ParseColor(string text, ThemeFile declaring)
-    {
-        if (PaletteReference().Match(text.Trim()) is not { Success: true } match)
-        {
-            return ParseHex(text) ??
-                   throw new FormatException($"\"{text}\" is not a hex colour or a palette reference");
-        }
-
-        var name = match.Groups["name"].Value;
-
-        if (!declaring.Palette.TryGetValue(name, out var color))
-        {
-            throw new FormatException($"the palette of {declaring.Id} has no entry {name}");
-        }
-
-        if (!match.Groups["alpha"].Success)
-        {
-            return color;
-        }
-
-        var alpha = float.Parse(match.Groups["alpha"].Value, CultureInfo.InvariantCulture);
-
-        return alpha <= 1 ? color with { A = alpha } : throw new FormatException($"the alpha {alpha} is more than 1");
-    }
-
-    private static Color? ParseHex(string text)
-    {
-        return HexColor().IsMatch(text) ? Color.FromHtml(text) : null;
     }
 
     private static ThemeFontSource ParseFont(FontKey key, JsonElement element, ThemeFile declaring,
@@ -397,18 +376,97 @@ public static partial class ThemeLoader
             : throw new FormatException("an offset has two numbers: x and y");
     }
 
-    [GeneratedRegex(@"^\{(?<name>[^}]+)\}(\s*/\s*(?<alpha>[0-9]*\.?[0-9]+))?$")]
-    private static partial Regex PaletteReference();
-
-    [GeneratedRegex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
-    private static partial Regex HexColor();
-
     private record Declaration(ThemeKey Key, ThemeFile File);
+
+    private class ReportedException : Exception;
+
+    private class ColorResolver(ThemeFile theme, IReadOnlyDictionary<ThemeKey, Declaration> declarations)
+    {
+        private readonly Dictionary<ColorKey, Color?> _resolved = new();
+
+        private readonly List<ColorKey> _resolving = [];
+
+        public Color Get(ColorKey key)
+        {
+            if (_resolved.TryGetValue(key, out var known))
+            {
+                return known ?? throw new ReportedException();
+            }
+
+            if (_resolving.IndexOf(key) is var start and >= 0)
+            {
+                var cycle = _resolving[start..];
+
+                Log.Error($"theme {theme.Id}: the colour keys reference each other: " +
+                    string.Join(" -> ", cycle.Append(key).Select(member => member.Name)));
+
+                cycle.ForEach(member => _resolved[member] = null);
+
+                throw new ReportedException();
+            }
+
+            if (!declarations.TryGetValue(key, out var declaration))
+            {
+                throw new ReportedException();
+            }
+
+            _resolving.Add(key);
+
+            try
+            {
+                var color = Evaluate(key, declaration);
+
+                _resolved[key] = color;
+
+                return color;
+            }
+            catch (ReportedException)
+            {
+                _resolved[key] = null;
+
+                throw;
+            }
+            catch (Exception exception) when (IsValueError(exception))
+            {
+                LogValueError(theme, key, declaration, exception);
+
+                _resolved[key] = null;
+
+                throw new ReportedException();
+            }
+            finally
+            {
+                _resolving.Remove(key);
+            }
+        }
+
+        private Color Evaluate(ColorKey key, Declaration declaration)
+        {
+            return ColorExpression.Evaluate(
+                declaration.File.Values[key].GetString() ?? "",
+                name => ResolveReference(key, name));
+        }
+
+        private Color ResolveReference(ColorKey key, string name)
+        {
+            return ThemeRegistry.ByName.GetValueOrDefault(name) switch
+            {
+                ColorKey target when IsData(key) && !IsData(target) =>
+                    throw new FormatException($"a data. key references only data. keys, and {name} is not one"),
+                ColorKey target => Get(target),
+                not null => throw new FormatException($"{name} is not a colour key"),
+                null => throw new FormatException($"{name} is not a colour key")
+            };
+        }
+
+        private static bool IsData(ColorKey key)
+        {
+            return key.Name.StartsWith("data.", StringComparison.Ordinal);
+        }
+    }
 
     private record ThemeFile(string Id, string Name, string? Extends, bool IsAbstract, string Folder)
     {
-        public Dictionary<string, Color> Palette { get; } = new();
-
         public Dictionary<ThemeKey, JsonElement> Values { get; } = new();
     }
 }

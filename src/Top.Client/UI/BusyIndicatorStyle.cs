@@ -25,7 +25,7 @@ public static class BusyIndicatorStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var color = context.Get(ThemeRegistry.LoadingDiamond);
+        var color = context.Get(ThemeRegistry.LoadingBarFill);
 
         theme.SetTypeVariation(Diamond, PanelType);
         theme.SetStylebox("panel", Diamond, StyleBoxFactory.CreateFlat(color, StyleBoxFactory.SquareCorner));

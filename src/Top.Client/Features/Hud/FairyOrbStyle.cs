@@ -66,7 +66,7 @@ public static class FairyOrbStyle
         theme.SetStylebox("panel", Ring, CreateDisc(ring, RingRadius));
 
         AddGlow(theme, Glow, context.Get(ThemeRegistry.HudAccent), GlowOffsets, GlowOpacities);
-        AddGlow(theme, GlowFullGrowth, context.Get(ThemeRegistry.HudGrowthFull), FullGrowthGlowOffsets,
+        AddGlow(theme, GlowFullGrowth, context.Get(ThemeRegistry.FairyGrowthFull), FullGrowthGlowOffsets,
             FullGrowthGlowOpacities);
     }
 

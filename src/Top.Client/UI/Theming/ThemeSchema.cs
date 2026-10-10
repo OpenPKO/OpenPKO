@@ -9,7 +9,7 @@ namespace Top.Client.UI.Theming;
 public static class ThemeSchema
 {
     private const string ColorPattern =
-        @"^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\{[^}]+\}(\s*/\s*[0-9]*\.?[0-9]+)?)$";
+        @"^\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\{[^}]+\}|(alpha|mix|lighten|darken)\s*\(.*\))\s*$";
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -19,8 +19,9 @@ public static class ThemeSchema
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    public static string Generate()
+    public static string Generate(byte[] baseTheme)
     {
+        var baseColors = JsonNode.Parse(baseTheme)?["colors"]?.AsObject() ?? new JsonObject();
         var schema = new JsonObject
         {
             ["$schema"] = "http://json-schema.org/draft-07/schema#",
@@ -39,21 +40,10 @@ public static class ThemeSchema
                     ["type"] = "boolean",
                     ["description"] = "An abstract theme is only a base for other themes. A player cannot select it."
                 },
-                ["palette"] = new JsonObject
-                {
-                    ["type"] = "object",
-                    ["description"] = "Named colours of this theme. A colour value refers to them as {name} or " +
-                                      "{name} / alpha. A theme that extends this theme cannot use these names.",
-                    ["additionalProperties"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["pattern"] = "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                    }
-                },
-                ["colors"] = Group(ThemeGroup.Colors, "Colour of each part of the UI."),
-                ["fonts"] = Group(ThemeGroup.Fonts, "Font face of each kind of text."),
-                ["shapes"] = Group(ThemeGroup.Shapes, "Corner radius, border width and shadow geometry."),
-                ["cursors"] = Group(ThemeGroup.Cursors, "Cursor art of each cursor state.")
+                ["colors"] = Group(ThemeGroup.Colors, "Colour of each part of the UI.", baseColors),
+                ["fonts"] = Group(ThemeGroup.Fonts, "Font face of each kind of text.", baseColors),
+                ["shapes"] = Group(ThemeGroup.Shapes, "Corner radius, border width and shadow geometry.", baseColors),
+                ["cursors"] = Group(ThemeGroup.Cursors, "Cursor art of each cursor state.", baseColors)
             }
         };
 
@@ -65,13 +55,13 @@ public static class ThemeSchema
         return new JsonObject { ["type"] = "string", ["description"] = description };
     }
 
-    private static JsonObject Group(ThemeGroup group, string description)
+    private static JsonObject Group(ThemeGroup group, string description, JsonObject baseColors)
     {
         var properties = new JsonObject();
 
         foreach (var key in ThemeRegistry.All.Where(key => key.Group == group))
         {
-            properties[key.Name] = Describe(key);
+            properties[key.Name] = Describe(key, baseColors);
         }
 
         return new JsonObject
@@ -83,7 +73,7 @@ public static class ThemeSchema
         };
     }
 
-    private static JsonObject Describe(ThemeKey key)
+    private static JsonObject Describe(ThemeKey key, JsonObject baseColors)
     {
         var entry = key switch
         {
@@ -97,7 +87,8 @@ public static class ThemeSchema
 
         entry["description"] = key switch
         {
-            ColorKey { Fallback: { } fallback } => $"{key.Description} Without a value it takes {fallback.Name}.",
+            ColorKey when baseColors[key.Name] is { } value => $"{key.Description} Base value: {value}.",
+            ColorKey => $"{key.Description} Role.",
             CursorStateKey { Fallback: { } fallback } => $"{key.Description} Without a value it takes {fallback.Name}, then normal.",
             CursorStateKey { Name: not "normal" } => $"{key.Description} Without a value it takes normal.",
             _ => key.Description

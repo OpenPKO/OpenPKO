@@ -53,7 +53,7 @@ public static class HudTipStyle
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, KeyGlyphSpacing));
         LabelStyleFactory.AddVariant(theme, FairyHeader, Text, context.Get(ThemeRegistry.HudAccent),
             context.Get(ThemeRegistry.Caps, FontWeight.Bold));
-        LabelStyleFactory.AddVariant(theme, FairyStaminaKey, Key, context.Get(ThemeRegistry.HudStamina));
-        LabelStyleFactory.AddVariant(theme, FairyGrowthKey, Key, context.Get(ThemeRegistry.HudGrowth));
+        LabelStyleFactory.AddVariant(theme, FairyStaminaKey, Key, context.Get(ThemeRegistry.FairyStamina));
+        LabelStyleFactory.AddVariant(theme, FairyGrowthKey, Key, context.Get(ThemeRegistry.FairyGrowth));
     }
 }

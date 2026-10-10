@@ -32,9 +32,10 @@ from `IconCaptionButton`.
 **DO** start a key for scenes with `scene.`, then use the same words as the key for windows, for example
 `scene.text.primary` next to `text.primary`, `scene.field.border` next to `field.border`.
 **DO** put the state last: `scene.row.border.selected`, not `scene.selection.border`.
-**DO** give a new colour key a fallback to the role key that it shows, for example `control.border.hover` to
-`control.border`, and give no value for it in Navy. Give a value in Navy only when the design colour is different from
-every role. Each key that Navy must give is one more key for each theme author.
+**DO** give a new colour key a value in the base theme (`Themes/base/theme.json`), usually a reference to the role key
+that it shows, for example `control.border.hover` to `mix({ink}, {surface.window}, 0.26)`, and give no value for it in
+Navy. Give a value in Navy only when the design colour is different from every role. Each key that Navy must give is
+one more key for each theme author.
 
 ## Names in general
 

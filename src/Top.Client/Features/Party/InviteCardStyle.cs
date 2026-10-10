@@ -67,7 +67,7 @@ public static class InviteCardStyle
             context.Get(ThemeRegistry.Mono, FontWeight.Medium), LabelFontSize);
         LabelStyleFactory.Add(theme, Name, context.Get(ThemeRegistry.HudText),
             context.Get(ThemeRegistry.Body, FontWeight.SemiBold), NameFontSize);
-        LabelStyleFactory.Add(theme, Text, context.Get(ThemeRegistry.HudInviteText),
+        LabelStyleFactory.Add(theme, Text, context.Get(ThemeRegistry.HudInviteTextPrimary),
             context.Get(ThemeRegistry.Body, FontWeight.Regular), TextFontSize);
 
         BuildAcceptButton(theme, context);
@@ -97,7 +97,7 @@ public static class InviteCardStyle
     {
         var border = context.Get(ThemeRegistry.HudBorder);
         var rest = CreateButtonBox(context, Colors.Transparent, border, DeclineButtonMargin);
-        var hover = CreateButtonBox(context, context.Get(ThemeRegistry.HudInviteDeclineHover), border,
+        var hover = CreateButtonBox(context, context.Get(ThemeRegistry.HudInviteDeclineBackgroundHover), border,
             DeclineButtonMargin);
 
         AddButton(theme, DeclineButton, context.Get(ThemeRegistry.HudInviteDeclineText),

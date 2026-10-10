@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -11,7 +13,7 @@ namespace Top.Client.Tests.UI.Theming
 {
     public class ThemeLoaderTests
     {
-        private const string BaseId = "test:base";
+        private const string BaseId = "top:base";
 
         private const string ChildId = "test:child";
 
@@ -33,6 +35,44 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
+        public async Task A_theme_that_extends_the_first_party_base_and_gives_only_the_eight_roles_is_complete()
+        {
+            var themes = FindThemesFolder();
+            var source = new MemoryContentSource();
+
+            var folder = new FolderContentSource(themes);
+
+            foreach (var path in folder.List(""))
+            {
+                source.Add(path, await folder.Read(path));
+            }
+
+            source.Add("roles/theme.json", Encoding.UTF8.GetBytes(new JsonObject
+            {
+                ["id"] = "test:roles",
+                ["extends"] = "top:base",
+                ["colors"] = new JsonObject
+                {
+                    ["surface.window"] = "#202020",
+                    ["surface.field"] = "#101010",
+                    ["surface.raised"] = "#303030",
+                    ["ink"] = "#f0f0f0",
+                    ["accent.normal"] = "#ffd35c",
+                    ["text.on-accent"] = "#1c1604",
+                    ["destructive.normal"] = "#c9483a",
+                    ["shadow"] = "#000000"
+                }
+            }.ToJsonString()));
+
+            using var log = new CaptureLog();
+
+            var loaded = await ThemeLoader.Load(source);
+
+            Assert.That(log.Errors, Is.Empty);
+            Assert.That(loaded.Select(theme => theme.Id), Is.EquivalentTo(new[] { "top:navy", "top:porcelain", "test:roles" }));
+        }
+
+        [Test]
         public async Task An_abstract_theme_is_not_in_the_selectable_themes()
         {
             var themes = await ThemeLoader.Load(Source(Base(), Child()));
@@ -41,62 +81,215 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
-        public async Task A_palette_reference_gives_the_palette_colour()
+        public async Task A_palette_group_makes_the_theme_not_selectable_and_the_error_names_the_group()
         {
             var child = Child();
 
             child["palette"] = new JsonObject { ["gold"] = "#ffd35c" };
-            child["colors"]![ThemeRegistry.AccentNormal.Name] = "{gold}";
-
-            var theme = await LoadOne(Base(), child);
-
-            Assert.That(theme.Get(ThemeRegistry.AccentNormal), Is.EqualTo(Color.FromHtml("#ffd35c")));
-        }
-
-        [Test]
-        public async Task A_palette_reference_with_alpha_gives_the_palette_colour_with_that_alpha()
-        {
-            var child = Child();
-
-            child["palette"] = new JsonObject { ["gold"] = "#ffd35c" };
-            child["colors"]![ThemeRegistry.AccentDisabled.Name] = "{gold} / 0.4";
-
-            var theme = await LoadOne(Base(), child);
-
-            Assert.That(theme.Get(ThemeRegistry.AccentDisabled), Is.EqualTo(Color.FromHtml("#ffd35c") with { A = 0.4f }));
-        }
-
-        [Test]
-        public async Task A_child_cannot_refer_to_a_palette_name_of_the_theme_that_it_extends()
-        {
-            var parent = Base();
-            var child = Child();
-
-            parent["palette"] = new JsonObject { ["gold"] = "#ffd35c" };
-            child["colors"]![ThemeRegistry.AccentNormal.Name] = "{gold}";
 
             using var log = new CaptureLog();
 
-            var themes = await ThemeLoader.Load(Source(parent, child));
+            var themes = await ThemeLoader.Load(Source(Base(), child));
 
             Assert.That(themes, Is.Empty);
-            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key accent.normal:"));
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}:").And.Contain("palette"));
         }
 
         [Test]
-        public async Task A_palette_entry_of_a_child_does_not_change_the_colours_of_the_theme_that_it_extends()
+        public async Task A_colour_value_with_a_slash_alpha_makes_the_theme_not_selectable_and_the_error_names_the_key()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentHover.Name] = "#ffd35c / 0.4";
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key accent.hover:"));
+        }
+
+        [Test]
+        public async Task A_key_reference_in_the_extended_theme_resolves_against_the_selected_theme()
         {
             var parent = Base();
             var child = Child();
 
-            parent["palette"] = new JsonObject { ["gold"] = "#111111" };
-            parent["colors"] = new JsonObject { [ThemeRegistry.AccentNormal.Name] = "{gold}" };
-            child["palette"] = new JsonObject { ["gold"] = "#222222" };
-            child["colors"]!.AsObject().Remove(ThemeRegistry.AccentNormal.Name);
+            parent["colors"] = new JsonObject { [ThemeRegistry.AccentHover.Name] = "{accent.normal}" };
+            child["colors"]![ThemeRegistry.AccentNormal.Name] = "#aabbcc";
+            child["colors"]!.AsObject().Remove(ThemeRegistry.AccentHover.Name);
 
             var theme = await LoadOne(parent, child);
 
-            Assert.That(theme.Get(ThemeRegistry.AccentNormal), Is.EqualTo(Color.FromHtml("#111111")));
+            Assert.That(theme.Get(ThemeRegistry.AccentHover), Is.EqualTo(Color.FromHtml("#aabbcc")));
+        }
+
+        [Test]
+        public async Task A_child_that_changes_ink_changes_the_text_values_that_the_extended_theme_declares()
+        {
+            var parent = Base();
+            var child = Child();
+
+            parent["colors"] = new JsonObject
+            {
+                [ThemeRegistry.TextPrimary.Name] = "{ink}",
+                [ThemeRegistry.TextSecondary.Name] = "alpha({ink}, 0.4)"
+            };
+            child["colors"]![ThemeRegistry.Ink.Name] = "#aabbcc";
+            child["colors"]!.AsObject().Remove(ThemeRegistry.TextPrimary.Name);
+            child["colors"]!.AsObject().Remove(ThemeRegistry.TextSecondary.Name);
+
+            var theme = await LoadOne(parent, child);
+
+            Assert.That(theme.Get(ThemeRegistry.TextPrimary), Is.EqualTo(Color.FromHtml("#aabbcc")));
+            Assert.That(theme.Get(ThemeRegistry.TextSecondary), Is.EqualTo(Color.FromHtml("#aabbcc66")));
+        }
+
+        [TestCase("alpha(#ff0000, 0.4)", "ff000066")]
+        [TestCase("mix(#ff0000, #0000ff, 0.25)", "4000bfff")]
+        [TestCase("mix(#ff000033, #0000ff33, 0.25)", "4000bfff")]
+        [TestCase("lighten(#808080, 0.1)", "9e9e9eff")]
+        [TestCase("lighten(#ffffff80, 0.5)", "ffffff80")]
+        [TestCase("darken(#9e9e9e, 0.1)", "808080ff")]
+        [TestCase("darken(#808080, 2)", "000000ff")]
+        [TestCase("alpha(mix(#ffffff, lighten(#000000, 0), 0.25), 0.4)", "40404066")]
+        [TestCase("alpha({accent.normal}, 0.4)", "aabbcc66")]
+        [TestCase(" alpha( {accent.normal} ,0.4 ) ", "aabbcc66")]
+        public async Task A_colour_function_gives_the_derived_colour(string expression, string expected)
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentNormal.Name] = "#aabbcc";
+            child["colors"]![ThemeRegistry.AccentHover.Name] = expression;
+
+            var theme = await LoadOne(Base(), child);
+
+            Assert.That(theme.Get(ThemeRegistry.AccentHover).ToHtml(), Is.EqualTo(expected));
+        }
+
+        [TestCase("alpha(#ff0000)")]
+        [TestCase("alpha(#ff0000, 2)")]
+        [TestCase("mix(#ff0000, #0000ff, -0.5)")]
+        [TestCase("shade(#ff0000, 0.5)")]
+        [TestCase("alpha(#ff0000, 0.5) #00ff00")]
+        [TestCase("{accent.normal")]
+        [TestCase("#ff00")]
+        [TestCase("##ff0000")]
+        public async Task A_colour_value_that_is_not_valid_makes_the_theme_not_selectable(string expression)
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentHover.Name] = expression;
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key accent.hover:"));
+        }
+
+        [Test]
+        public async Task Colour_keys_that_reference_each_other_make_the_theme_not_selectable_and_the_error_names_the_keys()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentNormal.Name] = "{accent.hover}";
+            child["colors"]![ThemeRegistry.AccentHover.Name] = "lighten({accent.normal}, 0.1)";
+            child["colors"]![ThemeRegistry.AccentDisabled.Name] = "alpha({accent.hover}, 0.4)";
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Exactly(1).Items, string.Join(", ", log.Errors));
+            Assert.That(log.Errors[0], Does.StartWith($"theme {ChildId}:")
+                .And.Contain("accent.normal -> accent.hover -> accent.normal"));
+        }
+
+        [Test]
+        public async Task A_reference_to_an_unknown_key_makes_the_theme_not_selectable()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentHover.Name] = "lighten({not.a.key}, 0.1)";
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key accent.hover:").And.Contain("not.a.key"));
+        }
+
+        [Test]
+        public async Task A_reference_to_a_key_of_another_group_makes_the_theme_not_selectable()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.AccentHover.Name] = $"{{{ThemeRegistry.WindowRadius.Name}}}";
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key accent.hover:")
+                .And.Contain(ThemeRegistry.WindowRadius.Name));
+        }
+
+        [Test]
+        public async Task A_data_key_that_references_a_key_that_is_not_a_data_key_makes_the_theme_not_selectable()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.HealthHigh.Name] = "{accent.normal}";
+
+            using var log = new CaptureLog();
+
+            var themes = await ThemeLoader.Load(Source(Base(), child));
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key {ThemeRegistry.HealthHigh.Name}:")
+                .And.Contain("accent.normal"));
+        }
+
+        [Test]
+        public async Task A_data_key_can_reference_another_data_key()
+        {
+            var child = Child();
+
+            child["colors"]![ThemeRegistry.HealthLow.Name] = "#aabbcc";
+            child["colors"]![ThemeRegistry.HealthHigh.Name] = $"{{{ThemeRegistry.HealthLow.Name}}}";
+
+            var theme = await LoadOne(Base(), child);
+
+            Assert.That(theme.Get(ThemeRegistry.HealthHigh), Is.EqualTo(Color.FromHtml("#aabbcc")));
+        }
+
+        [Test]
+        public async Task A_theme_without_the_first_party_base_in_its_chain_is_not_selectable()
+        {
+            var other = Base();
+            var child = Child();
+
+            other["id"] = "test:other";
+            child["extends"] = "test:other";
+
+            using var log = new CaptureLog();
+
+            var source = Source(Base(), child);
+
+            source.Add("other/theme.json", Encoding.UTF8.GetBytes(other.ToJsonString()));
+            source.Add("other/" + FontPath, [0]);
+            source.Add("other/" + CursorPath, [0]);
+
+            var themes = await ThemeLoader.Load(source);
+
+            Assert.That(themes, Is.Empty);
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}:").And.Contain(BaseId));
         }
 
         [Test]
@@ -198,48 +391,6 @@ namespace Top.Client.Tests.UI.Theming
 
             Assert.That(theme.Get(ThemeRegistry.Body).Files[FontWeight.Regular], Is.EqualTo("base/" + FontPath));
             Assert.That(theme.Get(ThemeRegistry.Body).Files[FontWeight.Bold], Is.EqualTo("base/fonts/bold.ttf"));
-        }
-
-        [Test]
-        public async Task A_colour_key_that_a_theme_does_not_give_takes_the_value_of_its_fallback_key()
-        {
-            var child = Child();
-
-            child["colors"]![ThemeRegistry.ControlBorder.Name] = "#aabbcc";
-            child["colors"]!.AsObject().Remove(ThemeRegistry.ControlBorderHover.Name);
-
-            var theme = await LoadOne(Base(), child);
-
-            Assert.That(theme.Get(ThemeRegistry.ControlBorderHover), Is.EqualTo(Color.FromHtml("#aabbcc")));
-        }
-
-        [Test]
-        public async Task A_colour_key_that_a_theme_gives_does_not_take_the_value_of_its_fallback_key()
-        {
-            var child = Child();
-
-            child["colors"]![ThemeRegistry.ControlBorder.Name] = "#aabbcc";
-            child["colors"]![ThemeRegistry.ControlBorderHover.Name] = "#112233";
-
-            var theme = await LoadOne(Base(), child);
-
-            Assert.That(theme.Get(ThemeRegistry.ControlBorderHover), Is.EqualTo(Color.FromHtml("#112233")));
-        }
-
-        [Test]
-        public async Task A_colour_key_with_no_value_and_no_fallback_value_makes_the_theme_incomplete()
-        {
-            var child = Child();
-
-            child["colors"]!.AsObject().Remove(ThemeRegistry.ControlBorder.Name);
-            child["colors"]!.AsObject().Remove(ThemeRegistry.ControlBorderHover.Name);
-
-            using var log = new CaptureLog();
-
-            var themes = await ThemeLoader.Load(Source(Base(), child));
-
-            Assert.That(themes, Is.Empty);
-            Assert.That(log.Errors, Has.Some.Contain("colors [control.border, control.border.hover"));
         }
 
         [Test]
@@ -507,6 +658,19 @@ namespace Top.Client.Tests.UI.Theming
             }
 
             return source;
+        }
+
+        private static string FindThemesFolder()
+        {
+            for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
+            {
+                if (File.Exists(Path.Combine(folder.FullName, "Top.slnx")))
+                {
+                    return Path.Combine(folder.FullName, "src", "Top.Client", "UI", "Theming", "Themes");
+                }
+            }
+
+            throw new FileNotFoundException("the repository root is not above the test folder");
         }
 
         private static JsonObject Base()

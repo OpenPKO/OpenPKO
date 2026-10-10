@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -14,6 +15,8 @@ public class ThemeLibrary(IContentSource source)
     private const string ThemeFolder = "res://UI/Theming/Themes";
 
     private const string SchemaPath = ThemeFolder + "/theme.schema.json";
+
+    private const string BaseThemePath = ThemeFolder + "/base/theme.json";
 
     private const string GeneratedFolder = "res://UI/Theming/Generated";
 
@@ -54,7 +57,9 @@ public class ThemeLibrary(IContentSource source)
     {
         var written = new List<string>();
 
-        if (ThemeGenerator.WriteText(ThemeSchema.Generate(), SchemaPath))
+        var baseTheme = await File.ReadAllBytesAsync(ProjectSettings.GlobalizePath(BaseThemePath));
+
+        if (ThemeGenerator.WriteText(ThemeSchema.Generate(baseTheme), SchemaPath))
         {
             written.Add(SchemaPath);
         }

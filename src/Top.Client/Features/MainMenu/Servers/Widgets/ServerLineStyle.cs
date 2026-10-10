@@ -31,7 +31,7 @@ public static class ServerLineStyle
         SceneTextStyle.SetSmallShadow(theme, context, Text);
 
         theme.SetTypeVariation(NameText, Text);
-        theme.SetColor("font_color", NameText, context.Get(ThemeRegistry.SceneServerLineName));
+        theme.SetColor("font_color", NameText, context.Get(ThemeRegistry.SceneServerLineText));
 
         theme.SetTypeVariation(DetailText, Text);
         theme.SetColor("font_color", DetailText, context.Get(ThemeRegistry.SceneTextTertiary));

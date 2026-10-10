@@ -26,1053 +26,1080 @@
       "type": "boolean",
       "description": "An abstract theme is only a base for other themes. A player cannot select it."
     },
-    "palette": {
-      "type": "object",
-      "description": "Named colours of this theme. A colour value refers to them as {name} or {name} / alpha. A theme that extends this theme cannot use these names.",
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-      }
-    },
     "colors": {
       "type": "object",
       "description": "Colour of each part of the UI.",
       "additionalProperties": false,
       "properties": {
+        "ink": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of text and icons on windows. The text steps are this colour in different alphas. Role."
+        },
+        "surface.window": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of windows, for example the inventory. Borders on windows mix ink into this colour. Role."
+        },
+        "surface.field": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a field on a window. Role."
+        },
+        "surface.raised": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a panel that shows above a window, for example a dropdown menu. Role."
+        },
+        "shadow": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of shadows under windows and of the scrim. The shadow keys are this colour in different alphas. Role."
+        },
+        "border.faint": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Weakest border step: disabled and read-only borders, and dividers. Not a role: the other border keys follow it. Base value: mix({ink}, {surface.window}, 0.08)."
+        },
+        "border.normal": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Normal border step: borders of secondary buttons and fields at rest. Not a role: the other border keys follow it. Base value: mix({ink}, {surface.window}, 0.16)."
+        },
+        "border.strong": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Strongest border step: borders under the pointer. Not a role: the other border keys follow it. Base value: mix({ink}, {surface.window}, 0.28)."
+        },
+        "status.error": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Error text on windows, for example a requirement that the character does not meet. Base value: #ff6b5e."
+        },
+        "status.warning": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Warning text on windows, for example a worn durability. Base value: #f5b83d."
+        },
+        "status.success": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Success text on windows, for example the time left of an item with a time limit. Base value: #7ccf5a."
+        },
+        "overlay.ink": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this colour in different alphas. Base value: #ffffff."
+        },
+        "overlay.shade": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Dark colour of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this colour in different alphas. Base value: #06141e."
+        },
+        "overlay.accent": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Accent colour over the 3D world and on scenes, for example the border of a selected row, the border of a toast and the progress bar of the loading screen. Base value: #ffd35c."
+        },
+        "overlay.danger": {
+          "type": "string",
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of a destructive action on scenes, for example the text and the border of a Delete button. Base value: #ff9d8f."
+        },
         "text.primary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Main text on windows. The text of a secondary button under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Main text on windows. The text of a secondary button under the pointer. Base value: {ink}."
         },
         "text.secondary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Second text on windows. The text of a secondary button at rest."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Second text on windows. The text of a secondary button at rest. Base value: alpha({ink}, 0.75)."
         },
         "text.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a disabled control on a window, for example a disabled secondary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a disabled control on a window, for example a disabled secondary button. Base value: alpha({ink}, 0.3)."
         },
         "text.label": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Quiet detail text on windows, for example the error code under a popup message."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Quiet detail text on windows, for example the error code under a popup message. Base value: alpha({ink}, 0.5)."
         },
         "text.placeholder": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Placeholder text in an empty field."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Placeholder text in an empty field. Base value: alpha({ink}, 0.4)."
         },
         "text.on-accent": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text on an accent background, for example the text of a primary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text on an accent background, for example the text of a primary button. Role."
         },
         "text.on-accent.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a disabled primary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a disabled primary button. Base value: alpha({text.on-accent}, 0.4)."
         },
         "text.on-destructive": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text on a destructive background, for example the text of a destructive button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text on a destructive background, for example the text of a destructive button. Base value: #ffffff."
         },
         "text.on-destructive.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a disabled destructive button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a disabled destructive button. Base value: alpha({text.on-destructive}, 0.4)."
         },
         "accent.normal": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The background of the one primary action in a view: the primary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The background of the one primary action in a view: the primary button. Role."
         },
         "accent.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a primary button under the pointer and while it is pressed."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a primary button under the pointer and while it is pressed. Base value: lighten({accent.normal}, 0.045)."
         },
         "accent.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a disabled primary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a disabled primary button. Base value: alpha({accent.normal}, 0.4)."
         },
         "accent.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal. Without a value it takes accent.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal. Base value: {accent.normal}."
         },
         "highlight.normal": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The neutral highlight on windows: the focus ring, the mark of a checked check box and the line under the selected tab."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The neutral highlight on windows: the focus ring, the mark of a checked check box and the line under the selected tab. Base value: mix({ink}, {surface.window}, 0.9)."
         },
         "scene.highlight.normal": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button. Without a value it takes highlight.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button. Base value: mix({overlay.ink}, {overlay.shade}, 0.85)."
         },
         "destructive.normal": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of an action that deletes or ends something: the destructive button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of an action that deletes or ends something: the destructive button. Role."
         },
         "destructive.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a destructive button under the pointer and while it is pressed."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a destructive button under the pointer and while it is pressed. Base value: lighten({destructive.normal}, 0.05)."
         },
         "destructive.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a disabled destructive button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a disabled destructive button. Base value: alpha({destructive.normal}, 0.4)."
         },
         "control.background.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a control with no background at rest, under the pointer. For example a secondary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a control with no background at rest, under the pointer. For example a secondary button. Base value: alpha({ink}, 0.1)."
         },
         "control.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a control with no background, for example a secondary button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a control with no background, for example a secondary button. Base value: {border.normal}."
         },
         "control.border.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a secondary button under the pointer and while it is pressed. Without a value it takes control.border."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a secondary button under the pointer and while it is pressed. Base value: {border.strong}."
         },
         "control.border.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a disabled secondary button. Without a value it takes control.border."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a disabled secondary button. Base value: {border.faint}."
         },
         "control.text.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a disabled plain button or check box, and the text of a field that cannot be edited."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a disabled plain button or check box, and the text of a field that cannot be edited. Base value: alpha({ink}, 0.4)."
         },
         "control.icon": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The mark of a check box that is not checked, and the clear button of a field."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The mark of a check box that is not checked, and the clear button of a field. Base value: alpha({ink}, 0.6)."
         },
         "control.checked": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The mark of a check box that is checked. Without a value it takes highlight.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The mark of a check box that is checked. Base value: {highlight.normal}."
         },
         "button.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a plain button at rest, for example the Sort button of the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a plain button at rest, for example the Sort button of the inventory. Base value: alpha({ink}, 0.07)."
         },
         "button.background.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a plain button under the pointer and while it is pressed."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a plain button under the pointer and while it is pressed. Base value: alpha({ink}, 0.14)."
         },
         "button.background.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a disabled plain button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a disabled plain button. Base value: alpha({ink}, 0.03)."
         },
         "button.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a plain button at rest."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a plain button at rest. Base value: mix({ink}, {surface.window}, 0.24)."
         },
         "button.border.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a plain button under the pointer and while it is pressed."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a plain button under the pointer and while it is pressed. Base value: {border.strong}."
         },
         "button.border.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a disabled plain button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a disabled plain button. Base value: {border.faint}."
         },
         "field.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a text field."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a text field. Base value: {surface.field}."
         },
         "field.background.read-only": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a text field that cannot be edited."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a text field that cannot be edited. Base value: alpha({surface.field}, 0.12)."
         },
         "field.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a text field."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a text field. Base value: {border.normal}."
         },
         "field.border.read-only": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a text field that cannot be edited."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a text field that cannot be edited. Base value: {border.faint}."
         },
         "field.selection": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the selected text in a field."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the selected text in a field. Base value: alpha({highlight.normal}, 0.35)."
         },
         "scroll-bar.track": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The track of a scroll bar."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The track of a scroll bar. Base value: alpha({ink}, 0.05)."
         },
         "scroll-bar.thumb": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of a scroll bar that moves, at rest."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of a scroll bar that moves, at rest. Base value: alpha({ink}, 0.22)."
         },
         "scroll-bar.thumb.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of a scroll bar that moves, under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of a scroll bar that moves, under the pointer. Base value: alpha({ink}, 0.34)."
         },
         "scroll-bar.thumb.pressed": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of a scroll bar that moves, while it is dragged."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of a scroll bar that moves, while it is dragged. Base value: alpha({highlight.normal}, 0.7)."
         },
         "window.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of windows and popups."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of windows and popups. Base value: {surface.window}."
         },
         "window.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of windows and popups."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of windows and popups. Base value: mix({ink}, {surface.window}, 0.134)."
         },
         "window.header.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the title bar of a window, over the window background."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the title bar of a window, over the window background. Base value: alpha({ink}, 0.04)."
         },
         "window.header.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under the title bar of a window."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line under the title bar of a window. Base value: {window.border}."
         },
         "window.divider": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line above the footer of a window."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line above the footer of a window. Base value: {border.faint}."
         },
-        "shadow.window.color": {
+        "window.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under windows, for example the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under windows, for example the inventory. Base value: alpha({shadow}, 0.175)."
         },
-        "shadow.modal.color": {
+        "modal.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under a popup that blocks the screen, for example a confirm popup."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under a popup that blocks the screen, for example a confirm popup. Base value: alpha({shadow}, 0.25)."
         },
         "scrim": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Layer that dims the screen behind a popup that blocks the screen, and behind the game menu."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Layer that dims the screen behind a popup that blocks the screen, and behind the game menu. Base value: alpha({shadow}, 0.62)."
         },
         "focus.ring": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Ring around the control on a window that has the keyboard focus. Without a value it takes highlight.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Ring around the control on a window that has the keyboard focus. Base value: {highlight.normal}."
         },
-        "shadow.raised.color": {
+        "raised.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene. Base value: alpha({shadow}, 0.15)."
         },
         "control.background.toggled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a window control that is toggled on, for example the lock button of the inventory while the bag is locked."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a window control that is toggled on, for example the lock button of the inventory while the bag is locked. Base value: alpha({accent.normal}, 0.12)."
         },
         "dropdown.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a dropdown menu, for example the sort menu of the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a dropdown menu, for example the sort menu of the inventory. Base value: {surface.raised}."
         },
         "dropdown.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a dropdown menu."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a dropdown menu. Base value: mix({ink}, {surface.raised}, 0.13)."
         },
-        "shadow.dropdown.color": {
+        "dropdown.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under a dropdown menu."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under a dropdown menu. Base value: alpha({shadow}, 0.2)."
         },
         "scene.text.primary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Main text on scenes, for example the text in a scene field and a menu item under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Main text on scenes, for example the text in a scene field and a menu item under the pointer. Base value: {overlay.ink}."
         },
         "scene.accent.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Accent text on scenes, for example the title of the form that adds a server. Without a value it takes accent.text."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Accent text on scenes, for example the title of the form that adds a server. Base value: {overlay.accent}."
         },
         "scene.text.secondary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Second text on scenes, for example a menu item, a scene action and a field label at rest."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Second text on scenes, for example a menu item, a scene action and a field label at rest. Base value: alpha({overlay.ink}, 0.75)."
         },
         "scene.text.tertiary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Quiet text and icons on scenes, for example the detail line of a list row and the icon buttons in a row."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Quiet text and icons on scenes, for example the detail line of a list row and the icon buttons in a row. Base value: alpha({overlay.ink}, 0.6)."
         },
         "scene.text.placeholder": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Placeholder text in an empty field on a scene."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Placeholder text in an empty field on a scene. Base value: alpha({overlay.ink}, 0.5)."
         },
         "scene.text.disabled": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a disabled button on a scene, for example a disabled scene action or menu item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a disabled button on a scene, for example a disabled scene action or menu item. Base value: alpha({overlay.ink}, 0.3)."
         },
         "scene.field.text.read-only": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a scene field that cannot be edited."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a scene field that cannot be edited. Base value: alpha({overlay.ink}, 0.4)."
         },
         "scene.destructive.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item. Base value: {overlay.danger}."
         },
         "scene.control.background.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a control on a scene with no background at rest, under the pointer. For example the action row at the end of a list."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a control on a scene with no background at rest, under the pointer. For example the action row at the end of a list. Base value: alpha({overlay.ink}, 0.1)."
         },
         "scene.destructive.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the delete question under a list row."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the delete question under a list row. Base value: alpha(#781e16, 0.6)."
         },
-        "scene.control.destructive.background.hover": {
+        "scene.destructive.background.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a destructive icon button in a list row under the pointer, for example the delete button."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a destructive icon button in a list row under the pointer, for example the delete button. Base value: alpha(#b23a2c, 0.3)."
         },
         "scene.destructive.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the delete question under a list row."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the delete question under a list row. Base value: alpha({overlay.danger}, 0.5)."
         },
         "scene.field.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a text field on a scene, for example the login fields."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a text field on a scene, for example the login fields. Base value: alpha({overlay.shade}, 0.5)."
         },
         "scene.field.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under a text field on a scene."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line under a text field on a scene. Base value: alpha({overlay.ink}, 0.5)."
         },
         "scene.row.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a list row on a scene, for example a server row."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a list row on a scene, for example a server row. Base value: alpha({overlay.shade}, 0.42)."
         },
         "scene.row.background.selected": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the selected list row on a scene."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the selected list row on a scene. Base value: alpha(#3c300c, 0.55)."
         },
         "scene.row.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of list rows and of the search field on scenes."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of list rows and of the search field on scenes. Base value: alpha({overlay.ink}, 0.12)."
         },
         "scene.row.border.selected": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the selected list row on a scene."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the selected list row on a scene. Base value: alpha({overlay.accent}, 0.7)."
         },
         "scene.row.border.dashed": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Dashed border of the action row at the end of a list."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Dashed border of the action row at the end of a list. Base value: alpha({overlay.ink}, 0.4)."
         },
         "scene.scroll-bar.thumb": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of the scroll bar of a scene list that moves, at rest."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of the scroll bar of a scene list that moves, at rest. Base value: alpha({overlay.ink}, 0.35)."
         },
         "scene.scroll-bar.thumb.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of the scroll bar of a scene list that moves, under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of the scroll bar of a scene list that moves, under the pointer. Base value: alpha({overlay.ink}, 0.5)."
         },
         "scene.scroll-bar.thumb.pressed": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The part of the scroll bar of a scene list that moves, while it is dragged. Without a value it takes scroll-bar.thumb.pressed."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The part of the scroll bar of a scene list that moves, while it is dragged. Base value: {scroll-bar.thumb.pressed}."
         },
-        "shadow.selection-mark.color": {
+        "selection-mark.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the glow around the selection mark of a menu item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the glow around the selection mark of a menu item. Base value: alpha({accent.normal}, 0.2)."
         },
         "scene.text.error": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Error text on scenes, for example a wrong security code under the code fields."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Error text on scenes, for example a wrong security code under the code fields. Base value: {status.error}."
         },
         "scene.scrim": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Layer that dims a scene behind a form on the scene, the same role as scrim on windows. For example the security code form on the character select screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Layer that dims a scene behind a form on the scene, the same role as scrim on windows. For example the security code form on the character select screen. Base value: alpha(#040a10, 0.72)."
         },
         "scene.header.divider": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line between the account and the log out button at the top of the character select screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line between the account and the log out button at the top of the character select screen. Base value: alpha({overlay.ink}, 0.35)."
         },
-        "scene.server-line.name": {
+        "scene.server-line.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Server name in the line above a menu step and under the account name on the character select screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Server name in the line above a menu step and under the account name on the character select screen. Base value: #ffe69a."
         },
         "scene.form.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a form on a scene, for example the form that adds a server."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a form on a scene, for example the form that adds a server. Base value: alpha({overlay.shade}, 0.6)."
         },
         "scene.form.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a form on a scene. The title of the form uses accent.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a form on a scene. The title of the form uses accent.normal. Base value: alpha({overlay.accent}, 0.45)."
         },
         "scene.form.field.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a text field in a form on a scene. Without a value it takes scene.field.background."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a text field in a form on a scene. Base value: alpha(#000000, 0.25)."
         },
         "scene.form.field.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under a text field in a form on a scene. Without a value it takes scene.field.border."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line under a text field in a form on a scene. Base value: alpha({overlay.ink}, 0.45)."
         },
         "scene.stand-nameplate.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the nameplate over a character on the character select screen. Without a value it takes scene.row.background."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the nameplate over a character on the character select screen. Base value: alpha({overlay.shade}, 0.62)."
         },
         "scene.stand-nameplate.background.selected": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the nameplate over the selected character. Without a value it takes scene.row.background.selected."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the nameplate over the selected character. Base value: alpha({scene.row.background.selected}, 0.72)."
         },
         "scene.stand-nameplate.background.faded": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the nameplates of the other characters while a form is open on the character select screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the nameplates of the other characters while a form is open on the character select screen. Base value: alpha({overlay.shade}, 0.94)."
         },
         "scene.stand-nameplate.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the nameplate over a character on the character select screen. Without a value it takes scene.row.border."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the nameplate over a character on the character select screen. Base value: alpha({overlay.ink}, 0.16)."
         },
         "scene.stand-nameplate.border.selected": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the nameplate over the selected character. Without a value it takes scene.row.border.selected."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the nameplate over the selected character. Base value: alpha({overlay.accent}, 0.75)."
         },
         "scene.stand-nameplate.border.faded": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the nameplates of the other characters while a form is open on the character select screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the nameplates of the other characters while a form is open on the character select screen. Base value: alpha({overlay.ink}, 0.06)."
         },
-        "shadow.scene-text.color": {
+        "scene.text.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under large text on scenes, for example the step titles and the wordmark."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under large text on scenes, for example the step titles and the wordmark. Base value: alpha(#000000, 0.15)."
         },
-        "shadow.scene-text.small.color": {
+        "scene.text.shadow.small": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under small text on scenes, for example the server line and an error line."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under small text on scenes, for example the server line and an error line. Base value: alpha(#000000, 0.2)."
         },
         "world.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text over the 3D world, for example the name of a character on its nameplate. Without a value it takes scene.text.primary."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text over the 3D world, for example the name of a character on its nameplate. Base value: {scene.text.primary}."
         },
         "world.text.outline": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Outline of text over the 3D world. It keeps the text readable over any ground."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Outline of text over the 3D world. It keeps the text readable over any ground. Base value: #000000."
         },
         "world.text.guild": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Guild name and motto on a nameplate."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Guild name and motto on a nameplate. Base value: #f79f1f."
         },
         "world.bar.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Empty part of a bar over the 3D world, for example the health bar on a nameplate."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Empty part of a bar over the 3D world, for example the health bar on a nameplate. Base value: alpha(#000000, 0.57)."
         },
         "data.health.high": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar and health numbers on a nameplate at full health. The colour changes gradually to data.health.middle at half health."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Health bar at more than half health on the HUD, and at full health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health. Base value: #7ccf5a."
         },
         "data.health.middle": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar and health numbers on a nameplate at half health."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Health bar at half health or less on the HUD, and at half health on a nameplate. Base value: #f5b83d."
         },
         "data.health.low": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Health bar at low health on the HUD, the text DEAD, and the health bar at no health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health. Base value: #ff6b5e."
         },
         "hud.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Main text of the HUD: names, health numbers and the text of tips. Without a value it takes scene.text.primary."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Main text of the HUD: names, health numbers and the text of tips. Base value: {scene.text.primary}."
         },
         "hud.text.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Shadow under HUD text, so that it stays readable over the 3D world."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Shadow under HUD text, so that it stays readable over the 3D world. Base value: {scene.text.shadow}."
         },
         "hud.text.dead": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a dead player or party member."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a dead player or party member. Base value: #9aa4ab."
         },
         "hud.job.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Job name under the name of the player."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Job name under the name of the player. Base value: #7fb8e6."
         },
         "hud.vitals.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health numbers of a party member."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Health numbers of a party member. Base value: alpha({overlay.ink}, 0.85)."
         },
         "hud.vitals.text.maximum": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Maximum health next to the health of the player."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Maximum health next to the health of the player. Base value: alpha({overlay.ink}, 0.7)."
         },
         "hud.level.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Level of a party member and of the fairy. Without a value it takes scene.text.secondary."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Level of a party member and of the fairy. Base value: {scene.text.secondary}."
         },
         "hud.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a tip, and of the decline button of an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a tip, and of the decline button of an invite. Base value: alpha({overlay.ink}, 0.18)."
         },
         "hud.tip.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the tip that shows over a bar of the HUD."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the tip that shows over a bar of the HUD. Base value: alpha({overlay.shade}, 0.92)."
         },
         "hud.tip.text.key": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of the value in a tip, for example HP."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of the value in a tip, for example HP. Base value: #9fb3c2."
         },
         "hud.frame.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right. Base value: {overlay.shade}."
         },
         "hud.accent": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite. Base value: #f5c96a."
         },
         "hud.accent.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Accept button of an invite under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Accept button of an invite under the pointer. Base value: #ffd784."
         },
         "hud.accent.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text on the accept button of an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text on the accept button of an invite. Base value: #1d1606."
         },
         "hud.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Shadow under the portrait ring and under an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Shadow under the portrait ring and under an invite card. Base value: alpha(#000000, 0.15)."
         },
         "hud.portrait.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Disc behind a portrait, and the level hexagon."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Disc behind a portrait, and the level hexagon. Base value: #1d3450."
         },
         "hud.portrait.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the portrait disc and of the level hexagon."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the portrait disc and of the level hexagon. Base value: {overlay.ink}."
         },
         "hud.portrait.background.dead": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Disc behind the portrait of a dead character."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Disc behind the portrait of a dead character. Base value: #1e1e1e."
         },
         "hud.portrait.border.dead": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the portrait disc of a dead character."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the portrait disc of a dead character. Base value: alpha({overlay.ink}, 0.35)."
         },
         "hud.portrait.halo": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Halo around a portrait. A party leader has the colour hud.accent with the alpha of this colour."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Halo around a portrait. A party leader has the colour hud.accent with the alpha of this colour. Base value: alpha(#5ab4e6, 0.4)."
         },
         "hud.bar.track": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Empty part of a bar of the HUD."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Empty part of a bar of the HUD. Base value: alpha({overlay.ink}, 0.22)."
         },
         "hud.bar.track.experience": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Empty part of the experience line."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Empty part of the experience line. Base value: alpha({overlay.ink}, 0.18)."
         },
         "hud.bar.highlight": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Light line on the top edge of the health bar of the player."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Light line on the top edge of the health bar of the player. Base value: alpha({overlay.ink}, 0.28)."
         },
         "hud.fairy.orb.inner": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Centre of the orb of the fairy frame."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Centre of the orb of the fairy frame. Base value: #1d4a6b."
         },
         "hud.fairy.orb.outer": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Edge of the orb of the fairy frame."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Edge of the orb of the fairy frame. Base value: #0b2236."
         },
         "hud.fairy.orb.ring": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Ring around the orb of the fairy frame."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Ring around the orb of the fairy frame. Base value: {overlay.ink}."
         },
         "hud.invite.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of an invite card. Base value: alpha(#141517, 0.94)."
         },
         "hud.invite.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of an invite card. Base value: alpha({overlay.ink}, 0.12)."
         },
         "hud.invite.strip": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Strip with the title at the top of an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Strip with the title at the top of an invite card. Base value: alpha({overlay.ink}, 0.04)."
         },
-        "hud.invite.text": {
+        "hud.invite.text.primary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of an invite. Base value: alpha({overlay.ink}, 0.8)."
         },
         "hud.invite.text.secondary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Title in the strip of an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Title in the strip of an invite card. Base value: alpha({overlay.ink}, 0.69)."
         },
         "hud.invite.text.tertiary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Seconds left in the strip of an invite card."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Seconds left in the strip of an invite card. Base value: alpha({overlay.ink}, 0.54)."
         },
         "hud.invite.decline.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of the decline button of an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of the decline button of an invite. Base value: alpha({overlay.ink}, 0.92)."
         },
-        "hud.invite.decline.hover": {
+        "hud.invite.decline.background.hover": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Decline button of an invite under the pointer."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Decline button of an invite under the pointer. Base value: alpha({overlay.ink}, 0.06)."
         },
         "hud.invite.meter.fill": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Time left on an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Time left on an invite. Base value: alpha({overlay.ink}, 0.85)."
         },
         "hud.invite.meter.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Time that has passed on an invite."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Time that has passed on an invite. Base value: alpha({overlay.ink}, 0.08)."
         },
-        "data.hud.health.high": {
+        "hud.bar.trail": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar of the HUD at more than half health."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Part of the health bar that the character has just lost. Base value: alpha(#ffecbe, 0.9)."
         },
-        "data.hud.health.middle": {
+        "hud.bar.glow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar of the HUD at half health or less."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Glow under the health bar of the HUD at low health. Base value: alpha(#ff5a50, 0.43)."
         },
-        "data.hud.health.low": {
+        "data.mana": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Health bar of the HUD at low health, and the text DEAD."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Mana bar of the HUD. Base value: #4f8de6."
         },
-        "data.hud.health.trail": {
+        "data.experience": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Part of the health bar that the character has just lost."
-        },
-        "data.hud.health.glow": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Glow under the health bar of the HUD at low health."
-        },
-        "data.hud.mana": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Mana bar of the HUD."
-        },
-        "data.hud.experience": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Experience line and experience percent of the HUD."
-        },
-        "data.hud.stamina": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Stamina bar of the fairy and its name in the tip."
-        },
-        "data.hud.growth": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Growth bar of the fairy and its name in the tip."
-        },
-        "data.hud.growth.full": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Growth bar, background and glow of the fairy when growth is full."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Experience line and experience percent of the HUD. Base value: #f5c96a."
         },
         "text.tertiary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected. Base value: alpha({ink}, 0.6)."
         },
         "inventory.character-preview.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the character preview between the two gear columns of the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the character preview between the two gear columns of the inventory. Base value: alpha({ink}, 0.05)."
         },
         "inventory.divider": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line between the gear and the bags of the inventory, and the line above the currency row."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line between the gear and the bags of the inventory, and the line above the currency row. Base value: {border.faint}."
         },
         "inventory.tab.indicator": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under the selected tab of the inventory, for example Gear. Without a value it takes highlight.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line under the selected tab of the inventory, for example Gear. Base value: {highlight.normal}."
         },
         "bag-unlock-form.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the bag unlock form while the bag is locked. Its text uses accent.normal."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the bag unlock form while the bag is locked. Its text uses accent.normal. Base value: alpha({accent.normal}, 0.07)."
         },
         "bag-unlock-form.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under the bag unlock form while the bag is locked."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line under the bag unlock form while the bag is locked. Base value: mix({accent.normal}, {surface.window}, 0.24)."
         },
         "item-cell.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of an item cell in the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of an item cell in the inventory. Base value: alpha({ink}, 0.05)."
         },
         "item-cell.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of an item cell in the inventory."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of an item cell in the inventory. Base value: {window.border}."
         },
         "item-cell.slot-icon": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Icon of the slot in an empty equipment cell, for example a ring in the ring cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Icon of the slot in an empty equipment cell, for example a ring in the ring cell. Base value: alpha({ink}, 0.22)."
         },
         "item-cell.overlay.blocked": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Diagonal lines over a bag cell that is blocked, past the size of the bag."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Diagonal lines over a bag cell that is blocked, past the size of the bag. Base value: alpha({ink}, 0.05)."
         },
         "item-cell.cooldown.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Layer that rises over an item cell while the item cannot be used again."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Layer that rises over an item cell while the item cannot be used again. Base value: alpha(#000000, 0.55)."
         },
         "item-cell.count.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Stack count in the corner of an item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Stack count in the corner of an item cell. Base value: #ffffff."
         },
-        "shadow.item-cell.count.color": {
+        "item-cell.count.shadow": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under the stack count of an item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Colour of the shadow under the stack count of an item cell. Base value: alpha(#000000, 0.5)."
         },
         "item-cell.tint.faded": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them. Base value: alpha(#ffffff, 0.35)."
         },
         "item-cell.icon.expired": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Tint over the grey icon of an item whose time limit has ended."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Tint over the grey icon of an item whose time limit has ended. Base value: #b3b3b3."
         },
         "item-tooltip.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of an item tooltip. Base value: alpha(#0c1822, 0.94)."
         },
         "item-tooltip.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of an item tooltip."
-        },
-        "shadow.item-tooltip.color": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Colour of the shadow under an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of an item tooltip. Base value: #5b7f8e."
         },
         "item-tooltip.text.primary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Main text in an item tooltip, for example a stat row and the level chip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Main text in an item tooltip, for example a stat row and the level chip. Base value: #e8eef3."
         },
         "item-tooltip.text.secondary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Second text in an item tooltip, for example the description, a requirement row and the item type chips."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Second text in an item tooltip, for example the description, a requirement row and the item type chips. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.87)."
         },
         "item-tooltip.text.tertiary": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Third text in an item tooltip, for example the type line under the name, an empty socket and the gem level list."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Third text in an item tooltip, for example the type line under the name, an empty socket and the gem level list. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.65)."
         },
         "item-tooltip.text.label": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Keys in the footer of an item tooltip, for example Trade value."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Keys in the footer of an item tooltip, for example Trade value. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.72)."
         },
         "item-tooltip.text.bonus": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Bonus rows in an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Bonus rows in an item tooltip. Base value: #9ccfff."
         },
         "item-tooltip.text.warning": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Warning text in an item tooltip, for example a worn durability and the last day of an item with a time limit."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Warning text in an item tooltip, for example a worn durability and the last day of an item with a time limit. Base value: {status.warning}."
         },
         "item-tooltip.text.error": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item and the Can't chips."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item and the Can't chips. Base value: {status.error}."
         },
         "item-tooltip.text.success": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The time left of an item with a time limit, in an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The time left of an item with a time limit, in an item tooltip. Base value: {status.success}."
         },
         "item-tooltip.text.locked": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The Locked line at the end of the tooltip of a locked item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The Locked line at the end of the tooltip of a locked item. Base value: #ffa500."
         },
         "item-tooltip.gem-level.text.current": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The current level in the gem level list of a gem tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The current level in the gem level list of a gem tooltip. Base value: #ffffff."
         },
         "item-tooltip.socket.bonus": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Bonus of a gem in a socket, in an item tooltip. The gem name uses the colour of the gem."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Bonus of a gem in a socket, in an item tooltip. The gem name uses the colour of the gem. Base value: #8ee6a8."
         },
         "item-tooltip.socket.ring": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Ring of an empty socket in an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Ring of an empty socket in an item tooltip. Base value: alpha(#f0a8e0, 0.65)."
         },
         "item-tooltip.divider": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line above the footer of an item tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Line above the footer of an item tooltip. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.13)."
         },
         "item-tooltip.level-chip.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of the level chip next to the item name."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of the level chip next to the item name. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.3)."
         },
         "item-tooltip.item-type-chip.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of an item type chip in the tooltip of a gem, for example the chip of a sword that the gem fits into."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of an item type chip in the tooltip of a gem, for example the chip of a sword that the gem fits into. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.24)."
         },
         "item-tooltip.equipped-chip.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the Equipped chip at the top of the tooltip of an equipped item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the Equipped chip at the top of the tooltip of an equipped item. Base value: mix({item-tooltip.text.primary}, {item-tooltip.background}, 0.14)."
         },
         "item-tooltip.equipped-chip.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of the Equipped chip at the top of the tooltip of an equipped item."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of the Equipped chip at the top of the tooltip of an equipped item. Base value: {item-tooltip.text.secondary}."
         },
         "item-tooltip.restriction-chip.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a Can't chip in an item tooltip, for example Can't trade. Its text uses item-tooltip.text.error."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a Can't chip in an item tooltip, for example Can't trade. Its text uses item-tooltip.text.error. Base value: mix({status.error}, {item-tooltip.background}, 0.16)."
         },
         "data.rarity.white": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a common item in its tooltip, and the name of a blocked bag slot."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a common item in its tooltip, and the name of a blocked bag slot. Base value: #ffffff."
         },
         "data.rarity.grey": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of an item of the lowest rarity in its tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of an item of the lowest rarity in its tooltip. Base value: #c1c1c1."
         },
         "data.rarity.green": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a green rarity item in its tooltip, and the mark on its item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a green rarity item in its tooltip, and the mark on its item cell. Base value: #a2e13e."
         },
         "data.rarity.purple": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a purple rarity item in its tooltip, and the mark on its item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a purple rarity item in its tooltip, and the mark on its item cell. Base value: #d68aff."
         },
         "data.rarity.red-orange": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a red-orange rarity item in its tooltip, and the mark on its item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a red-orange rarity item in its tooltip, and the mark on its item cell. Base value: #ff6440."
         },
         "data.rarity.gold": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a gold rarity item in its tooltip, and the mark on its item cell."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a gold rarity item in its tooltip, and the mark on its item cell. Base value: #ffcc12."
         },
         "data.quest-item": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of a quest item in its tooltip."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of a quest item in its tooltip. Base value: #8cc8ff."
         },
         "data.fairy.stamina": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Stamina row in the tooltip of a fairy."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Stamina bar of the fairy in the HUD and its name in the tip, and the stamina row in the tooltip of a fairy. Base value: #8fd6c4."
         },
         "data.fairy.growth": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Growth row in the tooltip of a fairy while the growth is not full."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Growth bar of the fairy in the HUD and its name in the tip, and the growth row in the tooltip of a fairy while the growth is not full. Base value: #f0a03c."
         },
         "data.fairy.growth.full": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Growth row in the tooltip of a fairy when the growth is full."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Growth bar, background and glow of the fairy in the HUD when growth is full, and the growth row in the tooltip of a fairy. Base value: #7ccf5a."
         },
         "data.zone.safe": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Safe zone word on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Safe zone word on the loading screen. Base value: #8ef0b0."
         },
         "data.zone.battle": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "PK zone and battle zone word on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "PK zone and battle zone word on the loading screen. Base value: #ffb0a4."
         },
         "data.zone.city": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "City word on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "City word on the loading screen. Base value: #3d9be0."
         },
         "data.zone.field": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Field word on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Field word on the loading screen. Base value: #e0b25a."
         },
         "loading.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of the loading screen. Base value: #081a26."
         },
         "loading.bar.track": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Empty part of the progress bar on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Empty part of the progress bar on the loading screen. Base value: alpha({overlay.ink}, 0.16)."
         },
         "loading.bar.fill": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Filled part of the progress bar on the loading screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Filled part of the progress bar on the loading screen, and the diamond that pulses on the loading screen and in the busy indicator, with its glow. Base value: {overlay.accent}."
         },
         "loading.bar.fill.failed": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Filled part of the progress bar when the loading fails."
-        },
-        "loading.diamond": {
-          "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The diamond that pulses on the loading screen and in the busy indicator, and its glow."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Filled part of the progress bar when the loading fails. Base value: alpha({overlay.ink}, 0.55)."
         },
         "loading.text.stage": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Name of the loading stage under the progress bar, for example Loading models."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Name of the loading stage under the progress bar, for example Loading models. Base value: alpha({overlay.ink}, 0.55)."
         },
         "loading.text.zone": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The dot between the zone type and the zone rule on the loading screen. The zone words use the data.zone colours."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "The dot between the zone type and the zone rule on the loading screen. The zone words use the data.zone colours. Base value: alpha({overlay.ink}, 0.62)."
         },
         "toast.background": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Background of a toast, the short message at the top of the screen."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Background of a toast, the short message at the top of the screen. Base value: alpha({overlay.shade}, 0.85)."
         },
         "toast.border": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Border of a toast."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Border of a toast. Base value: alpha({overlay.accent}, 0.5)."
         },
         "toast.text": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a toast. Without a value it takes scene.text.primary."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Text of a toast. Base value: {scene.text.primary}."
         },
         "debug.fps.outline": {
           "type": "string",
-          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Outline of the frame rate text in the debug overlay."
+          "pattern": "^\\s*(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}|(alpha|mix|lighten|darken)\\s*\\(.*\\))\\s*$",
+          "description": "Outline of the frame rate text in the debug overlay. Base value: alpha(#000000, 0.6)."
         }
       }
     },
@@ -1612,29 +1639,6 @@
             }
           },
           "description": "Offset and outline size of the shadow under small text on scenes, in pixels."
-        },
-        "shadow.item-tooltip": {
-          "type": "object",
-          "required": [
-            "offset",
-            "size"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "offset": {
-              "type": "array",
-              "items": {
-                "type": "number"
-              },
-              "minItems": 2,
-              "maxItems": 2
-            },
-            "size": {
-              "type": "integer",
-              "minimum": 0
-            }
-          },
-          "description": "Offset and size of the shadow under an item tooltip, in pixels."
         },
         "shadow.item-cell.count": {
           "type": "object",

@@ -51,11 +51,11 @@ public class ToastStyleTests
     }
 
     [TestCase]
-    public async Task The_busy_indicator_diamond_and_its_glow_take_the_loading_diamond_colour()
+    public async Task The_busy_indicator_diamond_and_its_glow_take_the_loading_bar_fill_colour()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var color = loaded!.Theme.Get(ThemeRegistry.LoadingDiamond);
+        var color = loaded!.Theme.Get(ThemeRegistry.LoadingBarFill);
         var glow = (StyleBoxTexture)theme.GetStylebox("panel", BusyIndicatorStyle.Glow);
         var gradient = ((GradientTexture2D)glow.Texture).Gradient;
 

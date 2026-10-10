@@ -5,6 +5,66 @@ namespace Top.Client.UI.Theming;
 
 public static class ThemeRegistry
 {
+    public static readonly ColorKey Ink = new(
+        "ink",
+        "Colour of text and icons on windows. The text steps are this colour in different alphas.");
+
+    public static readonly ColorKey SurfaceWindow = new(
+        "surface.window",
+        "Background of windows, for example the inventory. Borders on windows mix ink into this colour.");
+
+    public static readonly ColorKey SurfaceField = new(
+        "surface.field",
+        "Background of a field on a window.");
+
+    public static readonly ColorKey SurfaceRaised = new(
+        "surface.raised",
+        "Background of a panel that shows above a window, for example a dropdown menu.");
+
+    public static readonly ColorKey Shadow = new(
+        "shadow",
+        "Colour of shadows under windows and of the scrim. The shadow keys are this colour in different alphas.");
+
+    public static readonly ColorKey StatusError = new(
+        "status.error",
+        "Error text on windows, for example a requirement that the character does not meet.");
+
+    public static readonly ColorKey StatusWarning = new(
+        "status.warning",
+        "Warning text on windows, for example a worn durability.");
+
+    public static readonly ColorKey StatusSuccess = new(
+        "status.success",
+        "Success text on windows, for example the time left of an item with a time limit.");
+
+    public static readonly ColorKey OverlayInk = new(
+        "overlay.ink",
+        "Colour of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this colour in different alphas.");
+
+    public static readonly ColorKey OverlayShade = new(
+        "overlay.shade",
+        "Dark colour of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this colour in different alphas.");
+
+    public static readonly ColorKey OverlayAccent = new(
+        "overlay.accent",
+        "Accent colour over the 3D world and on scenes, for example the border of a selected row, the border of a toast and the progress bar of the loading screen.");
+
+    public static readonly ColorKey OverlayDanger = new(
+        "overlay.danger",
+        "Colour of a destructive action on scenes, for example the text and the border of a Delete button.");
+
+    public static readonly ColorKey BorderFaint = new(
+        "border.faint",
+        "Weakest border step: disabled and read-only borders, and dividers. Not a role: the other border keys follow it.");
+
+    public static readonly ColorKey BorderNormal = new(
+        "border.normal",
+        "Normal border step: borders of secondary buttons and fields at rest. Not a role: the other border keys follow it.");
+
+    public static readonly ColorKey BorderStrong = new(
+        "border.strong",
+        "Strongest border step: borders under the pointer. Not a role: the other border keys follow it.");
+
     public static readonly ColorKey TextPrimary = new(
         "text.primary",
         "Main text on windows. The text of a secondary button under the pointer.");
@@ -55,8 +115,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey AccentText = new(
         "accent.text",
-        "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal.",
-        AccentNormal);
+        "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal.");
 
     public static readonly ColorKey HighlightNormal = new(
         "highlight.normal",
@@ -64,8 +123,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneHighlightNormal = new(
         "scene.highlight.normal",
-        "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button.",
-        HighlightNormal);
+        "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button.");
 
     public static readonly ColorKey DestructiveNormal = new(
         "destructive.normal",
@@ -89,13 +147,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlBorderHover = new(
         "control.border.hover",
-        "Border of a secondary button under the pointer and while it is pressed.",
-        ControlBorder);
+        "Border of a secondary button under the pointer and while it is pressed.");
 
     public static readonly ColorKey ControlBorderDisabled = new(
         "control.border.disabled",
-        "Border of a disabled secondary button.",
-        ControlBorder);
+        "Border of a disabled secondary button.");
 
     public static readonly ColorKey ControlTextDisabled = new(
         "control.text.disabled",
@@ -107,8 +163,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlChecked = new(
         "control.checked",
-        "The mark of a check box that is checked.",
-        HighlightNormal);
+        "The mark of a check box that is checked.");
 
     public static readonly ColorKey ButtonBackground = new(
         "button.background",
@@ -191,11 +246,11 @@ public static class ThemeRegistry
         "Line above the footer of a window.");
 
     public static readonly ColorKey WindowShadowColor = new(
-        "shadow.window.color",
+        "window.shadow",
         "Colour of the shadow under windows, for example the inventory.");
 
     public static readonly ColorKey ModalShadowColor = new(
-        "shadow.modal.color",
+        "modal.shadow",
         "Colour of the shadow under a popup that blocks the screen, for example a confirm popup.");
 
     public static readonly ColorKey Scrim = new(
@@ -204,11 +259,10 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control on a window that has the keyboard focus.",
-        HighlightNormal);
+        "Ring around the control on a window that has the keyboard focus.");
 
     public static readonly ColorKey RaisedShadowColor = new(
-        "shadow.raised.color",
+        "raised.shadow",
         "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene.");
 
     public static readonly ColorKey ControlBackgroundToggled = new(
@@ -224,7 +278,7 @@ public static class ThemeRegistry
         "Border of a dropdown menu.");
 
     public static readonly ColorKey DropdownShadowColor = new(
-        "shadow.dropdown.color",
+        "dropdown.shadow",
         "Colour of the shadow under a dropdown menu.");
 
     public static readonly ColorKey SceneTextPrimary = new(
@@ -233,8 +287,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneAccentText = new(
         "scene.accent.text",
-        "Accent text on scenes, for example the title of the form that adds a server.",
-        AccentText);
+        "Accent text on scenes, for example the title of the form that adds a server.");
 
     public static readonly ColorKey SceneTextSecondary = new(
         "scene.text.secondary",
@@ -268,8 +321,8 @@ public static class ThemeRegistry
         "scene.destructive.background",
         "Background of the delete question under a list row.");
 
-    public static readonly ColorKey SceneControlDestructiveBackgroundHover = new(
-        "scene.control.destructive.background.hover",
+    public static readonly ColorKey SceneDestructiveBackgroundHover = new(
+        "scene.destructive.background.hover",
         "Background of a destructive icon button in a list row under the pointer, for example the delete button.");
 
     public static readonly ColorKey SceneDestructiveBorder = new(
@@ -314,11 +367,10 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneScrollBarThumbPressed = new(
         "scene.scroll-bar.thumb.pressed",
-        "The part of the scroll bar of a scene list that moves, while it is dragged.",
-        ScrollBarThumbPressed);
+        "The part of the scroll bar of a scene list that moves, while it is dragged.");
 
     public static readonly ColorKey SelectionMarkShadowColor = new(
-        "shadow.selection-mark.color",
+        "selection-mark.shadow",
         "Colour of the glow around the selection mark of a menu item.");
 
     public static readonly ColorKey SceneTextError = new(
@@ -333,8 +385,8 @@ public static class ThemeRegistry
         "scene.header.divider",
         "Line between the account and the log out button at the top of the character select screen.");
 
-    public static readonly ColorKey SceneServerLineName = new(
-        "scene.server-line.name",
+    public static readonly ColorKey SceneServerLineText = new(
+        "scene.server-line.text",
         "Server name in the line above a menu step and under the account name on the character select screen.");
 
     public static readonly ColorKey SceneFormBackground = new(
@@ -347,23 +399,19 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneFormFieldBackground = new(
         "scene.form.field.background",
-        "Background of a text field in a form on a scene.",
-        SceneFieldBackground);
+        "Background of a text field in a form on a scene.");
 
     public static readonly ColorKey SceneFormFieldBorder = new(
         "scene.form.field.border",
-        "Line under a text field in a form on a scene.",
-        SceneFieldBorder);
+        "Line under a text field in a form on a scene.");
 
     public static readonly ColorKey SceneStandNameplateBackground = new(
         "scene.stand-nameplate.background",
-        "Background of the nameplate over a character on the character select screen.",
-        SceneRowBackground);
+        "Background of the nameplate over a character on the character select screen.");
 
     public static readonly ColorKey SceneStandNameplateBackgroundSelected = new(
         "scene.stand-nameplate.background.selected",
-        "Background of the nameplate over the selected character.",
-        SceneRowBackgroundSelected);
+        "Background of the nameplate over the selected character.");
 
     public static readonly ColorKey SceneStandNameplateBackgroundFaded = new(
         "scene.stand-nameplate.background.faded",
@@ -371,30 +419,27 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneStandNameplateBorder = new(
         "scene.stand-nameplate.border",
-        "Border of the nameplate over a character on the character select screen.",
-        SceneRowBorder);
+        "Border of the nameplate over a character on the character select screen.");
 
     public static readonly ColorKey SceneStandNameplateBorderSelected = new(
         "scene.stand-nameplate.border.selected",
-        "Border of the nameplate over the selected character.",
-        SceneRowBorderSelected);
+        "Border of the nameplate over the selected character.");
 
     public static readonly ColorKey SceneStandNameplateBorderFaded = new(
         "scene.stand-nameplate.border.faded",
         "Border of the nameplates of the other characters while a form is open on the character select screen.");
 
     public static readonly ColorKey SceneTextShadowColor = new(
-        "shadow.scene-text.color",
+        "scene.text.shadow",
         "Colour of the shadow under large text on scenes, for example the step titles and the wordmark.");
 
     public static readonly ColorKey SceneTextSmallShadowColor = new(
-        "shadow.scene-text.small.color",
+        "scene.text.shadow.small",
         "Colour of the shadow under small text on scenes, for example the server line and an error line.");
 
     public static readonly ColorKey WorldText = new(
         "world.text",
-        "Text over the 3D world, for example the name of a character on its nameplate.",
-        SceneTextPrimary);
+        "Text over the 3D world, for example the name of a character on its nameplate.");
 
     public static readonly ColorKey WorldTextOutline = new(
         "world.text.outline",
@@ -410,20 +455,19 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HealthHigh = new(
         "data.health.high",
-        "Health bar and health numbers on a nameplate at full health. The colour changes gradually to data.health.middle at half health.");
+        "Health bar at more than half health on the HUD, and at full health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health.");
 
     public static readonly ColorKey HealthMiddle = new(
         "data.health.middle",
-        "Health bar and health numbers on a nameplate at half health.");
+        "Health bar at half health or less on the HUD, and at half health on a nameplate.");
 
     public static readonly ColorKey HealthLow = new(
         "data.health.low",
-        "Health bar and health numbers on a nameplate at no health. The colour changes gradually to data.health.middle at half health.");
+        "Health bar at low health on the HUD, the text DEAD, and the health bar at no health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health.");
 
     public static readonly ColorKey HudText = new(
         "hud.text",
-        "Main text of the HUD: names, health numbers and the text of tips.",
-        SceneTextPrimary);
+        "Main text of the HUD: names, health numbers and the text of tips.");
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
@@ -447,8 +491,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudLevelText = new(
         "hud.level.text",
-        "Level of a party member and of the fairy.",
-        SceneTextSecondary);
+        "Level of a party member and of the fairy.");
 
     public static readonly ColorKey HudBorder = new(
         "hud.border",
@@ -538,8 +581,8 @@ public static class ThemeRegistry
         "hud.invite.strip",
         "Strip with the title at the top of an invite card.");
 
-    public static readonly ColorKey HudInviteText = new(
-        "hud.invite.text",
+    public static readonly ColorKey HudInviteTextPrimary = new(
+        "hud.invite.text.primary",
         "Text of an invite.");
 
     public static readonly ColorKey HudInviteTextSecondary = new(
@@ -554,8 +597,8 @@ public static class ThemeRegistry
         "hud.invite.decline.text",
         "Text of the decline button of an invite.");
 
-    public static readonly ColorKey HudInviteDeclineHover = new(
-        "hud.invite.decline.hover",
+    public static readonly ColorKey HudInviteDeclineBackgroundHover = new(
+        "hud.invite.decline.background.hover",
         "Decline button of an invite under the pointer.");
 
     public static readonly ColorKey HudInviteMeterFill = new(
@@ -566,45 +609,21 @@ public static class ThemeRegistry
         "hud.invite.meter.background",
         "Time that has passed on an invite.");
 
-    public static readonly ColorKey HudHealthHigh = new(
-        "data.hud.health.high",
-        "Health bar of the HUD at more than half health.");
-
-    public static readonly ColorKey HudHealthMiddle = new(
-        "data.hud.health.middle",
-        "Health bar of the HUD at half health or less.");
-
-    public static readonly ColorKey HudHealthLow = new(
-        "data.hud.health.low",
-        "Health bar of the HUD at low health, and the text DEAD.");
-
-    public static readonly ColorKey HudHealthTrail = new(
-        "data.hud.health.trail",
+    public static readonly ColorKey HudBarTrail = new(
+        "hud.bar.trail",
         "Part of the health bar that the character has just lost.");
 
-    public static readonly ColorKey HudHealthGlow = new(
-        "data.hud.health.glow",
+    public static readonly ColorKey HudBarGlow = new(
+        "hud.bar.glow",
         "Glow under the health bar of the HUD at low health.");
 
-    public static readonly ColorKey HudMana = new(
-        "data.hud.mana",
+    public static readonly ColorKey Mana = new(
+        "data.mana",
         "Mana bar of the HUD.");
 
-    public static readonly ColorKey HudExperience = new(
-        "data.hud.experience",
+    public static readonly ColorKey Experience = new(
+        "data.experience",
         "Experience line and experience percent of the HUD.");
-
-    public static readonly ColorKey HudStamina = new(
-        "data.hud.stamina",
-        "Stamina bar of the fairy and its name in the tip.");
-
-    public static readonly ColorKey HudGrowth = new(
-        "data.hud.growth",
-        "Growth bar of the fairy and its name in the tip.");
-
-    public static readonly ColorKey HudGrowthFull = new(
-        "data.hud.growth.full",
-        "Growth bar, background and glow of the fairy when growth is full.");
 
     public static readonly ColorKey TextTertiary = new(
         "text.tertiary",
@@ -620,8 +639,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey InventoryTabIndicator = new(
         "inventory.tab.indicator",
-        "Line under the selected tab of the inventory, for example Gear.",
-        HighlightNormal);
+        "Line under the selected tab of the inventory, for example Gear.");
 
     public static readonly ColorKey BagUnlockFormBackground = new(
         "bag-unlock-form.background",
@@ -656,7 +674,7 @@ public static class ThemeRegistry
         "Stack count in the corner of an item cell.");
 
     public static readonly ColorKey ItemCellCountShadowColor = new(
-        "shadow.item-cell.count.color",
+        "item-cell.count.shadow",
         "Colour of the shadow under the stack count of an item cell.");
 
     public static readonly ColorKey ItemCellTintFaded = new(
@@ -674,10 +692,6 @@ public static class ThemeRegistry
     public static readonly ColorKey ItemTooltipBorder = new(
         "item-tooltip.border",
         "Border of an item tooltip.");
-
-    public static readonly ColorKey ItemTooltipShadowColor = new(
-        "shadow.item-tooltip.color",
-        "Colour of the shadow under an item tooltip.");
 
     public static readonly ColorKey ItemTooltipTextPrimary = new(
         "item-tooltip.text.primary",
@@ -781,15 +795,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FairyStamina = new(
         "data.fairy.stamina",
-        "Stamina row in the tooltip of a fairy.");
+        "Stamina bar of the fairy in the HUD and its name in the tip, and the stamina row in the tooltip of a fairy.");
 
     public static readonly ColorKey FairyGrowth = new(
         "data.fairy.growth",
-        "Growth row in the tooltip of a fairy while the growth is not full.");
+        "Growth bar of the fairy in the HUD and its name in the tip, and the growth row in the tooltip of a fairy while the growth is not full.");
 
     public static readonly ColorKey FairyGrowthFull = new(
         "data.fairy.growth.full",
-        "Growth row in the tooltip of a fairy when the growth is full.");
+        "Growth bar, background and glow of the fairy in the HUD when growth is full, and the growth row in the tooltip of a fairy.");
 
     public static readonly ColorKey ZoneSafe = new(
         "data.zone.safe",
@@ -817,15 +831,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LoadingBarFill = new(
         "loading.bar.fill",
-        "Filled part of the progress bar on the loading screen.");
+        "Filled part of the progress bar on the loading screen, and the diamond that pulses on the loading screen and in the busy indicator, with its glow.");
 
     public static readonly ColorKey LoadingBarFillFailed = new(
         "loading.bar.fill.failed",
         "Filled part of the progress bar when the loading fails.");
-
-    public static readonly ColorKey LoadingDiamond = new(
-        "loading.diamond",
-        "The diamond that pulses on the loading screen and in the busy indicator, and its glow.");
 
     public static readonly ColorKey LoadingTextStage = new(
         "loading.text.stage",
@@ -845,8 +855,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ToastText = new(
         "toast.text",
-        "Text of a toast.",
-        SceneTextPrimary);
+        "Text of a toast.");
 
     public static readonly ColorKey DebugFpsOutline = new(
         "debug.fps.outline",
@@ -1046,16 +1055,14 @@ public static class ThemeRegistry
         "shadow.hud-portrait.party",
         "Offset and size of the shadow around the portrait of a party frame, in pixels.");
 
-    public static readonly ShadowKey ItemTooltipShadow = new(
-        "shadow.item-tooltip",
-        "Offset and size of the shadow under an item tooltip, in pixels.");
-
     public static readonly ShadowKey ItemCellCountShadow = new(
         "shadow.item-cell.count",
         "Offset and outline size of the shadow under the stack count of an item cell, in pixels.");
 
     public static readonly IReadOnlyList<ThemeKey> All =
     [
+        Ink, SurfaceWindow, SurfaceField, SurfaceRaised, Shadow, BorderFaint, BorderNormal, BorderStrong, StatusError, StatusWarning, StatusSuccess,
+        OverlayInk, OverlayShade, OverlayAccent, OverlayDanger,
         TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
         TextOnAccent, TextOnAccentDisabled, TextOnDestructive, TextOnDestructiveDisabled,
         AccentNormal, AccentHover, AccentDisabled, AccentText, HighlightNormal, SceneHighlightNormal,
@@ -1072,12 +1079,12 @@ public static class ThemeRegistry
         ControlBackgroundToggled, DropdownBackground, DropdownBorder, DropdownShadowColor,
         SceneTextPrimary, SceneAccentText, SceneTextSecondary, SceneTextTertiary, SceneTextPlaceholder, SceneTextDisabled,
         SceneFieldTextReadOnly, SceneDestructiveText, SceneControlBackgroundHover,
-        SceneDestructiveBackground, SceneControlDestructiveBackgroundHover, SceneDestructiveBorder,
+        SceneDestructiveBackground, SceneDestructiveBackgroundHover, SceneDestructiveBorder,
         SceneFieldBackground, SceneFieldBorder,
         SceneRowBackground, SceneRowBackgroundSelected, SceneRowBorder, SceneRowBorderSelected, SceneRowBorderDashed,
         SceneScrollBarThumb, SceneScrollBarThumbHover, SceneScrollBarThumbPressed,
         SelectionMarkShadowColor,
-        SceneTextError, SceneScrim, SceneHeaderDivider, SceneServerLineName,
+        SceneTextError, SceneScrim, SceneHeaderDivider, SceneServerLineText,
         SceneFormBackground, SceneFormBorder, SceneFormFieldBackground, SceneFormFieldBorder,
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
@@ -1088,15 +1095,14 @@ public static class ThemeRegistry
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
         HudPortraitBackground, HudPortraitBorder, HudPortraitBackgroundDead, HudPortraitBorderDead, HudPortraitHalo,
         HudBarTrack, HudBarTrackExperience, HudBarHighlight, HudFairyOrbInner, HudFairyOrbOuter, HudFairyOrbRing,
-        HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteText, HudInviteTextSecondary, HudInviteTextTertiary,
-        HudInviteDeclineText, HudInviteDeclineHover, HudInviteMeterFill, HudInviteMeterBackground, HudHealthHigh,
-        HudHealthMiddle, HudHealthLow, HudHealthTrail, HudHealthGlow, HudMana, HudExperience, HudStamina, HudGrowth,
-        HudGrowthFull,
+        HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteTextPrimary, HudInviteTextSecondary, HudInviteTextTertiary,
+        HudInviteDeclineText, HudInviteDeclineBackgroundHover, HudInviteMeterFill, HudInviteMeterBackground,
+        HudBarTrail, HudBarGlow, Mana, Experience,
         TextTertiary, InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
         BagUnlockFormBackground, BagUnlockFormBorder,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconExpired,
-        ItemTooltipBackground, ItemTooltipBorder, ItemTooltipShadowColor,
+        ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
         ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,
         ItemTooltipTextLocked, ItemTooltipGemLevelTextCurrent, ItemTooltipSocketBonus, ItemTooltipSocketRing,
@@ -1105,14 +1111,14 @@ public static class ThemeRegistry
         RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
-        LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingDiamond, LoadingTextStage,
+        LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,
         LoadingTextZone, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
         Body, Mono, Caps, Display, World,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,
         RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,
         HudInviteShadow, HudPortraitShadow, HudPartyPortraitShadow, SceneTextShadow,
-        SceneTextSmallShadow, ItemTooltipShadow, ItemCellCountShadow,
+        SceneTextSmallShadow, ItemCellCountShadow,
         CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
         CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed

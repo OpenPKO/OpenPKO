@@ -35,6 +35,6 @@ public static class RowIconButtonStyle
         theme.SetTypeVariation(DestructiveButton, Button);
         ButtonStateStyle.SetHoverTextColor(theme, DestructiveButton, context.Get(ThemeRegistry.SceneDestructiveText));
         ButtonStateStyle.SetHoverBox(theme, DestructiveButton,
-            StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlDestructiveBackgroundHover), radius));
+            StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneDestructiveBackgroundHover), radius));
     }
 }

@@ -161,7 +161,6 @@ public static class ItemTooltipStyle
 
     private static void BuildPanels(Theme theme, ThemeContext context)
     {
-        var shadow = context.Get(ThemeRegistry.ItemTooltipShadow);
         var panel = StyleBoxFactory.CreateBordered(
             context.Get(ThemeRegistry.ItemTooltipBackground),
             context.Get(ThemeRegistry.ItemTooltipBorder),
@@ -169,10 +168,6 @@ public static class ItemTooltipStyle
             context.Get(ThemeRegistry.ItemTooltipRadius),
             ContentMargin,
             ContentMargin);
-
-        panel.ShadowColor = context.Get(ThemeRegistry.ItemTooltipShadowColor);
-        panel.ShadowSize = shadow.Size;
-        panel.ShadowOffset = shadow.Offset;
 
         theme.SetTypeVariation(Tooltip, PanelContainerType);
         theme.SetStylebox("panel", Tooltip, panel);

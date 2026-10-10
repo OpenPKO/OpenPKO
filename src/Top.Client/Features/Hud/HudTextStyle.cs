@@ -79,7 +79,7 @@ public static class HudTextStyle
         var dead = context.Get(ThemeRegistry.HudTextDead);
         var capsBold = context.Get(ThemeRegistry.Caps, FontWeight.Bold);
         var monoMedium = context.Get(ThemeRegistry.Mono, FontWeight.Medium);
-        var low = context.Get(ThemeRegistry.HudHealthLow);
+        var low = context.Get(ThemeRegistry.HealthLow);
 
         theme.SetTypeVariation(World, LabelType);
         theme.SetColor("font_color", World, text);
@@ -107,7 +107,7 @@ public static class HudTextStyle
         LabelStyleFactory.AddVariant(theme, PartyDead, World, low,
             context.Get(ThemeRegistry.Mono, FontWeight.Bold, PartyDeadGlyphSpacing), SmallFontSize);
 
-        LabelStyleFactory.AddVariant(theme, ExperienceLabel, World, context.Get(ThemeRegistry.HudExperience),
+        LabelStyleFactory.AddVariant(theme, ExperienceLabel, World, context.Get(ThemeRegistry.Experience),
             context.Get(ThemeRegistry.Mono, FontWeight.Bold), SmallFontSize);
         LabelStyleFactory.AddVariant(theme, FairyLevel, World, context.Get(ThemeRegistry.HudLevelText), monoMedium,
             SmallFontSize);

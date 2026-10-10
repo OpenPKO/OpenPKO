@@ -37,7 +37,7 @@ public static class HudFrameBackgroundStyle
     public static void Build(Theme theme, ThemeContext context)
     {
         var background = context.Get(ThemeRegistry.HudFrameBackground);
-        var fullGrowth = context.Get(ThemeRegistry.HudGrowthFull);
+        var fullGrowth = context.Get(ThemeRegistry.FairyGrowthFull);
 
         theme.SetTypeVariation(FrameBackground, ControlType);
         theme.SetConstant("bottom_percent", FrameBackground, PlayerBottomPercent);
