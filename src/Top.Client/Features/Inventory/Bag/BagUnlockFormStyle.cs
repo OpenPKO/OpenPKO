@@ -32,7 +32,7 @@ public static class BagUnlockFormStyle
         theme.SetStylebox("panel", Form, form);
 
         theme.SetTypeVariation(Text, LabelType);
-        theme.SetColor("font_color", Text, context.Get(ThemeRegistry.AccentNormal));
+        theme.SetColor("font_color", Text, context.Get(ThemeRegistry.AccentText));
         theme.SetFont("font", Text, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));
         theme.SetFontSize("font_size", Text, TextFontSize);
     }

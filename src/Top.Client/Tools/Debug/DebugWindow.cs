@@ -18,6 +18,12 @@ public partial class DebugWindow : Window
 
     [Signal] public delegate void MenuKeyPressedEventHandler();
 
+    protected DebugWindow()
+    {
+        Transparent = true;
+        ThemeTypeVariation = DebugWindowStyle.Window;
+    }
+
     public override void _UnhandledKeyInput(InputEvent inputEvent)
     {
         if (!inputEvent.IsActionPressed(DebugOverlay.MenuAction))

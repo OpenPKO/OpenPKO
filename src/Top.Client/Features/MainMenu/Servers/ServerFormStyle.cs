@@ -49,7 +49,7 @@ public static class ServerFormStyle
             VerticalContentMargin));
 
         theme.SetTypeVariation(Title, LabelType);
-        theme.SetColor("font_color", Title, context.Get(ThemeRegistry.AccentNormal));
+        theme.SetColor("font_color", Title, context.Get(ThemeRegistry.SceneAccentText));
         theme.SetFont("font", Title, context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, TitleGlyphSpacing));
         theme.SetFontSize("font_size", Title, TitleFontSize);
 

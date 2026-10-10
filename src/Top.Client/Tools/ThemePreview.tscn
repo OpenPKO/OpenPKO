@@ -1,0 +1,310 @@
+[gd_scene format=3 uid="uid://ykhn3l0qman1"]
+
+[ext_resource type="Theme" uid="uid://dq7k2m4yavplc" path="res://UI/Theming/Generated/navy.tres" id="1_navy"]
+[ext_resource type="Theme" uid="uid://b4gr5yloq4bb3" path="res://UI/Theming/Generated/porcelain.tres" id="2_porcelain"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/SceneMenuItem.tscn" id="3_menu_item"]
+[ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="4_busy"]
+[ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="5_toast"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="6_window"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/IconCaptionButton.tscn" id="7_icon_caption"]
+
+[node name="ThemePreview" type="Control" unique_id=2141877244]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panels" type="HBoxContainer" parent="." unique_id=579184763]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Navy" type="PanelContainer" parent="Panels" unique_id=1374383648]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_navy")
+theme_type_variation = &"LoadingBackground"
+
+[node name="Margin" type="MarginContainer" parent="Panels/Navy" unique_id=403739243]
+layout_mode = 2
+theme_type_variation = &"Inset24"
+
+[node name="Rows" type="VBoxContainer" parent="Panels/Navy/Margin" unique_id=1979120541]
+layout_mode = 2
+theme_type_variation = &"VBoxGap16"
+
+[node name="Name" type="Label" parent="Panels/Navy/Margin/Rows" unique_id=459147189]
+layout_mode = 2
+theme_type_variation = &"TitleSceneText"
+text = "Navy"
+
+[node name="SceneRow" type="HBoxContainer" parent="Panels/Navy/Margin/Rows" unique_id=1006714814]
+layout_mode = 2
+theme_type_variation = &"HBoxGap24"
+
+[node name="MenuItem" parent="Panels/Navy/Margin/Rows/SceneRow" unique_id=1990072635 instance=ExtResource("3_menu_item")]
+layout_mode = 2
+
+[node name="DestructiveMenuItem" parent="Panels/Navy/Margin/Rows/SceneRow" unique_id=699743551 instance=ExtResource("3_menu_item")]
+layout_mode = 2
+theme_type_variation = &"DestructiveSceneMenuItem"
+
+[node name="BusyIndicator" parent="Panels/Navy/Margin/Rows/SceneRow" unique_id=288298305 instance=ExtResource("4_busy")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SceneButtons" type="HBoxContainer" parent="Panels/Navy/Margin/Rows" unique_id=350007571]
+layout_mode = 2
+theme_type_variation = &"HBoxGap16"
+
+[node name="ScenePrimary" type="Button" parent="Panels/Navy/Margin/Rows/SceneButtons" unique_id=1091664278]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "Play"
+
+[node name="SceneDestructive" type="Button" parent="Panels/Navy/Margin/Rows/SceneButtons" unique_id=692471315]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"SceneDestructiveButton"
+text = "Delete"
+
+[node name="Toast" parent="Panels/Navy/Margin/Rows" unique_id=930824556 instance=ExtResource("5_toast")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ModalFrame" parent="Panels/Navy/Margin/Rows" unique_id=2116193437 instance=ExtResource("6_window")]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_type_variation = &"ModalWindowFrame"
+
+[node name="WindowSurface" type="PanelContainer" parent="Panels/Navy/Margin/Rows" unique_id=1316090092]
+layout_mode = 2
+theme_type_variation = &"WindowFrame"
+
+[node name="Margin" type="MarginContainer" parent="Panels/Navy/Margin/Rows/WindowSurface" unique_id=254860388]
+layout_mode = 2
+theme_type_variation = &"Inset16"
+
+[node name="Rows" type="VBoxContainer" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin" unique_id=122478053]
+layout_mode = 2
+theme_type_variation = &"VBoxGap12"
+
+[node name="Text" type="Label" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows" unique_id=1508527842]
+layout_mode = 2
+theme_type_variation = &"WindowText"
+text = "Window text"
+
+[node name="Buttons" type="HBoxContainer" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows" unique_id=142727820]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="Primary" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=104182044]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Primary"
+
+[node name="Secondary" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=512040955]
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Secondary"
+
+[node name="Destructive" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=1273832541]
+layout_mode = 2
+theme_type_variation = &"DestructiveButton"
+text = "Destructive"
+
+[node name="Ghost" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=525687122]
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Ghost"
+
+[node name="DisabledButtons" type="HBoxContainer" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows" unique_id=1704969223]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="Primary" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=774424555]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Primary"
+
+[node name="Secondary" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=398225888]
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+disabled = true
+text = "Secondary"
+
+[node name="Destructive" type="Button" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=664953112]
+layout_mode = 2
+theme_type_variation = &"DestructiveButton"
+disabled = true
+text = "Destructive"
+
+[node name="Controls" type="HBoxContainer" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows" unique_id=727769924]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="IconCaption" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=330015101 instance=ExtResource("7_icon_caption")]
+layout_mode = 2
+
+[node name="ToggledIconCaption" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=1811143943 instance=ExtResource("7_icon_caption")]
+layout_mode = 2
+theme_type_variation = &"ToggledIconCaptionButton"
+
+[node name="CheckBox" type="CheckBox" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=900288409]
+layout_mode = 2
+button_pressed = true
+text = "Check box"
+
+[node name="Field" type="LineEdit" parent="Panels/Navy/Margin/Rows/WindowSurface/Margin/Rows" unique_id=684823206]
+layout_mode = 2
+placeholder_text = "Field"
+
+[node name="Porcelain" type="PanelContainer" parent="Panels" unique_id=1024387816]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("2_porcelain")
+theme_type_variation = &"LoadingBackground"
+
+[node name="Margin" type="MarginContainer" parent="Panels/Porcelain" unique_id=1962816703]
+layout_mode = 2
+theme_type_variation = &"Inset24"
+
+[node name="Rows" type="VBoxContainer" parent="Panels/Porcelain/Margin" unique_id=138674694]
+layout_mode = 2
+theme_type_variation = &"VBoxGap16"
+
+[node name="Name" type="Label" parent="Panels/Porcelain/Margin/Rows" unique_id=1903563453]
+layout_mode = 2
+theme_type_variation = &"TitleSceneText"
+text = "Porcelain"
+
+[node name="SceneRow" type="HBoxContainer" parent="Panels/Porcelain/Margin/Rows" unique_id=1615521444]
+layout_mode = 2
+theme_type_variation = &"HBoxGap24"
+
+[node name="MenuItem" parent="Panels/Porcelain/Margin/Rows/SceneRow" unique_id=1944675905 instance=ExtResource("3_menu_item")]
+layout_mode = 2
+
+[node name="DestructiveMenuItem" parent="Panels/Porcelain/Margin/Rows/SceneRow" unique_id=1275766711 instance=ExtResource("3_menu_item")]
+layout_mode = 2
+theme_type_variation = &"DestructiveSceneMenuItem"
+
+[node name="BusyIndicator" parent="Panels/Porcelain/Margin/Rows/SceneRow" unique_id=701443647 instance=ExtResource("4_busy")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SceneButtons" type="HBoxContainer" parent="Panels/Porcelain/Margin/Rows" unique_id=1508111965]
+layout_mode = 2
+theme_type_variation = &"HBoxGap16"
+
+[node name="ScenePrimary" type="Button" parent="Panels/Porcelain/Margin/Rows/SceneButtons" unique_id=257492525]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "Play"
+
+[node name="SceneDestructive" type="Button" parent="Panels/Porcelain/Margin/Rows/SceneButtons" unique_id=762471193]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"SceneDestructiveButton"
+text = "Delete"
+
+[node name="Toast" parent="Panels/Porcelain/Margin/Rows" unique_id=604576722 instance=ExtResource("5_toast")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ModalFrame" parent="Panels/Porcelain/Margin/Rows" unique_id=1959718193 instance=ExtResource("6_window")]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_type_variation = &"ModalWindowFrame"
+
+[node name="WindowSurface" type="PanelContainer" parent="Panels/Porcelain/Margin/Rows" unique_id=479351022]
+layout_mode = 2
+theme_type_variation = &"WindowFrame"
+
+[node name="Margin" type="MarginContainer" parent="Panels/Porcelain/Margin/Rows/WindowSurface" unique_id=391376013]
+layout_mode = 2
+theme_type_variation = &"Inset16"
+
+[node name="Rows" type="VBoxContainer" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin" unique_id=151582266]
+layout_mode = 2
+theme_type_variation = &"VBoxGap12"
+
+[node name="Text" type="Label" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows" unique_id=473958459]
+layout_mode = 2
+theme_type_variation = &"WindowText"
+text = "Window text"
+
+[node name="Buttons" type="HBoxContainer" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows" unique_id=630417723]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="Primary" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=706566833]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Primary"
+
+[node name="Secondary" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=1792218639]
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Secondary"
+
+[node name="Destructive" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=1213539510]
+layout_mode = 2
+theme_type_variation = &"DestructiveButton"
+text = "Destructive"
+
+[node name="Ghost" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Buttons" unique_id=1037647310]
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Ghost"
+
+[node name="DisabledButtons" type="HBoxContainer" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows" unique_id=69454373]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="Primary" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=1674194396]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Primary"
+
+[node name="Secondary" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=144499007]
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+disabled = true
+text = "Secondary"
+
+[node name="Destructive" type="Button" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/DisabledButtons" unique_id=1061062186]
+layout_mode = 2
+theme_type_variation = &"DestructiveButton"
+disabled = true
+text = "Destructive"
+
+[node name="Controls" type="HBoxContainer" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows" unique_id=1146013872]
+layout_mode = 2
+theme_type_variation = &"HBoxGap8"
+
+[node name="IconCaption" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=1138271453 instance=ExtResource("7_icon_caption")]
+layout_mode = 2
+
+[node name="ToggledIconCaption" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=800581002 instance=ExtResource("7_icon_caption")]
+layout_mode = 2
+theme_type_variation = &"ToggledIconCaptionButton"
+
+[node name="CheckBox" type="CheckBox" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows/Controls" unique_id=74304743]
+layout_mode = 2
+button_pressed = true
+text = "Check box"
+
+[node name="Field" type="LineEdit" parent="Panels/Porcelain/Margin/Rows/WindowSurface/Margin/Rows" unique_id=915810788]
+layout_mode = 2
+placeholder_text = "Field"

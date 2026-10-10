@@ -108,7 +108,7 @@ namespace Top.Client.Tests.UI.Theming
             parent["shapes"]!.AsObject().Remove(ThemeRegistry.BorderWidth.Name);
             parent["fonts"]!.AsObject().Remove(ThemeRegistry.Caps.Name);
             child["colors"]!.AsObject().Remove(ThemeRegistry.TextPrimary.Name);
-            child["colors"]!.AsObject().Remove(ThemeRegistry.FocusRing.Name);
+            child["colors"]!.AsObject().Remove(ThemeRegistry.WindowBorder.Name);
 
             using var log = new CaptureLog();
 
@@ -117,7 +117,7 @@ namespace Top.Client.Tests.UI.Theming
 
             Assert.That(themes, Is.Empty);
             Assert.That(errors, Has.Count.EqualTo(1), string.Join(", ", log.Errors));
-            Assert.That(errors[0], Does.Contain("colors [text.primary, focus.ring]"));
+            Assert.That(errors[0], Does.Contain("colors [text.primary, window.border]"));
             Assert.That(errors[0], Does.Contain("fonts [caps]"));
             Assert.That(errors[0], Does.Contain("shapes [border.width]"));
         }

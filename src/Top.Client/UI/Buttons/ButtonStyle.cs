@@ -117,6 +117,7 @@ public static class ButtonStyle
         var hoverBox = AddShadow(context, CreateSceneStyleBox(theme, "hover", baseType));
         var focusBox = (StyleBoxFlat)theme.GetStylebox("focus", baseType).Duplicate();
 
+        focusBox.BorderColor = context.Get(ThemeRegistry.SceneHighlightNormal);
         focusBox.SetExpandMarginAll(SceneFocusExpandMargin);
 
         theme.SetTypeVariation(name, baseType);

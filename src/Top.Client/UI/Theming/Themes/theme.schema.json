@@ -99,6 +99,21 @@
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Background of a disabled primary button."
         },
+        "accent.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal. Without a value it takes accent.normal."
+        },
+        "highlight.normal": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The neutral highlight on windows: the focus ring, the mark of a checked check box and the line under the selected tab."
+        },
+        "scene.highlight.normal": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button. Without a value it takes highlight.normal."
+        },
         "destructive.normal": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
@@ -147,7 +162,7 @@
         "control.checked": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "The mark of a check box that is checked."
+          "description": "The mark of a check box that is checked. Without a value it takes highlight.normal."
         },
         "button.background": {
           "type": "string",
@@ -267,7 +282,7 @@
         "focus.ring": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Ring around the control that has the keyboard focus."
+          "description": "Ring around the control on a window that has the keyboard focus. Without a value it takes highlight.normal."
         },
         "shadow.raised.color": {
           "type": "string",
@@ -298,6 +313,11 @@
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
           "description": "Main text on scenes, for example the text in a scene field and a menu item under the pointer."
+        },
+        "scene.accent.text": {
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
+          "description": "Accent text on scenes, for example the title of the form that adds a server. Without a value it takes accent.text."
         },
         "scene.text.secondary": {
           "type": "string",
@@ -487,7 +507,7 @@
         "world.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text over the 3D world, for example the name of a character on its nameplate."
+          "description": "Text over the 3D world, for example the name of a character on its nameplate. Without a value it takes scene.text.primary."
         },
         "world.text.outline": {
           "type": "string",
@@ -522,7 +542,7 @@
         "hud.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Main text of the HUD: names, health numbers and the text of tips."
+          "description": "Main text of the HUD: names, health numbers and the text of tips. Without a value it takes scene.text.primary."
         },
         "hud.text.shadow": {
           "type": "string",
@@ -552,7 +572,7 @@
         "hud.level.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Level of a party member and of the fairy."
+          "description": "Level of a party member and of the fairy. Without a value it takes scene.text.secondary."
         },
         "hud.border": {
           "type": "string",
@@ -767,7 +787,7 @@
         "inventory.tab.indicator": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Line under the selected tab of the inventory, for example Gear."
+          "description": "Line under the selected tab of the inventory, for example Gear. Without a value it takes highlight.normal."
         },
         "bag-unlock-form.background": {
           "type": "string",
@@ -1047,7 +1067,7 @@
         "toast.text": {
           "type": "string",
           "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|\\{[^}]+\\}(\\s*/\\s*[0-9]*\\.?[0-9]+)?)$",
-          "description": "Text of a toast."
+          "description": "Text of a toast. Without a value it takes scene.text.primary."
         },
         "debug.fps.outline": {
           "type": "string",

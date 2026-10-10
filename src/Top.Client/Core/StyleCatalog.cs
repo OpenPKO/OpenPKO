@@ -12,6 +12,7 @@ using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.Features.Party;
 using Top.Client.Features.World;
+using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
@@ -66,6 +67,7 @@ public static class StyleCatalog
         ToastStyle.Build,
         LoadingScreenStyle.Build,
         GameMenuStyle.Build,
-        FpsLabelStyle.Build
+        FpsLabelStyle.Build,
+        DebugWindowStyle.Build
     ];
 }

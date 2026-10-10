@@ -53,6 +53,20 @@ public static class ThemeRegistry
         "accent.disabled",
         "Background of a disabled primary button.");
 
+    public static readonly ColorKey AccentText = new(
+        "accent.text",
+        "Accent text and icons on windows, for example the text of the bag unlock form and the icon of a toggled button. A light theme gives a darker step than accent.normal.",
+        AccentNormal);
+
+    public static readonly ColorKey HighlightNormal = new(
+        "highlight.normal",
+        "The neutral highlight on windows: the focus ring, the mark of a checked check box and the line under the selected tab.");
+
+    public static readonly ColorKey SceneHighlightNormal = new(
+        "scene.highlight.normal",
+        "The neutral highlight on scenes: the ring around the control on a scene that has the keyboard focus, for example a list row button.",
+        HighlightNormal);
+
     public static readonly ColorKey DestructiveNormal = new(
         "destructive.normal",
         "Background of an action that deletes or ends something: the destructive button.");
@@ -93,7 +107,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlChecked = new(
         "control.checked",
-        "The mark of a check box that is checked.");
+        "The mark of a check box that is checked.",
+        HighlightNormal);
 
     public static readonly ColorKey ButtonBackground = new(
         "button.background",
@@ -189,7 +204,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control that has the keyboard focus.");
+        "Ring around the control on a window that has the keyboard focus.",
+        HighlightNormal);
 
     public static readonly ColorKey RaisedShadowColor = new(
         "shadow.raised.color",
@@ -214,6 +230,11 @@ public static class ThemeRegistry
     public static readonly ColorKey SceneTextPrimary = new(
         "scene.text.primary",
         "Main text on scenes, for example the text in a scene field and a menu item under the pointer.");
+
+    public static readonly ColorKey SceneAccentText = new(
+        "scene.accent.text",
+        "Accent text on scenes, for example the title of the form that adds a server.",
+        AccentText);
 
     public static readonly ColorKey SceneTextSecondary = new(
         "scene.text.secondary",
@@ -372,7 +393,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WorldText = new(
         "world.text",
-        "Text over the 3D world, for example the name of a character on its nameplate.");
+        "Text over the 3D world, for example the name of a character on its nameplate.",
+        SceneTextPrimary);
 
     public static readonly ColorKey WorldTextOutline = new(
         "world.text.outline",
@@ -400,7 +422,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudText = new(
         "hud.text",
-        "Main text of the HUD: names, health numbers and the text of tips.");
+        "Main text of the HUD: names, health numbers and the text of tips.",
+        SceneTextPrimary);
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
@@ -424,7 +447,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudLevelText = new(
         "hud.level.text",
-        "Level of a party member and of the fairy.");
+        "Level of a party member and of the fairy.",
+        SceneTextSecondary);
 
     public static readonly ColorKey HudBorder = new(
         "hud.border",
@@ -596,7 +620,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey InventoryTabIndicator = new(
         "inventory.tab.indicator",
-        "Line under the selected tab of the inventory, for example Gear.");
+        "Line under the selected tab of the inventory, for example Gear.",
+        HighlightNormal);
 
     public static readonly ColorKey BagUnlockFormBackground = new(
         "bag-unlock-form.background",
@@ -820,7 +845,8 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ToastText = new(
         "toast.text",
-        "Text of a toast.");
+        "Text of a toast.",
+        SceneTextPrimary);
 
     public static readonly ColorKey DebugFpsOutline = new(
         "debug.fps.outline",
@@ -1032,7 +1058,7 @@ public static class ThemeRegistry
     [
         TextPrimary, TextSecondary, TextDisabled, TextLabel, TextPlaceholder,
         TextOnAccent, TextOnAccentDisabled, TextOnDestructive, TextOnDestructiveDisabled,
-        AccentNormal, AccentHover, AccentDisabled,
+        AccentNormal, AccentHover, AccentDisabled, AccentText, HighlightNormal, SceneHighlightNormal,
         DestructiveNormal, DestructiveHover, DestructiveDisabled,
         ControlBackgroundHover, ControlBorder, ControlBorderHover, ControlBorderDisabled,
         ControlTextDisabled, ControlIcon, ControlChecked,
@@ -1044,7 +1070,7 @@ public static class ThemeRegistry
         WindowShadowColor, ModalShadowColor, Scrim,
         FocusRing, RaisedShadowColor,
         ControlBackgroundToggled, DropdownBackground, DropdownBorder, DropdownShadowColor,
-        SceneTextPrimary, SceneTextSecondary, SceneTextTertiary, SceneTextPlaceholder, SceneTextDisabled,
+        SceneTextPrimary, SceneAccentText, SceneTextSecondary, SceneTextTertiary, SceneTextPlaceholder, SceneTextDisabled,
         SceneFieldTextReadOnly, SceneDestructiveText, SceneControlBackgroundHover,
         SceneDestructiveBackground, SceneControlDestructiveBackgroundHover, SceneDestructiveBorder,
         SceneFieldBackground, SceneFieldBorder,

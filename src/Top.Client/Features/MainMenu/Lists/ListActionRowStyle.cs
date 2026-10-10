@@ -38,7 +38,7 @@ public static class ListActionRowStyle
             rest: StyleBoxFactory.CreateEmpty(horizontalMargin: HorizontalContentMargin),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), radius,
                 horizontalMargin: HorizontalContentMargin),
-            focus: FocusStyle.Create(context, radius));
+            focus: FocusStyle.CreateForScene(context, radius));
 
         theme.SetColor(DashColorName, Row, context.Get(ThemeRegistry.SceneRowBorderDashed));
         theme.SetConstant(DashLengthName, Row, DashLength);

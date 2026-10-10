@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Godot;
 using Top.Logging;
 
@@ -12,22 +14,44 @@ public static class ProjectTheme
             return;
         }
 
-        if (ThemeDB.GetProjectTheme() is not { } project)
+        if (ThemeDB.GetProjectTheme() is not { } projectTheme)
         {
             Log.Error("the project has no project theme to apply the selected theme to");
 
             return;
         }
 
-        if (project == selected)
+        if (projectTheme == selected)
         {
             return;
         }
 
-        project.Clear();
-        project.MergeWith(selected);
-        project.DefaultFont = selected.DefaultFont;
-        project.DefaultFontSize = selected.DefaultFontSize;
-        project.DefaultBaseScale = selected.DefaultBaseScale;
+        projectTheme.MergeWith(selected);
+        ClearStaleItems(projectTheme, selected);
+        projectTheme.DefaultFont = selected.DefaultFont;
+        projectTheme.DefaultFontSize = selected.DefaultFontSize;
+        projectTheme.DefaultBaseScale = selected.DefaultBaseScale;
+    }
+
+    private static void ClearStaleItems(Theme applied, Theme selected)
+    {
+        foreach (var type in applied.GetTypeList())
+        {
+            foreach (var dataType in Enum.GetValues<Theme.DataType>().Where(dataType => dataType != Theme.DataType.Max))
+            {
+                foreach (var name in applied.GetThemeItemList(dataType, type))
+                {
+                    if (!selected.HasThemeItem(dataType, name, type))
+                    {
+                        applied.ClearThemeItem(dataType, name, type);
+                    }
+                }
+            }
+
+            if (applied.GetTypeVariationBase(type) != selected.GetTypeVariationBase(type))
+            {
+                applied.ClearTypeVariation(type);
+            }
+        }
     }
 }

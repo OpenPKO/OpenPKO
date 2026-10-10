@@ -170,6 +170,22 @@ corner_radius_bottom_left = 3
 expand_margin_left = 6.0
 expand_margin_right = 6.0
 
+[sub_resource type="StyleBoxFlat" id="DebugWindow_styles_embedded_border"]
+bg_color = Color(0.078431375, 0.08235294, 0.09019608, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.19607843, 0.2, 0.20392157, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 4.0
+expand_margin_top = 32.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
 [sub_resource type="StyleBoxFlat" id="DestructiveButton_styles_disabled"]
 content_margin_left = 20.0
 content_margin_top = 8.0
@@ -2109,6 +2125,13 @@ CurrentGemLevelItemTooltipText/colors/font_color = Color(1, 1, 1, 1)
 CurrentGemLevelItemTooltipText/fonts/font = SubResource("CurrentGemLevelItemTooltipText_fonts_font")
 CurrentItemTooltipGemLevel/base_type = &"ItemTooltipGemLevel"
 CurrentItemTooltipGemLevel/styles/panel = SubResource("CurrentItemTooltipGemLevel_styles_panel")
+DebugWindow/base_type = &"Window"
+DebugWindow/colors/title_color = Color(0.9490196, 0.9529412, 0.95686275, 1)
+DebugWindow/constants/title_height = 32
+DebugWindow/font_sizes/title_font_size = 15
+DebugWindow/fonts/title_font = SubResource("BagUnlockFormText_fonts_font")
+DebugWindow/styles/embedded_border = SubResource("DebugWindow_styles_embedded_border")
+DebugWindow/styles/embedded_unfocused_border = SubResource("DebugWindow_styles_embedded_border")
 DescriptionItemTooltipText/base_type = &"ItemTooltipText"
 DescriptionItemTooltipText/colors/font_color = Color(0.78431374, 0.83137256, 0.87058824, 1)
 DestructiveButton/base_type = &"Button"

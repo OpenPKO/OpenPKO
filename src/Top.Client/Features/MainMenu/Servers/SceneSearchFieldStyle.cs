@@ -42,7 +42,7 @@ public static class SceneSearchFieldStyle
         theme.SetFontSize("font_size", Field, FieldFontSize);
         theme.SetStylebox("normal", Field, fieldBox);
         theme.SetStylebox("read_only", Field, fieldBox);
-        theme.SetStylebox("focus", Field, FocusStyle.Create(context, rowRadius));
+        theme.SetStylebox("focus", Field, FocusStyle.CreateForScene(context, rowRadius));
 
         theme.SetTypeVariation(Icon, IconStyle.Icon);
         theme.SetColor("font_color", Icon, context.Get(ThemeRegistry.SceneTextTertiary));
@@ -56,7 +56,7 @@ public static class SceneSearchFieldStyle
         ButtonStateStyle.SetBoxes(theme, ClearButton,
             rest: StyleBoxFactory.CreateEmpty(),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), buttonRadius),
-            focus: FocusStyle.Create(context, buttonRadius));
+            focus: FocusStyle.CreateForScene(context, buttonRadius));
         theme.SetFont("font", ClearButton, IconStyle.Font);
         theme.SetFontSize("font_size", ClearButton, ClearButtonFontSize);
     }

@@ -47,7 +47,7 @@ public class ThemeLibrary(IContentSource source)
 
     public static Theme Compose(ThemeContext context, IEnumerable<StyleBuilder> builders)
     {
-        return ThemeComposer.MergeOverLegacy(ThemeComposer.Build(context, builders));
+        return ThemeComposer.Build(context, builders);
     }
 
     public static async Task<IReadOnlyList<string>> Generate(IReadOnlyList<StyleBuilder> builders)

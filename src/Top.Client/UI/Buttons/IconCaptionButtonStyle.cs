@@ -20,7 +20,7 @@ public static class IconCaptionButtonStyle
     public static void Build(Theme theme, ThemeContext context)
     {
         var radius = context.Get(ThemeRegistry.ControlRadius);
-        var accent = context.Get(ThemeRegistry.AccentNormal);
+        var accent = context.Get(ThemeRegistry.AccentText);
         var toggledBox = StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundToggled), radius);
 
         theme.SetTypeVariation(Button, ButtonType);

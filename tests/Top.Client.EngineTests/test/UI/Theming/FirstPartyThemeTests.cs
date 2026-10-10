@@ -30,7 +30,7 @@ public partial class FirstPartyThemeTests
 {
     private static readonly string[] ClientFolders = ["Core", "Features", "Rendering", "Tools", "UI"];
 
-    private const string LegacyThemePath = "res://UI/Assets/Default.tres";
+    private const string PorcelainId = "top:porcelain";
 
     private static readonly string[] MigratedScenes =
     [
@@ -84,14 +84,32 @@ public partial class FirstPartyThemeTests
     private static readonly string[] MarginNames = ["margin_left", "margin_top", "margin_right", "margin_bottom"];
 
     [TestCase]
-    public async Task Navy_builds_with_no_missing_keys()
+    public async Task Both_first_party_themes_build_with_no_missing_keys()
     {
         using var log = new CaptureLog();
 
         var themes = await ThemeLibrary.BuiltIn.LoadAll();
 
         AssertThat(log.Warnings.Concat(log.Errors)).IsEmpty();
-        AssertThat(themes.Select(theme => theme.Id)).Contains(ThemeLibrary.NavyId);
+        AssertThat(themes.Select(theme => theme.Id)).Contains(ThemeLibrary.NavyId, PorcelainId);
+    }
+
+    [TestCase]
+    public async Task Porcelain_keeps_the_item_tooltip_and_the_world_ui_dark_and_its_windows_light()
+    {
+        var porcelain = (await ThemeLibrary.BuiltIn.Load(PorcelainId))!.Theme;
+
+        foreach (var key in new[]
+                 {
+                     ThemeRegistry.ItemTooltipBackground, ThemeRegistry.ToastBackground, ThemeRegistry.HudTipBackground,
+                     ThemeRegistry.SceneRowBackground, ThemeRegistry.LoadingBackground
+                 })
+        {
+            AssertThat(porcelain.Get(key).Luminance).OverrideFailureMessage($"{key.Name} is not dark").IsLess(0.2f);
+        }
+
+        AssertThat(porcelain.Get(ThemeRegistry.WindowBackground).Luminance).IsGreater(0.8f);
+        AssertThat(porcelain.Get(ThemeRegistry.SceneHighlightNormal)).IsNotEqual(porcelain.Get(ThemeRegistry.FocusRing));
     }
 
     [TestCase]
@@ -468,14 +486,6 @@ public partial class FirstPartyThemeTests
         var types = theme.GetTypeList().Select(type => type.ToString()).ToList();
 
         AssertThat(types).NotContains(UnusedBuiltInTypes);
-    }
-
-    [TestCase]
-    public void The_legacy_theme_has_no_type_entry()
-    {
-        var legacy = (Theme)ResourceLoader.Load(LegacyThemePath, "", ResourceLoader.CacheMode.Ignore);
-
-        AssertThat(legacy.GetTypeList().Select(type => type.ToString())).IsEmpty();
     }
 
     [TestCase]

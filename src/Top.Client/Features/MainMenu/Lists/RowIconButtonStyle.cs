@@ -27,7 +27,7 @@ public static class RowIconButtonStyle
         ButtonStateStyle.SetBoxes(theme, Button,
             rest: StyleBoxFactory.CreateEmpty(),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), radius),
-            focus: FocusStyle.Create(context, radius));
+            focus: FocusStyle.CreateForScene(context, radius));
 
         theme.SetFont("font", Button, IconStyle.Font);
         theme.SetFontSize("font_size", Button, FontSize);

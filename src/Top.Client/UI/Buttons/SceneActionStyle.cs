@@ -22,7 +22,7 @@ public static class SceneActionStyle
     public static void Build(Theme theme, ThemeContext context)
     {
         var emptyBox = StyleBoxFactory.CreateEmpty();
-        var focusBox = FocusStyle.Create(context, context.Get(ThemeRegistry.ControlRadius));
+        var focusBox = FocusStyle.CreateForScene(context, context.Get(ThemeRegistry.ControlRadius));
 
         focusBox.ExpandMarginLeft = FocusHorizontalExpandMargin;
         focusBox.ExpandMarginRight = FocusHorizontalExpandMargin;
