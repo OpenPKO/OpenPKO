@@ -12,13 +12,11 @@ public class ThemeLibrary(IContentSource source)
 {
     public const string NavyId = "top:navy";
 
-    private const string ThemeFolder = "res://UI/Theming/Themes";
+    public const string ThemeFolder = "res://UI/Theming/Themes";
 
-    private const string SchemaPath = ThemeFolder + "/theme.schema.json";
+    public const string SchemaPath = ThemeFolder + "/theme.schema.json";
 
     private const string BaseThemePath = ThemeFolder + "/base/theme.json";
-
-    private const string GeneratedFolder = "res://UI/Theming/Generated";
 
     // TODO: this reads res:// with System.IO, so it works only in the source checkout. An exported build keeps res://
     // inside the .pck, so it has no themes, custom cursors or nameplate font. Before the first export, read through an
@@ -53,43 +51,18 @@ public class ThemeLibrary(IContentSource source)
         return ThemeComposer.Build(context, builders);
     }
 
-    public static async Task<IReadOnlyList<string>> Generate(IReadOnlyList<StyleBuilder> builders)
+    public static bool WriteSchema()
     {
-        var written = new List<string>();
+        var text = ThemeSchema.Generate(File.ReadAllBytes(ProjectSettings.GlobalizePath(BaseThemePath)));
+        var path = ProjectSettings.GlobalizePath(SchemaPath);
 
-        var baseTheme = await File.ReadAllBytesAsync(ProjectSettings.GlobalizePath(BaseThemePath));
-
-        if (ThemeGenerator.WriteText(ThemeSchema.Generate(baseTheme), SchemaPath))
+        if (File.Exists(path) && File.ReadAllText(path).ReplaceLineEndings("\n") == text)
         {
-            written.Add(SchemaPath);
+            return false;
         }
 
-        foreach (var theme in await BuiltIn.LoadAll())
-        {
-            if (ThemeGenerator.Write(ComposeImported(theme, builders), GetGeneratedPath(theme)))
-            {
-                written.Add(GetGeneratedPath(theme));
-            }
-        }
+        File.WriteAllText(path, text);
 
-        return written;
-    }
-
-    public static async Task<IReadOnlyList<string>> FindStale(IReadOnlyList<StyleBuilder> builders)
-    {
-        return (await BuiltIn.LoadAll())
-            .Where(theme => !ThemeGenerator.IsCurrent(ComposeImported(theme, builders), GetGeneratedPath(theme)))
-            .Select(GetGeneratedPath)
-            .ToList();
-    }
-
-    private static Theme ComposeImported(ResolvedTheme theme, IEnumerable<StyleBuilder> builders)
-    {
-        return Compose(ThemeContext.FromImported(theme, ThemeFolder), builders);
-    }
-
-    private static string GetGeneratedPath(ResolvedTheme theme)
-    {
-        return $"{GeneratedFolder}/{theme.Id[(theme.Id.IndexOf(':') + 1)..]}.tres";
+        return true;
     }
 }

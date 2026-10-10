@@ -102,7 +102,7 @@ public static class ItemCellStyle
         theme.SetFontSize("font_size", Count, CountFontSize);
 
         var ringWidth = context.Get(ThemeRegistry.FocusRingWidth);
-        var ring = FocusStyle.Create(context, radius + ringWidth);
+        var ring = FocusRing.Create(context, radius + ringWidth);
 
         ring.SetExpandMarginAll(ringWidth);
 

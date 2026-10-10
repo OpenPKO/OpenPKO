@@ -25,6 +25,9 @@ docs/agents/triage-labels.md
 
 /artifacts/
 
+# Written by the Project Theme editor plugin
+/src/Top.Client/UI/Theming/Themes/theme.schema.json
+
 # Test fixtures are tracked (Git LFS); keep them even when a fixture directory
 # name collides with a build-output rule above (e.g. tests/fixtures/obj).
 !tests/fixtures/obj/

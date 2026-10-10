@@ -42,21 +42,21 @@ public static class SceneSearchFieldStyle
         theme.SetFontSize("font_size", Field, FieldFontSize);
         theme.SetStylebox("normal", Field, fieldBox);
         theme.SetStylebox("read_only", Field, fieldBox);
-        theme.SetStylebox("focus", Field, FocusStyle.CreateForScene(context, rowRadius));
+        theme.SetStylebox("focus", Field, FocusRing.CreateForScene(context, rowRadius));
 
         theme.SetTypeVariation(Icon, IconStyle.Icon);
         theme.SetColor("font_color", Icon, context.Get(ThemeRegistry.SceneTextTertiary));
         theme.SetFontSize("font_size", Icon, IconFontSize);
 
         theme.SetTypeVariation(ClearButton, ButtonType);
-        ButtonStateStyle.SetTextColors(theme, ClearButton,
+        ButtonStates.SetTextColors(theme, ClearButton,
             rest: context.Get(ThemeRegistry.SceneTextSecondary),
             hover: context.Get(ThemeRegistry.SceneTextPrimary),
             disabled: context.Get(ThemeRegistry.SceneTextDisabled));
-        ButtonStateStyle.SetBoxes(theme, ClearButton,
+        ButtonStates.SetBoxes(theme, ClearButton,
             rest: StyleBoxFactory.CreateEmpty(),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), buttonRadius),
-            focus: FocusStyle.CreateForScene(context, buttonRadius));
+            focus: FocusRing.CreateForScene(context, buttonRadius));
         theme.SetFont("font", ClearButton, IconStyle.Font);
         theme.SetFontSize("font_size", ClearButton, ClearButtonFontSize);
     }

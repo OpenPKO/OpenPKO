@@ -34,12 +34,12 @@ project/assembly_name="Top.Client"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ThemeGenerator/plugin.cfg", "res://addons/TopGltf/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/ProjectTheme/plugin.cfg", "res://addons/TopGltf/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
 [gui]
 
 theme/default_font_antialiasing=2
-theme/custom="uid://dq7k2m4yavplc"
+theme/custom="uid://2f5qk5a4enlf"
 
 [input]
 

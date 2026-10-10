@@ -16,6 +16,14 @@ public static class HudFrameBackgroundStyle
 
     public static readonly StringName FairyFrameBackgroundFullGrowth = "HudFairyFrameBackgroundFullGrowth";
 
+    public static readonly StringName GradientName = "gradient";
+
+    public static readonly StringName BottomPercentName = "bottom_percent";
+
+    public static readonly StringName EdgeName = "edge";
+
+    public static readonly StringName EdgeWidthName = "edge_width";
+
     private const int PlayerBottomPercent = 92;
 
     private const int PartyBottomPercent = 93;
@@ -40,24 +48,24 @@ public static class HudFrameBackgroundStyle
         var fullGrowth = context.Get(ThemeRegistry.FairyGrowthFull);
 
         theme.SetTypeVariation(FrameBackground, ControlType);
-        theme.SetConstant("bottom_percent", FrameBackground, PlayerBottomPercent);
+        theme.SetConstant(BottomPercentName, FrameBackground, PlayerBottomPercent);
 
         theme.SetTypeVariation(PlayerFrameBackground, FrameBackground);
-        theme.SetIcon("gradient", PlayerFrameBackground,
+        theme.SetIcon(GradientName, PlayerFrameBackground,
             CreateGradient(background, BackgroundOffsets, PlayerBackgroundOpacities));
 
         theme.SetTypeVariation(PartyFrameBackground, PlayerFrameBackground);
-        theme.SetConstant("bottom_percent", PartyFrameBackground, PartyBottomPercent);
+        theme.SetConstant(BottomPercentName, PartyFrameBackground, PartyBottomPercent);
 
         theme.SetTypeVariation(FairyFrameBackground, FrameBackground);
-        theme.SetIcon("gradient", FairyFrameBackground,
+        theme.SetIcon(GradientName, FairyFrameBackground,
             CreateGradient(background, BackgroundOffsets, FairyBackgroundOpacities));
 
         theme.SetTypeVariation(FairyFrameBackgroundFullGrowth, FrameBackground);
-        theme.SetIcon("gradient", FairyFrameBackgroundFullGrowth,
+        theme.SetIcon(GradientName, FairyFrameBackgroundFullGrowth,
             CreateGradient(fullGrowth, FullGrowthOffsets, FullGrowthOpacities));
-        theme.SetColor("edge", FairyFrameBackgroundFullGrowth, fullGrowth);
-        theme.SetConstant("edge_width", FairyFrameBackgroundFullGrowth, FullGrowthEdgeWidth);
+        theme.SetColor(EdgeName, FairyFrameBackgroundFullGrowth, fullGrowth);
+        theme.SetConstant(EdgeWidthName, FairyFrameBackgroundFullGrowth, FullGrowthEdgeWidth);
     }
 
     private static GradientTexture1D CreateGradient(Color color, float[] offsets, float[] opacities)

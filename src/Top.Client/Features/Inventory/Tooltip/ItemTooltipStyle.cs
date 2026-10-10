@@ -9,10 +9,6 @@ public static class ItemTooltipStyle
 {
     public static readonly StringName Tooltip = "ItemTooltip";
 
-    public static readonly StringName Lines = "ItemTooltipLines";
-
-    public static readonly StringName Row = "ItemTooltipRow";
-
     public static readonly StringName LevelChip = "ItemTooltipLevelChip";
 
     public static readonly StringName EquippedChip = "ItemTooltipEquippedChip";
@@ -105,10 +101,6 @@ public static class ItemTooltipStyle
 
     public static readonly StringName SocketRingColorName = "socket_ring_color";
 
-    public const int TextWidth = 266;
-
-    public const int LineGap = Spacing.Space2;
-
     private const int NameFontSize = 16;
 
     private const int TextFontSize = 14;
@@ -139,10 +131,6 @@ public static class ItemTooltipStyle
 
     private static readonly StringName PanelContainerType = "PanelContainer";
 
-    private static readonly StringName VBoxType = "VBoxContainer";
-
-    private static readonly StringName HBoxType = "HBoxContainer";
-
     private static readonly StringName LabelType = "Label";
 
     public static void Build(Theme theme, ThemeContext context)
@@ -151,12 +139,6 @@ public static class ItemTooltipStyle
         BuildChips(theme, context);
         BuildNames(theme, context);
         BuildTexts(theme, context);
-
-        theme.SetTypeVariation(Lines, VBoxType);
-        theme.SetConstant("separation", Lines, LineGap);
-
-        theme.SetTypeVariation(Row, HBoxType);
-        theme.SetConstant("separation", Row, Spacing.Space20);
     }
 
     private static void BuildPanels(Theme theme, ThemeContext context)

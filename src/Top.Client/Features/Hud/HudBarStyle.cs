@@ -21,6 +21,28 @@ public static class HudBarStyle
 
     public static readonly StringName FairyGrowthBarFullGrowth = "HudFairyGrowthBarFullGrowth";
 
+    public static readonly StringName TrackName = "track";
+
+    public static readonly StringName FillName = "fill";
+
+    public static readonly StringName HighlightName = "highlight";
+
+    public static readonly StringName BevelName = "bevel";
+
+    public static readonly StringName HighlightHeightName = "highlight_height";
+
+    public static readonly StringName HoverMarginName = "hover_margin";
+
+    public static readonly StringName HighName = "high";
+
+    public static readonly StringName MiddleName = "middle";
+
+    public static readonly StringName LowName = "low";
+
+    public static readonly StringName TrailName = "trail";
+
+    public static readonly StringName GlowName = "glow";
+
     private const int None = 0;
 
     private const int HealthBevel = 10;
@@ -49,16 +71,16 @@ public static class HudBarStyle
         var glow = context.Get(ThemeRegistry.HudBarGlow);
 
         theme.SetTypeVariation(HealthBar, ControlType);
-        theme.SetColor("high", HealthBar, context.Get(ThemeRegistry.HealthHigh));
-        theme.SetColor("middle", HealthBar, context.Get(ThemeRegistry.HealthMiddle));
-        theme.SetColor("low", HealthBar, context.Get(ThemeRegistry.HealthLow));
-        theme.SetColor("trail", HealthBar, context.Get(ThemeRegistry.HudBarTrail));
-        theme.SetColor("track", HealthBar, track);
-        theme.SetColor("highlight", HealthBar, context.Get(ThemeRegistry.HudBarHighlight));
-        theme.SetConstant("bevel", HealthBar, HealthBevel);
-        theme.SetConstant("highlight_height", HealthBar, HealthHighlightHeight);
-        theme.SetConstant("hover_margin", HealthBar, HealthHoverMargin);
-        theme.SetStylebox("glow", HealthBar, new StyleBoxFlat
+        theme.SetColor(HighName, HealthBar, context.Get(ThemeRegistry.HealthHigh));
+        theme.SetColor(MiddleName, HealthBar, context.Get(ThemeRegistry.HealthMiddle));
+        theme.SetColor(LowName, HealthBar, context.Get(ThemeRegistry.HealthLow));
+        theme.SetColor(TrailName, HealthBar, context.Get(ThemeRegistry.HudBarTrail));
+        theme.SetColor(TrackName, HealthBar, track);
+        theme.SetColor(HighlightName, HealthBar, context.Get(ThemeRegistry.HudBarHighlight));
+        theme.SetConstant(BevelName, HealthBar, HealthBevel);
+        theme.SetConstant(HighlightHeightName, HealthBar, HealthHighlightHeight);
+        theme.SetConstant(HoverMarginName, HealthBar, HealthHoverMargin);
+        theme.SetStylebox(GlowName, HealthBar, new StyleBoxFlat
         {
             BgColor = new Color(glow, 0f),
             ShadowColor = glow,
@@ -66,36 +88,36 @@ public static class HudBarStyle
         });
 
         theme.SetTypeVariation(PartyHealthBar, HealthBar);
-        theme.SetConstant("bevel", PartyHealthBar, PartyHealthBevel);
-        theme.SetConstant("highlight_height", PartyHealthBar, None);
-        theme.SetConstant("hover_margin", PartyHealthBar, None);
+        theme.SetConstant(BevelName, PartyHealthBar, PartyHealthBevel);
+        theme.SetConstant(HighlightHeightName, PartyHealthBar, None);
+        theme.SetConstant(HoverMarginName, PartyHealthBar, None);
 
         theme.SetTypeVariation(ManaBar, ControlType);
-        theme.SetColor("fill", ManaBar, context.Get(ThemeRegistry.Mana));
-        theme.SetColor("track", ManaBar, track);
-        theme.SetConstant("bevel", ManaBar, ManaBevel);
-        theme.SetConstant("hover_margin", ManaBar, ManaHoverMargin);
+        theme.SetColor(FillName, ManaBar, context.Get(ThemeRegistry.Mana));
+        theme.SetColor(TrackName, ManaBar, track);
+        theme.SetConstant(BevelName, ManaBar, ManaBevel);
+        theme.SetConstant(HoverMarginName, ManaBar, ManaHoverMargin);
 
         theme.SetTypeVariation(PartyManaBar, ManaBar);
-        theme.SetConstant("bevel", PartyManaBar, PartyManaBevel);
-        theme.SetConstant("hover_margin", PartyManaBar, None);
+        theme.SetConstant(BevelName, PartyManaBar, PartyManaBevel);
+        theme.SetConstant(HoverMarginName, PartyManaBar, None);
 
         theme.SetTypeVariation(ExperienceLine, ControlType);
-        theme.SetColor("fill", ExperienceLine, context.Get(ThemeRegistry.Experience));
-        theme.SetColor("track", ExperienceLine, context.Get(ThemeRegistry.HudBarTrackExperience));
-        theme.SetConstant("bevel", ExperienceLine, None);
+        theme.SetColor(FillName, ExperienceLine, context.Get(ThemeRegistry.Experience));
+        theme.SetColor(TrackName, ExperienceLine, context.Get(ThemeRegistry.HudBarTrackExperience));
+        theme.SetConstant(BevelName, ExperienceLine, None);
 
         theme.SetTypeVariation(FairyStaminaBar, ControlType);
-        theme.SetColor("fill", FairyStaminaBar, context.Get(ThemeRegistry.FairyStamina));
-        theme.SetColor("track", FairyStaminaBar, track);
-        theme.SetConstant("bevel", FairyStaminaBar, FairyBevel);
+        theme.SetColor(FillName, FairyStaminaBar, context.Get(ThemeRegistry.FairyStamina));
+        theme.SetColor(TrackName, FairyStaminaBar, track);
+        theme.SetConstant(BevelName, FairyStaminaBar, FairyBevel);
 
         theme.SetTypeVariation(FairyGrowthBar, ControlType);
-        theme.SetColor("fill", FairyGrowthBar, context.Get(ThemeRegistry.FairyGrowth));
-        theme.SetColor("track", FairyGrowthBar, track);
-        theme.SetConstant("bevel", FairyGrowthBar, FairyBevel);
+        theme.SetColor(FillName, FairyGrowthBar, context.Get(ThemeRegistry.FairyGrowth));
+        theme.SetColor(TrackName, FairyGrowthBar, track);
+        theme.SetConstant(BevelName, FairyGrowthBar, FairyBevel);
 
         theme.SetTypeVariation(FairyGrowthBarFullGrowth, FairyGrowthBar);
-        theme.SetColor("fill", FairyGrowthBarFullGrowth, context.Get(ThemeRegistry.FairyGrowthFull));
+        theme.SetColor(FillName, FairyGrowthBarFullGrowth, context.Get(ThemeRegistry.FairyGrowthFull));
     }
 }

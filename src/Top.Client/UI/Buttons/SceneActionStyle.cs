@@ -22,7 +22,7 @@ public static class SceneActionStyle
     public static void Build(Theme theme, ThemeContext context)
     {
         var emptyBox = StyleBoxFactory.CreateEmpty();
-        var focusBox = FocusStyle.CreateForScene(context, context.Get(ThemeRegistry.ControlRadius));
+        var focusBox = FocusRing.CreateForScene(context, context.Get(ThemeRegistry.ControlRadius));
 
         focusBox.ExpandMarginLeft = FocusHorizontalExpandMargin;
         focusBox.ExpandMarginRight = FocusHorizontalExpandMargin;
@@ -31,16 +31,16 @@ public static class SceneActionStyle
 
         theme.SetTypeVariation(Action, ButtonType);
 
-        ButtonStateStyle.SetTextColors(theme, Action,
+        ButtonStates.SetTextColors(theme, Action,
             rest: context.Get(ThemeRegistry.SceneTextSecondary),
             hover: context.Get(ThemeRegistry.SceneTextPrimary),
             disabled: context.Get(ThemeRegistry.SceneTextDisabled));
-        ButtonStateStyle.SetBoxes(theme, Action, rest: emptyBox, hover: emptyBox, focus: focusBox);
+        ButtonStates.SetBoxes(theme, Action, rest: emptyBox, hover: emptyBox, focus: focusBox);
 
         theme.SetFont("font", Action, context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, GlyphSpacing));
         theme.SetFontSize("font_size", Action, FontSize);
 
         theme.SetTypeVariation(DestructiveAction, Action);
-        ButtonStateStyle.SetHoverTextColor(theme, DestructiveAction, context.Get(ThemeRegistry.SceneDestructiveText));
+        ButtonStates.SetHoverTextColor(theme, DestructiveAction, context.Get(ThemeRegistry.SceneDestructiveText));
     }
 }

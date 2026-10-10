@@ -30,15 +30,15 @@ public static class ListActionRowStyle
 
         theme.SetTypeVariation(Row, ButtonType);
 
-        ButtonStateStyle.SetTextColors(theme, Row,
+        ButtonStates.SetTextColors(theme, Row,
             rest: context.Get(ThemeRegistry.SceneTextSecondary),
             hover: context.Get(ThemeRegistry.SceneTextPrimary),
             disabled: context.Get(ThemeRegistry.SceneTextDisabled));
-        ButtonStateStyle.SetBoxes(theme, Row,
+        ButtonStates.SetBoxes(theme, Row,
             rest: StyleBoxFactory.CreateEmpty(horizontalMargin: HorizontalContentMargin),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), radius,
                 horizontalMargin: HorizontalContentMargin),
-            focus: FocusStyle.CreateForScene(context, radius));
+            focus: FocusRing.CreateForScene(context, radius));
 
         theme.SetColor(DashColorName, Row, context.Get(ThemeRegistry.SceneRowBorderDashed));
         theme.SetConstant(DashLengthName, Row, DashLength);

@@ -30,12 +30,12 @@ public static class SceneMenuItemStyle
 
         theme.SetTypeVariation(Item, ButtonType);
 
-        ButtonStateStyle.SetTextColors(theme, Item,
+        ButtonStates.SetTextColors(theme, Item,
             rest: context.Get(ThemeRegistry.SceneTextSecondary),
             hover: text,
             disabled: context.Get(ThemeRegistry.SceneTextDisabled),
             focus: text);
-        ButtonStateStyle.SetBoxes(theme, Item, rest: emptyBox, hover: emptyBox, focus: emptyBox);
+        ButtonStates.SetBoxes(theme, Item, rest: emptyBox, hover: emptyBox, focus: emptyBox);
 
         theme.SetFont("font", Item, context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, GlyphSpacing));
         theme.SetFontSize("font_size", Item, FontSize);
@@ -44,10 +44,10 @@ public static class SceneMenuItemStyle
         var destructive = context.Get(ThemeRegistry.SceneDestructiveText);
 
         theme.SetTypeVariation(DestructiveItem, Item);
-        ButtonStateStyle.SetRestTextColor(theme, DestructiveItem,
+        ButtonStates.SetRestTextColor(theme, DestructiveItem,
             rest: context.Get(ThemeRegistry.SceneTextTertiary),
             focus: destructive);
-        ButtonStateStyle.SetHoverTextColor(theme, DestructiveItem, destructive);
+        ButtonStates.SetHoverTextColor(theme, DestructiveItem, destructive);
         theme.SetStylebox(DiamondBoxName, DestructiveItem,
             StyleBoxFactory.CreateFlat(destructive, StyleBoxFactory.SquareCorner));
     }

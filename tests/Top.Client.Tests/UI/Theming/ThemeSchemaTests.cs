@@ -10,15 +10,6 @@ namespace Top.Client.Tests.UI.Theming
     public class ThemeSchemaTests
     {
         [Test]
-        public void The_committed_schema_is_the_schema_that_the_registry_generates()
-        {
-            var committed = File.ReadAllText(FindThemePath("theme.schema.json"));
-
-            Assert.That(committed.ReplaceLineEndings("\n"), Is.EqualTo(GenerateSchema()),
-                "run Tools > Regenerate first-party themes in the Godot editor");
-        }
-
-        [Test]
         public void Each_registry_key_is_in_the_schema_with_its_description()
         {
             var schema = JsonNode.Parse(GenerateSchema())!;

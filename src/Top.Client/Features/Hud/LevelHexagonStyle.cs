@@ -7,6 +7,12 @@ public static class LevelHexagonStyle
 {
     public static readonly StringName Hexagon = "HudLevelHexagon";
 
+    public static readonly StringName BorderName = "border";
+
+    public static readonly StringName FillName = "fill";
+
+    public static readonly StringName BorderWidthName = "border_width";
+
     private const int BorderWidth = 2;
 
     private static readonly StringName ControlType = "Control";
@@ -14,8 +20,8 @@ public static class LevelHexagonStyle
     public static void Build(Theme theme, ThemeContext context)
     {
         theme.SetTypeVariation(Hexagon, ControlType);
-        theme.SetColor("border", Hexagon, context.Get(ThemeRegistry.HudPortraitBorder));
-        theme.SetColor("fill", Hexagon, context.Get(ThemeRegistry.HudPortraitBackground));
-        theme.SetConstant("border_width", Hexagon, BorderWidth);
+        theme.SetColor(BorderName, Hexagon, context.Get(ThemeRegistry.HudPortraitBorder));
+        theme.SetColor(FillName, Hexagon, context.Get(ThemeRegistry.HudPortraitBackground));
+        theme.SetConstant(BorderWidthName, Hexagon, BorderWidth);
     }
 }

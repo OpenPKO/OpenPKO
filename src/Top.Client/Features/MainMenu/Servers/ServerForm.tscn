@@ -18,7 +18,7 @@ theme_type_variation = &"ServerFormPanel"
 [node name="Layout" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Panel/Layout"]
 layout_mode = 2
@@ -28,7 +28,7 @@ uppercase = true
 [node name="Name" type="VBoxContainer" parent="Panel/Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Label" type="Label" parent="Panel/Layout/Name"]
 layout_mode = 2
@@ -44,13 +44,13 @@ placeholder_text = "My server"
 [node name="Address" type="HBoxContainer" parent="Panel/Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="Host" type="VBoxContainer" parent="Panel/Layout/Address"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Label" type="Label" parent="Panel/Layout/Address/Host"]
 layout_mode = 2
@@ -67,7 +67,7 @@ placeholder_text = "127.0.0.1"
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Label" type="Label" parent="Panel/Layout/Address/Port"]
 layout_mode = 2

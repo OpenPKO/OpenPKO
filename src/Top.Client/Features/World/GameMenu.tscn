@@ -50,7 +50,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="SwitchCharacter" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
@@ -89,7 +89,7 @@ CancelButton = NodePath("Layout/Buttons/Cancel")
 [node name="Layout" type="VBoxContainer" parent="ActionArea/Confirm"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
@@ -110,7 +110,7 @@ mouse_filter = 2
 [node name="Buttons" type="HBoxContainer" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap8"
+theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Cancel" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]

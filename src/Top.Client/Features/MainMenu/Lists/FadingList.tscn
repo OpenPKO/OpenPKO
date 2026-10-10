@@ -54,4 +54,4 @@ theme_override_constants/margin_right = 8
 [node name="Items" type="VBoxContainer" parent="Mask/Scroll/Gutter"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4

@@ -19,7 +19,7 @@ offset_right = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="Icon" type="Label" parent="Layout"]
 layout_mode = 2

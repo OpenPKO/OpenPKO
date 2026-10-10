@@ -45,12 +45,10 @@ public class ProjectThemeTests
         var tree = (SceneTree)Engine.GetMainLoop();
         var screen = AutoFree(new Control())!;
         var frame = new PanelContainer { ThemeTypeVariation = WindowStyle.Frame };
-        var body = new MarginContainer { ThemeTypeVariation = BaseControlStyle.Inset16 };
 
         ProjectTheme.Apply(ThemeLibrary.Compose(loaded!, StyleCatalog.Builders));
 
-        body.AddChild(new Label { Text = "Inventory" });
-        frame.AddChild(body);
+        frame.AddChild(new Label { Text = "Inventory" });
         frame.Position = new Vector2(100, 100);
         screen.AddChild(frame);
         tree.Root.AddChild(screen);

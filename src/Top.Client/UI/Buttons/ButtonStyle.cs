@@ -103,7 +103,7 @@ public static class ButtonStyle
         theme.SetFont("font", name, context.Get(ThemeRegistry.Body, FontWeight.Bold));
         theme.SetFontSize("font_size", name, FontSize);
 
-        ButtonStateStyle.SetTextColors(theme, name, rest: normal.Text, hover: hover.Text, disabled: disabled.Text);
+        ButtonStates.SetTextColors(theme, name, rest: normal.Text, hover: hover.Text, disabled: disabled.Text);
 
         theme.SetStylebox("normal", name, CreateStyleBox(context, normal));
         theme.SetStylebox("hover", name, hoverBox);
@@ -157,7 +157,7 @@ public static class ButtonStyle
 
     private static StyleBoxFlat CreateFocusStyleBox(ThemeContext context)
     {
-        var box = FocusStyle.Create(context, context.Get(ThemeRegistry.ButtonRadius));
+        var box = FocusRing.Create(context, context.Get(ThemeRegistry.ButtonRadius));
 
         box.CornerDetail = StyleBoxFactory.CornerDetail;
 

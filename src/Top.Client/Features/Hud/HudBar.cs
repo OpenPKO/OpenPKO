@@ -6,18 +6,6 @@ namespace Top.Client.Features.Hud;
 
 public partial class HudBar : Control
 {
-    private static readonly StringName TrackColor = "track";
-
-    private static readonly StringName FillColor = "fill";
-
-    private static readonly StringName HighlightColor = "highlight";
-
-    private static readonly StringName BevelConstant = "bevel";
-
-    private static readonly StringName HighlightHeightConstant = "highlight_height";
-
-    private static readonly StringName HoverMarginConstant = "hover_margin";
-
     private float _fraction;
 
     [Export] public Control? Tip { get; set; }
@@ -58,7 +46,7 @@ public partial class HudBar : Control
 
     public override bool _HasPoint(Vector2 point)
     {
-        var margin = GetThemeConstant(HoverMarginConstant);
+        var margin = GetThemeConstant(HudBarStyle.HoverMarginName);
 
         return new Rect2(0f, -margin, Size.X, Size.Y + (2 * margin)).HasPoint(point);
     }
@@ -74,15 +62,15 @@ public partial class HudBar : Control
 
         DrawUnderTrack(shape);
 
-        DrawColoredPolygon(shape, GetThemeColor(TrackColor));
+        DrawColoredPolygon(shape, GetThemeColor(HudBarStyle.TrackName));
 
         DrawFill(shape);
 
-        var highlightHeight = GetThemeConstant(HighlightHeightConstant);
+        var highlightHeight = GetThemeConstant(HudBarStyle.HighlightHeightName);
 
         if (highlightHeight > 0)
         {
-            DrawColoredPolygon(Clip(shape, Vector2.Down, highlightHeight), GetThemeColor(HighlightColor));
+            DrawColoredPolygon(Clip(shape, Vector2.Down, highlightHeight), GetThemeColor(HudBarStyle.HighlightName));
         }
     }
 
@@ -103,7 +91,7 @@ public partial class HudBar : Control
 
     protected virtual void DrawFill(Vector2[] shape)
     {
-        DrawSpan(shape, Fraction, GetThemeColor(FillColor));
+        DrawSpan(shape, Fraction, GetThemeColor(HudBarStyle.FillName));
     }
 
     protected void DrawSpan(Vector2[] shape, float fraction, Color color)
@@ -144,7 +132,7 @@ public partial class HudBar : Control
     private Vector2[] BuildShape()
     {
         var size = Size;
-        var bevel = Mathf.Min(GetThemeConstant(BevelConstant), size.X);
+        var bevel = Mathf.Min(GetThemeConstant(HudBarStyle.BevelName), size.X);
 
         return [Vector2.Zero, new Vector2(size.X, 0f), new Vector2(size.X - bevel, size.Y), new Vector2(0f, size.Y)];
     }

@@ -22,6 +22,16 @@ public partial class ItemTooltip : PanelContainer
 
     private const float GemLevelListGap = Spacing.Space4;
 
+    private const int TextWidth = 266;
+
+    private const int ChipSeparation = Spacing.Space4;
+
+    private const int SocketSeparation = Spacing.Space8;
+
+    private const int RowSeparation = Spacing.Space20;
+
+    private const int FooterRowSeparation = Spacing.Space24;
+
     private const string BlockedSlotName = "Locked slot";
 
     private const string BlockedSlotTypeLine = "Bag";
@@ -52,6 +62,8 @@ public partial class ItemTooltip : PanelContainer
     [Export] public Label LevelLabel { get; set; } = null!;
 
     [Export] public Label TypeLine { get; set; } = null!;
+
+    private int LineGap => Lines.GetThemeConstant("separation");
 
     public override void _Notification(int what)
     {
@@ -197,14 +209,13 @@ public partial class ItemTooltip : PanelContainer
         AddGap(NoteGap);
 
         var label = AddLabel(text, ItemTooltipStyle.DescriptionText);
-        var width = ItemTooltipStyle.TextWidth;
         var font = label.GetThemeFont("font");
         var fontSize = label.GetThemeFontSize("font_size");
 
-        if (font.GetStringSize(text, fontSize: fontSize).X > width)
+        if (font.GetStringSize(text, fontSize: fontSize).X > TextWidth)
         {
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.CustomMinimumSize = new Vector2(width, 0f);
+            label.CustomMinimumSize = new Vector2(TextWidth, 0f);
         }
     }
 
@@ -217,10 +228,8 @@ public partial class ItemTooltip : PanelContainer
 
         AddGap(SectionGap);
 
-        var width = ItemTooltipStyle.TextWidth;
         var chipMargin = GetThemeStylebox("panel", ItemTooltipStyle.ItemTypeChip).GetMinimumSize().X;
         var row = AddItemTypeRow();
-        var gap = row.GetThemeConstant("separation");
         var rowWidth = MeasureText("Fits", ItemTooltipStyle.ItemTypesHeadingText);
 
         row.AddChild(BuildCentredLabel("Fits", ItemTooltipStyle.ItemTypesHeadingText));
@@ -229,15 +238,15 @@ public partial class ItemTooltip : PanelContainer
         {
             var chipWidth = MeasureText(itemType, ItemTooltipStyle.ItemTypeChipText) + chipMargin;
 
-            if (rowWidth + gap + chipWidth > width)
+            if (rowWidth + ChipSeparation + chipWidth > TextWidth)
             {
-                AddGap(ItemTypeRowGap + ItemTooltipStyle.LineGap * 2f);
+                AddGap(ItemTypeRowGap + LineGap * 2f);
                 row = AddItemTypeRow();
                 rowWidth = chipWidth;
             }
             else
             {
-                rowWidth += gap + chipWidth;
+                rowWidth += ChipSeparation + chipWidth;
             }
 
             var chip = new PanelContainer
@@ -254,10 +263,7 @@ public partial class ItemTooltip : PanelContainer
 
     private HBoxContainer AddItemTypeRow()
     {
-        var line = new HBoxContainer
-        {
-            ThemeTypeVariation = BaseControlStyle.HBoxGap4, MouseFilter = MouseFilterEnum.Ignore,
-        };
+        var line = BuildRow(ChipSeparation);
 
         AddSection(line);
 
@@ -299,7 +305,7 @@ public partial class ItemTooltip : PanelContainer
             };
 
             row.AddChild(BuildPair(string.Create(CultureInfo.InvariantCulture, $"Lv {gemLevel.Level}"),
-                gemLevel.Bonus, variation, variation, ItemTooltipStyle.Row));
+                gemLevel.Bonus, variation, variation, RowSeparation));
             AddSection(row);
         }
     }
@@ -319,7 +325,7 @@ public partial class ItemTooltip : PanelContainer
 
             var variation = RowVariationOf(rows[index].Kind);
 
-            AddSection(BuildPair(rows[index].Key, rows[index].Value, variation, variation, ItemTooltipStyle.Row));
+            AddSection(BuildPair(rows[index].Key, rows[index].Value, variation, variation, RowSeparation));
         }
     }
 
@@ -334,10 +340,7 @@ public partial class ItemTooltip : PanelContainer
 
         foreach (var socket in sockets)
         {
-            var row = new HBoxContainer
-            {
-                ThemeTypeVariation = BaseControlStyle.HBoxGap8, MouseFilter = MouseFilterEnum.Ignore,
-            };
+            var row = BuildRow(SocketSeparation);
             var gemColor = socket?.Color ?? Colors.Transparent;
 
             row.AddChild(BuildSocketDot(gemColor, socket == null));
@@ -391,10 +394,7 @@ public partial class ItemTooltip : PanelContainer
 
         AddGap(SectionGap);
 
-        var row = new HBoxContainer
-        {
-            ThemeTypeVariation = BaseControlStyle.HBoxGap4, MouseFilter = MouseFilterEnum.Ignore,
-        };
+        var row = BuildRow(ChipSeparation);
 
         foreach (var (restriction, text) in RestrictionTexts)
         {
@@ -438,15 +438,14 @@ public partial class ItemTooltip : PanelContainer
         {
             ThemeTypeVariation = ItemTooltipStyle.Footer, MouseFilter = MouseFilterEnum.Ignore,
         };
-        var footerLines = new VBoxContainer
-        {
-            ThemeTypeVariation = ItemTooltipStyle.Lines, MouseFilter = MouseFilterEnum.Ignore,
-        };
+        var footerLines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+
+        footerLines.AddThemeConstantOverride("separation", LineGap);
 
         foreach (var (key, value) in rows)
         {
             footerLines.AddChild(BuildPair(key, value, ItemTooltipStyle.LabelText, ItemTooltipStyle.Text,
-                BaseControlStyle.HBoxGap24));
+                FooterRowSeparation));
         }
 
         footer.AddChild(footerLines);
@@ -454,12 +453,21 @@ public partial class ItemTooltip : PanelContainer
     }
 
     private static HBoxContainer BuildPair(string key, string value, StringName keyVariation,
-        StringName valueVariation, StringName rowVariation)
+        StringName valueVariation, int separation)
     {
-        var row = new HBoxContainer { ThemeTypeVariation = rowVariation, MouseFilter = MouseFilterEnum.Ignore };
+        var row = BuildRow(separation);
 
         row.AddChild(BuildLabel(key, keyVariation, isExpanding: true));
         row.AddChild(BuildLabel(value, valueVariation));
+
+        return row;
+    }
+
+    private static HBoxContainer BuildRow(int separation)
+    {
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+
+        row.AddThemeConstantOverride("separation", separation);
 
         return row;
     }
@@ -490,7 +498,7 @@ public partial class ItemTooltip : PanelContainer
     {
         AddSection(new Control
         {
-            CustomMinimumSize = new Vector2(0f, gap - ItemTooltipStyle.LineGap * 2f),
+            CustomMinimumSize = new Vector2(0f, gap - LineGap * 2f),
             MouseFilter = MouseFilterEnum.Ignore,
         });
     }

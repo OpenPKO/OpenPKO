@@ -16,14 +16,14 @@ public static class IconButtonStyle
         var radius = context.Get(ThemeRegistry.ControlRadius);
 
         theme.SetTypeVariation(Button, ButtonType);
-        ButtonStateStyle.SetTextColors(theme, Button,
+        ButtonStates.SetTextColors(theme, Button,
             rest: context.Get(ThemeRegistry.ControlIcon),
             hover: context.Get(ThemeRegistry.TextPrimary),
             disabled: context.Get(ThemeRegistry.TextDisabled));
-        ButtonStateStyle.SetBoxes(theme, Button,
+        ButtonStates.SetBoxes(theme, Button,
             rest: StyleBoxFactory.CreateEmpty(),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover), radius),
-            focus: FocusStyle.Create(context, radius));
+            focus: FocusRing.Create(context, radius));
         theme.SetFont("font", Button, IconStyle.Font);
         theme.SetFontSize("font_size", Button, FontSize);
     }

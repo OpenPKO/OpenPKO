@@ -20,21 +20,21 @@ public static class RowIconButtonStyle
 
         theme.SetTypeVariation(Button, ButtonType);
 
-        ButtonStateStyle.SetTextColors(theme, Button,
+        ButtonStates.SetTextColors(theme, Button,
             rest: context.Get(ThemeRegistry.SceneTextTertiary),
             hover: context.Get(ThemeRegistry.SceneTextPrimary),
             disabled: context.Get(ThemeRegistry.SceneTextDisabled));
-        ButtonStateStyle.SetBoxes(theme, Button,
+        ButtonStates.SetBoxes(theme, Button,
             rest: StyleBoxFactory.CreateEmpty(),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneControlBackgroundHover), radius),
-            focus: FocusStyle.CreateForScene(context, radius));
+            focus: FocusRing.CreateForScene(context, radius));
 
         theme.SetFont("font", Button, IconStyle.Font);
         theme.SetFontSize("font_size", Button, FontSize);
 
         theme.SetTypeVariation(DestructiveButton, Button);
-        ButtonStateStyle.SetHoverTextColor(theme, DestructiveButton, context.Get(ThemeRegistry.SceneDestructiveText));
-        ButtonStateStyle.SetHoverBox(theme, DestructiveButton,
+        ButtonStates.SetHoverTextColor(theme, DestructiveButton, context.Get(ThemeRegistry.SceneDestructiveText));
+        ButtonStates.SetHoverBox(theme, DestructiveButton,
             StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.SceneDestructiveBackgroundHover), radius));
     }
 }

@@ -47,14 +47,14 @@ public class ItemTooltipTests
         Expiry: new ItemExpiry("Last day", ItemExpiryStage.LastDay));
 
     [TestCase]
-    public async Task A_tooltip_with_every_section_adds_no_theme_override()
+    public async Task A_tooltip_with_every_section_adds_no_theme_override_other_than_spacing()
     {
         var tooltip = CreateTooltip(await LoadNavy());
-        var sceneOverrides = ThemeOverrides.Below(tooltip);
+        var sceneOverrides = ThemeOverrides.BelowExceptSpacing(tooltip);
 
         tooltip.ShowItem(FullDescription);
 
-        var added = ThemeOverrides.Below(tooltip).Except(sceneOverrides).ToList();
+        var added = ThemeOverrides.BelowExceptSpacing(tooltip).Except(sceneOverrides).ToList();
 
         AssertThat(added).OverrideFailureMessage($"The tooltip adds {string.Join(", ", added)}").IsEmpty();
     }

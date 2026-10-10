@@ -3,7 +3,7 @@ using Top.Client.UI.Theming;
 
 namespace Top.Client.UI;
 
-public static class FocusStyle
+public static class FocusRing
 {
     public static StyleBoxFlat Create(ThemeContext context, int cornerRadius)
     {

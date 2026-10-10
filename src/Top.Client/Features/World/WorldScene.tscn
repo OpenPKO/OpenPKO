@@ -90,7 +90,7 @@ offset_top = 430.0
 offset_right = 300.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap16"
+theme_override_constants/separation = 16
 
 [node name="Diamond" parent="Ui/Root/LoadingScreen/Column" instance=ExtResource("10_busy")]
 custom_minimum_size = Vector2(14, 14)
@@ -152,7 +152,7 @@ show_percentage = false
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"HBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="StageWord" type="Label" parent="Ui/Root/LoadingScreen/Column/StageLine"]
 layout_mode = 2

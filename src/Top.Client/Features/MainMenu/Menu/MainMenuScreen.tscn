@@ -36,7 +36,7 @@ theme_override_constants/separation = 44
 layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Caption" type="Label" parent="Block/Logo"]
 layout_mode = 2
@@ -58,7 +58,7 @@ size_flags_horizontal = 8
 layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Online" parent="Block/Items" instance=ExtResource("2_item")]
 layout_mode = 2

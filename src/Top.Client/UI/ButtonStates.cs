@@ -2,7 +2,7 @@ using Godot;
 
 namespace Top.Client.UI;
 
-public static class ButtonStateStyle
+public static class ButtonStates
 {
     private static readonly string[] HoverColorNames =
         ["font_hover_color", "font_hover_pressed_color", "font_pressed_color"];

@@ -12,16 +12,6 @@ public partial class HealthBar : HudBar
 
     private const double TrailFollowSeconds = 0.8;
 
-    private static readonly StringName HighColor = "high";
-
-    private static readonly StringName MiddleColor = "middle";
-
-    private static readonly StringName LowColor = "low";
-
-    private static readonly StringName TrailColor = "trail";
-
-    private static readonly StringName GlowStyle = "glow";
-
     private float _trail;
 
     private Tween? _trailFollow;
@@ -51,19 +41,19 @@ public partial class HealthBar : HudBar
 
         if (IsLow && width > 0f)
         {
-            DrawStyleBox(GetThemeStylebox(GlowStyle), new Rect2(0f, 0f, width, Size.Y));
+            DrawStyleBox(GetThemeStylebox(HudBarStyle.GlowName), new Rect2(0f, 0f, width, Size.Y));
         }
     }
 
     protected override void DrawFill(Vector2[] shape)
     {
-        DrawSpan(shape, _trail, GetThemeColor(TrailColor));
+        DrawSpan(shape, _trail, GetThemeColor(HudBarStyle.TrailName));
         DrawSpan(shape, Fraction, GetThemeColor(SelectTierColor()));
     }
 
     private StringName SelectTierColor()
     {
-        return Fraction > HighTierFraction ? HighColor : IsLow ? LowColor : MiddleColor;
+        return Fraction > HighTierFraction ? HudBarStyle.HighName : IsLow ? HudBarStyle.LowName : HudBarStyle.MiddleName;
     }
 
     private void MoveTrail(float trail)

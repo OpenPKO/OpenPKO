@@ -33,7 +33,7 @@ text = "Accounts"
 layout_mode = 1
 
 [node name="Body" parent="Block/Pages/List" index="0"]
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 
 [node name="Accounts" parent="Block/Pages/List/Body" index="0" instance=ExtResource("6_scroll_list")]
 layout_mode = 2

@@ -13,15 +13,18 @@ OkButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Ok")
 custom_minimum_size = Vector2(480, 0)
 
 [node name="Body" parent="Center/Frame/Layout" index="1"]
-theme_type_variation = &"Inset20"
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
 
 [node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
 layout_mode = 2
-theme_type_variation = &"VBoxGap24"
+theme_override_constants/separation = 24
 
 [node name="Texts" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
 layout_mode = 2
-theme_type_variation = &"VBoxGap8"
+theme_override_constants/separation = 8
 
 [node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout/Texts"]
 custom_minimum_size = Vector2(438, 0)
@@ -36,7 +39,7 @@ theme_type_variation = &"WindowCode"
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
 layout_mode = 2
-theme_type_variation = &"HBoxGap8"
+theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Ok" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]

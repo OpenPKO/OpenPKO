@@ -40,9 +40,9 @@ public static class DropdownStyle
         theme.SetStylebox("panel", Menu, menuBox);
 
         theme.SetTypeVariation(Item, ButtonType);
-        ButtonStateStyle.SetTextColors(theme, Item, rest: text, hover: text,
+        ButtonStates.SetTextColors(theme, Item, rest: text, hover: text,
             disabled: context.Get(ThemeRegistry.ControlTextDisabled));
-        ButtonStateStyle.SetBoxes(theme, Item,
+        ButtonStates.SetBoxes(theme, Item,
             rest: emptyBox,
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover),
                 context.Get(ThemeRegistry.ControlRadius), ItemContentMargin, ItemContentMargin),

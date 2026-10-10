@@ -9,8 +9,24 @@ AVOID and PREFER have the meanings that `standards.md` gives.
 a window frame, a popup, a button or a field. A component that belongs to the screens of one feature goes in that
 feature's folder, with its style class. This applies when its shape is generic, for example `ListActionRow` in the
 main menu, and when another feature also uses it, for example `ServerLine`, which the lobby uses from the main menu.
-**DO** give each component one style class, named `<Component>Style`. The class holds the build method and the name
-constants of its variations. Code selects a variation through these constants, never through a text literal.
+**DO** give each group of variations with one base name one style class, named `<Group>Style`, for example
+`ButtonStyle` for `PrimaryButton` and `GhostButton`. The class holds the build method, the name constants of its
+variations and the name constants of its custom theme items. A component that only uses variations that exist has no
+style class.
+**DO** add the build method of each style class to `StyleCatalog`. Only a style class has a name that ends in `Style`.
+Give a helper a different name, for example `FocusRing`, `ButtonStates` or `StyleBoxFactory`.
+**DO** select a variation in code through its constant, never through a text literal. A scene names a variation as
+text, and `SceneVariationTests` fails when a theme does not have that variation.
+**DO** read a custom theme item through the name constant on its style class, for example
+`ItemCellStyle.SlotIconColorName`. Do not write the item name as text in the component.
+
+## Spacing
+
+**DO** set the gap between the children of a container (`separation`, `h_separation`, `v_separation`) and the
+padding of a `MarginContainer` (`margin_*`) in the scene with `theme_override_constants`, or in the code that creates
+the container. A style class never sets these items on a container.
+**DO** keep a gap inside one control in its style class, for example the `h_separation` of a `CheckBox` between its
+box and its text.
 
 ## Style variations
 

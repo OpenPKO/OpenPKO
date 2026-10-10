@@ -23,7 +23,7 @@ theme_override_constants/margin_right = 24
 [node name="Row" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap12"
+theme_override_constants/separation = 12
 
 [node name="Icon" type="Label" parent="Layout/Row"]
 layout_mode = 2

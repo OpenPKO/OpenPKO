@@ -52,12 +52,6 @@ public class ThemeContext
         return new ThemeContext(theme, path => CreateFontFile(files[path]), path => CreateImage(files[path]));
     }
 
-    public static ThemeContext FromImported(ResolvedTheme theme, string resourceFolder)
-    {
-        return new ThemeContext(theme, path => GD.Load<FontFile>($"{resourceFolder}/{path}"),
-            path => GD.Load<Texture2D>($"{resourceFolder}/{path}")?.GetImage());
-    }
-
     public Color Get(ColorKey key)
     {
         return _theme.Get(key);

@@ -14,7 +14,7 @@ offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"VBoxGap24"
+theme_override_constants/separation = 24
 script = ExtResource("1_form")
 TitleLabel = NodePath("Header/Title")
 DetailLabel = NodePath("Header/Detail")
@@ -26,7 +26,7 @@ DeleteButton = NodePath("Actions/Delete")
 [node name="Header" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"VBoxGap8"
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Header"]
 layout_mode = 2
@@ -43,7 +43,7 @@ custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"VBoxGap8"
+theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="Field"]
 layout_mode = 2

@@ -23,7 +23,7 @@ theme_type_variation = &"WindowTitleBar"
 [node name="Row" type="HBoxContainer" parent="Layout/TitleBar"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap24"
+theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="Layout/TitleBar/Row"]
 layout_mode = 2
@@ -32,7 +32,10 @@ vertical_alignment = 1
 
 [node name="Body" type="MarginContainer" parent="Layout"]
 layout_mode = 2
-theme_type_variation = &"Inset16"
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Footer" type="PanelContainer" parent="Layout"]
 visible = false
@@ -41,5 +44,5 @@ theme_type_variation = &"WindowFooter"
 
 [node name="Actions" type="HBoxContainer" parent="Layout/Footer"]
 layout_mode = 2
-theme_type_variation = &"HBoxGap8"
+theme_override_constants/separation = 8
 alignment = 2

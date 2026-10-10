@@ -6,7 +6,7 @@
 
 [node name="ConfirmListRow" type="VBoxContainer" node_paths=PackedStringArray("Row", "TitleLabel", "InlineConfirmation")]
 mouse_filter = 2
-theme_type_variation = &"VBoxGap4"
+theme_override_constants/separation = 4
 script = ExtResource("1_confirm_list_row")
 Row = NodePath("Row")
 TitleLabel = NodePath("Row/Layout/Text/Title")
@@ -28,7 +28,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"HBoxGap16"
+theme_override_constants/separation = 16
 
 [node name="DiamondSlot" type="Control" parent="Row/Layout"]
 custom_minimum_size = Vector2(10, 10)

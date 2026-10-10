@@ -16,10 +16,10 @@ public class ItemCellTests
     private const string ScenePath = "res://Features/Inventory/ItemCell.tscn";
 
     [TestCase]
-    public async Task A_cell_in_every_state_adds_no_theme_override()
+    public async Task A_cell_in_every_state_adds_no_theme_override_other_than_spacing()
     {
         var cell = CreateCell(await LoadNavy());
-        var sceneOverrides = ThemeOverrides.Below(cell);
+        var sceneOverrides = ThemeOverrides.BelowExceptSpacing(cell);
 
         cell.ShowItem(null, 0, false);
         cell.ShowMark(9, null);
@@ -30,7 +30,7 @@ public class ItemCellTests
         cell.SetBlocked(true);
         cell.SetLocked(true);
 
-        var added = ThemeOverrides.Below(cell).Except(sceneOverrides).ToList();
+        var added = ThemeOverrides.BelowExceptSpacing(cell).Except(sceneOverrides).ToList();
 
         AssertThat(added).OverrideFailureMessage($"The cell adds {string.Join(", ", added)}").IsEmpty();
     }

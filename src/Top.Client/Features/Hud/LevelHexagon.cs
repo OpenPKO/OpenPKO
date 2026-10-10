@@ -6,24 +6,18 @@ public partial class LevelHexagon : Control
 {
     private const float CornerFraction = 0.2f;
 
-    private static readonly StringName BorderColor = "border";
-
-    private static readonly StringName FillColor = "fill";
-
-    private static readonly StringName BorderWidthConstant = "border_width";
-
     public override void _Draw()
     {
         var outer = new Rect2(Vector2.Zero, Size);
-        var inner = outer.Grow(-GetThemeConstant(BorderWidthConstant));
+        var inner = outer.Grow(-GetThemeConstant(LevelHexagonStyle.BorderWidthName));
 
         if (inner.Size.X <= 0f || inner.Size.Y <= 0f)
         {
             return;
         }
 
-        DrawColoredPolygon(BuildHexagon(outer), GetThemeColor(BorderColor));
-        DrawColoredPolygon(BuildHexagon(inner), GetThemeColor(FillColor));
+        DrawColoredPolygon(BuildHexagon(outer), GetThemeColor(LevelHexagonStyle.BorderName));
+        DrawColoredPolygon(BuildHexagon(inner), GetThemeColor(LevelHexagonStyle.FillName));
     }
 
     private static Vector2[] BuildHexagon(Rect2 area)

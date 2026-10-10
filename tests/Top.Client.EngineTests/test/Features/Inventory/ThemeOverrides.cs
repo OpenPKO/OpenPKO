@@ -6,13 +6,25 @@ namespace Top.Client.EngineTests.Test.Features.Inventory;
 
 public static class ThemeOverrides
 {
-    public static List<string> Below(Control root)
+    private static readonly string[] SpacingNames =
+    [
+        "theme_override_constants/separation",
+        "theme_override_constants/h_separation",
+        "theme_override_constants/v_separation",
+        "theme_override_constants/margin_left",
+        "theme_override_constants/margin_top",
+        "theme_override_constants/margin_right",
+        "theme_override_constants/margin_bottom"
+    ];
+
+    public static List<string> BelowExceptSpacing(Control root)
     {
         return Descendants(root)
             .Prepend(root)
             .SelectMany(control => control.GetPropertyList()
                 .Select(property => property["name"].AsString())
-                .Where(name => name.StartsWith("theme_override_") && control.Get(name).VariantType != Variant.Type.Nil)
+                .Where(name => name.StartsWith("theme_override_") && !SpacingNames.Contains(name)
+                    && control.Get(name).VariantType != Variant.Type.Nil)
                 .Select(name => $"{root.GetPathTo(control)}: {name}"))
             .ToList();
     }
