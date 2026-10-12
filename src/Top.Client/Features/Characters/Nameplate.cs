@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Core;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Client.Messages.Play.Data;
 
@@ -21,6 +23,8 @@ public partial class Nameplate : Node3D
     private InputGate? _inputGate;
 
     private ActiveTheme? _activeTheme;
+
+    private Localizer? _localizer;
 
     private CharacterState? _character;
 
@@ -48,12 +52,13 @@ public partial class Nameplate : Node3D
 
     private Vector2 BarSize => HealthBar.Texture.GetSize();
 
-    public void Setup(Camera3D camera, InputGate inputGate, ActiveTheme activeTheme, CharacterState character,
-        CharacterState player)
+    public void Setup(Camera3D camera, InputGate inputGate, ActiveTheme activeTheme, Localizer localizer,
+        CharacterState character, CharacterState player)
     {
         _camera = camera;
         _inputGate = inputGate;
         _activeTheme = activeTheme;
+        _localizer = localizer;
         _player = player;
 
         ChangeCharacter(character);
@@ -66,6 +71,11 @@ public partial class Nameplate : Node3D
             _activeTheme.Changed += ApplyTheme;
         }
 
+        if (_localizer != null)
+        {
+            _localizer.LanguageChanged += ShowTexts;
+        }
+
         ApplyTheme();
     }
 
@@ -74,6 +84,11 @@ public partial class Nameplate : Node3D
         if (_activeTheme != null)
         {
             _activeTheme.Changed -= ApplyTheme;
+        }
+
+        if (_localizer != null)
+        {
+            _localizer.LanguageChanged -= ShowTexts;
         }
     }
 
@@ -88,8 +103,7 @@ public partial class Nameplate : Node3D
 
         // TODO: follow the player's level changes too; the monster level gate reads the player state of the setup or
         // of the last team leader change.
-        NameLabel.Text = ToNameText(character, _player.Level);
-        GuildLabel.Text = ToGuildText(character);
+        ShowTexts();
 
         var maxHealth = Mathf.Max(character.MaxHealth, 0);
         var health = Mathf.Clamp(character.Health, 0, maxHealth);
@@ -133,7 +147,18 @@ public partial class Nameplate : Node3D
         return 2f / (projection.Y.Y * camera.GetViewport().GetVisibleRect().Size.Y);
     }
 
-    private static string ToNameText(CharacterState character, int playerLevel)
+    private void ShowTexts()
+    {
+        if (_character == null || _player == null)
+        {
+            return;
+        }
+
+        NameLabel.Text = ToNameText(_character, _player.Level);
+        GuildLabel.Text = ToGuildText(_character);
+    }
+
+    private string ToNameText(CharacterState character, int playerLevel)
     {
         if (character.ControlType != CharacterControlType.Monster)
         {
@@ -141,11 +166,13 @@ public partial class Nameplate : Node3D
         }
 
         return character.Level - playerLevel <= MonsterLevelGate
-            ? $"Lv{character.Level} {character.Name}"
-            : $"??? {character.Name}";
+            ? _localizer!.Text("characters.nameplate.monster-level",
+                new Dictionary<string, object> { ["level"] = character.Level, ["name"] = character.Name })
+            : _localizer!.Text("characters.nameplate.unknown-level",
+                new Dictionary<string, object> { ["name"] = character.Name });
     }
 
-    private static string ToGuildText(CharacterState character)
+    private string ToGuildText(CharacterState character)
     {
         if (character.GuildName.Length == 0)
         {
@@ -154,7 +181,8 @@ public partial class Nameplate : Node3D
 
         // TODO: the retheme lane draws the guild leader flag, texture/ui/guildflag.tga, left of the guild line.
         return character.GuildMotto.Length > 0
-            ? $"{character.GuildName}({character.GuildMotto})"
+            ? _localizer!.Text("characters.nameplate.guild",
+                new Dictionary<string, object> { ["name"] = character.GuildName, ["motto"] = character.GuildMotto })
             : character.GuildName;
     }
 

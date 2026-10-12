@@ -169,7 +169,9 @@ theme_override_constants/separation = 4
 [node name="Key" type="Label" parent="Tip/Lines/StaminaLine"]
 layout_mode = 2
 theme_type_variation = &"HudFairyStaminaKey"
-text = "STAMINA"
+text = "Stamina"
+uppercase = true
+metadata/text_key = "hud.fairy.stamina"
 
 [node name="Value" type="Label" parent="Tip/Lines/StaminaLine"]
 layout_mode = 2
@@ -184,7 +186,9 @@ theme_override_constants/separation = 4
 [node name="Key" type="Label" parent="Tip/Lines/GrowthLine"]
 layout_mode = 2
 theme_type_variation = &"HudFairyGrowthKey"
-text = "GROWTH"
+text = "Growth"
+uppercase = true
+metadata/text_key = "hud.fairy.growth"
 
 [node name="Value" type="Label" parent="Tip/Lines/GrowthLine"]
 layout_mode = 2

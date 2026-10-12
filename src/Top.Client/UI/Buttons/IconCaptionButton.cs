@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.UI.Buttons;
 
@@ -14,10 +15,10 @@ public partial class IconCaptionButton : CaptionButton
         set => ThemeTypeVariation = value ? IconCaptionButtonStyle.ToggledButton : IconCaptionButtonStyle.Button;
     }
 
-    public void Show(string icon, string caption)
+    public void Show(Localizer localizer, string icon, string captionKey)
     {
         IconLabel.Text = icon;
-        Caption.Text = caption;
+        localizer.Bind(Caption, Label.PropertyName.Text, captionKey);
     }
 
     public override void _Ready()

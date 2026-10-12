@@ -1,0 +1,38 @@
+namespace Top.Client.Messages
+{
+    public enum ServerErrorCode
+    {
+        Unknown,
+        GateLineError,
+        NotSelectingCharacter,
+        NotPlaying,
+        MapNotReached,
+        ServerFull,
+        VersionMismatch,
+        EnterFailed,
+        EnterPositionIllegal,
+        GroupServerLinkError,
+        AccountServerFailure,
+        InvalidCharacter,
+        GuildLeader,
+        ServerBusy,
+        WrongSecurityCode,
+        CharacterOnline,
+        BadBoy,
+        InvalidAccount,
+        WrongPassword,
+        ActivationFailed,
+        AccountLogged,
+        LogoutSaving,
+        BannedAccount,
+        GroupServerLogged,
+        GroupServerAuthenticationFailed,
+        AccountOnline,
+        CharacterSaving,
+        LoggedTwice,
+        GroupServerDisconnected,
+        UnknownCommand,
+        LocalStoreError,
+        ExpiredAccount,
+    }
+}

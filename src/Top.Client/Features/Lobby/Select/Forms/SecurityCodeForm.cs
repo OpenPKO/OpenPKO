@@ -1,16 +1,23 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Messages.Account.Data;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Lobby.Select.Forms;
 
 public partial class SecurityCodeForm : VBoxContainer
 {
-    private static readonly string LengthError =
-        $"Use {SecurityCode.ShortestLength} to {SecurityCode.LongestLength} digits";
+    private static readonly LocalizedText LengthError = new("lobby.security-code-form.length-error",
+        new Dictionary<string, object>
+        {
+            ["shortest"] = SecurityCode.ShortestLength, ["longest"] = SecurityCode.LongestLength,
+        });
 
-    private const string MismatchError = "New codes don't match";
+    private static readonly LocalizedText MismatchError = new("lobby.security-code-form.mismatch-error");
+
+    private Localizer _localizer = null!;
 
     private LineEdit[] _fields = [];
 
@@ -42,6 +49,11 @@ public partial class SecurityCodeForm : VBoxContainer
     public bool IsWaiting { get; private set; }
 
     public Control FirstField => _fields[0];
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
 
     public override void _Ready()
     {
@@ -103,13 +115,13 @@ public partial class SecurityCodeForm : VBoxContainer
         }
     }
 
-    public void ShowError(string text)
+    public void ShowError(LocalizedText text)
     {
-        ErrorLabel.Text = text;
+        _localizer.Bind(ErrorLabel, Label.PropertyName.Text, text);
         ErrorLabel.Visible = true;
     }
 
-    public void RejectCurrentCode(string error)
+    public void RejectCurrentCode(LocalizedText error)
     {
         CurrentCodeEdit.Text = string.Empty;
 
@@ -159,7 +171,7 @@ public partial class SecurityCodeForm : VBoxContainer
         }
     }
 
-    private void RejectCodes(string error)
+    private void RejectCodes(LocalizedText error)
     {
         NewCodeEdit.Text = string.Empty;
         RepeatCodeEdit.Text = string.Empty;

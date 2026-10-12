@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Lobby.Select.Widgets;
 
@@ -17,6 +19,8 @@ public partial class StandNameplate : PanelContainer
     private StyleBoxFlat? _selectedStyle;
 
     private StyleBoxFlat? _fadedStyle;
+
+    private Localizer _localizer = null!;
 
     private bool _isSelected;
 
@@ -64,10 +68,17 @@ public partial class StandNameplate : PanelContainer
         EmitSignal(SignalName.Clicked, click.DoubleClick);
     }
 
-    public void ShowCharacter(string name, string meta)
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
+
+    public void ShowCharacter(string name, int level, string job)
     {
         NameLabel.Text = name;
-        MetaLabel.Text = meta;
+
+        _localizer.Bind(MetaLabel, Label.PropertyName.Text, "lobby.nameplate.meta",
+            () => new Dictionary<string, object> { ["level"] = level, ["job"] = job });
 
         Visible = true;
 

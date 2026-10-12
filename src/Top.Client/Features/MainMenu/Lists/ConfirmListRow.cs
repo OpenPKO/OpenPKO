@@ -20,16 +20,12 @@ public partial class ConfirmListRow : VBoxContainer
 
     [Export] public InlineConfirmation InlineConfirmation { get; set; } = null!;
 
-    [Export] public string ConfirmText { get; set; } = "Confirm";
-
     public bool IsConfirming => InlineConfirmation.IsOpen;
 
     public bool WasConfirmOpenedWithKeyboard => InlineConfirmation.WasOpenedWithKeyboard;
 
     public override void _Ready()
     {
-        InlineConfirmation.ConfirmButton.Text = ConfirmText;
-
         Row.Toggled += EmitSelected;
         Row.Activated += () => EmitSignal(SignalName.Activated);
         InlineConfirmation.Confirmed += HideConfirmAndEmitConfirmed;
@@ -57,7 +53,7 @@ public partial class ConfirmListRow : VBoxContainer
         Select();
 
         InlineConfirmation.Show();
-        InlineConfirmation.Ask(question);
+        InlineConfirmation.Open(question);
     }
 
     private void HideConfirmAndEmitConfirmed()

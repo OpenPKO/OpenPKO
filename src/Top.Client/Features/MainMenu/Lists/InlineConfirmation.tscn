@@ -32,9 +32,11 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"DestructiveButton"
 text = "Confirm"
+metadata/text_key = "common.confirm"
 
 [node name="Cancel" type="Button" parent="Panel/Layout"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"GhostButton"
 text = "Cancel"
+metadata/text_key = "common.cancel"

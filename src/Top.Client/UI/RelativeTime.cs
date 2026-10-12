@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.UI;
 
@@ -8,19 +10,24 @@ public static class RelativeTime
 
     private const int DaysInMonth = 30;
 
-    public static string Describe(DateTime time, DateTime now)
+    public static LocalizedText Describe(DateTime time, DateTime now)
     {
         int days = (now.ToLocalTime().Date - time.ToLocalTime().Date).Days;
 
         return days switch
         {
-            <= 0 => "today",
-            1 => "yesterday",
-            < DaysInWeek => $"{days} days ago",
-            < 2 * DaysInWeek => "last week",
-            < DaysInMonth => $"{days / DaysInWeek} weeks ago",
-            < 2 * DaysInMonth => "last month",
-            _ => $"{days / DaysInMonth} months ago"
+            <= 0 => new LocalizedText("time.today"),
+            1 => new LocalizedText("time.yesterday"),
+            < DaysInWeek => Count("time.days-ago", days),
+            < 2 * DaysInWeek => new LocalizedText("time.last-week"),
+            < DaysInMonth => Count("time.weeks-ago", days / DaysInWeek),
+            < 2 * DaysInMonth => new LocalizedText("time.last-month"),
+            _ => Count("time.months-ago", days / DaysInMonth)
         };
+    }
+
+    private static LocalizedText Count(string key, int count)
+    {
+        return new LocalizedText(key, new Dictionary<string, object> { ["count"] = count });
     }
 }

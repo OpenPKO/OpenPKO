@@ -584,7 +584,7 @@ own. `ThrowSelectedItems` (`:51-92`) throws each selected item with its whole st
 - `CharacterInventory.ThrowBagItem(source, count, dropPosition, items)` (`CharacterInventory.cs:143-153`) gives the
   command when `CanThrowBagItem` is true and the count is 1 to the stack. `CanThrowBagItem` needs a bag that is not
   locked (also while an unlock waits, and during a sort), an item inside the capacity, an item in the item table, and
-  no Throw restriction (`ItemDescriber.RestrictionsOf`, `ItemDescriber.cs:221-241`): the item table allows a throw,
+  no Throw restriction (`ItemTooltipMapper.RestrictionsOf`, `ItemTooltipMapper.cs:221-241`): the item table allows a throw,
   the item is tradable and it has no item lock (a database id). The tooltip's "Can't throw" chip uses the same rule.
   Else it gives `null` and nothing is sent. The bag does not change until the KITBAG THROW sync.
 - The drop position is the player's own map position (`WorldScene.ThrowBagItem`, `WorldScene.cs:590-603`), not a
@@ -872,7 +872,7 @@ item, and skips one whose item table does not allow a delete. The original has n
   counter as MOVE. Registered at `ServerConnection.Messages.cs:55-56`.
 - `CharacterInventory.DeleteBagItem(source, items)` (`CharacterInventory.cs:133-141`) gives the command when
   `CanDeleteBagItem` is true: a bag that is not locked (also while an unlock waits, and during a sort), an item inside
-  the capacity, an item in the item table, and no Delete restriction (`ItemDescriber.RestrictionsOf`): the item table
+  the capacity, an item in the item table, and no Delete restriction (`ItemTooltipMapper.RestrictionsOf`): the item table
   allows a delete and the item has no item lock. The tooltip's "Can't delete" chip uses the same rule. Else it gives
   `null` and nothing is sent. The bag does not change until the KITBAG THROW sync.
 - The sender is Delete in the right-click menu of a bag item (`InventoryWindow.cs:635-713`). The entry is disabled

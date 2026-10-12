@@ -10,6 +10,7 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -24,6 +25,8 @@ public partial class HudScreen : Screen
 
     private readonly Dictionary<uint, PartyFrame> _partyFrames = [];
 
+    private readonly List<InviteCard> _inviteCards = [];
+
     private JobTable _jobTable = null!;
 
     private CharacterTable _characterTable = null!;
@@ -37,6 +40,8 @@ public partial class HudScreen : Screen
     private ActionSetTable _actionSetTable = null!;
 
     private ItemTable _itemTable = null!;
+
+    private Localizer _localizer = null!;
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
 
@@ -82,9 +87,9 @@ public partial class HudScreen : Screen
 
     [Export] public PackedScene PartyFrameScene { get; set; } = null!;
 
-    [Export] public InviteCard InviteCard0 { get; set; } = null!;
+    [Export] public Container InviteCards { get; set; } = null!;
 
-    [Export] public InviteCard InviteCard1 { get; set; } = null!;
+    [Export] public PackedScene InviteCardScene { get; set; } = null!;
 
     [Export] public InventoryWindow InventoryWindow { get; set; } = null!;
 
@@ -92,8 +97,9 @@ public partial class HudScreen : Screen
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
-    public void Setup(JobTable jobs, ItemTable items, ItemDescriber itemDescriber, TextureCache textures,
-        CharacterTable characters, PortraitCameraTable portraitCameras, ModelFactory modelFactory, RigTable rigs, ActionSetTable actionSets)
+    public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
+        CharacterTable characters, PortraitCameraTable portraitCameras, ModelFactory modelFactory, RigTable rigs, ActionSetTable actionSets,
+        Localizer localizer)
     {
         _jobTable = jobs;
         _characterTable = characters;
@@ -102,17 +108,15 @@ public partial class HudScreen : Screen
         _rigTable = rigs;
         _actionSetTable = actionSets;
         _itemTable = items;
+        _localizer = localizer;
 
-        PlayerFrame.Setup(characters, portraitCameras, modelFactory, rigs, actionSets, items);
-        FairyFrame.Setup(items, textures);
-        InventoryWindow.Setup(items, itemDescriber, textures);
+        PlayerFrame.Setup(characters, portraitCameras, modelFactory, rigs, actionSets, items, localizer);
+        FairyFrame.Setup(items, textures, localizer);
+        InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
     }
 
     public override void _Ready()
     {
-        ConnectCard(InviteCard0);
-        ConnectCard(InviteCard1);
-
         InventoryWindow.BagLockRequested += () => EmitSignal(SignalName.BagLockRequested);
         InventoryWindow.BagUnlockRequested += code => EmitSignal(SignalName.BagUnlockRequested, code);
         InventoryWindow.UnlockCodeRejected += error => Toast.ShowMessage(error);
@@ -177,7 +181,7 @@ public partial class HudScreen : Screen
 
     public void ShowItemActionFailure(ItemActionFailure failure)
     {
-        Toast.ShowMessage(ItemActionFailureText.Describe(failure));
+        Toast.ShowMessage(_localizer.Text(ItemActionFailureText.Describe(failure)));
     }
 
     public void ToggleInventory()
@@ -192,8 +196,20 @@ public partial class HudScreen : Screen
 
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)
     {
-        ShowCard(InviteCard0, invites.Count > 0 ? invites[0] : null);
-        ShowCard(InviteCard1, invites.Count > 1 ? invites[1] : null);
+        while (_inviteCards.Count < invites.Count)
+        {
+            _inviteCards.Add(AddInviteCard());
+        }
+
+        for (var index = 0; index < _inviteCards.Count; index++)
+        {
+            _inviteCards[index].Visible = index < invites.Count;
+
+            if (index < invites.Count)
+            {
+                _inviteCards[index].ShowInvite(invites[index]);
+            }
+        }
     }
 
     private void RemoveLeftFrames(IReadOnlyList<PartyRosterMember> members)
@@ -220,7 +236,8 @@ public partial class HudScreen : Screen
         }
 
         frame = PartyFrameScene.Instantiate<PartyFrame>();
-        frame.Setup(_characterTable, _portraitCameraTable, _modelFactory, _rigTable, _actionSetTable, _itemTable);
+        frame.Setup(_characterTable, _portraitCameraTable, _modelFactory, _rigTable, _actionSetTable, _itemTable,
+            _localizer);
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;
@@ -228,19 +245,17 @@ public partial class HudScreen : Screen
         return frame;
     }
 
-    private void ConnectCard(InviteCard card)
+    private InviteCard AddInviteCard()
     {
+        var card = InviteCardScene.Instantiate<InviteCard>();
+
+        card.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        card.Setup(_localizer);
         card.Accepted += inviterId => EmitSignal(SignalName.InviteAccepted, inviterId);
         card.Declined += inviterId => EmitSignal(SignalName.InviteDeclined, inviterId);
-    }
 
-    private static void ShowCard(InviteCard card, PendingInvite? invite)
-    {
-        card.Visible = invite != null;
+        InviteCards.AddChild(card);
 
-        if (invite != null)
-        {
-            card.ShowInvite(invite);
-        }
+        return card;
     }
 }

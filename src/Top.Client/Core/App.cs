@@ -11,6 +11,7 @@ using Top.Client.Tools.Debug;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Logging;
 
@@ -50,6 +51,8 @@ public partial class App : Node
 
     private ActiveTheme _activeTheme = null!;
 
+    private Localizer _localizer = null!;
+
     public ServerContent Content { get; private set; } = null!;
 
     public ServerStore ServerStore { get; private set; } = null!;
@@ -79,6 +82,12 @@ public partial class App : Node
 
         var themeNotice = _activeTheme.Start(_settings.ThemeId);
 
+        _localizer = new Localizer(_settings.LanguageId);
+
+        GetTree().NodeAdded += _localizer.BindNode;
+
+        _localizer.BindTree(GetTree().Root);
+
         _cursorSkin = new CursorSkin();
 
         _cursorSkin.Reload(_activeTheme.Context);
@@ -90,9 +99,9 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _activeTheme);
+            Content, _worldCursorService, _activeTheme, _localizer);
 
-        _connectionWatch = new ConnectionWatch(_session, _router);
+        _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 
         _connection.Subscribe<DisconnectedEvent>(_connectionWatch.ReportLostConnection);
 
@@ -115,7 +124,7 @@ public partial class App : Node
 
         if (_debugOverlay != null)
         {
-            _debugOverlay.Setup(_connection, _activeTheme, _settings);
+            _debugOverlay.Setup(_connection, _activeTheme, _localizer, _settings);
 
             AddChild(_debugOverlay);
         }

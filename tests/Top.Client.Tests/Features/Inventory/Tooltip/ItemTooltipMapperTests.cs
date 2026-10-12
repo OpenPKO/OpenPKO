@@ -8,13 +8,14 @@ using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI.Localization;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Tests.Features.Inventory.Tooltip;
 
-public class ItemDescriberTests
+public class ItemTooltipMapperTests
 {
     private const int Lance = 1;
 
@@ -26,7 +27,7 @@ public class ItemDescriberTests
 
     private static readonly DateTimeOffset Now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
 
-    private static readonly ItemDescriber Describer = new(
+    private static readonly ItemTooltipMapper Mapper = new(
         new ItemTypeTable([
             new ItemTypeEntry { Id = 1, Name = "Sword" },
             new ItemTypeEntry { Id = 22, Name = "Body armor" },
@@ -114,13 +115,13 @@ public class ItemDescriberTests
     [TestCase(19_000, 9)]
     public void Gear_takes_its_rarity_from_the_hundreds_digit_of_its_energy_over_10(int maxEnergy, int rarity)
     {
-        Assert.That(Describe(Sword, BuildItem(Sword, maxEnergy: maxEnergy)).Rarity, Is.EqualTo(rarity));
+        Assert.That(Map(Sword, BuildItem(Sword, maxEnergy: maxEnergy)).Rarity, Is.EqualTo(rarity));
     }
 
     [Test]
     public void The_last_two_digits_of_the_energy_over_10_name_the_prefix_of_gear()
     {
-        var description = Describe(Sword, BuildItem(Sword, maxEnergy: 3_360));
+        var description = Map(Sword, BuildItem(Sword, maxEnergy: 3_360));
 
         Assert.That(description.Name, Is.EqualTo("Uncommon Short Sword"));
         Assert.That(description.Rarity, Is.EqualTo(3));
@@ -129,13 +130,13 @@ public class ItemDescriberTests
     [Test]
     public void Gear_whose_prefix_digits_name_no_prefix_keeps_its_own_name()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword, maxEnergy: 3_450)).Name, Is.EqualTo("Short Sword"));
+        Assert.That(Map(Sword, BuildItem(Sword, maxEnergy: 3_450)).Name, Is.EqualTo("Short Sword"));
     }
 
     [Test]
     public void An_item_that_is_not_gear_has_no_rarity_whatever_its_energy()
     {
-        var description = Describe(Potion, BuildItem(Potion, maxEnergy: 9_360));
+        var description = Map(Potion, BuildItem(Potion, maxEnergy: 9_360));
 
         Assert.That(description.Name, Is.EqualTo("Elven Fruit"));
         Assert.That(description.Rarity, Is.Null);
@@ -144,13 +145,13 @@ public class ItemDescriberTests
     [Test]
     public void An_item_of_the_quest_type_is_a_quest_item()
     {
-        Assert.That(Describe(Pouch, BuildItem(Pouch)).IsQuestItem, Is.True);
+        Assert.That(Map(Pouch, BuildItem(Pouch)).IsQuestItem, Is.True);
     }
 
     [Test]
     public void A_gem_is_named_in_its_own_colour_and_its_ladder_shows_its_level()
     {
-        var description = Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 3));
+        var description = Map(FieryGem, BuildItem(FieryGem, maxEnergy: 3));
 
         Assert.That(description.GemColor, Is.EqualTo(new Color(0xF6D243FF)));
         Assert.That(description.Level, Is.Null, "the lit ladder row shows the level");
@@ -161,7 +162,7 @@ public class ItemDescriberTests
     [Test]
     public void A_gem_lists_its_bonus_at_its_own_level_and_the_two_levels_on_each_side()
     {
-        Assert.That(Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 4)).GemLevels, Is.EqualTo(new[]
+        Assert.That(Map(FieryGem, BuildItem(FieryGem, maxEnergy: 4)).GemLevels, Is.EqualTo(new[]
         {
             new ItemGemLevel(2, "Attack +8", false), new ItemGemLevel(3, "Attack +12", false),
             new ItemGemLevel(4, "Attack +16", true), new ItemGemLevel(5, "Attack +20", false),
@@ -175,7 +176,7 @@ public class ItemDescriberTests
     [TestCase(9, 5, 9)]
     public void A_gem_near_the_first_or_the_top_level_still_lists_five_levels(int level, int first, int last)
     {
-        var levels = Describe(FieryGem, BuildItem(FieryGem, maxEnergy: level)).GemLevels;
+        var levels = Map(FieryGem, BuildItem(FieryGem, maxEnergy: level)).GemLevels;
 
         Assert.That(levels.Select(gemLevel => gemLevel.Level), Is.EqualTo(Enumerable.Range(first, last - first + 1)));
         Assert.That(levels.Single(gemLevel => gemLevel.IsCurrent).Level, Is.EqualTo(level));
@@ -186,7 +187,7 @@ public class ItemDescriberTests
     {
         var brokenGem = new ItemEntry { Id = 6817, Name = "Broken Gem", Type = 49 };
 
-        Assert.That(Describe(brokenGem, BuildItem(brokenGem, maxEnergy: 2)).GemLevels.Select(level => level.Level),
+        Assert.That(Map(brokenGem, BuildItem(brokenGem, maxEnergy: 2)).GemLevels.Select(level => level.Level),
             Is.EqualTo(new[] { 1, 2, 3 }));
     }
 
@@ -195,7 +196,7 @@ public class ItemDescriberTests
     {
         var key = new ItemEntry { Id = 2911, Name = "Key of Apollo", Type = 49, Description = "Opens the black box." };
 
-        var description = Describe(key, BuildItem(key, maxEnergy: 1));
+        var description = Map(key, BuildItem(key, maxEnergy: 1));
 
         Assert.That(description.GemLevels, Is.Empty);
         Assert.That(description.Level, Is.EqualTo(1), "the energy of a gem is its level");
@@ -205,9 +206,9 @@ public class ItemDescriberTests
     [Test]
     public void A_gem_names_the_item_types_it_fits_and_leaves_out_a_type_with_no_name()
     {
-        Assert.That(Describe(FieryGem, BuildItem(FieryGem, maxEnergy: 1)).ItemTypes,
+        Assert.That(Map(FieryGem, BuildItem(FieryGem, maxEnergy: 1)).ItemTypes,
             Is.EqualTo(new[] { "Sword", "Body armor" }));
-        Assert.That(Describe(Sword, BuildItem(Sword)).ItemTypes, Is.Empty, "only a gem fits into an item");
+        Assert.That(Map(Sword, BuildItem(Sword)).ItemTypes, Is.Empty, "only a gem fits into an item");
     }
 
     [Test]
@@ -220,13 +221,13 @@ public class ItemDescriberTests
         };
         var item = new BagItem(fairy.Id, 0, 1, 12_000, 25_000, 90, 240, 0, true, true, false, 0, 0, 0, stats);
 
-        var description = Describe(fairy, item);
+        var description = Map(fairy, item);
 
         Assert.That(description.Level, Is.EqualTo(6));
         Assert.That(description.Rows.Take(2), Is.EqualTo(new[]
         {
-            new ItemRow("Stamina", "240 / 500", ItemRowKind.Stamina),
-            new ItemRow("Growth", "90 / 240", ItemRowKind.Growth),
+            new ItemRow(new LocalizedText("inventory.row.stamina"), "240 / 500", ItemRowKind.Stamina),
+            new ItemRow(new LocalizedText("inventory.row.growth"), "90 / 240", ItemRowKind.Growth),
         }));
     }
 
@@ -237,38 +238,39 @@ public class ItemDescriberTests
         var item = new BagItem(fairy.Id, 0, 1, 25_000, 25_000, 240, 240, 0, true, true, false, 0, 0, 0,
             new Dictionary<CharacterStat, int>());
 
-        Assert.That(Describe(fairy, item).Rows[1], Is.EqualTo(new ItemRow("Growth", "240 / 240", ItemRowKind.FullGrowth)));
-        Assert.That(Describe(fairy, item).Level, Is.Null, "a fairy with no attributes shows no level");
+        Assert.That(Map(fairy, item).Rows[1], Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.growth"), "240 / 240", ItemRowKind.FullGrowth)));
+        Assert.That(Map(fairy, item).Level, Is.Null, "a fairy with no attributes shows no level");
     }
 
     [Test]
     public void The_type_line_names_the_item_type()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword)).TypeLine, Is.EqualTo("Sword"));
-        Assert.That(Describe(Potion, BuildItem(Potion)).TypeLine, Is.EqualTo("Consumable"));
+        Assert.That(Map(Sword, BuildItem(Sword)).TypeLine, Is.EqualTo("Sword"));
+        Assert.That(Map(Potion, BuildItem(Potion)).TypeLine, Is.EqualTo("Consumable"));
     }
 
     [Test]
     public void The_type_line_of_an_apparel_item_names_the_apparel_slot_it_takes()
     {
-        Assert.That(Describe(Robe, BuildItem(Robe)).TypeLine, Is.EqualTo("Apparel · Body"));
+        Assert.That(Map(Robe, BuildItem(Robe)).ApparelSlotLine,
+            Is.EqualTo(new LocalizedText("inventory.apparel-slot.body")));
     }
 
-    [TestCase(EquipmentSlot.RightHand, "Right hand")]
-    [TestCase(EquipmentSlot.LeftHand, "Left hand")]
-    [TestCase(EquipmentSlot.Ring2, "Ring 2")]
-    [TestCase(EquipmentSlot.Bracelet1, "Bracelet 1")]
-    [TestCase(EquipmentSlot.RearFairy, "Rear fairy")]
-    [TestCase(EquipmentSlot.BodyApparel, "Apparel · Body")]
-    public void An_equipment_slot_has_a_name(EquipmentSlot slot, string name)
+    [TestCase(EquipmentSlot.RightHand, "inventory.slot.right-hand")]
+    [TestCase(EquipmentSlot.LeftHand, "inventory.slot.left-hand")]
+    [TestCase(EquipmentSlot.Ring2, "inventory.slot.ring-2")]
+    [TestCase(EquipmentSlot.Bracelet1, "inventory.slot.bracelet-1")]
+    [TestCase(EquipmentSlot.RearFairy, "inventory.slot.rear-fairy")]
+    [TestCase(EquipmentSlot.BodyApparel, "inventory.apparel-slot.body")]
+    public void An_equipment_slot_has_a_name(EquipmentSlot slot, string key)
     {
-        Assert.That(ItemDescriber.SlotNameOf(slot), Is.EqualTo(name));
+        Assert.That(ItemTooltipMapper.SlotNameOf(slot), Is.EqualTo(new LocalizedText(key)));
     }
 
     [Test]
     public void Every_equipment_slot_has_a_name()
     {
-        Assert.That(Enum.GetValues<EquipmentSlot>().Select(ItemDescriber.SlotNameOf), Has.None.Empty);
+        Assert.That(Enum.GetValues<EquipmentSlot>().Select(ItemTooltipMapper.SlotNameOf), Has.None.EqualTo(new LocalizedText("inventory.slot.unknown")));
     }
 
     [Test]
@@ -282,27 +284,27 @@ public class ItemDescriberTests
         };
         var worn = BuildItem(robe, durability: 25_000, maxDurability: 25_000, maxEnergy: 0, instanceParameter: 5);
 
-        var description = Describe(robe, worn);
+        var description = Map(robe, worn);
 
         Assert.That(description.Rarity, Is.Null);
         Assert.That(description.Level, Is.Null);
         Assert.That(description.Rows, Is.EqualTo(new[]
         {
-            new ItemRow("Character", "Lance, Phyllis", ItemRowKind.Requirement),
+            new ItemRow(new LocalizedText("inventory.row.character"), "Lance, Phyllis", ItemRowKind.Requirement),
         }));
     }
 
     [Test]
     public void An_item_type_with_no_name_has_no_type_line()
     {
-        Assert.That(Describe(Pouch, BuildItem(Pouch)).TypeLine, Is.Null);
+        Assert.That(Map(Pouch, BuildItem(Pouch)).TypeLine, Is.Null);
     }
 
     [Test]
     public void The_low_byte_of_the_instance_parameter_is_the_level_of_gear()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword, instanceParameter: 0x1_0007)).Level, Is.EqualTo(7));
-        Assert.That(Describe(Sword, BuildItem(Sword)).Level, Is.Null, "level 0 shows no level");
+        Assert.That(Map(Sword, BuildItem(Sword, instanceParameter: 0x1_0007)).Level, Is.EqualTo(7));
+        Assert.That(Map(Sword, BuildItem(Sword)).Level, Is.Null, "level 0 shows no level");
     }
 
     [Test]
@@ -310,17 +312,17 @@ public class ItemDescriberTests
     {
         var sword = BuildItem(Sword, durability: 9_000, maxDurability: 10_000, instanceParameter: 7);
 
-        Assert.That(Describe(Sword, sword).Rows, Is.EqualTo(new[]
+        Assert.That(Map(Sword, sword).Rows, Is.EqualTo(new[]
         {
-            new ItemRow("Attack", "30 – 38", ItemRowKind.Stat),
-            new ItemRow("Durability", "180 / 200", ItemRowKind.Stat),
-            new ItemRow("Effectiveness", "7%", ItemRowKind.Stat),
-            new ItemRow("Requires level", "10", ItemRowKind.Requirement),
-            new ItemRow("Character", "Lance, Carsise", ItemRowKind.Requirement),
-            new ItemRow("Class", "Swordsman, Champion", ItemRowKind.Requirement),
-            new ItemRow("Luck", "+1.5%", ItemRowKind.Bonus),
-            new ItemRow("Attack speed", "+5%", ItemRowKind.Bonus),
-            new ItemRow("Strength", "+2", ItemRowKind.Bonus),
+            new ItemRow(new LocalizedText("inventory.row.attack"), "30 – 38", ItemRowKind.Stat),
+            new ItemRow(new LocalizedText("inventory.row.durability"), "180 / 200", ItemRowKind.Stat),
+            new ItemRow(new LocalizedText("inventory.row.effectiveness"), "7%", ItemRowKind.Stat),
+            new ItemRow(new LocalizedText("inventory.row.requires-level"), "10", ItemRowKind.Requirement),
+            new ItemRow(new LocalizedText("inventory.row.character"), "Lance, Carsise", ItemRowKind.Requirement),
+            new ItemRow(new LocalizedText("inventory.row.class"), "Swordsman, Champion", ItemRowKind.Requirement),
+            new ItemRow(new LocalizedText("inventory.stat.luck"), "+1.5%", ItemRowKind.Bonus),
+            new ItemRow(new LocalizedText("inventory.stat.attack-speed"), "+5%", ItemRowKind.Bonus),
+            new ItemRow(new LocalizedText("inventory.stat.strength"), "+2", ItemRowKind.Bonus),
         }));
     }
 
@@ -333,19 +335,19 @@ public class ItemDescriberTests
             [CharacterStat.Dodge] = -2,
         });
 
-        var rows = Describe(Sword, sword).Rows;
+        var rows = Map(Sword, sword).Rows;
 
-        Assert.That(rows[0], Is.EqualTo(new ItemRow("Attack", "44 – 61", ItemRowKind.Stat)));
-        Assert.That(rows.Where(row => row.Kind == ItemRowKind.Bonus).Select(row => (row.Key, row.Value)), Is.EqualTo(
-            new[] { ("Luck", "+1.5%"), ("Attack speed", "+5%"), ("Strength", "+7"), ("Dodge", "-2") }));
+        Assert.That(rows[0], Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.attack"), "44 – 61", ItemRowKind.Stat)));
+        Assert.That(rows.Where(row => row.Kind == ItemRowKind.Bonus).Select(row => (row.Label.Key, row.Value)), Is.EqualTo(
+            new[] { ("inventory.stat.luck", "+1.5%"), ("inventory.stat.attack-speed", "+5%"), ("inventory.stat.strength", "+7"), ("inventory.stat.dodge", "-2") }));
     }
 
     [Test]
     public void Durability_below_30_percent_is_a_worn_stat()
     {
-        var row = Describe(Sword, BuildItem(Sword, durability: 2_950, maxDurability: 10_000)).Rows[1];
+        var row = Map(Sword, BuildItem(Sword, durability: 2_950, maxDurability: 10_000)).Rows[1];
 
-        Assert.That(row, Is.EqualTo(new ItemRow("Durability", "59 / 200", ItemRowKind.WornStat)));
+        Assert.That(row, Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.durability"), "59 / 200", ItemRowKind.WornStat)));
     }
 
     [Test]
@@ -353,26 +355,26 @@ public class ItemDescriberTests
     {
         var gloves = BuildItem(Gloves, durability: 5_000, maxDurability: 5_000, instanceParameter: 10);
 
-        Assert.That(Describe(Gloves, gloves).Rows.Select(row => (row.Key, row.Value)), Is.EqualTo(new[]
+        Assert.That(Map(Gloves, gloves).Rows.Select(row => (row.Label.Key, row.Value)), Is.EqualTo(new[]
         {
-            ("Defense", "4"), ("Durability", "100 / 100"), ("Hit rate", "3"), ("Effectiveness", "10%"),
+            ("inventory.stat.defense", "4"), ("inventory.row.durability", "100 / 100"), ("inventory.stat.hit", "3"), ("inventory.row.effectiveness", "10%"),
         }));
     }
 
     [Test]
     public void Gear_of_item_level_0_shows_no_effectiveness()
     {
-        var rows = Describe(Gloves, BuildItem(Gloves, durability: 5_000, maxDurability: 5_000)).Rows;
+        var rows = Map(Gloves, BuildItem(Gloves, durability: 5_000, maxDurability: 5_000)).Rows;
 
-        Assert.That(rows.Select(row => row.Key), Has.None.EqualTo("Effectiveness"));
+        Assert.That(rows.Select(row => row.Label.Key), Has.None.EqualTo("inventory.row.effectiveness"));
     }
 
     [Test]
     public void Jewellery_shows_no_durability()
     {
-        var rows = Describe(Ring, BuildItem(Ring, durability: 5_000, maxDurability: 5_000)).Rows;
+        var rows = Map(Ring, BuildItem(Ring, durability: 5_000, maxDurability: 5_000)).Rows;
 
-        Assert.That(rows.Select(row => row.Key), Has.None.EqualTo("Durability"));
+        Assert.That(rows.Select(row => row.Label.Key), Has.None.EqualTo("inventory.row.durability"));
     }
 
     [Test]
@@ -380,22 +382,22 @@ public class ItemDescriberTests
     {
         var wearer = BuildWearer(Phyllis, level: 9, Hunter);
 
-        var requirements = Describe(Sword, BuildItem(Sword), wearer: wearer).Rows
+        var requirements = Map(Sword, BuildItem(Sword), wearer: wearer).Rows
             .Where(row => row.Kind is ItemRowKind.Requirement or ItemRowKind.UnmetRequirement);
 
-        Assert.That(requirements.Select(row => (row.Key, row.Kind)), Is.EqualTo(new[]
+        Assert.That(requirements.Select(row => (row.Label.Key, row.Kind)), Is.EqualTo(new[]
         {
-            ("Requires level", ItemRowKind.UnmetRequirement), ("Character", ItemRowKind.UnmetRequirement),
-            ("Class", ItemRowKind.UnmetRequirement),
+            ("inventory.row.requires-level", ItemRowKind.UnmetRequirement), ("inventory.row.character", ItemRowKind.UnmetRequirement),
+            ("inventory.row.class", ItemRowKind.UnmetRequirement),
         }));
     }
 
     [Test]
     public void The_level_an_item_instance_needs_replaces_the_level_of_the_table()
     {
-        var level = Describe(Sword, BuildItem(Sword, needLevel: 45)).Rows.Single(row => row.Key == "Requires level");
+        var level = Map(Sword, BuildItem(Sword, needLevel: 45)).Rows.Single(row => row.Label.Key == "inventory.row.requires-level");
 
-        Assert.That(level, Is.EqualTo(new ItemRow("Requires level", "45", ItemRowKind.UnmetRequirement)));
+        Assert.That(level, Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.requires-level"), "45", ItemRowKind.UnmetRequirement)));
     }
 
     [Test]
@@ -403,12 +405,11 @@ public class ItemDescriberTests
     {
         var sword = BuildItem(Sword, forgeParameter: 2_013_000_000);
 
-        var description = Describe(Sword, sword);
+        var description = Map(Sword, sword);
 
-        Assert.That(description.Sockets, Is.EqualTo(new[]
-        {
-            new ItemSocket("Lv 3 Fiery Gem", new Color(0xF6D243FF), "Attack +12"), null,
-        }));
+        Assert.That(description.Sockets, Has.Count.EqualTo(2));
+        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF), "Attack +12");
+        Assert.That(description.Sockets[1], Is.Null);
         Assert.That(description.Name, Is.EqualTo("Short Sword +3"), "the gem levels add up to the forge level");
     }
 
@@ -417,42 +418,40 @@ public class ItemDescriberTests
     {
         var sword = BuildItem(Sword, forgeParameter: unchecked((int)3_013_021_000u));
 
-        var description = Describe(Sword, sword);
+        var description = Map(Sword, sword);
 
-        Assert.That(description.Sockets, Is.EqualTo(new[]
-        {
-            new ItemSocket("Lv 3 Fiery Gem", new Color(0xF6D243FF), "Attack +12"),
-            new ItemSocket("Lv 1 Key of Apollo", new Color(0xFFA500FF), null),
-            null,
-        }));
+        Assert.That(description.Sockets, Has.Count.EqualTo(3));
+        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF), "Attack +12");
+        AssertSocket(description.Sockets[1], level: 1, name: "Key of Apollo", new Color(0xFFA500FF), null);
+        Assert.That(description.Sockets[2], Is.Null);
         Assert.That(description.Name, Is.EqualTo("Short Sword +4"));
     }
 
     [Test]
     public void An_item_with_no_forge_parameter_has_no_sockets()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword)).Sockets, Is.Empty);
+        Assert.That(Map(Sword, BuildItem(Sword)).Sockets, Is.Empty);
     }
 
     [Test]
     public void An_item_restricts_only_the_actions_it_does_not_allow()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword)).Restrictions, Is.EqualTo(ItemRestrictions.None));
-        Assert.That(Describe(Pouch, BuildItem(Pouch)).Restrictions,
+        Assert.That(Map(Sword, BuildItem(Sword)).Restrictions, Is.EqualTo(ItemRestrictions.None));
+        Assert.That(Map(Pouch, BuildItem(Pouch)).Restrictions,
             Is.EqualTo(ItemRestrictions.Trade | ItemRestrictions.Throw | ItemRestrictions.Delete));
     }
 
     [Test]
     public void An_untradable_instance_can_not_be_traded_or_thrown()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword, isTradable: false)).Restrictions,
+        Assert.That(Map(Sword, BuildItem(Sword, isTradable: false)).Restrictions,
             Is.EqualTo(ItemRestrictions.Trade | ItemRestrictions.Throw));
     }
 
     [Test]
     public void A_locked_item_says_so_and_can_not_be_thrown_or_deleted()
     {
-        var description = Describe(Sword, BuildItem(Sword, isLocked: true));
+        var description = Map(Sword, BuildItem(Sword, isLocked: true));
 
         Assert.That(description.IsLocked, Is.True);
         Assert.That(description.Restrictions, Is.EqualTo(ItemRestrictions.Throw | ItemRestrictions.Delete));
@@ -461,24 +460,24 @@ public class ItemDescriberTests
     [Test]
     public void An_item_in_a_bag_trades_for_half_its_price_and_a_worn_item_for_all_of_it()
     {
-        Assert.That(Describe(Sword, BuildItem(Sword)).TradeValue, Is.EqualTo(507));
-        Assert.That(Describe(Sword, BuildItem(Sword), ItemPlace.TemporaryBag).TradeValue, Is.EqualTo(507));
-        Assert.That(Describe(Sword, BuildItem(Sword), ItemPlace.Equipment).TradeValue, Is.EqualTo(1015));
-        Assert.That(Describe(Pouch, BuildItem(Pouch)).TradeValue, Is.Null, "an item with no price has no value");
+        Assert.That(Map(Sword, BuildItem(Sword)).TradeValue, Is.EqualTo(507));
+        Assert.That(Map(Sword, BuildItem(Sword), ItemPlace.TemporaryBag).TradeValue, Is.EqualTo(507));
+        Assert.That(Map(Sword, BuildItem(Sword), ItemPlace.Equipment).TradeValue, Is.EqualTo(1015));
+        Assert.That(Map(Pouch, BuildItem(Pouch)).TradeValue, Is.Null, "an item with no price has no value");
     }
 
     [Test]
     public void A_stackable_item_shows_its_count_out_of_its_stack_limit()
     {
-        Assert.That(Describe(Potion, BuildItem(Potion, count: 12)).Stack, Is.EqualTo("12 / 99"));
-        Assert.That(Describe(Sword, BuildItem(Sword)).Stack, Is.Null);
+        Assert.That(Map(Potion, BuildItem(Potion, count: 12)).Stack, Is.EqualTo("12 / 99"));
+        Assert.That(Map(Sword, BuildItem(Sword)).Stack, Is.Null);
     }
 
     [Test]
     public void An_item_that_is_not_gear_shows_its_description_and_gear_does_not()
     {
-        Assert.That(Describe(Potion, BuildItem(Potion)).Text, Is.EqualTo("Restores 150 SP."));
-        Assert.That(Describe(Sword, BuildItem(Sword)).Text, Is.Null);
+        Assert.That(Map(Potion, BuildItem(Potion)).Text, Is.EqualTo("Restores 150 SP."));
+        Assert.That(Map(Sword, BuildItem(Sword)).Text, Is.Null);
     }
 
     [Test]
@@ -486,8 +485,14 @@ public class ItemDescriberTests
     {
         var expiration = (int)Now.AddDays(2).AddHours(3).AddMinutes(4).AddSeconds(5).ToUnixTimeSeconds();
 
-        Assert.That(Describe(Potion, BuildItem(Potion, expiration: expiration)).Expiry,
-            Is.EqualTo(new ItemExpiry("2 day(s), 03:04:05 remaining", ItemExpiryStage.Running)));
+        var expiry = Map(Potion, BuildItem(Potion, expiration: expiration)).Expiry!;
+
+        Assert.That(expiry.Text.Key, Is.EqualTo("inventory.tooltip.remaining-days"));
+        Assert.That(expiry.Text.Arguments, Is.EqualTo(new Dictionary<string, object>
+        {
+            ["days"] = 2L, ["clock"] = "03:04:05",
+        }));
+        Assert.That(expiry.Stage, Is.EqualTo(ItemExpiryStage.Running));
     }
 
     [Test]
@@ -495,8 +500,11 @@ public class ItemDescriberTests
     {
         var expiration = (int)Now.AddHours(3).AddMinutes(4).AddSeconds(5).ToUnixTimeSeconds();
 
-        Assert.That(Describe(Potion, BuildItem(Potion, expiration: expiration)).Expiry,
-            Is.EqualTo(new ItemExpiry("03:04:05 remaining", ItemExpiryStage.LastDay)));
+        var expiry = Map(Potion, BuildItem(Potion, expiration: expiration)).Expiry!;
+
+        Assert.That(expiry.Text.Key, Is.EqualTo("inventory.tooltip.remaining-clock"));
+        Assert.That(expiry.Text.Arguments, Is.EqualTo(new Dictionary<string, object> { ["clock"] = "03:04:05" }));
+        Assert.That(expiry.Stage, Is.EqualTo(ItemExpiryStage.LastDay));
     }
 
     [Test]
@@ -504,15 +512,27 @@ public class ItemDescriberTests
     {
         var expiration = (int)Now.ToUnixTimeSeconds();
 
-        Assert.That(Describe(Potion, BuildItem(Potion, expiration: expiration)).Expiry,
-            Is.EqualTo(new ItemExpiry("Item expired", ItemExpiryStage.Expired)));
-        Assert.That(Describe(Potion, BuildItem(Potion)).Expiry, Is.Null, "expiration 0 is no expiration");
+        Assert.That(Map(Potion, BuildItem(Potion, expiration: expiration)).Expiry,
+            Is.EqualTo(new ItemExpiry(new LocalizedText("inventory.tooltip.expired"), ItemExpiryStage.Expired)));
+        Assert.That(Map(Potion, BuildItem(Potion)).Expiry, Is.Null, "expiration 0 is no expiration");
     }
 
-    private static ItemDescription Describe(ItemEntry item, BagItem instance, ItemPlace place = ItemPlace.Bag,
+    private static void AssertSocket(ItemSocket? socket, int level, string name, Color color, string? bonus)
+    {
+        Assert.That(socket, Is.Not.Null);
+        Assert.That(socket!.Name.Key, Is.EqualTo("inventory.tooltip.socket-gem"));
+        Assert.That(socket.Name.Arguments, Is.EqualTo(new Dictionary<string, object>
+        {
+            ["level"] = level, ["name"] = name,
+        }));
+        Assert.That(socket.Color, Is.EqualTo(color));
+        Assert.That(socket.Bonus, Is.EqualTo(bonus));
+    }
+
+    private static ItemDescription Map(ItemEntry item, BagItem instance, ItemPlace place = ItemPlace.Bag,
         CharacterState? wearer = null)
     {
-        return Describer.Describe(item, instance, place, wearer ?? Wearer, Now);
+        return Mapper.Map(item, instance, place, wearer ?? Wearer, Now);
     }
 
     private static BagItem BuildItem(ItemEntry item, int count = 1, int needLevel = 0, int durability = 0,

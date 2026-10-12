@@ -203,7 +203,9 @@ vertical_alignment = 1
 [node name="Caption" type="Label" parent="Header/LogOut/Layout"]
 layout_mode = 2
 theme_type_variation = &"SceneText"
-text = "LOG OUT"
+text = "Log out"
+uppercase = true
+metadata/text_key = "lobby.log-out"
 vertical_alignment = 1
 
 [node name="ActionArea" type="Control" parent="."]
@@ -242,12 +244,14 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SceneAction"
 text = "CREATE"
+metadata/text_key = "lobby.create"
 
 [node name="SecurityCode" type="Button" parent="ActionArea/SelectActions"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SceneAction"
 text = "SECURITY CODE"
+metadata/text_key = "lobby.security-code"
 
 [node name="Delete" type="Button" parent="ActionArea/SelectActions"]
 layout_mode = 2
@@ -255,6 +259,7 @@ size_flags_vertical = 4
 theme_type_variation = &"DestructiveSceneAction"
 disabled = true
 text = "DELETE"
+metadata/text_key = "lobby.delete"
 
 [node name="EnterWorldLine" type="HBoxContainer" parent="ActionArea"]
 visible = false
@@ -287,6 +292,7 @@ layout_mode = 1
 
 [node name="Line" parent="ActionArea/FirstCodeForm/Header" index="1"]
 text = "Set a code to protect your characters"
+metadata/text_key = "lobby.security-code-form.first-code-hint"
 
 [node name="ChangeCodeForm" parent="ActionArea" instance=ExtResource("10_security_code_form")]
 visible = false
@@ -298,6 +304,7 @@ visible = false
 
 [node name="Leave" parent="ActionArea/ChangeCodeForm/Actions" index="0"]
 text = "CANCEL"
+metadata/text_key = "lobby.change-code.cancel"
 
 [node name="DeleteForm" parent="ActionArea" instance=ExtResource("13_delete_form")]
 visible = false

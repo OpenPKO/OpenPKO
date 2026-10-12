@@ -6,8 +6,6 @@ public partial class MessagePopup : PopupBase
 {
     [Export] public Label MessageLabel { get; set; } = null!;
 
-    [Export] public Label CodeLabel { get; set; } = null!;
-
     [Export] public Button OkButton { get; set; } = null!;
 
     protected override Control? NavigationStart => OkButton;
@@ -19,13 +17,10 @@ public partial class MessagePopup : PopupBase
         OkButton.Pressed += Close;
     }
 
-    public void Open(string title, string message, int? code = null)
+    public void Open(string title, string message)
     {
         Frame.Title = title;
         MessageLabel.Text = message;
-
-        CodeLabel.Text = code is { } value ? $"Error {value}" : string.Empty;
-        CodeLabel.Visible = code != null;
 
         OpenFullScreen();
     }

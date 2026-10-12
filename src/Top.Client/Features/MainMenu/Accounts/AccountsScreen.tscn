@@ -28,6 +28,7 @@ layout_mode = 1
 
 [node name="Title" parent="Block/Header" index="1"]
 text = "Accounts"
+metadata/text_key = "main-menu.accounts.title"
 
 [node name="List" parent="Block/Pages" instance=ExtResource("4_page")]
 layout_mode = 1
@@ -45,12 +46,15 @@ layout_mode = 2
 text = "person_add"
 
 [node name="Caption" parent="Block/Pages/List/Body/OtherAccount/Layout" index="1"]
-text = "OTHER ACCOUNT"
+text = "Other account"
+uppercase = true
+metadata/text_key = "main-menu.accounts.other-account"
 
 [node name="Back" type="Button" parent="Block/Pages/List/Actions" index="0"]
 layout_mode = 2
 theme_type_variation = &"SceneAction"
 text = "BACK"
+metadata/text_key = "main-menu.accounts.back"
 
 [node name="Next" type="Button" parent="Block/Pages/List/Actions" index="1"]
 custom_minimum_size = Vector2(0, 60)
@@ -58,6 +62,7 @@ layout_mode = 2
 theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "NEXT"
+metadata/text_key = "main-menu.accounts.next"
 
 [editable path="Block"]
 [editable path="Block/Pages/List"]

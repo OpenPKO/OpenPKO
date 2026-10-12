@@ -8,6 +8,7 @@ using Top.Client.Core;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Data;
+using Top.Client.UI.Localization;
 using Top.Logging;
 
 namespace Top.Client.Features.Lobby.Select;
@@ -34,6 +35,8 @@ public partial class CharacterSelectScene : Node
 
     private CharacterSelectPayload _payload = null!;
 
+    private Localizer _localizer = null!;
+
     [Export] public CharacterSelectScreen CharacterSelectScreen { get; set; } = null!;
 
     [Export] public Camera3D Camera { get; set; } = null!;
@@ -45,13 +48,14 @@ public partial class CharacterSelectScene : Node
     [Export] public float VerticalFovDegrees { get; set; } = 70f;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content, SceneRouter router,
-        CharacterSelectPayload payload)
+        CharacterSelectPayload payload, Localizer localizer)
     {
         _session = session;
         _connection = connection;
         _content = content;
         _router = router;
         _payload = payload;
+        _localizer = localizer;
 
         _characters.AddRange(payload.Characters);
     }
@@ -67,6 +71,7 @@ public partial class CharacterSelectScene : Node
 
         foreach (var stand in _stands)
         {
+            stand.Nameplate.Setup(_localizer);
             stand.Nameplate.Clicked += isDoubleClick => ClickStand(stand, isDoubleClick);
         }
 
@@ -79,7 +84,7 @@ public partial class CharacterSelectScene : Node
         CharacterSelectScreen.CharacterDeleted += RemoveCharacter;
 
         CharacterSelectScreen.Setup(_connection, _session.CurrentAccountName ?? string.Empty, _session.CurrentServer,
-            _payload.HasSecurityCode, _payload.EntryFailureText);
+            _payload.HasSecurityCode, _payload.EntryFailureText, _localizer);
 
         ShowActions();
         ShowCharacters(0);

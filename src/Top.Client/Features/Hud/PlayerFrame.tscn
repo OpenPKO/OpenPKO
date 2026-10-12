@@ -64,6 +64,7 @@ script = ExtResource("3_bar")
 layout_mode = 2
 theme_type_variation = &"HudExperienceLabel"
 text = "0.00%"
+uppercase = true
 
 [node name="Portrait" type="Control" parent="." node_paths=PackedStringArray("Halo", "Disc")]
 layout_mode = 0
@@ -149,6 +150,7 @@ script = ExtResource("9_name_label")
 [node name="Job" type="Label" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
 theme_type_variation = &"HudPlayerJob"
+uppercase = true
 
 [node name="Spacer" type="Control" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
@@ -175,7 +177,9 @@ text = " / 0"
 visible = false
 layout_mode = 2
 theme_type_variation = &"HudPlayerDead"
-text = "DEAD"
+text = "Dead"
+uppercase = true
+metadata/text_key = "hud.dead"
 
 [node name="HealthBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
 custom_minimum_size = Vector2(0, 12)
@@ -207,6 +211,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_type_variation = &"HudTipKey"
 text = "HP"
+metadata/text_key = "hud.health"
 
 [node name="Value" type="Label" parent="Column/HealthBar/Tip/Line"]
 layout_mode = 2
@@ -244,6 +249,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_type_variation = &"HudTipKey"
 text = "SP"
+metadata/text_key = "hud.mana"
 
 [node name="Value" type="Label" parent="Column/ManaBar/Tip/Line"]
 layout_mode = 2

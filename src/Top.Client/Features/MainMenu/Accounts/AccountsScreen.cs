@@ -5,6 +5,7 @@ using Godot;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.MainMenu.Accounts;
 
@@ -17,6 +18,8 @@ public partial class AccountsScreen : Screen
     private ServerStore _serverStore = null!;
 
     private ServerEntry _server = null!;
+
+    private Localizer _localizer = null!;
 
     private AccountEntry? _selected;
 
@@ -41,10 +44,11 @@ public partial class AccountsScreen : Screen
     protected override Control NavigationStart =>
         _rows.ElementAtOrDefault(Math.Max(FindRowIndex(_selected), 0))?.Row ?? OtherAccountRow;
 
-    public void Setup(ServerStore serverStore, ServerEntry server)
+    public void Setup(ServerStore serverStore, ServerEntry server, Localizer localizer)
     {
         _serverStore = serverStore;
         _server = server;
+        _localizer = localizer;
     }
 
     public override void _Ready()
@@ -98,7 +102,7 @@ public partial class AccountsScreen : Screen
     {
         var row = AccountRowScene.Instantiate<AccountRow>();
 
-        row.Setup(account, _rowGroup, now);
+        row.Setup(account, _rowGroup, now, _localizer);
 
         if (account == _selected)
         {

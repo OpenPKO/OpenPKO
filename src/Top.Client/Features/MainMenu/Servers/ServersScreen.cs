@@ -5,6 +5,7 @@ using Godot;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 using Top.Logging;
 
 namespace Top.Client.Features.MainMenu.Servers;
@@ -20,6 +21,8 @@ public partial class ServersScreen : Screen
     private readonly List<ServerRow> _shownRows = [];
 
     private ServerStore _serverStore = null!;
+
+    private Localizer _localizer = null!;
 
     private ServerEntry? _selected;
 
@@ -60,9 +63,12 @@ public partial class ServersScreen : Screen
 
     private string Query => FilterEdit.Text.Trim();
 
-    public void Setup(ServerStore serverStore)
+    public void Setup(ServerStore serverStore, Localizer localizer)
     {
         _serverStore = serverStore;
+        _localizer = localizer;
+
+        Form.Setup(localizer);
     }
 
     public override void _Ready()
@@ -124,7 +130,7 @@ public partial class ServersScreen : Screen
     {
         var row = ServerRowScene.Instantiate<ServerRow>();
 
-        row.Setup(entry, _rowGroup, now);
+        row.Setup(entry, _rowGroup, now, _localizer);
 
         if (entry == _selected)
         {
@@ -167,13 +173,27 @@ public partial class ServersScreen : Screen
         ClearFilterButton.Visible = FilterEdit.Text.Length > 0;
 
         ListHint.Visible = _shownRows.Count == 0;
-        ListHint.Text = _rows.Count == 0
-            ? "No servers yet. Add one to play online."
-            : $"No saved server matches “{query}”.";
 
-        Block.ShowSubtitle(query.Length == 0
-            ? $"{_rows.Count} saved"
-            : $"{_shownRows.Count} of {_rows.Count} saved");
+        if (_rows.Count == 0)
+        {
+            _localizer.Bind(ListHint, Label.PropertyName.Text, "main-menu.servers.empty-hint");
+        }
+        else
+        {
+            _localizer.Bind(ListHint, Label.PropertyName.Text, "main-menu.servers.no-match",
+                () => new Dictionary<string, object> { ["query"] = query });
+        }
+
+        if (query.Length == 0)
+        {
+            Block.ShowSubtitle(_localizer, "main-menu.servers.saved",
+                () => new Dictionary<string, object> { ["count"] = _rows.Count });
+        }
+        else
+        {
+            Block.ShowSubtitle(_localizer, "main-menu.servers.saved-filtered",
+                () => new Dictionary<string, object> { ["shown"] = _shownRows.Count, ["total"] = _rows.Count });
+        }
 
         SetupFocus();
     }

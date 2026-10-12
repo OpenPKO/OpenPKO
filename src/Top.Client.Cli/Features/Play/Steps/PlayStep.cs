@@ -37,7 +37,7 @@ public class PlayStep(string characterName) : IParsableStep<PlayStep>
 
             var login = session.WaitForReply<LoginSucceededEvent, LoginFailedEvent>(
                 ScenarioSession.DefaultTimeLimit, "login reply",
-                refused => $"the server refused the log in with code {refused.Code}: {refused.Text}");
+                refused => $"the server refused the log in with code {refused.Code}");
 
             var index = login.Characters.ToList().FindIndex(character => character.Name == characterName);
 
@@ -53,7 +53,7 @@ public class PlayStep(string characterName) : IParsableStep<PlayStep>
 
             var entered = session.WaitForReply<MapEnteredEvent, BeginPlayFailedEvent>(
                 ScenarioSession.DefaultTimeLimit, "map entry",
-                failed => $"the server refused to let {characterName} enter with code {failed.Code}: {failed.Text}");
+                failed => $"the server refused to let {characterName} enter with code {failed.Code}");
 
             state.Enter(entered.Character);
 

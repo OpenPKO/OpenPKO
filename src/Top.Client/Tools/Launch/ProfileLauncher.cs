@@ -33,9 +33,9 @@ public class ProfileLauncher(IServerConnection connection, Session session, Scen
 
         _subscriptions.Add(connection.Subscribe<LoginSucceededEvent>(login => BeginPlay(profile, login)));
         _subscriptions.Add(connection.Subscribe<LoginFailedEvent>(failed =>
-            Fail($"the server refused the log in with code {failed.Code}: {failed.Text}")));
+            Fail($"the server refused the log in with code {failed.Code}")));
         _subscriptions.Add(connection.Subscribe<BeginPlayFailedEvent>(failed =>
-            Fail($"the server refused to let {profile.CharacterName} enter with code {failed.Code}: {failed.Text}")));
+            Fail($"the server refused to let {profile.CharacterName} enter with code {failed.Code}")));
         _subscriptions.Add(connection.Subscribe<MapEnteredEvent>(entered => GoToWorld(profile, entered)));
         _subscriptions.Add(connection.Subscribe<DisconnectedEvent>(disconnected =>
             Fail($"the connection was lost ({disconnected.Reason})")));

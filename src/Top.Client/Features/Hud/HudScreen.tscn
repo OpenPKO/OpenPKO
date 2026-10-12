@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/InventoryWindow.tscn" id="6_inventory_window"]
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="7_toast"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCard0", "InviteCard1", "InventoryWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,8 +23,8 @@ Stack = NodePath("Stack")
 PartyBlock = NodePath("Stack/PartyBlock")
 PartyFrames = NodePath("Stack/PartyBlock/PartyFrames")
 PartyFrameScene = ExtResource("5_party_frame")
-InviteCard0 = NodePath("Stack/InviteBlock/Invites/InviteCard0")
-InviteCard1 = NodePath("Stack/InviteBlock/Invites/InviteCard1")
+InviteCards = NodePath("Stack/InviteBlock/Invites")
+InviteCardScene = ExtResource("4_invite_card")
 InventoryWindow = NodePath("InventoryWindow")
 Toast = NodePath("Toast")
 
@@ -78,16 +78,6 @@ theme_override_constants/margin_bottom = 0
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
-
-[node name="InviteCard0" parent="Stack/InviteBlock/Invites" instance=ExtResource("4_invite_card")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
-
-[node name="InviteCard1" parent="Stack/InviteBlock/Invites" instance=ExtResource("4_invite_card")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
 
 [node name="InventoryWindow" parent="." instance=ExtResource("6_inventory_window")]
 visible = false

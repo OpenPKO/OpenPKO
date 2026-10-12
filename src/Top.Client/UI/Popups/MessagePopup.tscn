@@ -3,10 +3,9 @@
 [ext_resource type="PackedScene" path="res://UI/Popups/PopupBase.tscn" id="1_base"]
 [ext_resource type="Script" path="res://UI/Popups/MessagePopup.cs" id="2_message"]
 
-[node name="MessagePopup" node_paths=PackedStringArray("MessageLabel", "CodeLabel", "OkButton") instance=ExtResource("1_base")]
+[node name="MessagePopup" node_paths=PackedStringArray("MessageLabel", "OkButton") instance=ExtResource("1_base")]
 script = ExtResource("2_message")
 MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Texts/Message")
-CodeLabel = NodePath("Center/Frame/Layout/Body/Layout/Texts/Code")
 OkButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Ok")
 
 [node name="Frame" parent="Center" index="0"]
@@ -32,11 +31,6 @@ layout_mode = 2
 theme_type_variation = &"WindowText"
 autowrap_mode = 3
 
-[node name="Code" type="Label" parent="Center/Frame/Layout/Body/Layout/Texts"]
-visible = false
-layout_mode = 2
-theme_type_variation = &"WindowCode"
-
 [node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -47,5 +41,6 @@ custom_minimum_size = Vector2(104, 34)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "OK"
+metadata/text_key = "common.ok"
 
 [editable path="Center/Frame"]

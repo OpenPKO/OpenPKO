@@ -7,6 +7,7 @@ using Top.Client.Core;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
+using Top.Client.Messages;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Data;
 using Top.Client.Messages.Account.Events;
@@ -18,6 +19,7 @@ using Top.Client.Messages.Play.Events;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
@@ -77,7 +79,7 @@ public class ProfileLauncherTests
         var serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
         var router = new SceneRouter(_tree, serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()),
-            StartNavy());
+            StartNavy(), new Localizer("en"));
 
         _launcher = new ProfileLauncher(_connection, _session, router);
     }
@@ -141,7 +143,7 @@ public class ProfileLauncherTests
     {
         _launcher.Launch(_profile);
 
-        _connection.Publish(new LoginFailedEvent(1104, "Wrong password"));
+        _connection.Publish(new LoginFailedEvent(ServerErrorCode.WrongPassword));
 
         await AssertShowsMainMenu();
     }
@@ -164,7 +166,7 @@ public class ProfileLauncherTests
         _launcher.Launch(_profile);
 
         _connection.Publish(CreateLoginReply(CharacterName));
-        _connection.Publish(new BeginPlayFailedEvent(1, "Refused"));
+        _connection.Publish(new BeginPlayFailedEvent(ServerErrorCode.InvalidCharacter));
 
         await AssertShowsMainMenu();
     }
@@ -193,7 +195,7 @@ public class ProfileLauncherTests
     {
         _launcher.Launch(_profile);
 
-        _connection.Publish(new LoginFailedEvent(1104, "Wrong password"));
+        _connection.Publish(new LoginFailedEvent(ServerErrorCode.WrongPassword));
 
         await WaitForSceneChange();
 

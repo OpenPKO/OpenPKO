@@ -1,33 +1,35 @@
-using System.Globalization;
+using System.Collections.Generic;
 using Top.Client.Messages.Inventory.Data;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Inventory;
 
 public static class ItemActionFailureText
 {
-    public static string Describe(ItemActionFailure failure)
+    public static LocalizedText Describe(ItemActionFailure failure)
     {
         return failure switch
         {
-            ItemActionFailure.ItemMissing => "Item not found",
-            ItemActionFailure.BagFull => "Your bag is full",
-            ItemActionFailure.CannotUse => "Can't use this item",
-            ItemActionFailure.CannotPickUp => "Can't pick up this item",
-            ItemActionFailure.CannotThrow => "Can't throw this item",
-            ItemActionFailure.CannotDelete => "Can't delete this item",
-            ItemActionFailure.BagLocked => "Your bag is locked. Items can't be moved.",
-            ItemActionFailure.TooFar => "Too far away",
-            ItemActionFailure.LevelTooLow => "Your level is too low",
-            ItemActionFailure.JobMismatched => "Your class can't use this item",
-            ItemActionFailure.WrongState => "Can't use items right now",
-            ItemActionFailure.Protected => "This item is protected",
-            ItemActionFailure.WrongArea => "Not allowed in this area",
-            ItemActionFailure.WrongBody => "Your character can't use this item",
-            ItemActionFailure.WrongType => "Can't store this item",
-            ItemActionFailure.Invalid => "This item is not valid",
-            ItemActionFailure.OutOfBagRange => "That slot is not in your bag",
-            ItemActionFailure.Expired => "This item has expired",
-            _ => string.Create(CultureInfo.InvariantCulture, $"The item action failed. Error {(int)failure}"),
+            ItemActionFailure.ItemMissing => new LocalizedText("error.item.item-missing"),
+            ItemActionFailure.BagFull => new LocalizedText("error.item.bag-full"),
+            ItemActionFailure.CannotUse => new LocalizedText("error.item.cannot-use"),
+            ItemActionFailure.CannotPickUp => new LocalizedText("error.item.cannot-pick-up"),
+            ItemActionFailure.CannotThrow => new LocalizedText("error.item.cannot-throw"),
+            ItemActionFailure.CannotDelete => new LocalizedText("error.item.cannot-delete"),
+            ItemActionFailure.BagLocked => new LocalizedText("error.item.bag-locked"),
+            ItemActionFailure.TooFar => new LocalizedText("error.item.too-far"),
+            ItemActionFailure.LevelTooLow => new LocalizedText("error.item.level-too-low"),
+            ItemActionFailure.JobMismatched => new LocalizedText("error.item.job-mismatched"),
+            ItemActionFailure.WrongState => new LocalizedText("error.item.wrong-state"),
+            ItemActionFailure.Protected => new LocalizedText("error.item.protected"),
+            ItemActionFailure.WrongArea => new LocalizedText("error.item.wrong-area"),
+            ItemActionFailure.WrongBody => new LocalizedText("error.item.wrong-body"),
+            ItemActionFailure.WrongType => new LocalizedText("error.item.wrong-type"),
+            ItemActionFailure.Invalid => new LocalizedText("error.item.invalid"),
+            ItemActionFailure.OutOfBagRange => new LocalizedText("error.item.out-of-bag-range"),
+            ItemActionFailure.Expired => new LocalizedText("error.item.expired"),
+            _ => new LocalizedText("error.item.unknown",
+                new Dictionary<string, object> { ["code"] = (int)failure }),
         };
     }
 }

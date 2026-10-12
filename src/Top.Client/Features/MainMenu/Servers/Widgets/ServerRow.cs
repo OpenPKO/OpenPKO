@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.MainMenu.Servers.Widgets;
 
@@ -21,17 +23,21 @@ public partial class ServerRow : ConfirmListRow
 
     [Export] public Button RemoveButton { get; set; } = null!;
 
+    private Localizer _localizer = null!;
+
     public ServerEntry Entry { get; private set; } = null!;
 
-    public void Setup(ServerEntry entry, ButtonGroup group, DateTime now)
+    public void Setup(ServerEntry entry, ButtonGroup group, DateTime now, Localizer localizer)
     {
         Entry = entry;
+        _localizer = localizer;
 
         Row.ButtonGroup = group;
 
         TitleLabel.Text = entry.Name;
         AddressLabel.Text = entry.Address;
-        DetailLabel.Text = Describe(entry, now);
+
+        BindDetail(entry, now, localizer);
     }
 
     public override void _Ready()
@@ -49,20 +55,32 @@ public partial class ServerRow : ConfirmListRow
 
     public void AskToRemove()
     {
-        Ask($"Remove {Entry.Name} from your list?");
+        Ask(_localizer.Text("main-menu.servers.remove-question",
+            new Dictionary<string, object> { ["name"] = Entry.Name }));
     }
 
-    private static string Describe(ServerEntry entry, DateTime now)
+    private void BindDetail(ServerEntry entry, DateTime now, Localizer localizer)
     {
         int count = entry.Accounts.Count;
 
         if (count == 0)
         {
-            return "Not played yet";
+            localizer.Bind(DetailLabel, Label.PropertyName.Text, "main-menu.servers.not-played");
+
+            return;
         }
 
-        string accounts = count == 1 ? "1 account" : $"{count} accounts";
+        if (entry.LastLogin is not { } lastLogin)
+        {
+            localizer.Bind(DetailLabel, Label.PropertyName.Text, "main-menu.servers.account-count",
+                () => new Dictionary<string, object> { ["count"] = count });
 
-        return entry.LastLogin is { } lastLogin ? $"{accounts} · {RelativeTime.Describe(lastLogin, now)}" : accounts;
+            return;
+        }
+
+        var time = RelativeTime.Describe(lastLogin, now);
+
+        localizer.Bind(DetailLabel, Label.PropertyName.Text, "main-menu.servers.played",
+            () => new Dictionary<string, object> { ["count"] = count, ["time"] = localizer.Text(time) });
     }
 }

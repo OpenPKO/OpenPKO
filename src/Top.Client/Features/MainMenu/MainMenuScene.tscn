@@ -85,12 +85,15 @@ theme_override_constants/separation = 2
 [node name="Caption" type="Label" parent="Ui/Root/SmallLogo" unique_id=917288767]
 layout_mode = 2
 theme_type_variation = &"SmallLogoCaption"
-text = "TALES OF"
+text = "Tales of"
+uppercase = true
+metadata/text_key = "main-menu.logo.caption"
 
 [node name="Title" type="Label" parent="Ui/Root/SmallLogo" unique_id=1628975345]
 layout_mode = 2
 theme_type_variation = &"SmallLogoTitle"
 text = "Pirates"
+metadata/text_key = "main-menu.logo.title"
 
 [node name="Version" type="Label" parent="Ui/Root" unique_id=792753148]
 layout_mode = 1

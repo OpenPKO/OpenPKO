@@ -33,13 +33,16 @@ theme_override_constants/separation = 4
 [node name="Label" type="Label" parent="Panel/Layout/Name"]
 layout_mode = 2
 theme_type_variation = &"FormSceneFieldLabel"
-text = "NAME"
+text = "Name"
+uppercase = true
+metadata/text_key = "main-menu.server-form.name"
 
 [node name="Edit" type="LineEdit" parent="Panel/Layout/Name"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"FormSceneField"
 placeholder_text = "My server"
+metadata/placeholder_key = "main-menu.server-form.name-placeholder"
 
 [node name="Address" type="HBoxContainer" parent="Panel/Layout"]
 layout_mode = 2
@@ -55,7 +58,9 @@ theme_override_constants/separation = 4
 [node name="Label" type="Label" parent="Panel/Layout/Address/Host"]
 layout_mode = 2
 theme_type_variation = &"FormSceneFieldLabel"
-text = "HOST"
+text = "Host"
+uppercase = true
+metadata/text_key = "main-menu.server-form.host"
 
 [node name="Edit" type="LineEdit" parent="Panel/Layout/Address/Host"]
 custom_minimum_size = Vector2(0, 48)
@@ -72,7 +77,9 @@ theme_override_constants/separation = 4
 [node name="Label" type="Label" parent="Panel/Layout/Address/Port"]
 layout_mode = 2
 theme_type_variation = &"FormSceneFieldLabel"
-text = "PORT"
+text = "Port"
+uppercase = true
+metadata/text_key = "main-menu.server-form.port"
 
 [node name="Edit" type="LineEdit" parent="Panel/Layout/Address/Port"]
 custom_minimum_size = Vector2(0, 48)

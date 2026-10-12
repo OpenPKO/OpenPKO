@@ -24,7 +24,7 @@ namespace Top.Client.LegacyBridge.Account
                 return new SecurityCodeCreatedEvent();
             }
 
-            return new CreateSecurityCodeFailedEvent(code, ServerError.ToText(code));
+            return new CreateSecurityCodeFailedEvent(ServerError.ToCode(code));
         }
     }
 }

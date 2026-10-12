@@ -1,6 +1,7 @@
 using System;
-using System.Globalization;
+using System.Collections.Generic;
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Party;
 
@@ -9,6 +10,10 @@ public partial class InviteCard : Control
     private uint _inviterId;
 
     private DateTime _receivedAt;
+
+    private Localizer _localizer = null!;
+
+    private int _seconds = PartyInviteQueue.InviteSeconds;
 
     [Signal] public delegate void AcceptedEventHandler(uint inviterId);
 
@@ -23,6 +28,14 @@ public partial class InviteCard : Control
     [Export] public Button DeclineButton { get; set; } = null!;
 
     [Export] public Button AcceptButton { get; set; } = null!;
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+
+        localizer.Bind(SecondsLabel, Label.PropertyName.Text, "party.invite.seconds",
+            () => new Dictionary<string, object> { ["seconds"] = _seconds });
+    }
 
     public override void _Ready()
     {
@@ -53,8 +66,15 @@ public partial class InviteCard : Control
         var remaining = PartyInviteQueue.InviteSeconds - (DateTime.UtcNow - _receivedAt).TotalSeconds;
         var fraction = Mathf.Clamp((float)(remaining / PartyInviteQueue.InviteSeconds), 0f, 1f);
 
-        SecondsLabel.Text = string.Create(CultureInfo.InvariantCulture,
-            $"{Math.Clamp((int)Math.Ceiling(remaining), 0, PartyInviteQueue.InviteSeconds)}s");
+        var seconds = Math.Clamp((int)Math.Ceiling(remaining), 0, PartyInviteQueue.InviteSeconds);
+
+        if (seconds != _seconds)
+        {
+            _seconds = seconds;
+
+            _localizer.Refresh(SecondsLabel);
+        }
+
         MeterFill.AnchorRight = fraction;
     }
 }

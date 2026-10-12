@@ -9,7 +9,10 @@ AddressLabel = NodePath("Row/Layout/Text/Meta/Address")
 DetailLabel = NodePath("Row/Layout/Text/Meta/Detail")
 EditButton = NodePath("Row/Layout/Edit")
 RemoveButton = NodePath("Row/Layout/Remove")
-ConfirmText = "Remove"
+
+[node name="Confirm" parent="InlineConfirmation/Panel/Layout" index="1"]
+text = "Remove"
+metadata/text_key = "main-menu.servers.remove"
 
 [node name="Meta" type="HBoxContainer" parent="Row/Layout/Text" index="1"]
 layout_mode = 2
@@ -46,3 +49,5 @@ mouse_filter = 1
 size_flags_vertical = 4
 theme_type_variation = &"DestructiveRowIconButton"
 text = "delete"
+
+[editable path="InlineConfirmation"]

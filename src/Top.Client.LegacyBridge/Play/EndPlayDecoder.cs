@@ -21,7 +21,7 @@ namespace Top.Client.LegacyBridge.Play
 
             if (reply.IsRefused)
             {
-                return new EndPlayFailedEvent(reply.Code, ServerError.ToText(reply.Code));
+                return new EndPlayFailedEvent(ServerError.ToCode(reply.Code));
             }
 
             return new PlayEndedEvent(reply.Characters.Select(CharacterSlotMapper.ToCharacterSlot),

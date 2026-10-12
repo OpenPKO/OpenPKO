@@ -1,22 +1,25 @@
+using System.Collections.Generic;
 using Top.Client.Messages.Events;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Core;
 
 public static class Disconnection
 {
-    public const string Title = "Connection lost";
+    public const string TitleKey = "error.connection.title";
 
-    public static string ToText(DisconnectReason reason)
+    public static LocalizedText GetLocalizedText(DisconnectReason reason)
     {
         return reason switch
         {
-            DisconnectReason.ClientClosed => "The client closed the connection.",
-            DisconnectReason.Unreachable => "The client could not reach the server.",
-            DisconnectReason.HandshakeFailed => "The server did not accept an encrypted connection.",
-            DisconnectReason.ServerClosed => "The server closed the connection.",
-            DisconnectReason.TimedOut => "The server did not answer in time.",
-            DisconnectReason.Broken => "The connection to the server was lost.",
-            _ => $"The connection closed ({reason})."
+            DisconnectReason.ClientClosed => new LocalizedText("error.connection.client-closed"),
+            DisconnectReason.Unreachable => new LocalizedText("error.connection.unreachable"),
+            DisconnectReason.HandshakeFailed => new LocalizedText("error.connection.handshake-failed"),
+            DisconnectReason.ServerClosed => new LocalizedText("error.connection.server-closed"),
+            DisconnectReason.TimedOut => new LocalizedText("error.connection.timed-out"),
+            DisconnectReason.Broken => new LocalizedText("error.connection.broken"),
+            _ => new LocalizedText("error.connection.unknown",
+                new Dictionary<string, object> { ["reason"] = reason.ToString() })
         };
     }
 }

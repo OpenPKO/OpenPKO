@@ -9,6 +9,7 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Contracts.Tables.Items;
 
@@ -24,21 +25,7 @@ public partial class InventoryWindow : WindowFrame
 
     private const double TimedTooltipRefreshSeconds = 1.0;
 
-    private const string SplitTitle = "Split stack";
-
-    private const string SplitConfirmText = "Split";
-
     private const int SortMenuGap = 6;
-
-    private const string DeleteTitle = "Delete item";
-
-    private const string DeleteConfirmText = "Delete";
-
-    private const string ThrowTitle = "Throw item";
-
-    private const string ThrowConfirmText = "Throw";
-
-    private const string CancelText = "Cancel";
 
     private static readonly EquipmentLayout GearLayout = new(
         [
@@ -78,7 +65,9 @@ public partial class InventoryWindow : WindowFrame
 
     private ItemTable _itemTable = null!;
 
-    private ItemDescriber _itemDescriber = null!;
+    private ItemTooltipMapper _itemTooltipMapper = null!;
+
+    private Localizer _localizer = null!;
 
     private CharacterInventory? _inventory;
 
@@ -310,10 +299,17 @@ public partial class InventoryWindow : WindowFrame
         }
     }
 
-    public void Setup(ItemTable itemTable, ItemDescriber itemDescriber, TextureCache textureCache)
+    public void Setup(ItemTable itemTable, ItemTooltipMapper itemTooltipMapper, TextureCache textureCache,
+        Localizer localizer)
     {
         _itemTable = itemTable;
-        _itemDescriber = itemDescriber;
+        _itemTooltipMapper = itemTooltipMapper;
+        _localizer = localizer;
+
+        UnlockForm.Setup(localizer);
+        Tooltip.Setup(localizer);
+        localizer.LanguageChanged += ShowTooltip;
+        TreeExiting += () => localizer.LanguageChanged -= ShowTooltip;
 
         AddCells(LeftColumn, _leftColumnCells, EquipmentColumnSlotCount, textureCache,
             index => EquippedAt(_equipmentLayout.LeftColumn, index));
@@ -399,7 +395,8 @@ public partial class InventoryWindow : WindowFrame
         _isBagLocked = isLocked;
 
         LockButton.IsToggled = isLocked;
-        LockButton.Show(icon: isLocked ? "lock" : "lock_open", caption: isLocked ? "Locked" : "Lock");
+        LockButton.Show(_localizer, icon: isLocked ? "lock" : "lock_open",
+            captionKey: isLocked ? "inventory.lock.locked" : "inventory.lock.lock");
 
         foreach (var cells in new[]
                      { _bagCells, _temporaryBagCells, _leftColumnCells, _rightColumnCells, _companionCells })
@@ -764,10 +761,13 @@ public partial class InventoryWindow : WindowFrame
         }
 
         var name = instance.Count > 1
-            ? string.Create(CultureInfo.InvariantCulture, $"{instance.Count} × {item.Name}")
+            ? _localizer.Text("inventory.delete.stack-name",
+                new Dictionary<string, object> { ["count"] = instance.Count, ["name"] = item.Name })
             : item.Name;
 
-        OpenConfirmPopup(DeleteTitle, $"Delete {name}? It will be gone for good.", DeleteConfirmText,
+        OpenConfirmPopup(_localizer.Text("inventory.delete.title"),
+            _localizer.Text("inventory.delete.question", new Dictionary<string, object> { ["name"] = name }),
+            _localizer.Text("inventory.delete.confirm"),
             () => EmitSignal(SignalName.BagItemDeleteRequested, slot));
     }
 
@@ -791,7 +791,9 @@ public partial class InventoryWindow : WindowFrame
 
         if (instance.Count == 1)
         {
-            OpenConfirmPopup(ThrowTitle, $"Throw {item.Name} away?", ThrowConfirmText,
+            OpenConfirmPopup(_localizer.Text("inventory.throw.title"),
+                _localizer.Text("inventory.throw.question", new Dictionary<string, object> { ["name"] = item.Name }),
+                _localizer.Text("inventory.throw.confirm"),
                 () => EmitSignal(SignalName.BagItemThrowRequested, slot, 1));
 
             return;
@@ -799,16 +801,17 @@ public partial class InventoryWindow : WindowFrame
 
         _confirmQuantity = count => EmitSignal(SignalName.BagItemThrowRequested, slot, count);
 
-        QuantityPopup.Open(ThrowTitle,
-            string.Create(CultureInfo.InvariantCulture, $"Throw how many {item.Name}? 1 to {instance.Count}."),
-            ThrowConfirmText, instance.Count, instance.Count, true);
+        QuantityPopup.Open(_localizer.Text("inventory.throw.title"),
+            _localizer.Text("inventory.throw.quantity",
+                new Dictionary<string, object> { ["name"] = item.Name, ["maximum"] = instance.Count }),
+            _localizer.Text("inventory.throw.confirm"), instance.Count, instance.Count, true);
     }
 
     private void OpenConfirmPopup(string title, string question, string confirmText, Action confirm)
     {
         _confirmItemAction = confirm;
 
-        ConfirmPopup.Open(title, question, confirmText, CancelText, true);
+        ConfirmPopup.Open(title, question, confirmText, true);
     }
 
     private void DropOnEquipmentSlot(EquipmentSlot? slot)
@@ -904,9 +907,10 @@ public partial class InventoryWindow : WindowFrame
     {
         _confirmQuantity = confirmSplit;
 
-        QuantityPopup.Open(SplitTitle,
-            string.Create(CultureInfo.InvariantCulture, $"Move how many? 1 to {stackCount - 1}."),
-            SplitConfirmText, stackCount / 2, stackCount - 1, false);
+        QuantityPopup.Open(_localizer.Text("inventory.split.title"),
+            _localizer.Text("inventory.split.message",
+                new Dictionary<string, object> { ["maximum"] = stackCount - 1 }),
+            _localizer.Text("inventory.split.confirm"), stackCount / 2, stackCount - 1, false);
     }
 
     private void ShowItems(List<ItemCell> cells, IReadOnlyList<BagItem?> items, int capacity)
@@ -926,7 +930,7 @@ public partial class InventoryWindow : WindowFrame
 
         if (item != null && instance != null)
         {
-            cell.ShowMark(ItemDescriber.RarityOf(item, instance), _itemDescriber.GemColorOf(item));
+            cell.ShowMark(ItemTooltipMapper.RarityOf(item, instance), _itemTooltipMapper.GemColorOf(item));
         }
         else
         {
@@ -978,7 +982,7 @@ public partial class InventoryWindow : WindowFrame
         else if (slot.Item != null && FindItem(slot.Item.ItemId) is { } item)
         {
             var now = DateTimeOffset.UtcNow;
-            var description = _itemDescriber.Describe(item, slot.Item, slot.Place, _player, now);
+            var description = _itemTooltipMapper.Map(item, slot.Item, slot.Place, _player, now);
             var equippedItems = slot.Place != ItemPlace.Equipment
                 ? DescribeEquippedItems(item, _player, now)
                 : [];
@@ -993,17 +997,17 @@ public partial class InventoryWindow : WindowFrame
         }
     }
 
-    private List<(string SlotName, ItemDescription Description)> DescribeEquippedItems(ItemEntry item,
+    private List<EquippedItemDescription> DescribeEquippedItems(ItemEntry item,
         CharacterState player, DateTimeOffset now)
     {
-        var equippedItems = new List<(string SlotName, ItemDescription Description)>();
+        var equippedItems = new List<EquippedItemDescription>();
 
         foreach (var slot in _inventory?.FilledFittingSlotsOf(item) ?? [])
         {
             if (_equipment[(int)slot] is { } instance && FindItem(instance.ItemId) is { } equipped)
             {
-                equippedItems.Add((ItemDescriber.SlotNameOf(slot),
-                    _itemDescriber.Describe(equipped, instance, ItemPlace.Equipment, player, now)));
+                equippedItems.Add(new EquippedItemDescription(ItemTooltipMapper.SlotNameOf(slot),
+                    _itemTooltipMapper.Map(equipped, instance, ItemPlace.Equipment, player, now)));
             }
         }
 

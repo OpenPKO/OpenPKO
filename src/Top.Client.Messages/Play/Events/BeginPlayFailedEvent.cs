@@ -2,14 +2,11 @@ namespace Top.Client.Messages.Play.Events
 {
     public class BeginPlayFailedEvent : IServerEvent
     {
-        public BeginPlayFailedEvent(int code, string text)
+        public BeginPlayFailedEvent(ServerErrorCode code)
         {
             Code = code;
-            Text = text ?? string.Empty;
         }
 
-        public int Code { get; }
-
-        public string Text { get; }
+        public ServerErrorCode Code { get; }
     }
 }

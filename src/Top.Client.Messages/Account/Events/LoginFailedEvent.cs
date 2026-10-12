@@ -2,14 +2,11 @@ namespace Top.Client.Messages.Account.Events
 {
     public class LoginFailedEvent : IServerEvent
     {
-        public LoginFailedEvent(int code, string text)
+        public LoginFailedEvent(ServerErrorCode code)
         {
             Code = code;
-            Text = text ?? string.Empty;
         }
 
-        public int Code { get; }
-
-        public string Text { get; }
+        public ServerErrorCode Code { get; }
     }
 }

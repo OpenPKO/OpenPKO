@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.MainMenu.Servers;
 
@@ -11,6 +12,8 @@ public partial class ServerForm : ExpandContainer
 
     [Signal]
     public delegate void SubmittedEventHandler();
+
+    private Localizer _localizer = null!;
 
     [Export] public Label TitleLabel { get; set; } = null!;
 
@@ -23,6 +26,11 @@ public partial class ServerForm : ExpandContainer
     public ServerEntry? EditedEntry { get; private set; }
 
     public bool IsValid => TryRead(out _, out _, out _);
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
 
     public override void _Ready()
     {
@@ -47,12 +55,12 @@ public partial class ServerForm : ExpandContainer
 
     public void OpenToAdd()
     {
-        Open(null, "Add server", string.Empty, string.Empty, ServerEntry.DefaultPort.ToString());
+        Open(null, "main-menu.server-form.add-title", string.Empty, string.Empty, ServerEntry.DefaultPort.ToString());
     }
 
     public void OpenToEdit(ServerEntry entry)
     {
-        Open(entry, "Edit server", entry.Name, entry.Host, entry.Port.ToString());
+        Open(entry, "main-menu.server-form.edit-title", entry.Name, entry.Host, entry.Port.ToString());
     }
 
     public void Close()
@@ -67,11 +75,11 @@ public partial class ServerForm : ExpandContainer
         return ServerEntry.TryParse(NameEdit.Text, HostEdit.Text, PortEdit.Text, out name, out host, out port);
     }
 
-    private void Open(ServerEntry? entry, string title, string name, string host, string port)
+    private void Open(ServerEntry? entry, string titleKey, string name, string host, string port)
     {
         EditedEntry = entry;
 
-        TitleLabel.Text = title;
+        _localizer.Bind(TitleLabel, Label.PropertyName.Text, titleKey);
         NameEdit.Text = name;
         HostEdit.Text = host;
         PortEdit.Text = port;

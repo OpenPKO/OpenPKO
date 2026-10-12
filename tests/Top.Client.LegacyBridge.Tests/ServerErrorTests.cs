@@ -1,33 +1,34 @@
 using NUnit.Framework;
+using Top.Client.Messages;
 
 namespace Top.Client.LegacyBridge.Tests
 {
     public class ServerErrorTests
     {
-        [TestCase(1001, "Invalid Account")]
-        [TestCase(1002, "Password incorrect")]
-        [TestCase(1006, "Account has been banned")]
-        [TestCase(1104, "Your account is already online")]
-        [TestCase(7, "Client version error, server refused connection!")]
-        public void A_code_the_original_names_gets_the_original_message(int code, string message)
+        [TestCase(1, ServerErrorCode.GateLineError)]
+        [TestCase(5, ServerErrorCode.ServerFull)]
+        [TestCase(7, ServerErrorCode.VersionMismatch)]
+        [TestCase(524, ServerErrorCode.InvalidCharacter)]
+        [TestCase(530, ServerErrorCode.GuildLeader)]
+        [TestCase(532, ServerErrorCode.ServerBusy)]
+        [TestCase(534, ServerErrorCode.WrongSecurityCode)]
+        [TestCase(538, ServerErrorCode.CharacterOnline)]
+        [TestCase(1001, ServerErrorCode.InvalidAccount)]
+        [TestCase(1002, ServerErrorCode.WrongPassword)]
+        [TestCase(1006, ServerErrorCode.BannedAccount)]
+        [TestCase(1104, ServerErrorCode.AccountOnline)]
+        [TestCase(1110, ServerErrorCode.ExpiredAccount)]
+        public void A_number_the_original_names_maps_to_its_code(int number, ServerErrorCode code)
         {
-            Assert.That(ServerError.ToText(code), Is.EqualTo(message));
-        }
-
-        [TestCase(530, "Disband your guild before you delete its leader")]
-        [TestCase(532, "The server is busy. Try again later")]
-        [TestCase(538, "This character is in the game on another session")]
-        public void A_code_the_redesign_rewords_gets_the_new_message(int code, string message)
-        {
-            Assert.That(ServerError.ToText(code), Is.EqualTo(message));
+            Assert.That(ServerError.ToCode(number), Is.EqualTo(code));
         }
 
         [TestCase(0)]
         [TestCase(1007)]
         [TestCase(1400)]
-        public void A_code_the_original_leaves_out_gets_no_message(int code)
+        public void A_number_the_original_leaves_out_maps_to_the_unknown_code(int number)
         {
-            Assert.That(ServerError.ToText(code), Is.Empty);
+            Assert.That(ServerError.ToCode(number), Is.EqualTo(ServerErrorCode.Unknown));
         }
     }
 }

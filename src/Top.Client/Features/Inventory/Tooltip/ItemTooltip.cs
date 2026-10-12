@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Godot;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
@@ -32,22 +32,24 @@ public partial class ItemTooltip : PanelContainer
 
     private const int FooterRowSeparation = Spacing.Space24;
 
-    private const string BlockedSlotName = "Locked slot";
+    private static readonly LocalizedText BlockedSlotName = new("inventory.tooltip.blocked-name");
 
-    private const string BlockedSlotTypeLine = "Bag";
+    private static readonly LocalizedText BlockedSlotTypeLine = new("inventory.tooltip.blocked-type");
 
-    private const string BlockedSlotText = "Use an inventory expansion item to unlock 4 more slots.";
+    private static readonly LocalizedText BlockedSlotText = new("inventory.tooltip.blocked-text");
 
-    private static readonly (ItemRestrictions Restriction, string Text)[] RestrictionTexts =
+    private static readonly RestrictionText[] RestrictionTexts =
     [
-        (ItemRestrictions.Trade, "Can't trade"),
-        (ItemRestrictions.Throw, "Can't throw"),
-        (ItemRestrictions.Delete, "Can't delete"),
+        new(ItemRestrictions.Trade, new LocalizedText("inventory.tooltip.restriction.trade")),
+        new(ItemRestrictions.Throw, new LocalizedText("inventory.tooltip.restriction.throw")),
+        new(ItemRestrictions.Delete, new LocalizedText("inventory.tooltip.restriction.delete")),
     ];
 
     private readonly List<Control> _sections = [];
 
     private Action? _contentBuilder;
+
+    private Localizer _localizer = null!;
 
     [Export] public Container Lines { get; set; } = null!;
 
@@ -65,6 +67,11 @@ public partial class ItemTooltip : PanelContainer
 
     private int LineGap => Lines.GetThemeConstant("separation");
 
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
+
     public override void _Notification(int what)
     {
         if (what == NotificationThemeChanged && Visible && _contentBuilder != null)
@@ -81,11 +88,12 @@ public partial class ItemTooltip : PanelContainer
         ShowDescription(description);
     }
 
-    public void ShowEquippedItem(ItemDescription description, string slotName)
+    public void ShowEquippedItem(ItemDescription description, LocalizedText slotName)
     {
         _contentBuilder = () => ShowEquippedItem(description, slotName);
 
-        EquippedLabel.Text = $"Equipped · {slotName}";
+        EquippedLabel.Text = _localizer.Text("inventory.tooltip.equipped",
+            new Dictionary<string, object> { ["slot"] = _localizer.Text(slotName) });
         EquippedChip.Show();
         ShowDescription(description);
     }
@@ -97,11 +105,11 @@ public partial class ItemTooltip : PanelContainer
         ClearSections();
 
         EquippedChip.Hide();
-        NameLabel.Text = BlockedSlotName;
+        NameLabel.Text = _localizer.Text(BlockedSlotName);
         ShowNameStyle(ItemTooltipStyle.Name, Colors.White);
         LevelChip.Hide();
-        ShowTypeLine(BlockedSlotTypeLine);
-        AddText(BlockedSlotText);
+        ShowTypeLine(_localizer.Text(BlockedSlotTypeLine));
+        AddText(_localizer.Text(BlockedSlotText));
         Show();
     }
 
@@ -112,8 +120,9 @@ public partial class ItemTooltip : PanelContainer
         NameLabel.Text = description.Name;
         ShowNameStyle(NameVariationOf(description), description.GemColor ?? Colors.White);
         LevelChip.Visible = description.Level != null;
-        LevelLabel.Text = string.Create(CultureInfo.InvariantCulture, $"Lv {description.Level}");
-        ShowTypeLine(description.TypeLine);
+        LevelLabel.Text = _localizer.Text("inventory.tooltip.level",
+            new Dictionary<string, object> { ["level"] = description.Level ?? 0 });
+        ShowTypeLine(description.ApparelSlotLine != null ? _localizer.Text(description.ApparelSlotLine) : description.TypeLine);
 
         if (description.Text != null)
         {
@@ -130,13 +139,13 @@ public partial class ItemTooltip : PanelContainer
         if (description.Expiry != null)
         {
             AddGap(SectionGap);
-            AddLabel(description.Expiry.Text, ExpiryVariationOf(description.Expiry.Stage));
+            AddLabel(_localizer.Text(description.Expiry.Text), ExpiryVariationOf(description.Expiry.Stage));
         }
 
         if (description.IsLocked)
         {
             AddGap(NoteGap);
-            AddLabel("Locked", ItemTooltipStyle.LockedText);
+            AddLabel(_localizer.Text("inventory.tooltip.locked"), ItemTooltipStyle.LockedText);
         }
 
         Show();
@@ -230,9 +239,10 @@ public partial class ItemTooltip : PanelContainer
 
         var chipMargin = GetThemeStylebox("panel", ItemTooltipStyle.ItemTypeChip).GetMinimumSize().X;
         var row = AddItemTypeRow();
-        var rowWidth = MeasureText("Fits", ItemTooltipStyle.ItemTypesHeadingText);
+        var fitsText = _localizer.Text("inventory.tooltip.fits");
+        var rowWidth = MeasureText(fitsText, ItemTooltipStyle.ItemTypesHeadingText);
 
-        row.AddChild(BuildCentredLabel("Fits", ItemTooltipStyle.ItemTypesHeadingText));
+        row.AddChild(BuildCentredLabel(fitsText, ItemTooltipStyle.ItemTypesHeadingText));
 
         foreach (var itemType in itemTypes)
         {
@@ -304,7 +314,8 @@ public partial class ItemTooltip : PanelContainer
                 MouseFilter = MouseFilterEnum.Ignore,
             };
 
-            row.AddChild(BuildPair(string.Create(CultureInfo.InvariantCulture, $"Lv {gemLevel.Level}"),
+            row.AddChild(BuildPair(_localizer.Text("inventory.tooltip.level",
+                    new Dictionary<string, object> { ["level"] = gemLevel.Level }),
                 gemLevel.Bonus, variation, variation, RowSeparation));
             AddSection(row);
         }
@@ -325,7 +336,8 @@ public partial class ItemTooltip : PanelContainer
 
             var variation = RowVariationOf(rows[index].Kind);
 
-            AddSection(BuildPair(rows[index].Key, rows[index].Value, variation, variation, RowSeparation));
+            AddSection(BuildPair(_localizer.Text(rows[index].Label), rows[index].Value, variation, variation,
+                RowSeparation));
         }
     }
 
@@ -345,8 +357,8 @@ public partial class ItemTooltip : PanelContainer
 
             row.AddChild(BuildSocketDot(gemColor, socket == null));
             row.AddChild(socket != null
-                ? BuildLabel(socket.Name, ItemTooltipStyle.SocketGemText, gemColor, isExpanding: true)
-                : BuildLabel("Empty socket", ItemTooltipStyle.EmptySocketText, isExpanding: true));
+                ? BuildLabel(_localizer.Text(socket.Name), ItemTooltipStyle.SocketGemText, gemColor, isExpanding: true)
+                : BuildLabel(_localizer.Text("inventory.tooltip.empty-socket"), ItemTooltipStyle.EmptySocketText, isExpanding: true));
 
             if (socket?.Bonus != null)
             {
@@ -405,7 +417,7 @@ public partial class ItemTooltip : PanelContainer
                     ThemeTypeVariation = ItemTooltipStyle.RestrictionChip, MouseFilter = MouseFilterEnum.Ignore,
                 };
 
-                chip.AddChild(BuildLabel(text, ItemTooltipStyle.RestrictionChipText));
+                chip.AddChild(BuildLabel(_localizer.Text(text), ItemTooltipStyle.RestrictionChipText));
                 row.AddChild(chip);
             }
         }
@@ -415,16 +427,18 @@ public partial class ItemTooltip : PanelContainer
 
     private void AddFooter(ItemDescription description)
     {
-        var rows = new List<(string Key, string Value)>();
+        var rows = new List<FooterRow>();
 
         if (description.Stack != null)
         {
-            rows.Add(("Stack", description.Stack));
+            rows.Add(new FooterRow(_localizer.Text("inventory.tooltip.stack"), description.Stack));
         }
 
         if (description.TradeValue != null)
         {
-            rows.Add(("Trade value", description.TradeValue.Value.ToString("N0", CultureInfo.InvariantCulture)));
+            rows.Add(new FooterRow(_localizer.Text("inventory.tooltip.trade-value"),
+                _localizer.Text("inventory.tooltip.trade-value-amount",
+                    new Dictionary<string, object> { ["amount"] = description.TradeValue.Value })));
         }
 
         if (rows.Count == 0)
@@ -527,6 +541,10 @@ public partial class ItemTooltip : PanelContainer
 
         _sections.Clear();
     }
+
+    private record RestrictionText(ItemRestrictions Restriction, LocalizedText Text);
+
+    private record FooterRow(string Key, string Value);
 
     private enum ItemRowGroup
     {

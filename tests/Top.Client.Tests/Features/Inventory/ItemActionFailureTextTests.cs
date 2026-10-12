@@ -9,17 +9,22 @@ namespace Top.Client.Tests.Features.Inventory;
 public class ItemActionFailureTextTests
 {
     [Test]
-    public void Each_failure_the_server_can_report_has_its_own_text()
+    public void Each_failure_the_server_can_report_has_its_own_key()
     {
-        var texts = Enum.GetValues<ItemActionFailure>().Select(ItemActionFailureText.Describe).ToList();
+        var keys = Enum.GetValues<ItemActionFailure>().Select(failure => ItemActionFailureText.Describe(failure).Key)
+            .ToList();
 
-        Assert.That(texts, Is.Unique);
-        Assert.That(texts, Has.None.EqualTo(ItemActionFailureText.Describe((ItemActionFailure)99)));
+        Assert.That(keys, Is.Unique);
+        Assert.That(keys, Has.None.EqualTo(ItemActionFailureText.Describe((ItemActionFailure)99).Key));
+        Assert.That(keys, Has.All.StartWith("error.item."));
     }
 
     [Test]
-    public void A_failure_the_client_does_not_know_names_its_code()
+    public void A_failure_the_client_does_not_know_gives_its_code()
     {
-        Assert.That(ItemActionFailureText.Describe((ItemActionFailure)99), Does.Contain("99"));
+        var text = ItemActionFailureText.Describe((ItemActionFailure)99);
+
+        Assert.That(text.Key, Is.EqualTo("error.item.unknown"));
+        Assert.That(text.Arguments, Contains.Key("code").WithValue(99));
     }
 }

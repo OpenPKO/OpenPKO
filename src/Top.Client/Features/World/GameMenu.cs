@@ -1,6 +1,7 @@
 using Godot;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.World;
 
@@ -9,6 +10,8 @@ public partial class GameMenu : Screen
     private const double FadeSeconds = 0.15;
 
     private Choice _choice;
+
+    private Localizer _localizer = null!;
 
     private Tween? _fade;
 
@@ -31,7 +34,7 @@ public partial class GameMenu : Screen
 
     [Export] public SceneMenuItem ExitItem { get; set; } = null!;
 
-    [Export] public InlineConfirmation Confirm { get; set; } = null!;
+    [Export] public InlineConfirmation Confirmation { get; set; } = null!;
 
     [Export] public Label ConfirmTitle { get; set; } = null!;
 
@@ -39,7 +42,7 @@ public partial class GameMenu : Screen
 
     public bool IsLocked { get; private set; }
 
-    public bool IsConfirming => Confirm.IsOpen;
+    public bool IsConfirming => Confirmation.IsOpen;
 
     protected override Control? NavigationStart => IsOpen && !IsLocked && !IsConfirming ? SwitchCharacterItem : null;
 
@@ -50,13 +53,18 @@ public partial class GameMenu : Screen
         _ => ExitItem,
     };
 
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
+
     public override void _Ready()
     {
         SwitchCharacterItem.Pressed += () => Ask(Choice.SwitchCharacter);
         LogOutItem.Pressed += () => Ask(Choice.LogOut);
         ExitItem.Pressed += () => Ask(Choice.Exit);
-        Confirm.Confirmed += ConfirmChoice;
-        Confirm.Cancelled += ShowItems;
+        Confirmation.Confirmed += ConfirmChoice;
+        Confirmation.Cancelled += ShowItems;
 
         StackFocus(SwitchCharacterItem, LogOutItem, ExitItem);
 
@@ -74,8 +82,8 @@ public partial class GameMenu : Screen
 
         GetViewport().GuiReleaseFocus();
 
-        Confirm.Close();
-        Confirm.Hide();
+        Confirmation.Close();
+        Confirmation.Hide();
         Items.Show();
         Items.Modulate = Colors.White;
 
@@ -103,7 +111,7 @@ public partial class GameMenu : Screen
     {
         if (!IsLocked)
         {
-            Confirm.Cancel();
+            Confirmation.Cancel();
         }
     }
 
@@ -116,28 +124,30 @@ public partial class GameMenu : Screen
 
         _choice = choice;
 
-        var (title, question, acceptCaption, acceptStyle) = choice switch
+        var model = choice switch
         {
-            Choice.SwitchCharacter => ("SWITCH CHARACTER", "Return to character selection?", "Switch",
-                ButtonStyle.Primary),
-            Choice.LogOut => ("LOG OUT", "Log out and return to the main menu?", "Log out", ButtonStyle.Primary),
-            _ => ("EXIT GAME", "Close the game?", "Exit", ButtonStyle.Destructive),
+            Choice.SwitchCharacter => new ConfirmPromptModel("world.game-menu.switch-character",
+                "world.game-menu.switch-question", "world.game-menu.switch-accept", ButtonStyle.Primary),
+            Choice.LogOut => new ConfirmPromptModel("world.game-menu.log-out", "world.game-menu.log-out-question",
+                "world.game-menu.log-out", ButtonStyle.Primary),
+            _ => new ConfirmPromptModel("world.game-menu.exit-game", "world.game-menu.exit-question",
+                "world.game-menu.exit", ButtonStyle.Destructive),
         };
 
-        ConfirmTitle.Text = title;
-        Confirm.ConfirmButton.Text = acceptCaption;
-        Confirm.ConfirmButton.ThemeTypeVariation = acceptStyle;
+        _localizer.Bind(ConfirmTitle, Label.PropertyName.Text, model.TitleKey);
+        _localizer.Bind(Confirmation.ConfirmButton, Button.PropertyName.Text, model.AcceptKey);
+        Confirmation.ConfirmButton.ThemeTypeVariation = model.AcceptStyle;
 
-        ActionArea.Switch(Confirm);
+        ActionArea.Switch(Confirmation);
 
-        Confirm.Ask(question);
+        Confirmation.Open(_localizer, model.QuestionKey);
     }
 
     private void ShowItems()
     {
         ActionArea.Switch(Items);
 
-        if (Confirm.WasOpenedWithKeyboard)
+        if (Confirmation.WasOpenedWithKeyboard)
         {
             ChoiceItem.GrabFocus();
         }
@@ -179,6 +189,8 @@ public partial class GameMenu : Screen
 
         return _fade;
     }
+
+    private record ConfirmPromptModel(string TitleKey, string QuestionKey, string AcceptKey, StringName AcceptStyle);
 
     private enum Choice
     {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.MainMenu.Servers;
@@ -6,6 +7,7 @@ using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Events;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Logging;
 
@@ -20,6 +22,8 @@ public partial class LoginScreen : Screen
     private IServerConnection _connection = null!;
 
     private ServerEntry _server = null!;
+
+    private Localizer _localizer = null!;
 
     private bool _isAttempting;
 
@@ -56,10 +60,11 @@ public partial class LoginScreen : Screen
 
     protected override Control NavigationStart => AccountEdit.Text.Length > 0 ? PasswordEdit : AccountEdit;
 
-    public void Setup(IServerConnection connection, ServerEntry server, string accountName)
+    public void Setup(IServerConnection connection, ServerEntry server, string accountName, Localizer localizer)
     {
         _connection = connection;
         _server = server;
+        _localizer = localizer;
 
         AccountEdit.Text = accountName;
     }
@@ -173,9 +178,8 @@ public partial class LoginScreen : Screen
 
         _connection.Close();
 
-        var text = failed.Text.Length > 0 ? failed.Text : "The server refused the log in.";
-
-        MessagePopup.Open("Log in failed", text, failed.Code);
+        MessagePopup.Open(_localizer.Text("main-menu.login.failed-title"),
+            _localizer.Text(ServerErrorText.ToKey(failed.Code)));
     }
 
     private void ShowDisconnect(DisconnectedEvent disconnected)
@@ -187,7 +191,9 @@ public partial class LoginScreen : Screen
 
         EndAttempt();
 
-        MessagePopup.Open(Disconnection.Title, Disconnection.ToText(disconnected.Reason));
+        var reason = Disconnection.GetLocalizedText(disconnected.Reason);
+
+        MessagePopup.Open(_localizer.Text(Disconnection.TitleKey), _localizer.Text(reason));
     }
 
     private void FocusPassword()
@@ -216,9 +222,12 @@ public partial class LoginScreen : Screen
 
     private void ShowConnecting()
     {
-        ConnectingLabel.Text = $"Logging in as {AccountEdit.Text}…";
+        var accountName = AccountEdit.Text;
 
-        Block.ServerLine.ShowAccount(AccountEdit.Text);
+        _localizer.Bind(ConnectingLabel, Label.PropertyName.Text, "main-menu.login.connecting",
+            () => new Dictionary<string, object> { ["account"] = accountName });
+
+        Block.ServerLine.ShowAccount(accountName);
         Block.ShowPage(ConnectingPage);
     }
 

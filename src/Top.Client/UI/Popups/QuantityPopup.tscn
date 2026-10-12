@@ -46,6 +46,7 @@ custom_minimum_size = Vector2(96, 34)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Cancel"
+metadata/text_key = "common.cancel"
 
 [node name="Confirm" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
 custom_minimum_size = Vector2(104, 34)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
@@ -9,6 +10,7 @@ public record ItemDescription(
     bool IsQuestItem,
     Color? GemColor,
     int? Level,
+    LocalizedText? ApparelSlotLine,
     string? TypeLine,
     string? Text,
     IReadOnlyList<string> ItemTypes,

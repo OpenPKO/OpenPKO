@@ -6,7 +6,7 @@ namespace Top.Client.LegacyBridge.Play
     {
         public static BeginPlayFailedEvent ToBeginPlayFailedEvent(ushort code)
         {
-            return new BeginPlayFailedEvent(code, ServerError.ToText(code));
+            return new BeginPlayFailedEvent(ServerError.ToCode(code));
         }
     }
 }

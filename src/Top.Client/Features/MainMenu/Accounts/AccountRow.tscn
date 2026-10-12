@@ -7,7 +7,10 @@
 script = ExtResource("2_account_row")
 LastLoginLabel = NodePath("Row/Layout/Text/LastLogin")
 ForgetButton = NodePath("Row/Layout/Forget")
-ConfirmText = "Forget"
+
+[node name="Confirm" parent="InlineConfirmation/Panel/Layout" index="1"]
+text = "Forget"
+metadata/text_key = "main-menu.accounts.forget"
 
 [node name="LastLogin" type="Label" parent="Row/Layout/Text" index="1"]
 layout_mode = 2
@@ -21,3 +24,5 @@ mouse_filter = 1
 size_flags_vertical = 4
 theme_type_variation = &"DestructiveRowIconButton"
 text = "delete"
+
+[editable path="InlineConfirmation"]

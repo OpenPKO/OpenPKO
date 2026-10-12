@@ -1,15 +1,22 @@
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Messages.Account.Data;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Inventory.Bag;
 
 public partial class BagUnlockForm : PanelContainer
 {
-    private const string WrongCodeError = "Wrong security code";
+    private static readonly LocalizedText WrongCodeError = new("inventory.unlock-form.wrong-code");
 
-    private static readonly string LengthError =
-        $"Use {SecurityCode.ShortestLength} to {SecurityCode.LongestLength} digits";
+    private static readonly LocalizedText LengthError = new("inventory.unlock-form.length-error",
+        new Dictionary<string, object>
+        {
+            ["shortest"] = SecurityCode.ShortestLength, ["longest"] = SecurityCode.LongestLength,
+        });
+
+    private Localizer _localizer = null!;
 
     [Signal]
     public delegate void UnlockRequestedEventHandler(string code);
@@ -22,6 +29,11 @@ public partial class BagUnlockForm : PanelContainer
     [Export] public Button UnlockButton { get; set; } = null!;
 
     public bool IsWaiting { get; private set; }
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
 
     public override void _Ready()
     {
@@ -60,11 +72,11 @@ public partial class BagUnlockForm : PanelContainer
         RejectCode(WrongCodeError);
     }
 
-    private void RejectCode(string error)
+    private void RejectCode(LocalizedText error)
     {
         Clear();
         FocusCode();
-        EmitSignal(SignalName.CodeRejected, error);
+        EmitSignal(SignalName.CodeRejected, _localizer.Text(error));
     }
 
     private void Unlock()

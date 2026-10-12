@@ -33,6 +33,7 @@ layout_mode = 1
 
 [node name="Title" parent="Block/Header" index="1"]
 text = "Log in"
+metadata/text_key = "main-menu.login.title"
 
 [node name="Form" parent="Block/Pages" instance=ExtResource("6_page")]
 layout_mode = 1
@@ -50,7 +51,9 @@ theme_override_constants/separation = 8
 [node name="Label" type="Label" parent="Block/Pages/Form/Body/Fields/Account"]
 layout_mode = 2
 theme_type_variation = &"SceneFieldLabel"
-text = "ACCOUNT"
+text = "Account"
+uppercase = true
+metadata/text_key = "main-menu.login.account"
 
 [node name="Edit" type="LineEdit" parent="Block/Pages/Form/Body/Fields/Account"]
 custom_minimum_size = Vector2(0, 56)
@@ -65,7 +68,9 @@ theme_override_constants/separation = 8
 [node name="Label" type="Label" parent="Block/Pages/Form/Body/Fields/Password"]
 layout_mode = 2
 theme_type_variation = &"SceneFieldLabel"
-text = "PASSWORD"
+text = "Password"
+uppercase = true
+metadata/text_key = "main-menu.login.password"
 
 [node name="Edit" type="LineEdit" parent="Block/Pages/Form/Body/Fields/Password"]
 custom_minimum_size = Vector2(0, 56)
@@ -80,12 +85,15 @@ layout_mode = 2
 text = "person_add"
 
 [node name="Caption" parent="Block/Pages/Form/Body/Fields/CreateAccount/Layout" index="1"]
-text = "CREATE ACCOUNT"
+text = "Create account"
+uppercase = true
+metadata/text_key = "main-menu.login.create-account"
 
 [node name="Back" type="Button" parent="Block/Pages/Form/Actions" index="0"]
 layout_mode = 2
 theme_type_variation = &"SceneAction"
 text = "BACK"
+metadata/text_key = "main-menu.login.back"
 
 [node name="LogIn" type="Button" parent="Block/Pages/Form/Actions" index="1"]
 custom_minimum_size = Vector2(0, 60)
@@ -93,6 +101,7 @@ layout_mode = 2
 theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "LOG IN"
+metadata/text_key = "main-menu.login.log-in"
 
 [node name="Connecting" parent="Block/Pages" instance=ExtResource("6_page")]
 visible = false
@@ -116,6 +125,7 @@ theme_type_variation = &"SceneText"
 layout_mode = 2
 theme_type_variation = &"SceneAction"
 text = "CANCEL"
+metadata/text_key = "main-menu.login.cancel"
 
 [node name="MessagePopup" parent="." instance=ExtResource("2_message_popup")]
 visible = false

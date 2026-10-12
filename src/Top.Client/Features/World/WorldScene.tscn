@@ -124,6 +124,7 @@ theme_override_constants/separation = 0
 [node name="ZoneType" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
 layout_mode = 2
 theme_type_variation = &"LoadingZoneWord"
+uppercase = true
 
 [node name="ZoneSeparator" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
 layout_mode = 2
@@ -133,6 +134,7 @@ text = " · "
 [node name="ZoneRule" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
 layout_mode = 2
 theme_type_variation = &"LoadingZoneWord"
+uppercase = true
 
 [node name="BarSlot" type="MarginContainer" parent="Ui/Root/LoadingScreen/Column"]
 layout_mode = 2

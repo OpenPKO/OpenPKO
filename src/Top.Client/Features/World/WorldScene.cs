@@ -26,6 +26,7 @@ using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.World;
@@ -65,6 +66,8 @@ public partial class WorldScene : Node
 
     private ActiveTheme _activeTheme = null!;
 
+    private Localizer _localizer = null!;
+
     private FloatingOrigin _floatingOrigin = null!;
 
     private CharacterRegistry _characterRegistry = null!;
@@ -100,7 +103,8 @@ public partial class WorldScene : Node
     public Walkability? Walkability => _walkability;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
-        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, ActiveTheme activeTheme)
+        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, ActiveTheme activeTheme,
+        Localizer localizer)
     {
         _session = session;
         _connection = connection;
@@ -109,8 +113,12 @@ public partial class WorldScene : Node
         _payload = payload;
         _worldCursorService = worldCursorService;
         _activeTheme = activeTheme;
+        _localizer = localizer;
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
+
+        LoadingScreen.Setup(localizer);
+        GameMenu.Setup(localizer);
     }
 
     public override void _Ready()
@@ -214,15 +222,16 @@ public partial class WorldScene : Node
         }
     }
 
-    private static string ToEntryFailureText(string mapName, Exception exception)
+    private string ToEntryFailureText(string mapName, Exception exception)
     {
         return exception switch
         {
-            MapNotFoundException =>
-                $"The server sent your character to {mapName}, a map this client does not know.",
-            MapFileNotFoundException missing =>
-                $"The map {missing.Map.DisplayName} is not installed. This client's content is incomplete.",
-            _ => $"Your character could not enter {mapName}."
+            MapNotFoundException => _localizer.Text("world.entry-failed.unknown-map",
+                new Dictionary<string, object> { ["map"] = mapName }),
+            MapFileNotFoundException missing => _localizer.Text("world.entry-failed.map-not-installed",
+                new Dictionary<string, object> { ["map"] = missing.Map.DisplayName }),
+            _ => _localizer.Text("world.entry-failed.generic",
+                new Dictionary<string, object> { ["map"] = mapName })
         };
     }
 
@@ -278,7 +287,7 @@ public partial class WorldScene : Node
 
         var jobTable = await _content.TableReader.ReadJobs(cancellationToken);
         var portraitCameraTable = await _content.TableReader.ReadPortraitCameras(cancellationToken);
-        var itemDescriber = new ItemDescriber(await _content.TableReader.ReadItemTypes(cancellationToken),
+        var itemTooltipMapper = new ItemTooltipMapper(await _content.TableReader.ReadItemTypes(cancellationToken),
             await _content.TableReader.ReadItemPrefixes(cancellationToken),
             await _content.TableReader.ReadGems(cancellationToken), jobTable);
 
@@ -290,7 +299,8 @@ public partial class WorldScene : Node
             cancellationToken);
 
         _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
-            characterTable, _content.ModelFactory, rigTable, actionSetTable, itemTable, shipTable, shipPartTable, Map.Grid);
+            characterTable, _content.ModelFactory, rigTable, actionSetTable, itemTable, shipTable, shipPartTable, Map.Grid,
+            _localizer);
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
@@ -306,8 +316,8 @@ public partial class WorldScene : Node
 
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate);
 
-        Hud.Setup(jobTable, itemTable, itemDescriber, _content.TextureCache, characterTable, portraitCameraTable,
-            _content.ModelFactory, rigTable, actionSetTable);
+        Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable, portraitCameraTable,
+            _content.ModelFactory, rigTable, actionSetTable, _localizer);
         Hud.SetPlayer(player.State);
         Hud.ShowInventory(_inventory);
 
@@ -763,9 +773,9 @@ public partial class WorldScene : Node
 
     private void ReportEndPlayFailure(EndPlayFailedEvent failed)
     {
-        Log.Warning($"end play failed with code {failed.Code}: {failed.Text}");
+        Log.Warning($"end play failed with code {failed.Code}");
 
-        var refusal = failed.Text.Length > 0 ? failed.Text : failed.Code.ToString();
+        var refusal = _localizer.Text(ServerErrorText.ToKey(failed.Code));
 
         _router.LeaveServer(_entryFailureText == null ? refusal : $"{_entryFailureText}\n{refusal}");
     }

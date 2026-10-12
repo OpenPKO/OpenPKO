@@ -7,11 +7,12 @@ using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
-public class ItemDescriber(
+public class ItemTooltipMapper(
     ItemTypeTable itemTypes,
     ItemPrefixTable prefixes,
     GemTable gems,
@@ -83,75 +84,75 @@ public class ItemDescriber(
         CharacterStat.Spirit,
     ];
 
-    private static readonly Dictionary<CharacterStat, string> StatNames = new()
+    private static readonly Dictionary<CharacterStat, LocalizedText> StatNames = new()
     {
-        [CharacterStat.Strength] = "Strength",
-        [CharacterStat.Agility] = "Agility",
-        [CharacterStat.Accuracy] = "Accuracy",
-        [CharacterStat.Constitution] = "Constitution",
-        [CharacterStat.Spirit] = "Spirit",
-        [CharacterStat.Luck] = "Luck",
-        [CharacterStat.AttackSpeed] = "Attack speed",
-        [CharacterStat.AttackRange] = "Attack range",
-        [CharacterStat.MinAttack] = "Min attack",
-        [CharacterStat.MaxAttack] = "Max attack",
-        [CharacterStat.Defense] = "Defense",
-        [CharacterStat.MaxHealth] = "Max HP",
-        [CharacterStat.MaxMana] = "Max SP",
-        [CharacterStat.Dodge] = "Dodge",
-        [CharacterStat.Hit] = "Hit rate",
-        [CharacterStat.Critical] = "Critical",
-        [CharacterStat.MagicFind] = "Magic find",
-        [CharacterStat.HealthRecovery] = "HP recovery",
-        [CharacterStat.ManaRecovery] = "SP recovery",
-        [CharacterStat.MoveSpeed] = "Move speed",
-        [CharacterStat.GatheringSpeed] = "Gathering speed",
-        [CharacterStat.PhysicalResist] = "Physical resist",
+        [CharacterStat.Strength] = new("inventory.stat.strength"),
+        [CharacterStat.Agility] = new("inventory.stat.agility"),
+        [CharacterStat.Accuracy] = new("inventory.stat.accuracy"),
+        [CharacterStat.Constitution] = new("inventory.stat.constitution"),
+        [CharacterStat.Spirit] = new("inventory.stat.spirit"),
+        [CharacterStat.Luck] = new("inventory.stat.luck"),
+        [CharacterStat.AttackSpeed] = new("inventory.stat.attack-speed"),
+        [CharacterStat.AttackRange] = new("inventory.stat.attack-range"),
+        [CharacterStat.MinAttack] = new("inventory.stat.min-attack"),
+        [CharacterStat.MaxAttack] = new("inventory.stat.max-attack"),
+        [CharacterStat.Defense] = new("inventory.stat.defense"),
+        [CharacterStat.MaxHealth] = new("inventory.stat.max-health"),
+        [CharacterStat.MaxMana] = new("inventory.stat.max-mana"),
+        [CharacterStat.Dodge] = new("inventory.stat.dodge"),
+        [CharacterStat.Hit] = new("inventory.stat.hit"),
+        [CharacterStat.Critical] = new("inventory.stat.critical"),
+        [CharacterStat.MagicFind] = new("inventory.stat.magic-find"),
+        [CharacterStat.HealthRecovery] = new("inventory.stat.health-recovery"),
+        [CharacterStat.ManaRecovery] = new("inventory.stat.mana-recovery"),
+        [CharacterStat.MoveSpeed] = new("inventory.stat.move-speed"),
+        [CharacterStat.GatheringSpeed] = new("inventory.stat.gathering-speed"),
+        [CharacterStat.PhysicalResist] = new("inventory.stat.physical-resist"),
     };
 
-    private static readonly Dictionary<EquipmentSlot, string> GearSlotNames = new()
+    private static readonly Dictionary<EquipmentSlot, LocalizedText> EquipmentSlotNames = new()
     {
-        [EquipmentSlot.Head] = "Head",
-        [EquipmentSlot.Face] = "Face",
-        [EquipmentSlot.Body] = "Body",
-        [EquipmentSlot.Gloves] = "Gloves",
-        [EquipmentSlot.Shoes] = "Shoes",
-        [EquipmentSlot.Necklace] = "Necklace",
-        [EquipmentSlot.LeftHand] = "Left hand",
-        [EquipmentSlot.Ring1] = "Ring 1",
-        [EquipmentSlot.Ring2] = "Ring 2",
-        [EquipmentSlot.RightHand] = "Right hand",
-        [EquipmentSlot.Bracelet1] = "Bracelet 1",
-        [EquipmentSlot.Bracelet2] = "Bracelet 2",
-        [EquipmentSlot.Belt] = "Belt",
-        [EquipmentSlot.Handguard] = "Handguard",
-        [EquipmentSlot.Wings] = "Wings",
-        [EquipmentSlot.Cloak] = "Cloak",
-        [EquipmentSlot.Fairy] = "Fairy",
-        [EquipmentSlot.RearFairy] = "Rear fairy",
-        [EquipmentSlot.Mount] = "Mount",
+        [EquipmentSlot.Head] = new("inventory.slot.head"),
+        [EquipmentSlot.Face] = new("inventory.slot.face"),
+        [EquipmentSlot.Body] = new("inventory.slot.body"),
+        [EquipmentSlot.Gloves] = new("inventory.slot.gloves"),
+        [EquipmentSlot.Shoes] = new("inventory.slot.shoes"),
+        [EquipmentSlot.Necklace] = new("inventory.slot.necklace"),
+        [EquipmentSlot.LeftHand] = new("inventory.slot.left-hand"),
+        [EquipmentSlot.Ring1] = new("inventory.slot.ring-1"),
+        [EquipmentSlot.Ring2] = new("inventory.slot.ring-2"),
+        [EquipmentSlot.RightHand] = new("inventory.slot.right-hand"),
+        [EquipmentSlot.Bracelet1] = new("inventory.slot.bracelet-1"),
+        [EquipmentSlot.Bracelet2] = new("inventory.slot.bracelet-2"),
+        [EquipmentSlot.Belt] = new("inventory.slot.belt"),
+        [EquipmentSlot.Handguard] = new("inventory.slot.handguard"),
+        [EquipmentSlot.Wings] = new("inventory.slot.wings"),
+        [EquipmentSlot.Cloak] = new("inventory.slot.cloak"),
+        [EquipmentSlot.Fairy] = new("inventory.slot.fairy"),
+        [EquipmentSlot.RearFairy] = new("inventory.slot.rear-fairy"),
+        [EquipmentSlot.Mount] = new("inventory.slot.mount"),
     };
 
-    private static readonly Dictionary<EquipmentSlot, string> ApparelSlotNames = new()
+    private static readonly Dictionary<EquipmentSlot, LocalizedText> ApparelSlotNames = new()
     {
-        [EquipmentSlot.HeadApparel] = "Head",
-        [EquipmentSlot.FaceApparel] = "Face",
-        [EquipmentSlot.BodyApparel] = "Body",
-        [EquipmentSlot.GlovesApparel] = "Gloves",
-        [EquipmentSlot.ShoesApparel] = "Shoes",
-        [EquipmentSlot.FairyApparel] = "Fairy",
-        [EquipmentSlot.GlowApparel] = "Glow",
-        [EquipmentSlot.DaggerApparel] = "Dagger",
-        [EquipmentSlot.GunApparel] = "Gun",
-        [EquipmentSlot.SwordApparel] = "Sword",
-        [EquipmentSlot.GreatswordApparel] = "Greatsword",
-        [EquipmentSlot.StaffApparel] = "Staff",
-        [EquipmentSlot.BowApparel] = "Bow",
-        [EquipmentSlot.OffHandSwordApparel] = "Off-hand sword",
-        [EquipmentSlot.ShieldApparel] = "Shield",
+        [EquipmentSlot.HeadApparel] = new("inventory.apparel-slot.head"),
+        [EquipmentSlot.FaceApparel] = new("inventory.apparel-slot.face"),
+        [EquipmentSlot.BodyApparel] = new("inventory.apparel-slot.body"),
+        [EquipmentSlot.GlovesApparel] = new("inventory.apparel-slot.gloves"),
+        [EquipmentSlot.ShoesApparel] = new("inventory.apparel-slot.shoes"),
+        [EquipmentSlot.FairyApparel] = new("inventory.apparel-slot.fairy"),
+        [EquipmentSlot.GlowApparel] = new("inventory.apparel-slot.glow"),
+        [EquipmentSlot.DaggerApparel] = new("inventory.apparel-slot.dagger"),
+        [EquipmentSlot.GunApparel] = new("inventory.apparel-slot.gun"),
+        [EquipmentSlot.SwordApparel] = new("inventory.apparel-slot.sword"),
+        [EquipmentSlot.GreatswordApparel] = new("inventory.apparel-slot.greatsword"),
+        [EquipmentSlot.StaffApparel] = new("inventory.apparel-slot.staff"),
+        [EquipmentSlot.BowApparel] = new("inventory.apparel-slot.bow"),
+        [EquipmentSlot.OffHandSwordApparel] = new("inventory.apparel-slot.off-hand-sword"),
+        [EquipmentSlot.ShieldApparel] = new("inventory.apparel-slot.shield"),
     };
 
-    public ItemDescription Describe(ItemEntry item, BagItem instance, ItemPlace place, CharacterState wearer,
+    public ItemDescription Map(ItemEntry item, BagItem instance, ItemPlace place, CharacterState wearer,
         DateTimeOffset now)
     {
         var forge = ReadForge(instance.ForgeParameter);
@@ -185,9 +186,9 @@ public class ItemDescriber(
 
             var isGrowthFull = instance.MaxEnergy > 0 && instance.Energy >= instance.MaxEnergy;
 
-            rows.Add(new ItemRow("Stamina", OutOf(instance.Durability / DurabilityScale,
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.stamina"), OutOf(instance.Durability / DurabilityScale,
                 instance.MaxDurability / DurabilityScale), ItemRowKind.Stamina));
-            rows.Add(new ItemRow("Growth", OutOf(instance.Energy, instance.MaxEnergy),
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.growth"), OutOf(instance.Energy, instance.MaxEnergy),
                 isGrowthFull ? ItemRowKind.FullGrowth : ItemRowKind.Growth));
         }
         else if (item.Type is GemType or RefiningGemType)
@@ -214,13 +215,16 @@ public class ItemDescriber(
             AddBonuses(rows, stats);
         }
 
+        var apparelSlotLine = ApparelSlotLineOf(item);
+
         return new ItemDescription(
             Name: isApparel ? item.Name : NameOf(item, instance, forge),
             Rarity: RarityOf(item, instance),
             IsQuestItem: item.Type == QuestItemType,
             GemColor: GemColorOf(item),
             Level: level,
-            TypeLine: TypeLineOf(item),
+            ApparelSlotLine: apparelSlotLine,
+            TypeLine: apparelSlotLine == null ? TypeNameOf(item) : null,
             Text: text,
             ItemTypes: itemTypeNames,
             GemLevels: gemLevels,
@@ -233,11 +237,11 @@ public class ItemDescriber(
             Expiry: ExpiryOf(instance.Expiration, now));
     }
 
-    public static string SlotNameOf(EquipmentSlot slot)
+    public static LocalizedText SlotNameOf(EquipmentSlot slot)
     {
         return ApparelSlotNames.TryGetValue(slot, out var apparelName)
-            ? $"Apparel · {apparelName}"
-            : GearSlotNames.GetValueOrDefault(slot, string.Empty);
+            ? apparelName
+            : EquipmentSlotNames.GetValueOrDefault(slot, new LocalizedText("inventory.slot.unknown"));
     }
 
     public static int? RarityOf(ItemEntry item, BagItem instance)
@@ -305,11 +309,11 @@ public class ItemDescriber(
             var attack = string.Create(CultureInfo.InvariantCulture,
                 $"{stats.Take(CharacterStat.MinAttack)} – {stats.Take(CharacterStat.MaxAttack)}");
 
-            rows.Add(new ItemRow("Attack", attack, ItemRowKind.Stat));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.attack"), attack, ItemRowKind.Stat));
         }
         else if (DefenceTypes.Contains(item.Type) || ArmourTypes.Contains(item.Type))
         {
-            AddStat(rows, "Defense", stats.Take(CharacterStat.Defense));
+            AddStat(rows, StatNames[CharacterStat.Defense], stats.Take(CharacterStat.Defense));
         }
 
         if (!JewelleryTypes.Contains(item.Type))
@@ -317,34 +321,34 @@ public class ItemDescriber(
             var isWorn = instance.MaxDurability > 0
                          && (double)instance.Durability / instance.MaxDurability < WornDurability;
 
-            rows.Add(new ItemRow("Durability", OutOf(instance.Durability / DurabilityScale,
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.durability"), OutOf(instance.Durability / DurabilityScale,
                 instance.MaxDurability / DurabilityScale), isWorn ? ItemRowKind.WornStat : ItemRowKind.Stat));
         }
 
         if (DefenceTypes.Contains(item.Type))
         {
-            AddStat(rows, "Physical resist", stats.Take(CharacterStat.PhysicalResist));
+            AddStat(rows, StatNames[CharacterStat.PhysicalResist], stats.Take(CharacterStat.PhysicalResist));
         }
         else if (item.Type == HitGearType)
         {
-            AddStat(rows, "Hit rate", stats.Take(CharacterStat.Hit));
+            AddStat(rows, StatNames[CharacterStat.Hit], stats.Take(CharacterStat.Hit));
         }
         else if (item.Type == DodgeGearType)
         {
-            AddStat(rows, "Dodge", stats.Take(CharacterStat.Dodge));
+            AddStat(rows, StatNames[CharacterStat.Dodge], stats.Take(CharacterStat.Dodge));
         }
 
         if (ItemLevelOf(instance) is > 0 and var itemLevel)
         {
-            rows.Add(new ItemRow("Effectiveness", $"{itemLevel}%", ItemRowKind.Stat));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.effectiveness"), $"{itemLevel}%", ItemRowKind.Stat));
         }
     }
 
-    private static void AddStat(List<ItemRow> rows, string key, int value)
+    private static void AddStat(List<ItemRow> rows, LocalizedText label, int value)
     {
         if (value != 0)
         {
-            rows.Add(new ItemRow(key, value.ToString(CultureInfo.InvariantCulture), ItemRowKind.Stat));
+            rows.Add(new ItemRow(label, value.ToString(CultureInfo.InvariantCulture), ItemRowKind.Stat));
         }
     }
 
@@ -355,7 +359,7 @@ public class ItemDescriber(
 
         if (item.Jobs.Length > 0 && item.Jobs[0] != AnyJob)
         {
-            rows.Add(new ItemRow("Class", string.Join(", ", item.Jobs.Select(jobs.NameOf)),
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.class"), string.Join(", ", item.Jobs.Select(jobs.NameOf)),
                 RequirementKind(item.Jobs.Contains(wearer.Job))));
         }
     }
@@ -364,7 +368,7 @@ public class ItemDescriber(
     {
         if (item.Bodies.Length > 0)
         {
-            rows.Add(new ItemRow("Character", string.Join(", ", item.Bodies.Select(BodyNameOf)),
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.character"), string.Join(", ", item.Bodies.Select(BodyNameOf)),
                 RequirementKind(item.Bodies.Contains(wearer.TypeId))));
         }
     }
@@ -373,7 +377,7 @@ public class ItemDescriber(
     {
         if (level != 0)
         {
-            rows.Add(new ItemRow("Requires level", level.ToString(CultureInfo.InvariantCulture),
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.requires-level"), level.ToString(CultureInfo.InvariantCulture),
                 RequirementKind(wearer.Level >= level)));
         }
     }
@@ -437,14 +441,16 @@ public class ItemDescriber(
         return Color.Color8((byte)(gem.Color >> 16), (byte)(gem.Color >> 8), (byte)gem.Color);
     }
 
-    private string? TypeLineOf(ItemEntry item)
+    private static LocalizedText? ApparelSlotLineOf(ItemEntry item)
     {
-        if (item.EquipLinks is { Length: > 0 } links
-            && links.All(link => ApparelSlotNames.ContainsKey((EquipmentSlot)link)))
-        {
-            return SlotNameOf((EquipmentSlot)links[0]);
-        }
+        return item.EquipLinks is { Length: > 0 } links
+               && links.All(link => ApparelSlotNames.ContainsKey((EquipmentSlot)link))
+            ? SlotNameOf((EquipmentSlot)links[0])
+            : null;
+    }
 
+    private string? TypeNameOf(ItemEntry item)
+    {
         return itemTypes.TryGetById(item.Type, out var type) ? type.Name : null;
     }
 
@@ -459,7 +465,7 @@ public class ItemDescriber(
 
         if (remaining <= 0)
         {
-            return new ItemExpiry("Item expired", ItemExpiryStage.Expired);
+            return new ItemExpiry(new LocalizedText("inventory.tooltip.expired"), ItemExpiryStage.Expired);
         }
 
         var days = remaining / SecondsPerDay;
@@ -467,9 +473,10 @@ public class ItemDescriber(
             .ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
 
         return days >= 1
-            ? new ItemExpiry(string.Create(CultureInfo.InvariantCulture, $"{days} day(s), {clock} remaining"),
-                ItemExpiryStage.Running)
-            : new ItemExpiry($"{clock} remaining", ItemExpiryStage.LastDay);
+            ? new ItemExpiry(new LocalizedText("inventory.tooltip.remaining-days",
+                new Dictionary<string, object> { ["days"] = days, ["clock"] = clock }), ItemExpiryStage.Running)
+            : new ItemExpiry(new LocalizedText("inventory.tooltip.remaining-clock",
+                new Dictionary<string, object> { ["clock"] = clock }), ItemExpiryStage.LastDay);
     }
 
     private ItemForge ReadForge(int forgeParameter)
@@ -495,7 +502,9 @@ public class ItemDescriber(
             }
 
             level += gemLevel;
-            gemSlots.Add(new ItemSocket(string.Create(CultureInfo.InvariantCulture, $"Lv {gemLevel} {gem.Name}"),
+            gemSlots.Add(new ItemSocket(
+                new LocalizedText("inventory.tooltip.socket-gem",
+                    new Dictionary<string, object> { ["level"] = gemLevel, ["name"] = gem.Name }),
                 ColorOf(gem), gem.Bonus != null ? BonusText(gem.Bonus, gemLevel) : null));
         }
 

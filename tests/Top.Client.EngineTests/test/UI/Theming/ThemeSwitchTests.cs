@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using Top.Client.UI.Localization;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Messages.Play.Data;
@@ -179,7 +180,7 @@ public class ThemeSwitchTests
 
         Tree.Root.AddChild(camera);
 
-        nameplate.Setup(camera, new InputGate(), _activeTheme, character, character);
+        nameplate.Setup(camera, new InputGate(), _activeTheme, new Localizer("en"), character, character);
 
         Tree.Root.AddChild(nameplate);
 

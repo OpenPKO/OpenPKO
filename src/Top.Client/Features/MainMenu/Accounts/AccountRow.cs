@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.MainMenu.Accounts;
 
@@ -15,20 +17,30 @@ public partial class AccountRow : ConfirmListRow
 
     [Export] public Button ForgetButton { get; set; } = null!;
 
+    private Localizer _localizer = null!;
+
     public AccountEntry Account { get; private set; } = null!;
 
-    public void Setup(AccountEntry account, ButtonGroup group, DateTime now)
+    public void Setup(AccountEntry account, ButtonGroup group, DateTime now, Localizer localizer)
     {
         Account = account;
+        _localizer = localizer;
 
         Row.ButtonGroup = group;
 
         TitleLabel.Text = account.Name;
 
         LastLoginLabel.Visible = account.LastLogin.HasValue;
-        LastLoginLabel.Text = account.LastLogin is { } lastLogin
-            ? $"Last login {RelativeTime.Describe(lastLogin, now)}"
-            : string.Empty;
+
+        if (account.LastLogin is not { } lastLogin)
+        {
+            return;
+        }
+
+        var time = RelativeTime.Describe(lastLogin, now);
+
+        localizer.Bind(LastLoginLabel, Label.PropertyName.Text, "main-menu.accounts.last-login",
+            () => new Dictionary<string, object> { ["time"] = localizer.Text(time) });
     }
 
     public override void _Ready()
@@ -43,6 +55,7 @@ public partial class AccountRow : ConfirmListRow
 
     public void AskToForget()
     {
-        Ask($"Forget {Account.Name} on this device?");
+        Ask(_localizer.Text("main-menu.accounts.forget-question",
+            new Dictionary<string, object> { ["name"] = Account.Name }));
     }
 }

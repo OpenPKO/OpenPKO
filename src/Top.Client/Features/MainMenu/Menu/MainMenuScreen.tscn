@@ -42,13 +42,16 @@ theme_override_constants/separation = 4
 layout_mode = 2
 size_flags_horizontal = 8
 theme_type_variation = &"LogoCaption"
-text = "TALES OF"
+text = "Tales of"
+uppercase = true
+metadata/text_key = "main-menu.logo.caption"
 
 [node name="Title" type="Label" parent="Block/Logo"]
 layout_mode = 2
 size_flags_horizontal = 8
 theme_type_variation = &"LogoTitle"
 text = "Pirates"
+metadata/text_key = "main-menu.logo.title"
 
 [node name="Continue" parent="Block" instance=ExtResource("3_continue")]
 layout_mode = 2
@@ -65,14 +68,18 @@ layout_mode = 2
 size_flags_horizontal = 8
 
 [node name="Caption" parent="Block/Items/Online/Layout" index="0"]
-text = "ONLINE"
+text = "Online"
+uppercase = true
+metadata/text_key = "main-menu.menu.online"
 
 [node name="Settings" parent="Block/Items" instance=ExtResource("2_item")]
 layout_mode = 2
 size_flags_horizontal = 8
 
 [node name="Caption" parent="Block/Items/Settings/Layout" index="0"]
-text = "SETTINGS"
+text = "Settings"
+uppercase = true
+metadata/text_key = "main-menu.menu.settings"
 
 [node name="Exit" parent="Block/Items" instance=ExtResource("2_item")]
 layout_mode = 2
@@ -80,5 +87,7 @@ size_flags_horizontal = 8
 theme_type_variation = &"DestructiveSceneMenuItem"
 
 [node name="Caption" parent="Block/Items/Exit/Layout" index="0"]
-text = "EXIT"
+text = "Exit"
+uppercase = true
+metadata/text_key = "main-menu.menu.exit"
 

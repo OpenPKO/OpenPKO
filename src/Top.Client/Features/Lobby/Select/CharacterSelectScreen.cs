@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.Lobby.Select.Forms;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu.Servers.Widgets;
@@ -11,6 +13,7 @@ using Top.Client.Messages.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Events;
 using Top.Client.Messages;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Client.UI;
 using Top.Logging;
@@ -19,27 +22,9 @@ namespace Top.Client.Features.Lobby.Select;
 
 public partial class CharacterSelectScreen : Screen
 {
-    private const string EnterFailedTitle = "Enter failed";
+    private static readonly LocalizedText WrongCurrentCodeText = new("lobby.security-code-form.wrong-current-code");
 
-    private const string EnterWorldCaption = "ENTER WORLD";
-
-    private const string CreateCharacterCaption = "CREATE CHARACTER";
-
-    private const string SecurityCodeSetText = "Security code set";
-
-    private const string SecurityCodeChangedText = "Security code changed";
-
-    private const string WrongCurrentCodeText = "Current code is wrong";
-
-    private const string WrongDeleteCodeText = "Wrong security code";
-
-    private const int GuildLeader = 530;
-
-    private const int ServerBusy = 532;
-
-    private const int WrongSecurityCode = 534;
-
-    private const int CharacterOnline = 538;
+    private static readonly LocalizedText WrongDeleteCodeText = new("lobby.delete-form.wrong-code");
 
     private const float SelectFadeHeight = 300f;
 
@@ -48,6 +33,8 @@ public partial class CharacterSelectScreen : Screen
     private const double SceneLookSeconds = 0.3;
 
     private IServerConnection _connection = null!;
+
+    private Localizer _localizer = null!;
 
     private State _state = State.Select;
 
@@ -142,9 +129,14 @@ public partial class CharacterSelectScreen : Screen
     };
 
     public void Setup(IServerConnection connection, string accountName, ServerEntry? server, bool hasSecurityCode,
-        string? entryFailureText)
+        string? entryFailureText, Localizer localizer)
     {
         _connection = connection;
+        _localizer = localizer;
+
+        FirstCodeForm.Setup(localizer);
+        ChangeCodeForm.Setup(localizer);
+        DeleteForm.Setup(localizer);
 
         AccountLabel.Text = accountName;
 
@@ -184,7 +176,7 @@ public partial class CharacterSelectScreen : Screen
 
         if (entryFailureText != null)
         {
-            MessagePopup.Open(EnterFailedTitle, entryFailureText);
+            MessagePopup.Open(_localizer.Text("lobby.enter-failed-title"), entryFailureText);
         }
     }
 
@@ -244,7 +236,8 @@ public partial class CharacterSelectScreen : Screen
     {
         _hasSelection = hasSelection;
 
-        PrimaryButton.Text = hasSelection || !hasFreeSlot ? EnterWorldCaption : CreateCharacterCaption;
+        _localizer.Bind(PrimaryButton, Button.PropertyName.Text,
+            hasSelection || !hasFreeSlot ? "lobby.enter-world" : "lobby.create-character");
         PrimaryButton.Disabled = !hasSelection && !hasFreeSlot;
 
         CreateButton.Visible = hasSelection && hasFreeSlot;
@@ -262,7 +255,8 @@ public partial class CharacterSelectScreen : Screen
             return;
         }
 
-        EnterWorldLabel.Text = $"Entering the world as {characterName}…";
+        _localizer.Bind(EnterWorldLabel, Label.PropertyName.Text, "lobby.entering-world",
+            () => new Dictionary<string, object> { ["name"] = characterName });
 
         ShowState(State.EnterWorld);
 
@@ -281,7 +275,12 @@ public partial class CharacterSelectScreen : Screen
 
         ShowState(State.Delete);
 
-        DeleteForm.Open($"Delete {character.Name}?", $"Lv {character.Level} {character.Job} · can't be undone");
+        DeleteForm.Open(
+            new LocalizedText("lobby.delete-form.title", new Dictionary<string, object> { ["name"] = character.Name }),
+            new LocalizedText("lobby.delete-form.detail", new Dictionary<string, object>
+            {
+                ["level"] = character.Level, ["job"] = character.Job,
+            }));
     }
 
     public void PlaceDimHole(Vector2 centre)
@@ -354,7 +353,7 @@ public partial class CharacterSelectScreen : Screen
 
         ShowState(State.Select);
 
-        Toast.ShowMessage(SecurityCodeSetText);
+        Toast.ShowMessage(_localizer.Text("lobby.security-code-form.set"));
     }
 
     private void ReportSecurityCodeFailure(CreateSecurityCodeFailedEvent failed)
@@ -364,10 +363,10 @@ public partial class CharacterSelectScreen : Screen
             return;
         }
 
-        Log.Warning($"create security code failed with code {failed.Code}: {failed.Text}");
+        Log.Warning($"create security code failed with code {failed.Code}");
 
         FirstCodeForm.ShowWaiting(false);
-        FirstCodeForm.ShowError(DescribeRefusal(failed.Code, failed.Text));
+        FirstCodeForm.ShowError(DescribeRefusal(failed.Code));
     }
 
     private void OpenChangeCode()
@@ -410,7 +409,7 @@ public partial class CharacterSelectScreen : Screen
 
         ShowState(State.Select);
 
-        Toast.ShowMessage(SecurityCodeChangedText);
+        Toast.ShowMessage(_localizer.Text("lobby.security-code-form.changed"));
     }
 
     private void ReportSecurityCodeChangeFailure(ChangeSecurityCodeFailedEvent failed)
@@ -420,17 +419,17 @@ public partial class CharacterSelectScreen : Screen
             return;
         }
 
-        Log.Warning($"change security code failed with code {failed.Code}: {failed.Text}");
+        Log.Warning($"change security code failed with code {failed.Code}");
 
         ChangeCodeForm.ShowWaiting(false);
 
-        if (failed.Code == WrongSecurityCode)
+        if (failed.Code == ServerErrorCode.WrongSecurityCode)
         {
             ChangeCodeForm.RejectCurrentCode(WrongCurrentCodeText);
         }
         else
         {
-            ChangeCodeForm.ShowError(DescribeRefusal(failed.Code, failed.Text));
+            ChangeCodeForm.ShowError(DescribeRefusal(failed.Code));
         }
     }
 
@@ -474,7 +473,8 @@ public partial class CharacterSelectScreen : Screen
 
         ShowState(State.Select);
 
-        Toast.ShowMessage($"{_deletingName} deleted");
+        Toast.ShowMessage(_localizer.Text("lobby.delete-form.deleted",
+            new Dictionary<string, object> { ["name"] = _deletingName }));
 
         EmitSignal(SignalName.CharacterDeleted, _deletingIndex);
     }
@@ -486,17 +486,17 @@ public partial class CharacterSelectScreen : Screen
             return;
         }
 
-        Log.Warning($"delete character failed with code {failed.Code}: {failed.Text}");
+        Log.Warning($"delete character failed with code {failed.Code}");
 
         DeleteForm.ShowWaiting(false);
 
-        if (failed.Code == WrongSecurityCode)
+        if (failed.Code == ServerErrorCode.WrongSecurityCode)
         {
             DeleteForm.RejectCode(WrongDeleteCodeText);
         }
         else
         {
-            DeleteForm.ShowError(DescribeRefusal(failed.Code, failed.Text));
+            DeleteForm.ShowError(DescribeRefusal(failed.Code));
         }
     }
 
@@ -518,11 +518,9 @@ public partial class CharacterSelectScreen : Screen
     {
         ShowState(State.Select);
 
-        Log.Warning($"begin play failed with code {failed.Code}: {failed.Text}");
+        Log.Warning($"begin play failed with code {failed.Code}");
 
-        var text = failed.Text.Length > 0 ? failed.Text : "The server did not let the character enter.";
-
-        MessagePopup.Open(EnterFailedTitle, text, failed.Code);
+        MessagePopup.Open(_localizer.Text("lobby.enter-failed-title"), _localizer.Text(DescribeRefusal(failed.Code)));
     }
 
     private void CloseMessagePopup(DisconnectedEvent disconnected)
@@ -572,14 +570,9 @@ public partial class CharacterSelectScreen : Screen
         Close();
     }
 
-    private static string DescribeRefusal(int code, string text)
+    private static LocalizedText DescribeRefusal(ServerErrorCode code)
     {
-        if (code is GuildLeader or ServerBusy or CharacterOnline)
-        {
-            return text;
-        }
-
-        return text.Length > 0 ? $"{text} · Error {code}" : $"Error {code}";
+        return new LocalizedText(ServerErrorText.ToKey(code));
     }
 
     private enum State

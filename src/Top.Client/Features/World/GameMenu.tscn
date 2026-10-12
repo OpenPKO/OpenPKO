@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://UI/Buttons/SceneMenuItem.tscn" id="3_item"]
 [ext_resource type="Script" path="res://UI/InlineConfirmation.cs" id="4_confirm"]
 
-[node name="GameMenu" type="Control" node_paths=PackedStringArray("ActionArea", "Items", "SwitchCharacterItem", "LogOutItem", "ExitItem", "Confirm", "ConfirmTitle")]
+[node name="GameMenu" type="Control" node_paths=PackedStringArray("ActionArea", "Items", "SwitchCharacterItem", "LogOutItem", "ExitItem", "Confirmation", "ConfirmTitle")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +19,7 @@ Items = NodePath("ActionArea/Items")
 SwitchCharacterItem = NodePath("ActionArea/Items/SwitchCharacter")
 LogOutItem = NodePath("ActionArea/Items/LogOut")
 ExitItem = NodePath("ActionArea/Items/Exit")
-Confirm = NodePath("ActionArea/Confirm")
+Confirmation = NodePath("ActionArea/Confirm")
 ConfirmTitle = NodePath("ActionArea/Confirm/Layout/Title")
 
 [node name="Dim" type="Panel" parent="."]
@@ -57,14 +57,18 @@ layout_mode = 2
 size_flags_horizontal = 8
 
 [node name="Caption" parent="ActionArea/Items/SwitchCharacter/Layout" index="0"]
-text = "SWITCH CHARACTER"
+text = "Switch character"
+uppercase = true
+metadata/text_key = "world.game-menu.switch-character"
 
 [node name="LogOut" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
 size_flags_horizontal = 8
 
 [node name="Caption" parent="ActionArea/Items/LogOut/Layout" index="0"]
-text = "LOG OUT"
+text = "Log out"
+uppercase = true
+metadata/text_key = "world.game-menu.log-out"
 
 [node name="Exit" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
@@ -72,7 +76,9 @@ size_flags_horizontal = 8
 theme_type_variation = &"DestructiveSceneMenuItem"
 
 [node name="Caption" parent="ActionArea/Items/Exit/Layout" index="0"]
-text = "EXIT"
+text = "Exit"
+uppercase = true
+metadata/text_key = "world.game-menu.exit"
 
 [node name="Confirm" type="MarginContainer" parent="ActionArea" node_paths=PackedStringArray("QuestionLabel", "ConfirmButton", "CancelButton")]
 visible = false
@@ -94,6 +100,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="ActionArea/Confirm/Layout"]
 layout_mode = 2
 theme_type_variation = &"GameMenuConfirmTitle"
+uppercase = true
 horizontal_alignment = 2
 
 [node name="Question" type="Label" parent="ActionArea/Confirm/Layout"]
@@ -118,6 +125,7 @@ custom_minimum_size = Vector2(96, 40)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Cancel"
+metadata/text_key = "common.cancel"
 
 [node name="Accept" type="Button" parent="ActionArea/Confirm/Layout/Buttons"]
 custom_minimum_size = Vector2(104, 40)

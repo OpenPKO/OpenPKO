@@ -47,6 +47,7 @@ ItemCellScene = ExtResource("2_item_cell")
 
 [node name="Title" parent="Layout/TitleBar/Row" index="0"]
 text = "Inventory"
+metadata/text_key = "inventory.window.title"
 
 [node name="Tabs" type="HBoxContainer" parent="Layout/TitleBar/Row"]
 layout_mode = 2
@@ -62,6 +63,7 @@ toggle_mode = true
 button_pressed = true
 button_group = SubResource("ButtonGroup_tabs")
 text = "Gear"
+metadata/text_key = "inventory.tab.gear"
 
 [node name="Apparel" type="Button" parent="Layout/TitleBar/Row/Tabs"]
 layout_mode = 2
@@ -71,6 +73,7 @@ theme_type_variation = &"InventoryTab"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_tabs")
 text = "Apparel"
+metadata/text_key = "inventory.tab.apparel"
 
 [node name="Actions" type="HBoxContainer" parent="Layout/TitleBar/Row"]
 layout_mode = 2
@@ -185,7 +188,9 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"InventorySectionLabel"
-text = "BAG"
+text = "Bag"
+uppercase = true
+metadata/text_key = "inventory.bag.title"
 
 [node name="Count" type="Label" parent="Layout/Body/Columns/Bags/BagHeader"]
 layout_mode = 2
@@ -208,6 +213,7 @@ text = "swap_vert"
 
 [node name="Caption" parent="Layout/Body/Columns/Bags/BagHeader/Sort/Layout/Row" index="1"]
 text = "Sort"
+metadata/text_key = "inventory.sort.caption"
 
 [node name="BagGrid" type="GridContainer" parent="Layout/Body/Columns/Bags"]
 layout_mode = 2
@@ -229,7 +235,9 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"InventorySectionLabel"
-text = "TEMPORARY BAG"
+text = "Temporary bag"
+uppercase = true
+metadata/text_key = "inventory.temporary-bag.title"
 
 [node name="Count" type="Label" parent="Layout/Body/Columns/Bags/TemporaryBagHeaderMargin/TemporaryBagHeader"]
 layout_mode = 2
@@ -248,6 +256,7 @@ theme_type_variation = &"PrimaryButton"
 size_flags_vertical = 4
 disabled = true
 text = "Take all"
+metadata/text_key = "inventory.temporary-bag.take-all"
 
 [node name="TemporaryBagGrid" type="GridContainer" parent="Layout/Body/Columns/Bags"]
 layout_mode = 2
@@ -286,6 +295,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "By type"
+metadata/text_key = "inventory.sort.by-type"
 alignment = 0
 
 [node name="ByRarity" type="Button" parent="SortMenu/Items"]
@@ -293,6 +303,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "By rarity"
+metadata/text_key = "inventory.sort.by-rarity"
 alignment = 0
 
 [node name="ByName" type="Button" parent="SortMenu/Items"]
@@ -300,6 +311,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "By name"
+metadata/text_key = "inventory.sort.by-name"
 alignment = 0
 
 [node name="ItemMenu" type="PanelContainer" parent="."]
@@ -318,6 +330,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Use"
+metadata/text_key = "inventory.item-menu.use"
 alignment = 0
 
 [node name="Equip" type="Button" parent="ItemMenu/Items"]
@@ -325,6 +338,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Equip"
+metadata/text_key = "inventory.item-menu.equip"
 alignment = 0
 
 [node name="Delete" type="Button" parent="ItemMenu/Items"]
@@ -332,6 +346,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Delete"
+metadata/text_key = "inventory.item-menu.delete"
 alignment = 0
 
 [node name="Throw" type="Button" parent="ItemMenu/Items"]
@@ -339,6 +354,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Throw"
+metadata/text_key = "inventory.item-menu.throw"
 alignment = 0
 
 [node name="Lock" type="Button" parent="ItemMenu/Items"]
@@ -346,6 +362,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Lock"
+metadata/text_key = "inventory.item-menu.lock"
 alignment = 0
 
 [node name="Unlock" type="Button" parent="ItemMenu/Items"]
@@ -353,4 +370,5 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Unlock"
+metadata/text_key = "inventory.item-menu.unlock"
 alignment = 0

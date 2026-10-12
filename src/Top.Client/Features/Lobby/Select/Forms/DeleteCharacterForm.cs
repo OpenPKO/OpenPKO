@@ -1,10 +1,13 @@
 using Godot;
 using Top.Client.Features.Lobby.Select.Widgets;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Lobby.Select.Forms;
 
 public partial class DeleteCharacterForm : VBoxContainer
 {
+    private Localizer _localizer = null!;
+
     [Signal]
     public delegate void DeleteRequestedEventHandler(string code);
 
@@ -25,6 +28,11 @@ public partial class DeleteCharacterForm : VBoxContainer
 
     public bool IsWaiting { get; private set; }
 
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
+
     public override void _Ready()
     {
         CodeEdit.TextChanged += _ => ShowChange();
@@ -36,10 +44,10 @@ public partial class DeleteCharacterForm : VBoxContainer
         LinkFocus();
     }
 
-    public void Open(string title, string detail)
+    public void Open(LocalizedText title, LocalizedText detail)
     {
-        TitleLabel.Text = title;
-        DetailLabel.Text = detail;
+        _localizer.Bind(TitleLabel, Label.PropertyName.Text, title);
+        _localizer.Bind(DetailLabel, Label.PropertyName.Text, detail);
         CodeEdit.Text = string.Empty;
 
         HideError();
@@ -63,13 +71,13 @@ public partial class DeleteCharacterForm : VBoxContainer
         }
     }
 
-    public void ShowError(string text)
+    public void ShowError(LocalizedText text)
     {
-        ErrorLabel.Text = text;
+        _localizer.Bind(ErrorLabel, Label.PropertyName.Text, text);
         ErrorLabel.Visible = true;
     }
 
-    public void RejectCode(string error)
+    public void RejectCode(LocalizedText error)
     {
         CodeEdit.Text = string.Empty;
 

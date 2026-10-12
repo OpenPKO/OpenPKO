@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Features.MainMenu.Servers.Widgets;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.MainMenu;
 
@@ -62,9 +65,10 @@ public partial class StepBlock : VBoxContainer
         GetViewport().SetInputAsHandled();
     }
 
-    public void ShowSubtitle(string text)
+    public void ShowSubtitle(Localizer localizer, string key,
+        Func<IReadOnlyDictionary<string, object>>? arguments = null)
     {
-        Subtitle.Text = text;
+        localizer.Bind(Subtitle, Label.PropertyName.Text, key, arguments);
         Subtitle.Visible = true;
     }
 

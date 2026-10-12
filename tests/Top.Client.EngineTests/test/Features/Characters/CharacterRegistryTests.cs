@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using Top.Client.UI.Localization;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Maps;
@@ -86,6 +87,6 @@ public class CharacterRegistryTests
         return new CharacterRegistry(_characterRoot, GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn"), camera,
             new InputGate(), StartNavy(), await tables.ReadCharacters(), content.ModelFactory, await tables.ReadRigs(),
             await tables.ReadActionSets(), await tables.ReadItems(), await tables.ReadShips(),
-            await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath));
+            await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath), new Localizer("en"));
     }
 }

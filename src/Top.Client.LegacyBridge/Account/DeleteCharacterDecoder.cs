@@ -24,7 +24,7 @@ namespace Top.Client.LegacyBridge.Account
                 return new CharacterDeletedEvent();
             }
 
-            return new DeleteCharacterFailedEvent(code, ServerError.ToText(code));
+            return new DeleteCharacterFailedEvent(ServerError.ToCode(code));
         }
     }
 }

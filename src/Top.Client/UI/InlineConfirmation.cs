@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.UI;
 
@@ -61,10 +62,22 @@ public partial class InlineConfirmation : MarginContainer
         LinkButtons();
     }
 
-    public void Ask(string question)
+    public void Open(string question)
     {
         QuestionLabel.Text = question;
 
+        Focus();
+    }
+
+    public void Open(Localizer localizer, string questionKey)
+    {
+        localizer.Bind(QuestionLabel, Label.PropertyName.Text, questionKey);
+
+        Focus();
+    }
+
+    private void Focus()
+    {
         WasOpenedWithKeyboard = _isKeyboardInput;
 
         IsOpen = true;

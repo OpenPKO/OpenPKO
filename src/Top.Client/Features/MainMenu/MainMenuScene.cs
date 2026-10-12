@@ -5,6 +5,7 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Messages;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Logging;
 
@@ -13,8 +14,6 @@ namespace Top.Client.Features.MainMenu;
 public partial class MainMenuScene : Node
 {
     private const double FadeSeconds = 0.15;
-
-    private const string ThemeNoticeTitle = "Theme not loaded";
 
     private ServerStore _serverStore = null!;
 
@@ -25,6 +24,8 @@ public partial class MainMenuScene : Node
     private SceneRouter _router = null!;
 
     private MainMenuPayload _payload = null!;
+
+    private Localizer _localizer = null!;
 
     private Screen? _screen;
 
@@ -47,13 +48,14 @@ public partial class MainMenuScene : Node
     [Export] public PackedScene LoginScreen { get; set; } = null!;
 
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
-        SceneRouter router, MainMenuPayload payload)
+        SceneRouter router, MainMenuPayload payload, Localizer localizer)
     {
         _serverStore = serverStore;
         _session = session;
         _connection = connection;
         _router = router;
         _payload = payload;
+        _localizer = localizer;
     }
 
     public override void _Ready()
@@ -64,12 +66,12 @@ public partial class MainMenuScene : Node
 
         if (_payload.LostConnectionText is { } text)
         {
-            MessagePopup.Open(Disconnection.Title, text);
+            MessagePopup.Open(_localizer.Text(Disconnection.TitleKey), text);
         }
 
         if (_payload.ThemeNotice is { } notice)
         {
-            MessagePopup.Open(ThemeNoticeTitle, notice);
+            MessagePopup.Open(_localizer.Text("main-menu.theme-notice-title"), notice);
         }
     }
 
@@ -132,7 +134,7 @@ public partial class MainMenuScene : Node
     {
         ShowScreen<ServersScreen>(ServersScreen, showsLogo: true, screen =>
         {
-            screen.Setup(_serverStore);
+            screen.Setup(_serverStore, _localizer);
 
             screen.Closed += ShowMenu;
             screen.ServerChosen += () => ChooseServer(screen);
@@ -177,7 +179,7 @@ public partial class MainMenuScene : Node
     {
         ShowScreen<Accounts.AccountsScreen>(AccountsScreen, showsLogo: true, screen =>
         {
-            screen.Setup(_serverStore, server);
+            screen.Setup(_serverStore, server, _localizer);
 
             screen.Closed += ShowServers;
             screen.AccountChosen += name => ShowLogin(server, name);
@@ -189,7 +191,7 @@ public partial class MainMenuScene : Node
     {
         ShowScreen<Login.LoginScreen>(LoginScreen, showsLogo: true, screen =>
         {
-            screen.Setup(_connection, server, accountName);
+            screen.Setup(_connection, server, accountName, _localizer);
 
             screen.Closed += () => LeaveLogin(server);
             screen.LoggedIn += () => CompleteLogin(server, screen);
@@ -213,8 +215,8 @@ public partial class MainMenuScene : Node
 
     private void AskToQuit()
     {
-        ExitPopup.Open("Exit game", "Close Tales of Pirates and return to the desktop?", "Exit", "Cancel",
-            isDestructive: false);
+        ExitPopup.Open(_localizer.Text("main-menu.exit.title"), _localizer.Text("main-menu.exit.question"),
+            _localizer.Text("main-menu.exit.confirm"), isDestructive: false);
     }
 
     private void Quit()

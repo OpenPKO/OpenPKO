@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
@@ -13,11 +14,20 @@ public partial class ItemTooltipGroup : HBoxContainer
 
     private Rect2 _cell;
 
+    private Localizer _localizer = null!;
+
     [Export] public ItemTooltip HoveredTooltip { get; set; } = null!;
 
     [Export] public Container EquippedTooltips { get; set; } = null!;
 
     [Export] public PackedScene ItemTooltipScene { get; set; } = null!;
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+
+        HoveredTooltip.Setup(localizer);
+    }
 
     public override void _Ready()
     {
@@ -25,7 +35,7 @@ public partial class ItemTooltipGroup : HBoxContainer
     }
 
     public void ShowItem(ItemDescription description,
-        IReadOnlyList<(string SlotName, ItemDescription Description)> equippedItems, Rect2 cell)
+        IReadOnlyList<EquippedItemDescription> equippedItems, Rect2 cell)
     {
         HoveredTooltip.ShowItem(description);
         ShowEquippedItems(equippedItems);
@@ -39,11 +49,13 @@ public partial class ItemTooltipGroup : HBoxContainer
         Place(cell);
     }
 
-    private void ShowEquippedItems(IReadOnlyList<(string SlotName, ItemDescription Description)> equippedItems)
+    private void ShowEquippedItems(IReadOnlyList<EquippedItemDescription> equippedItems)
     {
         while (_equippedTooltips.Count < equippedItems.Count)
         {
             var tooltip = ItemTooltipScene.Instantiate<ItemTooltip>();
+
+            tooltip.Setup(_localizer);
 
             EquippedTooltips.AddChild(tooltip);
             _equippedTooltips.Add(tooltip);

@@ -1,7 +1,8 @@
-using System.Globalization;
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Hud;
@@ -21,6 +22,10 @@ public partial class FairyFrame : Control
     private ItemTable _itemTable = null!;
 
     private TextureCache _textureCache = null!;
+
+    private Localizer _localizer = null!;
+
+    private Fairy? _fairy;
 
     private string? _iconPath;
 
@@ -65,10 +70,13 @@ public partial class FairyFrame : Control
         ShowBlink();
     }
 
-    public void Setup(ItemTable itemTable, TextureCache textureCache)
+    public void Setup(ItemTable itemTable, TextureCache textureCache, Localizer localizer)
     {
         _itemTable = itemTable;
         _textureCache = textureCache;
+        _localizer = localizer;
+
+        _localizer.Bind(LevelLabel, Label.PropertyName.Text, "hud.level", ReadLevelArguments);
     }
 
     public void ShowFairy(Fairy? fairy)
@@ -83,10 +91,11 @@ public partial class FairyFrame : Control
             return;
         }
 
-        var levelText = string.Create(CultureInfo.InvariantCulture, $"LV {fairy.Level}");
+        _fairy = fairy;
 
-        LevelLabel.Text = levelText;
-        TipHeader.Text = FindItem(fairy.ItemId)?.Name is { Length: > 0 } name ? $"{name} · {levelText}" : levelText;
+        _localizer.Refresh(LevelLabel);
+        _localizer.Bind(TipHeader, Label.PropertyName.Text,
+            FindItem(fairy.ItemId)?.Name is { Length: > 0 } ? "hud.fairy.tip-header" : "hud.level", ReadLevelArguments);
 
         UpdateIcon(FindItem(fairy.AppearanceItemId ?? fairy.ItemId)?.IconPath);
 
@@ -94,6 +103,15 @@ public partial class FairyFrame : Control
         GrowthBar.UpdateAmount(fairy.Growth, fairy.MaxGrowth);
 
         SetFullGrowth(fairy.MaxGrowth > 0 && fairy.Growth >= fairy.MaxGrowth);
+    }
+
+    private Dictionary<string, object> ReadLevelArguments()
+    {
+        return new Dictionary<string, object>
+        {
+            ["level"] = _fairy?.Level ?? 0,
+            ["name"] = _fairy != null ? FindItem(_fairy.ItemId)?.Name ?? "" : ""
+        };
     }
 
     private ItemEntry? FindItem(int itemId)

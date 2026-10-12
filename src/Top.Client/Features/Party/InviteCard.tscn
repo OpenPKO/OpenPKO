@@ -63,7 +63,9 @@ size_flags_horizontal = 3
 mouse_filter = 2
 vertical_alignment = 1
 theme_type_variation = &"HudInvitePartyLabel"
-text = "PARTY INVITE"
+text = "Party invite"
+uppercase = true
+metadata/text_key = "party.invite.title"
 
 [node name="Seconds" type="Label" parent="Background/Content/Strip/Row"]
 layout_mode = 2
@@ -97,6 +99,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudInviteText"
 text = "invites you to a party"
+metadata/text_key = "party.invite.text"
 
 [node name="Buttons" type="MarginContainer" parent="Background/Content"]
 layout_mode = 2
@@ -118,6 +121,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"HudInviteDecline"
 text = "Decline"
+metadata/text_key = "party.invite.decline"
 
 [node name="Accept" type="Button" parent="Background/Content/Buttons/Row"]
 custom_minimum_size = Vector2(0, 30)
@@ -125,6 +129,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"HudInviteAccept"
 text = "Accept"
+metadata/text_key = "party.invite.accept"
 
 [node name="Meter" type="Control" parent="Background/Content"]
 custom_minimum_size = Vector2(0, 3)

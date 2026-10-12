@@ -20,9 +20,7 @@ namespace Top.Client.LegacyBridge.Account
 
             if (reply.IsRefused)
             {
-                var text = ServerError.ToText(reply.Code);
-
-                return new LoginFailedEvent(reply.Code, text.Length > 0 ? text : reply.RefusalText);
+                return new LoginFailedEvent(ServerError.ToCode(reply.Code));
             }
 
             return new LoginSucceededEvent(reply.Characters.Select(CharacterSlotMapper.ToCharacterSlot),

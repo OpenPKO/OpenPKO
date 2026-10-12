@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Top.Client.Features.Maps;
 using Top.Client.UI;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.World;
 
@@ -15,16 +16,18 @@ public partial class LoadingScreen : Panel
 
     private const double FullProgress = 100;
 
-    private const string ReturnText = "Returning to character select";
+    private const string ReturnKey = "world.loading.returning";
 
     private static readonly StageShare[] StageShares =
     [
-        new StageShare(MapLoadStage.Tables, "Reading tables", 5),
-        new StageShare(MapLoadStage.Materials, "Loading materials", 10),
-        new StageShare(MapLoadStage.MapFile, "Reading map", 10),
-        new StageShare(MapLoadStage.ModelCache, "Loading models", 60),
-        new StageShare(MapLoadStage.TerrainAndWater, "Building world", 15)
+        new StageShare(MapLoadStage.Tables, "world.loading.tables", 5),
+        new StageShare(MapLoadStage.Materials, "world.loading.materials", 10),
+        new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 10),
+        new StageShare(MapLoadStage.ModelCache, "world.loading.models", 60),
+        new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 15)
     ];
+
+    private Localizer _localizer = null!;
 
     private Tween? _fade;
 
@@ -55,6 +58,11 @@ public partial class LoadingScreen : Panel
     [Export] public Label ZoneRuleWord { get; set; } = null!;
 
     [Export] public Label Tip { get; set; } = null!;
+
+    public void Setup(Localizer localizer)
+    {
+        _localizer = localizer;
+    }
 
     public override void _Ready()
     {
@@ -90,7 +98,7 @@ public partial class LoadingScreen : Panel
     {
         Open();
 
-        StageWord.Text = ReturnText;
+        _localizer.Bind(StageWord, Label.PropertyName.Text, ReturnKey);
         Percent.Hide();
     }
 
@@ -104,7 +112,7 @@ public partial class LoadingScreen : Panel
 
             if (share.Stage == stage)
             {
-                StageWord.Text = share.Word;
+                _localizer.Bind(StageWord, Label.PropertyName.Text, share.Key);
                 _stageEnd = stageEnd;
 
                 return;
@@ -157,7 +165,7 @@ public partial class LoadingScreen : Panel
 
         Diamond.IsPulsing = false;
 
-        StageWord.Text = ReturnText;
+        _localizer.Bind(StageWord, Label.PropertyName.Text, ReturnKey);
         Percent.Hide();
         Bar.ThemeTypeVariation = LoadingScreenStyle.FailedBar;
     }
@@ -166,8 +174,8 @@ public partial class LoadingScreen : Panel
     {
         return type switch
         {
-            ZoneType.City => new ZoneWord("CITY", LoadingScreenStyle.CityZoneWord),
-            ZoneType.Field => new ZoneWord("FIELD", LoadingScreenStyle.FieldZoneWord),
+            ZoneType.City => new ZoneWord("world.loading.zone-city", LoadingScreenStyle.CityZoneWord),
+            ZoneType.Field => new ZoneWord("world.loading.zone-field", LoadingScreenStyle.FieldZoneWord),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "The loading screen has no word for this type.")
         };
     }
@@ -176,16 +184,16 @@ public partial class LoadingScreen : Panel
     {
         return rule switch
         {
-            ZoneRule.Safe => new ZoneWord("SAFE ZONE", LoadingScreenStyle.SafeZoneWord),
-            ZoneRule.PlayerKilling => new ZoneWord("PK ZONE", LoadingScreenStyle.BattleZoneWord),
-            ZoneRule.Battle => new ZoneWord("BATTLE ZONE", LoadingScreenStyle.BattleZoneWord),
+            ZoneRule.Safe => new ZoneWord("world.loading.zone-safe", LoadingScreenStyle.SafeZoneWord),
+            ZoneRule.PlayerKilling => new ZoneWord("world.loading.zone-player-killing", LoadingScreenStyle.BattleZoneWord),
+            ZoneRule.Battle => new ZoneWord("world.loading.zone-battle", LoadingScreenStyle.BattleZoneWord),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "The loading screen has no word for this rule.")
         };
     }
 
-    private static void ShowZoneWord(Label label, ZoneWord word)
+    private void ShowZoneWord(Label label, ZoneWord word)
     {
-        label.Text = word.Text;
+        _localizer.Bind(label, Label.PropertyName.Text, word.Key);
         label.ThemeTypeVariation = word.ThemeType;
     }
 
@@ -220,7 +228,7 @@ public partial class LoadingScreen : Panel
         Percent.Text = $"{Math.Floor(progress)}%";
     }
 
-    private record StageShare(MapLoadStage Stage, string Word, double Share);
+    private record StageShare(MapLoadStage Stage, string Key, double Share);
 
-    private record ZoneWord(string Text, StringName ThemeType);
+    private record ZoneWord(string Key, StringName ThemeType);
 }

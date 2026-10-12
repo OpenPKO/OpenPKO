@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 using Top.Client.Features.Characters.Portrait;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -12,11 +14,11 @@ namespace Top.Client.Features.Hud;
 
 public partial class PlayerFrame : Control
 {
-    private const string MaximumLevelText = "MAX";
-
     private bool _isDead;
 
     private bool _isLeader;
+
+    private Localizer _localizer = null!;
 
     [Export] public PortraitRing Ring { get; set; } = null!;
 
@@ -45,8 +47,11 @@ public partial class PlayerFrame : Control
     [Export] public Label ExperienceLabel { get; set; } = null!;
 
     public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable)
+        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable,
+        Localizer localizer)
     {
+        _localizer = localizer;
+
         Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, actionSetTable, itemTable);
     }
 
@@ -60,7 +65,7 @@ public partial class PlayerFrame : Control
 
         LevelLabel.Text = character.Level.ToString(CultureInfo.InvariantCulture);
         NameLabel.Text = character.Name;
-        JobLabel.Text = jobs.NameOf(character.Job).ToUpperInvariant();
+        JobLabel.Text = jobs.NameOf(character.Job);
 
         NameLabel.IsDead = isDead;
 
@@ -99,7 +104,7 @@ public partial class PlayerFrame : Control
         if (span <= 0)
         {
             ExperienceLine.Fraction = 1f;
-            ExperienceLabel.Text = MaximumLevelText;
+            _localizer.Bind(ExperienceLabel, Label.PropertyName.Text, "hud.experience.maximum");
 
             return;
         }
@@ -108,6 +113,7 @@ public partial class PlayerFrame : Control
         var percent = Math.Floor(fraction * 10000.0) / 100.0;
 
         ExperienceLine.Fraction = (float)fraction;
-        ExperienceLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{percent:0.00}%");
+        _localizer.Bind(ExperienceLabel, Label.PropertyName.Text, "hud.experience.percent",
+            () => new Dictionary<string, object> { ["percent"] = percent });
     }
 }

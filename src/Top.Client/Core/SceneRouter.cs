@@ -7,6 +7,7 @@ using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Tools;
 using Top.Client.UI.Cursors;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Logging;
 
@@ -19,7 +20,8 @@ public class SceneRouter(
     IServerConnection connection,
     ServerContent content,
     WorldCursorService worldCursorService,
-    ActiveTheme activeTheme)
+    ActiveTheme activeTheme,
+    Localizer localizer)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
@@ -55,13 +57,14 @@ public class SceneRouter(
     public void GoToCharacterSelect(CharacterSelectPayload payload)
     {
         GoTo<CharacterSelectScene>(CharacterSelectScenePath,
-            scene => scene.Setup(session, connection, content, this, payload));
+            scene => scene.Setup(session, connection, content, this, payload, localizer));
     }
 
     public void GoToWorld(WorldPayload payload)
     {
         GoTo<WorldScene>(WorldScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, activeTheme));
+            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, activeTheme,
+                localizer));
     }
 
     public void LeaveServer()
@@ -90,7 +93,7 @@ public class SceneRouter(
 
     private void SetupMainMenu(MainMenuScene scene, MainMenuPayload payload)
     {
-        scene.Setup(serverStore, session, connection, this, payload);
+        scene.Setup(serverStore, session, connection, this, payload, localizer);
     }
 
     private void GoTo<TScene>(string path, Action<TScene> setup) where TScene : Node

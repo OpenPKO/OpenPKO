@@ -367,7 +367,7 @@ public class CharacterInventory
     private bool AllowsBagItem(int source, ItemRestrictions action, ItemTable items)
     {
         return CanMoveBagItemFrom(source) && items.TryGetById(_bag[source]!.ItemId, out var item)
-            && !ItemDescriber.RestrictionsOf(item, _bag[source]!).HasFlag(action);
+            && !ItemTooltipMapper.RestrictionsOf(item, _bag[source]!).HasFlag(action);
     }
 
     private static bool IsTemporaryBagSlot(int slot)
@@ -452,7 +452,7 @@ public class CharacterInventory
     {
         ItemEntry? EntryOf(BagItem item) => items.TryGetById(item.ItemId, out var entry) ? entry : null;
 
-        int RarityOf(BagItem item) => EntryOf(item) is { } entry ? ItemDescriber.RarityOf(entry, item) ?? -1 : -1;
+        int RarityOf(BagItem item) => EntryOf(item) is { } entry ? ItemTooltipMapper.RarityOf(entry, item) ?? -1 : -1;
 
         int ByCategory(BagItem first, BagItem second) =>
             SortCategoryOf(EntryOf(first)).CompareTo(SortCategoryOf(EntryOf(second)));

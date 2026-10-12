@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using Godot;
 using Top.Client.UI.Theming;
 using Top.Logging;
 
@@ -9,6 +10,8 @@ namespace Top.Client.Core;
 public class ClientSettings
 {
     private readonly string _path;
+
+    private string? _savedLanguageId;
 
     public ClientSettings(string path)
     {
@@ -19,9 +22,18 @@ public class ClientSettings
 
     public string ThemeId { get; private set; } = ThemeLibrary.NavyId;
 
+    public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
+
     public void ChangeTheme(string id)
     {
         ThemeId = id;
+
+        Save();
+    }
+
+    public void ChangeLanguage(string id)
+    {
+        _savedLanguageId = id;
 
         Save();
     }
@@ -30,7 +42,7 @@ public class ClientSettings
     {
         try
         {
-            JsonFile.Write(_path, new SavedSettings(ThemeId));
+            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId));
         }
         catch (IOException exception)
         {
@@ -47,9 +59,16 @@ public class ClientSettings
 
         try
         {
-            if (JsonFile.Read<SavedSettings>(_path)?.ThemeId is { Length: > 0 } themeId)
+            var saved = JsonFile.Read<SavedSettings>(_path);
+
+            if (saved?.ThemeId is { Length: > 0 } themeId)
             {
                 ThemeId = themeId;
+            }
+
+            if (saved?.LanguageId is { Length: > 0 } languageId)
+            {
+                _savedLanguageId = languageId;
             }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
@@ -58,5 +77,5 @@ public class ClientSettings
         }
     }
 
-    private record SavedSettings(string? ThemeId);
+    private record SavedSettings(string? ThemeId, string? LanguageId);
 }

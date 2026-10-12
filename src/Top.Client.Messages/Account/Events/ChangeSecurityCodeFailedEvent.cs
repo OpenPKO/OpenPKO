@@ -2,14 +2,11 @@ namespace Top.Client.Messages.Account.Events
 {
     public class ChangeSecurityCodeFailedEvent : IServerEvent
     {
-        public ChangeSecurityCodeFailedEvent(int code, string text)
+        public ChangeSecurityCodeFailedEvent(ServerErrorCode code)
         {
             Code = code;
-            Text = text ?? string.Empty;
         }
 
-        public int Code { get; }
-
-        public string Text { get; }
+        public ServerErrorCode Code { get; }
     }
 }

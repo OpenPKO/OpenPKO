@@ -1,5 +1,6 @@
 using GdUnit4;
 using Godot;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Buttons;
 using static GdUnit4.Assertions;
 
@@ -46,7 +47,7 @@ public class IconCaptionButtonTests
     {
         var button = AddButton();
 
-        button.Show(icon: "lock", caption: "Locked");
+        button.Show(new Localizer("en"), icon: "lock", captionKey: "inventory.lock.locked");
 
         AssertThat(button.IconLabel.Text).IsEqual("lock");
         AssertThat(button.Caption.Text).IsEqual("Locked");

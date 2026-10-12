@@ -33,6 +33,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_type_variation = &"TitleSceneText"
 text = "Security code"
+metadata/text_key = "lobby.security-code-form.title"
 horizontal_alignment = 1
 
 [node name="Line" type="Label" parent="Header"]
@@ -56,7 +57,9 @@ theme_override_constants/separation = 8
 [node name="Label" type="Label" parent="Fields/CurrentCode"]
 layout_mode = 2
 theme_type_variation = &"SceneFieldLabel"
-text = "CURRENT CODE"
+text = "Current code"
+uppercase = true
+metadata/text_key = "lobby.security-code-form.current-code"
 
 [node name="Edit" type="LineEdit" parent="Fields/CurrentCode"]
 custom_minimum_size = Vector2(0, 56)
@@ -75,7 +78,9 @@ theme_override_constants/separation = 8
 [node name="Label" type="Label" parent="Fields/NewCode"]
 layout_mode = 2
 theme_type_variation = &"SceneFieldLabel"
-text = "NEW CODE"
+text = "New code"
+uppercase = true
+metadata/text_key = "lobby.security-code-form.new-code"
 
 [node name="Edit" type="LineEdit" parent="Fields/NewCode"]
 custom_minimum_size = Vector2(0, 56)
@@ -94,7 +99,9 @@ theme_override_constants/separation = 8
 [node name="Label" type="Label" parent="Fields/RepeatCode"]
 layout_mode = 2
 theme_type_variation = &"SceneFieldLabel"
-text = "REPEAT NEW CODE"
+text = "Repeat new code"
+uppercase = true
+metadata/text_key = "lobby.security-code-form.repeat-code"
 
 [node name="Edit" type="LineEdit" parent="Fields/RepeatCode"]
 custom_minimum_size = Vector2(0, 56)
@@ -121,6 +128,7 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SceneAction"
 text = "LOG OUT"
+metadata/text_key = "lobby.security-code-form.log-out"
 
 [node name="Save" type="Button" parent="Actions"]
 custom_minimum_size = Vector2(0, 60)
@@ -128,3 +136,4 @@ layout_mode = 2
 theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "SAVE CODE"
+metadata/text_key = "lobby.security-code-form.save"

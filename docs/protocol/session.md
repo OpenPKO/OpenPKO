@@ -47,7 +47,7 @@ menu with a "Connection lost" text.
   - The gate sends no error packet.
 - **Client:** the first packet must be 943. If it is not, we throw `InvalidDataException`, and `Close(HandshakeFailed)`
   gives `DisconnectedEvent(HandshakeFailed)`. `LoginScreen.ShowDisconnect` (`src/Top.Client/Login/LoginScreen.cs:180-190`)
-  shows a popup with the `Disconnection.ToText` text.
+  shows a popup with the `Disconnection.GetLocalizedText` text.
 - **Gaps:**
   - If the gate has `g_rsaaes` off, no 943 arrives. The reader waits `ReadTimeout` (30 s) and closes with `TimedOut`.
     The Login packet is never sent.
@@ -239,7 +239,7 @@ ChangeSecondPassword (`:1369-1374`) when the client is not in selection.
     "<name> deleted", and emits `CharacterDeleted`. `CharacterSelectScene.RemoveCharacter`
     (`CharacterSelectScene.cs:201-213`) removes the row and redraws the stands.
   - **Other codes:** `DeleteCharacterFailedEvent` goes to `ReportDeleteFailure` (`:478-497`). 534 gives "Wrong security
-    code" on the code field. 530, 532 and 538 show the text only. Other codes show "text · Error N".
+    code" on the code field. 530, 532 and 538 show the text only. Other codes show one localized message for the code, with no number.
   - Both handlers return early unless `_state == State.Delete`.
 - **Gaps:**
   - A 936 with code 2 that answers Create or Change arrives in state `FirstCode` or `ChangeCode`. It is dropped, and
@@ -275,7 +275,7 @@ ChangeSecondPassword (`:1369-1374`) when the client is not in selection.
   - Both handlers act only in `State.FirstCode`.
 - **Gaps:**
   - The wrong-state answer arrives as 936 and is dropped.
-  - For 534 the text is "Cha second password not created · Error 534". This text is wrong for a create failure.
+  - For 534 the client shows the localized "wrong security code" message. This message is wrong for a create failure.
   - Code 529 has no text.
 
 ## ChangeSecondPassword (347) / reply (942)

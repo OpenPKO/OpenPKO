@@ -44,7 +44,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const ushort EnterFailed = 8;
         private const ushort NotPlaying = 3;
         private const int ServerBusy = 532;
-        private const int NoSecondPassword = 534;
+        private const int WrongSecurityCode = 534;
         private const int GuildLeader = 530;
         private const int CharacterOnline = 538;
         private const byte SeenNew = 0;
@@ -404,7 +404,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_login_the_server_rejects_reports_its_code_and_the_message_for_it()
+        public void A_login_the_server_rejects_reports_its_code()
         {
             Subscribe<LoginFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -412,13 +412,11 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var rejected = TakeSingle<LoginFailedEvent>();
-            Assert.That(rejected.Code, Is.EqualTo(WrongPassword));
-            Assert.That(rejected.Text, Is.EqualTo("Password incorrect"));
+            Assert.That(TakeSingle<LoginFailedEvent>().Code, Is.EqualTo(ServerErrorCode.WrongPassword));
         }
 
         [Test]
-        public void A_rejection_with_an_unknown_code_reports_the_text_the_server_sent()
+        public void A_rejection_with_an_unknown_code_reports_the_unknown_code()
         {
             Subscribe<LoginFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -426,7 +424,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            Assert.That(TakeSingle<LoginFailedEvent>().Text, Is.EqualTo("Come back tomorrow"));
+            Assert.That(TakeSingle<LoginFailedEvent>().Code, Is.EqualTo(ServerErrorCode.Unknown));
         }
 
         [Test]
@@ -457,7 +455,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_begin_play_the_server_refuses_reports_its_code_and_the_message_for_it()
+        public void A_begin_play_the_server_refuses_reports_its_code()
         {
             Subscribe<BeginPlayFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -465,9 +463,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var failed = TakeSingle<BeginPlayFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(InvalidCharacter));
-            Assert.That(failed.Text, Is.EqualTo("Current account does not have a request (Select/Delete) to character"));
+            Assert.That(TakeSingle<BeginPlayFailedEvent>().Code, Is.EqualTo(ServerErrorCode.InvalidCharacter));
         }
 
         [Test]
@@ -494,11 +490,11 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(_delivered.Single(), Is.InstanceOf<SecurityCodeCreatedEvent>());
         }
 
-        [TestCase(NoSecondPassword, "Cha second password not created")]
-        [TestCase(ServerBusy, "The server is busy. Try again later")]
-        [TestCase(UnknownFailure, "")]
-        public void A_create_security_code_the_server_refuses_reports_its_code_and_the_message_for_it(int code,
-            string text)
+        [TestCase(WrongSecurityCode, ServerErrorCode.WrongSecurityCode)]
+        [TestCase(ServerBusy, ServerErrorCode.ServerBusy)]
+        [TestCase(UnknownFailure, ServerErrorCode.Unknown)]
+        public void A_create_security_code_the_server_refuses_reports_its_code(int code,
+            ServerErrorCode errorCode)
         {
             Subscribe<CreateSecurityCodeFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -507,8 +503,7 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             var failed = TakeSingle<CreateSecurityCodeFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(code));
-            Assert.That(failed.Text, Is.EqualTo(text));
+            Assert.That(failed.Code, Is.EqualTo(errorCode));
         }
 
         [Test]
@@ -537,11 +532,11 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(_delivered.Single(), Is.InstanceOf<SecurityCodeChangedEvent>());
         }
 
-        [TestCase(NoSecondPassword, "Cha second password not created")]
-        [TestCase(ServerBusy, "The server is busy. Try again later")]
-        [TestCase(UnknownFailure, "")]
-        public void A_change_security_code_the_server_refuses_reports_its_code_and_the_message_for_it(int code,
-            string text)
+        [TestCase(WrongSecurityCode, ServerErrorCode.WrongSecurityCode)]
+        [TestCase(ServerBusy, ServerErrorCode.ServerBusy)]
+        [TestCase(UnknownFailure, ServerErrorCode.Unknown)]
+        public void A_change_security_code_the_server_refuses_reports_its_code(int code,
+            ServerErrorCode errorCode)
         {
             Subscribe<ChangeSecurityCodeFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -550,8 +545,7 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             var failed = TakeSingle<ChangeSecurityCodeFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(code));
-            Assert.That(failed.Text, Is.EqualTo(text));
+            Assert.That(failed.Code, Is.EqualTo(errorCode));
         }
 
         [Test]
@@ -580,13 +574,13 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(_delivered.Single(), Is.InstanceOf<CharacterDeletedEvent>());
         }
 
-        [TestCase(NoSecondPassword, "Cha second password not created")]
-        [TestCase(GuildLeader, "Disband your guild before you delete its leader")]
-        [TestCase(CharacterOnline, "This character is in the game on another session")]
-        [TestCase(ServerBusy, "The server is busy. Try again later")]
-        [TestCase(UnknownFailure, "")]
-        public void A_delete_character_the_server_refuses_reports_its_code_and_the_message_for_it(int code,
-            string text)
+        [TestCase(WrongSecurityCode, ServerErrorCode.WrongSecurityCode)]
+        [TestCase(GuildLeader, ServerErrorCode.GuildLeader)]
+        [TestCase(CharacterOnline, ServerErrorCode.CharacterOnline)]
+        [TestCase(ServerBusy, ServerErrorCode.ServerBusy)]
+        [TestCase(UnknownFailure, ServerErrorCode.Unknown)]
+        public void A_delete_character_the_server_refuses_reports_its_code(int code,
+            ServerErrorCode errorCode)
         {
             Subscribe<DeleteCharacterFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -595,8 +589,7 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             var failed = TakeSingle<DeleteCharacterFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(code));
-            Assert.That(failed.Text, Is.EqualTo(text));
+            Assert.That(failed.Code, Is.EqualTo(errorCode));
         }
 
         [Test]
@@ -1259,9 +1252,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var failed = TakeSingle<BeginPlayFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(EnterFailed));
-            Assert.That(failed.Text, Is.EqualTo("failed to enter map!"));
+            Assert.That(TakeSingle<BeginPlayFailedEvent>().Code, Is.EqualTo(ServerErrorCode.EnterFailed));
         }
 
         [Test]
@@ -1360,7 +1351,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_end_play_the_server_refuses_reports_its_code_and_the_message_for_it()
+        public void An_end_play_the_server_refuses_reports_its_code()
         {
             Subscribe<EndPlayFailedEvent>();
             _connection.Connect(Host, Port, true);
@@ -1368,9 +1359,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var failed = TakeSingle<EndPlayFailedEvent>();
-            Assert.That(failed.Code, Is.EqualTo(NotPlaying));
-            Assert.That(failed.Text, Is.EqualTo("Currently not in gameplay, unable to send ENDPLAY command"));
+            Assert.That(TakeSingle<EndPlayFailedEvent>().Code, Is.EqualTo(ServerErrorCode.NotPlaying));
         }
 
         [Test]
@@ -2245,7 +2234,10 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             Assert.That(threads, Is.EqualTo(Enumerable.Repeat(Environment.CurrentManagedThreadId, 3)));
-            Assert.That(_delivered.Cast<LoginFailedEvent>().Select(rejected => rejected.Code), Is.EqualTo(new[] { 1, 2, 3 }));
+            Assert.That(_delivered.Cast<LoginFailedEvent>().Select(rejected => rejected.Code), Is.EqualTo(new[]
+            {
+                ServerErrorCode.GateLineError, ServerErrorCode.NotSelectingCharacter, ServerErrorCode.NotPlaying
+            }));
         }
 
         [Test]
@@ -2266,7 +2258,10 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.ResumeDrain();
             _connection.Drain();
 
-            Assert.That(_delivered.Cast<LoginFailedEvent>().Select(failed => failed.Code), Is.EqualTo(new[] { 1, 2, 3 }));
+            Assert.That(_delivered.Cast<LoginFailedEvent>().Select(failed => failed.Code), Is.EqualTo(new[]
+            {
+                ServerErrorCode.GateLineError, ServerErrorCode.NotSelectingCharacter, ServerErrorCode.NotPlaying
+            }));
         }
 
         [Test]

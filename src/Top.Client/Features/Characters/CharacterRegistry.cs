@@ -5,6 +5,7 @@ using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
@@ -26,7 +27,8 @@ public class CharacterRegistry(
     ItemTable itemTable,
     ShipTable shipTable,
     ShipPartTable shipPartTable,
-    MapGrid mapGrid)
+    MapGrid mapGrid,
+    Localizer localizer)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
@@ -36,7 +38,7 @@ public class CharacterRegistry(
     {
         var nameplate = nameplateScene.Instantiate<Nameplate>();
 
-        nameplate.Setup(camera, inputGate, activeTheme, state, player);
+        nameplate.Setup(camera, inputGate, activeTheme, localizer, state, player);
 
         var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, actionSetTable, itemTable,
             shipTable, shipPartTable, mapGrid, nameplate);

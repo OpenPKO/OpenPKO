@@ -38,6 +38,7 @@ layout_mode = 1
 
 [node name="Title" parent="Block/Header" index="1"]
 text = "Servers"
+metadata/text_key = "main-menu.servers.title"
 
 [node name="List" parent="Block/Pages" instance=ExtResource("4_page")]
 layout_mode = 1
@@ -56,6 +57,7 @@ custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_type_variation = &"SceneSearchField"
 placeholder_text = "Filter by name or address"
+metadata/placeholder_key = "main-menu.servers.filter-placeholder"
 
 [node name="Icon" type="Label" parent="Block/Pages/List/Body/FilterBar/Filter"]
 custom_minimum_size = Vector2(22, 0)
@@ -112,7 +114,9 @@ script = ExtResource("8_expand")
 layout_mode = 2
 
 [node name="Caption" parent="Block/Pages/List/Body/Footer/AddServerSlot/AddServer/Layout" index="1"]
-text = "ADD SERVER"
+text = "Add server"
+uppercase = true
+metadata/text_key = "main-menu.servers.add-server"
 
 [node name="Form" parent="Block/Pages/List/Body/Footer" instance=ExtResource("6_form")]
 layout_mode = 2
@@ -121,6 +125,7 @@ layout_mode = 2
 layout_mode = 2
 theme_type_variation = &"SceneAction"
 text = "BACK"
+metadata/text_key = "main-menu.servers.back"
 
 [node name="Join" type="Button" parent="Block/Pages/List/Actions" index="1"]
 custom_minimum_size = Vector2(0, 60)
@@ -128,12 +133,14 @@ layout_mode = 2
 theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "JOIN SERVER"
+metadata/text_key = "main-menu.servers.join"
 
 [node name="Cancel" type="Button" parent="Block/Pages/List/Actions" index="2"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"SceneAction"
 text = "CANCEL"
+metadata/text_key = "main-menu.servers.cancel"
 
 [node name="Save" type="Button" parent="Block/Pages/List/Actions" index="3"]
 visible = false
@@ -142,6 +149,7 @@ layout_mode = 2
 theme_type_variation = &"ScenePrimaryButton"
 disabled = true
 text = "SAVE SERVER"
+metadata/text_key = "main-menu.servers.save"
 
 [editable path="Block"]
 [editable path="Block/Pages/List"]

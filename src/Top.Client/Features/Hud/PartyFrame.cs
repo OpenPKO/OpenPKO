@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 using Top.Client.Features.Characters.Portrait;
 using Top.Client.Features.Party;
 using Top.Client.Rendering.Models;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -12,6 +14,10 @@ namespace Top.Client.Features.Hud;
 
 public partial class PartyFrame : Control
 {
+    private int _level;
+
+    private Localizer _localizer = null!;
+
     [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
@@ -29,9 +35,15 @@ public partial class PartyFrame : Control
     [Export] public HudBar ManaBar { get; set; } = null!;
 
     public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable)
+        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable,
+        Localizer localizer)
     {
+        _localizer = localizer;
+
         Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, actionSetTable, itemTable);
+
+        _localizer.Bind(LevelLabel, Label.PropertyName.Text, "hud.level",
+            () => new Dictionary<string, object> { ["level"] = _level });
     }
 
     public void ShowMember(PartyRosterMember member)
@@ -47,7 +59,8 @@ public partial class PartyFrame : Control
         NameLabel.IsDead = isDead;
 
         LevelLabel.Visible = vitals != null;
-        LevelLabel.Text = string.Create(CultureInfo.InvariantCulture, $"LV {vitals?.Level}");
+        _level = vitals?.Level ?? 0;
+        _localizer.Refresh(LevelLabel);
 
         HealthLabel.Visible = vitals != null && !isDead;
         HealthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{health} / {maxHealth}");

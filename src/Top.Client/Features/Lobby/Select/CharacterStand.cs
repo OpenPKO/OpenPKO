@@ -172,7 +172,7 @@ public partial class CharacterStand : StaticBody3D
 
         _headHeight = headHeight;
 
-        Nameplate.ShowCharacter(characterSlot.Name, $"Lv {characterSlot.Level} · {characterSlot.Job}");
+        Nameplate.ShowCharacter(characterSlot.Name, characterSlot.Level, characterSlot.Job);
 
         PlaceNameplate();
     }
