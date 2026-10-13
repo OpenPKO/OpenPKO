@@ -37,37 +37,36 @@ namespace Top.Client.Tests.Core
             _content.Add(TerrainTable.Path, """[{ "id": 3, "texturePath": "textures/terrain/sand01.png" }]""");
             _content.Add(SceneObjectTable.Path, """[{ "id": 42, "kind": "Model" }]""");
             _content.Add(CharacterTable.Path,
-                """[{ "id": 6, "name": "Weird Monster", "modalType": "Other", "height": 9.0, "radius": 20 }]""");
+                """
+                [{ "id": 6, "name": "Weird Monster", "height": 9.0, "radius": 20,
+                   "body": { "kind": "Creature", "rigId": 9, "modelPath": "models/character/0055.glb" } }]
+                """);
             _content.Add(ItemTable.Path,
                 """
                 [
                   { "id": 464, "name": "Novice Tunic", "iconPath": "textures/icons/e0020.png", "equipLinks": [2],
-                    "modelPaths": ["models/character/0000610002.glb", null, null, null] },
+                    "modelPaths": { "1": "models/character/0000610002.glb" } },
                   { "id": 231, "name": "Fairy of Luck", "iconPath": "textures/icons/n1651.png", "equipLinks": [16],
-                    "modelPaths": [] }
+                    "modelPaths": {} }
                 ]
                 """);
             _content.Add(RigTable.Path,
                 """
                 [{
-                  "id": 0,
+                  "id": 1,
                   "path": "rigs/0000.glb",
                   "clips": [
-                    { "name": "0000_04_waiting2", "file": "rigs/0000.glb", "animation": "0000_04_waiting2" },
-                    { "name": "0000_112", "file": "rigs/0000.glb", "animation": "0000_112" }
+                    { "name": "04_waiting2", "file": "animations/0000/04_waiting2.glb" },
+                    { "name": "04_waiting2_two_hand_sword", "file": "animations/0000/04_waiting2_two_hand_sword.glb" }
                   ],
                   "actions": [
-                    { "id": 4, "clip": "0000_04_waiting2" },
-                    { "id": 4, "stance": "two_hand_sword", "clip": "0000_112" }
+                    { "id": 4, "clip": "04_waiting2" },
+                    { "id": 4, "stance": "two_hand_sword", "clip": "04_waiting2_two_hand_sword" }
                   ]
-                }]
-                """);
-            _content.Add(ActionSetTable.Path,
-                """
-                [{
+                },
+                {
                   "id": 500,
-                  "path": null,
-                  "clips": [ { "name": "01_waiting", "file": null, "animation": "01_waiting" } ],
+                  "clips": [ { "name": "01_waiting" } ],
                   "actions": [ { "id": 1, "clip": "01_waiting" }, { "id": 17, "clip": "01_waiting" } ]
                 }]
                 """);
@@ -85,7 +84,9 @@ namespace Top.Client.Tests.Core
 
             Assert.That(characters.TryGetById(6, out var entry), Is.True);
             Assert.That(entry.Name, Is.EqualTo("Weird Monster"));
-            Assert.That(entry.ModalType, Is.EqualTo(CharacterModalType.Other));
+            Assert.That(entry.Body, Is.TypeOf<CreatureBodyEntry>());
+            Assert.That(entry.Body.RigId, Is.EqualTo(9));
+            Assert.That(((CreatureBodyEntry)entry.Body).ModelPath, Is.EqualTo("models/character/0055.glb"));
             Assert.That(entry.Height, Is.EqualTo(9f));
             Assert.That(entry.Radius, Is.EqualTo(20));
         }
@@ -170,30 +171,34 @@ namespace Top.Client.Tests.Core
         }
 
         [Test]
-        public async Task An_action_set_resolves_an_action_to_a_clip_in_the_part_that_plays_it()
+        public async Task A_tower_rig_resolves_an_action_to_a_clip_in_the_part_that_plays_it()
         {
-            var tower = (await _reader.ReadActionSets())[500];
+            var clip = (await _reader.ReadRigs())[500].FindClip(17, Stance.Fists);
 
-            Assert.That(tower.FindClip(17, Stance.Fists).Animation, Is.EqualTo("01_waiting"));
-            Assert.That(tower.FindClip(17, Stance.Fists).File, Is.Null);
+            Assert.That(clip.Name, Is.EqualTo("01_waiting"));
+            Assert.That(clip.File, Is.Null, "the clip plays from the body glb");
+            Assert.That(clip.Animation, Is.Null, "the clip plays the animation of its name");
         }
 
         [Test]
-        public async Task A_worn_item_carries_a_null_where_a_body_type_has_no_mesh()
+        public async Task A_worn_item_carries_a_model_only_for_the_rigs_it_has_a_mesh_for()
         {
-            var item = (await _reader.ReadItems())[464];
+            var items = await _reader.ReadItems();
 
-            Assert.That(item.ModelPaths, Is.EqualTo(new[] { "models/character/0000610002.glb", null, null, null }));
+            Assert.That(items[464].ModelPaths,
+                Is.EqualTo(new Dictionary<int, string> { [1] = "models/character/0000610002.glb" }));
+            Assert.That(items[464].ModelPathFor(1), Is.EqualTo("models/character/0000610002.glb"));
+            Assert.That(items[231].ModelPaths, Is.Empty);
         }
 
         [Test]
         public async Task A_rig_resolves_an_action_through_its_table_rows()
         {
-            var rig = (await _reader.ReadRigs())[0];
+            var rig = (await _reader.ReadRigs())[1];
 
             Assert.That(rig.Path, Is.EqualTo("rigs/0000.glb"));
-            Assert.That(rig.FindClip(4, Stance.TwoHandSword).Animation, Is.EqualTo("0000_112"));
-            Assert.That(rig.FindClip(4, Stance.Bow).Animation, Is.EqualTo("0000_04_waiting2"),
+            Assert.That(rig.FindClip(4, Stance.TwoHandSword).Name, Is.EqualTo("04_waiting2_two_hand_sword"));
+            Assert.That(rig.FindClip(4, Stance.Bow).Name, Is.EqualTo("04_waiting2"),
                 "a row with no stance plays for any stance");
         }
 

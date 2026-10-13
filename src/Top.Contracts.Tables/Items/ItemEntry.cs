@@ -10,7 +10,7 @@ namespace Top.Contracts.Tables.Items
         [JsonProperty("iconPath")] public string IconPath;
         [JsonProperty("type")] public int Type;
         [JsonProperty("equipLinks")] public int[] EquipLinks;
-        [JsonProperty("modelPaths")] public string[] ModelPaths;
+        [JsonProperty("modelPaths")] public Dictionary<int, string> ModelPaths;
         [JsonProperty("tradeable")] public bool Tradeable;
         [JsonProperty("pickable")] public bool Pickable;
         [JsonProperty("discardable")] public bool Discardable;
@@ -32,9 +32,9 @@ namespace Top.Contracts.Tables.Items
         [JsonProperty("description")] public string Description;
         [JsonProperty("cooldown")] public float Cooldown;
 
-        public string ModelPathFor(int bodyType)
+        public string ModelPathFor(int rigId)
         {
-            return ModelPaths != null && bodyType >= 0 && bodyType < ModelPaths.Length ? ModelPaths[bodyType] : null;
+            return ModelPaths != null && ModelPaths.TryGetValue(rigId, out var modelPath) ? modelPath : null;
         }
 
         public bool CanEquipAt(int link)

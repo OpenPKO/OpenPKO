@@ -61,7 +61,7 @@ namespace Top.Conversion.Models.Gltf
 
             if (emitClips)
             {
-                _skeletons.AddClips(skeleton, boneNodes, actions, _name);
+                _skeletons.AddClips(skeleton, boneNodes, actions);
             }
         }
 

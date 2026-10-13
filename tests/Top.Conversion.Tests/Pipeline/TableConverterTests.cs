@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Top.Contracts;
 using Top.Contracts.Tables;
@@ -91,6 +93,18 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 879, Name = "Ami Newbie Phantom", ModalType = CharacterModalType.MainCharacter, Model = 3,
                 ControlType = CharacterControlType.Npc, Parts = [2246, 0, 464, 640, 816, 7, 7, 7], ActionId = 4,
+            },
+            new CharacterInfoRecord
+            {
+                Id = 2, Name = "Lance", ModalType = CharacterModalType.MainCharacter, Model = 0, ActionId = 1,
+            },
+            new CharacterInfoRecord
+            {
+                Id = 3, Name = "Carsten", ModalType = CharacterModalType.MainCharacter, Model = 1, ActionId = 2,
+            },
+            new CharacterInfoRecord
+            {
+                Id = 4, Name = "Phyllis", ModalType = CharacterModalType.MainCharacter, Model = 2, ActionId = 3,
             },
         ];
 
@@ -364,13 +378,6 @@ namespace Top.Conversion.Tests.Pipeline
             return new TableFormat().Read<RigEntry>(stream);
         }
 
-        private List<RigEntry> EmittedActionSets()
-        {
-            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "actionsets.json"));
-
-            return new TableFormat().Read<RigEntry>(stream);
-        }
-
         private List<ShipEntry> EmittedShips()
         {
             using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "ships.json"));
@@ -631,14 +638,15 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entries = EmittedCharacters();
 
-            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 1, 6, 9, 879 }));
+            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 1, 6, 9, 879, 2, 3, 4 }));
 
             var player = entries[0];
 
             Assert.That(player.Name, Is.EqualTo("Long Haired Guy"));
-            Assert.That(player.ModalType, Is.EqualTo(Characters.CharacterModalType.MainCharacter));
-            Assert.That(player.RigId, Is.EqualTo(3), "a player animates on the rig entry of its body type");
-            Assert.That(player.ModelPath, Is.Null, "a player is composed out of its equipment");
+            Assert.That(player.Body, Is.TypeOf<Characters.PlayerBodyEntry>(),
+                "a player is composed out of its equipment");
+            Assert.That(player.Body.Kind, Is.EqualTo(Characters.CharacterKind.Player));
+            Assert.That(player.Body.RigId, Is.EqualTo(4), "a player animates on the rig of its action set");
             Assert.That(player.Height, Is.EqualTo(5.5f));
             Assert.That(player.Radius, Is.EqualTo(12));
             Assert.That(player.Territory, Is.EqualTo(1));
@@ -646,80 +654,91 @@ namespace Top.Conversion.Tests.Pipeline
 
             var monster = entries[1];
 
-            Assert.That(monster.ModalType, Is.EqualTo(Characters.CharacterModalType.Other));
-            Assert.That(monster.ModelPath, Is.EqualTo("models/character/0055.glb"),
+            Assert.That(monster.Body.Kind, Is.EqualTo(Characters.CharacterKind.Creature));
+            Assert.That(((Characters.CreatureBodyEntry)monster.Body).ModelPath, Is.EqualTo("models/character/0055.glb"),
                 "a monster is merged into one model named after its skeleton");
-            Assert.That(monster.RigId, Is.EqualTo(55), "a monster plays the clips of the rig entry named after its skeleton");
+            Assert.That(monster.Body.RigId, Is.EqualTo(9), "a monster animates on the rig of its action set");
 
             var boat = entries[2];
 
-            Assert.That(boat.ModelPath, Is.Null, "a boat is built of parts");
-            Assert.That(boat.RigId, Is.Null, "a boat has no skeleton, so no rig");
+            Assert.That(boat.Body, Is.TypeOf<Characters.PartsBodyEntry>(), "a boat is built of parts");
+            Assert.That(boat.Body.Kind, Is.EqualTo(Characters.CharacterKind.Boat));
+            Assert.That(boat.Body.RigId, Is.EqualTo(401), "a boat animates on the rig of its action set");
         }
 
         [Test]
-        public void A_boat_emits_the_model_of_each_part_slot_and_the_action_set_it_plays()
+        public void Each_body_emits_its_kind_its_rig_and_only_the_fields_of_its_kind()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
+
+            var entries = JArray.Parse(File.ReadAllText(Path.Combine(_client.OutputRoot, "tables", "characters.json")))
+                .ToDictionary(entry => (int)entry["id"], entry => (JObject)entry);
+
+            Assert.That(entries[1].Properties().Select(property => property.Name),
+                Is.EqualTo(new[] { "id", "name", "body", "height", "radius", "territory", "seaHeight" }),
+                "the body fields are not on the character");
+            Assert.That(entries[1]["body"].ToString(Formatting.None),
+                Is.EqualTo("{\"kind\":\"Player\",\"rigId\":4,\"defaultItems\":[2246,0,464,640,816]}"));
+            Assert.That(entries[6]["body"].ToString(Formatting.None),
+                Is.EqualTo("{\"kind\":\"Creature\",\"rigId\":9,\"modelPath\":\"models/character/0055.glb\"}"));
+            Assert.That(((JObject)entries[9]["body"]).Properties().Select(property => property.Name),
+                Is.EqualTo(new[] { "kind", "rigId", "partPaths" }));
+        }
+
+        [Test]
+        public void A_boat_emits_the_model_of_each_part_slot_and_the_rig_of_its_action_set()
         {
             Run(MachineConverter(), "characters");
 
             var boat = EmittedCharacters().Single(entry => entry.Id == 301);
 
-            Assert.That(boat.PartPaths, Is.EqualTo(new[]
+            Assert.That(boat.Body.Kind, Is.EqualTo(Characters.CharacterKind.Boat));
+            Assert.That(((Characters.PartsBodyEntry)boat.Body).PartPaths, Is.EqualTo(new[]
             {
                 "models/machine/2000000000.glb", "models/machine/2000000001.glb", "models/machine/2000000002.glb",
                 "models/machine/2000000003.glb", "models/machine/2000000004.glb", null, null, null,
             }), "hull, bow, engine, the flag the hull names and the propellers the engine names");
-            Assert.That(boat.ActionSetId, Is.EqualTo(401));
+            Assert.That(boat.Body.RigId, Is.EqualTo(401));
         }
 
         [Test]
-        public void A_tower_emits_the_model_of_its_base_head_and_tube_and_the_action_set_it_plays()
+        public void A_tower_emits_the_model_of_its_base_head_and_tube_and_the_rig_of_its_action_set()
         {
             Run(MachineConverter(), "characters");
 
             var tower = EmittedCharacters().Single(entry => entry.Id == 350);
 
-            Assert.That(tower.PartPaths, Is.EqualTo(new[]
+            Assert.That(tower.Body.Kind, Is.EqualTo(Characters.CharacterKind.Tower));
+            Assert.That(((Characters.PartsBodyEntry)tower.Body).PartPaths, Is.EqualTo(new[]
             {
                 "models/machine/3000000000.glb", "models/machine/3000000001.glb", "models/machine/3000000002.glb",
             }));
-            Assert.That(tower.ActionSetId, Is.EqualTo(500));
+            Assert.That(tower.Body.RigId, Is.EqualTo(500));
         }
 
         [Test]
-        public void A_boat_or_a_tower_resolves_nothing_from_its_framework_number()
+        public void Every_action_set_of_a_player_a_boat_or_a_tower_emits_one_rig_keyed_by_its_id()
         {
-            Run(MachineConverter(), "characters");
+            var results = MachineConverter().ConvertAll().ToList();
 
-            foreach (var entry in EmittedCharacters().Where(entry => entry.Id is 301 or 350))
-            {
-                Assert.That((entry.RigId, entry.BodyType, entry.ModelPath), Is.EqualTo(((int?)null, (int?)null, (string)null)),
-                    "the boat's framework number is a body type and the tower's is 3000, and neither names a file");
-                Assert.That(entry.DefaultItems, Is.Empty);
-            }
-        }
+            var entries = EmittedRigs();
 
-        [Test]
-        public void Every_action_set_a_boat_or_a_tower_plays_emits_one_entry_with_no_rig()
-        {
-            Run(MachineConverter(), "actionsets");
-
-            var entries = EmittedActionSets();
-
-            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 401, 500 }),
-                "the player's action set is a rig's");
-            Assert.That(entries.Select(entry => entry.Path), Is.All.Null);
+            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 4, 401, 500 }));
+            Assert.That(entries.Select(entry => entry.Path), Is.EqualTo(new[] { "rigs/0003.glb", null, null }),
+                "only a player rig has a skeleton");
+            Assert.That(results.Select(result => result.Name), Has.No.Member("actionsets"));
+            Assert.That(File.Exists(Path.Combine(_client.OutputRoot, "tables", "actionsets.json")), Is.False);
         }
 
         [Test]
         public void The_tower_action_set_plays_its_seventeen_identical_ranges_as_one_clip()
         {
-            Run(MachineConverter(), "actionsets");
+            Run(MachineConverter(), "rigs");
 
-            var tower = EmittedActionSets().Single(entry => entry.Id == 500);
+            var tower = EmittedRigs().Single(entry => entry.Id == 500);
 
             Assert.That(tower.Clips.Select(clip => (clip.Name, clip.File, clip.Animation)),
-                Is.EqualTo(new[] { ("01_waiting", (string)null, "01_waiting") }),
+                Is.EqualTo(new[] { ("01_waiting", (string)null, (string)null) }),
                 "the clip is in the part that plays it, not in a file of its own");
             Assert.That(tower.Actions.Select(action => (action.Id, action.Stance, action.Clip)),
                 Is.EqualTo(Enumerable.Range(1, 17).Select(action => (action, (Stance?)null, "01_waiting"))));
@@ -728,9 +747,9 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void The_boat_action_set_names_each_clip_after_the_lowest_action_that_plays_it()
         {
-            Run(MachineConverter(), "actionsets");
+            Run(MachineConverter(), "rigs");
 
-            var boat = EmittedActionSets().Single(entry => entry.Id == 401);
+            var boat = EmittedRigs().Single(entry => entry.Id == 401);
 
             Assert.That(boat.Clips.Select(clip => clip.Name),
                 Is.EqualTo(new[] { "01_waiting", "07_attack", "17_die", "39_falldown" }));
@@ -765,17 +784,6 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_character_that_is_not_built_of_parts_emits_none()
-        {
-            Run(MachineConverter(), "characters");
-
-            var player = EmittedCharacters().Single(entry => entry.Id == 1);
-
-            Assert.That(player.PartPaths, Is.Empty);
-            Assert.That(player.ActionSetId, Is.Null);
-        }
-
-        [Test]
         public void A_character_emits_the_special_effect_its_action_shows_at_a_key_frame()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
@@ -789,76 +797,61 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_humanoid_npc_references_the_rig_entry_of_its_body_type()
+        public void A_humanoid_npc_references_the_rig_of_its_action_set()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
 
             var npc = EmittedCharacters().Single(entry => entry.Id == 879);
 
-            Assert.That(npc.RigId, Is.EqualTo(3));
-            Assert.That(npc.ModelPath, Is.Null);
+            Assert.That(npc.Body, Is.TypeOf<Characters.PlayerBodyEntry>());
+            Assert.That(npc.Body.RigId, Is.EqualTo(4));
         }
 
         [Test]
-        public void A_player_body_emits_its_body_type_and_its_default_items()
+        public void A_player_body_emits_its_default_items()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
 
             var entries = EmittedCharacters();
 
-            Assert.That(entries[0].BodyType, Is.EqualTo(3), "the model column gives the body type");
-            Assert.That(entries[0].DefaultItems, Is.EqualTo(new[] { 2246, 0, 464, 640, 816 }),
+            Assert.That(((Characters.PlayerBodyEntry)entries[0].Body).DefaultItems, Is.EqualTo(new[] { 2246, 0, 464, 640, 816 }),
                 "the index is the equipment link, an empty link is 0 and the columns past the fifth are not body parts");
         }
 
         [Test]
-        public void A_body_that_is_not_composed_emits_no_body_type_and_no_default_items()
-        {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
-
-            var entries = EmittedCharacters();
-
-            Assert.That(entries[1].BodyType, Is.Null);
-            Assert.That(entries[1].DefaultItems, Is.Empty, "a monster's part columns are mesh flags, not items");
-            Assert.That(entries[2].BodyType, Is.Null);
-            Assert.That(entries[2].DefaultItems, Is.Empty);
-        }
-
-        [Test]
-        public void Every_worn_item_emits_its_equip_links_and_a_model_per_body_type()
+        public void Every_worn_item_emits_its_equip_links_and_a_model_per_player_rig()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "items");
 
             var entries = EmittedItems().ToDictionary(entry => entry.Id);
 
             Assert.That(entries[464].EquipLinks, Is.EqualTo(new[] { 2 }));
-            Assert.That(entries[464].ModelPaths, Is.EqualTo(new[]
+            Assert.That(entries[464].ModelPaths, Is.EqualTo(new Dictionary<int, string>
             {
-                "models/character/0000610002.glb",
-                "models/character/0001610002.glb",
-                "models/character/0002610002.glb",
-                null,
-            }), "the last body type has no mesh for this item");
+                [1] = "models/character/0000610002.glb",
+                [2] = "models/character/0001610002.glb",
+                [3] = "models/character/0002610002.glb",
+            }), "the key is the rig of the body type, and the last rig has no mesh for this item");
 
             Assert.That(entries[2000].EquipLinks, Is.EqualTo(new[] { 0 }));
-            Assert.That(entries[2000].ModelPaths, Is.EqualTo(new[] { "models/character/0000000001.glb", null, null, null }));
+            Assert.That(entries[2000].ModelPaths,
+                Is.EqualTo(new Dictionary<int, string> { [1] = "models/character/0000000001.glb" }));
         }
 
         [Test]
-        public void A_held_item_emits_its_equip_links_and_a_model_per_body_type_from_the_item_models()
+        public void A_held_item_emits_its_equip_links_and_a_model_per_player_rig_from_the_item_models()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "items");
 
             var sword = EmittedItems().Single(entry => entry.Id == 1);
 
             Assert.That(sword.EquipLinks, Is.EqualTo(new[] { 9, 6 }), "the links name the dummies the item attaches to");
-            Assert.That(sword.ModelPaths, Is.EqualTo(new[]
+            Assert.That(sword.ModelPaths, Is.EqualTo(new Dictionary<int, string>
             {
-                "models/item/01010001.glb",
-                "models/item/02010001.glb",
-                "models/item/03010070.glb",
-                null,
-            }), "each body type holds its own copy of the model");
+                [1] = "models/item/01010001.glb",
+                [2] = "models/item/02010001.glb",
+                [3] = "models/item/03010070.glb",
+            }), "each player rig holds its own copy of the model");
         }
 
         [Test]
@@ -886,7 +879,7 @@ namespace Top.Conversion.Tests.Pipeline
             var entry = EmittedItems().Single();
 
             Assert.That(entry.EquipLinks, Is.EqualTo(new[] { 21 }), "link 21 shows over the body part at link 2");
-            Assert.That(entry.ModelPaths[0], Is.EqualTo("models/character/0000920002.glb"));
+            Assert.That(entry.ModelPaths[1], Is.EqualTo("models/character/0000920002.glb"));
         }
 
         [Test]
@@ -1256,16 +1249,72 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void Every_main_character_and_every_monster_model_emits_one_rig_entry()
+        public void Every_action_set_emits_one_rig_keyed_by_its_id()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var entries = EmittedRigs();
+            var entries = EmittedRigs().ToDictionary(entry => entry.Id);
 
-            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 3, 55 }),
-                "one entry per skeleton model, shared by every row on it, and none for a boat");
-            Assert.That(entries[0].Path, Is.EqualTo("rigs/0003.glb"), "a main character animates on its rig");
-            Assert.That(entries[1].Path, Is.Null, "a monster has no rig of its own");
+            Assert.That(entries.Keys, Is.EqualTo(new[] { 1, 2, 3, 4, 9, 401 }),
+                "one rig per action set, shared by every row that plays it");
+            Assert.That(entries[4].Path, Is.EqualTo("rigs/0003.glb"), "a player rig has the skeleton of its model");
+            Assert.That(entries[9].Path, Is.Null, "a monster has no skeleton file of its own");
+            Assert.That(entries[401].Path, Is.Null);
+        }
+
+        [Test]
+        public void Monsters_on_different_models_that_play_one_action_set_share_one_rig()
+        {
+            var other = new CharacterInfoRecord
+            {
+                Id = 7, Name = "Other Weird Monster", ModalType = CharacterModalType.Other, Model = 56, ActionId = 9,
+            };
+            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
+                null, null, ReadActions(ActionRows));
+            Run(new TableConverter(_client.Settings(), tables), "rigs");
+
+            Assert.That(EmittedRigs().Select(entry => entry.Id), Is.EqualTo(new[] { 9 }));
+            var characters = EmittedCharacters();
+
+            Assert.That(characters.Select(entry => entry.Body.RigId), Is.EqualTo(new[] { 9, 9 }));
+            Assert.That(characters.Select(entry => ((Characters.CreatureBodyEntry)entry.Body).ModelPath),
+                Is.EqualTo(new[] { "models/character/0055.glb", "models/character/0056.glb" }));
+        }
+
+        [Test]
+        public void A_row_on_a_model_cut_with_another_action_set_takes_that_rig_and_is_reported()
+        {
+            var other = new CharacterInfoRecord
+            {
+                Id = 7, Name = "Weird Monster Boss", ModalType = CharacterModalType.Other, Model = 55, ActionId = 4,
+            };
+            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
+                null, null, ReadActions(ActionRows));
+            Run(new TableConverter(_client.Settings(), tables), "characters");
+
+            Assert.That(EmittedCharacters().Select(entry => entry.Body.RigId), Is.EqualTo(new[] { 9, 9 }),
+                "the model glb is cut with the action set of its first row");
+            Assert.That(EmittedRigs().Select(entry => entry.Id), Is.EqualTo(new[] { 9 }));
+            Assert.That(_log.Warnings, Is.EqualTo(new[]
+            {
+                "characterinfo 7 'Weird Monster Boss' plays action set 4, but model 55 is cut with action set 9, " +
+                "so it takes rig 9",
+            }));
+        }
+
+        [Test]
+        public void A_clip_emits_no_file_when_the_body_glb_plays_it_and_no_animation_when_it_is_the_clip_name()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
+
+            var json = File.ReadAllText(Path.Combine(_client.OutputRoot, "tables", "rigs.json"));
+            var rigs = EmittedRigs().ToDictionary(entry => entry.Id);
+
+            Assert.That(json, Does.Not.Contain("\"animation\""));
+            Assert.That(json, Does.Contain("\"file\": \"animations/0003/01_waiting.glb\""));
+            Assert.That(json.Split("\"file\"").Length - 1, Is.EqualTo(rigs[4].Clips.Length),
+                "only the player rig names clip files");
+            Assert.That(rigs[9].Clips.Select(clip => clip.Name), Is.EqualTo(new[] { "01_waiting", "02_show" }));
         }
 
         [Test]
@@ -1283,7 +1332,7 @@ namespace Top.Conversion.Tests.Pipeline
             Run(new TableConverter(_client.Settings(), tables), "rigs");
 
             var rigs = EmittedRigs().ToDictionary(entry => entry.Id);
-            var lance = rigs[0];
+            var lance = rigs[1];
 
             Assert.That(lance.Actions, Has.Length.EqualTo(89), "245 poses of 38 actions");
             Assert.That(lance.Actions.Count(action => action.Stance == null), Is.EqualTo(35),
@@ -1297,9 +1346,9 @@ namespace Top.Conversion.Tests.Pipeline
                     (Stance.Firegun, "04_waiting2_firegun"),
                     (Stance.Bow, "04_waiting2_bow"),
                 }), "guard waiting is the same in fists, sword and dagger");
-            Assert.That(rigs[1].Actions.Where(action => action.Stance >= Stance.Firegun), Is.Empty,
-                "rig 1 has four stances");
-            Assert.That(rigs[2].Actions.Where(action => action.Id == 28).Select(action => action.Stance),
+            Assert.That(rigs[2].Actions.Where(action => action.Stance >= Stance.Firegun), Is.Empty,
+                "rig 2 has four stances");
+            Assert.That(rigs[3].Actions.Where(action => action.Id == 28).Select(action => action.Stance),
                 Is.EqualTo(new Stance?[] { null, Stance.Firegun, Stance.Bow, Stance.Dagger }),
                 "mining keeps its range in every stance, but only these three carry its key frame");
             Assert.That(lance.Actions.Single(action => action.Id == 5).Events.Select(e => (e.Name, e.Time)),
@@ -1327,9 +1376,9 @@ namespace Top.Conversion.Tests.Pipeline
             Run(new TableConverter(_client.Settings(), tables), "rigs");
 
             var mainCharacterRigs = EmittedRigs().Where(entry => entry.Path != null).ToDictionary(entry => entry.Id);
-            var lance = mainCharacterRigs[0];
+            var lance = mainCharacterRigs[1];
 
-            Assert.That(mainCharacterRigs.Keys, Is.EqualTo(new[] { 0, 1, 2, 3 }));
+            Assert.That(mainCharacterRigs.Keys, Is.EqualTo(new[] { 1, 2, 3, 4 }), "the rig id is the action set id");
             Assert.That(mainCharacterRigs.Values.Sum(rig => rig.Clips.Length), Is.EqualTo(236), "725 poses in 236 frame ranges");
             Assert.That(lance.Actions.Where(action => action.Id is 7 or 10 && action.Stance is Stance.Sword or Stance.Dagger)
                     .Select(action => (action.Id, action.Stance, action.Clip)),
@@ -1396,17 +1445,17 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var monster = EmittedRigs().Single(entry => entry.Id == 55);
+            var monster = EmittedRigs().Single(entry => entry.Id == 9);
 
             Assert.That(monster.Clips.Select(clip => (clip.Name, clip.File, clip.Animation)), Is.EqualTo(new[]
             {
-                ("0055_01_waiting", "models/character/0055.glb", "0055_01_waiting"),
-                ("0055_02_show", "models/character/0055.glb", "0055_02_show"),
-            }));
+                ("01_waiting", (string)null, (string)null),
+                ("02_show", null, null),
+            }), "a clip with no file plays from the model, and a clip with no animation plays the one of its name");
             Assert.That(monster.Actions.Select(action => (action.Id, action.Stance, action.Clip)), Is.EqualTo(new[]
             {
-                (1, (Stance?)null, "0055_01_waiting"),
-                (2, (Stance?)null, "0055_02_show"),
+                (1, (Stance?)null, "01_waiting"),
+                (2, (Stance?)null, "02_show"),
             }), "a monster has no stance grid");
         }
 
@@ -1415,7 +1464,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var rig = EmittedRigs().Single(entry => entry.Id == 3);
+            var rig = EmittedRigs().Single(entry => entry.Id == 4);
 
             Assert.That(rig.Actions.Where(action => action.Id == 1).Select(action => (action.Stance, action.Clip)),
                 Is.EqualTo(new[] { ((Stance?)null, "01_waiting") }));
@@ -1423,7 +1472,7 @@ namespace Top.Conversion.Tests.Pipeline
             var waiting = rig.Clips.Single(clip => clip.Name == "01_waiting");
 
             Assert.That(waiting.File, Is.EqualTo("animations/0003/01_waiting.glb"), "a clip lives in a file of its own");
-            Assert.That(waiting.Animation, Is.EqualTo("01_waiting"));
+            Assert.That(waiting.Animation, Is.Null, "the animation in the file has the clip name");
         }
 
         [Test]
@@ -1431,7 +1480,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var rig = EmittedRigs().Single(entry => entry.Id == 3);
+            var rig = EmittedRigs().Single(entry => entry.Id == 4);
 
             Assert.That(rig.Actions.Where(action => action.Id == 4).Select(action => (action.Stance, action.Clip)),
                 Is.EqualTo(new[]
@@ -1443,7 +1492,7 @@ namespace Top.Conversion.Tests.Pipeline
             var twoHandSword = rig.Clips.Single(clip => clip.Name == "04_waiting2_two_hand_sword");
 
             Assert.That(twoHandSword.File, Is.EqualTo("animations/0003/04_waiting2_two_hand_sword.glb"));
-            Assert.That(twoHandSword.Animation, Is.EqualTo("04_waiting2_two_hand_sword"));
+            Assert.That(twoHandSword.Animation, Is.Null);
         }
 
         [Test]
@@ -1451,7 +1500,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var rig = EmittedRigs().Single(entry => entry.Id == 3);
+            var rig = EmittedRigs().Single(entry => entry.Id == 4);
 
             Assert.That(rig.Actions.Where(action => action.Id == 5).Select(action => (action.Stance, action.Clip)),
                 Is.EqualTo(new[]
@@ -1467,7 +1516,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var rig = EmittedRigs().Single(entry => entry.Id == 3);
+            var rig = EmittedRigs().Single(entry => entry.Id == 4);
 
             Assert.That(rig.Actions.Where(action => action.Id == 5)
                     .Select(action => (action.Stance, action.Events.Single().Name, action.Events.Single().Time)),
@@ -1484,7 +1533,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var monster = EmittedRigs().Single(entry => entry.Id == 55);
+            var monster = EmittedRigs().Single(entry => entry.Id == 9);
 
             Assert.That(monster.Actions.Select(action => action.Events.Select(e => (e.Name, e.Time))), Is.EqualTo(new[]
             {
@@ -1535,7 +1584,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
 
-            var rig = EmittedRigs().Single(entry => entry.Id == 3);
+            var rig = EmittedRigs().Single(entry => entry.Id == 4);
 
             Assert.That(rig.Actions.Where(action => action.Id == 40).Select(action => (action.Stance, action.Clip)),
                 Is.EqualTo(new[] { ((Stance?)Stance.DualSwords, "40_skill6_dual_swords") }));
@@ -1548,7 +1597,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "sceneobjects", "terrains", "maps", "areas", "tips", "characters", "jobs", "portraitcameras", "items", "itemtypes", "itemprefixes", "gems", "rigs", "actionsets", "ships", "shipparts",
+                "sceneobjects", "terrains", "maps", "areas", "tips", "characters", "jobs", "portraitcameras", "items", "itemtypes", "itemprefixes", "gems", "rigs", "ships", "shipparts",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));

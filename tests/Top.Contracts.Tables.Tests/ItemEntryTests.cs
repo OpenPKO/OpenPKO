@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Top.Contracts.Tables.Items;
 
@@ -9,33 +10,30 @@ namespace Top.Contracts.Tables.Tests
         {
             Id = 2000,
             EquipLinks = new[] { 0 },
-            ModelPaths = new[] { "models/character/0000000001.glb", null, "models/character/0002000001.glb", null },
+            ModelPaths = new Dictionary<int, string>
+            {
+                [1] = "models/character/0000000001.glb", [3] = "models/character/0002000001.glb",
+            },
         };
 
         [Test]
-        public void A_body_type_wears_the_model_of_its_own_body_type()
+        public void A_rig_wears_the_model_of_its_own_rig()
         {
-            Assert.That(Hair.ModelPathFor(0), Is.EqualTo("models/character/0000000001.glb"));
-            Assert.That(Hair.ModelPathFor(2), Is.EqualTo("models/character/0002000001.glb"));
+            Assert.That(Hair.ModelPathFor(1), Is.EqualTo("models/character/0000000001.glb"));
+            Assert.That(Hair.ModelPathFor(3), Is.EqualTo("models/character/0002000001.glb"));
         }
 
         [Test]
-        public void A_body_type_the_item_has_no_mesh_for_gets_no_model()
+        public void A_rig_the_item_has_no_mesh_for_gets_no_model()
         {
-            Assert.That(Hair.ModelPathFor(1), Is.Null);
-        }
-
-        [Test]
-        public void A_body_type_outside_the_model_paths_gets_no_model()
-        {
-            Assert.That(Hair.ModelPathFor(4), Is.Null);
-            Assert.That(Hair.ModelPathFor(-1), Is.Null);
+            Assert.That(Hair.ModelPathFor(2), Is.Null);
+            Assert.That(Hair.ModelPathFor(500), Is.Null);
         }
 
         [Test]
         public void An_item_without_model_paths_gets_no_model()
         {
-            Assert.That(new ItemEntry { Id = 3000, EquipLinks = new[] { 2 } }.ModelPathFor(0), Is.Null);
+            Assert.That(new ItemEntry { Id = 3000, EquipLinks = new[] { 2 } }.ModelPathFor(1), Is.Null);
         }
 
         [Test]

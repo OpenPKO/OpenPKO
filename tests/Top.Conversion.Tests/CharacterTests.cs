@@ -137,14 +137,14 @@ namespace Top.Conversion.Tests
         }
 
         [Test]
-        public void Dummies_and_action_clips_are_emitted()
+        public void Dummies_and_action_clips_named_by_action_only_are_emitted()
         {
             var parts = new[] { MakePart(0, [0, 1]) };
             var doc = GltfExport.Character("0055", MakeSkeleton(), parts, MakeActions()).Document;
 
             Assert.That(doc.Nodes.Exists(n => n.Name == "dummy_9"), Is.True);
-            Assert.That(doc.Animations.Select(a => a.Name),
-                Is.EqualTo(new[] { "0055_01_waiting", "0055_05_run" }));
+            Assert.That(doc.Animations.Select(a => a.Name), Is.EqualTo(new[] { "01_waiting", "05_run" }),
+                "creatures that play one action set share one rig, so no clip names the model");
         }
 
         [Test]
@@ -154,7 +154,7 @@ namespace Top.Conversion.Tests
             var file = GltfExport.Character("0055", MakeSkeleton(), parts, null);
 
             Assert.That(file.Document.Animations.Select(a => a.Name),
-                Is.EqualTo(new[] { "0055_timeline" }));
+                Is.EqualTo(new[] { "timeline" }));
         }
 
         [Test]

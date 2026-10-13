@@ -278,7 +278,6 @@ public partial class WorldScene : Node
 
         var characterTable = await _content.TableReader.ReadCharacters(cancellationToken);
         var rigTable = await _content.TableReader.ReadRigs(cancellationToken);
-        var actionSetTable = await _content.TableReader.ReadActionSets(cancellationToken);
         var itemTable = await _content.TableReader.ReadItems(cancellationToken);
         _itemTable = itemTable;
         var shipTable = await _content.TableReader.ReadShips(cancellationToken);
@@ -299,7 +298,7 @@ public partial class WorldScene : Node
             cancellationToken);
 
         _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
-            characterTable, _content.ModelFactory, rigTable, actionSetTable, itemTable, shipTable, shipPartTable, Map.Grid,
+            characterTable, _content.ModelFactory, rigTable, itemTable, shipTable, shipPartTable, Map.Grid,
             _localizer);
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
@@ -317,7 +316,7 @@ public partial class WorldScene : Node
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate);
 
         Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable, portraitCameraTable,
-            _content.ModelFactory, rigTable, actionSetTable, _localizer);
+            _content.ModelFactory, rigTable, _localizer);
         Hud.SetPlayer(player.State);
         Hud.ShowInventory(_inventory);
 

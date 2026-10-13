@@ -312,6 +312,20 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_monster_names_its_animations_by_action_only()
+        {
+            _client.AddSkeleton("lab/0724.lab");
+            _client.AddModel("character", "lgo/0724000000.lgo");
+
+            Converter([Character(20, CharacterModalType.Other, MonsterModel, 1)]).Convert(20);
+
+            using var stream = File.OpenRead(_client.Converted("character", "0724"));
+
+            Assert.That(GltfReader.Read(stream).Document.Animations.Select(animation => animation.Name),
+                Is.EqualTo(new[] { "01_waiting" }), "monsters that play one action set share one rig");
+        }
+
+        [Test]
         public void Monsters_sharing_a_skeleton_merge_once()
         {
             _client.AddSkeleton("lab/0724.lab");

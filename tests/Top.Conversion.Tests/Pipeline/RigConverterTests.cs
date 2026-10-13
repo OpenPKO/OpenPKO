@@ -206,14 +206,13 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void Characters_disagreeing_on_the_action_set_are_reported_and_the_first_wins()
+        public void Characters_disagreeing_on_the_action_set_cut_the_clips_of_the_first()
         {
             _client.AddSkeleton("lab/0001.lab");
 
-            Converter(true, Character(10, actionId: 7), Character(11, actionId: 9)).Convert(1);
+            var artifacts = Converter(true, Character(10, actionId: 7), Character(11, actionId: 9)).Convert(1);
 
-            Assert.That(_log.Warnings, Has.Some.Contains("action set 9"));
-            Assert.That(_log.Warnings, Has.Some.Contains("keeping 7"));
+            Assert.That(artifacts.Clips, Is.Not.Empty, "action set 7 has clips and action set 9 is not in the table");
         }
 
         [Test]

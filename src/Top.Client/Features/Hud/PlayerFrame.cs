@@ -47,12 +47,12 @@ public partial class PlayerFrame : Control
     [Export] public Label ExperienceLabel { get; set; } = null!;
 
     public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable,
+        ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable,
         Localizer localizer)
     {
         _localizer = localizer;
 
-        Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, actionSetTable, itemTable);
+        Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, itemTable);
     }
 
     public void ShowCharacter(CharacterState character, JobTable jobs)

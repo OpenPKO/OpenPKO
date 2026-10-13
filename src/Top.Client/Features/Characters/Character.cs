@@ -42,7 +42,7 @@ public partial class Character : Node3D
     public float HeightOffset { get; set; }
 
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
-        RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable, ShipTable shipTable,
+        RigTable rigTable, ItemTable itemTable, ShipTable shipTable,
         ShipPartTable shipPartTable, MapGrid mapGrid, Nameplate nameplate)
     {
         var character = new Character
@@ -55,7 +55,7 @@ public partial class Character : Node3D
             _shipPartTable = shipPartTable,
         };
 
-        character._body = character.LoadBody(modelFactory, rigTable, actionSetTable, itemTable);
+        character._body = character.LoadBody(modelFactory, rigTable, itemTable);
         character._body.Root.Name = BodyName;
         character._body.ActionEvent += (action, name) =>
             character.EmitSignal(SignalName.ActionEvent, action, name);
@@ -134,7 +134,7 @@ public partial class Character : Node3D
 
     public void ChangeShipLook(ShipLook look)
     {
-        if (Entry.ModalType != CharacterModalType.Boat)
+        if (Entry.Body?.Kind != CharacterKind.Boat)
         {
             Log.Info($"{State.Name} (type {Entry.Id}) is not a boat and shows no ship {look.ShipId}");
 
@@ -144,12 +144,11 @@ public partial class Character : Node3D
         _body.ShowParts(SelectShipParts(look));
     }
 
-    private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable,
-        ItemTable itemTable)
+    private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
-        return Entry.ModalType == CharacterModalType.Boat && State.ShipLook is { } shipLook
-            ? CharacterBody.LoadParts(Entry, SelectShipParts(shipLook), modelFactory, actionSetTable)
-            : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, actionSetTable, itemTable);
+        return Entry.Body?.Kind == CharacterKind.Boat && State.ShipLook is { } shipLook
+            ? CharacterBody.LoadParts(Entry, SelectShipParts(shipLook), modelFactory, rigTable)
+            : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);
     }
 
     private string?[] SelectShipParts(ShipLook look)

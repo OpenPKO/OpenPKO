@@ -147,7 +147,6 @@ public partial class CharacterSelectScene : Node
     {
         var characterTable = await _content.TableReader.ReadCharacters(cancellationToken);
         var rigTable = await _content.TableReader.ReadRigs(cancellationToken);
-        var actionSetTable = await _content.TableReader.ReadActionSets(cancellationToken);
         var itemTable = await _content.TableReader.ReadItems(cancellationToken);
 
         for (var index = firstIndex; index < _stands.Count; index++)
@@ -155,7 +154,7 @@ public partial class CharacterSelectScene : Node
             if (index < _characters.Count)
             {
                 _stands[index].ShowCharacter(_characters[index], characterTable, _content.ModelFactory, rigTable,
-                    actionSetTable, itemTable);
+                    itemTable);
             }
             else
             {

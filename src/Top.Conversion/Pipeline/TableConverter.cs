@@ -38,7 +38,6 @@ namespace Top.Conversion.Pipeline
             new ItemPrefixTableUnit(tables),
             new GemTableUnit(tables),
             new RigTableUnit(tables),
-            new ActionSetTableUnit(tables),
             new ShipTableUnit(tables),
             new ShipPartTableUnit(tables)
         ];

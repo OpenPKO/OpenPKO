@@ -78,7 +78,7 @@ public partial class CharacterStand : StaticBody3D
     }
 
     public void ShowCharacter(CharacterSlot characterSlot, CharacterTable characterTable, ModelFactory modelFactory,
-        RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable)
+        RigTable rigTable, ItemTable itemTable)
     {
         if (!characterTable.TryGetById(characterSlot.TypeId, out var entry))
         {
@@ -94,7 +94,7 @@ public partial class CharacterStand : StaticBody3D
 
         // TODO: Carry the weapons on the back dummies, as the original does out of fight, when characters get a
         // fight state.
-        _body = CharacterBody.Load(entry, characterSlot.Look, modelFactory, rigTable, actionSetTable, itemTable);
+        _body = CharacterBody.Load(entry, characterSlot.Look, modelFactory, rigTable, itemTable);
 
         AddChild(_body.Root);
 

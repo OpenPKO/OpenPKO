@@ -97,12 +97,6 @@ public class TableReader(IContentSource contentSource)
             entries => new RigTable(entries), cancellationToken);
     }
 
-    public Task<ActionSetTable> ReadActionSets(CancellationToken cancellationToken = default)
-    {
-        return Resolve<RigEntry, ActionSetTable>(ActionSetTable.Path,
-            entries => new ActionSetTable(entries), cancellationToken);
-    }
-
     public Task<ShipTable> ReadShips(CancellationToken cancellationToken = default)
     {
         return Resolve<ShipEntry, ShipTable>(ShipTable.Path,

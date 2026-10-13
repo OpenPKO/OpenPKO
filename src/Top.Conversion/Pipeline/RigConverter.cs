@@ -152,7 +152,7 @@ namespace Top.Conversion.Pipeline
                 return Array.Empty<ClipRange>();
             }
 
-            if (_tables.ActionsFor(rows, model) is not { } poses)
+            if (_tables.ActionsFor(_tables.SelectRigId(rows[0])) is not { } poses)
             {
                 Log.Warning($"rig {name} has no action set, it converts without clips");
 

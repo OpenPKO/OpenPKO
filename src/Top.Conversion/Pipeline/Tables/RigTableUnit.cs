@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Rigs;
 using Top.Legacy.Tables.Custom;
@@ -9,21 +8,17 @@ using Top.Legacy.Tables.Records;
 namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
-    /// Maps the skeleton models characterinfo rows animate on to rig entries.
-    /// A main character animates on its rig and plays the clips of its
-    /// <see cref="RigClipSet"/>, a file each. A monster has no rig of its own
-    /// and no stances, and plays the clips baked into its model.
+    /// Maps the action sets characterinfo rows play to rig entries, one for
+    /// each rig id. A player rig has the skeleton of its model and plays the
+    /// clips of its <see cref="RigClipSet"/>, a file each. A creature, a boat
+    /// or a tower rig has no skeleton and no stances, and its clips name no
+    /// file, as they are in the glb that drives the body.
     /// </summary>
     public class RigTableUnit(ClientTables tables) : ITableUnit
     {
         public string Name => "rigs";
 
         public string Path => RigTable.Path;
-
-        public static bool HasEntryFor(CharacterInfoRecord row)
-        {
-            return row.ModalType is CharacterModalType.MainCharacter or CharacterModalType.Other;
-        }
 
         public IEnumerable<TableEntry> Entries()
         {
@@ -33,32 +28,26 @@ namespace Top.Conversion.Pipeline.Tables
             }
 
             return tables.Characters?
-                .Where(HasEntryFor)
-                .GroupBy(row => row.Model)
+                .GroupBy(tables.SelectRigId)
                 .OrderBy(rows => rows.Key)
-                .Select(CreateEntry);
+                .Select(rows => rows.First() is { ModalType: CharacterModalType.MainCharacter } row
+                    ? CreatePlayerEntry(rows.Key, row.Model)
+                    : CreateStancelessEntry(rows.Key));
         }
 
-        private RigEntry CreateEntry(IGrouping<int, CharacterInfoRecord> rows)
+        private RigEntry CreatePlayerEntry(int rigId, int model)
         {
-            var mainCharacters = rows.Where(row => row.ModalType == CharacterModalType.MainCharacter).ToList();
-
-            return mainCharacters.Count > 0 ? CreateMainCharacterEntry(rows.Key, mainCharacters) : CreateMonsterEntry(rows.Key, rows.ToList());
-        }
-
-        private RigEntry CreateMainCharacterEntry(int model, IReadOnlyList<CharacterInfoRecord> rows)
-        {
-            var rigName = ToModelName(model);
-            var clipSet = RigClipSet.Decode(rigName, tables.ActionsFor(rows, model) ?? []);
+            var rigName = $"{model:D4}";
+            var clipSet = RigClipSet.Decode(rigName, tables.ActionsFor(rigId) ?? []);
 
             return new RigEntry
             {
-                Id = model,
+                Id = rigId,
                 Path = OutputPaths.RigContentPath(rigName),
                 Clips = clipSet.Clips
                     .Select(clip => new RigClip
                     {
-                        Name = clip.Name, File = OutputPaths.ClipContentPath(rigName, clip.Name), Animation = clip.Name,
+                        Name = clip.Name, File = OutputPaths.ClipContentPath(rigName, clip.Name),
                     })
                     .ToArray(),
                 Actions = clipSet.Actions
@@ -70,29 +59,18 @@ namespace Top.Conversion.Pipeline.Tables
             };
         }
 
-        private RigEntry CreateMonsterEntry(int model, IReadOnlyList<CharacterInfoRecord> rows)
+        private RigEntry CreateStancelessEntry(int rigId)
         {
-            var modelName = ToModelName(model);
-            var file = OutputPaths.ModelContentPath(ContentKind.Character, modelName);
-            var poses = tables.ActionsFor(rows, model) ?? [];
-            var animations = poses.Select(pose => Naming.ActionClip(modelName, pose.ActionNo)).ToList();
+            var clipSet = RigClipSet.DecodeWithoutStances(rigId, tables.ActionsFor(rigId) ?? []);
 
             return new RigEntry
             {
-                Id = model,
-                Clips = animations
-                    .Select(animation => new RigClip { Name = animation, File = file, Animation = animation })
-                    .ToArray(),
-                Actions = poses
-                    .Zip(animations, (pose, animation) => new RigAction
-                    {
-                        Id = pose.ActionNo, Clip = animation,
-                        Events = ActionEvents.FromKeyFrames($"rig {modelName}", pose.ActionNo, pose),
-                    })
+                Id = rigId,
+                Clips = clipSet.Clips.Select(clip => new RigClip { Name = clip.Name }).ToArray(),
+                Actions = clipSet.Actions
+                    .Select(action => new RigAction { Id = action.Id, Clip = action.Clip, Events = action.Events })
                     .ToArray(),
             };
         }
-
-        private static string ToModelName(int model) => $"{model:D4}";
     }
 }

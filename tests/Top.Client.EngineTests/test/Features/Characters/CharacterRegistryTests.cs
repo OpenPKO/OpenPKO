@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -19,9 +20,17 @@ public class CharacterRegistryTests
 {
     private const int LanceTypeId = 1;
 
+    private const int WeirdMonsterTypeId = 6;
+
+    private const int Ship01TypeId = 301;
+
     private const int ArgentMapId = 1;
 
+    private const string ClipLibraryName = "clips";
+
     private const string IdleAnimation = "clips/01_waiting";
+
+    private const string BodyIdleAnimation = "01_waiting";
 
     private const int FinishWaitInClipLengths = 2;
 
@@ -59,6 +68,25 @@ public class CharacterRegistryTests
         AssertThat(player.CurrentAnimationPosition).IsLess(clipLength);
     }
 
+    [TestCase(LanceTypeId, IdleAnimation)]
+    [TestCase(WeirdMonsterTypeId, BodyIdleAnimation)]
+    [TestCase(Ship01TypeId, BodyIdleAnimation)]
+    public async Task Added_character_plays_its_idle_clip_through_its_rig(int typeId, string idleAnimation)
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(typeId);
+
+        var character = registry.Add(state, state);
+
+        var drivingPlayers = character.GetNode("Body").FindChildren("*", nameof(AnimationPlayer), owned: false)
+            .Cast<AnimationPlayer>()
+            .Where(player => player.HasAnimationLibrary(ClipLibraryName))
+            .ToArray();
+
+        AssertThat(drivingPlayers.Length).IsEqual(1);
+        AssertThat(drivingPlayers[0].CurrentAnimation.ToString()).IsEqual(idleAnimation);
+    }
+
     private static CharacterState CreatePlayerState(int typeId)
     {
         return new CharacterState(1, CharacterControlType.Player, typeId, "Tester", System.Numerics.Vector2.Zero, 0,
@@ -86,7 +114,7 @@ public class CharacterRegistryTests
 
         return new CharacterRegistry(_characterRoot, GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn"), camera,
             new InputGate(), StartNavy(), await tables.ReadCharacters(), content.ModelFactory, await tables.ReadRigs(),
-            await tables.ReadActionSets(), await tables.ReadItems(), await tables.ReadShips(),
+            await tables.ReadItems(), await tables.ReadShips(),
             await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath), new Localizer("en"));
     }
 }

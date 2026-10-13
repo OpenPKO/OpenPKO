@@ -83,18 +83,13 @@ namespace Top.Contracts.Assets.Models
                    && subset >= 0;
         }
 
-        public static string ActionClip(string modelName, int actionNo)
+        public static string ActionClip(int actionNo)
         {
             if (actionNo < 1)
             {
-                return modelName + "_timeline";
+                return "timeline";
             }
 
-            return modelName + "_" + ActionClip(actionNo);
-        }
-
-        public static string ActionClip(int actionNo)
-        {
             return ActionNames.TryGetName(actionNo, out var slug)
                 ? $"{actionNo:00}_{slug}"
                 : $"{actionNo:00}";

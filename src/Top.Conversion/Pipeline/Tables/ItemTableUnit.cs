@@ -12,7 +12,8 @@ namespace Top.Conversion.Pipeline.Tables
     /// <summary>
     /// Maps every iteminfo row to an item entry: the name and the icon, the
     /// item type, which selects the stance of a held item, the equipment links
-    /// an item can take and the model each body type shows it as.
+    /// an item can take and the model each player rig shows it as. The rig of a
+    /// body type is the rig of the main characters on that model.
     /// Worn items are skinned body parts on the links 0 to 4, or apparel on
     /// the links 19 to 23 shown over them; held items ride the rig dummy
     /// named by their hand link. Any other item has no model paths.
@@ -38,10 +39,12 @@ namespace Top.Conversion.Pipeline.Tables
 
         public IEnumerable<TableEntry> Entries()
         {
-            return tables.Items?.Select(Entry);
+            var playerRigIds = tables.SelectPlayerRigIds();
+
+            return tables.Items?.Select(item => Entry(item, playerRigIds));
         }
 
-        private static ItemEntry Entry(ItemInfoRecord item)
+        private static ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds)
         {
             var links = item.EquipSlots ?? [];
             var entry = new ItemEntry
@@ -51,7 +54,7 @@ namespace Top.Conversion.Pipeline.Tables
                 IconPath = ItemIconWriter.ContentPath(item),
                 Type = (int)item.Type,
                 EquipLinks = links,
-                ModelPaths = SelectModelPaths(item, links),
+                ModelPaths = SelectModelPaths(item, links, playerRigIds),
             };
 
             if (IsBoatPart(item.Type))
@@ -144,7 +147,8 @@ namespace Top.Conversion.Pipeline.Tables
             };
         }
 
-        private static string[] SelectModelPaths(ItemInfoRecord item, int[] links)
+        private static Dictionary<int, string> SelectModelPaths(ItemInfoRecord item, int[] links,
+            Dictionary<int, int> playerRigIds)
         {
             var worn = ItemModules.IsWearable(item.Type);
 
@@ -153,18 +157,19 @@ namespace Top.Conversion.Pipeline.Tables
                 return [];
             }
 
-            var modelPaths = new string[ItemConverter.Models];
+            var modelPaths = new Dictionary<int, string>();
 
-            for (var bodyType = 0; bodyType < modelPaths.Length; bodyType++)
+            for (var bodyType = 0; bodyType < ItemConverter.Models; bodyType++)
             {
-                if (ItemModules.TryGetModule(item, bodyType, out var module))
+                if (playerRigIds.TryGetValue(bodyType, out var rigId)
+                    && ItemModules.TryGetModule(item, bodyType, out var module))
                 {
-                    modelPaths[bodyType] = OutputPaths.ModelContentPath(worn ? ContentKind.Character : ContentKind.Item,
+                    modelPaths[rigId] = OutputPaths.ModelContentPath(worn ? ContentKind.Character : ContentKind.Item,
                         module);
                 }
             }
 
-            if (modelPaths.All(modelPath => modelPath == null))
+            if (modelPaths.Count == 0)
             {
                 return [];
             }

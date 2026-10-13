@@ -35,12 +35,12 @@ public partial class PartyFrame : Control
     [Export] public HudBar ManaBar { get; set; } = null!;
 
     public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable,
+        ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable,
         Localizer localizer)
     {
         _localizer = localizer;
 
-        Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, actionSetTable, itemTable);
+        Portrait.Setup(characterTable, portraitCameraTable, modelFactory, rigTable, itemTable);
 
         _localizer.Bind(LevelLabel, Label.PropertyName.Text, "hud.level",
             () => new Dictionary<string, object> { ["level"] = _level });

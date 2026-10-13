@@ -302,7 +302,7 @@ namespace Top.Conversion.Pipeline
             var packaging = new ModelPackaging(glbPath, _settings.Output.TextureDir(ContentKind.Character));
             var textureDir = _settings.Source.TextureDir(ContentKind.Character);
             var file = GltfExport.Character(name, skeleton, parts.ToArray(),
-                _tables.ActionsFor(siblings, row.Model), packaging.TextureUriPrefix,
+                _tables.ActionsFor(_tables.SelectRigId(row)), packaging.TextureUriPrefix,
                 isTextureTranslucent: (stage, cutoff) => _translucency.IsTranslucent(textureDir, stage, cutoff));
 
             var packaged = packaging.Write(file, parts, textureDir);

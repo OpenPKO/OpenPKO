@@ -23,7 +23,6 @@ public class CharacterRegistry(
     CharacterTable characterTable,
     ModelFactory modelFactory,
     RigTable rigTable,
-    ActionSetTable actionSetTable,
     ItemTable itemTable,
     ShipTable shipTable,
     ShipPartTable shipPartTable,
@@ -40,7 +39,7 @@ public class CharacterRegistry(
 
         nameplate.Setup(camera, inputGate, activeTheme, localizer, state, player);
 
-        var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, actionSetTable, itemTable,
+        var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, itemTable,
             shipTable, shipPartTable, mapGrid, nameplate);
 
         characterRoot.AddChild(character);

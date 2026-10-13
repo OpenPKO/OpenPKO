@@ -124,8 +124,7 @@ namespace Top.Conversion.Models.Characters
         /// One clip per action. Without an action table the whole timeline
         /// becomes a single clip.
         /// </summary>
-        public void AddClips(BoneAnimation skeleton, GltfNodeRef[] boneNodes, CharacterAction[] actions,
-            string modelName)
+        public void AddClips(BoneAnimation skeleton, GltfNodeRef[] boneNodes, CharacterAction[] actions)
         {
             if (actions == null || actions.Length == 0)
             {
@@ -142,7 +141,7 @@ namespace Top.Conversion.Models.Characters
             foreach (var action in actions)
             {
                 AddBoneAnimation(skeleton, boneNodes, keys, action.StartFrame, action.EndFrame,
-                    Naming.ActionClip(modelName, action.ActionNo));
+                    Naming.ActionClip(action.ActionNo));
             }
         }
 

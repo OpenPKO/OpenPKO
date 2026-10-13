@@ -38,8 +38,6 @@ public partial class CharacterPortrait : SubViewportContainer
 
     private RigTable _rigTable = null!;
 
-    private ActionSetTable _actionSetTable = null!;
-
     private ItemTable _itemTable = null!;
 
     private CharacterBody? _body;
@@ -60,13 +58,12 @@ public partial class CharacterPortrait : SubViewportContainer
     }
 
     public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable)
+        ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
         _characterTable = characterTable;
         _portraitCameraTable = portraitCameraTable;
         _modelFactory = modelFactory;
         _rigTable = rigTable;
-        _actionSetTable = actionSetTable;
         _itemTable = itemTable;
     }
 
@@ -97,7 +94,7 @@ public partial class CharacterPortrait : SubViewportContainer
             return;
         }
 
-        var body = CharacterBody.Load(entry, look, _modelFactory, _rigTable, _actionSetTable, _itemTable,
+        var body = CharacterBody.Load(entry, look, _modelFactory, _rigTable, _itemTable,
             holdsItems: false);
 
         body.Root.Position = Vector3.Up * (framing.Height - entry.Height);
@@ -107,7 +104,7 @@ public partial class CharacterPortrait : SubViewportContainer
 
         body.PlayAction(WaitingAction, PlayMode.Loop);
 
-        PlaceCamera(framing, entry.ModalType);
+        PlaceCamera(framing, entry.Body?.Kind);
 
         _body = body;
         _look = look;
@@ -151,14 +148,14 @@ public partial class CharacterPortrait : SubViewportContainer
         _look = null;
     }
 
-    private void PlaceCamera(PortraitCameraEntry framing, CharacterModalType modalType)
+    private void PlaceCamera(PortraitCameraEntry framing, CharacterKind? kind)
     {
         var angle = Mathf.DegToRad(framing.Angle);
         var eye = MapSpace.ToWorld(-Mathf.Sin(angle) * framing.Distance, Mathf.Cos(angle) * framing.Distance,
             EyeHeight);
 
         Camera.Transform = new Transform3D(Basis.LookingAt(-eye), eye);
-        Camera.Fov = Mathf.RadToDeg(modalType == CharacterModalType.MainCharacter
+        Camera.Fov = Mathf.RadToDeg(kind == CharacterKind.Player
             ? PlayerFieldOfView
             : MonsterFieldOfView);
     }

@@ -210,22 +210,32 @@ namespace Top.Conversion.Pipeline
             return modules;
         }
 
-        public CharacterAction[] ActionsFor(IReadOnlyList<CharacterInfoRecord> rows, int model)
+        public int SelectRigId(CharacterInfoRecord row)
         {
-            var actionId = rows[0].ActionId;
-
-            foreach (var other in rows.Where(record => record.ActionId != actionId))
+            if (row.ModalType is not (CharacterModalType.MainCharacter or CharacterModalType.Other))
             {
-                Log.Warning($"characterinfo {other.Id} '{other.Name}' plays " +
-                            $"action set {other.ActionId} on model {model}, keeping {actionId}");
+                return row.ActionId;
             }
 
+            return CharactersOn(row.Model).First(other => other.ModalType == row.ModalType).ActionId;
+        }
+
+        public Dictionary<int, int> SelectPlayerRigIds()
+        {
+            return (Characters ?? Enumerable.Empty<CharacterInfoRecord>())
+                .Where(row => row.ModalType == CharacterModalType.MainCharacter)
+                .DistinctBy(row => row.Model)
+                .ToDictionary(row => row.Model, SelectRigId);
+        }
+
+        public CharacterAction[] ActionsFor(int actionSetId)
+        {
             if (Actions == null)
             {
                 return null;
             }
 
-            Actions.TryGetActions(actionId, out var actions);
+            Actions.TryGetActions(actionSetId, out var actions);
 
             return actions;
         }

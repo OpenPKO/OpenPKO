@@ -140,32 +140,32 @@ public class CharacterBody
     private Stance Stance => SelectStance(GetHeldItemType(LeftHandLink), GetHeldItemType(RightHandLink));
 
     public static CharacterBody Load(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
-        RigTable rigTable, ActionSetTable actionSetTable, ItemTable itemTable, bool holdsItems = true)
+        RigTable rigTable, ItemTable itemTable, bool holdsItems = true)
     {
-        var rigEntry = FindRig(entry, rigTable, actionSetTable);
+        var rigEntry = FindRig(entry, rigTable);
 
         return LoadOrCreateCapsule(entry, modelFactory,
             () => LoadBody(entry, look, modelFactory, rigEntry, itemTable, holdsItems));
     }
 
     public static CharacterBody LoadParts(CharacterEntry entry, IReadOnlyList<string?> partPaths,
-        ModelFactory modelFactory, ActionSetTable actionSetTable)
+        ModelFactory modelFactory, RigTable rigTable)
     {
-        var rigEntry = FindActionSet(entry, actionSetTable);
+        var rigEntry = FindRig(entry, rigTable);
 
         return LoadOrCreateCapsule(entry, modelFactory, () => FromParts(entry, partPaths, modelFactory, rigEntry));
     }
 
     public void ChangeLook(CharacterLook look)
     {
-        if (_rig == null || _entry.BodyType is not { } bodyType)
+        if (_rig == null)
         {
             return;
         }
 
         var stance = Stance;
 
-        ShowLook(look, bodyType);
+        ShowLook(look);
 
         if (Stance == stance)
         {
@@ -286,22 +286,21 @@ public class CharacterBody
     private static CharacterBody? LoadBody(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
         RigEntry? rigEntry, ItemTable itemTable, bool holdsItems)
     {
-        if (rigEntry is { Path.Length: > 0 } && entry.BodyType is { } bodyType)
+        return entry.Body switch
         {
-            return FromRig(entry, look ?? new CharacterLook(0, entry.DefaultItems ?? []), modelFactory, rigEntry,
-                itemTable, bodyType, holdsItems);
-        }
-
-        if (entry.PartPaths is { Length: > 0 })
-        {
-            return FromParts(entry, entry.PartPaths, modelFactory, rigEntry);
-        }
-
-        return string.IsNullOrEmpty(entry.ModelPath) ? null : FromModel(entry, modelFactory, rigEntry);
+            PlayerBodyEntry player when rigEntry is { Path.Length: > 0 } => FromRig(entry,
+                look ?? new CharacterLook(0, player.DefaultItems ?? []), modelFactory, rigEntry, itemTable,
+                holdsItems),
+            CreatureBodyEntry { ModelPath.Length: > 0 } creature => FromModel(entry, creature.ModelPath,
+                modelFactory, rigEntry),
+            PartsBodyEntry { PartPaths.Length: > 0 } parts => FromParts(entry, parts.PartPaths, modelFactory,
+                rigEntry),
+            _ => null,
+        };
     }
 
     private static CharacterBody? FromRig(CharacterEntry entry, CharacterLook look, ModelFactory modelFactory,
-        RigEntry rigEntry, ItemTable itemTable, int bodyType, bool holdsItems)
+        RigEntry rigEntry, ItemTable itemTable, bool holdsItems)
     {
         if (modelFactory.InstantiateRig(rigEntry.Path) is not { } instance)
         {
@@ -321,15 +320,16 @@ public class CharacterBody
         var body = new CharacterBody(instance.Root, entry, rigEntry.Path, modelFactory, rigEntry, itemTable,
             new Rig(skeleton, instance.Skin), null, holdsItems).DriveWithRootPlayer();
 
-        body.ShowLook(look, bodyType);
+        body.ShowLook(look);
 
         return body;
     }
 
-    private static CharacterBody? FromModel(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry)
+    private static CharacterBody? FromModel(CharacterEntry entry, string modelPath, ModelFactory modelFactory,
+        RigEntry? rigEntry)
     {
-        return modelFactory.InstantiateCharacter(entry.ModelPath) is { } model
-            ? new CharacterBody(model, entry, entry.ModelPath, modelFactory, rigEntry, null, null, null, false)
+        return modelFactory.InstantiateCharacter(modelPath) is { } model
+            ? new CharacterBody(model, entry, modelPath, modelFactory, rigEntry, null, null, null, false)
                 .DriveWithRootPlayer()
             : null;
     }
@@ -337,7 +337,7 @@ public class CharacterBody
     private static CharacterBody FromParts(CharacterEntry entry, IReadOnlyList<string?> partPaths,
         ModelFactory modelFactory, RigEntry? rigEntry)
     {
-        var partLayout = entry.ModalType == CharacterModalType.Boat
+        var partLayout = entry.Body.Kind == CharacterKind.Boat
             ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf)
             : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf);
         var body = new CharacterBody(new Node3D(), entry, null, modelFactory, rigEntry, null, null, partLayout, false);
@@ -363,37 +363,20 @@ public class CharacterBody
         return new CharacterBody(root, entry, null, modelFactory, null, null, null, null, false);
     }
 
-    private static RigEntry? FindRig(CharacterEntry entry, RigTable rigTable, ActionSetTable actionSetTable)
+    private static RigEntry? FindRig(CharacterEntry entry, RigTable rigTable)
     {
-        if (entry.RigId is not { } rigId)
-        {
-            return FindActionSet(entry, actionSetTable);
-        }
-
-        if (rigTable.TryGetById(rigId, out var rig))
-        {
-            return rig;
-        }
-
-        Log.Warning($"{entry.Name} (type {entry.Id}) animates through rig {rigId}, which the rig table does not carry");
-
-        return null;
-    }
-
-    private static RigEntry? FindActionSet(CharacterEntry entry, ActionSetTable actionSetTable)
-    {
-        if (entry.ActionSetId is not { } actionSetId)
+        if (entry.Body == null)
         {
             return null;
         }
 
-        if (actionSetTable.TryGetById(actionSetId, out var actionSet))
+        if (rigTable.TryGetById(entry.Body.RigId, out var rig))
         {
-            return actionSet;
+            return rig;
         }
 
-        Log.Warning($"{entry.Name} (type {entry.Id}) plays action set {actionSetId}, " +
-                    "which the action set table does not carry");
+        Log.Warning($"{entry.Name} (type {entry.Id}) animates through rig {entry.Body.RigId}, " +
+                    "which the rig table does not carry");
 
         return null;
     }
@@ -471,11 +454,11 @@ public class CharacterBody
         return true;
     }
 
-    private void ShowLook(CharacterLook look, int bodyType)
+    private void ShowLook(CharacterLook look)
     {
         for (var link = 0; link < BodyLinkCount; link++)
         {
-            WearLink(link, look, bodyType);
+            WearLink(link, look);
         }
 
         if (!_holdsItems)
@@ -483,18 +466,18 @@ public class CharacterBody
             return;
         }
 
-        HoldLink(RightHandLink, GetEquipmentAt(look, RightHandLink), bodyType);
-        HoldLink(LeftHandLink, GetEquipmentAt(look, LeftHandLink), bodyType);
+        HoldLink(RightHandLink, GetEquipmentAt(look, RightHandLink));
+        HoldLink(LeftHandLink, GetEquipmentAt(look, LeftHandLink));
     }
 
-    private void WearLink(int link, CharacterLook look, int bodyType)
+    private void WearLink(int link, CharacterLook look)
     {
         var apparelLink = link + ApparelLinkOffset;
 
-        if (TryWear(link, GetEquipmentAt(look, apparelLink), apparelLink, bodyType)
-            || TryWear(link, GetEquipmentAt(look, link), link, bodyType)
-            || (link == HeadLink && TryWear(link, look.HairId, link, bodyType))
-            || TryWear(link, GetDefaultItemAt(link), link, bodyType))
+        if (TryWear(link, GetEquipmentAt(look, apparelLink), apparelLink)
+            || TryWear(link, GetEquipmentAt(look, link), link)
+            || (link == HeadLink && TryWear(link, look.HairId, link))
+            || TryWear(link, GetDefaultItemAt(link), link))
         {
             return;
         }
@@ -502,17 +485,17 @@ public class CharacterBody
         TakeOff(link);
     }
 
-    private bool TryWear(int partLink, int itemId, int itemLink, int bodyType)
+    private bool TryWear(int partLink, int itemId, int itemLink)
     {
         return FindItem(itemId) is { } item
-               && FindModelPath(item, itemLink, bodyType) is { } modelPath
+               && FindModelPath(item, itemLink) is { } modelPath
                && Wear(partLink, modelPath);
     }
 
-    private void HoldLink(int link, int itemId, int bodyType)
+    private void HoldLink(int link, int itemId)
     {
         if (FindItem(itemId) is { } item
-            && FindModelPath(item, link, bodyType) is { } modelPath
+            && FindModelPath(item, link) is { } modelPath
             && Hold(link, modelPath, item.Type))
         {
             return;
@@ -528,7 +511,7 @@ public class CharacterBody
 
     private int GetDefaultItemAt(int link)
     {
-        return _entry.DefaultItems is { } items && link < items.Length ? items[link] : 0;
+        return _entry.Body is PlayerBodyEntry { DefaultItems: { } items } && link < items.Length ? items[link] : 0;
     }
 
     private ItemEntry? FindItem(int itemId)
@@ -548,7 +531,7 @@ public class CharacterBody
         return item;
     }
 
-    private string? FindModelPath(ItemEntry item, int link, int bodyType)
+    private string? FindModelPath(ItemEntry item, int link)
     {
         if (!item.CanEquipAt(link))
         {
@@ -558,12 +541,12 @@ public class CharacterBody
             return null;
         }
 
-        var modelPath = item.ModelPathFor(bodyType);
+        var modelPath = item.ModelPathFor(_entry.Body.RigId);
 
         if (modelPath == null)
         {
             Log.Info($"{_entry.Name} (type {_entry.Id}) shows item {item.Id}, " +
-                     $"which has no model for body type {bodyType}");
+                     $"which has no model for rig {_entry.Body.RigId}");
         }
 
         return modelPath;
@@ -824,14 +807,16 @@ public class CharacterBody
             return null;
         }
 
+        var animation = clip.Animation ?? clip.Name;
+
         if (clip.File == null || clip.File == _contentPath)
         {
-            if (_animationPlayer.HasAnimation(clip.Animation))
+            if (_animationPlayer.HasAnimation(animation))
             {
-                return clip.Animation;
+                return animation;
             }
 
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no animation {clip.Animation} in {_contentPath}");
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no animation {animation} in {_contentPath}");
 
             return null;
         }
@@ -843,14 +828,14 @@ public class CharacterBody
             return animationName;
         }
 
-        if (_modelFactory.LoadAnimation(clip.File, clip.Animation) is not { } animation)
+        if (_modelFactory.LoadAnimation(clip.File, animation) is not { } loaded)
         {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) found no animation {clip.Animation} in {clip.File}");
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) found no animation {animation} in {clip.File}");
 
             return null;
         }
 
-        _clips.AddAnimation(clip.Name, animation);
+        _clips.AddAnimation(clip.Name, loaded);
 
         return animationName;
     }
