@@ -30,7 +30,11 @@ public class ItemTooltipTests
         TypeLine: "Sword",
         Text: "A blade that burns with a cold blue flame and never needs a whetstone.",
         ItemTypes: ["Sword", "Greatsword", "Dagger"],
-        GemLevels: [new ItemGemLevel(1, "+1 Strength", false), new ItemGemLevel(2, "+2 Strength", true)],
+        GemLevels:
+        [
+            new ItemGemLevel(1, [Row("inventory.stat.strength", "+1", ItemRowKind.Bonus)], false),
+            new ItemGemLevel(2, [Row("inventory.stat.strength", "+2", ItemRowKind.Bonus)], true),
+        ],
         Rows:
         [
             Row("inventory.row.attack", "120", ItemRowKind.Stat),
@@ -43,7 +47,8 @@ public class ItemTooltipTests
             Row("inventory.row.growth", "10 / 10", ItemRowKind.FullGrowth)
         ],
         Sockets: [new ItemSocket(new LocalizedText("inventory.tooltip.socket-gem",
-            new Dictionary<string, object> { ["level"] = 1, ["name"] = "Gem of Rage" }), GemColor, "+2 Strength"), null],
+            new Dictionary<string, object> { ["level"] = 1, ["name"] = "Gem of Rage" }), GemColor,
+            [Row("inventory.stat.strength", "+2", ItemRowKind.Bonus)]), null],
         Restrictions: ItemRestrictions.Trade | ItemRestrictions.Throw | ItemRestrictions.Delete,
         Stack: "1 / 1",
         TradeValue: 1500,
@@ -136,6 +141,18 @@ public class ItemTooltipTests
         tooltip.ShowItem(FullDescription);
 
         AssertThat(FindLabel(tooltip, "Lv 1 Gem of Rage").SelfModulate).IsEqual(GemColor);
+    }
+
+    [TestCase]
+    public async Task A_gem_bonus_shows_the_localized_stat_name_and_its_value()
+    {
+        var tooltip = CreateTooltip(await LoadNavy());
+
+        tooltip.ShowItem(FullDescription);
+
+        AssertThat(FindLabel(tooltip, "Strength +1")).IsNotNull();
+        AssertThat(ThemeOverrides.Descendants(tooltip).OfType<Label>().Count(label => label.Text == "Strength +2"))
+            .IsEqual(2);
     }
 
     private static async Task<LoadedTheme> LoadNavy()

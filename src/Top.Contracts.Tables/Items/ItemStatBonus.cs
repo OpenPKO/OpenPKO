@@ -5,7 +5,7 @@ namespace Top.Contracts.Tables.Items
     public class ItemStatBonus
     {
         [JsonProperty("percent")] public float Percent;
-        [JsonProperty("min")] public int Min;
-        [JsonProperty("max")] public int Max;
+        [JsonProperty("min")] public float Min;
+        [JsonProperty("max")] public float Max;
     }
 }

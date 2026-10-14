@@ -11,6 +11,18 @@ namespace Top.Client.LegacyBridge.Inventory
     {
         private const int EndurePerDurability = 50;
 
+        private const float CentimetersPerMeter = 100f;
+
+        private const float PercentPerFraction = 100f;
+
+        private static readonly CharacterStat[] CentimeterStats = { CharacterStat.AttackRange, CharacterStat.MoveSpeed };
+
+        private static readonly CharacterStat[] PercentStats =
+        {
+            CharacterStat.CriticalChance,
+            CharacterStat.DropChanceBonus,
+        };
+
         private static readonly CharacterStat[] StatsByAttribute =
         {
             CharacterStat.Strength,
@@ -74,10 +86,10 @@ namespace Top.Client.LegacyBridge.Inventory
                 InstanceStats: ToInstanceStats(grid.InstanceAttributes));
         }
 
-        private static IReadOnlyDictionary<CharacterStat, int> ToInstanceStats(
+        private static IReadOnlyDictionary<CharacterStat, float> ToInstanceStats(
             IReadOnlyList<ItemInstanceAttribute>? attributes)
         {
-            var stats = new Dictionary<CharacterStat, int>();
+            var stats = new Dictionary<CharacterStat, float>();
 
             foreach (var attribute in attributes ?? Array.Empty<ItemInstanceAttribute>())
             {
@@ -85,11 +97,21 @@ namespace Top.Client.LegacyBridge.Inventory
 
                 if (index >= 0 && index < StatsByAttribute.Length)
                 {
-                    stats[StatsByAttribute[index]] = attribute.Value;
+                    stats[StatsByAttribute[index]] = ToStatValue(StatsByAttribute[index], attribute.Value);
                 }
             }
 
             return stats;
+        }
+
+        private static float ToStatValue(CharacterStat stat, int value)
+        {
+            if (CentimeterStats.Contains(stat))
+            {
+                return value / CentimetersPerMeter;
+            }
+
+            return PercentStats.Contains(stat) ? value / PercentPerFraction : value;
         }
     }
 }

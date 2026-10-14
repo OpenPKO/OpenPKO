@@ -7,29 +7,35 @@ namespace Top.Contracts.Tables.Items
     public class ItemEntry : TableEntry
     {
         [JsonProperty("name")] public string Name;
+        [JsonProperty("description")] public string Description;
         [JsonProperty("iconPath")] public string IconPath;
         [JsonProperty("typeId")] public int TypeId;
-        [JsonProperty("equipSlots")] public int[] EquipSlots;
         [JsonProperty("modelPaths")] public Dictionary<int, string> ModelPaths;
-        [JsonProperty("tradeable")] public bool Tradeable;
-        [JsonProperty("pickable")] public bool Pickable;
-        [JsonProperty("discardable")] public bool Discardable;
-        [JsonProperty("deletable")] public bool Deletable;
-        [JsonProperty("maxStackSize")] public int MaxStackSize;
         [JsonProperty("price")] public int Price;
+        [JsonProperty("maxStackSize")] public int MaxStackSize;
+        [JsonProperty("canTrade")] public bool CanTrade;
+        [JsonProperty("canPickUp")] public bool CanPickUp;
+        [JsonProperty("canThrow")] public bool CanThrow;
+        [JsonProperty("canDelete")] public bool CanDelete;
+        [JsonProperty("isCargo")] public bool IsCargo;
+        [JsonProperty("randomized")] public bool Randomized;
+        [JsonProperty("isApparel")] public bool IsApparel;
+        [JsonProperty("rarity", NullValueHandling = NullValueHandling.Ignore)] public int? Rarity;
         [JsonProperty("requiredLevel")] public int RequiredLevel;
-        [JsonProperty("allowedJobIds")] public int[] AllowedJobIds = new int[0];
-        [JsonProperty("allowedCharacterIds")] public int[] AllowedCharacterIds = new int[0];
+        [JsonProperty("requiredJobIds")] public int[] RequiredJobIds = new int[0];
+        [JsonProperty("requiredCharacterIds")] public int[] RequiredCharacterIds = new int[0];
+        [JsonProperty("equipSlots")] public int[] EquipSlots = new int[0];
         [JsonProperty("occupiedSlots")] public int[] OccupiedSlots = new int[0];
+        [JsonProperty("usesOffHandEfficiency")] public bool UsesOffHandEfficiency;
         [JsonProperty("stats")] public Dictionary<CharacterStat, ItemStatBonus> Stats =
             new Dictionary<CharacterStat, ItemStatBonus>();
-        [JsonProperty("durability")] public ItemRange Durability = new ItemRange();
-        [JsonProperty("energy")] public ItemRange Energy = new ItemRange();
+        [JsonProperty("durability", NullValueHandling = NullValueHandling.Ignore)] public ItemRange Durability;
+        [JsonProperty("energy", NullValueHandling = NullValueHandling.Ignore)] public ItemRange Energy;
         [JsonProperty("maxSockets")] public int MaxSockets;
         [JsonProperty("forge")] public ItemForge Forge = new ItemForge();
-        [JsonProperty("useScript")] public string UseScript;
-        [JsonProperty("description")] public string Description;
-        [JsonProperty("cooldown")] public float Cooldown;
+        [JsonProperty("use")] public ItemUse Use;
+        [JsonProperty("effects")] public ItemEffect[] Effects = new ItemEffect[0];
+        [JsonProperty("mount", NullValueHandling = NullValueHandling.Ignore)] public ItemMount Mount;
 
         public string ModelPathFor(int rigId)
         {

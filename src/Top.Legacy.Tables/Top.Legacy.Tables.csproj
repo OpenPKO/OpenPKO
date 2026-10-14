@@ -4,6 +4,7 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
     <ProjectReference Include="..\Top.Legacy.Text\Top.Legacy.Text.csproj" />
   </ItemGroup>
 </Project>

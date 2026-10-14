@@ -1,24 +1,38 @@
+using System;
 using Top.Legacy.Tables.Records;
+using Top.Logging;
 
 namespace Top.Legacy.Tables.Readers
 {
     public static class ItemInfoReader
     {
+        private static readonly int[] ShiftedRowIds = [8836, 8944];
+
         public static ItemInfoRecord Read(TableRow row)
         {
             var record = new ItemInfoRecord();
             record.Id = row.NextInt();
+            var isShifted = Array.IndexOf(ShiftedRowIds, record.Id) >= 0;
+
+            if (isShifted)
+            {
+                Log.Warning($"iteminfo row {record.Id}: an extra field after column 27 and a missing description, " +
+                            "the reader moves the fields back");
+            }
+
             record.Name = row.NextString();
             record.Icon = row.NextString();
             record.Modules = row.NextStrings(5);
             record.ShipFlag = row.NextInt();
-            record.ShipType = row.NextInt();
+            // ship size number
+            row.Skip();
             record.Type = row.NextEnum<ItemType>();
             // obtain prefix rate, set ID
             row.Skip(2);
             record.ForgeLevel = row.NextInt();
             record.ForgeSteady = row.NextInt();
-            record.HasExclusiveId = row.NextBool();
+            // only ID
+            row.Skip();
             record.Tradeable = row.NextBool();
             record.Pickable = row.NextBool();
             record.Discardable = row.NextBool();
@@ -30,7 +44,7 @@ namespace Top.Legacy.Tables.Readers
             record.NeedLevel = row.NextInt();
             record.Jobs = row.NextIntList();
             // character nick, character reputation
-            row.Skip(2);
+            row.Skip(isShifted ? 3 : 2);
             record.EquipSlots = row.NextIntList();
             record.NeedSlots = row.NextIntList();
             record.PickTo = row.NextEnum<ItemPickTo>();
@@ -87,13 +101,12 @@ namespace Top.Legacy.Tables.Readers
             // fuel consumption, cannonball flight speed,
             // ship movement speed
             record.AttrEffect = row.NextString();
-            record.Drap = row.NextInt();
-            record.BindEffects = row.NextIntList();
-            record.BindEffectDummies = row.NextIntList();
+            // display effect, bind effects, bind effect dummies
+            row.Skip(3);
             record.ItemEffect = row.NextIntList();
             record.AreaEffect = row.NextIntList();
             record.UseItemEffect = row.NextIntList();
-            record.Description = row.NextString();
+            record.Description = isShifted ? "0" : row.NextString();
 
             if (record.Description == "0")
             {

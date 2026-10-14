@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
@@ -316,9 +317,14 @@ public partial class ItemTooltip : PanelContainer
 
             row.AddChild(BuildPair(_localizer.Text("inventory.tooltip.level",
                     new Dictionary<string, object> { ["level"] = gemLevel.Level }),
-                gemLevel.Bonus, variation, variation, RowSeparation));
+                BonusText(gemLevel.Bonuses), variation, variation, RowSeparation));
             AddSection(row);
         }
+    }
+
+    private string BonusText(IReadOnlyList<ItemRow> bonuses)
+    {
+        return string.Join(", ", bonuses.Select(bonus => $"{_localizer.Text(bonus.Label)} {bonus.Value}"));
     }
 
     private void AddRows(IReadOnlyList<ItemRow> rows)
@@ -360,9 +366,9 @@ public partial class ItemTooltip : PanelContainer
                 ? BuildLabel(_localizer.Text(socket.Name), ItemTooltipStyle.SocketGemText, gemColor, isExpanding: true)
                 : BuildLabel(_localizer.Text("inventory.tooltip.empty-socket"), ItemTooltipStyle.EmptySocketText, isExpanding: true));
 
-            if (socket?.Bonus != null)
+            if (socket is { Bonuses.Count: > 0 })
             {
-                row.AddChild(BuildLabel(socket.Bonus, ItemTooltipStyle.SocketBonusText));
+                row.AddChild(BuildLabel(BonusText(socket.Bonuses), ItemTooltipStyle.SocketBonusText));
             }
 
             AddSection(row);

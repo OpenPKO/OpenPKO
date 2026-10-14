@@ -31,13 +31,15 @@ namespace Top.Contracts.Tests
         }
 
         [Test]
-        public void The_three_channels_write_as_lowercase_members()
+        public void A_color_writes_as_a_hex_string()
         {
-            var json = Write(new Rgb(255, 128, 0));
+            Assert.That(Write(new Rgb(255, 128, 10)), Does.Contain("\"value\": \"#FF800A\""));
+        }
 
-            Assert.That(json, Does.Contain("\"r\": 255"));
-            Assert.That(json, Does.Contain("\"g\": 128"));
-            Assert.That(json, Does.Contain("\"b\": 0"));
+        [Test]
+        public void A_lowercase_hex_string_reads_the_same()
+        {
+            Assert.That(Read("""[ { "id": 1, "value": "#ff800a" } ]"""), Is.EqualTo(new Rgb(255, 128, 10)));
         }
 
         [Test]

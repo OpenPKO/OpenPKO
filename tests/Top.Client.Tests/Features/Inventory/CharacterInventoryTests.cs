@@ -64,59 +64,62 @@ public class CharacterInventoryTests
     private static readonly ItemTable Items = new([
         new ItemEntry
         {
-            Id = Sword.ItemId, Name = "Short Sword", TypeId = 1, EquipSlots = [9, 6, -2], MaxStackSize = 1,
-            Discardable = true, Deletable = true,
+            Id = Sword.ItemId, Name = "Short Sword", TypeId = 1, EquipSlots = [9, 6], MaxStackSize = 1,
+            CanThrow = true, CanDelete = true,
         },
         new ItemEntry
         {
-            Id = Apple.ItemId, Name = "Apple", TypeId = 31, EquipSlots = [-1], Discardable = true, Deletable = true,
+            Id = Apple.ItemId, Name = "Apple", TypeId = 31, CanThrow = true, CanDelete = true,
         },
         new ItemEntry
         {
-            Id = Rum.ItemId, Name = "Rum", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99, UseScript = "ItemUse_Rum",
+            Id = Rum.ItemId, Name = "Rum", TypeId = 31, MaxStackSize = 99, Use = new ItemUse { Script = "ItemUse_Rum" },
         },
-        new ItemEntry { Id = Vest.ItemId, Name = "Sailor Vest", TypeId = 22, EquipSlots = [2, -2] },
+        new ItemEntry { Id = Vest.ItemId, Name = "Sailor Vest", TypeId = 22, EquipSlots = [2] },
         new ItemEntry { Id = Ring.ItemId, Name = "Ruby Ring", TypeId = 26, EquipSlots = [7, 8] },
         new ItemEntry { Id = Bracelet.ItemId, Name = "Jade Bracelet", TypeId = 81, EquipSlots = [10, 11] },
-        new ItemEntry { Id = Map.ItemId, Name = "Treasure Map", TypeId = 42, EquipSlots = [-1] },
+        new ItemEntry { Id = Map.ItemId, Name = "Treasure Map", TypeId = 42 },
         new ItemEntry
         {
-            Id = Potion.ItemId, Name = "Potion", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99,
-            UseScript = "ItemUse_Potion", Cooldown = 1f,
+            Id = Potion.ItemId, Name = "Potion", TypeId = 31, MaxStackSize = 99,
+            Use = new ItemUse { Script = "ItemUse_Potion", Cooldown = 1f },
         },
         new ItemEntry
         {
-            Id = Elixir.ItemId, Name = "Elixir", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99,
-            UseScript = "ItemUse_Elixir", Cooldown = 4f,
+            Id = Elixir.ItemId, Name = "Elixir", TypeId = 31, MaxStackSize = 99,
+            Use = new ItemUse { Script = "ItemUse_Elixir", Cooldown = 4f },
         },
         new ItemEntry
         {
-            Id = SkillBook.ItemId, Name = "Skill Book", TypeId = 71, EquipSlots = [-1], UseScript = "200",
+            Id = SkillBook.ItemId, Name = "Skill Book", TypeId = 71, Use = new ItemUse { SkillId = 200 },
         },
         new ItemEntry
         {
-            Id = PetFood.ItemId, Name = "Pet Food", TypeId = 66, EquipSlots = [-1], UseScript = "ItemUse_PetFood",
+            Id = PetFood.ItemId, Name = "Pet Food", TypeId = 66, Use = new ItemUse { Script = "ItemUse_PetFood" },
         },
         new ItemEntry
         {
-            Id = Firework.ItemId, Name = "Firework", TypeId = 31, EquipSlots = [-1], UseScript = "ItemUse_Firework",
+            Id = Firework.ItemId, Name = "Firework", TypeId = 31, Use = new ItemUse { Script = "ItemUse_Firework" },
         },
         new ItemEntry
         {
-            Id = RefiningHammer.ItemId, Name = "Refining Hammer", TypeId = 31, EquipSlots = [-1],
-            UseScript = "ItemUse_Refine",
+            Id = RefiningHammer.ItemId, Name = "Refining Hammer", TypeId = 31,
+            Use = new ItemUse { Script = "ItemUse_Refine" },
         },
         new ItemEntry
         {
-            Id = ScriptedCutlass.ItemId, Name = "Scripted Cutlass", TypeId = 1, EquipSlots = [9, -1],
-            UseScript = "ItemUse_Cutlass",
+            Id = ScriptedCutlass.ItemId, Name = "Scripted Cutlass", TypeId = 1, EquipSlots = [9],
+            Use = new ItemUse { Script = "ItemUse_Cutlass" },
         },
         new ItemEntry
         {
             Id = BoatFigurehead.ItemId, Name = "Boat Figurehead", TypeId = 31, EquipSlots = [9_999],
-            UseScript = "ItemUse_Figurehead",
+            Use = new ItemUse { Script = "ItemUse_Figurehead" },
         },
-        new ItemEntry { Id = Letter.ItemId, Name = "Letter", TypeId = 31, UseScript = "ItemUse_Letter" },
+        new ItemEntry
+        {
+            Id = Letter.ItemId, Name = "Letter", TypeId = 31, Use = new ItemUse { Script = "ItemUse_Letter" },
+        },
     ]);
 
     private CharacterInventory _inventory;
@@ -583,17 +586,16 @@ public class CharacterInventoryTests
         Assert.That(inventory.Bag[4], Is.EqualTo(Potion));
     }
 
-    [TestCase(1_847, TestName = "an item whose first equip link is -1")]
-    [TestCase(3_700, TestName = "an item with no equip link list")]
-    public void An_item_with_a_use_script_and_no_equip_link_is_usable(int itemId)
+    [TestCase(1_847, TestName = "an item with a use script")]
+    public void An_item_with_a_use_and_no_equip_slot_is_usable(int itemId)
     {
         Assert.That(CharacterInventory.IsUsable(Items[itemId]), Is.True);
     }
 
-    [TestCase(3_000, TestName = "an item with no use script and no equip link")]
-    [TestCase(4_200, TestName = "an item with an equip link and no use script")]
-    [TestCase(3_500, TestName = "an item with an equip link and a use script")]
-    [TestCase(3_600, TestName = "an item whose first equip link is not an equipment slot")]
+    [TestCase(3_000, TestName = "an item with no use and no equip slot")]
+    [TestCase(4_200, TestName = "an item with an equip slot and no use")]
+    [TestCase(3_500, TestName = "an item with an equip slot and a use")]
+    [TestCase(3_600, TestName = "an item whose equip slot is not an equipment slot")]
     [TestCase(3_300, TestName = "a skill item")]
     [TestCase(3_400, TestName = "an item that asks for a target item")]
     [TestCase(865, TestName = "an item that asks for a target item by its id")]
@@ -1281,7 +1283,7 @@ public class CharacterInventoryTests
     private static BagItem BuildItem(int itemId, int count = 1, int rarity = 0)
     {
         return new BagItem(itemId, 0, count, 0, 0, 0, rarity * 1_000, 0, true, true, false, 0, 0, 0,
-            new Dictionary<CharacterStat, int>());
+            new Dictionary<CharacterStat, float>());
     }
 
     private static BagItem?[] BuildEquipment(params (EquipmentSlot Slot, BagItem Item)[] items)

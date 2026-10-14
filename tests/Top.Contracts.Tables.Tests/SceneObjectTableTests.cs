@@ -33,7 +33,7 @@ namespace Top.Contracts.Tables.Tests
                 [
                   { "id": 42, "modelPath": "models/scene/stone01.glb", "displayName": "stone",
                     "usesTerrainColor": true },
-                  { "id": 7, "kind": "pointLight", "color": { "r": 255, "g": 128, "b": 0 },
+                  { "id": 7, "kind": "pointLight", "color": "#FF8000",
                     "range": 500 }
                 ]
                 """);
@@ -57,8 +57,8 @@ namespace Top.Contracts.Tables.Tests
             var entries = Read("""
                 [
                   { "id": 1, "fade": { "meshIndices": [1, 2], "minOpacity": 0.5 } },
-                  { "id": 2, "kind": "ambientLight", "color": { "r": 10, "g": 20, "b": 30 } },
-                  { "id": 3, "kind": "fog", "color": { "r": 1, "g": 2, "b": 3 } },
+                  { "id": 2, "kind": "ambientLight", "color": "#0A141E" },
+                  { "id": 3, "kind": "fog", "color": "#010203" },
                   { "id": 4, "kind": "sound", "soundPath": "wave.wav", "maxDistance": 9 },
                   { "id": 5, "kind": "passability" },
                   { "id": 6 }

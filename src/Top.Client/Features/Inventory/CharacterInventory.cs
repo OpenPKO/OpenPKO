@@ -37,8 +37,6 @@ public class CharacterInventory
 
     private const int LastTargetItemId = 866;
 
-    private const int NoEquipSlot = -1;
-
     private readonly BagItem?[] _bag = new BagItem?[BagSlotCount];
 
     private readonly Dictionary<int, ItemCooldown> _cooldowns = [];
@@ -259,7 +257,7 @@ public class CharacterInventory
 
     public static bool IsUsable(ItemEntry item)
     {
-        return item.UseScript != null && (item.EquipSlots?.FirstOrDefault() ?? NoEquipSlot) == NoEquipSlot
+        return item.Use != null && item.EquipSlots is not { Length: > 0 }
             && item.TypeId is not (SkillItemType or TargetItemType)
             && item.Id is not (>= FirstTargetItemId and <= LastTargetItemId);
     }
@@ -276,9 +274,9 @@ public class CharacterInventory
             return null;
         }
 
-        if (item.Cooldown > 0f)
+        if (item.Use?.Cooldown is > 0f and var cooldown)
         {
-            _cooldowns[item.Id] = new ItemCooldown(now, TimeSpan.FromSeconds(item.Cooldown));
+            _cooldowns[item.Id] = new ItemCooldown(now, TimeSpan.FromSeconds(cooldown));
         }
 
         return new UseBagItemCommand(_playerId, source);
@@ -502,7 +500,7 @@ public class CharacterInventory
                 : SortCategory.Equipment;
         }
 
-        return item.UseScript != null ? SortCategory.Usable : SortCategory.Material;
+        return item.Use != null ? SortCategory.Usable : SortCategory.Material;
     }
 
     private ItemEntry? FindEquipmentItem(int source, ItemTable items)

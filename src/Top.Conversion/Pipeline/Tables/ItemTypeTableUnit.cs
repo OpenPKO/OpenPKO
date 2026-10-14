@@ -9,7 +9,8 @@ namespace Top.Conversion.Pipeline.Tables
     /// Emits the names of the item types an item tooltip shows. itemtype.txt
     /// names too few of them, some in Chinese, and only the skill tooltip of
     /// the original reads it, so the names are kept here. A type with no
-    /// clear use across its items is not named. Boat part types are left out.
+    /// clear use across its items is not named, nor is a type with no items.
+    /// Boat part types are left out.
     /// </summary>
     public class ItemTypeTableUnit : ITableUnit
     {
@@ -19,16 +20,12 @@ namespace Top.Conversion.Pipeline.Tables
             [2] = "Greatsword",
             [3] = "Bow",
             [4] = "Firegun",
-            [5] = "Blade",
             [6] = "Boxing gloves",
             [7] = "Dagger",
-            [8] = "Gold pouch",
             [9] = "Staff",
-            [10] = "Hammer",
             [11] = "Shield",
             [12] = "Arrow",
             [13] = "Ammunition",
-            [14] = "Headgear",
             [17] = "Repair tool",
             [18] = "Axe",
             [19] = "Pickaxe",
@@ -43,8 +40,6 @@ namespace Top.Conversion.Pipeline.Tables
             [28] = "Hairdo",
             [29] = "Coral",
             [31] = "Consumable",
-            [32] = "Consumable",
-            [33] = "Consumable",
             [34] = "Fairy skill book",
             [35] = "Life skill book",
             [36] = "Ticket",
@@ -66,7 +61,6 @@ namespace Top.Conversion.Pipeline.Tables
             [83] = "Handguard",
             [88] = "Cloak",
             [90] = "Mount",
-            [99] = "Lottery ticket",
         };
 
         public string Name => "item-types";

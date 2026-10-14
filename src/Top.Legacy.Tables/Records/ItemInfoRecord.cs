@@ -63,11 +63,9 @@ namespace Top.Legacy.Tables.Records
         public string Icon;
         public string[] Modules;
         public int ShipFlag;
-        public int ShipType;
         public ItemType Type;
         public int ForgeLevel;
         public int ForgeSteady;
-        public bool HasExclusiveId;
         public bool Tradeable;
         public bool Pickable;
         public bool Discardable;
@@ -129,9 +127,6 @@ namespace Top.Legacy.Tables.Records
         public int[] Endure;
         public int Holes;
         public string AttrEffect;
-        public int Drap;
-        public int[] BindEffects;
-        public int[] BindEffectDummies;
         public int[] ItemEffect;
         public int[] AreaEffect;
         public int[] UseItemEffect;

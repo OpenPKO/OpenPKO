@@ -823,13 +823,42 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             Assert.That(TakeSingle<BagChangedEvent>().Sync.Slots.Single().Item!.InstanceStats,
-                Is.EqualTo(new Dictionary<CharacterStat, int>
+                Is.EqualTo(new Dictionary<CharacterStat, float>
                 {
                     [CharacterStat.Strength] = 3,
                     [CharacterStat.Accuracy] = 4,
                     [CharacterStat.PhysicalResist] = 5
                 }),
                 "item attributes 26, 28 and 47 raise strength, accuracy and physical resist; 181 is no stat");
+        }
+
+        [Test]
+        public void An_item_reports_its_range_and_move_speed_in_metres_and_its_chances_as_fractions()
+        {
+            Subscribe<BagChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var attributes = new[]
+            {
+                new ItemInstanceAttribute(33, 150),
+                new ItemInstanceAttribute(41, 5),
+                new ItemInstanceAttribute(42, 2),
+                new ItemInstanceAttribute(45, 40),
+                new ItemInstanceAttribute(0, 0)
+            };
+            ReceiveKitbag(new KitbagSync(KitbagSwitch, 0,
+                new[] { new KitbagSlot(0, BuildSwordGrid(attributes)) }));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<BagChangedEvent>().Sync.Slots.Single().Item!.InstanceStats,
+                Is.EqualTo(new Dictionary<CharacterStat, float>
+                {
+                    [CharacterStat.AttackRange] = 1.5f,
+                    [CharacterStat.CriticalChance] = 0.05f,
+                    [CharacterStat.DropChanceBonus] = 0.02f,
+                    [CharacterStat.MoveSpeed] = 0.4f
+                }),
+                "the server sends range and move speed in centimetres and chances in percent points");
         }
 
         [Test]

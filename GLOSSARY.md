@@ -85,3 +85,18 @@ _Avoid_: need link, blocked slot (a bag slot past the bag capacity)
 The highest forge level that an item gets with no risk. Above the safe level, a forge attempt can fail. Above the
 max level of the item, a forge attempt always fails.
 _Avoid_: forge cap, steady value
+
+**Apparel**:
+An item that changes how a character looks. It goes into an apparel equip slot and shows over the body part of that
+slot. It has no durability. The original marks it with maximum durability 25000 and maximum energy 0.
+_Avoid_: fashion, costume
+
+**Rarity**:
+The rank of a weapon, a piece of armor or an accessory, from 0 to 9, that sets the colour of its name. The item table
+fixes it for some items. For other items, the server rolls it when it creates the item.
+_Avoid_: quality, grade
+
+**Cargo item**:
+An item that goes into the boat's cargo when a character picks it up at sea. A boat can throw it, and it can stay in
+the cargo when the boat loads.
+_Avoid_: cabin item, pick-to

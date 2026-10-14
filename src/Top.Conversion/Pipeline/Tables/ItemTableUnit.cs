@@ -17,13 +17,12 @@ namespace Top.Conversion.Pipeline.Tables
     /// Worn items are skinned body parts on the slots 0 to 4, or apparel on
     /// the slots 19 to 23 shown over them; held items ride the rig dummy
     /// named by their hand slot. Any other item has no model paths.
-    /// Every item also carries what the inventory shows and checks: trade and
-    /// drop rules, stack size, price, requirements (the characters and the
-    /// jobs that can use it, none when any can), stat bonuses, durability in
-    /// points, energy, sockets, forge levels, use script, description and
-    /// cooldown. The -2 that pads the legacy lists is left out.
-    /// Boat part types keep only their identity, so a boat part in a bag still
-    /// shows its name and icon until a boat feature maps the rest.
+    /// Every item also carries each field that the original client or server
+    /// reads, in metres, seconds and fractions. The -1 that means "any" and
+    /// the -2 that pads the legacy lists are left out. The energy column is
+    /// split by item type: a fixed rarity on ranked types, start values on
+    /// other types. Values that no code reads are dropped, and values the
+    /// data gets wrong are reported.
     /// </summary>
     public class ItemTableUnit(ClientTables tables) : ITableUnit
     {
@@ -31,11 +30,35 @@ namespace Top.Conversion.Pipeline.Tables
         private const int ApparelSlotOffset = 19;
         private const int LeftHandSlot = 6;
         private const int RightHandSlot = 9;
-        private const string NoUseScript = "0";
+        private const string NoUse = "0";
         private const int AnyId = -1;
         private const int Padding = -2;
-        private const int DurabilityPerPoint = 50;
-        private const float CoefficientsPerPercent = 10f;
+        private const int NoDummy = -1;
+        private const float DurabilityPerPoint = 50f;
+        private const float CoefficientsPerFraction = 1000f;
+        private const float LegacyUnitsPerUnit = 100f;
+        private const int EnergyPerRarity = 1000;
+        private const int RarityRollScale = 1000;
+        private const int ApparelDurability = 25000;
+        private const int WingDurability = 5000;
+        private const int UsesOffHandEfficiency = 1;
+        private const int ScaledCloakCharacterId = 1;
+        private const int LastRankedType = 27;
+        private const int WingType = 44;
+        private const int SkillItemType = 71;
+        private const int UnreadEffectType = 77;
+        private const int CloakType = 88;
+        private const int MountType = 90;
+        private static readonly int[] UnrankedGearTypes = [18, 19, 21];
+        private static readonly int[] RankedAccessoryTypes = [81, 82, 83];
+        private static readonly int[] UnreadValueTypes = [UnreadEffectType, 80, MountType];
+        private static readonly Float3 ScaledCloak = new Float3(1f, 0.4f, 1f);
+
+        private static readonly CharacterStat[] LegacyUnitStats =
+        [
+            CharacterStat.MoveSpeed, CharacterStat.AttackRange, CharacterStat.CriticalChance,
+            CharacterStat.DropChanceBonus,
+        ];
 
         public string Name => "items";
 
@@ -44,60 +67,185 @@ namespace Top.Conversion.Pipeline.Tables
         public IEnumerable<TableEntry> Entries()
         {
             var playerRigIds = tables.SelectPlayerRigIds();
+            var playerCharacterIds = (tables.Characters ?? Enumerable.Empty<CharacterInfoRecord>())
+                .Where(row => row is
+                    { ModalType: CharacterModalType.MainCharacter, ControlType: CharacterControlType.Player })
+                .Select(row => row.Id)
+                .ToArray();
 
-            return tables.Items?.Select(item => Entry(item, playerRigIds));
+            return tables.Items?.Select(item => Entry(item, playerRigIds, playerCharacterIds));
         }
 
-        private static ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds)
+        private static ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds,
+            int[] playerCharacterIds)
         {
             var slots = WithoutPadding(item.EquipSlots);
-            var entry = new ItemEntry
+            var type = (int)item.Type;
+            var isApparel = ValueAt(item.Endure, 1) == ApparelDurability && ValueAt(item.Energy, 1) == 0;
+
+            return new ItemEntry
             {
                 Id = item.Id,
                 Name = item.Name,
+                Description = item.Description,
                 IconPath = ItemIconWriter.ContentPath(item),
-                TypeId = (int)item.Type,
-                EquipSlots = slots,
+                TypeId = type,
                 ModelPaths = SelectModelPaths(item, slots, playerRigIds),
+                Price = item.Price,
+                MaxStackSize = item.PileMax,
+                CanTrade = item.Tradeable,
+                CanPickUp = item.Pickable,
+                CanThrow = item.Discardable,
+                CanDelete = item.Deletable,
+                IsCargo = item.PickTo != ItemPickTo.Kitbag,
+                Randomized = item.Instanced,
+                IsApparel = isApparel,
+                Rarity = SelectRarity(item),
+                RequiredLevel = item.NeedLevel,
+                RequiredJobIds = SelectRealIds(item.Jobs),
+                RequiredCharacterIds = SelectRealIds(item.Body),
+                EquipSlots = SelectRealIds(slots),
+                OccupiedSlots = SelectRealIds(item.NeedSlots),
+                UsesOffHandEfficiency = SelectUsesOffHandEfficiency(item),
+                Stats = SelectStats(item),
+                Durability = isApparel ? null : SelectDurability(item),
+                Energy = IsRanked(type) || UnreadValueTypes.Contains(type) ? null : SelectRange(item.Energy, 1f),
+                MaxSockets = item.Holes,
+                Forge = new ItemForge { MaxLevel = item.ForgeLevel, SafeLevel = item.ForgeSteady },
+                Use = SelectUse(item),
+                Effects = SelectEffects(item, playerCharacterIds),
+                Mount = type == MountType && ValueAt(item.ItemEffect, 0) is not 0 and var characterId
+                    ? new ItemMount { CharacterId = characterId }
+                    : null,
             };
-
-            if (IsBoatPart(item.Type))
-            {
-                return entry;
-            }
-
-            entry.Tradeable = item.Tradeable;
-            entry.Pickable = item.Pickable;
-            entry.Discardable = item.Discardable;
-            entry.Deletable = item.Deletable;
-            entry.MaxStackSize = item.PileMax;
-            entry.Price = item.Price;
-            entry.RequiredLevel = item.NeedLevel;
-            entry.AllowedJobIds = SelectRealIds(item.Jobs);
-            entry.AllowedCharacterIds = SelectRealIds(item.Body);
-            entry.OccupiedSlots = SelectRealIds(item.NeedSlots);
-            entry.Stats = SelectStats(item);
-            entry.Durability = new ItemRange
-            {
-                Value = ValueAt(item.Endure, 0) / DurabilityPerPoint,
-                MaxValue = ValueAt(item.Endure, 1) / DurabilityPerPoint,
-            };
-            entry.Energy = new ItemRange { Value = ValueAt(item.Energy, 0), MaxValue = ValueAt(item.Energy, 1) };
-            entry.MaxSockets = item.Holes;
-            entry.Forge = new ItemForge { MaxLevel = item.ForgeLevel, SafeLevel = item.ForgeSteady };
-            entry.UseScript = string.IsNullOrEmpty(item.AttrEffect) || item.AttrEffect == NoUseScript
-                ? null
-                : item.AttrEffect;
-            entry.Description = item.Description;
-            entry.Cooldown = item.Cooldown;
-
-            return entry;
         }
 
-        private static bool IsBoatPart(ItemType type)
+        private static bool IsRanked(int type)
         {
-            return type is ItemType.Boat or ItemType.Hull or ItemType.Embolon or ItemType.Mobility
-                or ItemType.Artillery or ItemType.Airscrew or ItemType.BoatSign;
+            return (type is >= 1 and <= LastRankedType && !UnrankedGearTypes.Contains(type))
+                   || type == WingType || RankedAccessoryTypes.Contains(type);
+        }
+
+        private static int? SelectRarity(ItemInfoRecord item)
+        {
+            if (!IsRanked((int)item.Type))
+            {
+                return null;
+            }
+
+            var minimum = ValueAt(item.Energy, 0);
+            var maximum = ValueAt(item.Energy, 1);
+
+            if (minimum == maximum && minimum != 0)
+            {
+                return minimum / EnergyPerRarity;
+            }
+
+            if (minimum != maximum && maximum != RarityRollScale)
+            {
+                Log.Warning($"item {item.Id} '{item.Name}': energy {minimum},{maximum} is no rarity and no " +
+                            "rarity roll, the item has no rarity");
+            }
+
+            return null;
+        }
+
+        private static bool SelectUsesOffHandEfficiency(ItemInfoRecord item)
+        {
+            if (item.LeftHandValue is not (0 or UsesOffHandEfficiency))
+            {
+                Log.Warning($"item {item.Id} '{item.Name}': left hand value {item.LeftHandValue} is not 0 or 1, " +
+                            "the item does not use the off-hand efficiency");
+            }
+
+            return item.LeftHandValue == UsesOffHandEfficiency;
+        }
+
+        private static ItemRange SelectDurability(ItemInfoRecord item)
+        {
+            var type = (int)item.Type;
+
+            if (UnreadValueTypes.Contains(type) || (type == WingType && ValueAt(item.Endure, 1) == WingDurability))
+            {
+                return null;
+            }
+
+            return SelectRange(item.Endure, DurabilityPerPoint);
+        }
+
+        private static ItemRange SelectRange(int[] values, float valuesPerUnit)
+        {
+            var minimum = ValueAt(values, 0);
+            var maximum = ValueAt(values, 1);
+
+            return minimum == 0 && maximum == 0
+                ? null
+                : new ItemRange { Min = minimum / valuesPerUnit, Max = maximum / valuesPerUnit };
+        }
+
+        private static ItemUse SelectUse(ItemInfoRecord item)
+        {
+            if (string.IsNullOrEmpty(item.AttrEffect) || item.AttrEffect == NoUse)
+            {
+                return null;
+            }
+
+            return (int)item.Type == SkillItemType && int.TryParse(item.AttrEffect, out var skillId)
+                ? new ItemUse { SkillId = skillId }
+                : new ItemUse { Script = item.AttrEffect, Cooldown = item.Cooldown };
+        }
+
+        private static ItemEffect[] SelectEffects(ItemInfoRecord item, int[] playerCharacterIds)
+        {
+            var type = (int)item.Type;
+            var effects = new List<ItemEffect>();
+
+            if (type == UnreadEffectType)
+            {
+                return [];
+            }
+
+            var equippedId = ValueAt(item.ItemEffect, 0);
+            var equippedDummy = DummyAt(item.ItemEffect);
+
+            if (type == CloakType && equippedId != 0)
+            {
+                effects.AddRange(playerCharacterIds.Select(characterId => new ItemEffect
+                {
+                    Trigger = ItemEffectTrigger.Equipped,
+                    EffectId = equippedId + characterId - 1,
+                    Dummy = equippedDummy,
+                    CharacterIds = [characterId],
+                    Scale = characterId == ScaledCloakCharacterId ? ScaledCloak : null,
+                }));
+            }
+            else if (type != MountType && equippedId != 0)
+            {
+                effects.Add(new ItemEffect
+                {
+                    Trigger = ItemEffectTrigger.Equipped, EffectId = equippedId, Dummy = equippedDummy,
+                });
+            }
+
+            if (ValueAt(item.AreaEffect, 0) is not 0 and var groundId)
+            {
+                effects.Add(new ItemEffect { Trigger = ItemEffectTrigger.Ground, EffectId = groundId });
+            }
+
+            if (ValueAt(item.UseItemEffect, 0) is not 0 and var usedId)
+            {
+                effects.Add(new ItemEffect
+                {
+                    Trigger = ItemEffectTrigger.Used, EffectId = usedId, Dummy = DummyAt(item.UseItemEffect),
+                });
+            }
+
+            return effects.ToArray();
+        }
+
+        private static int? DummyAt(int[] effect)
+        {
+            return ValueAt(effect, 1) is not NoDummy and var dummy ? dummy : null;
         }
 
         private static Dictionary<CharacterStat, ItemStatBonus> SelectStats(ItemInfoRecord item)
@@ -134,13 +282,25 @@ namespace Top.Conversion.Pipeline.Tables
                 var minimum = ValueAt(values, 0);
                 var maximum = ValueAt(values, 1);
 
-                if (coefficient != 0 || minimum != 0 || maximum != 0)
+                if (coefficient == 0 && minimum == 0 && maximum == 0)
                 {
-                    stats[stat] = new ItemStatBonus
-                    {
-                        Percent = coefficient / CoefficientsPerPercent, Min = minimum, Max = maximum,
-                    };
+                    continue;
                 }
+
+                if (minimum > maximum)
+                {
+                    Log.Warning($"item {item.Id} '{item.Name}': {stat} minimum {minimum} is above its maximum " +
+                                $"{maximum}");
+                }
+
+                var valuesPerUnit = LegacyUnitStats.Contains(stat) ? LegacyUnitsPerUnit : 1f;
+
+                stats[stat] = new ItemStatBonus
+                {
+                    Percent = coefficient / CoefficientsPerFraction,
+                    Min = minimum / valuesPerUnit,
+                    Max = maximum / valuesPerUnit,
+                };
             }
 
             return stats;

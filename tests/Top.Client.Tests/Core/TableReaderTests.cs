@@ -54,11 +54,11 @@ namespace Top.Client.Tests.Core
                 [
                   { "id": 464, "name": "Novice Tunic", "iconPath": "textures/icons/e0020.png", "typeId": 22,
                     "equipSlots": [2], "modelPaths": { "1": "models/character/0000610002.glb" },
-                    "allowedJobIds": [1, 8], "allowedCharacterIds": [1, 3], "occupiedSlots": [],
-                    "stats": { "hp": { "percent": 1.5, "min": 3, "max": 4 } },
-                    "durability": { "value": 180, "maxValue": 200 }, "energy": { "value": 0, "maxValue": 1000 },
-                    "maxSockets": 2, "maxStackSize": 1, "forge": { "maxLevel": 3, "safeLevel": 7 },
-                    "useScript": null },
+                    "canTrade": true, "rarity": 7, "requiredJobIds": [1, 8], "requiredCharacterIds": [1, 3],
+                    "occupiedSlots": [], "stats": { "hp": { "percent": 0.015, "min": 3, "max": 4 } },
+                    "durability": { "min": 180.5, "max": 200 }, "maxSockets": 2, "maxStackSize": 1,
+                    "forge": { "maxLevel": 3, "safeLevel": 7 }, "use": null,
+                    "effects": [{ "trigger": "equipped", "effectId": 537, "dummy": 24 }] },
                   { "id": 231, "name": "Fairy of Luck", "iconPath": "textures/icons/n1651.png", "equipSlots": [16],
                     "modelPaths": {} }
                 ]
@@ -90,8 +90,8 @@ namespace Top.Client.Tests.Core
             _content.Add(ItemPrefixTable.Path, """[{ "id": 1, "name": "Mammoth" }]""");
             _content.Add(GemTable.Path,
                 """
-                [{ "id": 1, "name": "Fiery Gem", "itemId": 878, "color": { "r": 246, "g": 210, "b": 67 },
-                   "bonus": { "text": "Attack +", "perLevel": 4 }, "allowedItemTypeIds": [1, 22], "maxLevel": 9 }]
+                [{ "id": 1, "name": "Fiery Gem", "itemId": 878, "color": "#F6D243", "glowClass": 1,
+                   "itemTypeIds": [1, 22], "bonus": { "minAttack": { "percent": 0.0, "min": 4.0, "max": 4.0 } } }]
                 """);
 
             _reader = new TableReader(_content);
@@ -165,7 +165,7 @@ namespace Top.Client.Tests.Core
             Assert.That((await _reader.ReadItemTypes())[22].Name, Is.EqualTo("Body armor"));
             Assert.That((await _reader.ReadItemPrefixes())[1].Name, Is.EqualTo("Mammoth"));
             Assert.That((await _reader.ReadGems())[1].Color, Is.EqualTo(new Rgb(246, 210, 67)));
-            Assert.That((await _reader.ReadGems())[1].AllowedItemTypeIds, Is.EqualTo(new[] { 1, 22 }));
+            Assert.That((await _reader.ReadGems())[1].ItemTypeIds, Is.EqualTo(new[] { 1, 22 }));
         }
 
         [Test]
@@ -189,14 +189,17 @@ namespace Top.Client.Tests.Core
             var item = (await _reader.ReadItems())[464];
 
             Assert.That(item.TypeId, Is.EqualTo(22));
-            Assert.That(item.AllowedJobIds, Is.EqualTo(new[] { 1, 8 }));
-            Assert.That(item.AllowedCharacterIds, Is.EqualTo(new[] { 1, 3 }));
-            Assert.That(item.Stats[CharacterStat.Hp].Percent, Is.EqualTo(1.5f));
-            Assert.That((item.Durability.Value, item.Durability.MaxValue), Is.EqualTo((180, 200)));
-            Assert.That((item.Energy.Value, item.Energy.MaxValue), Is.EqualTo((0, 1000)));
+            Assert.That(item.CanTrade, Is.True);
+            Assert.That(item.Rarity, Is.EqualTo(7));
+            Assert.That(item.RequiredJobIds, Is.EqualTo(new[] { 1, 8 }));
+            Assert.That(item.RequiredCharacterIds, Is.EqualTo(new[] { 1, 3 }));
+            Assert.That(item.Stats[CharacterStat.Hp].Percent, Is.EqualTo(0.015f));
+            Assert.That((item.Durability.Min, item.Durability.Max), Is.EqualTo((180.5f, 200f)));
+            Assert.That(item.Energy, Is.Null);
             Assert.That((item.MaxSockets, item.MaxStackSize), Is.EqualTo((2, 1)));
             Assert.That((item.Forge.MaxLevel, item.Forge.SafeLevel), Is.EqualTo((3, 7)));
-            Assert.That(item.UseScript, Is.Null);
+            Assert.That(item.Use, Is.Null);
+            Assert.That(item.Effects.Single().Trigger, Is.EqualTo(ItemEffectTrigger.Equipped));
         }
 
         [Test]

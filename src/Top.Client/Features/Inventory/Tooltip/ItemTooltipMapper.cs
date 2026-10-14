@@ -47,7 +47,11 @@ public class ItemTooltipMapper(
 
     private const int GemSlotBase = 1_000;
 
+    private const int MaxGemLevel = 9;
+
     private const long SecondsPerDay = 86_400;
+
+    private const float PercentPerFraction = 100f;
 
     private static readonly int[] WeaponTypes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -72,6 +76,8 @@ public class ItemTooltipMapper(
         CharacterStat.DropChanceBonus, CharacterStat.HpRecovery, CharacterStat.SpRecovery, CharacterStat.MoveSpeed,
         CharacterStat.GatheringSpeed, CharacterStat.PhysicalResist,
     ];
+
+    private static readonly CharacterStat[] FractionStats = [CharacterStat.CriticalChance, CharacterStat.DropChanceBonus];
 
     private static readonly CharacterStat[] FairyStats =
     [
@@ -175,7 +181,7 @@ public class ItemTooltipMapper(
         }
         else if (FairyTypes.Contains(item.TypeId))
         {
-            level = FairyStats.Sum(stat => instance.InstanceStats.GetValueOrDefault(stat)) is > 0 and var fairyLevel
+            level = (int)FairyStats.Sum(stat => instance.InstanceStats.GetValueOrDefault(stat)) is > 0 and var fairyLevel
                 ? fairyLevel
                 : null;
 
@@ -193,9 +199,9 @@ public class ItemTooltipMapper(
             level = instance.MaxEnergy;
             itemTypeNames = NameItemTypes(gem);
 
-            if (gem?.Bonus is { } bonus)
+            if (gem?.Bonus is { Count: > 0 })
             {
-                gemLevels = ListGemLevels(gem, bonus, instance.MaxEnergy);
+                gemLevels = ListGemLevels(gem, instance.MaxEnergy);
                 level = null;
                 text = null;
             }
@@ -248,17 +254,17 @@ public class ItemTooltipMapper(
     {
         var restrictions = ItemRestrictions.None;
 
-        if (!instance.IsTradable || !item.Tradeable)
+        if (!instance.IsTradable || !item.CanTrade)
         {
             restrictions |= ItemRestrictions.Trade;
         }
 
-        if (!instance.IsTradable || !item.Discardable || instance.IsLocked)
+        if (!instance.IsTradable || !item.CanThrow || instance.IsLocked)
         {
             restrictions |= ItemRestrictions.Throw;
         }
 
-        if (!item.Deletable || instance.IsLocked)
+        if (!item.CanDelete || instance.IsLocked)
         {
             restrictions |= ItemRestrictions.Delete;
         }
@@ -339,7 +345,7 @@ public class ItemTooltipMapper(
         }
     }
 
-    private static void AddStat(List<ItemRow> rows, LocalizedText label, int value)
+    private static void AddStat(List<ItemRow> rows, LocalizedText label, float value)
     {
         if (value != 0)
         {
@@ -352,21 +358,21 @@ public class ItemTooltipMapper(
         AddLevelRequirement(rows, instance.NeedLevel != 0 ? instance.NeedLevel : item.RequiredLevel, wearer);
         AddBodyRequirement(rows, item, wearer);
 
-        if (item.AllowedJobIds.Length > 0)
+        if (item.RequiredJobIds.Length > 0)
         {
             rows.Add(new ItemRow(new LocalizedText("inventory.row.class"),
-                string.Join(", ", item.AllowedJobIds.Select(jobs.NameOf)),
-                RequirementKind(item.AllowedJobIds.Contains(wearer.Job))));
+                string.Join(", ", item.RequiredJobIds.Select(jobs.NameOf)),
+                RequirementKind(item.RequiredJobIds.Contains(wearer.Job))));
         }
     }
 
     private void AddBodyRequirement(List<ItemRow> rows, ItemEntry item, CharacterState wearer)
     {
-        if (item.AllowedCharacterIds.Length > 0)
+        if (item.RequiredCharacterIds.Length > 0)
         {
             rows.Add(new ItemRow(new LocalizedText("inventory.row.character"),
-                string.Join(", ", item.AllowedCharacterIds.Select(CharacterNameOf)),
-                RequirementKind(item.AllowedCharacterIds.Contains(wearer.TypeId))));
+                string.Join(", ", item.RequiredCharacterIds.Select(CharacterNameOf)),
+                RequirementKind(item.RequiredCharacterIds.Contains(wearer.TypeId))));
         }
     }
 
@@ -401,17 +407,23 @@ public class ItemTooltipMapper(
 
         foreach (var stat in StatOrder)
         {
-            if (stats.Take(stat) is not 0 and var value)
+            if (stats.Take(stat) is not 0f and var value)
             {
-                rows.Add(new ItemRow(StatNames[stat], value.ToString("+0;-0", CultureInfo.InvariantCulture),
-                    ItemRowKind.Bonus));
+                rows.Add(new ItemRow(StatNames[stat], FlatBonusText(stat, value), ItemRowKind.Bonus));
             }
         }
     }
 
+    private static string FlatBonusText(CharacterStat stat, float value)
+    {
+        return FractionStats.Contains(stat)
+            ? PercentText(value)
+            : value.ToString("+0.##;-0.##", CultureInfo.InvariantCulture);
+    }
+
     private static string PercentText(float percent)
     {
-        return percent.ToString("+0.#;-0.#", CultureInfo.InvariantCulture) + "%";
+        return (percent * PercentPerFraction).ToString("+0.#;-0.#", CultureInfo.InvariantCulture) + "%";
     }
 
     private static string OutOf(int count, int limit)
@@ -502,7 +514,7 @@ public class ItemTooltipMapper(
             gemSlots.Add(new ItemSocket(
                 new LocalizedText("inventory.tooltip.socket-gem",
                     new Dictionary<string, object> { ["level"] = gemLevel, ["name"] = gem.Name }),
-                ColorOf(gem), gem.Bonus != null ? BonusText(gem.Bonus, gemLevel) : null));
+                ColorOf(gem), ListGemBonuses(gem, gemLevel)));
         }
 
         var sockets = Enumerable.Range(0, (int)(value / SocketDivisor))
@@ -514,26 +526,38 @@ public class ItemTooltipMapper(
 
     private IReadOnlyList<string> NameItemTypes(GemEntry? gem)
     {
-        return (gem?.AllowedItemTypeIds ?? [])
+        return (gem?.ItemTypeIds ?? [])
             .Select(type => itemTypes.TryGetById(type, out var itemType) ? itemType.Name : null)
             .OfType<string>()
             .ToArray();
     }
 
-    private static ItemGemLevel[] ListGemLevels(GemEntry gem, GemBonus bonus, int gemLevel)
+    private static ItemGemLevel[] ListGemLevels(GemEntry gem, int gemLevel)
     {
-        var first = Math.Max(1, Math.Min(gemLevel - GemLadderReach, gem.MaxLevel - GemLadderReach * 2));
-        var last = Math.Min(gem.MaxLevel, first + GemLadderReach * 2);
+        var first = Math.Max(1, Math.Min(gemLevel - GemLadderReach, MaxGemLevel - GemLadderReach * 2));
+        var last = Math.Min(MaxGemLevel, first + GemLadderReach * 2);
 
         return Enumerable.Range(first, Math.Max(last - first + 1, 0))
             .Select(ladderLevel =>
-                new ItemGemLevel(ladderLevel, BonusText(bonus, ladderLevel), ladderLevel == gemLevel))
+                new ItemGemLevel(ladderLevel, ListGemBonuses(gem, ladderLevel), ladderLevel == gemLevel))
             .ToArray();
     }
 
-    private static string BonusText(GemBonus bonus, int gemLevel)
+    private static ItemRow[] ListGemBonuses(GemEntry gem, int gemLevel)
     {
-        return string.Create(CultureInfo.InvariantCulture, $"{bonus.Text}{bonus.PerLevel * gemLevel}");
+        var isAttackOneLine = gem.Bonus.TryGetValue(CharacterStat.MinAttack, out var minAttack)
+                              && gem.Bonus.TryGetValue(CharacterStat.MaxAttack, out var maxAttack)
+                              && minAttack.Percent == maxAttack.Percent && minAttack.Min == maxAttack.Min
+                              && minAttack.Max == maxAttack.Max;
+
+        return StatOrder
+            .Where(stat => gem.Bonus.ContainsKey(stat) && !(isAttackOneLine && stat == CharacterStat.MaxAttack))
+            .Select(stat => new ItemRow(
+                isAttackOneLine && stat == CharacterStat.MinAttack
+                    ? new LocalizedText("inventory.row.attack")
+                    : StatNames[stat],
+                FlatBonusText(stat, gem.Bonus[stat].Min * gemLevel), ItemRowKind.Bonus))
+            .ToArray();
     }
 
     private GemEntry? FindGem(int itemId)
@@ -552,7 +576,7 @@ public class ItemTooltipMapper(
             return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Percent : 0f;
         }
 
-        public int Take(CharacterStat stat)
+        public float Take(CharacterStat stat)
         {
             if (!_taken.Add(stat))
             {
@@ -564,7 +588,7 @@ public class ItemTooltipMapper(
                 return value;
             }
 
-            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Min : 0;
+            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Min : 0f;
         }
     }
 }

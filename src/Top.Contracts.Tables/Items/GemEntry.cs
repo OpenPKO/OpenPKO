@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace Top.Contracts.Tables.Items
@@ -7,8 +8,9 @@ namespace Top.Contracts.Tables.Items
         [JsonProperty("name")] public string Name;
         [JsonProperty("itemId")] public int ItemId;
         [JsonProperty("color")] public Rgb Color;
-        [JsonProperty("bonus")] public GemBonus Bonus;
-        [JsonProperty("allowedItemTypeIds")] public int[] AllowedItemTypeIds = new int[0];
-        [JsonProperty("maxLevel")] public int MaxLevel;
+        [JsonProperty("glowClass")] public int GlowClass;
+        [JsonProperty("itemTypeIds")] public int[] ItemTypeIds = new int[0];
+        [JsonProperty("bonus")] public Dictionary<CharacterStat, ItemStatBonus> Bonus =
+            new Dictionary<CharacterStat, ItemStatBonus>();
     }
 }

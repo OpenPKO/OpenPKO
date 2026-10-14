@@ -98,15 +98,18 @@ namespace Top.Conversion.Tests.Pipeline
             },
             new CharacterInfoRecord
             {
-                Id = 2, Name = "Lance", ModalType = CharacterModalType.MainCharacter, Model = 0, ActionId = 1,
+                Id = 2, Name = "Lance", ModalType = CharacterModalType.MainCharacter,
+                ControlType = CharacterControlType.Player, Model = 0, ActionId = 1,
             },
             new CharacterInfoRecord
             {
-                Id = 3, Name = "Carsten", ModalType = CharacterModalType.MainCharacter, Model = 1, ActionId = 2,
+                Id = 3, Name = "Carsten", ModalType = CharacterModalType.MainCharacter,
+                ControlType = CharacterControlType.Player, Model = 1, ActionId = 2,
             },
             new CharacterInfoRecord
             {
-                Id = 4, Name = "Phyllis", ModalType = CharacterModalType.MainCharacter, Model = 2, ActionId = 3,
+                Id = 4, Name = "Phyllis", ModalType = CharacterModalType.MainCharacter,
+                ControlType = CharacterControlType.Player, Model = 2, ActionId = 3,
             },
         ];
 
@@ -242,6 +245,16 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 10, Name = "Gem of Striking", ItemId = 861, EquipPositions = [23], Type = 4,
                 HintFunction = "ItemHint_YingYanS", ItemRgb = 0xEB4E68,
+            },
+            new StoneInfoRecord
+            {
+                Id = 14, Name = "Soul of Black Dragon", ItemId = 865, EquipPositions = [11, 22, 27], Type = 2,
+                HintFunction = "ItemHint_LongZhiHun", ItemRgb = 0xE14DF7,
+            },
+            new StoneInfoRecord
+            {
+                Id = 20, Name = "Chiatan's Aura", ItemId = 6836, EquipPositions = [23, 0, 0], Type = 1,
+                HintFunction = "ItemHint_XTLingGuang", ItemRgb = 0x7158E2,
             },
             new StoneInfoRecord
             {
@@ -550,6 +563,8 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(pointLight.AnimationId, Is.EqualTo(9));
             Assert.That(((AmbientLightEntry)entries[2]).Color, Is.EqualTo(new Rgb(10, 20, 30)));
             Assert.That(((FogEntry)entries[3]).Color, Is.EqualTo(new Rgb(1, 2, 3)));
+            Assert.That(EmittedJson("scene-objects.json").Select(entry => (string)entry["color"]),
+                Is.EqualTo(new[] { null, "#FF8000", "#0A141E", "#010203", null }), "table colours are hex strings");
 
             var emitted = (SoundEntry)entries[4];
 
@@ -622,7 +637,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(EmittedJson("maps.json")[0].ToString(Formatting.None), Is.EqualTo(
                 "{\"id\":1,\"name\":\"garner\",\"mapPath\":\"maps/garner.map\",\"displayName\":\"Ascaron\","
                 + "\"showsAreaNames\":true,\"startPosition\":{\"x\":2202.0,\"y\":2782.0},"
-                + "\"lightDirection\":{\"x\":1.0,\"y\":1.0,\"z\":-1.0},\"lightColor\":{\"r\":255,\"g\":255,\"b\":255}}"));
+                + "\"lightDirection\":{\"x\":1.0,\"y\":1.0,\"z\":-1.0},\"lightColor\":\"#FFFFFF\"}"));
         }
 
         [Test]
@@ -1201,15 +1216,28 @@ namespace Top.Conversion.Tests.Pipeline
             return EmittedItems().Single();
         }
 
-        private static Dictionary<CharacterStat, (float Percent, int Min, int Max)> Bonuses(ItemEntry entry)
+        private record Bonus(float Percent, float Min, float Max);
+
+        private record Range(float Min, float Max);
+
+        private record Effect(ItemEffectTrigger Trigger, int EffectId, int? Dummy);
+
+        private record CharacterEffect(int EffectId, int? Dummy, int CharacterId);
+
+        private static Dictionary<CharacterStat, Bonus> Bonuses(ItemEntry entry)
         {
-            return entry.Stats.ToDictionary(pair => pair.Key,
-                pair => (pair.Value.Percent, pair.Value.Min, pair.Value.Max));
+            return Bonuses(entry.Stats);
         }
 
-        private static (int Value, int MaxValue) Bounds(ItemRange range)
+        private static Dictionary<CharacterStat, Bonus> Bonuses(Dictionary<CharacterStat, ItemStatBonus> stats)
         {
-            return (range.Value, range.MaxValue);
+            return stats.ToDictionary(pair => pair.Key,
+                pair => new Bonus(pair.Value.Percent, pair.Value.Min, pair.Value.Max));
+        }
+
+        private static Range RangeOf(ItemRange range)
+        {
+            return range == null ? null : new Range(range.Min, range.Max);
         }
 
         private JArray EmittedJson(string fileName)
@@ -1217,265 +1245,380 @@ namespace Top.Conversion.Tests.Pipeline
             return JArray.Parse(File.ReadAllText(Path.Combine(_client.OutputRoot, "tables", fileName)));
         }
 
-        [Test]
-        public void An_item_writes_the_fields_of_the_format()
+        private static ItemInfoRecord ShortSword()
         {
-            var sword = new ItemInfoRecord
-            {
-                Id = 1, Name = "Short Sword", Icon = "w0001", Type = ItemType.Sword,
-                Modules = ["0", "0", "0", "0", "0"], ForgeLevel = 3, ForgeSteady = 7, Tradeable = true, PileMax = 1,
-                Price = 1015, NeedLevel = 10, Body = [1, 2, 3, -2], Jobs = [1, 8, -2], EquipSlots = [9, 6, -2],
-                NeedSlots = [-1, -2], AttackSpeedCoef = 50, MaxHpValue = [3, 4], Energy = [0, 1000],
-                Endure = [9000, 10000], Holes = 3, AttrEffect = "ItemUse_Sword", Description = "Sword", Cooldown = 1f,
-            };
-
-            Run(Converter([sword], rows: Row(42, "Stone01.lgo")), "items");
-
-            Assert.That(EmittedJson("items.json")[0].ToString(Formatting.None), Is.EqualTo(
-                "{\"id\":1,\"name\":\"Short Sword\",\"iconPath\":\"textures/icons/w0001.png\",\"typeId\":1,"
-                + "\"equipSlots\":[9,6],\"modelPaths\":{},\"tradeable\":true,\"pickable\":false,\"discardable\":false,"
-                + "\"deletable\":false,\"maxStackSize\":1,\"price\":1015,\"requiredLevel\":10,\"allowedJobIds\":[1,8],"
-                + "\"allowedCharacterIds\":[1,2,3],\"occupiedSlots\":[],"
-                + "\"stats\":{\"attackSpeed\":{\"percent\":5.0,\"min\":0,\"max\":0},"
-                + "\"hp\":{\"percent\":0.0,\"min\":3,\"max\":4}},"
-                + "\"durability\":{\"value\":180,\"maxValue\":200},\"energy\":{\"value\":0,\"maxValue\":1000},"
-                + "\"maxSockets\":3,\"forge\":{\"maxLevel\":3,\"safeLevel\":7},\"useScript\":\"ItemUse_Sword\","
-                + "\"description\":\"Sword\",\"cooldown\":1.0}"),
-                "the -2 padding is left out of every list, durability is in points and the bonus in percent");
-        }
-
-        [Test]
-        public void An_item_any_job_can_use_emits_no_allowed_jobs()
-        {
-            var ring = new ItemInfoRecord
-            {
-                Id = 281, Name = "Final Perseverance", Type = ItemType.Ring, Modules = ["0", "0", "0", "0", "0"],
-                Jobs = [-1, -2, -2], EquipSlots = [7, 8],
-            };
-
-            Assert.That(EmittedItem(ring).AllowedJobIds, Is.Empty);
-        }
-
-        [Test]
-        public void A_weapon_emits_its_economy_its_requirements_its_stats_its_wear_and_its_sockets()
-        {
-            var sword = new ItemInfoRecord
+            return new ItemInfoRecord
             {
                 Id = 1, Name = "Short Sword", Icon = "w0001", Type = ItemType.Sword,
                 Modules = ["0", "01010001", "02010001", "03010070", "0"],
                 ForgeLevel = 0, ForgeSteady = 7, Tradeable = true, Pickable = true, Discardable = true,
-                Deletable = true, PileMax = 1, Price = 1015, NeedLevel = 10, Jobs = [1, 8, 9, 10],
-                EquipSlots = [9, 6], NeedSlots = [-1], AttackSpeedCoef = 50,
-                StrengthValue = [0, 10], AgilityValue = [0, 10], AccuracyValue = [0, 10],
-                ConstitutionValue = [0, 10], SpiritValue = [0, 10], LuckValue = [0, 0],
-                MinAttackValue = [30, 58], MaxAttackValue = [38, 70], PhysicalResist = [0, 0],
-                Energy = [0, 1000], Endure = [10000, 10000], Holes = 3, AttrEffect = "0",
+                Deletable = true, PileMax = 1, Instanced = true, Price = 1015, Body = [1, 2, 3, -2], NeedLevel = 10,
+                Jobs = [1, 8, 9, 10, -2], EquipSlots = [9, 6, -2], NeedSlots = [-1, -2], AttackSpeedCoef = 50,
+                StrengthValue = [0, 10], LuckValue = [0, 0], MinAttackValue = [30, 58], MaxAttackValue = [38, 70],
+                PhysicalResist = [0, 0], LeftHandValue = 1, Energy = [0, 1000], Endure = [10000, 10000], Holes = 3,
+                AttrEffect = "0", ItemEffect = [0, 0], AreaEffect = [0], UseItemEffect = [0],
                 Description = "Sword that is slightly shorter", Cooldown = 1f,
             };
+        }
 
-            var entry = EmittedItem(sword);
-
-            Assert.That(entry.Tradeable, Is.True);
-            Assert.That(entry.Pickable, Is.True);
-            Assert.That(entry.Discardable, Is.True);
-            Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.MaxStackSize, Is.EqualTo(1));
-            Assert.That(entry.Price, Is.EqualTo(1015));
-            Assert.That(entry.RequiredLevel, Is.EqualTo(10));
-            Assert.That(entry.AllowedJobIds, Is.EqualTo(new[] { 1, 8, 9, 10 }));
-            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 9, 6 }));
-            Assert.That(entry.OccupiedSlots, Is.Empty, "slot -1 occupies no slot");
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
+        private static ItemInfoRecord Item(int id, ItemType type)
+        {
+            return new ItemInfoRecord
             {
-                [CharacterStat.Strength] = (0, 0, 10),
-                [CharacterStat.Agility] = (0, 0, 10),
-                [CharacterStat.Accuracy] = (0, 0, 10),
-                [CharacterStat.Constitution] = (0, 0, 10),
-                [CharacterStat.Spirit] = (0, 0, 10),
-                [CharacterStat.AttackSpeed] = (5f, 0, 0),
-                [CharacterStat.MinAttack] = (0, 30, 58),
-                [CharacterStat.MaxAttack] = (0, 38, 70),
-            }), "a stat the item does not raise emits no bonus");
-            Assert.That(Bounds(entry.Durability), Is.EqualTo((200, 200)), "the legacy durability is in 1/50 of a point");
-            Assert.That(Bounds(entry.Energy), Is.EqualTo((0, 1000)));
-            Assert.That(entry.MaxSockets, Is.EqualTo(3));
-            Assert.That(entry.Forge.MaxLevel, Is.EqualTo(0));
-            Assert.That(entry.Forge.SafeLevel, Is.EqualTo(7));
-            Assert.That(entry.UseScript, Is.Null, "script effect 0 names no script");
-            Assert.That(entry.Description, Is.EqualTo("Sword that is slightly shorter"));
-            Assert.That(entry.Cooldown, Is.EqualTo(1f));
+                Id = id, Name = $"Item {id}", Type = type, Modules = ["0", "0", "0", "0", "0"], AttrEffect = "0",
+            };
         }
 
         [Test]
-        public void An_armor_emits_its_defense_and_its_physical_resist()
+        public void An_item_writes_the_fields_of_the_format()
         {
-            var tattoo = new ItemInfoRecord
-            {
-                Id = 228, Name = "Raging Bull Tattoo", Icon = "h0123", Type = ItemType.Armor,
-                Modules = ["0", "0", "0", "0", "0"],
-                Tradeable = false, Pickable = true, Discardable = true, Deletable = true, PileMax = 1,
-                Price = 31450, NeedLevel = 55, Jobs = [8], EquipSlots = [2], NeedSlots = [-1],
-                StrengthValue = [0, 14], AgilityValue = [0, 14], AccuracyValue = [0, 14],
-                ConstitutionValue = [0, 14], SpiritValue = [0, 14], DefenseValue = [28, 38],
-                PhysicalResist = [22, 24], Energy = [0, 1000], Endure = [10000, 10000], Holes = 3,
-                AttrEffect = "0", Description = string.Empty, Cooldown = 1f,
-            };
+            Run(Converter([ShortSword()], rows: Row(42, "Stone01.lgo")), "items");
 
-            var entry = EmittedItem(tattoo);
-
-            Assert.That(entry.Tradeable, Is.False);
-            Assert.That(entry.Price, Is.EqualTo(31450));
-            Assert.That(entry.RequiredLevel, Is.EqualTo(55));
-            Assert.That(entry.AllowedJobIds, Is.EqualTo(new[] { 8 }));
-            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 2 }));
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
-            {
-                [CharacterStat.Strength] = (0, 0, 14),
-                [CharacterStat.Agility] = (0, 0, 14),
-                [CharacterStat.Accuracy] = (0, 0, 14),
-                [CharacterStat.Constitution] = (0, 0, 14),
-                [CharacterStat.Spirit] = (0, 0, 14),
-                [CharacterStat.Defense] = (0, 28, 38),
-                [CharacterStat.PhysicalResist] = (0, 22, 24),
-            }));
-            Assert.That(entry.MaxSockets, Is.EqualTo(3));
-            Assert.That(entry.Description, Is.Empty);
+            Assert.That(EmittedJson("items.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":1,\"name\":\"Short Sword\",\"description\":\"Sword that is slightly shorter\","
+                + "\"iconPath\":\"textures/icons/w0001.png\",\"typeId\":1,\"modelPaths\":{"
+                + "\"1\":\"models/item/01010001.glb\",\"2\":\"models/item/02010001.glb\","
+                + "\"3\":\"models/item/03010070.glb\"},\"price\":1015,\"maxStackSize\":1,"
+                + "\"canTrade\":true,\"canPickUp\":true,\"canThrow\":true,\"canDelete\":true,"
+                + "\"isCargo\":false,\"randomized\":true,\"isApparel\":false,"
+                + "\"requiredLevel\":10,\"requiredJobIds\":[1,8,9,10],\"requiredCharacterIds\":[1,2,3],"
+                + "\"equipSlots\":[9,6],\"occupiedSlots\":[],\"usesOffHandEfficiency\":true,"
+                + "\"stats\":{\"strength\":{\"percent\":0.0,\"min\":0.0,\"max\":10.0},"
+                + "\"attackSpeed\":{\"percent\":0.05,\"min\":0.0,\"max\":0.0},"
+                + "\"minAttack\":{\"percent\":0.0,\"min\":30.0,\"max\":58.0},"
+                + "\"maxAttack\":{\"percent\":0.0,\"min\":38.0,\"max\":70.0}},"
+                + "\"durability\":{\"min\":200.0,\"max\":200.0},\"maxSockets\":3,"
+                + "\"forge\":{\"maxLevel\":0,\"safeLevel\":7},\"use\":null,\"effects\":[]}"),
+                "a rolled item has no rarity, and a ranked item has no energy");
         }
 
         [Test]
-        public void An_accessory_emits_both_ring_slots_and_its_fixed_stats()
+        public void An_item_any_job_or_character_can_use_requires_none()
         {
-            var ring = new ItemInfoRecord
-            {
-                Id = 281, Name = "Final Perseverance", Icon = "r0015", Type = ItemType.Ring,
-                Modules = ["0", "0", "0", "0", "0"],
-                Pickable = true, Discardable = true, Deletable = true, PileMax = 1, Price = 15216,
-                NeedLevel = 20, Jobs = [-1], EquipSlots = [7, 8], NeedSlots = [-1],
-                StrengthValue = [2, 2], ConstitutionValue = [1, 1], Energy = [0, 1000],
-                Endure = [10000, 10000], AttrEffect = "0", Description = string.Empty, Cooldown = 1f,
-            };
+            var ring = Item(281, ItemType.Ring);
+            ring.Jobs = [-1, -2, -2];
+            ring.Body = [-1, -2];
+            ring.EquipSlots = [7, 8, -2];
+            ring.NeedSlots = [-1, -2];
 
             var entry = EmittedItem(ring);
 
-            Assert.That(entry.RequiredLevel, Is.EqualTo(20));
-            Assert.That(entry.AllowedJobIds, Is.Empty, "job -1 lets every job equip the item");
+            Assert.That(entry.RequiredJobIds, Is.Empty, "an empty list is no requirement");
+            Assert.That(entry.RequiredCharacterIds, Is.Empty);
             Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 7, 8 }));
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
-            {
-                [CharacterStat.Strength] = (0, 2, 2),
-                [CharacterStat.Constitution] = (0, 1, 1),
-            }));
-            Assert.That(entry.MaxSockets, Is.Zero);
+            Assert.That(entry.OccupiedSlots, Is.Empty);
         }
 
         [Test]
-        public void A_consumable_emits_its_stack_size_its_use_script_and_its_cooldown()
+        public void An_item_that_goes_into_no_equip_slot_has_no_equip_slots()
         {
-            var crab = new ItemInfoRecord
-            {
-                Id = 48, Name = "Hairy Crab", Icon = "n1897", Type = ItemType.Medicine,
-                Modules = ["0", "0", "0", "0", "0"],
-                Tradeable = false, Pickable = false, Discardable = false, Deletable = true, PileMax = 99,
-                Price = 99, Jobs = [-1], EquipSlots = [-1], NeedSlots = [-1], Energy = [0], Endure = [0, 0],
-                AttrEffect = "AmplifierItem",
-                Description = "Delicious Hairy Crab. Your EXP will increase to 5 times within 2 minutes.",
-                Cooldown = 1f,
-            };
+            var rum = Item(1847, ItemType.Medicine);
+            rum.EquipSlots = [-1, -2, -2];
 
-            var entry = EmittedItem(crab);
-
-            Assert.That(entry.Pickable, Is.False);
-            Assert.That(entry.Discardable, Is.False);
-            Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
-            Assert.That(entry.Price, Is.EqualTo(99));
-            Assert.That(entry.Stats, Is.Empty);
-            Assert.That(Bounds(entry.Energy), Is.EqualTo((0, 0)), "a missing maximum is zero");
-            Assert.That(entry.UseScript, Is.EqualTo("AmplifierItem"));
-            Assert.That(entry.Description, Does.StartWith("Delicious Hairy Crab."));
-            Assert.That(entry.Cooldown, Is.EqualTo(1f));
+            Assert.That(EmittedItem(rum).EquipSlots, Is.Empty);
         }
 
         [Test]
-        public void A_material_emits_its_price_and_its_description()
+        public void An_item_writes_each_legacy_flag_as_what_it_allows()
         {
-            var rope = new ItemInfoRecord
-            {
-                Id = 57, Name = "Rope for Crab", Icon = "n1898", Type = ItemType.General,
-                Modules = ["0", "0", "0", "0", "0"],
-                Deletable = true, PileMax = 1, Price = 99, Jobs = [-1], EquipSlots = [-1], NeedSlots = [-1],
-                AttrEffect = "0", Description = "The slope is used to strap up crabs by the Crab Farmer.",
-                Cooldown = 1f,
-            };
-
-            var entry = EmittedItem(rope);
-
-            Assert.That(entry.Tradeable, Is.False);
-            Assert.That(entry.MaxStackSize, Is.EqualTo(1));
-            Assert.That(entry.Price, Is.EqualTo(99));
-            Assert.That(entry.Stats, Is.Empty);
-            Assert.That(Bounds(entry.Durability), Is.EqualTo((0, 0)), "a missing range is zero");
-            Assert.That(entry.Description, Is.EqualTo("The slope is used to strap up crabs by the Crab Farmer."));
-        }
-
-        [Test]
-        public void A_quest_item_emits_that_it_can_be_picked_up_and_can_not_be_traded_or_thrown()
-        {
-            var pouch = new ItemInfoRecord
-            {
-                Id = 949, Name = "Herbal Pouch", Icon = "n0278", Type = ItemType.QuestItem,
-                Modules = ["0", "0", "0", "0", "0"],
-                Tradeable = false, Pickable = true, Discardable = false, Deletable = true, PileMax = 99,
-                Price = 0, Jobs = [-1], EquipSlots = [-1], NeedSlots = [-1], AttrEffect = "0",
-                Description = "Herbal Pouch", Cooldown = 1f,
-            };
+            var pouch = Item(949, ItemType.QuestItem);
+            pouch.Pickable = true;
+            pouch.Deletable = true;
 
             var entry = EmittedItem(pouch);
 
-            Assert.That(entry.Tradeable, Is.False);
-            Assert.That(entry.Pickable, Is.True);
-            Assert.That(entry.Discardable, Is.False);
-            Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
-            Assert.That(entry.Price, Is.Zero);
-            Assert.That(entry.Description, Is.EqualTo("Herbal Pouch"));
+            Assert.That(entry.CanTrade, Is.False);
+            Assert.That(entry.CanPickUp, Is.True);
+            Assert.That(entry.CanThrow, Is.False);
+            Assert.That(entry.CanDelete, Is.True);
+            Assert.That(entry.Randomized, Is.False);
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, true)]
+        [TestCase(255, true)]
+        public void An_item_is_cargo_for_any_place_other_than_the_bag(int pickTo, bool isCargo)
+        {
+            var item = Item(6948, ItemType.Medicine);
+            item.PickTo = (ItemPickTo)pickTo;
+
+            Assert.That(EmittedItem(item).IsCargo, Is.EqualTo(isCargo));
         }
 
         [Test]
-        public void A_pet_item_emits_the_script_that_feeds_the_pet()
+        public void A_left_hand_value_other_than_0_or_1_does_not_use_the_off_hand_efficiency_and_is_reported()
         {
-            var fruit = new ItemInfoRecord
+            var armor = Item(6264, ItemType.Armor);
+            armor.LeftHandValue = 7000;
+
+            Assert.That(EmittedItem(armor).UsesOffHandEfficiency, Is.False);
+            Assert.That(_log.Warnings, Has.One.Contains("item 6264"));
+        }
+
+        [Test]
+        public void An_item_writes_its_stats_in_the_units_of_the_character_stats()
+        {
+            var boots = Item(500, ItemType.Shoe);
+            boots.MoveSpeedCoef = 50;
+            boots.MoveSpeedValue = [40, 60];
+            boots.AttackRangeValue = [150, 150];
+            boots.CriticalValue = [5, 10];
+            boots.MagicFindValue = [2, 2];
+            boots.DefenseValue = [28, 38];
+            boots.PhysicalResist = [22, 24];
+
+            Assert.That(Bonuses(EmittedItem(boots)), Is.EquivalentTo(new Dictionary<CharacterStat, Bonus>
             {
-                Id = 222, Name = "Snow Dragon Fruit", Icon = "n1346", Type = ItemType.PetSock,
-                Modules = ["0", "0", "0", "0", "0"],
-                Tradeable = true, Pickable = true, Discardable = true, Deletable = true, PileMax = 99,
-                Price = 360, Jobs = [-1], EquipSlots = [-1], NeedSlots = [-1], AttrEffect = "FairyFruit",
-                Description = "Snow Dragon Fruit can increases the Strength of pet", Cooldown = 1f,
-            };
+                [CharacterStat.MoveSpeed] = new(0.05f, 0.4f, 0.6f),
+                [CharacterStat.AttackRange] = new(0f, 1.5f, 1.5f),
+                [CharacterStat.CriticalChance] = new(0f, 0.05f, 0.1f),
+                [CharacterStat.DropChanceBonus] = new(0f, 0.02f, 0.02f),
+                [CharacterStat.Defense] = new(0f, 28f, 38f),
+                [CharacterStat.PhysicalResist] = new(0f, 22f, 24f),
+            }), "move speed in m/s, range in metres, chances and the percent as fractions");
+            Assert.That(_log.Warnings, Has.None.StartsWith("item "));
+        }
 
-            var entry = EmittedItem(fruit);
+        [Test]
+        public void A_stat_with_a_minimum_above_its_maximum_is_kept_and_reported()
+        {
+            var ring = Item(282, ItemType.Ring);
+            ring.StrengthValue = [5, 3];
 
-            Assert.That(entry.Tradeable, Is.True);
-            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
-            Assert.That(entry.Price, Is.EqualTo(360));
-            Assert.That(entry.UseScript, Is.EqualTo("FairyFruit"));
-            Assert.That(entry.Description, Is.EqualTo("Snow Dragon Fruit can increases the Strength of pet"));
+            Assert.That(Bonuses(EmittedItem(ring))[CharacterStat.Strength], Is.EqualTo(new Bonus(0f, 5f, 3f)));
+            Assert.That(_log.Warnings, Has.One.Contains("item 282"));
+        }
+
+        [Test]
+        public void An_item_writes_its_durability_in_points_with_no_rounding()
+        {
+            var sword = Item(2, ItemType.Sword);
+            sword.Endure = [6666, 6666];
+
+            Assert.That(RangeOf(EmittedItem(sword).Durability), Is.EqualTo(new Range(133.32f, 133.32f)));
+        }
+
+        [TestCase(ItemType.Armor, 25000, 0, TestName = "apparel")]
+        [TestCase(ItemType.Sword, 0, 1000, TestName = "no durability")]
+        [TestCase((ItemType)77, 750, 0, TestName = "type 77")]
+        [TestCase((ItemType)80, 1000, 0, TestName = "type 80")]
+        [TestCase(ItemType.Mount, 1000, 1000, TestName = "a mount")]
+        [TestCase(ItemType.Wing, 5000, 0, TestName = "wings with durability 5000")]
+        public void An_item_writes_no_durability_for(ItemType type, int durability, int energy)
+        {
+            var item = Item(3, type);
+            item.Endure = [durability, durability];
+            item.Energy = [energy, energy];
+
+            Assert.That(EmittedItem(item).Durability, Is.Null);
+        }
+
+        [TestCase(ItemType.Armor, 25000, 0, true)]
+        [TestCase(ItemType.Armor, 25000, 1000, false)]
+        [TestCase(ItemType.Armor, 20000, 0, false)]
+        public void An_item_is_apparel_when_its_durability_is_25000_and_its_energy_0(ItemType type, int durability,
+            int energy, bool isApparel)
+        {
+            var item = Item(8835, type);
+            item.Endure = [durability, durability];
+            item.Energy = [0, energy];
+
+            Assert.That(EmittedItem(item).IsApparel, Is.EqualTo(isApparel));
+        }
+
+        [TestCase(ItemType.Sword, 7000, 7000, 7)]
+        [TestCase(ItemType.Armor, 240, 240, 0)]
+        [TestCase(ItemType.Wing, 3000, 3000, 3)]
+        [TestCase((ItemType)81, 5000, 5000, 5)]
+        public void A_ranked_item_with_a_fixed_energy_writes_its_rarity(ItemType type, int minimum, int maximum,
+            int rarity)
+        {
+            var item = Item(4, type);
+            item.Energy = [minimum, maximum];
+
+            var entry = EmittedItem(item);
+
+            Assert.That(entry.Rarity, Is.EqualTo(rarity));
+            Assert.That(entry.Energy, Is.Null, "a ranked item has no energy");
+        }
+
+        [TestCase(ItemType.Sword, 0, 1000, TestName = "a rolled rarity")]
+        [TestCase(ItemType.Sword, 0, 0, TestName = "no energy")]
+        [TestCase(ItemType.Axe, 7000, 7000, TestName = "an axe")]
+        [TestCase(ItemType.Face, 7000, 7000, TestName = "a face")]
+        [TestCase(ItemType.Medicine, 7000, 7000, TestName = "a type that is not ranked")]
+        public void An_item_writes_no_rarity_for(ItemType type, int minimum, int maximum)
+        {
+            var item = Item(5, type);
+            item.Energy = [minimum, maximum];
+
+            Assert.That(EmittedItem(item).Rarity, Is.Null);
+            Assert.That(_log.Warnings, Has.None.StartsWith("item "));
+        }
+
+        [TestCase(0, 5000)]
+        [TestCase(0, 100)]
+        public void A_ranked_item_with_an_unknown_energy_scale_has_no_rarity_and_is_reported(int minimum,
+            int maximum)
+        {
+            var item = Item(6, ItemType.Necklace);
+            item.Energy = [minimum, maximum];
+
+            Assert.That(EmittedItem(item).Rarity, Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("item 6"));
+        }
+
+        [Test]
+        public void An_item_of_a_type_that_is_not_ranked_writes_its_energy()
+        {
+            var coral = Item(7, ItemType.Conch);
+            coral.Energy = [1800, 1800];
+
+            Assert.That(RangeOf(EmittedItem(coral).Energy), Is.EqualTo(new Range(1800f, 1800f)));
+        }
+
+        [TestCase(ItemType.Conch, 0, 0, TestName = "no energy")]
+        [TestCase((ItemType)77, 10, 10, TestName = "type 77")]
+        [TestCase((ItemType)80, 10, 10, TestName = "type 80")]
+        [TestCase(ItemType.Mount, 1000, 1000, TestName = "a mount")]
+        public void An_item_writes_no_energy_for(ItemType type, int minimum, int maximum)
+        {
+            var item = Item(8, type);
+            item.Energy = [minimum, maximum];
+
+            Assert.That(EmittedItem(item).Energy, Is.Null);
+        }
+
+        [Test]
+        public void A_usable_item_writes_its_script_and_its_cooldown()
+        {
+            var crab = Item(48, ItemType.Medicine);
+            crab.AttrEffect = "AmplifierItem";
+            crab.Cooldown = 1.4f;
+
+            var use = EmittedItem(crab).Use;
+
+            Assert.That(use.Script, Is.EqualTo("AmplifierItem"));
+            Assert.That(use.Cooldown, Is.EqualTo(1.4f));
+            Assert.That(use.SkillId, Is.Null);
+        }
+
+        [Test]
+        public void A_skill_item_writes_the_skill_it_uses()
+        {
+            var book = Item(1135, (ItemType)71);
+            book.AttrEffect = "0329";
+            book.Cooldown = 1f;
+
+            var use = EmittedItem(book).Use;
+
+            Assert.That(use.SkillId, Is.EqualTo(329));
+            Assert.That(use.Script, Is.Null);
+            Assert.That(use.Cooldown, Is.Null);
+        }
+
+        [Test]
+        public void An_item_with_use_0_has_no_use()
+        {
+            var rope = Item(57, ItemType.General);
+            rope.Cooldown = 1f;
+
+            Assert.That(EmittedItem(rope).Use, Is.Null);
+        }
+
+        [Test]
+        public void An_item_writes_an_effect_for_each_trigger()
+        {
+            var wings = Item(128, ItemType.Wing);
+            wings.ItemEffect = [537, 24];
+            wings.AreaEffect = [404, 0];
+            wings.UseItemEffect = [354];
+
+            var effects = EmittedItem(wings).Effects;
+
+            Assert.That(effects.Select(effect => new Effect(effect.Trigger, effect.EffectId, effect.Dummy)),
+                Is.EqualTo(new[]
+                {
+                    new Effect(ItemEffectTrigger.Equipped, 537, 24),
+                    new Effect(ItemEffectTrigger.Ground, 404, null),
+                    new Effect(ItemEffectTrigger.Used, 354, 0),
+                }), "a ground effect has no dummy, and a missing dummy is dummy 0");
+            Assert.That(effects.Select(effect => effect.CharacterIds), Is.All.Null);
+        }
+
+        [Test]
+        public void An_effect_with_dummy_minus_1_has_no_dummy()
+        {
+            var ring = Item(9, ItemType.Ring);
+            ring.ItemEffect = [500, -1];
+
+            var effect = EmittedItem(ring).Effects.Single();
+
+            Assert.That(effect.Dummy, Is.Null);
+            Assert.That(EmittedJson("items.json")[0]["effects"][0].ToString(Formatting.None),
+                Is.EqualTo("{\"trigger\":\"equipped\",\"effectId\":500}"));
+        }
+
+        [Test]
+        public void A_cloak_writes_one_equipped_effect_for_each_player_character()
+        {
+            var cloak = Item(9604, ItemType.Cloak);
+            cloak.ItemEffect = [4015, 3];
+
+            var effects = EmittedItem(cloak).Effects;
+
+            Assert.That(
+                effects.Select(effect => new CharacterEffect(effect.EffectId, effect.Dummy, effect.CharacterIds.Single())),
+                Is.EqualTo(new[]
+                {
+                    new CharacterEffect(4015, 3, 1), new CharacterEffect(4016, 3, 2), new CharacterEffect(4017, 3, 3),
+                    new CharacterEffect(4018, 3, 4),
+                }),
+                "character 879 is a main character that no player plays");
+            Assert.That(effects.Select(effect => effect.Scale), Is.EqualTo(new Float3?[]
+            {
+                new Float3(1f, 0.4f, 1f), null, null, null,
+            }));
+        }
+
+        [Test]
+        public void An_item_of_type_77_writes_no_effects()
+        {
+            var spirit = Item(6847, (ItemType)77);
+            spirit.ItemEffect = [947, 0];
+
+            Assert.That(EmittedItem(spirit).Effects, Is.Empty);
+        }
+
+        [Test]
+        public void A_mount_writes_the_character_it_shows_and_no_effect()
+        {
+            var mount = Item(9500, ItemType.Mount);
+            mount.ItemEffect = [791, 0];
+
+            var entry = EmittedItem(mount);
+
+            Assert.That(entry.Mount.CharacterId, Is.EqualTo(791));
+            Assert.That(entry.Effects, Is.Empty);
+        }
+
+        [Test]
+        public void An_item_with_no_mount_writes_no_mount()
+        {
+            Assert.That(EmittedItem(ShortSword()).Mount, Is.Null);
+            Assert.That(EmittedJson("items.json")[0]["mount"], Is.Null);
         }
 
         [Test]
         public void An_item_emits_its_gathering_speed_bonus()
         {
-            var pickaxe = new ItemInfoRecord
-            {
-                Id = 9500, Name = "Gathering Pickaxe", Type = ItemType.MetalPickaxe,
-                Modules = ["0", "0", "0", "0", "0"], CollectCoef = 10, CollectValue = [2, 4],
-            };
+            var pickaxe = Item(9500, ItemType.MetalPickaxe);
+            pickaxe.CollectCoef = 10;
+            pickaxe.CollectValue = [2, 4];
 
-            var entry = EmittedItem(pickaxe);
-
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
+            Assert.That(Bonuses(EmittedItem(pickaxe)), Is.EquivalentTo(new Dictionary<CharacterStat, Bonus>
             {
-                [CharacterStat.GatheringSpeed] = (1f, 2, 4),
+                [CharacterStat.GatheringSpeed] = new(0.01f, 2f, 4f),
             }));
         }
 
@@ -1486,32 +1629,30 @@ namespace Top.Conversion.Tests.Pipeline
         [TestCase(ItemType.Artillery)]
         [TestCase(ItemType.Airscrew)]
         [TestCase(ItemType.BoatSign)]
-        public void A_boat_part_emits_its_identity_and_nothing_more(ItemType type)
+        public void A_boat_part_writes_a_full_row(ItemType type)
         {
             var deed = new ItemInfoRecord
             {
                 Id = 3988, Name = "Vessel Deed", Icon = "n0185", Type = type,
                 Modules = ["0", "0", "0", "0", "0"],
-                Pickable = true, Discardable = true, Deletable = true, PileMax = 1, Jobs = [-1],
-                EquipSlots = [-1], NeedSlots = [-1], MinAttackValue = [10, 20], MaxAttackValue = [20, 30],
-                AttrEffect = "0", Description = "Right click to view attributes of ship", Cooldown = 1f,
+                Pickable = true, Discardable = true, Deletable = true, PileMax = 1, Price = 500, Jobs = [-1],
+                EquipSlots = [-1], NeedSlots = [-1], MinAttackValue = [10, 20], AttrEffect = "0",
+                Description = "Right click to view attributes of ship", Cooldown = 1f,
             };
 
             var entry = EmittedItem(deed);
 
-            Assert.That(entry.Id, Is.EqualTo(3988));
             Assert.That(entry.Name, Is.EqualTo("Vessel Deed"));
-            Assert.That(entry.IconPath, Is.EqualTo("textures/icons/n0185.png"));
             Assert.That(entry.TypeId, Is.EqualTo((int)type));
-            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { -1 }));
-            Assert.That(entry.Pickable, Is.False);
-            Assert.That(entry.MaxStackSize, Is.Zero);
-            Assert.That(entry.AllowedJobIds, Is.Empty);
-            Assert.That(entry.OccupiedSlots, Is.Empty);
-            Assert.That(entry.Stats, Is.Empty);
-            Assert.That(Bounds(entry.Durability), Is.EqualTo((0, 0)));
-            Assert.That(entry.Description, Is.Null);
-            Assert.That(entry.Cooldown, Is.Zero);
+            Assert.That(entry.CanPickUp, Is.True);
+            Assert.That(entry.CanThrow, Is.True);
+            Assert.That(entry.MaxStackSize, Is.EqualTo(1));
+            Assert.That(entry.Price, Is.EqualTo(500));
+            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, Bonus>
+            {
+                [CharacterStat.MinAttack] = new(0f, 10f, 20f),
+            }));
+            Assert.That(entry.Description, Is.EqualTo("Right click to view attributes of ship"));
         }
 
         [Test]
@@ -1889,30 +2030,6 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_wearable_item_emits_the_characters_that_can_wear_it()
-        {
-            var sword = new ItemInfoRecord
-            {
-                Id = 1, Name = "Short Sword", Type = ItemType.Sword, Modules = ["0", "0", "0", "0", "0"],
-                Body = [1, 2, 3], EquipSlots = [9, 6],
-            };
-
-            Assert.That(EmittedItem(sword).AllowedCharacterIds, Is.EqualTo(new[] { 1, 2, 3 }));
-        }
-
-        [Test]
-        public void An_item_any_character_can_wear_emits_no_allowed_characters()
-        {
-            var ring = new ItemInfoRecord
-            {
-                Id = 4200, Name = "Final Perseverance", Type = ItemType.Ring, Modules = ["0", "0", "0", "0", "0"],
-                Body = [-1], EquipSlots = [7, 8],
-            };
-
-            Assert.That(EmittedItem(ring).AllowedCharacterIds, Is.Empty);
-        }
-
-        [Test]
         public void A_prefix_row_emits_its_name_and_a_row_named_0_emits_nothing()
         {
             Run(Converter(), "item-prefixes");
@@ -1925,7 +2042,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_gem_emits_its_name_its_item_its_colour_and_its_bonus_per_level()
+        public void A_gem_emits_its_name_its_item_its_colour_its_glow_class_and_its_bonus_per_level()
         {
             Run(Converter(), "gems");
 
@@ -1934,13 +2051,12 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(gem.Name, Is.EqualTo("Fiery Gem"));
             Assert.That(gem.ItemId, Is.EqualTo(878));
             Assert.That(gem.Color, Is.EqualTo(new Rgb(0xF6, 0xD2, 0x43)));
-            Assert.That(gem.Bonus.Text, Is.EqualTo("Attack +"), "the lead every hint repeats is dropped");
-            Assert.That(gem.Bonus.PerLevel, Is.EqualTo(4));
-            Assert.That(gem.AllowedItemTypeIds, Is.EqualTo(new[] { 1 }), "the item types the gem can be socketed into");
-            Assert.That(gem.MaxLevel, Is.EqualTo(9), "the top gem level of the reference server");
+            Assert.That(gem.GlowClass, Is.EqualTo(1));
+            Assert.That(gem.ItemTypeIds, Is.EqualTo(new[] { 1 }), "the item types the gem can be socketed into");
             Assert.That(EmittedJson("gems.json")[0].ToString(Formatting.None), Is.EqualTo(
-                "{\"id\":1,\"name\":\"Fiery Gem\",\"itemId\":878,\"color\":{\"r\":246,\"g\":210,\"b\":67},"
-                + "\"bonus\":{\"text\":\"Attack +\",\"perLevel\":4},\"allowedItemTypeIds\":[1],\"maxLevel\":9}"));
+                "{\"id\":1,\"name\":\"Fiery Gem\",\"itemId\":878,\"color\":\"#F6D243\",\"glowClass\":1,"
+                + "\"itemTypeIds\":[1],\"bonus\":{\"minAttack\":{\"percent\":0.0,\"min\":4.0,\"max\":4.0},"
+                + "\"maxAttack\":{\"percent\":0.0,\"min\":4.0,\"max\":4.0}}}"));
         }
 
         [Test]
@@ -1950,18 +2066,23 @@ namespace Top.Conversion.Tests.Pipeline
 
             var gem = EmittedTable<GemEntry>("gems.json").Single(entry => entry.Id == 17);
 
-            Assert.That(gem.AllowedItemTypeIds, Is.EqualTo(new[] { 14 }));
+            Assert.That(gem.ItemTypeIds, Is.EqualTo(new[] { 14 }));
         }
 
-        [Test]
-        public void A_gem_bonus_keeps_a_hint_text_that_has_no_gem_bonus_lead()
+        [TestCase(10, CharacterStat.Accuracy, 5f, TestName = "Added Accuracy gives accuracy")]
+        [TestCase(14, CharacterStat.PhysicalResist, 3f, TestName = "Resist gives physical resist")]
+        [TestCase(17, CharacterStat.Defense, 10f, TestName = "Defense gives defense")]
+        [TestCase(20, CharacterStat.CriticalChance, 0.1f, TestName = "Critical hit-rate gives a critical chance fraction")]
+        public void A_gem_hint_label_gives_a_stat_bonus_per_level(int gemId, CharacterStat stat, float perLevel)
         {
             Run(Converter(), "gems");
 
-            var gem = EmittedTable<GemEntry>("gems.json").Single(entry => entry.Id == 10);
+            var gem = EmittedTable<GemEntry>("gems.json").Single(entry => entry.Id == gemId);
 
-            Assert.That(gem.Bonus.Text, Is.EqualTo("Added Accuracy"));
-            Assert.That(gem.Bonus.PerLevel, Is.EqualTo(5));
+            Assert.That(Bonuses(gem.Bonus), Is.EquivalentTo(new Dictionary<CharacterStat, Bonus>
+            {
+                [stat] = new(0f, perLevel, perLevel),
+            }));
         }
 
         [Test]
@@ -1972,7 +2093,7 @@ namespace Top.Conversion.Tests.Pipeline
             var gem = EmittedTable<GemEntry>("gems.json").Single(entry => entry.Id == 40);
 
             Assert.That(gem.Name, Is.EqualTo("Key of Apollo"));
-            Assert.That(gem.Bonus, Is.Null);
+            Assert.That(gem.Bonus, Is.Empty);
             Assert.That(_log.Warnings, Has.Some.Contains("gem 40"));
         }
 

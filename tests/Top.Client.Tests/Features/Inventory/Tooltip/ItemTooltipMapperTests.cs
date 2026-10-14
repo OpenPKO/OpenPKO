@@ -40,14 +40,31 @@ public class ItemTooltipMapperTests
         new GemTable([
             new GemEntry
             {
-                Id = 1, Name = "Fiery Gem", ItemId = 878, Color = new Rgb(0xF6, 0xD2, 0x43), AllowedItemTypeIds = [1, 22, 58], MaxLevel = 9,
-                Bonus = new GemBonus { Text = "Attack +", PerLevel = 4 },
+                Id = 1, Name = "Fiery Gem", ItemId = 878, Color = new Rgb(0xF6, 0xD2, 0x43), ItemTypeIds = [1, 22, 58],
+                Bonus = new Dictionary<CharacterStat, ItemStatBonus>
+                {
+                    [CharacterStat.MinAttack] = new() { Min = 4, Max = 4 },
+                    [CharacterStat.MaxAttack] = new() { Min = 4, Max = 4 },
+                },
             },
-            new GemEntry { Id = 2, Name = "Key of Apollo", ItemId = 2911, Color = new Rgb(0xFF, 0xA5, 0x00), MaxLevel = 9 },
+            new GemEntry { Id = 2, Name = "Key of Apollo", ItemId = 2911, Color = new Rgb(0xFF, 0xA5, 0x00) },
             new GemEntry
             {
-                Id = 3, Name = "Broken Gem", ItemId = 6817, Color = new Rgb(0xFF, 0xA5, 0x00), MaxLevel = 3,
-                Bonus = new GemBonus { Text = "Agility +", PerLevel = 2 },
+                Id = 10, Name = "Gem of Striking", ItemId = 861, Color = new Rgb(0xEB, 0x4E, 0x68),
+                Bonus = new Dictionary<CharacterStat, ItemStatBonus>
+                {
+                    [CharacterStat.Accuracy] = new() { Min = 5, Max = 5 },
+                },
+            },
+            new GemEntry
+            {
+                Id = 90, Name = "Test Gem of Many Stats", ItemId = 9900, Color = new Rgb(0x71, 0x58, 0xE2),
+                Bonus = new Dictionary<CharacterStat, ItemStatBonus>
+                {
+                    [CharacterStat.MinAttack] = new() { Min = 2, Max = 2 },
+                    [CharacterStat.MaxAttack] = new() { Min = 2, Max = 3 },
+                    [CharacterStat.CriticalChance] = new() { Min = 0.1f, Max = 0.1f },
+                },
             },
         ]),
         new JobTable([
@@ -60,13 +77,13 @@ public class ItemTooltipMapperTests
 
     private static readonly ItemEntry Sword = new()
     {
-        Id = 1, Name = "Short Sword", TypeId = 1, EquipSlots = [9, 6], Tradeable = true, Discardable = true,
-        Deletable = true, MaxStackSize = 1, Price = 1015, RequiredLevel = 10, AllowedJobIds = [1, 8], AllowedCharacterIds = [1, 2],
+        Id = 1, Name = "Short Sword", TypeId = 1, EquipSlots = [9, 6], CanTrade = true, CanThrow = true,
+        CanDelete = true, MaxStackSize = 1, Price = 1015, RequiredLevel = 10, RequiredJobIds = [1, 8], RequiredCharacterIds = [1, 2],
         Stats = new Dictionary<CharacterStat, ItemStatBonus>
         {
             [CharacterStat.Strength] = new() { Min = 2, Max = 10 },
-            [CharacterStat.AttackSpeed] = new() { Percent = 5f },
-            [CharacterStat.Luck] = new() { Percent = 1.5f },
+            [CharacterStat.AttackSpeed] = new() { Percent = 0.05f },
+            [CharacterStat.Luck] = new() { Percent = 0.015f },
             [CharacterStat.MinAttack] = new() { Min = 30, Max = 58 },
             [CharacterStat.MaxAttack] = new() { Min = 38, Max = 70 },
         },
@@ -74,8 +91,8 @@ public class ItemTooltipMapperTests
 
     private static readonly ItemEntry Gloves = new()
     {
-        Id = 2, Name = "Leather Gloves", TypeId = 23, EquipSlots = [3], Tradeable = true, Discardable = true,
-        Deletable = true, MaxStackSize = 1,
+        Id = 2, Name = "Leather Gloves", TypeId = 23, EquipSlots = [3], CanTrade = true, CanThrow = true,
+        CanDelete = true, MaxStackSize = 1,
         Stats = new Dictionary<CharacterStat, ItemStatBonus>
         {
             [CharacterStat.Defense] = new() { Min = 4, Max = 6 },
@@ -85,7 +102,7 @@ public class ItemTooltipMapperTests
 
     private static readonly ItemEntry Ring = new()
     {
-        Id = 3, Name = "Final Perseverance", TypeId = 26, EquipSlots = [7, 8], Tradeable = true, Deletable = true,
+        Id = 3, Name = "Final Perseverance", TypeId = 26, EquipSlots = [7, 8], CanTrade = true, CanDelete = true,
         MaxStackSize = 1,
     };
 
@@ -96,8 +113,8 @@ public class ItemTooltipMapperTests
 
     private static readonly ItemEntry Potion = new()
     {
-        Id = 1847, Name = "Elven Fruit", TypeId = 31, EquipSlots = [-1], Tradeable = true, Discardable = true,
-        Deletable = true, MaxStackSize = 99, Price = 50, Description = "Restores 150 SP.",
+        Id = 1847, Name = "Elven Fruit", TypeId = 31, CanTrade = true, CanThrow = true,
+        CanDelete = true, MaxStackSize = 99, Price = 50, Description = "Restores 150 SP.",
     };
 
     private static readonly ItemEntry FieryGem = new()
@@ -163,12 +180,27 @@ public class ItemTooltipMapperTests
     [Test]
     public void A_gem_lists_its_bonus_at_its_own_level_and_the_two_levels_on_each_side()
     {
-        Assert.That(Map(FieryGem, BuildItem(FieryGem, maxEnergy: 4)).GemLevels, Is.EqualTo(new[]
+        Assert.That(Map(FieryGem, BuildItem(FieryGem, maxEnergy: 4)).GemLevels.Select(LadderLineOf), Is.EqualTo(new[]
         {
-            new ItemGemLevel(2, "Attack +8", false), new ItemGemLevel(3, "Attack +12", false),
-            new ItemGemLevel(4, "Attack +16", true), new ItemGemLevel(5, "Attack +20", false),
-            new ItemGemLevel(6, "Attack +24", false),
-        }));
+            new LadderLine(2, "inventory.row.attack +8", false), new LadderLine(3, "inventory.row.attack +12", false),
+            new LadderLine(4, "inventory.row.attack +16", true), new LadderLine(5, "inventory.row.attack +20", false),
+            new LadderLine(6, "inventory.row.attack +24", false),
+        }), "an equal min and max attack bonus is one attack line");
+    }
+
+    [Test]
+    public void A_gem_bonus_line_names_each_stat_with_its_localized_name()
+    {
+        var gemOfStriking = new ItemEntry { Id = 861, Name = "Gem of Striking", TypeId = 49 };
+        var aura = new ItemEntry { Id = 9900, Name = "Test Gem of Many Stats", TypeId = 49 };
+
+        Assert.That(BonusLinesOf(Map(gemOfStriking, BuildItem(gemOfStriking, maxEnergy: 1)).GemLevels[0].Bonuses),
+            Is.EqualTo(new[] { new BonusLine("inventory.stat.accuracy", "+5") }));
+        Assert.That(BonusLinesOf(Map(aura, BuildItem(aura, maxEnergy: 1)).GemLevels[1].Bonuses), Is.EqualTo(new[]
+        {
+            new BonusLine("inventory.stat.min-attack", "+4"), new BonusLine("inventory.stat.max-attack", "+4"),
+            new BonusLine("inventory.stat.critical-chance", "+20%"),
+        }), "a min and max attack bonus that differ stay two lines");
     }
 
     [TestCase(1, 1, 5)]
@@ -181,15 +213,6 @@ public class ItemTooltipMapperTests
 
         Assert.That(levels.Select(gemLevel => gemLevel.Level), Is.EqualTo(Enumerable.Range(first, last - first + 1)));
         Assert.That(levels.Single(gemLevel => gemLevel.IsCurrent).Level, Is.EqualTo(level));
-    }
-
-    [Test]
-    public void A_gem_with_fewer_than_five_levels_lists_them_all()
-    {
-        var brokenGem = new ItemEntry { Id = 6817, Name = "Broken Gem", TypeId = 49 };
-
-        Assert.That(Map(brokenGem, BuildItem(brokenGem, maxEnergy: 2)).GemLevels.Select(level => level.Level),
-            Is.EqualTo(new[] { 1, 2, 3 }));
     }
 
     [Test]
@@ -216,7 +239,7 @@ public class ItemTooltipMapperTests
     public void A_fairy_shows_its_stamina_and_its_growth_and_its_level_is_the_sum_of_its_attributes()
     {
         var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 59, EquipSlots = [16] };
-        var stats = new Dictionary<CharacterStat, int>
+        var stats = new Dictionary<CharacterStat, float>
         {
             [CharacterStat.Strength] = 3, [CharacterStat.Agility] = 1, [CharacterStat.Spirit] = 2,
         };
@@ -237,7 +260,7 @@ public class ItemTooltipMapperTests
     {
         var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 59, EquipSlots = [16] };
         var item = new BagItem(fairy.Id, 0, 1, 500, 500, 240, 240, 0, true, true, false, 0, 0, 0,
-            new Dictionary<CharacterStat, int>());
+            new Dictionary<CharacterStat, float>());
 
         Assert.That(Map(fairy, item).Rows[1], Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.growth"), "240 / 240", ItemRowKind.FullGrowth)));
         Assert.That(Map(fairy, item).Level, Is.Null, "a fairy with no attributes shows no level");
@@ -279,8 +302,8 @@ public class ItemTooltipMapperTests
     {
         var robe = new ItemEntry
         {
-            Id = 5341, Name = "Robe of the Chilling Heart", TypeId = 22, EquipSlots = [21], AllowedCharacterIds = [1, 3],
-            RequiredLevel = 40, AllowedJobIds = [8],
+            Id = 5341, Name = "Robe of the Chilling Heart", TypeId = 22, EquipSlots = [21], RequiredCharacterIds = [1, 3],
+            RequiredLevel = 40, RequiredJobIds = [8],
             Stats = new Dictionary<CharacterStat, ItemStatBonus> { [CharacterStat.Defense] = new() { Min = 9 } },
         };
         var worn = BuildItem(robe, durability: 500, maxDurability: 500, maxEnergy: 0, instanceParameter: 5);
@@ -300,7 +323,7 @@ public class ItemTooltipMapperTests
     {
         var mapper = new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
             new JobTable([]), Characters("Captain Lance", "Carsise", "Lady Phyllis"));
-        var robe = new ItemEntry { Id = 5341, TypeId = 22, EquipSlots = [21], AllowedCharacterIds = [1, 3] };
+        var robe = new ItemEntry { Id = 5341, TypeId = 22, EquipSlots = [21], RequiredCharacterIds = [1, 3] };
 
         var description = mapper.Map(robe, BuildItem(robe), ItemPlace.Bag, Wearer, Now);
 
@@ -343,7 +366,7 @@ public class ItemTooltipMapperTests
     [Test]
     public void An_instance_stat_replaces_the_table_value_of_that_stat()
     {
-        var sword = BuildItem(Sword, stats: new Dictionary<CharacterStat, int>
+        var sword = BuildItem(Sword, stats: new Dictionary<CharacterStat, float>
         {
             [CharacterStat.MinAttack] = 44, [CharacterStat.MaxAttack] = 61, [CharacterStat.Strength] = 7,
             [CharacterStat.DodgeRate] = -2,
@@ -354,6 +377,27 @@ public class ItemTooltipMapperTests
         Assert.That(rows[0], Is.EqualTo(new ItemRow(new LocalizedText("inventory.row.attack"), "44 – 61", ItemRowKind.Stat)));
         Assert.That(rows.Where(row => row.Kind == ItemRowKind.Bonus).Select(row => (row.Label.Key, row.Value)), Is.EqualTo(
             new[] { ("inventory.stat.luck", "+1.5%"), ("inventory.stat.attack-speed", "+5%"), ("inventory.stat.strength", "+7"), ("inventory.stat.dodge-rate", "-2") }));
+    }
+
+    [Test]
+    public void A_flat_stat_shows_in_metres_and_a_chance_in_percent()
+    {
+        var boots = new ItemEntry
+        {
+            Id = 4, Name = "Swift Boots", TypeId = 31,
+            Stats = new Dictionary<CharacterStat, ItemStatBonus>
+            {
+                [CharacterStat.AttackRange] = new() { Min = 1.5f },
+                [CharacterStat.CriticalChance] = new() { Min = 0.05f },
+                [CharacterStat.DropChanceBonus] = new() { Min = 0.02f },
+                [CharacterStat.MoveSpeed] = new() { Min = 0.4f, Percent = 0.05f },
+            },
+        };
+
+        Assert.That(Map(boots, BuildItem(boots)).Rows.Select(row => row.Value), Is.EqualTo(new[]
+        {
+            "+5%", "+1.5", "+5%", "+2%", "+0.4",
+        }), "range in metres, move speed in m/s, chances in percent");
     }
 
     [Test]
@@ -436,7 +480,8 @@ public class ItemTooltipMapperTests
         var description = Map(Sword, sword);
 
         Assert.That(description.Sockets, Has.Count.EqualTo(2));
-        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF), "Attack +12");
+        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF),
+            [new BonusLine("inventory.row.attack", "+12")]);
         Assert.That(description.Sockets[1], Is.Null);
         Assert.That(description.Name, Is.EqualTo("Short Sword +3"), "the gem levels add up to the forge level");
     }
@@ -449,8 +494,9 @@ public class ItemTooltipMapperTests
         var description = Map(Sword, sword);
 
         Assert.That(description.Sockets, Has.Count.EqualTo(3));
-        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF), "Attack +12");
-        AssertSocket(description.Sockets[1], level: 1, name: "Key of Apollo", new Color(0xFFA500FF), null);
+        AssertSocket(description.Sockets[0], level: 3, name: "Fiery Gem", new Color(0xF6D243FF),
+            [new BonusLine("inventory.row.attack", "+12")]);
+        AssertSocket(description.Sockets[1], level: 1, name: "Key of Apollo", new Color(0xFFA500FF), []);
         Assert.That(description.Sockets[2], Is.Null);
         Assert.That(description.Name, Is.EqualTo("Short Sword +4"));
     }
@@ -545,7 +591,7 @@ public class ItemTooltipMapperTests
         Assert.That(Map(Potion, BuildItem(Potion)).Expiry, Is.Null, "expiration 0 is no expiration");
     }
 
-    private static void AssertSocket(ItemSocket? socket, int level, string name, Color color, string? bonus)
+    private static void AssertSocket(ItemSocket? socket, int level, string name, Color color, BonusLine[] bonuses)
     {
         Assert.That(socket, Is.Not.Null);
         Assert.That(socket!.Name.Key, Is.EqualTo("inventory.tooltip.socket-gem"));
@@ -554,8 +600,23 @@ public class ItemTooltipMapperTests
             ["level"] = level, ["name"] = name,
         }));
         Assert.That(socket.Color, Is.EqualTo(color));
-        Assert.That(socket.Bonus, Is.EqualTo(bonus));
+        Assert.That(BonusLinesOf(socket.Bonuses), Is.EqualTo(bonuses));
     }
+
+    private static BonusLine[] BonusLinesOf(IReadOnlyList<ItemRow> bonuses)
+    {
+        return bonuses.Select(bonus => new BonusLine(bonus.Label.Key, bonus.Value)).ToArray();
+    }
+
+    private static LadderLine LadderLineOf(ItemGemLevel gemLevel)
+    {
+        return new LadderLine(gemLevel.Level,
+            string.Join(", ", gemLevel.Bonuses.Select(bonus => $"{bonus.Label.Key} {bonus.Value}")), gemLevel.IsCurrent);
+    }
+
+    private record BonusLine(string StatKey, string Value);
+
+    private record LadderLine(int Level, string Bonus, bool IsCurrent);
 
     private static ItemDescription Map(ItemEntry item, BagItem instance, ItemPlace place = ItemPlace.Bag,
         CharacterState? wearer = null)
@@ -565,10 +626,10 @@ public class ItemTooltipMapperTests
 
     private static BagItem BuildItem(ItemEntry item, int count = 1, int needLevel = 0, int durability = 0,
         int maxDurability = 0, int maxEnergy = 0, bool isTradable = true, bool isLocked = false, int expiration = 0,
-        int forgeParameter = 0, int instanceParameter = 0, Dictionary<CharacterStat, int>? stats = null)
+        int forgeParameter = 0, int instanceParameter = 0, Dictionary<CharacterStat, float>? stats = null)
     {
         return new BagItem(item.Id, needLevel, count, durability, maxDurability, 0, maxEnergy, 0, true, isTradable,
-            isLocked, expiration, forgeParameter, instanceParameter, stats ?? new Dictionary<CharacterStat, int>());
+            isLocked, expiration, forgeParameter, instanceParameter, stats ?? new Dictionary<CharacterStat, float>());
     }
 
     private static CharacterState BuildWearer(int typeId, int level, int job)

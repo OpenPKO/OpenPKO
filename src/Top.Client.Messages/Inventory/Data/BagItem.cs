@@ -18,5 +18,5 @@ namespace Top.Client.Messages.Inventory.Data
         int Expiration,
         int ForgeParameter,
         int InstanceParameter,
-        IReadOnlyDictionary<CharacterStat, int> InstanceStats);
+        IReadOnlyDictionary<CharacterStat, float> InstanceStats);
 }
