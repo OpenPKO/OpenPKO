@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Characters
+namespace Top.Contracts.Tables.Characters.Bodies
 {
     public enum CharacterKind
     {

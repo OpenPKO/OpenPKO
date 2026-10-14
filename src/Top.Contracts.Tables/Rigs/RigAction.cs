@@ -7,6 +7,6 @@ namespace Top.Contracts.Tables.Rigs
         [JsonProperty("id")] public int Id;
         [JsonProperty("stance", NullValueHandling = NullValueHandling.Ignore)] public Stance? Stance;
         [JsonProperty("clip")] public string Clip;
-        [JsonProperty("events", NullValueHandling = NullValueHandling.Ignore)] public RigEvent[] Events;
+        [JsonProperty("events", NullValueHandling = NullValueHandling.Ignore)] public AnimationEvent[] Events;
     }
 }

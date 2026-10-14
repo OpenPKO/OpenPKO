@@ -6,9 +6,9 @@ namespace Top.Contracts.Tables.Items
     {
         [JsonProperty("name")] public string Name;
         [JsonProperty("itemId")] public int ItemId;
-        [JsonProperty("color")] public int Color;
+        [JsonProperty("color")] public Rgb Color;
         [JsonProperty("bonus")] public GemBonus Bonus;
-        [JsonProperty("fits")] public int[] Fits = new int[0];
+        [JsonProperty("allowedItemTypeIds")] public int[] AllowedItemTypeIds = new int[0];
         [JsonProperty("maxLevel")] public int MaxLevel;
     }
 }

@@ -79,10 +79,10 @@ public partial class MapViewer : Node3D
             return;
         }
 
-        var start = Map.Entry;
-        var ground = Mathf.Max(Map.Grid.HeightAt(start.StartX, start.StartY), 0f);
-        var eye = MapSpace.ToWorld(start.StartX, start.StartY, ground + EyeHeight);
+        var start = Map.Entry.StartPosition;
+        var ground = Mathf.Max(Map.Grid.HeightAt(start.X, start.Y), 0f);
+        var eye = MapSpace.ToWorld(start.X, start.Y, ground + EyeHeight);
 
-        Camera.PointAt(eye, MapSpace.ToWorld(start.StartX + 20f, start.StartY + 20f, ground));
+        Camera.PointAt(eye, MapSpace.ToWorld(start.X + 20f, start.Y + 20f, ground));
     }
 }

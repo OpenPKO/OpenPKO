@@ -27,7 +27,7 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
         return area switch
         {
             null => null,
-            { IsCity: true } => ZoneType.City,
+            { Kind: AreaKind.City } => ZoneType.City,
             _ => ZoneType.Field
         };
     }

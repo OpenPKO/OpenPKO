@@ -21,7 +21,7 @@ namespace Top.Contracts.Tables.Tests
             var entries = Read("""
                 [
                   { "id": 5, "texturePath": "textures/terrain/grass05.png", "leavesFootprints": true },
-                  { "id": 22, "texturePath": "textures/terrain/brick06.png", "type": 3 }
+                  { "id": 22, "texturePath": "textures/terrain/brick06.png", "editorCategory": 3 }
                 ]
                 """);
 
@@ -29,8 +29,8 @@ namespace Top.Contracts.Tables.Tests
             Assert.That(entries[0].Id, Is.EqualTo(5));
             Assert.That(entries[0].TexturePath, Is.EqualTo("textures/terrain/grass05.png"));
             Assert.That(entries[0].LeavesFootprints, Is.True);
-            Assert.That(entries[0].Type, Is.EqualTo(0), "an absent type reads as zero");
-            Assert.That(entries[1].Type, Is.EqualTo(3));
+            Assert.That(entries[0].EditorCategory, Is.EqualTo(0), "an absent editor category reads as zero");
+            Assert.That(entries[1].EditorCategory, Is.EqualTo(3));
             Assert.That(entries[1].LeavesFootprints, Is.False);
         }
     }

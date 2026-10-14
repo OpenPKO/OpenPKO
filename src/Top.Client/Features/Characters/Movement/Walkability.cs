@@ -1,9 +1,10 @@
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Client.Features.Characters.Movement;
 
-public class Walkability(MapGrid mapGrid, CharacterControlType controlType, Territory territory)
+public class Walkability(MapGrid mapGrid, CharacterControlType controlType, MovementTerrain movementTerrain)
 {
     private const ushort LandRegion = 0x1;
 
@@ -28,16 +29,16 @@ public class Walkability(MapGrid mapGrid, CharacterControlType controlType, Terr
 
     private bool IsMoveAllowed(ushort region)
     {
-        return IsTerritoryAllowed(region) && ((region & NotFightRegion) == 0 || !IsMonster(controlType));
+        return IsMovementTerrainAllowed(region) && ((region & NotFightRegion) == 0 || !IsMonster(controlType));
     }
 
-    private bool IsTerritoryAllowed(ushort region)
+    private bool IsMovementTerrainAllowed(ushort region)
     {
-        return territory switch
+        return movementTerrain switch
         {
-            Territory.Any => true,
-            Territory.Land => (region & (LandRegion | BridgeRegion)) != 0,
-            Territory.Sea => (region & LandRegion) == 0,
+            MovementTerrain.Any => true,
+            MovementTerrain.Land => (region & (LandRegion | BridgeRegion)) != 0,
+            MovementTerrain.Sea => (region & LandRegion) == 0,
             _ => false
         };
     }

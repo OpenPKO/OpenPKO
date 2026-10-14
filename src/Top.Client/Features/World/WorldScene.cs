@@ -28,6 +28,7 @@ using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
+using Top.Contracts;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.World;
 using Top.Logging;
@@ -285,10 +286,9 @@ public partial class WorldScene : Node
         var areaTable = await _content.TableReader.ReadAreas(cancellationToken);
 
         var jobTable = await _content.TableReader.ReadJobs(cancellationToken);
-        var portraitCameraTable = await _content.TableReader.ReadPortraitCameras(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await _content.TableReader.ReadItemTypes(cancellationToken),
             await _content.TableReader.ReadItemPrefixes(cancellationToken),
-            await _content.TableReader.ReadGems(cancellationToken), jobTable);
+            await _content.TableReader.ReadGems(cancellationToken), jobTable, characterTable);
 
         var spawnPoint = new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
 
@@ -305,7 +305,7 @@ public partial class WorldScene : Node
 
         Map.SetStreamingCenter(player.Position);
 
-        var walkability = new Walkability(Map.Grid, player.State.ControlType, (Territory)player.Entry.Territory);
+        var walkability = new Walkability(Map.Grid, player.State.ControlType, player.Entry.Movement.Terrain);
 
         _predictedMotion = new PredictedMotion(player, _connection, new Pathfinder(walkability));
         _walkability = walkability;
@@ -315,7 +315,7 @@ public partial class WorldScene : Node
 
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate);
 
-        Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable, portraitCameraTable,
+        Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable,
             _content.ModelFactory, rigTable, _localizer);
         Hud.SetPlayer(player.State);
         Hud.ShowInventory(_inventory);

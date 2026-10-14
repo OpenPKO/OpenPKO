@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Top.Contracts;
 using Top.Conversion.Models;
 using Top.Conversion.Models.Gltf;
 using Top.Conversion.Textures;
@@ -11,8 +12,8 @@ using Top.Legacy.MindPower;
 using Top.Legacy.MindPower.Animation;
 using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Records;
-using BoatSlots = Top.Contracts.Tables.Characters.BoatSlots;
-using TowerSlots = Top.Contracts.Tables.Characters.TowerSlots;
+using BoatSlots = Top.Contracts.Tables.Characters.Bodies.BoatSlots;
+using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
 
 namespace Top.Conversion.Pipeline
 {
@@ -202,7 +203,9 @@ namespace Top.Conversion.Pipeline
 
             var parts = new List<ItemResult>();
 
-            foreach (var itemId in ClientTables.SelectDefaultItems(row).Where(itemId => itemId != 0))
+            foreach (var itemId in ClientTables.SelectDefaultItemIds(row)
+                         .Where(item => item.Key is not (EquipmentSlot.LeftHand or EquipmentSlot.RightHand))
+                         .Select(item => item.Value))
             {
                 if (_tables.Items == null || !_tables.Items.TryGetById(itemId, out var item))
                 {

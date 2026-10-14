@@ -27,7 +27,21 @@ namespace Top.Legacy.Tables.Records
     {
         None = 0,
         AttackPassive = 1,
-        AttackActive = 2,
+        Flee = 2,
+        MoveToHost = 4,
+        AttackReactive = 5,
+        AttackActive = 10,
+        AttackActiveFlee = 11,
+        PhantomBaron = 21,
+        DemonFlame = 22,
+        EvilBeast = 23,
+        Tyran = 24,
+        Phoenix = 25,
+        Despair = 26,
+        Drakan = 27,
+        Tidal = 28,
+        Hardin = 29,
+        Kara = 30,
     }
 
     public class CharacterInfoRecord : TableRecord
@@ -146,6 +160,5 @@ namespace Top.Legacy.Tables.Records
         public int TSpri;
         public int TScsm;
         public System.Numerics.Vector3 Scaling;
-        public bool IsUseByQuest;
     }
 }

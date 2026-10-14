@@ -8,27 +8,26 @@ namespace Top.Contracts.Tables.Items
     {
         [JsonProperty("name")] public string Name;
         [JsonProperty("iconPath")] public string IconPath;
-        [JsonProperty("type")] public int Type;
-        [JsonProperty("equipLinks")] public int[] EquipLinks;
+        [JsonProperty("typeId")] public int TypeId;
+        [JsonProperty("equipSlots")] public int[] EquipSlots;
         [JsonProperty("modelPaths")] public Dictionary<int, string> ModelPaths;
         [JsonProperty("tradeable")] public bool Tradeable;
         [JsonProperty("pickable")] public bool Pickable;
         [JsonProperty("discardable")] public bool Discardable;
         [JsonProperty("deletable")] public bool Deletable;
-        [JsonProperty("stackLimit")] public int StackLimit;
+        [JsonProperty("maxStackSize")] public int MaxStackSize;
         [JsonProperty("price")] public int Price;
         [JsonProperty("requiredLevel")] public int RequiredLevel;
-        [JsonProperty("jobs")] public int[] Jobs = new int[0];
-        [JsonProperty("bodies")] public int[] Bodies = new int[0];
-        [JsonProperty("needLinks")] public int[] NeedLinks = new int[0];
+        [JsonProperty("allowedJobIds")] public int[] AllowedJobIds = new int[0];
+        [JsonProperty("allowedCharacterIds")] public int[] AllowedCharacterIds = new int[0];
+        [JsonProperty("occupiedSlots")] public int[] OccupiedSlots = new int[0];
         [JsonProperty("stats")] public Dictionary<CharacterStat, ItemStatBonus> Stats =
             new Dictionary<CharacterStat, ItemStatBonus>();
         [JsonProperty("durability")] public ItemRange Durability = new ItemRange();
         [JsonProperty("energy")] public ItemRange Energy = new ItemRange();
-        [JsonProperty("sockets")] public int Sockets;
-        [JsonProperty("forgeLevel")] public int ForgeLevel;
-        [JsonProperty("forgeCap")] public int ForgeCap;
-        [JsonProperty("scriptEffect")] public string ScriptEffect;
+        [JsonProperty("maxSockets")] public int MaxSockets;
+        [JsonProperty("forge")] public ItemForge Forge = new ItemForge();
+        [JsonProperty("useScript")] public string UseScript;
         [JsonProperty("description")] public string Description;
         [JsonProperty("cooldown")] public float Cooldown;
 
@@ -37,9 +36,9 @@ namespace Top.Contracts.Tables.Items
             return ModelPaths != null && ModelPaths.TryGetValue(rigId, out var modelPath) ? modelPath : null;
         }
 
-        public bool CanEquipAt(int link)
+        public bool CanEquipAt(int slot)
         {
-            return EquipLinks != null && Array.IndexOf(EquipLinks, link) >= 0;
+            return EquipSlots != null && Array.IndexOf(EquipSlots, slot) >= 0;
         }
     }
 }

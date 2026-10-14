@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Top.Contracts.Tables.Rigs
 {
-    public class RigEvent
+    public class AnimationEvent
     {
         public const string Begin = "begin";
         public const string End = "end";

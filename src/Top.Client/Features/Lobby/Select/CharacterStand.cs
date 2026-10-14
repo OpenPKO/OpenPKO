@@ -19,8 +19,6 @@ public partial class CharacterStand : StaticBody3D
 
     private const uint DefaultLayers = 1;
 
-    private const float CentimetersPerMeter = 100f;
-
     private static readonly StringName AmbientTint = "ambient_tint";
 
     private static readonly Color Lit = new Color(1f, 1f, 1f);
@@ -103,12 +101,12 @@ public partial class CharacterStand : StaticBody3D
 
         Shape.Shape = new CapsuleShape3D
         {
-            Height = entry.Height,
-            Radius = Mathf.Min(entry.Radius / CentimetersPerMeter, entry.Height / 2f),
+            Height = entry.Size.Height,
+            Radius = Mathf.Min(entry.Size.Radius, entry.Size.Height / 2f),
         };
-        Shape.Position = Vector3.Up * (entry.Height / 2f);
+        Shape.Position = Vector3.Up * (entry.Size.Height / 2f);
 
-        Occupy(characterSlot, entry.Height);
+        Occupy(characterSlot, entry.Size.Height);
         Deselect();
     }
 

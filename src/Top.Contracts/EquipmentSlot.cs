@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Inventory.Data
+namespace Top.Contracts
 {
     public enum EquipmentSlot
     {

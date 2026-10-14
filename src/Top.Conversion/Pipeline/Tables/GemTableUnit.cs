@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Top.Contracts;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Items;
 using Top.Legacy.Tables.Records;
@@ -41,9 +42,9 @@ namespace Top.Conversion.Pipeline.Tables
                 Id = stone.Id,
                 Name = stone.Name,
                 ItemId = stone.ItemId,
-                Color = stone.ItemRgb,
+                Color = new Rgb((byte)(stone.ItemRgb >> 16), (byte)(stone.ItemRgb >> 8), (byte)stone.ItemRgb),
                 Bonus = SelectBonus(stone),
-                Fits = stone.EquipPositions?.Where(type => type > 0).ToArray() ?? [],
+                AllowedItemTypeIds = stone.EquipPositions?.Where(type => type > 0).ToArray() ?? [],
                 MaxLevel = maxLevel,
             };
         }

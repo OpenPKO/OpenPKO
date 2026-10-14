@@ -731,7 +731,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(equipment[(int)EquipmentSlot.Body]!.ItemId, Is.EqualTo(4308));
             Assert.That(equipment[(int)EquipmentSlot.Shoes]!.ItemId, Is.EqualTo(4310));
             Assert.That(equipment[(int)EquipmentSlot.RightHand]!.ItemId, Is.EqualTo(9));
-            Assert.That(equipment[(int)EquipmentSlot.RightHand]!.MaxDurability, Is.EqualTo(10_000));
+            Assert.That(equipment[(int)EquipmentSlot.RightHand]!.MaxDurability, Is.EqualTo(200));
             Assert.That(equipment[(int)EquipmentSlot.LeftHand], Is.Null,
                 "the server marks the left hand with item 9999, which is not an item");
             Assert.That(equipment.Count(item => item != null), Is.EqualTo(4));
@@ -782,7 +782,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(item.IsLocked, Is.True, "a lock value that is not 0 locks the item");
             Assert.That(item.NeedLevel, Is.EqualTo(10));
             Assert.That(item.Count, Is.EqualTo(1));
-            Assert.That((item.Durability, item.MaxDurability), Is.EqualTo((9_000, 10_000)));
+            Assert.That((item.Durability, item.MaxDurability), Is.EqualTo((180, 200)), "the server sends 1/50 of a point");
             Assert.That((item.Energy, item.MaxEnergy), Is.EqualTo((120, 3_450)));
             Assert.That(item.ForgeLevel, Is.EqualTo(2));
             Assert.That(item.IsValid, Is.True);

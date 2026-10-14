@@ -31,8 +31,6 @@ public partial class HudScreen : Screen
 
     private CharacterTable _characterTable = null!;
 
-    private PortraitCameraTable _portraitCameraTable = null!;
-
     private ModelFactory _modelFactory = null!;
 
     private RigTable _rigTable = null!;
@@ -96,18 +94,17 @@ public partial class HudScreen : Screen
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
-        CharacterTable characters, PortraitCameraTable portraitCameras, ModelFactory modelFactory, RigTable rigs,
+        CharacterTable characters, ModelFactory modelFactory, RigTable rigs,
         Localizer localizer)
     {
         _jobTable = jobs;
         _characterTable = characters;
-        _portraitCameraTable = portraitCameras;
         _modelFactory = modelFactory;
         _rigTable = rigs;
         _itemTable = items;
         _localizer = localizer;
 
-        PlayerFrame.Setup(characters, portraitCameras, modelFactory, rigs, items, localizer);
+        PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
     }
@@ -233,7 +230,7 @@ public partial class HudScreen : Screen
         }
 
         frame = PartyFrameScene.Instantiate<PartyFrame>();
-        frame.Setup(_characterTable, _portraitCameraTable, _modelFactory, _rigTable, _itemTable,
+        frame.Setup(_characterTable, _modelFactory, _rigTable, _itemTable,
             _localizer);
 
         PartyFrames.AddChild(frame);

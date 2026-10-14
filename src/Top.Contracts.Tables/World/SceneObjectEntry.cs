@@ -8,14 +8,12 @@ namespace Top.Contracts.Tables.World
         [JsonProperty("modelPath")] public string ModelPath;
         [JsonProperty("displayName")] public string DisplayName;
         [JsonProperty("kind")] public SceneObjectKind Kind;
-        [JsonProperty("attachEffectId")] public int AttachEffectId;
-        [JsonProperty("enableEnvLight")] public bool EnableEnvLight;
-        [JsonProperty("enablePointLight")] public bool EnablePointLight;
-        [JsonProperty("style")] public int Style;
+        [JsonProperty("enableDirectionalLight")] public bool EnableDirectionalLight;
+        [JsonProperty("enablePointLights")] public bool EnablePointLights;
+        [JsonProperty("editorCategory")] public int EditorCategory;
         [JsonProperty("flag")] public int Flag;
-        [JsonProperty("sizeFlag")] public int SizeFlag;
-        [JsonProperty("shadeFlag")] public bool ShadeFlag;
-        [JsonProperty("isReallyBig")] public bool IsReallyBig;
+        [JsonProperty("usesAreaAmbientColor")] public bool UsesAreaAmbientColor;
+        [JsonProperty("usesTerrainColor")] public bool UsesTerrainColor;
     }
 
 
@@ -39,13 +37,18 @@ namespace Top.Contracts.Tables.World
 
     public class SoundEntry : SceneObjectEntry
     {
-        [JsonProperty("sound")] public string Sound;
-        [JsonProperty("distance")] public int Distance;
+        [JsonProperty("soundPath")] public string SoundPath;
+        [JsonProperty("maxDistance")] public float MaxDistance;
     }
 
     public class FadeEntry : SceneObjectEntry
     {
-        [JsonProperty("sequence")] public int[] Sequence;
-        [JsonProperty("coefficient")] public float Coefficient;
+        [JsonProperty("fade")] public SceneObjectFade Fade;
+    }
+
+    public class SceneObjectFade
+    {
+        [JsonProperty("meshIndices")] public int[] MeshIndices;
+        [JsonProperty("minOpacity")] public float MinOpacity;
     }
 }

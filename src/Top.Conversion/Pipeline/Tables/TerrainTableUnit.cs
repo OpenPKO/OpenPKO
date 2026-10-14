@@ -31,7 +31,7 @@ namespace Top.Conversion.Pipeline.Tables
                 TexturePath = !string.IsNullOrEmpty(row.Name)
                     ? OutputPaths.TextureContentPath(TextureKind, row.Name)
                     : null,
-                Type = row.Type,
+                EditorCategory = row.Type,
                 LeavesFootprints = row.LeavesFootprints,
             };
         }

@@ -9,17 +9,17 @@ namespace Top.Conversion.Pipeline
 {
     /// <summary>
     /// The key frames of a pose as events of its logical action, named after
-    /// that action. An action the names do not cover gets <see cref="RigEvent.Mark"/>.
+    /// that action. An action the names do not cover gets <see cref="AnimationEvent.Mark"/>.
     /// </summary>
-    public static class ActionEvents
+    public static class AnimationEvents
     {
         private const int SecondsDecimals = 3;
 
-        public static RigEvent[] FromKeyFrames(string owner, int action, CharacterAction pose)
+        public static AnimationEvent[] FromKeyFrames(string owner, int action, CharacterAction pose)
         {
             var events = pose.KeyFrames
                 .Where(frame => IsInRange(owner, pose, frame))
-                .Select(frame => new RigEvent { Name = NameFor(action), Time = ToSeconds(frame - pose.StartFrame) })
+                .Select(frame => new AnimationEvent { Name = NameFor(action), Time = ToSeconds(frame - pose.StartFrame) })
                 .ToArray();
 
             return events.Length > 0 ? events : null;
@@ -29,14 +29,14 @@ namespace Top.Conversion.Pipeline
         {
             return action switch
             {
-                5 or 6 => RigEvent.Footstep,
-                >= 7 and <= 15 or 40 or 41 => RigEvent.Hit,
-                28 => RigEvent.Mine,
-                29 => RigEvent.Gather,
-                17 => RigEvent.Death,
-                1 or 4 => RigEvent.Breath,
-                38 => RigEvent.Beat,
-                _ => RigEvent.Mark,
+                5 or 6 => AnimationEvent.Footstep,
+                >= 7 and <= 15 or 40 or 41 => AnimationEvent.Hit,
+                28 => AnimationEvent.Mine,
+                29 => AnimationEvent.Gather,
+                17 => AnimationEvent.Death,
+                1 or 4 => AnimationEvent.Breath,
+                38 => AnimationEvent.Beat,
+                _ => AnimationEvent.Mark,
             };
         }
 

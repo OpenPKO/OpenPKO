@@ -27,7 +27,7 @@ namespace Top.Client.Tests.Features.Maps
 
             var map = new MapEntry { Id = 1, Name = "garner", DisplayName = "Ascaron" };
             var areas = new AreaTable([
-                new AreaEntry { Id = 1, Name = "Argent City", IsCity = true },
+                new AreaEntry { Id = 1, Name = "Argent City", Kind = AreaKind.City },
                 new AreaEntry { Id = 2, Name = "Andes Forest Haven" },
                 new AreaEntry { Id = 3 }
             ]);

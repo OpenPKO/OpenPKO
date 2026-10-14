@@ -69,7 +69,7 @@ namespace Top.Conversion.Pipeline.Tables
             [99] = "Lottery ticket",
         };
 
-        public string Name => "itemtypes";
+        public string Name => "item-types";
 
         public string Path => ItemTypeTable.Path;
 

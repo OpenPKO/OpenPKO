@@ -5,6 +5,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
@@ -31,7 +32,7 @@ public partial class Character : Node3D
     private ShipPartTable _shipPartTable = null!;
 
     [Signal]
-    public delegate void ActionEventEventHandler(int action, string name);
+    public delegate void AnimationEventEventHandler(int action, string name);
 
     public CharacterState State { get; private set; } = null!;
 
@@ -57,11 +58,11 @@ public partial class Character : Node3D
 
         character._body = character.LoadBody(modelFactory, rigTable, itemTable);
         character._body.Root.Name = BodyName;
-        character._body.ActionEvent += (action, name) =>
-            character.EmitSignal(SignalName.ActionEvent, action, name);
+        character._body.AnimationEvent += (action, name) =>
+            character.EmitSignal(SignalName.AnimationEvent, action, name);
         character.AddChild(character._body.Root);
 
-        nameplate.Position = Vector3.Up * entry.Height;
+        nameplate.Position = Vector3.Up * entry.Size.Height;
         character.AddChild(nameplate);
 
         character.Motion = CharacterMotion.Create(character, mapGrid);
@@ -157,22 +158,22 @@ public partial class Character : Node3D
 
         if (_shipTable.TryGetById(look.ShipId, out var ship))
         {
-            parts[BoatSlots.Hull] = FindShipPartPath(ship.HullId);
+            parts[(int)BoatSlot.Hull] = FindShipPartPath(ship.HullPartId);
         }
         else
         {
             Log.Warning($"{State.Name} (type {Entry.Id}) is ship {look.ShipId}, which the ship table does not carry");
         }
 
-        parts[BoatSlots.Bow] = FindShipPartPath(look.BowId);
+        parts[(int)BoatSlot.Bow] = FindShipPartPath(look.BowId);
 
         if (_shipPartTable.TryGetById(look.EngineId, out var engine))
         {
-            parts[BoatSlots.Engine] = engine.ModelPath;
+            parts[(int)BoatSlot.Engine] = engine.ModelPath;
 
-            for (var propeller = 0; propeller < Math.Min(engine.PropellerIds.Length, BoatSlots.PropellerCount); propeller++)
+            for (var propeller = 0; propeller < Math.Min(engine.PropellerPartIds.Length, BoatSlots.PropellerCount); propeller++)
             {
-                parts[BoatSlots.FirstPropeller + propeller] = FindShipPartPath(engine.PropellerIds[propeller]);
+                parts[(int)BoatSlot.Propeller1 + propeller] = FindShipPartPath(engine.PropellerPartIds[propeller]);
             }
         }
 

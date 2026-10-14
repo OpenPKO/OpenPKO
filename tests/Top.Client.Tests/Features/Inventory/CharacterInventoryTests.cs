@@ -64,59 +64,59 @@ public class CharacterInventoryTests
     private static readonly ItemTable Items = new([
         new ItemEntry
         {
-            Id = Sword.ItemId, Name = "Short Sword", Type = 1, EquipLinks = [9, 6, -2], StackLimit = 1,
+            Id = Sword.ItemId, Name = "Short Sword", TypeId = 1, EquipSlots = [9, 6, -2], MaxStackSize = 1,
             Discardable = true, Deletable = true,
         },
         new ItemEntry
         {
-            Id = Apple.ItemId, Name = "Apple", Type = 31, EquipLinks = [-1], Discardable = true, Deletable = true,
+            Id = Apple.ItemId, Name = "Apple", TypeId = 31, EquipSlots = [-1], Discardable = true, Deletable = true,
         },
         new ItemEntry
         {
-            Id = Rum.ItemId, Name = "Rum", Type = 31, EquipLinks = [-1], StackLimit = 99, ScriptEffect = "ItemUse_Rum",
+            Id = Rum.ItemId, Name = "Rum", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99, UseScript = "ItemUse_Rum",
         },
-        new ItemEntry { Id = Vest.ItemId, Name = "Sailor Vest", Type = 22, EquipLinks = [2, -2] },
-        new ItemEntry { Id = Ring.ItemId, Name = "Ruby Ring", Type = 26, EquipLinks = [7, 8] },
-        new ItemEntry { Id = Bracelet.ItemId, Name = "Jade Bracelet", Type = 81, EquipLinks = [10, 11] },
-        new ItemEntry { Id = Map.ItemId, Name = "Treasure Map", Type = 42, EquipLinks = [-1] },
+        new ItemEntry { Id = Vest.ItemId, Name = "Sailor Vest", TypeId = 22, EquipSlots = [2, -2] },
+        new ItemEntry { Id = Ring.ItemId, Name = "Ruby Ring", TypeId = 26, EquipSlots = [7, 8] },
+        new ItemEntry { Id = Bracelet.ItemId, Name = "Jade Bracelet", TypeId = 81, EquipSlots = [10, 11] },
+        new ItemEntry { Id = Map.ItemId, Name = "Treasure Map", TypeId = 42, EquipSlots = [-1] },
         new ItemEntry
         {
-            Id = Potion.ItemId, Name = "Potion", Type = 31, EquipLinks = [-1], StackLimit = 99,
-            ScriptEffect = "ItemUse_Potion", Cooldown = 1f,
-        },
-        new ItemEntry
-        {
-            Id = Elixir.ItemId, Name = "Elixir", Type = 31, EquipLinks = [-1], StackLimit = 99,
-            ScriptEffect = "ItemUse_Elixir", Cooldown = 4f,
+            Id = Potion.ItemId, Name = "Potion", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99,
+            UseScript = "ItemUse_Potion", Cooldown = 1f,
         },
         new ItemEntry
         {
-            Id = SkillBook.ItemId, Name = "Skill Book", Type = 71, EquipLinks = [-1], ScriptEffect = "200",
+            Id = Elixir.ItemId, Name = "Elixir", TypeId = 31, EquipSlots = [-1], MaxStackSize = 99,
+            UseScript = "ItemUse_Elixir", Cooldown = 4f,
         },
         new ItemEntry
         {
-            Id = PetFood.ItemId, Name = "Pet Food", Type = 66, EquipLinks = [-1], ScriptEffect = "ItemUse_PetFood",
+            Id = SkillBook.ItemId, Name = "Skill Book", TypeId = 71, EquipSlots = [-1], UseScript = "200",
         },
         new ItemEntry
         {
-            Id = Firework.ItemId, Name = "Firework", Type = 31, EquipLinks = [-1], ScriptEffect = "ItemUse_Firework",
+            Id = PetFood.ItemId, Name = "Pet Food", TypeId = 66, EquipSlots = [-1], UseScript = "ItemUse_PetFood",
         },
         new ItemEntry
         {
-            Id = RefiningHammer.ItemId, Name = "Refining Hammer", Type = 31, EquipLinks = [-1],
-            ScriptEffect = "ItemUse_Refine",
+            Id = Firework.ItemId, Name = "Firework", TypeId = 31, EquipSlots = [-1], UseScript = "ItemUse_Firework",
         },
         new ItemEntry
         {
-            Id = ScriptedCutlass.ItemId, Name = "Scripted Cutlass", Type = 1, EquipLinks = [9, -1],
-            ScriptEffect = "ItemUse_Cutlass",
+            Id = RefiningHammer.ItemId, Name = "Refining Hammer", TypeId = 31, EquipSlots = [-1],
+            UseScript = "ItemUse_Refine",
         },
         new ItemEntry
         {
-            Id = BoatFigurehead.ItemId, Name = "Boat Figurehead", Type = 31, EquipLinks = [9_999],
-            ScriptEffect = "ItemUse_Figurehead",
+            Id = ScriptedCutlass.ItemId, Name = "Scripted Cutlass", TypeId = 1, EquipSlots = [9, -1],
+            UseScript = "ItemUse_Cutlass",
         },
-        new ItemEntry { Id = Letter.ItemId, Name = "Letter", Type = 31, ScriptEffect = "ItemUse_Letter" },
+        new ItemEntry
+        {
+            Id = BoatFigurehead.ItemId, Name = "Boat Figurehead", TypeId = 31, EquipSlots = [9_999],
+            UseScript = "ItemUse_Figurehead",
+        },
+        new ItemEntry { Id = Letter.ItemId, Name = "Letter", TypeId = 31, UseScript = "ItemUse_Letter" },
     ]);
 
     private CharacterInventory _inventory;
@@ -1226,7 +1226,7 @@ public class CharacterInventoryTests
     {
         var source = bag[move.SourceSlot]!;
         var target = bag[move.DestinationSlot];
-        var stackLimit = Items.TryGetById(source.ItemId, out var item) ? item.StackLimit : 0;
+        var stackLimit = Items.TryGetById(source.ItemId, out var item) ? item.MaxStackSize : 0;
 
         if (target != null && target.ItemId == source.ItemId && target.Count < stackLimit)
         {

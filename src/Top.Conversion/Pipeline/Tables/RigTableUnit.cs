@@ -43,11 +43,11 @@ namespace Top.Conversion.Pipeline.Tables
             return new RigEntry
             {
                 Id = rigId,
-                Path = OutputPaths.RigContentPath(rigName),
+                SkeletonPath = OutputPaths.RigContentPath(rigName),
                 Clips = clipSet.Clips
                     .Select(clip => new RigClip
                     {
-                        Name = clip.Name, File = OutputPaths.ClipContentPath(rigName, clip.Name),
+                        Name = clip.Name, FilePath = OutputPaths.ClipContentPath(rigName, clip.Name),
                     })
                     .ToArray(),
                 Actions = clipSet.Actions

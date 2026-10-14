@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Top.Contracts.Tables.Items;
 
@@ -9,7 +12,7 @@ namespace Top.Contracts.Tables.Tests
         private static readonly ItemEntry Hair = new ItemEntry
         {
             Id = 2000,
-            EquipLinks = new[] { 0 },
+            EquipSlots = new[] { 0 },
             ModelPaths = new Dictionary<int, string>
             {
                 [1] = "models/character/0000000001.glb", [3] = "models/character/0002000001.glb",
@@ -33,13 +36,13 @@ namespace Top.Contracts.Tables.Tests
         [Test]
         public void An_item_without_model_paths_gets_no_model()
         {
-            Assert.That(new ItemEntry { Id = 3000, EquipLinks = new[] { 2 } }.ModelPathFor(1), Is.Null);
+            Assert.That(new ItemEntry { Id = 3000, EquipSlots = new[] { 2 } }.ModelPathFor(1), Is.Null);
         }
 
         [Test]
-        public void An_item_equips_at_each_of_its_equip_links_and_nowhere_else()
+        public void An_item_equips_at_each_of_its_equip_slots_and_nowhere_else()
         {
-            var sword = new ItemEntry { Id = 1, EquipLinks = new[] { 9, 6 } };
+            var sword = new ItemEntry { Id = 1, EquipSlots = new[] { 9, 6 } };
 
             Assert.That(sword.CanEquipAt(9), Is.True);
             Assert.That(sword.CanEquipAt(6), Is.True);
@@ -47,7 +50,7 @@ namespace Top.Contracts.Tables.Tests
         }
 
         [Test]
-        public void An_item_without_equip_links_equips_nowhere()
+        public void An_item_without_equip_slots_equips_nowhere()
         {
             Assert.That(new ItemEntry { Id = 3000 }.CanEquipAt(0), Is.False);
         }

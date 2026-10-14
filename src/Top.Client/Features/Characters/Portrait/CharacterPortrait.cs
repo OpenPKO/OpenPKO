@@ -4,6 +4,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Logging;
@@ -26,13 +27,14 @@ public partial class CharacterPortrait : SubViewportContainer
 
     private static readonly Vector3 DefaultSunDirection = MapSpace.ToWorld(1f, 1f, -1f);
 
+    private static readonly PortraitCamera FallbackCamera =
+        new PortraitCamera { Angle = 30, Distance = 3f, Height = 0.6f };
+
     private static readonly StringName SaturationParameter = "saturation";
 
     private static readonly StringName BrightnessParameter = "brightness";
 
     private CharacterTable _characterTable = null!;
-
-    private PortraitCameraTable _portraitCameraTable = null!;
 
     private ModelFactory _modelFactory = null!;
 
@@ -57,11 +59,10 @@ public partial class CharacterPortrait : SubViewportContainer
         Light.Basis = Basis.LookingAt(DefaultSunDirection);
     }
 
-    public void Setup(CharacterTable characterTable, PortraitCameraTable portraitCameraTable,
-        ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
+    public void Setup(CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable,
+        ItemTable itemTable)
     {
         _characterTable = characterTable;
-        _portraitCameraTable = portraitCameraTable;
         _modelFactory = modelFactory;
         _rigTable = rigTable;
         _itemTable = itemTable;
@@ -87,17 +88,11 @@ public partial class CharacterPortrait : SubViewportContainer
             return;
         }
 
-        if (_portraitCameraTable.FindCamera(typeId) is not { } framing)
-        {
-            Log.Warning($"the portrait camera table has no row {typeId} and no row 0, the portrait shows no character");
-
-            return;
-        }
-
+        var framing = entry.Portrait ?? FallbackCamera;
         var body = CharacterBody.Load(entry, look, _modelFactory, _rigTable, _itemTable,
             holdsItems: false);
 
-        body.Root.Position = Vector3.Up * (framing.Height - entry.Height);
+        body.Root.Position = Vector3.Up * (framing.Height - entry.Size.Height);
         body.Root.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(FacingYaw), 0f);
 
         Stage.AddChild(body.Root);
@@ -148,7 +143,7 @@ public partial class CharacterPortrait : SubViewportContainer
         _look = null;
     }
 
-    private void PlaceCamera(PortraitCameraEntry framing, CharacterKind? kind)
+    private void PlaceCamera(PortraitCamera framing, CharacterKind? kind)
     {
         var angle = Mathf.DegToRad(framing.Angle);
         var eye = MapSpace.ToWorld(-Mathf.Sin(angle) * framing.Distance, Mathf.Cos(angle) * framing.Distance,

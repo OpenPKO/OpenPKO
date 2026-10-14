@@ -5,8 +5,10 @@ using Godot;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Gltf;
+using Top.Contracts;
 using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Logging;
@@ -23,17 +25,15 @@ public class CharacterBody
 
     private const uint GripDummy = 0;
 
-    private const float CentimetersPerMeter = 100f;
+    private const int HeadSlot = 0;
 
-    private const int HeadLink = 0;
+    private const int BodySlotCount = 5;
 
-    private const int BodyLinkCount = 5;
+    private const int ApparelSlotOffset = 19;
 
-    private const int ApparelLinkOffset = 19;
+    private const int LeftHandSlot = 6;
 
-    private const int LeftHandLink = 6;
-
-    private const int RightHandLink = 9;
+    private const int RightHandSlot = 9;
 
     private const int EmptyHandItemType = 0;
 
@@ -133,11 +133,11 @@ public class CharacterBody
         _holdsItems = holdsItems;
     }
 
-    public event Action<int, string>? ActionEvent;
+    public event Action<int, string>? AnimationEvent;
 
     public Node3D Root { get; }
 
-    private Stance Stance => SelectStance(GetHeldItemType(LeftHandLink), GetHeldItemType(RightHandLink));
+    private Stance Stance => SelectStance(GetHeldItemType(LeftHandSlot), GetHeldItemType(RightHandSlot));
 
     public static CharacterBody Load(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
         RigTable rigTable, ItemTable itemTable, bool holdsItems = true)
@@ -288,13 +288,15 @@ public class CharacterBody
     {
         return entry.Body switch
         {
-            PlayerBodyEntry player when rigEntry is { Path.Length: > 0 } => FromRig(entry,
-                look ?? new CharacterLook(0, player.DefaultItems ?? []), modelFactory, rigEntry, itemTable,
+            PlayerBody player when rigEntry is { SkeletonPath.Length: > 0 } => FromRig(entry,
+                look ?? new CharacterLook(0, ToSlotList(player.DefaultItemIds)), modelFactory, rigEntry, itemTable,
                 holdsItems),
-            CreatureBodyEntry { ModelPath.Length: > 0 } creature => FromModel(entry, creature.ModelPath,
+            CreatureBody { ModelPath.Length: > 0 } creature => FromModel(entry, creature.ModelPath,
                 modelFactory, rigEntry),
-            PartsBodyEntry { PartPaths.Length: > 0 } parts => FromParts(entry, parts.PartPaths, modelFactory,
+            BoatBody { PartPaths.Count: > 0 } boat => FromParts(entry, ToSlotList(boat.PartPaths), modelFactory,
                 rigEntry),
+            TowerBody { PartPaths.Count: > 0 } tower => FromParts(entry, ToSlotList(tower.PartPaths),
+                modelFactory, rigEntry),
             _ => null,
         };
     }
@@ -302,14 +304,14 @@ public class CharacterBody
     private static CharacterBody? FromRig(CharacterEntry entry, CharacterLook look, ModelFactory modelFactory,
         RigEntry rigEntry, ItemTable itemTable, bool holdsItems)
     {
-        if (modelFactory.InstantiateRig(rigEntry.Path) is not { } instance)
+        if (modelFactory.InstantiateRig(rigEntry.SkeletonPath) is not { } instance)
         {
             return null;
         }
 
         if (instance.Root.GetNodeOrNull<Skeleton3D>(SkeletonName) is not { } skeleton)
         {
-            Log.Error($"the rig {rigEntry.Path} of {entry.Name} (type {entry.Id}) " +
+            Log.Error($"the rig {rigEntry.SkeletonPath} of {entry.Name} (type {entry.Id}) " +
                       $"has no {SkeletonName} under its root");
 
             instance.Root.Free();
@@ -317,7 +319,7 @@ public class CharacterBody
             return null;
         }
 
-        var body = new CharacterBody(instance.Root, entry, rigEntry.Path, modelFactory, rigEntry, itemTable,
+        var body = new CharacterBody(instance.Root, entry, rigEntry.SkeletonPath, modelFactory, rigEntry, itemTable,
             new Rig(skeleton, instance.Skin), null, holdsItems).DriveWithRootPlayer();
 
         body.ShowLook(look);
@@ -349,8 +351,8 @@ public class CharacterBody
 
     private static CharacterBody CreateCapsule(CharacterEntry entry, ModelFactory modelFactory)
     {
-        var height = entry.Height;
-        var radius = Mathf.Min(entry.Radius / CentimetersPerMeter, height / 2f);
+        var height = entry.Size.Height;
+        var radius = Mathf.Min(entry.Size.Radius, height / 2f);
         var root = new Node3D();
 
         root.AddChild(new MeshInstance3D
@@ -381,9 +383,22 @@ public class CharacterBody
         return null;
     }
 
-    private static int GetEquipmentAt(CharacterLook look, int link)
+    private static TValue[] ToSlotList<TSlot, TValue>(IReadOnlyDictionary<TSlot, TValue> valuesBySlot)
+        where TSlot : struct, Enum
     {
-        return link < look.EquipmentIds.Count ? look.EquipmentIds[link] : 0;
+        var values = new TValue[valuesBySlot.Count == 0 ? 0 : valuesBySlot.Keys.Max(slot => Convert.ToInt32(slot)) + 1];
+
+        foreach (var (slot, value) in valuesBySlot)
+        {
+            values[Convert.ToInt32(slot)] = value;
+        }
+
+        return values;
+    }
+
+    private static int GetEquipmentAt(CharacterLook look, int slot)
+    {
+        return slot < look.EquipmentIds.Count ? look.EquipmentIds[slot] : 0;
     }
 
     private static Stance SelectStance(int leftHandItemType, int rightHandItemType)
@@ -456,9 +471,9 @@ public class CharacterBody
 
     private void ShowLook(CharacterLook look)
     {
-        for (var link = 0; link < BodyLinkCount; link++)
+        for (var slot = 0; slot < BodySlotCount; slot++)
         {
-            WearLink(link, look);
+            WearSlot(slot, look);
         }
 
         if (!_holdsItems)
@@ -466,52 +481,52 @@ public class CharacterBody
             return;
         }
 
-        HoldLink(RightHandLink, GetEquipmentAt(look, RightHandLink));
-        HoldLink(LeftHandLink, GetEquipmentAt(look, LeftHandLink));
+        HoldSlot(RightHandSlot, GetEquipmentAt(look, RightHandSlot));
+        HoldSlot(LeftHandSlot, GetEquipmentAt(look, LeftHandSlot));
     }
 
-    private void WearLink(int link, CharacterLook look)
+    private void WearSlot(int slot, CharacterLook look)
     {
-        var apparelLink = link + ApparelLinkOffset;
+        var apparelSlot = slot + ApparelSlotOffset;
 
-        if (TryWear(link, GetEquipmentAt(look, apparelLink), apparelLink)
-            || TryWear(link, GetEquipmentAt(look, link), link)
-            || (link == HeadLink && TryWear(link, look.HairId, link))
-            || TryWear(link, GetDefaultItemAt(link), link))
+        if (TryWear(slot, GetEquipmentAt(look, apparelSlot), apparelSlot)
+            || TryWear(slot, GetEquipmentAt(look, slot), slot)
+            || (slot == HeadSlot && TryWear(slot, look.HairId, slot))
+            || TryWear(slot, GetDefaultItemAt(slot), slot))
         {
             return;
         }
 
-        TakeOff(link);
+        TakeOff(slot);
     }
 
-    private bool TryWear(int partLink, int itemId, int itemLink)
+    private bool TryWear(int partSlot, int itemId, int itemSlot)
     {
         return FindItem(itemId) is { } item
-               && FindModelPath(item, itemLink) is { } modelPath
-               && Wear(partLink, modelPath);
+               && FindModelPath(item, itemSlot) is { } modelPath
+               && Wear(partSlot, modelPath);
     }
 
-    private void HoldLink(int link, int itemId)
+    private void HoldSlot(int slot, int itemId)
     {
         if (FindItem(itemId) is { } item
-            && FindModelPath(item, link) is { } modelPath
-            && Hold(link, modelPath, item.Type))
+            && FindModelPath(item, slot) is { } modelPath
+            && Hold(slot, modelPath, item.TypeId))
         {
             return;
         }
 
-        Release(link);
+        Release(slot);
     }
 
-    private int GetHeldItemType(int link)
+    private int GetHeldItemType(int slot)
     {
-        return _heldItems.TryGetValue(link, out var held) ? held.ItemType : EmptyHandItemType;
+        return _heldItems.TryGetValue(slot, out var held) ? held.ItemType : EmptyHandItemType;
     }
 
-    private int GetDefaultItemAt(int link)
+    private int GetDefaultItemAt(int slot)
     {
-        return _entry.Body is PlayerBodyEntry { DefaultItems: { } items } && link < items.Length ? items[link] : 0;
+        return _entry.Body is PlayerBody player ? player.DefaultItemIds.GetValueOrDefault((EquipmentSlot)slot) : 0;
     }
 
     private ItemEntry? FindItem(int itemId)
@@ -531,12 +546,12 @@ public class CharacterBody
         return item;
     }
 
-    private string? FindModelPath(ItemEntry item, int link)
+    private string? FindModelPath(ItemEntry item, int slot)
     {
-        if (!item.CanEquipAt(link))
+        if (!item.CanEquipAt(slot))
         {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) shows item {item.Id} at link {link}, " +
-                        $"which is not one of its equip links");
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) shows item {item.Id} at slot {slot}, " +
+                        $"which is not one of its equip slots");
 
             return null;
         }
@@ -552,7 +567,7 @@ public class CharacterBody
         return modelPath;
     }
 
-    private bool Wear(int link, string modelPath)
+    private bool Wear(int slot, string modelPath)
     {
         if (_rig == null)
         {
@@ -561,19 +576,19 @@ public class CharacterBody
             return false;
         }
 
-        if (_parts.TryGetValue(link, out var worn) && worn.ModelPath == modelPath)
+        if (_parts.TryGetValue(slot, out var worn) && worn.ModelPath == modelPath)
         {
             return true;
         }
 
         if (_modelFactory.InstantiateCharacter(modelPath) is not { } model)
         {
-            Log.Warning($"the part {modelPath} for link {link} of {_entry.Name} (type {_entry.Id}) did not load");
+            Log.Warning($"the part {modelPath} for slot {slot} of {_entry.Name} (type {_entry.Id}) did not load");
 
             return false;
         }
 
-        TakeOff(link);
+        TakeOff(slot);
 
         var meshes = FindPartMeshes(model);
 
@@ -584,14 +599,14 @@ public class CharacterBody
 
         model.Free();
 
-        _parts[link] = new Part(modelPath, meshes);
+        _parts[slot] = new Part(modelPath, meshes);
 
         return true;
     }
 
-    private void TakeOff(int link)
+    private void TakeOff(int slot)
     {
-        if (!_parts.Remove(link, out var part))
+        if (!_parts.Remove(slot, out var part))
         {
             return;
         }
@@ -603,16 +618,16 @@ public class CharacterBody
         }
     }
 
-    private bool Hold(int link, string modelPath, int itemType)
+    private bool Hold(int slot, string modelPath, int itemType)
     {
-        if (_heldItems.TryGetValue(link, out var held) && held.ModelPath == modelPath)
+        if (_heldItems.TryGetValue(slot, out var held) && held.ModelPath == modelPath)
         {
-            _heldItems[link] = held with { ItemType = itemType };
+            _heldItems[slot] = held with { ItemType = itemType };
 
             return true;
         }
 
-        var dummyName = Naming.Dummy((uint)link);
+        var dummyName = Naming.Dummy((uint)slot);
 
         if (Root.FindChild(dummyName, recursive: true, owned: false) is not Node3D dummy)
         {
@@ -623,13 +638,13 @@ public class CharacterBody
 
         if (_modelFactory.Instantiate(modelPath) is not { } model)
         {
-            Log.Warning($"the held item {modelPath} for link {link} of {_entry.Name} (type {_entry.Id}) " +
+            Log.Warning($"the held item {modelPath} for slot {slot} of {_entry.Name} (type {_entry.Id}) " +
                         "did not load");
 
             return false;
         }
 
-        Release(link);
+        Release(slot);
 
         if (model.GetNodeOrNull<Node3D>(Naming.Dummy(GripDummy)) is { } grip)
         {
@@ -638,14 +653,14 @@ public class CharacterBody
 
         dummy.AddChild(model);
 
-        _heldItems[link] = new HeldItem(modelPath, itemType, model);
+        _heldItems[slot] = new HeldItem(modelPath, itemType, model);
 
         return true;
     }
 
-    private void Release(int link)
+    private void Release(int slot)
     {
-        if (!_heldItems.Remove(link, out var held))
+        if (!_heldItems.Remove(slot, out var held))
         {
             return;
         }
@@ -714,7 +729,7 @@ public class CharacterBody
         _animationPlayer.Play(animationName, blend, speed);
         _position = 0;
         _animationPlayer.Seek(0, update: true);
-        Fire(action, RigEvent.Begin);
+        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.Begin);
     }
 
     private CharacterBody DriveWithRootPlayer()
@@ -809,7 +824,7 @@ public class CharacterBody
 
         var animation = clip.Animation ?? clip.Name;
 
-        if (clip.File == null || clip.File == _contentPath)
+        if (clip.FilePath == null || clip.FilePath == _contentPath)
         {
             if (_animationPlayer.HasAnimation(animation))
             {
@@ -828,9 +843,9 @@ public class CharacterBody
             return animationName;
         }
 
-        if (_modelFactory.LoadAnimation(clip.File, animation) is not { } loaded)
+        if (_modelFactory.LoadAnimation(clip.FilePath, animation) is not { } loaded)
         {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) found no animation {animation} in {clip.File}");
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) found no animation {animation} in {clip.FilePath}");
 
             return null;
         }
@@ -865,7 +880,7 @@ public class CharacterBody
 
         _position = 0;
         FireEventsBetween(action, from, double.PositiveInfinity);
-        Fire(action, RigEvent.End);
+        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.End);
 
         if (_action != action || _mode != PlayMode.Loop || _animationPlayer == null || _animationPlayer.IsPlaying())
         {
@@ -873,23 +888,23 @@ public class CharacterBody
         }
 
         _animationPlayer.Play(animationName, customSpeed: _speed);
-        Fire(action, RigEvent.Begin);
+        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.Begin);
     }
 
     private void FireEventsBetween(RigAction action, double from, double to)
     {
-        foreach (var rigEvent in action.Events ?? [])
+        foreach (var animationEvent in action.Events ?? [])
         {
-            if (rigEvent.Time >= from && rigEvent.Time < to)
+            if (animationEvent.Time >= from && animationEvent.Time < to)
             {
-                Fire(action, rigEvent.Name);
+                Fire(action, animationEvent.Name);
             }
         }
     }
 
     private void Fire(RigAction action, string name)
     {
-        ActionEvent?.Invoke(action.Id, name);
+        AnimationEvent?.Invoke(action.Id, name);
     }
 
     private readonly record struct WieldStance(Stance Stance, int LeftHandItemType, int RightHandItemType)

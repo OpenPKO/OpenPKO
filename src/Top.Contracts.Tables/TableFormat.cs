@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
 
 namespace Top.Contracts.Tables
 {
@@ -13,7 +14,11 @@ namespace Top.Contracts.Tables
             {
                 NullValueHandling = NullValueHandling.Include,
                 DefaultValueHandling = DefaultValueHandling.Include,
-                Converters = { new StringEnumConverter() },
+                ContractResolver = new DefaultContractResolver
+                {
+                    NamingStrategy = new CamelCaseNamingStrategy { ProcessDictionaryKeys = true },
+                },
+                Converters = { new StringEnumConverter(new CamelCaseNamingStrategy()) },
             });
 
         public List<TEntry> Read<TEntry>(Stream stream) where TEntry : TableEntry

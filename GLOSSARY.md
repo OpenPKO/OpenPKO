@@ -19,6 +19,22 @@ player control type.
 **Creature (kind)**:
 A body that is one model file with its own skeleton. Monsters, NPCs, trees, ores and wrecks use it.
 
+**Boat (kind)**:
+A body made of part models: hull, bow, engine, flag and up to four propellers. The hull plays the actions, and the
+other parts attach to the hull.
+
+**Tower (kind)**:
+A body made of part models: base, head and tube. The head plays the actions. The head attaches to the base, and the
+tube attaches to the head.
+
+**Loot**:
+The items that a monster can drop when it dies, each with a chance from 0 to 1. Quest loot drops only for a player
+whose quest needs the item.
+_Avoid_: drop
+
+**AI skill**:
+A skill that the monster AI uses, with the chance that the AI selects it.
+
 **Rig**:
 The data that tells how a body moves: an optional skeleton file, a list of clips, and the actions that play the
 clips. Its id is the legacy action set id, so each id is unique for all kinds.
@@ -27,3 +43,45 @@ _Avoid_: action set (only the legacy name of the rig id)
 **Clip**:
 One animation of a rig. It comes from the glb that drives the body or from a different glb file, and can name an
 animation in that file that has a different name.
+
+**Animation event**:
+A named time in a rig action, for example `hit` or `footstep`. The client sends it to listeners when the clip
+passes that time. The client also sends `begin` and `end` for every action, which `rigs.json` does not write.
+_Avoid_: rig event, key frame (only the legacy source of the time)
+
+**Dummy**:
+A numbered attach point on a model, the `dummy_<n>` node. Effects and held items attach to dummies.
+
+**Attached effect**:
+An effect that stays on a character all the time, at the dummies that the effect record lists.
+_Avoid_: FeffID, dummy effect
+
+**Transition**:
+A body motion that code makes, with no clip, when a character spawns or dies, for example a fade, a sink or a
+helix.
+_Avoid_: behave, behaviour
+
+**Knockback**:
+The arc that throws a killed character away from its attacker. The character entry gives the chance of a knockback.
+_Avoid_: fly off, die action
+
+**Rest action**:
+The action that a character plays when the server spawns it in the rest state.
+_Avoid_: dormancy, sleep
+
+## Items
+
+**Equip slot**:
+A numbered place on a character that holds one worn or held item, for example 2 for the body or 9 for the right
+hand. An item lists the equip slots that it can go into.
+_Avoid_: equip link, link
+
+**Occupied slot**:
+An equip slot that an item also takes when it is equipped, in addition to the equip slot it goes into. A two-hand
+weapon occupies the slot of the other hand.
+_Avoid_: need link, blocked slot (a bag slot past the bag capacity)
+
+**Safe level**:
+The highest forge level that an item gets with no risk. Above the safe level, a forge attempt can fail. Above the
+max level of the item, a forge attempt always fails.
+_Avoid_: forge cap, steady value

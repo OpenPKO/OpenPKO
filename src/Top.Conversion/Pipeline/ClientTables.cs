@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Top.Contracts;
 using Top.Logging;
 using Top.Legacy.Tables;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
-using BoatSlots = Top.Contracts.Tables.Characters.BoatSlots;
-using TowerSlots = Top.Contracts.Tables.Characters.TowerSlots;
+using BoatSlot = Top.Contracts.Tables.Characters.Bodies.BoatSlot;
+using BoatSlots = Top.Contracts.Tables.Characters.Bodies.BoatSlots;
+using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
 
 namespace Top.Conversion.Pipeline
 {
@@ -17,11 +19,15 @@ namespace Top.Conversion.Pipeline
     /// </summary>
     public class ClientTables
     {
-        private const int BodyLinkCount = 5;
-
         private const string NoModule = "0";
 
         private static readonly IReadOnlyCollection<int> NoBodyTypes = Array.Empty<int>();
+
+        private static readonly EquipmentSlot[] PartSlots =
+        [
+            EquipmentSlot.Head, EquipmentSlot.Face, EquipmentSlot.Body, EquipmentSlot.Gloves, EquipmentSlot.Shoes,
+            EquipmentSlot.LeftHand, EquipmentSlot.RightHand,
+        ];
 
         private readonly Lazy<Table<CharacterInfoRecord>> _characters;
         private readonly Lazy<Table<ItemInfoRecord>> _items;
@@ -37,6 +43,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<StoneInfoRecord>> _stones;
         private readonly Lazy<Table<ItemPreRecord>> _itemPrefixes;
         private readonly Lazy<GemHintScript> _gemHints;
+        private readonly Lazy<Table<MusicInfoRecord>> _music;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -55,6 +62,7 @@ namespace Top.Conversion.Pipeline
             _stones = Deferred(() => ReadTable<StoneInfoRecord>(settings.Source.Table("stoneinfo.txt")));
             _itemPrefixes = Deferred(() => ReadTable<ItemPreRecord>(settings.Source.Table("itempre.txt")));
             _gemHints = Deferred(() => Read(settings.Source.GemHints, GemHintScript.Read));
+            _music = Deferred(() => ReadTable<MusicInfoRecord>(settings.Source.Table("musicinfo.txt")));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -64,7 +72,7 @@ namespace Top.Conversion.Pipeline
             Table<ShipInfoRecord> ships = null, Table<ShipItemInfoRecord> shipParts = null,
             Table<AreaRecord> areas = null, TipsList tips = null, ClientAttributeScript clientAttributes = null,
             Table<StoneInfoRecord> stones = null, Table<ItemPreRecord> itemPrefixes = null,
-            GemHintScript gemHints = null)
+            GemHintScript gemHints = null, Table<MusicInfoRecord> music = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -80,6 +88,7 @@ namespace Top.Conversion.Pipeline
             _stones = Ready(stones);
             _itemPrefixes = Ready(itemPrefixes);
             _gemHints = Ready(gemHints);
+            _music = Ready(music);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -111,6 +120,8 @@ namespace Top.Conversion.Pipeline
 
         public GemHintScript GemHints => _gemHints.Value;
 
+        public Table<MusicInfoRecord> Music => _music.Value;
+
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {
             return Characters != null
@@ -123,13 +134,12 @@ namespace Top.Conversion.Pipeline
             return _bodyTypesByModule.Value.TryGetValue(module, out var bodyTypes) ? bodyTypes : NoBodyTypes;
         }
 
-        public static int[] SelectDefaultItems(CharacterInfoRecord row)
+        public static Dictionary<EquipmentSlot, int> SelectDefaultItemIds(CharacterInfoRecord row)
         {
-            var items = new int[BodyLinkCount];
-
-            row.Parts?.Take(BodyLinkCount).ToArray().CopyTo(items, 0);
-
-            return items;
+            return PartSlots
+                .Zip(row.Parts ?? [], (slot, itemId) => new DefaultItem(slot, itemId))
+                .Where(item => item.ItemId != 0)
+                .ToDictionary(item => item.Slot, item => item.ItemId);
         }
 
         public string[] SelectMachineModules(CharacterInfoRecord row)
@@ -141,23 +151,23 @@ namespace Top.Conversion.Pipeline
         {
             foreach (var ship in Ships?.Where(ship => ship.CharacterId == row.Id) ?? [])
             {
-                yield return (BoatSlots.Hull, FindShipModule(ship.HullId));
+                yield return ((int)BoatSlot.Hull, FindShipModule(ship.HullId));
 
                 foreach (var engineId in ship.EngineOptions ?? [])
                 {
-                    yield return (BoatSlots.Engine, FindShipModule(engineId));
+                    yield return ((int)BoatSlot.Engine, FindShipModule(engineId));
 
                     var propellers = FindShipPart(engineId)?.Motors ?? [];
 
                     for (var propeller = 0; propeller < propellers.Length; propeller++)
                     {
-                        yield return (BoatSlots.FirstPropeller + propeller, FindShipModule(propellers[propeller]));
+                        yield return ((int)BoatSlot.Propeller1 + propeller, FindShipModule(propellers[propeller]));
                     }
                 }
 
                 foreach (var bowId in ship.HeadOptions ?? [])
                 {
-                    yield return (BoatSlots.Bow, FindShipModule(bowId));
+                    yield return ((int)BoatSlot.Bow, FindShipModule(bowId));
                 }
             }
         }
@@ -192,19 +202,19 @@ namespace Top.Conversion.Pipeline
         private string[] SelectBoatModules(CharacterInfoRecord row)
         {
             var modules = new string[BoatSlots.Count];
-            var hull = FindMachineItem(row, BoatSlots.Hull);
-            var engine = FindMachineItem(row, BoatSlots.Engine);
+            var hull = FindMachineItem(row, (int)BoatSlot.Hull);
+            var engine = FindMachineItem(row, (int)BoatSlot.Engine);
 
-            modules[BoatSlots.Hull] = FindModelModule(hull);
-            modules[BoatSlots.Bow] = FindModelModule(FindMachineItem(row, BoatSlots.Bow));
-            modules[BoatSlots.Engine] = FindModelModule(engine);
-            modules[BoatSlots.Flag] = FindModelModule(FindItem(row, hull?.ShipFlag ?? 0));
+            modules[(int)BoatSlot.Hull] = FindModelModule(hull);
+            modules[(int)BoatSlot.Bow] = FindModelModule(FindMachineItem(row, (int)BoatSlot.Bow));
+            modules[(int)BoatSlot.Engine] = FindModelModule(engine);
+            modules[(int)BoatSlot.Flag] = FindModelModule(FindItem(row, hull?.ShipFlag ?? 0));
 
             for (var propeller = 0; propeller < BoatSlots.PropellerCount; propeller++)
             {
                 var itemId = int.TryParse(engine?.Modules?.ElementAtOrDefault(propeller + 1), out var id) ? id : 0;
 
-                modules[BoatSlots.FirstPropeller + propeller] = FindModelModule(FindItem(row, itemId));
+                modules[(int)BoatSlot.Propeller1 + propeller] = FindModelModule(FindItem(row, itemId));
             }
 
             return modules;
@@ -315,5 +325,7 @@ namespace Top.Conversion.Pipeline
 
             return read(stream);
         }
+
+        private record DefaultItem(EquipmentSlot Slot, int ItemId);
     }
 }

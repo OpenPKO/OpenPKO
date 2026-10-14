@@ -11,7 +11,9 @@ namespace Top.Conversion.Pipeline.Tables
     /// </summary>
     public class SceneObjectTableUnit(ClientTables tables) : ITableUnit
     {
-        public string Name => "sceneobjects";
+        private const float CentimetresPerMetre = 100f;
+
+        public string Name => "scene-objects";
 
         public string Path => SceneObjectTable.Path;
 
@@ -28,8 +30,7 @@ namespace Top.Conversion.Pipeline.Tables
             {
                 SceneObjectKind.Model when row.FadeObjSeq.Length > 0 => new FadeEntry
                 {
-                    Sequence = row.FadeObjSeq,
-                    Coefficient = row.FadeCoefficient,
+                    Fade = new SceneObjectFade { MeshIndices = row.FadeObjSeq, MinOpacity = row.FadeCoefficient },
                 },
                 SceneObjectKind.PointLight => new PointLightEntry
                 {
@@ -40,7 +41,10 @@ namespace Top.Conversion.Pipeline.Tables
                 },
                 SceneObjectKind.AmbientLight => new AmbientLightEntry { Color = TableColor.Read(row.EnvColor) },
                 SceneObjectKind.Fog => new FogEntry { Color = TableColor.Read(row.FogColor) },
-                SceneObjectKind.Sound => new SoundEntry { Sound = row.EnvSound, Distance = row.EnvSoundDistance },
+                SceneObjectKind.Sound => new SoundEntry
+                {
+                    SoundPath = row.EnvSound, MaxDistance = row.EnvSoundDistance / CentimetresPerMetre,
+                },
                 _ => new SceneObjectEntry(),
             };
 
@@ -50,14 +54,12 @@ namespace Top.Conversion.Pipeline.Tables
                 : null;
             entry.DisplayName = string.IsNullOrEmpty(row.DisplayName) ? null : row.DisplayName;
             entry.Kind = kind;
-            entry.AttachEffectId = row.AttachEffectId;
-            entry.EnableEnvLight = row.EnableEnvLight;
-            entry.EnablePointLight = row.EnablePointLight;
-            entry.Style = row.Style;
+            entry.EnableDirectionalLight = row.EnableEnvLight;
+            entry.EnablePointLights = row.EnablePointLight;
+            entry.EditorCategory = row.Style;
             entry.Flag = row.Flag;
-            entry.SizeFlag = row.SizeFlag;
-            entry.ShadeFlag = row.ShadeFlag;
-            entry.IsReallyBig = row.IsReallyBig;
+            entry.UsesAreaAmbientColor = row.SizeFlag != 0;
+            entry.UsesTerrainColor = row.ShadeFlag;
 
             return entry;
         }

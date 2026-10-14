@@ -17,7 +17,7 @@ namespace Top.Conversion.Pipeline.Tables
 
         public IEnumerable<TableEntry> Entries()
         {
-            return tables.Ships?.Select(ship => new ShipEntry { Id = ship.Id, HullId = ship.HullId });
+            return tables.Ships?.Select(ship => new ShipEntry { Id = ship.Id, HullPartId = ship.HullId });
         }
     }
 }

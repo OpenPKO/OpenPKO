@@ -61,12 +61,6 @@ public class TableReader(IContentSource contentSource)
             entries => new JobTable(entries), cancellationToken);
     }
 
-    public Task<PortraitCameraTable> ReadPortraitCameras(CancellationToken cancellationToken = default)
-    {
-        return Resolve<PortraitCameraEntry, PortraitCameraTable>(PortraitCameraTable.Path,
-            entries => new PortraitCameraTable(entries), cancellationToken);
-    }
-
     public Task<ItemTable> ReadItems(CancellationToken cancellationToken = default)
     {
         return Resolve<ItemEntry, ItemTable>(ItemTable.Path,

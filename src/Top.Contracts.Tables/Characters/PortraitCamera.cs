@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Top.Contracts.Tables.Characters
 {
-    public class PortraitCameraEntry : TableEntry
+    public class PortraitCamera
     {
         [JsonProperty("angle")] public int Angle;
         [JsonProperty("distance")] public float Distance;

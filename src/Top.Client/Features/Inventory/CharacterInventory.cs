@@ -8,6 +8,7 @@ using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.Play.Events;
+using Top.Contracts;
 using Top.Contracts.Tables.Items;
 using Top.Logging;
 
@@ -36,7 +37,7 @@ public class CharacterInventory
 
     private const int LastTargetItemId = 866;
 
-    private const int NoEquipLink = -1;
+    private const int NoEquipSlot = -1;
 
     private readonly BagItem?[] _bag = new BagItem?[BagSlotCount];
 
@@ -258,8 +259,8 @@ public class CharacterInventory
 
     public static bool IsUsable(ItemEntry item)
     {
-        return item.ScriptEffect != null && (item.EquipLinks?.FirstOrDefault() ?? NoEquipLink) == NoEquipLink
-            && item.Type is not (SkillItemType or TargetItemType)
+        return item.UseScript != null && (item.EquipSlots?.FirstOrDefault() ?? NoEquipSlot) == NoEquipSlot
+            && item.TypeId is not (SkillItemType or TargetItemType)
             && item.Id is not (>= FirstTargetItemId and <= LastTargetItemId);
     }
 
@@ -312,9 +313,9 @@ public class CharacterInventory
 
     public static IReadOnlyList<EquipmentSlot> FittingSlotsOf(ItemEntry item)
     {
-        return (item.EquipLinks ?? [])
-            .TakeWhile(link => link is >= 0 and < EquipmentSlotCount)
-            .Select(link => (EquipmentSlot)link)
+        return (item.EquipSlots ?? [])
+            .TakeWhile(slot => slot is >= 0 and < EquipmentSlotCount)
+            .Select(slot => (EquipmentSlot)slot)
             .ToList();
     }
 
@@ -378,7 +379,7 @@ public class CharacterInventory
     private static bool StacksOnto(BagItem source, BagItem target, ItemTable items)
     {
         return source.ItemId == target.ItemId && items.TryGetById(target.ItemId, out var item)
-            && target.Count < item.StackLimit && source.Expiration == 0 && target.Expiration == 0
+            && target.Count < item.MaxStackSize && source.Expiration == 0 && target.Expiration == 0
             && source.IsTradable == target.IsTradable;
     }
 
@@ -428,7 +429,7 @@ public class CharacterInventory
         if (bag[destination] is { } stack && StacksOnto(moving, stack, items)
             && items.TryGetById(stack.ItemId, out var item))
         {
-            var moved = Math.Min(moving.Count, item.StackLimit - stack.Count);
+            var moved = Math.Min(moving.Count, item.MaxStackSize - stack.Count);
 
             bag[destination] = stack with { Count = stack.Count + moved };
             bag[source] = moving.Count > moved ? moving with { Count = moving.Count - moved } : null;
@@ -458,7 +459,7 @@ public class CharacterInventory
             SortCategoryOf(EntryOf(first)).CompareTo(SortCategoryOf(EntryOf(second)));
 
         int ByItemType(BagItem first, BagItem second) =>
-            (EntryOf(first)?.Type ?? 0).CompareTo(EntryOf(second)?.Type ?? 0);
+            (EntryOf(first)?.TypeId ?? 0).CompareTo(EntryOf(second)?.TypeId ?? 0);
 
         int ByRarity(BagItem first, BagItem second) => RarityOf(second).CompareTo(RarityOf(first));
 
@@ -487,7 +488,7 @@ public class CharacterInventory
             return SortCategory.Material;
         }
 
-        if (item.Type == QuestItemType)
+        if (item.TypeId == QuestItemType)
         {
             return SortCategory.Quest;
         }
@@ -501,7 +502,7 @@ public class CharacterInventory
                 : SortCategory.Equipment;
         }
 
-        return item.ScriptEffect != null ? SortCategory.Usable : SortCategory.Material;
+        return item.UseScript != null ? SortCategory.Usable : SortCategory.Material;
     }
 
     private ItemEntry? FindEquipmentItem(int source, ItemTable items)
@@ -530,7 +531,7 @@ public class CharacterInventory
 
     private static EquipmentSlot? SecondSlotOf(ItemEntry item)
     {
-        EquipmentSlot? second = item.Type switch
+        EquipmentSlot? second = item.TypeId switch
         {
             SwordItemType => EquipmentSlot.LeftHand,
             RingItemType => EquipmentSlot.Ring2,

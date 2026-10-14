@@ -37,7 +37,7 @@ namespace Top.Contracts.Tables.World
                 SceneObjectKind.AmbientLight => new AmbientLightEntry(),
                 SceneObjectKind.Fog => new FogEntry(),
                 SceneObjectKind.Sound => new SoundEntry(),
-                _ => json["sequence"] != null ? new FadeEntry() : new SceneObjectEntry(),
+                _ => json["fade"] != null ? new FadeEntry() : new SceneObjectEntry(),
             };
         }
     }

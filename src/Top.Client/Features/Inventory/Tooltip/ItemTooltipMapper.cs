@@ -16,11 +16,10 @@ public class ItemTooltipMapper(
     ItemTypeTable itemTypes,
     ItemPrefixTable prefixes,
     GemTable gems,
-    JobTable jobs)
+    JobTable jobs,
+    CharacterTable characters)
 {
-    private const int DurabilityScale = 50;
-
-    private const int ApparelDurability = 25_000;
+    private const int ApparelDurability = 500;
 
     private const double WornDurability = 0.3;
 
@@ -48,8 +47,6 @@ public class ItemTooltipMapper(
 
     private const int GemSlotBase = 1_000;
 
-    private const int AnyJob = -1;
-
     private const long SecondsPerDay = 86_400;
 
     private static readonly int[] WeaponTypes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -66,15 +63,13 @@ public class ItemTooltipMapper(
 
     private static readonly int[] UnrankedGearTypes = [18, 19, 21];
 
-    private static readonly string[] BodyNames = ["Lance", "Carsise", "Phyllis", "Ami"];
-
     private static readonly CharacterStat[] StatOrder =
     [
         CharacterStat.Strength, CharacterStat.Agility, CharacterStat.Accuracy, CharacterStat.Constitution,
         CharacterStat.Spirit, CharacterStat.Luck, CharacterStat.AttackSpeed, CharacterStat.AttackRange,
-        CharacterStat.MinAttack, CharacterStat.MaxAttack, CharacterStat.Defense, CharacterStat.MaxHealth,
-        CharacterStat.MaxMana, CharacterStat.Dodge, CharacterStat.Hit, CharacterStat.Critical,
-        CharacterStat.MagicFind, CharacterStat.HealthRecovery, CharacterStat.ManaRecovery, CharacterStat.MoveSpeed,
+        CharacterStat.MinAttack, CharacterStat.MaxAttack, CharacterStat.Defense, CharacterStat.Hp,
+        CharacterStat.Sp, CharacterStat.DodgeRate, CharacterStat.HitRate, CharacterStat.CriticalChance,
+        CharacterStat.DropChanceBonus, CharacterStat.HpRecovery, CharacterStat.SpRecovery, CharacterStat.MoveSpeed,
         CharacterStat.GatheringSpeed, CharacterStat.PhysicalResist,
     ];
 
@@ -97,14 +92,14 @@ public class ItemTooltipMapper(
         [CharacterStat.MinAttack] = new("inventory.stat.min-attack"),
         [CharacterStat.MaxAttack] = new("inventory.stat.max-attack"),
         [CharacterStat.Defense] = new("inventory.stat.defense"),
-        [CharacterStat.MaxHealth] = new("inventory.stat.max-health"),
-        [CharacterStat.MaxMana] = new("inventory.stat.max-mana"),
-        [CharacterStat.Dodge] = new("inventory.stat.dodge"),
-        [CharacterStat.Hit] = new("inventory.stat.hit"),
-        [CharacterStat.Critical] = new("inventory.stat.critical"),
-        [CharacterStat.MagicFind] = new("inventory.stat.magic-find"),
-        [CharacterStat.HealthRecovery] = new("inventory.stat.health-recovery"),
-        [CharacterStat.ManaRecovery] = new("inventory.stat.mana-recovery"),
+        [CharacterStat.Hp] = new("inventory.stat.max-health"),
+        [CharacterStat.Sp] = new("inventory.stat.max-mana"),
+        [CharacterStat.DodgeRate] = new("inventory.stat.dodge-rate"),
+        [CharacterStat.HitRate] = new("inventory.stat.hit-rate"),
+        [CharacterStat.CriticalChance] = new("inventory.stat.critical-chance"),
+        [CharacterStat.DropChanceBonus] = new("inventory.stat.drop-chance-bonus"),
+        [CharacterStat.HpRecovery] = new("inventory.stat.health-recovery"),
+        [CharacterStat.SpRecovery] = new("inventory.stat.mana-recovery"),
         [CharacterStat.MoveSpeed] = new("inventory.stat.move-speed"),
         [CharacterStat.GatheringSpeed] = new("inventory.stat.gathering-speed"),
         [CharacterStat.PhysicalResist] = new("inventory.stat.physical-resist"),
@@ -170,7 +165,7 @@ public class ItemTooltipMapper(
 
             AddBodyRequirement(rows, item, wearer);
         }
-        else if (IsGear(item.Type))
+        else if (IsGear(item.TypeId))
         {
             level = ItemLevelOf(instance) is > 0 and var itemLevel ? itemLevel : null;
             text = null;
@@ -178,7 +173,7 @@ public class ItemTooltipMapper(
             AddGearStats(rows, item, instance, stats);
             AddRequirements(rows, item, instance, wearer);
         }
-        else if (FairyTypes.Contains(item.Type))
+        else if (FairyTypes.Contains(item.TypeId))
         {
             level = FairyStats.Sum(stat => instance.InstanceStats.GetValueOrDefault(stat)) is > 0 and var fairyLevel
                 ? fairyLevel
@@ -186,12 +181,12 @@ public class ItemTooltipMapper(
 
             var isGrowthFull = instance.MaxEnergy > 0 && instance.Energy >= instance.MaxEnergy;
 
-            rows.Add(new ItemRow(new LocalizedText("inventory.row.stamina"), OutOf(instance.Durability / DurabilityScale,
-                instance.MaxDurability / DurabilityScale), ItemRowKind.Stamina));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.stamina"), OutOf(instance.Durability,
+                instance.MaxDurability), ItemRowKind.Stamina));
             rows.Add(new ItemRow(new LocalizedText("inventory.row.growth"), OutOf(instance.Energy, instance.MaxEnergy),
                 isGrowthFull ? ItemRowKind.FullGrowth : ItemRowKind.Growth));
         }
-        else if (item.Type is GemType or RefiningGemType)
+        else if (item.TypeId is GemType or RefiningGemType)
         {
             var gem = FindGem(item.Id);
 
@@ -205,12 +200,12 @@ public class ItemTooltipMapper(
                 text = null;
             }
         }
-        else if (ToolTypes.Contains(item.Type))
+        else if (ToolTypes.Contains(item.TypeId))
         {
             AddLevelRequirement(rows, item.RequiredLevel, wearer);
         }
 
-        if (!isApparel && item.Type != NoBonusType && item.Type is not (GemType or RefiningGemType))
+        if (!isApparel && item.TypeId != NoBonusType && item.TypeId is not (GemType or RefiningGemType))
         {
             AddBonuses(rows, stats);
         }
@@ -220,7 +215,7 @@ public class ItemTooltipMapper(
         return new ItemDescription(
             Name: isApparel ? item.Name : NameOf(item, instance, forge),
             Rarity: RarityOf(item, instance),
-            IsQuestItem: item.Type == QuestItemType,
+            IsQuestItem: item.TypeId == QuestItemType,
             GemColor: GemColorOf(item),
             Level: level,
             ApparelSlotLine: apparelSlotLine,
@@ -231,7 +226,7 @@ public class ItemTooltipMapper(
             Rows: rows,
             Sockets: forge.Sockets,
             Restrictions: RestrictionsOf(item, instance),
-            Stack: item.StackLimit > 1 ? OutOf(instance.Count, item.StackLimit) : null,
+            Stack: item.MaxStackSize > 1 ? OutOf(instance.Count, item.MaxStackSize) : null,
             TradeValue: item.Price != 0 ? (place == ItemPlace.Equipment ? item.Price : item.Price / 2) : null,
             IsLocked: instance.IsLocked,
             Expiry: ExpiryOf(instance.Expiration, now));
@@ -246,7 +241,7 @@ public class ItemTooltipMapper(
 
     public static int? RarityOf(ItemEntry item, BagItem instance)
     {
-        return IsRanked(item.Type) && !IsApparel(instance) ? RankEnergyOf(instance) / 100 % 10 : null;
+        return IsRanked(item.TypeId) && !IsApparel(instance) ? RankEnergyOf(instance) / 100 % 10 : null;
     }
 
     public static ItemRestrictions RestrictionsOf(ItemEntry item, BagItem instance)
@@ -273,7 +268,7 @@ public class ItemTooltipMapper(
 
     public Color? GemColorOf(ItemEntry item)
     {
-        return item.Type == GemType && FindGem(item.Id) is { } gem ? ColorOf(gem) : null;
+        return item.TypeId == GemType && FindGem(item.Id) is { } gem ? ColorOf(gem) : null;
     }
 
     private static bool IsApparel(BagItem instance)
@@ -304,38 +299,38 @@ public class ItemTooltipMapper(
 
     private static void AddGearStats(List<ItemRow> rows, ItemEntry item, BagItem instance, ItemStats stats)
     {
-        if (WeaponTypes.Contains(item.Type))
+        if (WeaponTypes.Contains(item.TypeId))
         {
             var attack = string.Create(CultureInfo.InvariantCulture,
                 $"{stats.Take(CharacterStat.MinAttack)} – {stats.Take(CharacterStat.MaxAttack)}");
 
             rows.Add(new ItemRow(new LocalizedText("inventory.row.attack"), attack, ItemRowKind.Stat));
         }
-        else if (DefenceTypes.Contains(item.Type) || ArmourTypes.Contains(item.Type))
+        else if (DefenceTypes.Contains(item.TypeId) || ArmourTypes.Contains(item.TypeId))
         {
             AddStat(rows, StatNames[CharacterStat.Defense], stats.Take(CharacterStat.Defense));
         }
 
-        if (!JewelleryTypes.Contains(item.Type))
+        if (!JewelleryTypes.Contains(item.TypeId))
         {
             var isWorn = instance.MaxDurability > 0
                          && (double)instance.Durability / instance.MaxDurability < WornDurability;
 
-            rows.Add(new ItemRow(new LocalizedText("inventory.row.durability"), OutOf(instance.Durability / DurabilityScale,
-                instance.MaxDurability / DurabilityScale), isWorn ? ItemRowKind.WornStat : ItemRowKind.Stat));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.durability"), OutOf(instance.Durability,
+                instance.MaxDurability), isWorn ? ItemRowKind.WornStat : ItemRowKind.Stat));
         }
 
-        if (DefenceTypes.Contains(item.Type))
+        if (DefenceTypes.Contains(item.TypeId))
         {
             AddStat(rows, StatNames[CharacterStat.PhysicalResist], stats.Take(CharacterStat.PhysicalResist));
         }
-        else if (item.Type == HitGearType)
+        else if (item.TypeId == HitGearType)
         {
-            AddStat(rows, StatNames[CharacterStat.Hit], stats.Take(CharacterStat.Hit));
+            AddStat(rows, StatNames[CharacterStat.HitRate], stats.Take(CharacterStat.HitRate));
         }
-        else if (item.Type == DodgeGearType)
+        else if (item.TypeId == DodgeGearType)
         {
-            AddStat(rows, StatNames[CharacterStat.Dodge], stats.Take(CharacterStat.Dodge));
+            AddStat(rows, StatNames[CharacterStat.DodgeRate], stats.Take(CharacterStat.DodgeRate));
         }
 
         if (ItemLevelOf(instance) is > 0 and var itemLevel)
@@ -357,19 +352,21 @@ public class ItemTooltipMapper(
         AddLevelRequirement(rows, instance.NeedLevel != 0 ? instance.NeedLevel : item.RequiredLevel, wearer);
         AddBodyRequirement(rows, item, wearer);
 
-        if (item.Jobs.Length > 0 && item.Jobs[0] != AnyJob)
+        if (item.AllowedJobIds.Length > 0)
         {
-            rows.Add(new ItemRow(new LocalizedText("inventory.row.class"), string.Join(", ", item.Jobs.Select(jobs.NameOf)),
-                RequirementKind(item.Jobs.Contains(wearer.Job))));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.class"),
+                string.Join(", ", item.AllowedJobIds.Select(jobs.NameOf)),
+                RequirementKind(item.AllowedJobIds.Contains(wearer.Job))));
         }
     }
 
-    private static void AddBodyRequirement(List<ItemRow> rows, ItemEntry item, CharacterState wearer)
+    private void AddBodyRequirement(List<ItemRow> rows, ItemEntry item, CharacterState wearer)
     {
-        if (item.Bodies.Length > 0)
+        if (item.AllowedCharacterIds.Length > 0)
         {
-            rows.Add(new ItemRow(new LocalizedText("inventory.row.character"), string.Join(", ", item.Bodies.Select(BodyNameOf)),
-                RequirementKind(item.Bodies.Contains(wearer.TypeId))));
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.character"),
+                string.Join(", ", item.AllowedCharacterIds.Select(CharacterNameOf)),
+                RequirementKind(item.AllowedCharacterIds.Contains(wearer.TypeId))));
         }
     }
 
@@ -387,18 +384,18 @@ public class ItemTooltipMapper(
         return isMet ? ItemRowKind.Requirement : ItemRowKind.UnmetRequirement;
     }
 
-    private static string BodyNameOf(int body)
+    private string CharacterNameOf(int characterType)
     {
-        return body >= 1 && body <= BodyNames.Length ? BodyNames[body - 1] : string.Empty;
+        return characters.TryGetById(characterType, out var entry) ? entry.Name : string.Empty;
     }
 
     private static void AddBonuses(List<ItemRow> rows, ItemStats stats)
     {
         foreach (var stat in StatOrder)
         {
-            if (stats.CoefficientOf(stat) is not 0 and var coefficient)
+            if (stats.PercentOf(stat) is not 0f and var percent)
             {
-                rows.Add(new ItemRow(StatNames[stat], PercentText(coefficient), ItemRowKind.Bonus));
+                rows.Add(new ItemRow(StatNames[stat], PercentText(percent), ItemRowKind.Bonus));
             }
         }
 
@@ -412,9 +409,9 @@ public class ItemTooltipMapper(
         }
     }
 
-    private static string PercentText(int tenths)
+    private static string PercentText(float percent)
     {
-        return (tenths / 10.0).ToString("+0.#;-0.#", CultureInfo.InvariantCulture) + "%";
+        return percent.ToString("+0.#;-0.#", CultureInfo.InvariantCulture) + "%";
     }
 
     private static string OutOf(int count, int limit)
@@ -426,7 +423,7 @@ public class ItemTooltipMapper(
     {
         var name = item.Name;
 
-        if (IsRanked(item.Type) && prefixes.TryGetById(RankEnergyOf(instance) % 100, out var prefix))
+        if (IsRanked(item.TypeId) && prefixes.TryGetById(RankEnergyOf(instance) % 100, out var prefix))
         {
             name = $"{prefix.Name} {name}";
         }
@@ -438,20 +435,20 @@ public class ItemTooltipMapper(
 
     private static Color ColorOf(GemEntry gem)
     {
-        return Color.Color8((byte)(gem.Color >> 16), (byte)(gem.Color >> 8), (byte)gem.Color);
+        return Color.Color8(gem.Color.R, gem.Color.G, gem.Color.B);
     }
 
     private static LocalizedText? ApparelSlotLineOf(ItemEntry item)
     {
-        return item.EquipLinks is { Length: > 0 } links
-               && links.All(link => ApparelSlotNames.ContainsKey((EquipmentSlot)link))
-            ? SlotNameOf((EquipmentSlot)links[0])
+        return item.EquipSlots is { Length: > 0 } slots
+               && slots.All(slot => ApparelSlotNames.ContainsKey((EquipmentSlot)slot))
+            ? SlotNameOf((EquipmentSlot)slots[0])
             : null;
     }
 
     private string? TypeNameOf(ItemEntry item)
     {
-        return itemTypes.TryGetById(item.Type, out var type) ? type.Name : null;
+        return itemTypes.TryGetById(item.TypeId, out var type) ? type.Name : null;
     }
 
     private static ItemExpiry? ExpiryOf(int expiration, DateTimeOffset now)
@@ -517,7 +514,7 @@ public class ItemTooltipMapper(
 
     private IReadOnlyList<string> NameItemTypes(GemEntry? gem)
     {
-        return (gem?.Fits ?? [])
+        return (gem?.AllowedItemTypeIds ?? [])
             .Select(type => itemTypes.TryGetById(type, out var itemType) ? itemType.Name : null)
             .OfType<string>()
             .ToArray();
@@ -550,9 +547,9 @@ public class ItemTooltipMapper(
     {
         private readonly HashSet<CharacterStat> _taken = [];
 
-        public int CoefficientOf(CharacterStat stat)
+        public float PercentOf(CharacterStat stat)
         {
-            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Coefficient : 0;
+            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Percent : 0f;
         }
 
         public int Take(CharacterStat stat)
@@ -567,7 +564,7 @@ public class ItemTooltipMapper(
                 return value;
             }
 
-            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Minimum : 0;
+            return item.Stats.TryGetValue(stat, out var bonus) ? bonus.Min : 0;
         }
     }
 }

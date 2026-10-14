@@ -11,6 +11,7 @@ using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
+using Top.Contracts;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Inventory.Bag;

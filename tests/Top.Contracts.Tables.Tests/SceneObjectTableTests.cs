@@ -32,8 +32,8 @@ namespace Top.Contracts.Tables.Tests
             var entries = Read("""
                 [
                   { "id": 42, "modelPath": "models/scene/stone01.glb", "displayName": "stone",
-                    "isReallyBig": true },
-                  { "id": 7, "kind": "PointLight", "color": { "r": 255, "g": 128, "b": 0 },
+                    "usesTerrainColor": true },
+                  { "id": 7, "kind": "pointLight", "color": { "r": 255, "g": 128, "b": 0 },
                     "range": 500 }
                 ]
                 """);
@@ -42,7 +42,7 @@ namespace Top.Contracts.Tables.Tests
             Assert.That(entries[0].Id, Is.EqualTo(42));
             Assert.That(entries[0].ModelPath, Is.EqualTo("models/scene/stone01.glb"));
             Assert.That(entries[0].DisplayName, Is.EqualTo("stone"));
-            Assert.That(entries[0].IsReallyBig, Is.True);
+            Assert.That(entries[0].UsesTerrainColor, Is.True);
 
             var light = (PointLightEntry)entries[1];
 
@@ -56,11 +56,11 @@ namespace Top.Contracts.Tables.Tests
         {
             var entries = Read("""
                 [
-                  { "id": 1, "sequence": [1, 2], "coefficient": 0.5 },
-                  { "id": 2, "kind": "AmbientLight", "color": { "r": 10, "g": 20, "b": 30 } },
-                  { "id": 3, "kind": "Fog", "color": { "r": 1, "g": 2, "b": 3 } },
-                  { "id": 4, "kind": "Sound", "sound": "wave.wav", "distance": 900 },
-                  { "id": 5, "kind": "Passability" },
+                  { "id": 1, "fade": { "meshIndices": [1, 2], "minOpacity": 0.5 } },
+                  { "id": 2, "kind": "ambientLight", "color": { "r": 10, "g": 20, "b": 30 } },
+                  { "id": 3, "kind": "fog", "color": { "r": 1, "g": 2, "b": 3 } },
+                  { "id": 4, "kind": "sound", "soundPath": "wave.wav", "maxDistance": 9 },
+                  { "id": 5, "kind": "passability" },
                   { "id": 6 }
                 ]
                 """);
@@ -82,7 +82,7 @@ namespace Top.Contracts.Tables.Tests
 
             Assert.That(entry.ModelPath, Is.Null);
             Assert.That(entry.Kind, Is.EqualTo(SceneObjectKind.Model));
-            Assert.That(entry.EnableEnvLight, Is.False);
+            Assert.That(entry.EnableDirectionalLight, Is.False);
         }
 
         [Test]
@@ -110,16 +110,13 @@ namespace Top.Contracts.Tables.Tests
                     Id = 42,
                     ModelPath = "models/scene/stone01.glb",
                     DisplayName = "stone",
-                    AttachEffectId = 5,
-                    EnableEnvLight = true,
-                    EnablePointLight = true,
-                    Style = 1,
+                    EnableDirectionalLight = true,
+                    EnablePointLights = true,
+                    EditorCategory = 1,
                     Flag = 2,
-                    SizeFlag = 3,
-                    ShadeFlag = true,
-                    IsReallyBig = true,
-                    Sequence = new[] { 1, 2 },
-                    Coefficient = 0.5f,
+                    UsesAreaAmbientColor = true,
+                    UsesTerrainColor = true,
+                    Fade = new SceneObjectFade { MeshIndices = new[] { 1, 2 }, MinOpacity = 0.5f },
                 },
                 new PointLightEntry
                 {
@@ -135,15 +132,14 @@ namespace Top.Contracts.Tables.Tests
 
             var faded = (FadeEntry)entries[0];
 
-            Assert.That(faded.AttachEffectId, Is.EqualTo(5));
-            Assert.That(faded.EnableEnvLight, Is.True);
-            Assert.That(faded.EnablePointLight, Is.True);
-            Assert.That(faded.Style, Is.EqualTo(1));
+            Assert.That(faded.EnableDirectionalLight, Is.True);
+            Assert.That(faded.EnablePointLights, Is.True);
+            Assert.That(faded.EditorCategory, Is.EqualTo(1));
             Assert.That(faded.Flag, Is.EqualTo(2));
-            Assert.That(faded.SizeFlag, Is.EqualTo(3));
-            Assert.That(faded.ShadeFlag, Is.True);
-            Assert.That(faded.Sequence, Is.EqualTo(new[] { 1, 2 }));
-            Assert.That(faded.Coefficient, Is.EqualTo(0.5f));
+            Assert.That(faded.UsesAreaAmbientColor, Is.True);
+            Assert.That(faded.UsesTerrainColor, Is.True);
+            Assert.That(faded.Fade.MeshIndices, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(faded.Fade.MinOpacity, Is.EqualTo(0.5f));
 
             var light = (PointLightEntry)entries[1];
 
@@ -154,17 +150,17 @@ namespace Top.Contracts.Tables.Tests
         }
 
         [Test]
-        public void A_kind_writes_as_its_name()
+        public void A_kind_writes_as_its_camel_case_name()
         {
             var json = Write(new PointLightEntry { Id = 7, Kind = SceneObjectKind.PointLight });
 
-            Assert.That(json, Does.Contain("\"kind\": \"PointLight\""));
+            Assert.That(json, Does.Contain("\"kind\": \"pointLight\""));
         }
 
         [Test]
         public void The_table_lives_at_one_tree_path()
         {
-            Assert.That(SceneObjectTable.Path, Is.EqualTo("tables/sceneobjects.json"));
+            Assert.That(SceneObjectTable.Path, Is.EqualTo("tables/scene-objects.json"));
         }
 
         [Test]

@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using Top.Client.Core;
 using Top.Content;
+using Top.Contracts;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
@@ -23,30 +25,41 @@ namespace Top.Client.Tests.Core
         {
             _content = new CountedContent();
 
-            _content.Add(MapTable.Path, """[{ "id": 1, "name": "garner", "mapPath": "maps/garner.map" }]""");
-            _content.Add(AreaTable.Path, """[{ "id": 1, "name": "Argent City", "isCity": true }]""");
+            _content.Add(MapTable.Path, """[{ "id": 1, "name": "garner", "mapPath": "maps/garner.map", "startPosition": { "x": 2202, "y": 2782 } }]""");
+            _content.Add(AreaTable.Path, """[{ "id": 1, "name": "Argent City", "kind": "city" }]""");
             _content.Add(TipTable.Path, """[{ "id": 1, "text": "You can reset your Stats using Stat Reset." }]""");
             _content.Add(JobTable.Path, """[{ "id": 0, "name": "Newbie" }, { "id": 1, "name": "Swordsman" }]""");
-            _content.Add(PortraitCameraTable.Path,
-                """
-                [
-                  { "id": 0, "angle": 30, "distance": 3.0, "height": 0.6 },
-                  { "id": 1, "angle": 30, "distance": 1.5, "height": 0.5 }
-                ]
-                """);
-            _content.Add(TerrainTable.Path, """[{ "id": 3, "texturePath": "textures/terrain/sand01.png" }]""");
-            _content.Add(SceneObjectTable.Path, """[{ "id": 42, "kind": "Model" }]""");
+            _content.Add(TerrainTable.Path, """[{ "id": 3, "texturePath": "textures/terrain/sand01.png", "editorCategory": 2 }]""");
+            _content.Add(SceneObjectTable.Path, """[{ "id": 42, "kind": "model", "enablePointLights": true }]""");
             _content.Add(CharacterTable.Path,
                 """
-                [{ "id": 6, "name": "Weird Monster", "height": 9.0, "radius": 20,
-                   "body": { "kind": "Creature", "rigId": 9, "modelPath": "models/character/0055.glb" } }]
+                [
+                  { "id": 6, "name": "Weird Monster", "controlType": "monster",
+                    "body": { "kind": "creature", "rigId": 9, "modelPath": "models/character/0055.glb" },
+                    "size": { "height": 9.0, "radius": 0.2 },
+                    "movement": { "terrain": "sea", "seaLevelOffset": 0.3, "rotatable": false, "liftable": true },
+                    "portrait": null, "startingStats": null },
+                  { "id": 1, "name": "Lance", "controlType": "player",
+                    "body": { "kind": "player", "rigId": 1, "defaultItemIds": { "head": 2000, "leftHand": 1 } },
+                    "portrait": { "angle": 30, "distance": 2.25, "height": 0.65 },
+                    "startingStats": { "nextLevelExperience": 20 } },
+                  { "id": 350, "name": "Defense Turret A",
+                    "body": {
+                      "kind": "tower", "rigId": 500, "partPaths": { "head": "models/machine/3000000001.glb" }
+                    } }
+                ]
                 """);
             _content.Add(ItemTable.Path,
                 """
                 [
-                  { "id": 464, "name": "Novice Tunic", "iconPath": "textures/icons/e0020.png", "equipLinks": [2],
-                    "modelPaths": { "1": "models/character/0000610002.glb" } },
-                  { "id": 231, "name": "Fairy of Luck", "iconPath": "textures/icons/n1651.png", "equipLinks": [16],
+                  { "id": 464, "name": "Novice Tunic", "iconPath": "textures/icons/e0020.png", "typeId": 22,
+                    "equipSlots": [2], "modelPaths": { "1": "models/character/0000610002.glb" },
+                    "allowedJobIds": [1, 8], "allowedCharacterIds": [1, 3], "occupiedSlots": [],
+                    "stats": { "hp": { "percent": 1.5, "min": 3, "max": 4 } },
+                    "durability": { "value": 180, "maxValue": 200 }, "energy": { "value": 0, "maxValue": 1000 },
+                    "maxSockets": 2, "maxStackSize": 1, "forge": { "maxLevel": 3, "safeLevel": 7 },
+                    "useScript": null },
+                  { "id": 231, "name": "Fairy of Luck", "iconPath": "textures/icons/n1651.png", "equipSlots": [16],
                     "modelPaths": {} }
                 ]
                 """);
@@ -54,14 +67,14 @@ namespace Top.Client.Tests.Core
                 """
                 [{
                   "id": 1,
-                  "path": "rigs/0000.glb",
+                  "skeletonPath": "rigs/0000.glb",
                   "clips": [
-                    { "name": "04_waiting2", "file": "animations/0000/04_waiting2.glb" },
-                    { "name": "04_waiting2_two_hand_sword", "file": "animations/0000/04_waiting2_two_hand_sword.glb" }
+                    { "name": "04_waiting2", "filePath": "animations/0000/04_waiting2.glb" },
+                    { "name": "04_waiting2_two_hand_sword", "filePath": "animations/0000/04_waiting2_two_hand_sword.glb" }
                   ],
                   "actions": [
                     { "id": 4, "clip": "04_waiting2" },
-                    { "id": 4, "stance": "two_hand_sword", "clip": "04_waiting2_two_hand_sword" }
+                    { "id": 4, "stance": "twoHandSword", "clip": "04_waiting2_two_hand_sword" }
                   ]
                 },
                 {
@@ -70,9 +83,16 @@ namespace Top.Client.Tests.Core
                   "actions": [ { "id": 1, "clip": "01_waiting" }, { "id": 17, "clip": "01_waiting" } ]
                 }]
                 """);
-            _content.Add(ShipTable.Path, """[{ "id": 12, "hullId": 2 }]""");
+            _content.Add(ShipTable.Path, """[{ "id": 12, "hullPartId": 2 }]""");
             _content.Add(ShipPartTable.Path,
-                """[{ "id": 143, "modelPath": "models/machine/2000010002.glb", "propellerIds": [23, 24, 25, 26] }]""");
+                """[{ "id": 143, "modelPath": "models/machine/2000010002.glb", "propellerPartIds": [23, 24] }]""");
+            _content.Add(ItemTypeTable.Path, """[{ "id": 22, "name": "Body armor" }]""");
+            _content.Add(ItemPrefixTable.Path, """[{ "id": 1, "name": "Mammoth" }]""");
+            _content.Add(GemTable.Path,
+                """
+                [{ "id": 1, "name": "Fiery Gem", "itemId": 878, "color": { "r": 246, "g": 210, "b": 67 },
+                   "bonus": { "text": "Attack +", "perLevel": 4 }, "allowedItemTypeIds": [1, 22], "maxLevel": 9 }]
+                """);
 
             _reader = new TableReader(_content);
         }
@@ -84,11 +104,11 @@ namespace Top.Client.Tests.Core
 
             Assert.That(characters.TryGetById(6, out var entry), Is.True);
             Assert.That(entry.Name, Is.EqualTo("Weird Monster"));
-            Assert.That(entry.Body, Is.TypeOf<CreatureBodyEntry>());
+            Assert.That(entry.Body, Is.TypeOf<CreatureBody>());
             Assert.That(entry.Body.RigId, Is.EqualTo(9));
-            Assert.That(((CreatureBodyEntry)entry.Body).ModelPath, Is.EqualTo("models/character/0055.glb"));
-            Assert.That(entry.Height, Is.EqualTo(9f));
-            Assert.That(entry.Radius, Is.EqualTo(20));
+            Assert.That(((CreatureBody)entry.Body).ModelPath, Is.EqualTo("models/character/0055.glb"));
+            Assert.That(entry.Size.Height, Is.EqualTo(9f));
+            Assert.That(entry.Size.Radius, Is.EqualTo(0.2f));
         }
 
         [Test]
@@ -128,18 +148,55 @@ namespace Top.Client.Tests.Core
         {
             Assert.That((await _reader.ReadMaps())[1].Name, Is.EqualTo("garner"));
             Assert.That((await _reader.ReadAreas())[1].Name, Is.EqualTo("Argent City"));
-            Assert.That((await _reader.ReadAreas())[1].IsCity, Is.True);
+            Assert.That((await _reader.ReadAreas())[1].Kind, Is.EqualTo(AreaKind.City));
+            Assert.That((await _reader.ReadMaps())[1].StartPosition, Is.EqualTo(new Float2(2202f, 2782f)));
             Assert.That((await _reader.ReadTips())[1].Text, Is.EqualTo("You can reset your Stats using Stat Reset."));
             Assert.That((await _reader.ReadTerrains())[3].TexturePath, Is.EqualTo("textures/terrain/sand01.png"));
+            Assert.That((await _reader.ReadTerrains())[3].EditorCategory, Is.EqualTo(2));
             Assert.That((await _reader.ReadSceneObjects())[42].Kind, Is.EqualTo(SceneObjectKind.Model));
+            Assert.That((await _reader.ReadSceneObjects())[42].EnablePointLights, Is.True);
             Assert.That((await _reader.ReadCharacters())[6].Name, Is.EqualTo("Weird Monster"));
-            Assert.That((await _reader.ReadItems())[464].EquipLinks, Is.EqualTo(new[] { 2 }));
+            Assert.That((await _reader.ReadItems())[464].EquipSlots, Is.EqualTo(new[] { 2 }));
             Assert.That((await _reader.ReadItems())[231].Name, Is.EqualTo("Fairy of Luck"));
             Assert.That((await _reader.ReadItems())[231].IconPath, Is.EqualTo("textures/icons/n1651.png"));
             Assert.That((await _reader.ReadJobs())[1].Name, Is.EqualTo("Swordsman"));
-            Assert.That((await _reader.ReadPortraitCameras())[1].Distance, Is.EqualTo(1.5f));
-            Assert.That((await _reader.ReadShips())[12].HullId, Is.EqualTo(2));
-            Assert.That((await _reader.ReadShipParts())[143].PropellerIds, Is.EqualTo(new[] { 23, 24, 25, 26 }));
+            Assert.That((await _reader.ReadShips())[12].HullPartId, Is.EqualTo(2));
+            Assert.That((await _reader.ReadShipParts())[143].PropellerPartIds, Is.EqualTo(new[] { 23, 24 }));
+            Assert.That((await _reader.ReadItemTypes())[22].Name, Is.EqualTo("Body armor"));
+            Assert.That((await _reader.ReadItemPrefixes())[1].Name, Is.EqualTo("Mammoth"));
+            Assert.That((await _reader.ReadGems())[1].Color, Is.EqualTo(new Rgb(246, 210, 67)));
+            Assert.That((await _reader.ReadGems())[1].AllowedItemTypeIds, Is.EqualTo(new[] { 1, 22 }));
+        }
+
+        [Test]
+        public async Task The_multi_word_tables_are_read_from_their_kebab_case_files()
+        {
+            await _reader.ReadItemTypes();
+            await _reader.ReadItemPrefixes();
+            await _reader.ReadSceneObjects();
+            await _reader.ReadShipParts();
+
+            Assert.That(_content.Reads, Is.EqualTo(new[]
+            {
+                "tables/item-types.json", "tables/item-prefixes.json", "tables/scene-objects.json",
+                "tables/ship-parts.json",
+            }));
+        }
+
+        [Test]
+        public async Task An_item_reads_its_requirements_stats_wear_and_forge_levels()
+        {
+            var item = (await _reader.ReadItems())[464];
+
+            Assert.That(item.TypeId, Is.EqualTo(22));
+            Assert.That(item.AllowedJobIds, Is.EqualTo(new[] { 1, 8 }));
+            Assert.That(item.AllowedCharacterIds, Is.EqualTo(new[] { 1, 3 }));
+            Assert.That(item.Stats[CharacterStat.Hp].Percent, Is.EqualTo(1.5f));
+            Assert.That((item.Durability.Value, item.Durability.MaxValue), Is.EqualTo((180, 200)));
+            Assert.That((item.Energy.Value, item.Energy.MaxValue), Is.EqualTo((0, 1000)));
+            Assert.That((item.MaxSockets, item.MaxStackSize), Is.EqualTo((2, 1)));
+            Assert.That((item.Forge.MaxLevel, item.Forge.SafeLevel), Is.EqualTo((3, 7)));
+            Assert.That(item.UseScript, Is.Null);
         }
 
         [Test]
@@ -153,13 +210,21 @@ namespace Top.Client.Tests.Core
         }
 
         [Test]
-        public async Task A_character_type_with_no_portrait_camera_reads_as_the_camera_of_entry_zero()
+        public async Task A_character_reads_its_groups_its_slot_objects_and_its_empty_groups_as_null()
         {
-            var cameras = await _reader.ReadPortraitCameras();
+            var characters = await _reader.ReadCharacters();
 
-            Assert.That(cameras.FindCamera(1).Height, Is.EqualTo(0.5f));
-            Assert.That(cameras.FindCamera(789).Id, Is.EqualTo(0));
-            Assert.That(cameras.FindCamera(789).Distance, Is.EqualTo(3f));
+            Assert.That(characters[6].ControlType, Is.EqualTo(ControlType.Monster));
+            Assert.That(characters[6].Movement.Terrain, Is.EqualTo(MovementTerrain.Sea));
+            Assert.That(characters[6].Movement.SeaLevelOffset, Is.EqualTo(0.3f));
+            Assert.That(characters[6].Portrait, Is.Null);
+            Assert.That(characters[6].StartingStats, Is.Null);
+            Assert.That(((PlayerBody)characters[1].Body).DefaultItemIds, Is.EqualTo(
+                new Dictionary<EquipmentSlot, int> { [EquipmentSlot.Head] = 2000, [EquipmentSlot.LeftHand] = 1 }));
+            Assert.That(characters[1].Portrait.Distance, Is.EqualTo(2.25f));
+            Assert.That(characters[1].StartingStats.NextLevelExperience, Is.EqualTo(20));
+            Assert.That(((TowerBody)characters[350].Body).PartPaths, Is.EqualTo(
+                new Dictionary<TowerSlot, string> { [TowerSlot.Head] = "models/machine/3000000001.glb" }));
         }
 
         [Test]
@@ -176,7 +241,7 @@ namespace Top.Client.Tests.Core
             var clip = (await _reader.ReadRigs())[500].FindClip(17, Stance.Fists);
 
             Assert.That(clip.Name, Is.EqualTo("01_waiting"));
-            Assert.That(clip.File, Is.Null, "the clip plays from the body glb");
+            Assert.That(clip.FilePath, Is.Null, "the clip plays from the body glb");
             Assert.That(clip.Animation, Is.Null, "the clip plays the animation of its name");
         }
 
@@ -196,7 +261,7 @@ namespace Top.Client.Tests.Core
         {
             var rig = (await _reader.ReadRigs())[1];
 
-            Assert.That(rig.Path, Is.EqualTo("rigs/0000.glb"));
+            Assert.That(rig.SkeletonPath, Is.EqualTo("rigs/0000.glb"));
             Assert.That(rig.FindClip(4, Stance.TwoHandSword).Name, Is.EqualTo("04_waiting2_two_hand_sword"));
             Assert.That(rig.FindClip(4, Stance.Bow).Name, Is.EqualTo("04_waiting2"),
                 "a row with no stance plays for any stance");

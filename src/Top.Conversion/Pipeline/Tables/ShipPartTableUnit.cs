@@ -8,13 +8,13 @@ namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps the shipiteminfo rows that show on a boat to ship part entries:
-    /// the model of a hull, a bow or an engine, and the four propellers an
+    /// the model of a hull, a bow or an engine, and the propellers an
     /// engine turns. A part with no model and no propeller, such as a cannon
     /// or a component, never changes what a boat shows and is left out.
     /// </summary>
     public class ShipPartTableUnit(ClientTables tables) : ITableUnit
     {
-        public string Name => "shipparts";
+        public string Name => "ship-parts";
 
         public string Path => ShipPartTable.Path;
 
@@ -28,7 +28,7 @@ namespace Top.Conversion.Pipeline.Tables
                     ModelPath = ClientTables.FindShipModule(part) is { } module
                         ? OutputPaths.ModelContentPath(ContentKind.Machine, module)
                         : null,
-                    PropellerIds = part.Motors ?? [],
+                    PropellerPartIds = (part.Motors ?? []).Where(propeller => propeller != 0).ToArray(),
                 });
         }
 

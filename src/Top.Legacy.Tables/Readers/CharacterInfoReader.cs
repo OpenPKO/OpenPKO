@@ -126,7 +126,6 @@ namespace Top.Legacy.Tables.Readers
             record.TSpri = row.NextInt();
             record.TScsm = row.NextInt();
             record.Scaling = row.NextVector3();
-            record.IsUseByQuest = row.NextBool();
 
             return record;
         }

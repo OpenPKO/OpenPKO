@@ -14,7 +14,7 @@ namespace Top.Conversion.Pipeline.Tables
     {
         private const string NoPrefix = "0";
 
-        public string Name => "itemprefixes";
+        public string Name => "item-prefixes";
 
         public string Path => ItemPrefixTable.Path;
 

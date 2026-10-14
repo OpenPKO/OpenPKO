@@ -32,8 +32,7 @@ namespace Top.Conversion.Pipeline.Tables
                     : null,
                 DisplayName = string.IsNullOrEmpty(row.DisplayName) ? null : row.DisplayName,
                 ShowsAreaNames = row.ShowSwitch,
-                StartX = row.InitX,
-                StartY = row.InitY,
+                StartPosition = new Float2(row.InitX, row.InitY),
                 LightDirection = new Float3(row.LightDirection.X, row.LightDirection.Y, row.LightDirection.Z),
                 LightColor = TableColor.Read(row.LightColor),
             };

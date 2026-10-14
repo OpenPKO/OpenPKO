@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.Serialization;
 using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Rigs;
 using Top.Conversion.Models;
@@ -15,7 +13,7 @@ namespace Top.Conversion.Pipeline
     /// A logical action a main character plays in a stance, or in any stance
     /// when the stance is null, the clip it plays and its events.
     /// </summary>
-    public record StanceAction(int Id, Stance? Stance, string Clip, RigEvent[] Events);
+    public record StanceAction(int Id, Stance? Stance, string Clip, AnimationEvent[] Events);
 
     /// <summary>
     /// The clips the main characters on a rig play and the actions that play
@@ -31,6 +29,17 @@ namespace Top.Conversion.Pipeline
     public class RigClipSet
     {
         private const int ActionsPerStance = 54;
+
+        private static readonly Dictionary<Stance, string> StanceSlugs = new()
+        {
+            [Stance.Fists] = "fists",
+            [Stance.Sword] = "sword",
+            [Stance.TwoHandSword] = "two_hand_sword",
+            [Stance.DualSwords] = "dual_swords",
+            [Stance.Firegun] = "firegun",
+            [Stance.Bow] = "bow",
+            [Stance.Dagger] = "dagger",
+        };
 
         private RigClipSet(IReadOnlyList<ClipRange> clips, IReadOnlyList<StanceAction> actions)
         {
@@ -76,7 +85,7 @@ namespace Top.Conversion.Pipeline
                                || !IsSamePose(cell, fistsCell))
                 .Select(cell => new StanceAction(cell.Action, cell.Stance == Stance.Fists ? null : cell.Stance,
                     clipNames[(cell.Pose.StartFrame, cell.Pose.EndFrame)],
-                    ActionEvents.FromKeyFrames(owner, cell.Action, cell.Pose)))
+                    AnimationEvents.FromKeyFrames(owner, cell.Action, cell.Pose)))
                 .ToList();
 
             return new RigClipSet(clips, actions);
@@ -132,12 +141,7 @@ namespace Top.Conversion.Pipeline
         {
             var name = Naming.ActionClip(cell.Action);
 
-            return cell.Stance == Stance.Fists ? name : $"{name}_{ToSlug(cell.Stance)}";
-        }
-
-        private static string ToSlug(Stance stance)
-        {
-            return typeof(Stance).GetField(stance.ToString())!.GetCustomAttribute<EnumMemberAttribute>()!.Value;
+            return cell.Stance == Stance.Fists ? name : $"{name}_{StanceSlugs[cell.Stance]}";
         }
 
         private static bool IsSamePose(Cell first, Cell second)

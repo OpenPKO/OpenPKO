@@ -1,3 +1,6 @@
+using System.IO;
+using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Top.Contracts.Tables.Rigs;
 
@@ -8,11 +11,11 @@ namespace Top.Contracts.Tables.Tests
         private static readonly RigEntry MainCharacterRig = new RigEntry
         {
             Id = 0,
-            Path = "rigs/0000.glb",
+            SkeletonPath = "rigs/0000.glb",
             Clips = new[]
             {
-                new RigClip { Name = "0000_04_waiting2", File = "rigs/0000.glb", Animation = "0000_04_waiting2" },
-                new RigClip { Name = "0000_112", File = "rigs/0000.glb", Animation = "0000_112" },
+                new RigClip { Name = "0000_04_waiting2", FilePath = "rigs/0000.glb", Animation = "0000_04_waiting2" },
+                new RigClip { Name = "0000_112", FilePath = "rigs/0000.glb", Animation = "0000_112" },
             },
             Actions = new[]
             {
@@ -39,7 +42,7 @@ namespace Top.Contracts.Tables.Tests
             var dualSwordsOnly = new RigEntry
             {
                 Id = 0,
-                Clips = new[] { new RigClip { Name = "0000_202", File = "rigs/0000.glb", Animation = "0000_202" } },
+                Clips = new[] { new RigClip { Name = "0000_202", FilePath = "rigs/0000.glb", Animation = "0000_202" } },
                 Actions = new[] { new RigAction { Id = 40, Stance = Stance.DualSwords, Clip = "0000_202" } },
             };
 

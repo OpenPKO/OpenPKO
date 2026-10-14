@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -75,15 +76,16 @@ namespace Top.Conversion.Tests.Pipeline
         [
             new CharacterInfoRecord
             {
-                Id = 1, Name = "Long Haired Guy", ModalType = CharacterModalType.MainCharacter, Model = 3,
-                Height = 5.5f, Radius = 12, Territory = 1, SeaHeight = 30,
-                Parts = [2246, 0, 464, 640, 816, 7, 7, 7], ActionId = 4,
+                Id = 1, Name = "Long Haired Guy", ModalType = CharacterModalType.MainCharacter,
+                ControlType = CharacterControlType.Player, Model = 3, Height = 5.5f, Radius = 12, Territory = 1,
+                SeaHeight = 30, Parts = [2246, 0, 464, 640, 816, 1, 7, 7], ActionId = 4, Shadow = 1,
+                Transparency = 100, CanFace = true, Cyclone = true, Level = 1, MoveSpeed = 480, NextExp = 20,
+                Fame = 1, Ap = 2, Tp = 3, Gold = 4, Scaling = Vector3.One,
             },
             new CharacterInfoRecord
             {
                 Id = 6, Name = "Weird Monster", ModalType = CharacterModalType.Other, Model = 55,
                 Height = 9f, Radius = 20, Parts = [1, 1, 0, 0, 0, 0, 0, 0], ActionId = 9,
-                EffectActionIds = [1, 312, 2],
             },
             new CharacterInfoRecord
             {
@@ -114,7 +116,8 @@ namespace Top.Conversion.Tests.Pipeline
         /// Action 1 is the same in fists and sword, action 4 is the same in fists
         /// and sword but not in two-hand sword, action 5 keeps its range in sword
         /// but not its key frame, and action 40 exists in dual swords only. Action
-        /// set 9 is a monster's, with key frames, and set 401 a boat's.
+        /// set 9 is a monster's, with key frames, set 12 a monster's with one key
+        /// frame, and set 401 a boat's.
         /// </summary>
         private const string ActionRows = """
             4
@@ -129,6 +132,8 @@ namespace Top.Conversion.Tests.Pipeline
             9
             \t1\t0\t10\t0\t9
             \t2\t11\t20\t15
+            12
+            \t7\t0\t10\t5
             401
             \t1\t0\t5
             """;
@@ -151,6 +156,47 @@ namespace Top.Conversion.Tests.Pipeline
                 Modules = ["0", "01010001", "02010001", "03010070", "0"],
             },
         ];
+
+        private static readonly MusicInfoRecord[] MusicRows =
+        [
+            new MusicInfoRecord { Id = 272, Name = "music/sound/monster/72.wav", IsSound = true },
+            new MusicInfoRecord { Id = 274, Name = "music/sound/monster/74.wav", IsSound = true },
+        ];
+
+        private static CharacterInfoRecord ForestSpirit()
+        {
+            return new CharacterInfoRecord
+            {
+                Id = 103, Name = "Forest Spirit", ModalType = CharacterModalType.Other,
+                ControlType = CharacterControlType.Monster, Model = 110, ActionId = 12, FeffIds = [97, 0, 98],
+                EffectActionIds = [0, 392, 6], Shadow = 1, Transparency = 50, FootfallSound = 272,
+                BreathSound = -1, DeathSound = 274, CanFace = true, Height = 2.126f, Radius = 40,
+                BirthBehaviors = [1, 5, 0], DeathBehaviors = [2, 5], BornEffect = 399, DieEffect = 398,
+                DormancyAction = 3, DieAction = 1, HpEffects = [493, 0, 491], Level = 3, Exp = 7, MaxHp = 69,
+                Hp = 1, MaxSp = 10000, Sp = 1, MinAttack = 9, MaxAttack = 14, Defense = 6, PhysicalResist = 2,
+                Hit = 9, Dodge = 8, Critical = 10, MagicFind = 196, HpRecovery = 1, SpRecovery = 2,
+                AttackSpeed = 2000, AttackDistance = 180, MoveSpeed = 300, CollectSpeed = 4, Strength = 5,
+                Agility = 6, Accuracy = 7, Constitution = 8, Spirit = 9, Luck = 10, LeftHandValue = 20, Spri = 11,
+                Ai = CharacterAiType.AttackReactive, Vision = 1000, ChaseDistance = 1500,
+                SkillIds = [25, 26, -1, 27], SkillRates = [100, 50, -1, 100],
+                DropIds = [1620, 0, 4400, -1], DropRates = [250, 300, 1000, -1], QuestDropIds = [0],
+                QuestDropRates = [0], Scaling = new Vector3(1f, 1.5f, 1f),
+            };
+        }
+
+        private TableConverter CharacterConverter(params CharacterInfoRecord[] characters)
+        {
+            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([..characters]), null, null,
+                ReadActions(ActionRows), clientAttributes: ReadClientAttributes(),
+                music: new Top.Legacy.Tables.Table<MusicInfoRecord>([..MusicRows]));
+
+            return new TableConverter(_client.Settings(), tables);
+        }
+
+        private static string Compact(string json)
+        {
+            return JToken.Parse(json).ToString(Formatting.None);
+        }
 
         private TableConverter Converter(bool overwrite = true, params SceneObjectInfoRecord[] rows)
         {
@@ -242,12 +288,13 @@ namespace Top.Conversion.Tests.Pipeline
             var boat = new CharacterInfoRecord
             {
                 Id = 301, Name = "Ship 01", ModalType = CharacterModalType.Boat, Model = 3, ActionId = 401,
-                Parts = [907, 989, 1071, 0, 0, 0, 0, 0],
+                Parts = [907, 989, 1071, 0, 0, 0, 0, 0], Shadow = 1, Transparency = 100, Scaling = Vector3.One,
             };
             var tower = new CharacterInfoRecord
             {
                 Id = 350, Name = "Defense Turret A", ModalType = CharacterModalType.Employee, Model = 3000,
-                ActionId = 500, Parts = [1853, 1863, 1873, 0, 0, 0, 0, 0],
+                ActionId = 500, Parts = [1853, 1863, 1873, 0, 0, 0, 0, 0], Transparency = 100,
+                Scaling = Vector3.One,
             };
             var hull = MachinePart(907, ItemType.Hull, "2000000000");
 
@@ -301,12 +348,12 @@ namespace Top.Conversion.Tests.Pipeline
             return CharacterActionTable.Read(stream);
         }
 
-        private static TableResult Run(TableConverter converter, string unit = "sceneobjects")
+        private static TableResult Run(TableConverter converter, string unit = "scene-objects")
         {
             return converter.ConvertAll().Single(result => result.Name == unit);
         }
 
-        private string TablePath => Path.Combine(_client.OutputRoot, "tables", "sceneobjects.json");
+        private string TablePath => Path.Combine(_client.OutputRoot, "tables", "scene-objects.json");
 
         private List<SceneObjectEntry> Emitted()
         {
@@ -350,13 +397,6 @@ namespace Top.Conversion.Tests.Pipeline
             return new TableFormat().Read<Characters.JobEntry>(stream);
         }
 
-        private List<Characters.PortraitCameraEntry> EmittedPortraitCameras()
-        {
-            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "portraitcameras.json"));
-
-            return new TableFormat().Read<Characters.PortraitCameraEntry>(stream);
-        }
-
         private List<ItemEntry> EmittedItems()
         {
             using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "items.json"));
@@ -387,7 +427,7 @@ namespace Top.Conversion.Tests.Pipeline
 
         private List<ShipPartEntry> EmittedShipParts()
         {
-            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "shipparts.json"));
+            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "ship-parts.json"));
 
             return new TableFormat().Read<ShipPartEntry>(stream);
         }
@@ -439,14 +479,32 @@ namespace Top.Conversion.Tests.Pipeline
             var entry = Emitted().Single();
 
             Assert.That(entry.DisplayName, Is.EqualTo("stone"));
-            Assert.That(entry.AttachEffectId, Is.EqualTo(5));
-            Assert.That(entry.EnableEnvLight, Is.True);
-            Assert.That(entry.EnablePointLight, Is.True);
-            Assert.That(entry.Style, Is.EqualTo(1));
+            Assert.That(entry.EnableDirectionalLight, Is.True);
+            Assert.That(entry.EnablePointLights, Is.True);
+            Assert.That(entry.EditorCategory, Is.EqualTo(1));
             Assert.That(entry.Flag, Is.EqualTo(2));
-            Assert.That(entry.SizeFlag, Is.EqualTo(3));
-            Assert.That(entry.ShadeFlag, Is.True);
-            Assert.That(entry.IsReallyBig, Is.True);
+            Assert.That(entry.UsesAreaAmbientColor, Is.True, "a size flag other than 0 uses the area ambient color");
+            Assert.That(entry.UsesTerrainColor, Is.True);
+        }
+
+        [Test]
+        public void A_scene_object_writes_the_fields_of_the_format_and_no_deleted_field()
+        {
+            var row = Row(42, "Stone01.lgo");
+
+            row.DisplayName = "stone";
+            row.AttachEffectId = 5;
+            row.IsReallyBig = true;
+            row.FadeObjSeq = [1, 2];
+            row.FadeCoefficient = 0.5f;
+
+            Run(Converter(rows: row));
+
+            Assert.That(EmittedJson("scene-objects.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":42,\"fade\":{\"meshIndices\":[1,2],\"minOpacity\":0.5},\"modelPath\":\"models/scene/stone01.glb\","
+                + "\"displayName\":\"stone\",\"kind\":\"model\",\"enableDirectionalLight\":false,"
+                + "\"enablePointLights\":false,\"editorCategory\":0,\"flag\":0,\"usesAreaAmbientColor\":false,"
+                + "\"usesTerrainColor\":false}"));
         }
 
         [Test]
@@ -471,7 +529,7 @@ namespace Top.Conversion.Tests.Pipeline
             };
             var sound = new SceneObjectInfoRecord
             {
-                Id = 5, Name = string.Empty, Type = 6, EnvSound = "wave.wav", EnvSoundDistance = 900,
+                Id = 5, Name = string.Empty, Type = 6, EnvSound = "wave.wav", EnvSoundDistance = 950,
             };
 
             Run(Converter(rows: [fading, light, ambient, fog, sound]));
@@ -480,8 +538,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             var faded = (FadeEntry)entries[0];
 
-            Assert.That(faded.Sequence, Is.EqualTo(new[] { 1, 2 }));
-            Assert.That(faded.Coefficient, Is.EqualTo(0.5f));
+            Assert.That(faded.Fade.MeshIndices, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(faded.Fade.MinOpacity, Is.EqualTo(0.5f));
 
             var pointLight = (PointLightEntry)entries[1];
 
@@ -495,8 +553,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             var emitted = (SoundEntry)entries[4];
 
-            Assert.That(emitted.Sound, Is.EqualTo("wave.wav"));
-            Assert.That(emitted.Distance, Is.EqualTo(900));
+            Assert.That(emitted.SoundPath, Is.EqualTo("wave.wav"));
+            Assert.That(emitted.MaxDistance, Is.EqualTo(9.5f), "the legacy distance is in centimetres");
         }
 
         [Test]
@@ -517,7 +575,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Failed));
             Assert.That(File.Exists(TablePath), Is.False);
-            Assert.That(_log.Errors, Has.Some.Contains("sceneobjects"));
+            Assert.That(_log.Errors, Has.Some.Contains("scene-objects"));
         }
 
         [Test]
@@ -540,8 +598,10 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(entry.Id, Is.EqualTo(3), "the id tiles carry");
             Assert.That(entry.TexturePath, Is.EqualTo("textures/terrain/sand01.png"));
-            Assert.That(entry.Type, Is.EqualTo(2), "the original type number is kept");
+            Assert.That(entry.EditorCategory, Is.EqualTo(2), "the original type number is kept");
             Assert.That(entry.LeavesFootprints, Is.False);
+            Assert.That(EmittedJson("terrains.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":3,\"texturePath\":\"textures/terrain/sand01.png\",\"editorCategory\":2,\"leavesFootprints\":false}"));
         }
 
         [Test]
@@ -556,23 +616,29 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.MapPath, Is.EqualTo("maps/garner.map"));
             Assert.That(entry.DisplayName, Is.EqualTo("Ascaron"));
             Assert.That(entry.ShowsAreaNames, Is.True);
-            Assert.That(entry.StartX, Is.EqualTo(2202));
-            Assert.That(entry.StartY, Is.EqualTo(2782));
+            Assert.That(entry.StartPosition, Is.EqualTo(new Float2(2202f, 2782f)), "the legacy start is in metres");
             Assert.That(entry.LightDirection, Is.EqualTo(new Float3(1f, 1f, -1f)));
             Assert.That(entry.LightColor, Is.EqualTo(new Rgb(255, 255, 255)));
+            Assert.That(EmittedJson("maps.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":1,\"name\":\"garner\",\"mapPath\":\"maps/garner.map\",\"displayName\":\"Ascaron\","
+                + "\"showsAreaNames\":true,\"startPosition\":{\"x\":2202.0,\"y\":2782.0},"
+                + "\"lightDirection\":{\"x\":1.0,\"y\":1.0,\"z\":-1.0},\"lightColor\":{\"r\":255,\"g\":255,\"b\":255}}"));
         }
 
         [Test]
-        public void Every_area_row_emits_its_name_and_if_it_is_a_city()
+        public void Every_area_row_emits_its_name_and_its_kind()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "areas");
 
             var entries = EmittedAreas();
 
-            Assert.That(entries.Select(entry => (entry.Id, entry.Name, entry.IsCity)), Is.EqualTo(new[]
+            Assert.That(entries.Select(entry => (entry.Id, entry.Name, entry.Kind)), Is.EqualTo(new[]
             {
-                (1, "Argent City", true), (2, "Andes Forest Haven", false), (3, (string)null, false),
+                (1, "Argent City", AreaKind.City), (2, "Andes Forest Haven", AreaKind.Field),
+                (3, (string)null, AreaKind.Field),
             }));
+            Assert.That(EmittedJson("areas.json")[0].ToString(Formatting.None),
+                Is.EqualTo("{\"id\":1,\"name\":\"Argent City\",\"kind\":\"city\"}"));
         }
 
         [Test]
@@ -603,117 +669,293 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void The_portrait_camera_table_emits_the_angle_distance_and_height_that_the_script_sets_for_each_character_type()
+        public void A_creature_writes_every_field_of_the_format()
         {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "portraitcameras");
+            Run(CharacterConverter(ForestSpirit()), "characters");
 
-            var entries = EmittedPortraitCameras()
-                .ToDictionary(entry => entry.Id, entry => (entry.Angle, entry.Distance, entry.Height));
-
-            Assert.That(entries, Has.Count.EqualTo(62));
-            Assert.That(entries[0], Is.EqualTo((30, 3f, 0.6f)), "entry 0 is the fallback");
-            Assert.That(entries[789], Is.EqualTo((357, 15f, 3f)), "a type the script sets through a group");
-            Assert.That(entries[851], Is.EqualTo((19, 3f, 0.6f)), "the last type of a group with a trailing comma");
-            Assert.That(entries[289], Is.EqualTo((14, 7.5f, 2.4f)), "a later call overwrites an earlier one");
+            Assert.That(EmittedJson("characters.json")[0].ToString(Formatting.None), Is.EqualTo(Compact("""
+                {
+                  "id": 103, "name": "Forest Spirit", "controlType": "monster",
+                  "body": {
+                    "kind": "creature", "rigId": 12, "modelPath": "models/character/0110.glb",
+                    "scale": { "x": 1.0, "y": 1.5, "z": 1.0 }, "opacity": 0.5, "castsShadow": true
+                  },
+                  "size": { "height": 2.126, "radius": 0.4 },
+                  "movement": { "terrain": "land", "seaLevelOffset": 0.0, "rotatable": true, "liftable": false },
+                  "portrait": null,
+                  "sounds": {
+                    "footstepPath": "music/sound/monster/72.wav", "breathPath": null,
+                    "deathPath": "music/sound/monster/74.wav"
+                  },
+                  "effects": {
+                    "attachedEffectIds": [97, 98],
+                    "animationEventEffects": [{ "event": "hit", "effectId": 392, "dummy": 6 }],
+                    "lowHp": [{ "below": 0.2, "effectId": 493 }, { "below": 0.8, "effectId": 491 }],
+                    "spawnEffectId": 399, "deathEffectId": 398
+                  },
+                  "transitions": { "spawn": ["fadeIn", "fastSink"], "death": ["fadeOut", "fastSink"] },
+                  "restActionId": 3, "deathKnockbackChance": 0.11111111,
+                  "level": 3, "experience": 7,
+                  "stats": {
+                    "hp": 69, "sp": 10000, "minAttack": 9, "maxAttack": 14, "defense": 6, "physicalResist": 2,
+                    "hitRate": 9, "dodgeRate": 8, "criticalChance": 0.1, "dropChanceBonus": 1.96,
+                    "hpRecovery": 1, "spRecovery": 2, "attackSpeed": 50.0, "attackRange": 1.8, "moveSpeed": 3.0,
+                    "gatheringSpeed": 4, "strength": 5, "agility": 6, "accuracy": 7, "constitution": 8,
+                    "spirit": 9, "luck": 10
+                  },
+                  "offHandEfficiency": 0.2, "cannonballSpeed": 11,
+                  "ai": { "type": "defensive", "visionRange": 10.0, "chaseRange": 15.0 },
+                  "skills": [{ "skillId": 25, "chance": 1.0 }, { "skillId": 26, "chance": 0.5 }],
+                  "loot": [{ "itemId": 1620, "chance": 0.4 }, { "itemId": 4400, "chance": 0.1 }],
+                  "questLoot": [],
+                  "startingStats": null
+                }
+                """)));
         }
 
         [Test]
-        public void The_player_types_emit_a_head_and_shoulders_framing_in_place_of_the_head_the_script_frames()
+        public void A_player_writes_every_field_of_the_format()
         {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "portraitcameras");
+            Run(CharacterConverter(CharacterRows[0]), "characters");
 
-            var entries = EmittedPortraitCameras()
-                .ToDictionary(entry => entry.Id, entry => (entry.Angle, entry.Distance, entry.Height));
-
-            Assert.That(entries[1], Is.EqualTo((30, 2.25f, 0.65f)), "the script sets 30, 1.5, 0.5");
-            Assert.That(entries[2], Is.EqualTo((30, 2.7f, 0.55f)), "the script sets 30, 1.8, 0.4");
-            Assert.That(entries[3], Is.EqualTo((30, 2.25f, 0.45f)), "the script sets 30, 1.5, 0.3");
-            Assert.That(entries[4], Is.EqualTo((30, 2.1f, 0.65f)), "the script sets 30, 1.4, 0.5");
+            Assert.That(EmittedJson("characters.json")[0].ToString(Formatting.None), Is.EqualTo(Compact("""
+                {
+                  "id": 1, "name": "Lance", "controlType": "player",
+                  "body": {
+                    "kind": "player", "rigId": 4,
+                    "defaultItemIds": {
+                      "head": 2246, "body": 464, "gloves": 640, "shoes": 816, "leftHand": 1, "rightHand": 7
+                    },
+                    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }, "opacity": 1.0, "castsShadow": true
+                  },
+                  "size": { "height": 5.5, "radius": 0.12 },
+                  "movement": { "terrain": "sea", "seaLevelOffset": 0.3, "rotatable": true, "liftable": true },
+                  "portrait": { "angle": 30, "distance": 2.25, "height": 0.65 },
+                  "sounds": { "footstepPath": null, "breathPath": null, "deathPath": null },
+                  "effects": {
+                    "attachedEffectIds": [], "animationEventEffects": [], "lowHp": [], "spawnEffectId": 0,
+                    "deathEffectId": 0
+                  },
+                  "transitions": { "spawn": [], "death": [] },
+                  "restActionId": 0, "deathKnockbackChance": 0.0,
+                  "level": 1, "experience": 0,
+                  "stats": {
+                    "hp": 0, "sp": 0, "minAttack": 0, "maxAttack": 0, "defense": 0, "physicalResist": 0,
+                    "hitRate": 0, "dodgeRate": 0, "criticalChance": 0.0, "dropChanceBonus": 0.0,
+                    "hpRecovery": 0, "spRecovery": 0, "attackSpeed": 0.0, "attackRange": 0.0, "moveSpeed": 4.8,
+                    "gatheringSpeed": 0, "strength": 0, "agility": 0, "accuracy": 0, "constitution": 0,
+                    "spirit": 0, "luck": 0
+                  },
+                  "offHandEfficiency": 0.0, "cannonballSpeed": 0,
+                  "ai": { "type": "none", "visionRange": 0.0, "chaseRange": 0.0 },
+                  "skills": [], "loot": [], "questLoot": [],
+                  "startingStats": {
+                    "experience": 0, "nextLevelExperience": 20, "reputation": 1, "attributePoints": 2,
+                    "skillPoints": 3, "gold": 4
+                  }
+                }
+                """)));
         }
 
         [Test]
-        public void Every_character_row_emits_the_nine_columns()
-        {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
-
-            var entries = EmittedCharacters();
-
-            Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 1, 6, 9, 879, 2, 3, 4 }));
-
-            var player = entries[0];
-
-            Assert.That(player.Name, Is.EqualTo("Long Haired Guy"));
-            Assert.That(player.Body, Is.TypeOf<Characters.PlayerBodyEntry>(),
-                "a player is composed out of its equipment");
-            Assert.That(player.Body.Kind, Is.EqualTo(Characters.CharacterKind.Player));
-            Assert.That(player.Body.RigId, Is.EqualTo(4), "a player animates on the rig of its action set");
-            Assert.That(player.Height, Is.EqualTo(5.5f));
-            Assert.That(player.Radius, Is.EqualTo(12));
-            Assert.That(player.Territory, Is.EqualTo(1));
-            Assert.That(player.SeaHeight, Is.EqualTo(30));
-
-            var monster = entries[1];
-
-            Assert.That(monster.Body.Kind, Is.EqualTo(Characters.CharacterKind.Creature));
-            Assert.That(((Characters.CreatureBodyEntry)monster.Body).ModelPath, Is.EqualTo("models/character/0055.glb"),
-                "a monster is merged into one model named after its skeleton");
-            Assert.That(monster.Body.RigId, Is.EqualTo(9), "a monster animates on the rig of its action set");
-
-            var boat = entries[2];
-
-            Assert.That(boat.Body, Is.TypeOf<Characters.PartsBodyEntry>(), "a boat is built of parts");
-            Assert.That(boat.Body.Kind, Is.EqualTo(Characters.CharacterKind.Boat));
-            Assert.That(boat.Body.RigId, Is.EqualTo(401), "a boat animates on the rig of its action set");
-        }
-
-        [Test]
-        public void Each_body_emits_its_kind_its_rig_and_only_the_fields_of_its_kind()
-        {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
-
-            var entries = JArray.Parse(File.ReadAllText(Path.Combine(_client.OutputRoot, "tables", "characters.json")))
-                .ToDictionary(entry => (int)entry["id"], entry => (JObject)entry);
-
-            Assert.That(entries[1].Properties().Select(property => property.Name),
-                Is.EqualTo(new[] { "id", "name", "body", "height", "radius", "territory", "seaHeight" }),
-                "the body fields are not on the character");
-            Assert.That(entries[1]["body"].ToString(Formatting.None),
-                Is.EqualTo("{\"kind\":\"Player\",\"rigId\":4,\"defaultItems\":[2246,0,464,640,816]}"));
-            Assert.That(entries[6]["body"].ToString(Formatting.None),
-                Is.EqualTo("{\"kind\":\"Creature\",\"rigId\":9,\"modelPath\":\"models/character/0055.glb\"}"));
-            Assert.That(((JObject)entries[9]["body"]).Properties().Select(property => property.Name),
-                Is.EqualTo(new[] { "kind", "rigId", "partPaths" }));
-        }
-
-        [Test]
-        public void A_boat_emits_the_model_of_each_part_slot_and_the_rig_of_its_action_set()
+        public void A_boat_and_a_tower_write_the_body_of_their_kind_and_every_field()
         {
             Run(MachineConverter(), "characters");
 
-            var boat = EmittedCharacters().Single(entry => entry.Id == 301);
+            var entries = EmittedJson("characters.json").ToDictionary(entry => (int)entry["id"]);
 
-            Assert.That(boat.Body.Kind, Is.EqualTo(Characters.CharacterKind.Boat));
-            Assert.That(((Characters.PartsBodyEntry)boat.Body).PartPaths, Is.EqualTo(new[]
-            {
-                "models/machine/2000000000.glb", "models/machine/2000000001.glb", "models/machine/2000000002.glb",
-                "models/machine/2000000003.glb", "models/machine/2000000004.glb", null, null, null,
-            }), "hull, bow, engine, the flag the hull names and the propellers the engine names");
-            Assert.That(boat.Body.RigId, Is.EqualTo(401));
+            Assert.That(entries[301].ToString(Formatting.None), Is.EqualTo(Compact("""
+                {
+                  "id": 301, "name": "Ship 01", "controlType": "none",
+                  "body": {
+                    "kind": "boat", "rigId": 401,
+                    "partPaths": {
+                      "hull": "models/machine/2000000000.glb", "bow": "models/machine/2000000001.glb",
+                      "engine": "models/machine/2000000002.glb", "flag": "models/machine/2000000003.glb",
+                      "propeller1": "models/machine/2000000004.glb"
+                    },
+                    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }, "opacity": 1.0, "castsShadow": true
+                  },
+                  "size": { "height": 0.0, "radius": 0.0 },
+                  "movement": { "terrain": "land", "seaLevelOffset": 0.0, "rotatable": false, "liftable": false },
+                  "portrait": null,
+                  "sounds": { "footstepPath": null, "breathPath": null, "deathPath": null },
+                  "effects": {
+                    "attachedEffectIds": [], "animationEventEffects": [], "lowHp": [], "spawnEffectId": 0,
+                    "deathEffectId": 0
+                  },
+                  "transitions": { "spawn": [], "death": [] },
+                  "restActionId": 0, "deathKnockbackChance": 0.0,
+                  "level": 0, "experience": 0,
+                  "stats": {
+                    "hp": 0, "sp": 0, "minAttack": 0, "maxAttack": 0, "defense": 0, "physicalResist": 0,
+                    "hitRate": 0, "dodgeRate": 0, "criticalChance": 0.0, "dropChanceBonus": 0.0,
+                    "hpRecovery": 0, "spRecovery": 0, "attackSpeed": 0.0, "attackRange": 0.0, "moveSpeed": 0.0,
+                    "gatheringSpeed": 0, "strength": 0, "agility": 0, "accuracy": 0, "constitution": 0,
+                    "spirit": 0, "luck": 0
+                  },
+                  "offHandEfficiency": 0.0, "cannonballSpeed": 0,
+                  "ai": { "type": "none", "visionRange": 0.0, "chaseRange": 0.0 },
+                  "skills": [], "loot": [], "questLoot": [],
+                  "startingStats": null
+                }
+                """)), "hull, bow, engine, the flag the hull names and the propellers the engine names");
+            Assert.That(entries[350].ToString(Formatting.None), Is.EqualTo(Compact("""
+                {
+                  "id": 350, "name": "Defense Turret A", "controlType": "none",
+                  "body": {
+                    "kind": "tower", "rigId": 500,
+                    "partPaths": {
+                      "base": "models/machine/3000000000.glb", "head": "models/machine/3000000001.glb",
+                      "tube": "models/machine/3000000002.glb"
+                    },
+                    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }, "opacity": 1.0, "castsShadow": false
+                  },
+                  "size": { "height": 0.0, "radius": 0.0 },
+                  "movement": { "terrain": "land", "seaLevelOffset": 0.0, "rotatable": false, "liftable": false },
+                  "portrait": null,
+                  "sounds": { "footstepPath": null, "breathPath": null, "deathPath": null },
+                  "effects": {
+                    "attachedEffectIds": [], "animationEventEffects": [], "lowHp": [], "spawnEffectId": 0,
+                    "deathEffectId": 0
+                  },
+                  "transitions": { "spawn": [], "death": [] },
+                  "restActionId": 0, "deathKnockbackChance": 0.0,
+                  "level": 0, "experience": 0,
+                  "stats": {
+                    "hp": 0, "sp": 0, "minAttack": 0, "maxAttack": 0, "defense": 0, "physicalResist": 0,
+                    "hitRate": 0, "dodgeRate": 0, "criticalChance": 0.0, "dropChanceBonus": 0.0,
+                    "hpRecovery": 0, "spRecovery": 0, "attackSpeed": 0.0, "attackRange": 0.0, "moveSpeed": 0.0,
+                    "gatheringSpeed": 0, "strength": 0, "agility": 0, "accuracy": 0, "constitution": 0,
+                    "spirit": 0, "luck": 0
+                  },
+                  "offHandEfficiency": 0.0, "cannonballSpeed": 0,
+                  "ai": { "type": "none", "visionRange": 0.0, "chaseRange": 0.0 },
+                  "skills": [], "loot": [], "questLoot": [],
+                  "startingStats": null
+                }
+                """)));
         }
 
         [Test]
-        public void A_tower_emits_the_model_of_its_base_head_and_tube_and_the_rig_of_its_action_set()
+        public void Every_body_kind_reads_back_as_its_typed_entry_with_its_slots()
         {
             Run(MachineConverter(), "characters");
 
-            var tower = EmittedCharacters().Single(entry => entry.Id == 350);
+            var entries = EmittedCharacters().ToDictionary(entry => entry.Id);
+            var player = (Characters.Bodies.PlayerBody)entries[1].Body;
+            var boat = (Characters.Bodies.BoatBody)entries[301].Body;
+            var tower = (Characters.Bodies.TowerBody)entries[350].Body;
 
-            Assert.That(tower.Body.Kind, Is.EqualTo(Characters.CharacterKind.Tower));
-            Assert.That(((Characters.PartsBodyEntry)tower.Body).PartPaths, Is.EqualTo(new[]
+            Assert.That(player.DefaultItemIds, Is.EqualTo(new Dictionary<EquipmentSlot, int>
             {
-                "models/machine/3000000000.glb", "models/machine/3000000001.glb", "models/machine/3000000002.glb",
+                [EquipmentSlot.Head] = 2246, [EquipmentSlot.Body] = 464, [EquipmentSlot.Gloves] = 640,
+                [EquipmentSlot.Shoes] = 816, [EquipmentSlot.LeftHand] = 1, [EquipmentSlot.RightHand] = 7,
+            }), "an empty slot is left out, and parts 5 and 6 are the hands");
+            Assert.That(boat.PartPaths.Keys, Is.EqualTo(new[]
+            {
+                Characters.Bodies.BoatSlot.Hull, Characters.Bodies.BoatSlot.Bow, Characters.Bodies.BoatSlot.Engine,
+                Characters.Bodies.BoatSlot.Flag, Characters.Bodies.BoatSlot.Propeller1,
             }));
-            Assert.That(tower.Body.RigId, Is.EqualTo(500));
+            Assert.That(tower.PartPaths[Characters.Bodies.TowerSlot.Tube], Is.EqualTo("models/machine/3000000002.glb"));
+            Assert.That(entries[1].Movement.Terrain, Is.EqualTo(Characters.MovementTerrain.Sea));
+            Assert.That(entries[1].Portrait.Distance, Is.EqualTo(2.25f));
+            Assert.That(entries[1].StartingStats.NextLevelExperience, Is.EqualTo(20));
+            Assert.That(entries[301].Portrait, Is.Null, "a type the script sets no camera for has no portrait");
+            Assert.That(entries[301].StartingStats, Is.Null, "only the playable rows start with stats");
+        }
+
+        [Test]
+        public void A_creature_reads_back_its_groups_in_metres_and_fractions()
+        {
+            Run(CharacterConverter(ForestSpirit()), "characters");
+
+            var entry = EmittedCharacters().Single();
+
+            Assert.That(entry.ControlType, Is.EqualTo(Characters.ControlType.Monster));
+            Assert.That(entry.Body, Is.TypeOf<Characters.Bodies.CreatureBody>());
+            Assert.That(entry.Size.Height, Is.EqualTo(2.126f));
+            Assert.That(entry.Size.Radius, Is.EqualTo(0.4f));
+            Assert.That(entry.Effects.AnimationEventEffects.Single().Event, Is.EqualTo(AnimationEvent.Hit));
+            Assert.That(entry.Transitions.Death,
+                Is.EqualTo(new[] { Characters.Transition.FadeOut, Characters.Transition.FastSink }));
+            Assert.That(entry.Stats.AttackSpeed, Is.EqualTo(50f));
+            Assert.That(entry.Stats.AttackRange, Is.EqualTo(1.8f));
+            Assert.That(entry.Stats.MoveSpeed, Is.EqualTo(3f));
+            Assert.That(entry.Ai.Type, Is.EqualTo(Characters.AiType.Defensive));
+            Assert.That(entry.Ai.VisionRange, Is.EqualTo(10f));
+            Assert.That(entry.Ai.ChaseRange, Is.EqualTo(15f));
+            Assert.That(entry.Loot.Select(loot => loot.ItemId), Is.EqualTo(new[] { 1620, 4400 }),
+                "an item 0 is no loot, and -1 ends the list");
+            Assert.That(entry.Loot.Select(loot => loot.Chance), Is.EqualTo(new[] { 0.4f, 0.1f }));
+            Assert.That(entry.Portrait, Is.Null);
+            Assert.That(entry.StartingStats, Is.Null);
+        }
+
+        [Test]
+        public void The_playable_rows_take_the_display_names_of_their_characters()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
+
+            Assert.That(EmittedCharacters().ToDictionary(entry => entry.Id, entry => entry.Name), Is.EqualTo(
+                new Dictionary<int, string>
+                {
+                    [1] = "Lance", [6] = "Weird Monster", [9] = "Trade Ship", [879] = "Ami Newbie Phantom",
+                    [2] = "Carsise", [3] = "Phyllis", [4] = "Ami",
+                }));
+        }
+
+        [Test]
+        public void A_portrait_is_the_camera_the_script_sets_for_the_type()
+        {
+            var guard = new CharacterInfoRecord
+            {
+                Id = 789, Name = "Abyss Guard", ModalType = CharacterModalType.Other, Model = 55, ActionId = 9,
+            };
+
+            Run(CharacterConverter(guard), "characters");
+
+            Assert.That(EmittedJson("characters.json")[0]["portrait"].ToString(Formatting.None),
+                Is.EqualTo(Compact("""{ "angle": 357, "distance": 15.0, "height": 3.0 }""")));
+        }
+
+        [Test]
+        public void An_effect_at_a_key_frame_that_is_no_one_animation_event_is_left_out_and_reported()
+        {
+            var monster = new CharacterInfoRecord
+            {
+                Id = 20, Name = "Blacksmith", ModalType = CharacterModalType.Other, Model = 55, ActionId = 9,
+                EffectActionIds = [1, 392, 6],
+            };
+
+            Run(CharacterConverter(monster), "characters");
+
+            Assert.That(EmittedJson("characters.json")[0]["effects"]["animationEventEffects"].ToString(Formatting.None),
+                Is.EqualTo("[]"),
+                "key frame 1 of pose 1 is its second breath event, which its first key frame also fires");
+            Assert.That(_log.Warnings, Is.EqualTo(new[]
+            {
+                "characterinfo 20 'Blacksmith' shows effect 392 at key frame 1, which is no one animation event of rig 9, " +
+                "so the effect is left out",
+            }));
+        }
+
+        [Test]
+        public void An_ai_that_no_server_script_runs_becomes_none_and_is_reported()
+        {
+            var thief = new CharacterInfoRecord
+            {
+                Id = 1281, Name = "Thief", ModalType = CharacterModalType.Other, Model = 55, ActionId = 9,
+                Ai = (CharacterAiType)31,
+            };
+
+            Run(CharacterConverter(thief), "characters");
+
+            Assert.That(EmittedCharacters().Single().Ai.Type, Is.EqualTo(Characters.AiType.None));
+            Assert.That(_log.Warnings, Is.EqualTo(new[]
+            {
+                "characterinfo 1281 'Thief' has AI 31, which no server AI script runs, so it takes AI none",
+            }));
         }
 
         [Test]
@@ -724,7 +966,7 @@ namespace Top.Conversion.Tests.Pipeline
             var entries = EmittedRigs();
 
             Assert.That(entries.Select(entry => entry.Id), Is.EqualTo(new[] { 4, 401, 500 }));
-            Assert.That(entries.Select(entry => entry.Path), Is.EqualTo(new[] { "rigs/0003.glb", null, null }),
+            Assert.That(entries.Select(entry => entry.SkeletonPath), Is.EqualTo(new[] { "rigs/0003.glb", null, null }),
                 "only a player rig has a skeleton");
             Assert.That(results.Select(result => result.Name), Has.No.Member("actionsets"));
             Assert.That(File.Exists(Path.Combine(_client.OutputRoot, "tables", "actionsets.json")), Is.False);
@@ -737,7 +979,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var tower = EmittedRigs().Single(entry => entry.Id == 500);
 
-            Assert.That(tower.Clips.Select(clip => (clip.Name, clip.File, clip.Animation)),
+            Assert.That(tower.Clips.Select(clip => (clip.Name, clip.FilePath, clip.Animation)),
                 Is.EqualTo(new[] { ("01_waiting", (string)null, (string)null) }),
                 "the clip is in the part that plays it, not in a file of its own");
             Assert.That(tower.Actions.Select(action => (action.Id, action.Stance, action.Clip)),
@@ -764,36 +1006,27 @@ namespace Top.Conversion.Tests.Pipeline
         {
             Run(MachineConverter(), "ships");
 
-            Assert.That(EmittedShips().Select(entry => (entry.Id, entry.HullId)), Is.EqualTo(new[] { (11, 1), (12, 2) }));
+            Assert.That(EmittedShips().Select(entry => (entry.Id, entry.HullPartId)), Is.EqualTo(new[] { (11, 1), (12, 2) }));
+            Assert.That(EmittedJson("ships.json")[0].ToString(Formatting.None), Is.EqualTo("{\"id\":11,\"hullPartId\":1}"));
         }
 
         [Test]
         public void A_ship_part_emits_the_model_it_shows_and_the_propellers_it_turns()
         {
-            Run(MachineConverter(), "shipparts");
+            Run(MachineConverter(), "ship-parts");
 
-            Assert.That(EmittedShipParts().Select(entry => (entry.Id, entry.ModelPath, entry.PropellerIds)), Is.EqualTo(new[]
+            Assert.That(EmittedShipParts().Select(entry => (entry.Id, entry.ModelPath, entry.PropellerPartIds)), Is.EqualTo(new[]
             {
-                (1, "models/machine/2000000000.glb", new[] { 0, 0, 0, 0 }),
-                (2, "models/machine/2000010000.glb", new[] { 0, 0, 0, 0 }),
-                (21, "models/machine/2000000002.glb", new[] { 22, 0, 0, 0 }),
-                (22, "models/machine/2000000004.glb", new[] { 0, 0, 0, 0 }),
-                (146, null, new[] { 29, 0, 0, 0 }),
-                (29, "models/machine/2001000004.glb", new[] { 0, 0, 0, 0 }),
+                (1, "models/machine/2000000000.glb", new int[0]),
+                (2, "models/machine/2000010000.glb", new int[0]),
+                (21, "models/machine/2000000002.glb", new[] { 22 }),
+                (22, "models/machine/2000000004.glb", new int[0]),
+                (146, null, new[] { 29 }),
+                (29, "models/machine/2001000004.glb", new int[0]),
             }), "a part with no model and no propeller shows nothing, as cannons and components do");
-        }
-
-        [Test]
-        public void A_character_emits_the_special_effect_its_action_shows_at_a_key_frame()
-        {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
-
-            var entries = EmittedCharacters();
-            var monster = entries.Single(entry => entry.Id == 6);
-
-            Assert.That((monster.EffectAction.KeyIndex, monster.EffectAction.Effect, monster.EffectAction.Dummy),
-                Is.EqualTo((1, 312, 2)));
-            Assert.That(entries.Single(entry => entry.Id == 1).EffectAction, Is.Null, "a row with no effect shows none");
+            Assert.That(EmittedJson("ship-parts.json")[2].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":21,\"modelPath\":\"models/machine/2000000002.glb\",\"propellerPartIds\":[22]}"),
+                "an empty propeller slot is left out");
         }
 
         [Test]
@@ -803,29 +1036,18 @@ namespace Top.Conversion.Tests.Pipeline
 
             var npc = EmittedCharacters().Single(entry => entry.Id == 879);
 
-            Assert.That(npc.Body, Is.TypeOf<Characters.PlayerBodyEntry>());
+            Assert.That(npc.Body, Is.TypeOf<Characters.Bodies.PlayerBody>());
             Assert.That(npc.Body.RigId, Is.EqualTo(4));
         }
 
         [Test]
-        public void A_player_body_emits_its_default_items()
-        {
-            Run(Converter(rows: Row(42, "Stone01.lgo")), "characters");
-
-            var entries = EmittedCharacters();
-
-            Assert.That(((Characters.PlayerBodyEntry)entries[0].Body).DefaultItems, Is.EqualTo(new[] { 2246, 0, 464, 640, 816 }),
-                "the index is the equipment link, an empty link is 0 and the columns past the fifth are not body parts");
-        }
-
-        [Test]
-        public void Every_worn_item_emits_its_equip_links_and_a_model_per_player_rig()
+        public void Every_worn_item_emits_its_equip_slots_and_a_model_per_player_rig()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "items");
 
             var entries = EmittedItems().ToDictionary(entry => entry.Id);
 
-            Assert.That(entries[464].EquipLinks, Is.EqualTo(new[] { 2 }));
+            Assert.That(entries[464].EquipSlots, Is.EqualTo(new[] { 2 }));
             Assert.That(entries[464].ModelPaths, Is.EqualTo(new Dictionary<int, string>
             {
                 [1] = "models/character/0000610002.glb",
@@ -833,19 +1055,19 @@ namespace Top.Conversion.Tests.Pipeline
                 [3] = "models/character/0002610002.glb",
             }), "the key is the rig of the body type, and the last rig has no mesh for this item");
 
-            Assert.That(entries[2000].EquipLinks, Is.EqualTo(new[] { 0 }));
+            Assert.That(entries[2000].EquipSlots, Is.EqualTo(new[] { 0 }));
             Assert.That(entries[2000].ModelPaths,
                 Is.EqualTo(new Dictionary<int, string> { [1] = "models/character/0000000001.glb" }));
         }
 
         [Test]
-        public void A_held_item_emits_its_equip_links_and_a_model_per_player_rig_from_the_item_models()
+        public void A_held_item_emits_its_equip_slots_and_a_model_per_player_rig_from_the_item_models()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "items");
 
             var sword = EmittedItems().Single(entry => entry.Id == 1);
 
-            Assert.That(sword.EquipLinks, Is.EqualTo(new[] { 9, 6 }), "the links name the dummies the item attaches to");
+            Assert.That(sword.EquipSlots, Is.EqualTo(new[] { 9, 6 }), "the slots name the dummies the item attaches to");
             Assert.That(sword.ModelPaths, Is.EqualTo(new Dictionary<int, string>
             {
                 [1] = "models/item/01010001.glb",
@@ -861,12 +1083,12 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entries = EmittedItems().ToDictionary(entry => entry.Id);
 
-            Assert.That(entries[1].Type, Is.EqualTo((int)ItemType.Sword), "the held item type selects the stance");
-            Assert.That(entries[464].Type, Is.EqualTo((int)ItemType.Armor));
+            Assert.That(entries[1].TypeId, Is.EqualTo((int)ItemType.Sword), "the held item type selects the stance");
+            Assert.That(entries[464].TypeId, Is.EqualTo((int)ItemType.Armor));
         }
 
         [Test]
-        public void An_apparel_item_emits_its_apparel_link()
+        public void An_apparel_item_emits_its_apparel_slot()
         {
             var robe = new ItemInfoRecord
             {
@@ -878,7 +1100,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entry = EmittedItems().Single();
 
-            Assert.That(entry.EquipLinks, Is.EqualTo(new[] { 21 }), "link 21 shows over the body part at link 2");
+            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 21 }), "slot 21 shows over the body part at slot 2");
             Assert.That(entry.ModelPaths[1], Is.EqualTo("models/character/0000920002.glb"));
         }
 
@@ -933,7 +1155,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entries.Keys, Is.EquivalentTo(new[] { 231, 4300, 464 }), "every item is in the table");
             Assert.That(entries[231].Name, Is.EqualTo("Fairy of Luck"));
             Assert.That(entries[231].IconPath, Is.EqualTo("textures/icons/n1651.png"));
-            Assert.That(entries[231].EquipLinks, Is.EqualTo(new[] { 16 }));
+            Assert.That(entries[231].EquipSlots, Is.EqualTo(new[] { 16 }));
             Assert.That(entries[231].ModelPaths, Is.Empty);
             Assert.That(entries[4300].ModelPaths, Is.Empty);
         }
@@ -956,7 +1178,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_worn_item_with_models_and_no_body_link_is_reported_and_emits_no_model_paths()
+        public void A_worn_item_with_models_and_no_body_slot_is_reported_and_emits_no_model_paths()
         {
             var odd = new ItemInfoRecord
             {
@@ -979,15 +1201,59 @@ namespace Top.Conversion.Tests.Pipeline
             return EmittedItems().Single();
         }
 
-        private static Dictionary<CharacterStat, (int Coefficient, int Minimum, int Maximum)> Bonuses(ItemEntry entry)
+        private static Dictionary<CharacterStat, (float Percent, int Min, int Max)> Bonuses(ItemEntry entry)
         {
             return entry.Stats.ToDictionary(pair => pair.Key,
-                pair => (pair.Value.Coefficient, pair.Value.Minimum, pair.Value.Maximum));
+                pair => (pair.Value.Percent, pair.Value.Min, pair.Value.Max));
         }
 
-        private static (int Minimum, int Maximum) Bounds(ItemRange range)
+        private static (int Value, int MaxValue) Bounds(ItemRange range)
         {
-            return (range.Minimum, range.Maximum);
+            return (range.Value, range.MaxValue);
+        }
+
+        private JArray EmittedJson(string fileName)
+        {
+            return JArray.Parse(File.ReadAllText(Path.Combine(_client.OutputRoot, "tables", fileName)));
+        }
+
+        [Test]
+        public void An_item_writes_the_fields_of_the_format()
+        {
+            var sword = new ItemInfoRecord
+            {
+                Id = 1, Name = "Short Sword", Icon = "w0001", Type = ItemType.Sword,
+                Modules = ["0", "0", "0", "0", "0"], ForgeLevel = 3, ForgeSteady = 7, Tradeable = true, PileMax = 1,
+                Price = 1015, NeedLevel = 10, Body = [1, 2, 3, -2], Jobs = [1, 8, -2], EquipSlots = [9, 6, -2],
+                NeedSlots = [-1, -2], AttackSpeedCoef = 50, MaxHpValue = [3, 4], Energy = [0, 1000],
+                Endure = [9000, 10000], Holes = 3, AttrEffect = "ItemUse_Sword", Description = "Sword", Cooldown = 1f,
+            };
+
+            Run(Converter([sword], rows: Row(42, "Stone01.lgo")), "items");
+
+            Assert.That(EmittedJson("items.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":1,\"name\":\"Short Sword\",\"iconPath\":\"textures/icons/w0001.png\",\"typeId\":1,"
+                + "\"equipSlots\":[9,6],\"modelPaths\":{},\"tradeable\":true,\"pickable\":false,\"discardable\":false,"
+                + "\"deletable\":false,\"maxStackSize\":1,\"price\":1015,\"requiredLevel\":10,\"allowedJobIds\":[1,8],"
+                + "\"allowedCharacterIds\":[1,2,3],\"occupiedSlots\":[],"
+                + "\"stats\":{\"attackSpeed\":{\"percent\":5.0,\"min\":0,\"max\":0},"
+                + "\"hp\":{\"percent\":0.0,\"min\":3,\"max\":4}},"
+                + "\"durability\":{\"value\":180,\"maxValue\":200},\"energy\":{\"value\":0,\"maxValue\":1000},"
+                + "\"maxSockets\":3,\"forge\":{\"maxLevel\":3,\"safeLevel\":7},\"useScript\":\"ItemUse_Sword\","
+                + "\"description\":\"Sword\",\"cooldown\":1.0}"),
+                "the -2 padding is left out of every list, durability is in points and the bonus in percent");
+        }
+
+        [Test]
+        public void An_item_any_job_can_use_emits_no_allowed_jobs()
+        {
+            var ring = new ItemInfoRecord
+            {
+                Id = 281, Name = "Final Perseverance", Type = ItemType.Ring, Modules = ["0", "0", "0", "0", "0"],
+                Jobs = [-1, -2, -2], EquipSlots = [7, 8],
+            };
+
+            Assert.That(EmittedItem(ring).AllowedJobIds, Is.Empty);
         }
 
         [Test]
@@ -1013,29 +1279,29 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.Pickable, Is.True);
             Assert.That(entry.Discardable, Is.True);
             Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.StackLimit, Is.EqualTo(1));
+            Assert.That(entry.MaxStackSize, Is.EqualTo(1));
             Assert.That(entry.Price, Is.EqualTo(1015));
             Assert.That(entry.RequiredLevel, Is.EqualTo(10));
-            Assert.That(entry.Jobs, Is.EqualTo(new[] { 1, 8, 9, 10 }));
-            Assert.That(entry.EquipLinks, Is.EqualTo(new[] { 9, 6 }));
-            Assert.That(entry.NeedLinks, Is.EqualTo(new[] { -1 }));
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (int, int, int)>
+            Assert.That(entry.AllowedJobIds, Is.EqualTo(new[] { 1, 8, 9, 10 }));
+            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 9, 6 }));
+            Assert.That(entry.OccupiedSlots, Is.Empty, "slot -1 occupies no slot");
+            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
             {
                 [CharacterStat.Strength] = (0, 0, 10),
                 [CharacterStat.Agility] = (0, 0, 10),
                 [CharacterStat.Accuracy] = (0, 0, 10),
                 [CharacterStat.Constitution] = (0, 0, 10),
                 [CharacterStat.Spirit] = (0, 0, 10),
-                [CharacterStat.AttackSpeed] = (50, 0, 0),
+                [CharacterStat.AttackSpeed] = (5f, 0, 0),
                 [CharacterStat.MinAttack] = (0, 30, 58),
                 [CharacterStat.MaxAttack] = (0, 38, 70),
             }), "a stat the item does not raise emits no bonus");
-            Assert.That(Bounds(entry.Durability), Is.EqualTo((10000, 10000)));
+            Assert.That(Bounds(entry.Durability), Is.EqualTo((200, 200)), "the legacy durability is in 1/50 of a point");
             Assert.That(Bounds(entry.Energy), Is.EqualTo((0, 1000)));
-            Assert.That(entry.Sockets, Is.EqualTo(3));
-            Assert.That(entry.ForgeLevel, Is.EqualTo(0));
-            Assert.That(entry.ForgeCap, Is.EqualTo(7));
-            Assert.That(entry.ScriptEffect, Is.Null, "script effect 0 names no script");
+            Assert.That(entry.MaxSockets, Is.EqualTo(3));
+            Assert.That(entry.Forge.MaxLevel, Is.EqualTo(0));
+            Assert.That(entry.Forge.SafeLevel, Is.EqualTo(7));
+            Assert.That(entry.UseScript, Is.Null, "script effect 0 names no script");
             Assert.That(entry.Description, Is.EqualTo("Sword that is slightly shorter"));
             Assert.That(entry.Cooldown, Is.EqualTo(1f));
         }
@@ -1060,9 +1326,9 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.Tradeable, Is.False);
             Assert.That(entry.Price, Is.EqualTo(31450));
             Assert.That(entry.RequiredLevel, Is.EqualTo(55));
-            Assert.That(entry.Jobs, Is.EqualTo(new[] { 8 }));
-            Assert.That(entry.EquipLinks, Is.EqualTo(new[] { 2 }));
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (int, int, int)>
+            Assert.That(entry.AllowedJobIds, Is.EqualTo(new[] { 8 }));
+            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 2 }));
+            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
             {
                 [CharacterStat.Strength] = (0, 0, 14),
                 [CharacterStat.Agility] = (0, 0, 14),
@@ -1072,12 +1338,12 @@ namespace Top.Conversion.Tests.Pipeline
                 [CharacterStat.Defense] = (0, 28, 38),
                 [CharacterStat.PhysicalResist] = (0, 22, 24),
             }));
-            Assert.That(entry.Sockets, Is.EqualTo(3));
+            Assert.That(entry.MaxSockets, Is.EqualTo(3));
             Assert.That(entry.Description, Is.Empty);
         }
 
         [Test]
-        public void An_accessory_emits_both_ring_links_and_its_fixed_stats()
+        public void An_accessory_emits_both_ring_slots_and_its_fixed_stats()
         {
             var ring = new ItemInfoRecord
             {
@@ -1092,18 +1358,18 @@ namespace Top.Conversion.Tests.Pipeline
             var entry = EmittedItem(ring);
 
             Assert.That(entry.RequiredLevel, Is.EqualTo(20));
-            Assert.That(entry.Jobs, Is.EqualTo(new[] { -1 }), "job -1 lets every job equip the item");
-            Assert.That(entry.EquipLinks, Is.EqualTo(new[] { 7, 8 }));
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (int, int, int)>
+            Assert.That(entry.AllowedJobIds, Is.Empty, "job -1 lets every job equip the item");
+            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 7, 8 }));
+            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
             {
                 [CharacterStat.Strength] = (0, 2, 2),
                 [CharacterStat.Constitution] = (0, 1, 1),
             }));
-            Assert.That(entry.Sockets, Is.Zero);
+            Assert.That(entry.MaxSockets, Is.Zero);
         }
 
         [Test]
-        public void A_consumable_emits_its_stack_limit_its_script_effect_and_its_cooldown()
+        public void A_consumable_emits_its_stack_size_its_use_script_and_its_cooldown()
         {
             var crab = new ItemInfoRecord
             {
@@ -1121,11 +1387,11 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.Pickable, Is.False);
             Assert.That(entry.Discardable, Is.False);
             Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.StackLimit, Is.EqualTo(99));
+            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
             Assert.That(entry.Price, Is.EqualTo(99));
             Assert.That(entry.Stats, Is.Empty);
             Assert.That(Bounds(entry.Energy), Is.EqualTo((0, 0)), "a missing maximum is zero");
-            Assert.That(entry.ScriptEffect, Is.EqualTo("AmplifierItem"));
+            Assert.That(entry.UseScript, Is.EqualTo("AmplifierItem"));
             Assert.That(entry.Description, Does.StartWith("Delicious Hairy Crab."));
             Assert.That(entry.Cooldown, Is.EqualTo(1f));
         }
@@ -1145,7 +1411,7 @@ namespace Top.Conversion.Tests.Pipeline
             var entry = EmittedItem(rope);
 
             Assert.That(entry.Tradeable, Is.False);
-            Assert.That(entry.StackLimit, Is.EqualTo(1));
+            Assert.That(entry.MaxStackSize, Is.EqualTo(1));
             Assert.That(entry.Price, Is.EqualTo(99));
             Assert.That(entry.Stats, Is.Empty);
             Assert.That(Bounds(entry.Durability), Is.EqualTo((0, 0)), "a missing range is zero");
@@ -1170,7 +1436,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.Pickable, Is.True);
             Assert.That(entry.Discardable, Is.False);
             Assert.That(entry.Deletable, Is.True);
-            Assert.That(entry.StackLimit, Is.EqualTo(99));
+            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
             Assert.That(entry.Price, Is.Zero);
             Assert.That(entry.Description, Is.EqualTo("Herbal Pouch"));
         }
@@ -1190,9 +1456,9 @@ namespace Top.Conversion.Tests.Pipeline
             var entry = EmittedItem(fruit);
 
             Assert.That(entry.Tradeable, Is.True);
-            Assert.That(entry.StackLimit, Is.EqualTo(99));
+            Assert.That(entry.MaxStackSize, Is.EqualTo(99));
             Assert.That(entry.Price, Is.EqualTo(360));
-            Assert.That(entry.ScriptEffect, Is.EqualTo("FairyFruit"));
+            Assert.That(entry.UseScript, Is.EqualTo("FairyFruit"));
             Assert.That(entry.Description, Is.EqualTo("Snow Dragon Fruit can increases the Strength of pet"));
         }
 
@@ -1207,9 +1473,9 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entry = EmittedItem(pickaxe);
 
-            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (int, int, int)>
+            Assert.That(Bonuses(entry), Is.EquivalentTo(new Dictionary<CharacterStat, (float, int, int)>
             {
-                [CharacterStat.GatheringSpeed] = (10, 2, 4),
+                [CharacterStat.GatheringSpeed] = (1f, 2, 4),
             }));
         }
 
@@ -1236,12 +1502,12 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entry.Id, Is.EqualTo(3988));
             Assert.That(entry.Name, Is.EqualTo("Vessel Deed"));
             Assert.That(entry.IconPath, Is.EqualTo("textures/icons/n0185.png"));
-            Assert.That(entry.Type, Is.EqualTo((int)type));
-            Assert.That(entry.EquipLinks, Is.EqualTo(new[] { -1 }));
+            Assert.That(entry.TypeId, Is.EqualTo((int)type));
+            Assert.That(entry.EquipSlots, Is.EqualTo(new[] { -1 }));
             Assert.That(entry.Pickable, Is.False);
-            Assert.That(entry.StackLimit, Is.Zero);
-            Assert.That(entry.Jobs, Is.Empty);
-            Assert.That(entry.NeedLinks, Is.Empty);
+            Assert.That(entry.MaxStackSize, Is.Zero);
+            Assert.That(entry.AllowedJobIds, Is.Empty);
+            Assert.That(entry.OccupiedSlots, Is.Empty);
             Assert.That(entry.Stats, Is.Empty);
             Assert.That(Bounds(entry.Durability), Is.EqualTo((0, 0)));
             Assert.That(entry.Description, Is.Null);
@@ -1257,9 +1523,9 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(entries.Keys, Is.EqualTo(new[] { 1, 2, 3, 4, 9, 401 }),
                 "one rig per action set, shared by every row that plays it");
-            Assert.That(entries[4].Path, Is.EqualTo("rigs/0003.glb"), "a player rig has the skeleton of its model");
-            Assert.That(entries[9].Path, Is.Null, "a monster has no skeleton file of its own");
-            Assert.That(entries[401].Path, Is.Null);
+            Assert.That(entries[4].SkeletonPath, Is.EqualTo("rigs/0003.glb"), "a player rig has the skeleton of its model");
+            Assert.That(entries[9].SkeletonPath, Is.Null, "a monster has no skeleton file of its own");
+            Assert.That(entries[401].SkeletonPath, Is.Null);
         }
 
         [Test]
@@ -1277,7 +1543,7 @@ namespace Top.Conversion.Tests.Pipeline
             var characters = EmittedCharacters();
 
             Assert.That(characters.Select(entry => entry.Body.RigId), Is.EqualTo(new[] { 9, 9 }));
-            Assert.That(characters.Select(entry => ((Characters.CreatureBodyEntry)entry.Body).ModelPath),
+            Assert.That(characters.Select(entry => ((Characters.Bodies.CreatureBody)entry.Body).ModelPath),
                 Is.EqualTo(new[] { "models/character/0055.glb", "models/character/0056.glb" }));
         }
 
@@ -1311,8 +1577,8 @@ namespace Top.Conversion.Tests.Pipeline
             var rigs = EmittedRigs().ToDictionary(entry => entry.Id);
 
             Assert.That(json, Does.Not.Contain("\"animation\""));
-            Assert.That(json, Does.Contain("\"file\": \"animations/0003/01_waiting.glb\""));
-            Assert.That(json.Split("\"file\"").Length - 1, Is.EqualTo(rigs[4].Clips.Length),
+            Assert.That(json, Does.Contain("\"filePath\": \"animations/0003/01_waiting.glb\""));
+            Assert.That(json.Split("\"filePath\"").Length - 1, Is.EqualTo(rigs[4].Clips.Length),
                 "only the player rig names clip files");
             Assert.That(rigs[9].Clips.Select(clip => clip.Name), Is.EqualTo(new[] { "01_waiting", "02_show" }));
         }
@@ -1375,7 +1641,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
 
-            var mainCharacterRigs = EmittedRigs().Where(entry => entry.Path != null).ToDictionary(entry => entry.Id);
+            var mainCharacterRigs = EmittedRigs().Where(entry => entry.SkeletonPath != null).ToDictionary(entry => entry.Id);
             var lance = mainCharacterRigs[1];
 
             Assert.That(mainCharacterRigs.Keys, Is.EqualTo(new[] { 1, 2, 3, 4 }), "the rig id is the action set id");
@@ -1447,7 +1713,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var monster = EmittedRigs().Single(entry => entry.Id == 9);
 
-            Assert.That(monster.Clips.Select(clip => (clip.Name, clip.File, clip.Animation)), Is.EqualTo(new[]
+            Assert.That(monster.Clips.Select(clip => (clip.Name, clip.FilePath, clip.Animation)), Is.EqualTo(new[]
             {
                 ("01_waiting", (string)null, (string)null),
                 ("02_show", null, null),
@@ -1471,7 +1737,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var waiting = rig.Clips.Single(clip => clip.Name == "01_waiting");
 
-            Assert.That(waiting.File, Is.EqualTo("animations/0003/01_waiting.glb"), "a clip lives in a file of its own");
+            Assert.That(waiting.FilePath, Is.EqualTo("animations/0003/01_waiting.glb"), "a clip lives in a file of its own");
             Assert.That(waiting.Animation, Is.Null, "the animation in the file has the clip name");
         }
 
@@ -1491,7 +1757,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var twoHandSword = rig.Clips.Single(clip => clip.Name == "04_waiting2_two_hand_sword");
 
-            Assert.That(twoHandSword.File, Is.EqualTo("animations/0003/04_waiting2_two_hand_sword.glb"));
+            Assert.That(twoHandSword.FilePath, Is.EqualTo("animations/0003/04_waiting2_two_hand_sword.glb"));
             Assert.That(twoHandSword.Animation, Is.Null);
         }
 
@@ -1526,6 +1792,23 @@ namespace Top.Conversion.Tests.Pipeline
                     (Stance.Sword, "footstep", 0.167f),
                 }), "key frames 92 and 95 of the range 90-99, at 30 frames a second");
             Assert.That(rig.Actions.Single(action => action.Id == 1).Events, Is.Null, "a pose with no key frame has no events");
+        }
+
+        [Test]
+        public void A_rig_writes_the_fields_of_the_format_and_a_stance_in_camel_case()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "rigs");
+
+            var rig = (JObject)EmittedJson("rigs.json").Single(entry => (int)entry["id"] == 4);
+
+            Assert.That(rig.Properties().Select(property => property.Name),
+                Is.EqualTo(new[] { "id", "skeletonPath", "clips", "actions" }));
+            Assert.That(rig["clips"][0].ToString(Formatting.None),
+                Is.EqualTo("{\"name\":\"01_waiting\",\"filePath\":\"animations/0003/01_waiting.glb\"}"));
+            Assert.That(rig["actions"].Single(action => action["stance"] != null && (int)action["id"] == 4)
+                    .ToString(Formatting.None),
+                Is.EqualTo("{\"id\":4,\"stance\":\"twoHandSword\",\"clip\":\"04_waiting2_two_hand_sword\"}"),
+                "the clip keeps its snake case name");
         }
 
         [Test]
@@ -1597,7 +1880,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "sceneobjects", "terrains", "maps", "areas", "tips", "characters", "jobs", "portraitcameras", "items", "itemtypes", "itemprefixes", "gems", "rigs", "ships", "shipparts",
+                "scene-objects", "terrains", "maps", "areas", "tips", "characters", "jobs", "items",
+                "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));
@@ -1613,11 +1897,11 @@ namespace Top.Conversion.Tests.Pipeline
                 Body = [1, 2, 3], EquipSlots = [9, 6],
             };
 
-            Assert.That(EmittedItem(sword).Bodies, Is.EqualTo(new[] { 1, 2, 3 }));
+            Assert.That(EmittedItem(sword).AllowedCharacterIds, Is.EqualTo(new[] { 1, 2, 3 }));
         }
 
         [Test]
-        public void An_item_any_character_can_wear_emits_no_bodies()
+        public void An_item_any_character_can_wear_emits_no_allowed_characters()
         {
             var ring = new ItemInfoRecord
             {
@@ -1625,15 +1909,15 @@ namespace Top.Conversion.Tests.Pipeline
                 Body = [-1], EquipSlots = [7, 8],
             };
 
-            Assert.That(EmittedItem(ring).Bodies, Is.Empty);
+            Assert.That(EmittedItem(ring).AllowedCharacterIds, Is.Empty);
         }
 
         [Test]
         public void A_prefix_row_emits_its_name_and_a_row_named_0_emits_nothing()
         {
-            Run(Converter(), "itemprefixes");
+            Run(Converter(), "item-prefixes");
 
-            var entries = EmittedTable<ItemPrefixEntry>("itemprefixes.json").ToDictionary(entry => entry.Id);
+            var entries = EmittedTable<ItemPrefixEntry>("item-prefixes.json").ToDictionary(entry => entry.Id);
 
             Assert.That(entries.Keys, Is.EquivalentTo(new[] { 1, 36 }));
             Assert.That(entries[1].Name, Is.EqualTo("Mammoth"));
@@ -1649,11 +1933,14 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(gem.Name, Is.EqualTo("Fiery Gem"));
             Assert.That(gem.ItemId, Is.EqualTo(878));
-            Assert.That(gem.Color, Is.EqualTo(0xF6D243));
+            Assert.That(gem.Color, Is.EqualTo(new Rgb(0xF6, 0xD2, 0x43)));
             Assert.That(gem.Bonus.Text, Is.EqualTo("Attack +"), "the lead every hint repeats is dropped");
             Assert.That(gem.Bonus.PerLevel, Is.EqualTo(4));
-            Assert.That(gem.Fits, Is.EqualTo(new[] { 1 }), "the item types the gem can be socketed into");
+            Assert.That(gem.AllowedItemTypeIds, Is.EqualTo(new[] { 1 }), "the item types the gem can be socketed into");
             Assert.That(gem.MaxLevel, Is.EqualTo(9), "the top gem level of the reference server");
+            Assert.That(EmittedJson("gems.json")[0].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":1,\"name\":\"Fiery Gem\",\"itemId\":878,\"color\":{\"r\":246,\"g\":210,\"b\":67},"
+                + "\"bonus\":{\"text\":\"Attack +\",\"perLevel\":4},\"allowedItemTypeIds\":[1],\"maxLevel\":9}"));
         }
 
         [Test]
@@ -1663,7 +1950,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var gem = EmittedTable<GemEntry>("gems.json").Single(entry => entry.Id == 17);
 
-            Assert.That(gem.Fits, Is.EqualTo(new[] { 14 }));
+            Assert.That(gem.AllowedItemTypeIds, Is.EqualTo(new[] { 14 }));
         }
 
         [Test]
@@ -1692,9 +1979,9 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void The_item_type_table_names_the_types_a_bag_holds_and_no_boat_part_type()
         {
-            Run(Converter(), "itemtypes");
+            Run(Converter(), "item-types");
 
-            var entries = EmittedTable<ItemTypeEntry>("itemtypes.json").ToDictionary(entry => entry.Id);
+            var entries = EmittedTable<ItemTypeEntry>("item-types.json").ToDictionary(entry => entry.Id);
 
             Assert.That(entries[1].Name, Is.EqualTo("Sword"));
             Assert.That(entries[22].Name, Is.EqualTo("Body armor"));

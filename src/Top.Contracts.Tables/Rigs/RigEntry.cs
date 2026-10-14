@@ -5,7 +5,7 @@ namespace Top.Contracts.Tables.Rigs
 {
     public class RigEntry : TableEntry
     {
-        [JsonProperty("path")] public string Path;
+        [JsonProperty("skeletonPath")] public string SkeletonPath;
         [JsonProperty("clips")] public RigClip[] Clips = new RigClip[0];
         [JsonProperty("actions")] public RigAction[] Actions = new RigAction[0];
 

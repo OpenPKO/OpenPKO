@@ -4,7 +4,7 @@ namespace Top.Contracts.Tables.Items
 {
     public class ItemRange
     {
-        [JsonProperty("minimum")] public int Minimum;
-        [JsonProperty("maximum")] public int Maximum;
+        [JsonProperty("value")] public int Value;
+        [JsonProperty("maxValue")] public int MaxValue;
     }
 }

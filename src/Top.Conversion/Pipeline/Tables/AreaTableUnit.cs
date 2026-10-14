@@ -26,7 +26,7 @@ namespace Top.Conversion.Pipeline.Tables
             {
                 Id = row.Id,
                 Name = string.IsNullOrEmpty(row.Name) ? null : row.Name,
-                IsCity = row.IsCity,
+                Kind = row.IsCity ? AreaKind.City : AreaKind.Field,
             };
         }
     }

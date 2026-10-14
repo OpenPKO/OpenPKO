@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Top.Contracts;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
 using Top.Logging;
 using Original = Top.Legacy.Tables.Records;
 
@@ -17,6 +20,30 @@ namespace Top.Conversion.Pipeline.Tables
     /// </summary>
     public class CharacterTableUnit(ClientTables tables) : ITableUnit
     {
+        private const float CentimetresPerMetre = 100f;
+
+        private const float PercentPerFraction = 100f;
+
+        private const float AttackSpeedPerInterval = 100000f;
+
+        private const float KnockbackChance = 1f / 9f;
+
+        private const int KnockbackDieAction = 1;
+
+        private const int NoSound = -1;
+
+        private const int EndOfList = -1;
+
+        private static readonly float[] LowHpThresholds = [0.2f, 0.5f, 0.8f];
+
+        private static readonly Dictionary<int, PlayableCharacter> PlayableCharacters = new()
+        {
+            [1] = new PlayableCharacter("Lance", new PortraitCamera { Angle = 30, Distance = 2.25f, Height = 0.65f }),
+            [2] = new PlayableCharacter("Carsise", new PortraitCamera { Angle = 30, Distance = 2.7f, Height = 0.55f }),
+            [3] = new PlayableCharacter("Phyllis", new PortraitCamera { Angle = 30, Distance = 2.25f, Height = 0.45f }),
+            [4] = new PlayableCharacter("Ami", new PortraitCamera { Angle = 30, Distance = 2.1f, Height = 0.65f }),
+        };
+
         public string Name => "characters";
 
         public string Path => CharacterTable.Path;
@@ -28,50 +55,94 @@ namespace Top.Conversion.Pipeline.Tables
 
         private CharacterEntry Entry(Original.CharacterInfoRecord row)
         {
+            var body = CreateBody(row);
+            var playable = PlayableCharacters.GetValueOrDefault(row.Id);
+
             return new CharacterEntry
             {
                 Id = row.Id,
-                Name = row.Name,
-                Body = CreateBody(row),
-                Height = row.Height,
-                Radius = row.Radius,
-                Territory = row.Territory,
-                SeaHeight = row.SeaHeight,
-                EffectAction = CreateEffectAction(row.EffectActionIds),
+                Name = playable?.Name ?? row.Name,
+                ControlType = (ControlType)row.ControlType,
+                Body = body,
+                Size = new CharacterSize { Height = row.Height, Radius = row.Radius / CentimetresPerMetre },
+                Movement = new CharacterMovement
+                {
+                    Terrain = (MovementTerrain)row.Territory,
+                    SeaLevelOffset = row.SeaHeight / CentimetresPerMetre,
+                    Rotatable = row.CanFace,
+                    Liftable = row.Cyclone,
+                },
+                Portrait = playable?.Portrait ?? FindPortrait(row.Id),
+                Sounds = new CharacterSounds
+                {
+                    FootstepPath = FindSoundPath(row.FootfallSound),
+                    BreathPath = FindSoundPath(row.BreathSound),
+                    DeathPath = FindSoundPath(row.DeathSound),
+                },
+                Effects = new CharacterEffects
+                {
+                    AttachedEffectIds = (row.FeffIds ?? []).Where(effectId => effectId != 0).ToArray(),
+                    AnimationEventEffects = CreateAnimationEventEffects(row, body.RigId),
+                    LowHp = CreateLowHpEffects(row.HpEffects ?? []),
+                    SpawnEffectId = row.BornEffect,
+                    DeathEffectId = row.DieEffect,
+                },
+                Transitions = new CharacterTransitions
+                {
+                    Spawn = ToTransitions(row.BirthBehaviors), Death = ToTransitions(row.DeathBehaviors),
+                },
+                RestActionId = row.DormancyAction,
+                DeathKnockbackChance = row.DieAction == KnockbackDieAction ? KnockbackChance : 0f,
+                Level = row.Level,
+                Experience = row.Exp,
+                Stats = CreateStats(row),
+                OffHandEfficiency = row.LeftHandValue / PercentPerFraction,
+                CannonballSpeed = row.Spri,
+                Ai = new CharacterAi
+                {
+                    Type = ConvertAi(row),
+                    VisionRange = row.Vision / CentimetresPerMetre,
+                    ChaseRange = row.ChaseDistance / CentimetresPerMetre,
+                },
+                Skills = ReadChances(row.SkillIds, row.SkillRates)
+                    .Select(skill => new AiSkill { SkillId = skill.Id, Chance = skill.Rate / PercentPerFraction })
+                    .ToArray(),
+                Loot = CreateLoot(row.DropIds, row.DropRates),
+                QuestLoot = CreateLoot(row.QuestDropIds, row.QuestDropRates),
+                StartingStats = playable != null ? CreateStartingStats(row) : null,
             };
         }
 
-        private BodyEntry CreateBody(Original.CharacterInfoRecord row)
+        private Body CreateBody(Original.CharacterInfoRecord row)
         {
             var rigId = SelectRigId(row);
-
-            return row.ModalType switch
+            Body body = row.ModalType switch
             {
-                Original.CharacterModalType.MainCharacter => new PlayerBodyEntry
+                Original.CharacterModalType.MainCharacter => new PlayerBody
                 {
-                    Kind = CharacterKind.Player,
-                    RigId = rigId,
-                    DefaultItems = ClientTables.SelectDefaultItems(row),
+                    Kind = CharacterKind.Player, DefaultItemIds = ClientTables.SelectDefaultItemIds(row),
                 },
-                Original.CharacterModalType.Boat => new PartsBodyEntry
+                Original.CharacterModalType.Boat => new BoatBody
                 {
-                    Kind = CharacterKind.Boat,
-                    RigId = rigId,
-                    PartPaths = SelectPartPaths(row),
+                    Kind = CharacterKind.Boat, PartPaths = SelectPartPaths<BoatSlot>(row),
                 },
-                Original.CharacterModalType.Employee => new PartsBodyEntry
+                Original.CharacterModalType.Employee => new TowerBody
                 {
-                    Kind = CharacterKind.Tower,
-                    RigId = rigId,
-                    PartPaths = SelectPartPaths(row),
+                    Kind = CharacterKind.Tower, PartPaths = SelectPartPaths<TowerSlot>(row),
                 },
-                _ => new CreatureBodyEntry
+                _ => new CreatureBody
                 {
                     Kind = CharacterKind.Creature,
-                    RigId = rigId,
                     ModelPath = OutputPaths.ModelContentPath(ContentKind.Character, $"{row.Model:D4}"),
                 },
             };
+
+            body.RigId = rigId;
+            body.Scale = new Float3(row.Scaling.X, row.Scaling.Y, row.Scaling.Z);
+            body.Opacity = row.Transparency / PercentPerFraction;
+            body.CastsShadow = row.Shadow != 0;
+
+            return body;
         }
 
         private int SelectRigId(Original.CharacterInfoRecord row)
@@ -87,21 +158,165 @@ namespace Top.Conversion.Pipeline.Tables
             return rigId;
         }
 
-        private string[] SelectPartPaths(Original.CharacterInfoRecord row)
+        private Dictionary<TSlot, string> SelectPartPaths<TSlot>(Original.CharacterInfoRecord row)
+            where TSlot : struct, Enum
         {
-            return tables.SelectMachineModules(row)
-                .Select(module => module == null ? null : OutputPaths.ModelContentPath(ContentKind.Machine, module))
+            var modules = tables.SelectMachineModules(row);
+
+            return Enumerable.Range(0, modules.Length)
+                .Where(slot => modules[slot] != null)
+                .ToDictionary(slot => (TSlot)Enum.ToObject(typeof(TSlot), slot),
+                    slot => OutputPaths.ModelContentPath(ContentKind.Machine, modules[slot]));
+        }
+
+        private PortraitCamera FindPortrait(int characterType)
+        {
+            return tables.ClientAttributes?.Attributes.TryGetValue(characterType, out var attribute) == true
+                ? new PortraitCamera
+                {
+                    Angle = attribute.PortraitAngle,
+                    Distance = attribute.PortraitDistance,
+                    Height = attribute.PortraitHeight,
+                }
+                : null;
+        }
+
+        private string FindSoundPath(int soundId)
+        {
+            return soundId != NoSound && tables.Music != null && tables.Music.TryGetById(soundId, out var sound)
+                ? sound.Name
+                : null;
+        }
+
+        private AnimationEventEffect[] CreateAnimationEventEffects(Original.CharacterInfoRecord row, int rigId)
+        {
+            if (row.EffectActionIds is not [var keyFrame, > 0 and var effectId, ..] ids)
+            {
+                return [];
+            }
+
+            var effect = new AnimationEventEffect { EffectId = effectId, Dummy = ids.Length > 2 ? ids[2] : 0 };
+
+            effect.Event = FindEventAt(row, rigId, keyFrame);
+
+            if (effect.Event == null)
+            {
+                Log.Warning($"characterinfo {row.Id} '{row.Name}' shows effect {effectId} at key frame {keyFrame}, " +
+                            $"which is no one animation event of rig {rigId}, so the effect is left out");
+
+                return [];
+            }
+
+            return [effect];
+        }
+
+        private string FindEventAt(Original.CharacterInfoRecord row, int rigId, int keyFrame)
+        {
+            var poses = tables.ActionsFor(rigId) ?? [];
+            var clipSet = row.ModalType == Original.CharacterModalType.MainCharacter
+                ? RigClipSet.Decode($"{row.Model:D4}", poses)
+                : RigClipSet.DecodeWithoutStances(rigId, poses);
+            var events = clipSet.Actions.Select(action => action.Events ?? []).ToList();
+            var names = events.Where(actionEvents => actionEvents.Length > keyFrame)
+                .Select(actionEvents => actionEvents[keyFrame].Name)
+                .Distinct()
+                .ToList();
+
+            return names is [var name]
+                   && events.All(actionEvents => actionEvents.Count(animationEvent => animationEvent.Name == name)
+                                                 == (actionEvents.Length > keyFrame ? 1 : 0))
+                ? name
+                : null;
+        }
+
+        private static LowHpEffect[] CreateLowHpEffects(int[] effectIds)
+        {
+            return LowHpThresholds
+                .Zip(effectIds, (below, effectId) => new LowHpEffect { Below = below, EffectId = effectId })
+                .Where(effect => effect.EffectId != 0)
                 .ToArray();
         }
 
-        private static EffectAction CreateEffectAction(int[] ids)
+        private static Transition[] ToTransitions(int[] codes)
         {
-            if (ids is not [var keyIndex, > 0 and var effect, ..])
+            return (codes ?? []).TakeWhile(code => code != 0).Select(code => (Transition)code).ToArray();
+        }
+
+        private static CharacterStats CreateStats(Original.CharacterInfoRecord row)
+        {
+            return new CharacterStats
             {
-                return null;
+                Hp = row.MaxHp,
+                Sp = row.MaxSp,
+                MinAttack = row.MinAttack,
+                MaxAttack = row.MaxAttack,
+                Defense = row.Defense,
+                PhysicalResist = row.PhysicalResist,
+                HitRate = row.Hit,
+                DodgeRate = row.Dodge,
+                CriticalChance = row.Critical / PercentPerFraction,
+                DropChanceBonus = row.MagicFind / PercentPerFraction,
+                HpRecovery = row.HpRecovery,
+                SpRecovery = row.SpRecovery,
+                AttackSpeed = row.AttackSpeed > 0 ? AttackSpeedPerInterval / row.AttackSpeed : 0f,
+                AttackRange = row.AttackDistance / CentimetresPerMetre,
+                MoveSpeed = row.MoveSpeed / CentimetresPerMetre,
+                GatheringSpeed = row.CollectSpeed,
+                Strength = row.Strength,
+                Agility = row.Agility,
+                Accuracy = row.Accuracy,
+                Constitution = row.Constitution,
+                Spirit = row.Spirit,
+                Luck = row.Luck,
+            };
+        }
+
+        private static AiType ConvertAi(Original.CharacterInfoRecord row)
+        {
+            if (Enum.IsDefined(row.Ai))
+            {
+                return (AiType)row.Ai;
             }
 
-            return new EffectAction { KeyIndex = keyIndex, Effect = effect, Dummy = ids.Length > 2 ? ids[2] : 0 };
+            Log.Warning($"characterinfo {row.Id} '{row.Name}' has AI {(int)row.Ai}, which no server AI script runs, " +
+                        "so it takes AI none");
+
+            return AiType.None;
         }
+
+        private static LootItem[] CreateLoot(int[] itemIds, int[] rates)
+        {
+            return ReadChances(itemIds, rates)
+                .Select(item => new LootItem
+                {
+                    ItemId = item.Id, Chance = Math.Min(1f, PercentPerFraction / item.Rate),
+                })
+                .ToArray();
+        }
+
+        private static IEnumerable<Chance> ReadChances(int[] ids, int[] rates)
+        {
+            return (ids ?? [])
+                .Zip(rates ?? [], (id, rate) => new Chance(id, rate))
+                .TakeWhile(chance => chance.Id != EndOfList && chance.Rate != EndOfList)
+                .Where(chance => chance.Id != 0);
+        }
+
+        private static StartingStats CreateStartingStats(Original.CharacterInfoRecord row)
+        {
+            return new StartingStats
+            {
+                Experience = row.Exp,
+                NextLevelExperience = row.NextExp,
+                Reputation = row.Fame,
+                AttributePoints = row.Ap,
+                SkillPoints = row.Tp,
+                Gold = row.Gold,
+            };
+        }
+
+        private record Chance(int Id, int Rate);
+
+        private record PlayableCharacter(string Name, PortraitCamera Portrait);
     }
 }

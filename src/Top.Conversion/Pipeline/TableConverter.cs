@@ -32,7 +32,6 @@ namespace Top.Conversion.Pipeline
             new TipTableUnit(tables),
             new CharacterTableUnit(tables),
             new JobTableUnit(),
-            new PortraitCameraTableUnit(tables),
             new ItemTableUnit(tables),
             new ItemTypeTableUnit(),
             new ItemPrefixTableUnit(tables),

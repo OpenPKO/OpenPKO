@@ -11,27 +11,31 @@ namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps every iteminfo row to an item entry: the name and the icon, the
-    /// item type, which selects the stance of a held item, the equipment links
+    /// item type, which selects the stance of a held item, the equip slots
     /// an item can take and the model each player rig shows it as. The rig of a
     /// body type is the rig of the main characters on that model.
-    /// Worn items are skinned body parts on the links 0 to 4, or apparel on
-    /// the links 19 to 23 shown over them; held items ride the rig dummy
-    /// named by their hand link. Any other item has no model paths.
+    /// Worn items are skinned body parts on the slots 0 to 4, or apparel on
+    /// the slots 19 to 23 shown over them; held items ride the rig dummy
+    /// named by their hand slot. Any other item has no model paths.
     /// Every item also carries what the inventory shows and checks: trade and
-    /// drop rules, stack limit, price, requirements (the characters that can
-    /// wear it among them, none when any can), stat bonuses, durability,
-    /// energy, sockets, forge values, script effect, description and cooldown.
+    /// drop rules, stack size, price, requirements (the characters and the
+    /// jobs that can use it, none when any can), stat bonuses, durability in
+    /// points, energy, sockets, forge levels, use script, description and
+    /// cooldown. The -2 that pads the legacy lists is left out.
     /// Boat part types keep only their identity, so a boat part in a bag still
     /// shows its name and icon until a boat feature maps the rest.
     /// </summary>
     public class ItemTableUnit(ClientTables tables) : ITableUnit
     {
-        private const int BodyLinkCount = 5;
-        private const int ApparelLinkOffset = 19;
-        private const int LeftHandLink = 6;
-        private const int RightHandLink = 9;
-        private const string NoScriptEffect = "0";
-        private const int AnyBody = -1;
+        private const int BodySlotCount = 5;
+        private const int ApparelSlotOffset = 19;
+        private const int LeftHandSlot = 6;
+        private const int RightHandSlot = 9;
+        private const string NoUseScript = "0";
+        private const int AnyId = -1;
+        private const int Padding = -2;
+        private const int DurabilityPerPoint = 50;
+        private const float CoefficientsPerPercent = 10f;
 
         public string Name => "items";
 
@@ -46,15 +50,15 @@ namespace Top.Conversion.Pipeline.Tables
 
         private static ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds)
         {
-            var links = item.EquipSlots ?? [];
+            var slots = WithoutPadding(item.EquipSlots);
             var entry = new ItemEntry
             {
                 Id = item.Id,
                 Name = item.Name,
                 IconPath = ItemIconWriter.ContentPath(item),
-                Type = (int)item.Type,
-                EquipLinks = links,
-                ModelPaths = SelectModelPaths(item, links, playerRigIds),
+                TypeId = (int)item.Type,
+                EquipSlots = slots,
+                ModelPaths = SelectModelPaths(item, slots, playerRigIds),
             };
 
             if (IsBoatPart(item.Type))
@@ -66,19 +70,22 @@ namespace Top.Conversion.Pipeline.Tables
             entry.Pickable = item.Pickable;
             entry.Discardable = item.Discardable;
             entry.Deletable = item.Deletable;
-            entry.StackLimit = item.PileMax;
+            entry.MaxStackSize = item.PileMax;
             entry.Price = item.Price;
             entry.RequiredLevel = item.NeedLevel;
-            entry.Jobs = item.Jobs ?? [];
-            entry.Bodies = item.Body is { Length: > 0 } bodies && bodies[0] != AnyBody ? bodies : [];
-            entry.NeedLinks = item.NeedSlots ?? [];
+            entry.AllowedJobIds = SelectRealIds(item.Jobs);
+            entry.AllowedCharacterIds = SelectRealIds(item.Body);
+            entry.OccupiedSlots = SelectRealIds(item.NeedSlots);
             entry.Stats = SelectStats(item);
-            entry.Durability = Range(item.Endure);
-            entry.Energy = Range(item.Energy);
-            entry.Sockets = item.Holes;
-            entry.ForgeLevel = item.ForgeLevel;
-            entry.ForgeCap = item.ForgeSteady;
-            entry.ScriptEffect = string.IsNullOrEmpty(item.AttrEffect) || item.AttrEffect == NoScriptEffect
+            entry.Durability = new ItemRange
+            {
+                Value = ValueAt(item.Endure, 0) / DurabilityPerPoint,
+                MaxValue = ValueAt(item.Endure, 1) / DurabilityPerPoint,
+            };
+            entry.Energy = new ItemRange { Value = ValueAt(item.Energy, 0), MaxValue = ValueAt(item.Energy, 1) };
+            entry.MaxSockets = item.Holes;
+            entry.Forge = new ItemForge { MaxLevel = item.ForgeLevel, SafeLevel = item.ForgeSteady };
+            entry.UseScript = string.IsNullOrEmpty(item.AttrEffect) || item.AttrEffect == NoUseScript
                 ? null
                 : item.AttrEffect;
             entry.Description = item.Description;
@@ -108,14 +115,14 @@ namespace Top.Conversion.Pipeline.Tables
                 (CharacterStat.MinAttack, item.MinAttackCoef, item.MinAttackValue),
                 (CharacterStat.MaxAttack, item.MaxAttackCoef, item.MaxAttackValue),
                 (CharacterStat.Defense, item.DefenseCoef, item.DefenseValue),
-                (CharacterStat.MaxHealth, item.MaxHpCoef, item.MaxHpValue),
-                (CharacterStat.MaxMana, item.MaxSpCoef, item.MaxSpValue),
-                (CharacterStat.Dodge, item.DodgeCoef, item.DodgeValue),
-                (CharacterStat.Hit, item.HitCoef, item.HitValue),
-                (CharacterStat.Critical, item.CriticalCoef, item.CriticalValue),
-                (CharacterStat.MagicFind, item.MagicFindCoef, item.MagicFindValue),
-                (CharacterStat.HealthRecovery, item.HpRecoveryCoef, item.HpRecoveryValue),
-                (CharacterStat.ManaRecovery, item.SpRecoveryCoef, item.SpRecoveryValue),
+                (CharacterStat.Hp, item.MaxHpCoef, item.MaxHpValue),
+                (CharacterStat.Sp, item.MaxSpCoef, item.MaxSpValue),
+                (CharacterStat.DodgeRate, item.DodgeCoef, item.DodgeValue),
+                (CharacterStat.HitRate, item.HitCoef, item.HitValue),
+                (CharacterStat.CriticalChance, item.CriticalCoef, item.CriticalValue),
+                (CharacterStat.DropChanceBonus, item.MagicFindCoef, item.MagicFindValue),
+                (CharacterStat.HpRecovery, item.HpRecoveryCoef, item.HpRecoveryValue),
+                (CharacterStat.SpRecovery, item.SpRecoveryCoef, item.SpRecoveryValue),
                 (CharacterStat.MoveSpeed, item.MoveSpeedCoef, item.MoveSpeedValue),
                 (CharacterStat.GatheringSpeed, item.CollectCoef, item.CollectValue),
                 (CharacterStat.PhysicalResist, 0, item.PhysicalResist),
@@ -124,13 +131,14 @@ namespace Top.Conversion.Pipeline.Tables
 
             foreach (var (stat, coefficient, values) in bonuses)
             {
-                var range = Range(values);
+                var minimum = ValueAt(values, 0);
+                var maximum = ValueAt(values, 1);
 
-                if (coefficient != 0 || range.Minimum != 0 || range.Maximum != 0)
+                if (coefficient != 0 || minimum != 0 || maximum != 0)
                 {
                     stats[stat] = new ItemStatBonus
                     {
-                        Coefficient = coefficient, Minimum = range.Minimum, Maximum = range.Maximum,
+                        Percent = coefficient / CoefficientsPerPercent, Min = minimum, Max = maximum,
                     };
                 }
             }
@@ -138,21 +146,29 @@ namespace Top.Conversion.Pipeline.Tables
             return stats;
         }
 
-        private static ItemRange Range(int[] values)
+        private static int ValueAt(int[] values, int index)
         {
-            return new ItemRange
-            {
-                Minimum = values is { Length: > 0 } ? values[0] : 0,
-                Maximum = values is { Length: > 1 } ? values[1] : 0,
-            };
+            return values != null && values.Length > index ? values[index] : 0;
         }
 
-        private static Dictionary<int, string> SelectModelPaths(ItemInfoRecord item, int[] links,
+        private static int[] WithoutPadding(int[] values)
+        {
+            return (values ?? []).Where(value => value != Padding).ToArray();
+        }
+
+        private static int[] SelectRealIds(int[] values)
+        {
+            var ids = WithoutPadding(values);
+
+            return ids is [AnyId] ? [] : ids;
+        }
+
+        private static Dictionary<int, string> SelectModelPaths(ItemInfoRecord item, int[] slots,
             Dictionary<int, int> playerRigIds)
         {
             var worn = ItemModules.IsWearable(item.Type);
 
-            if (!worn && !links.Any(IsHandLink))
+            if (!worn && !slots.Any(IsHandSlot))
             {
                 return [];
             }
@@ -174,9 +190,9 @@ namespace Top.Conversion.Pipeline.Tables
                 return [];
             }
 
-            if (worn && !links.Any(IsBodyLink))
+            if (worn && !slots.Any(IsBodySlot))
             {
-                Log.Warning($"item {item.Id} '{item.Name}': a worn item with no body link, the item has no model");
+                Log.Warning($"item {item.Id} '{item.Name}': a worn item with no body slot, the item has no model");
 
                 return [];
             }
@@ -184,15 +200,15 @@ namespace Top.Conversion.Pipeline.Tables
             return modelPaths;
         }
 
-        private static bool IsBodyLink(int link)
+        private static bool IsBodySlot(int slot)
         {
-            return (link >= 0 && link < BodyLinkCount)
-                   || (link >= ApparelLinkOffset && link < ApparelLinkOffset + BodyLinkCount);
+            return (slot >= 0 && slot < BodySlotCount)
+                   || (slot >= ApparelSlotOffset && slot < ApparelSlotOffset + BodySlotCount);
         }
 
-        private static bool IsHandLink(int link)
+        private static bool IsHandSlot(int slot)
         {
-            return link is LeftHandLink or RightHandLink;
+            return slot is LeftHandSlot or RightHandSlot;
         }
     }
 }

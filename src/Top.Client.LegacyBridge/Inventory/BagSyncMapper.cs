@@ -9,6 +9,8 @@ namespace Top.Client.LegacyBridge.Inventory
 {
     public static class BagSyncMapper
     {
+        private const int EndurePerDurability = 50;
+
         private static readonly CharacterStat[] StatsByAttribute =
         {
             CharacterStat.Strength,
@@ -22,14 +24,14 @@ namespace Top.Client.LegacyBridge.Inventory
             CharacterStat.MinAttack,
             CharacterStat.MaxAttack,
             CharacterStat.Defense,
-            CharacterStat.MaxHealth,
-            CharacterStat.MaxMana,
-            CharacterStat.Dodge,
-            CharacterStat.Hit,
-            CharacterStat.Critical,
-            CharacterStat.MagicFind,
-            CharacterStat.HealthRecovery,
-            CharacterStat.ManaRecovery,
+            CharacterStat.Hp,
+            CharacterStat.Sp,
+            CharacterStat.DodgeRate,
+            CharacterStat.HitRate,
+            CharacterStat.CriticalChance,
+            CharacterStat.DropChanceBonus,
+            CharacterStat.HpRecovery,
+            CharacterStat.SpRecovery,
             CharacterStat.MoveSpeed,
             CharacterStat.GatheringSpeed,
             CharacterStat.PhysicalResist,
@@ -58,8 +60,8 @@ namespace Top.Client.LegacyBridge.Inventory
                 ItemId: grid.Id,
                 NeedLevel: grid.NeedLevel,
                 Count: grid.Count,
-                Durability: grid.Endure[0],
-                MaxDurability: grid.Endure[1],
+                Durability: grid.Endure[0] / EndurePerDurability,
+                MaxDurability: grid.Endure[1] / EndurePerDurability,
                 Energy: grid.Energy[0],
                 MaxEnergy: grid.Energy[1],
                 ForgeLevel: grid.ForgeLevel,

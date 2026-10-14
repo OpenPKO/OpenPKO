@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Maps;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Client.Features.Characters.Movement;
 
@@ -9,8 +10,6 @@ public partial class CharacterMotion : Node
     private const int WaitingAction = 1;
 
     private const int RunAction = 5;
-
-    private const float CentimetersPerMeter = 100f;
 
     private const float HalfTurn = 180f;
 
@@ -217,8 +216,8 @@ public partial class CharacterMotion : Node
     private float MeasureHeight()
     {
         var entry = _character.Entry;
-        var ground = (Territory)entry.Territory == Territory.Sea
-            ? entry.SeaHeight / CentimetersPerMeter
+        var ground = entry.Movement.Terrain == MovementTerrain.Sea
+            ? entry.Movement.SeaLevelOffset
             : _mapGrid.GroundHeightAt(MapPosition.X, MapPosition.Y);
 
         return ground + _character.HeightOffset;

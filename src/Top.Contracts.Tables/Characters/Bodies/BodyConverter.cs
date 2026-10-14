@@ -2,13 +2,13 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Contracts.Tables.Characters
+namespace Top.Contracts.Tables.Characters.Bodies
 {
-    public class BodyEntryConverter : JsonConverter
+    public class BodyConverter : JsonConverter
     {
         public override bool CanConvert(Type objectType)
         {
-            return objectType == typeof(BodyEntry);
+            return objectType == typeof(Body);
         }
 
         public override bool CanWrite => false;
@@ -34,13 +34,14 @@ namespace Top.Contracts.Tables.Characters
             throw new NotSupportedException();
         }
 
-        private static BodyEntry CreateEntry(JObject json, JsonSerializer serializer)
+        private static Body CreateEntry(JObject json, JsonSerializer serializer)
         {
             return json["kind"]?.ToObject<CharacterKind>(serializer) switch
             {
-                CharacterKind.Player => new PlayerBodyEntry(),
-                CharacterKind.Creature => new CreatureBodyEntry(),
-                CharacterKind.Boat or CharacterKind.Tower => new PartsBodyEntry(),
+                CharacterKind.Player => new PlayerBody(),
+                CharacterKind.Creature => new CreatureBody(),
+                CharacterKind.Boat => new BoatBody(),
+                CharacterKind.Tower => new TowerBody(),
                 var kind => throw new JsonSerializationException($"a body has no load path for kind '{kind}'"),
             };
         }

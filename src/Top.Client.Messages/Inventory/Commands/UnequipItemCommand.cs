@@ -1,5 +1,5 @@
 using System;
-using Top.Client.Messages.Inventory.Data;
+using Top.Contracts;
 
 namespace Top.Client.Messages.Inventory.Commands
 {

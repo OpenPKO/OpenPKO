@@ -721,9 +721,9 @@ equip cell sends -1, whichever cell it is (`UIEquipForm.cpp:1231-1253`). A doubl
   2026-10-03 against the test server, as `Observer`: `&make 481,1` then `use` on its bag slot equipped the new glove,
   and the worn glove went to that bag slot.
 - `CharacterInventory` (`CharacterInventory.cs:105-128`, rule at `:187-212`):
-  - A bag item fits a link from its `equipLinks`, read up to the first negative value. The default slot is the first
-    free fitting link, else the first fitting link. The second slot is link 6 for type 1 and link 8 for type 26.
-  - `CanEquipBagItem(source, slot, items)` is true only for the default slot and the second slot: the two links the
+  - A bag item fits a slot from its `equipSlots`, read up to the first negative value. The default slot is the first
+    free fitting slot, else the first fitting slot. The second slot is slot 6 for type 1 and slot 8 for type 26.
+  - `CanEquipBagItem(source, slot, items)` is true only for the default slot and the second slot: the two slots the
     server can fill. A ring with ring 1 full and ring 2 empty fits ring 2 only; a bracelet fits one slot only.
   - `EquipBagItem(source, slot, items)` sends -2 for the second slot when it is not also the default slot, else -1.
     `EquipBagItem(source, items)` sends -1. `CanEquipBagItem(source, items)` is its rule.

@@ -4,7 +4,7 @@ namespace Top.Contracts.Tables.Ships
 {
     public class ShipPartTable : Table<ShipPartEntry>
     {
-        public const string Path = "tables/shipparts.json";
+        public const string Path = "tables/ship-parts.json";
 
         public ShipPartTable(IEnumerable<ShipPartEntry> entries) : base(entries)
         {
