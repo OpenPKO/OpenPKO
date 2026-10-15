@@ -12,6 +12,7 @@ public class MapGrid(MapFile file)
     private const byte SignBit = 0x40;
     private const byte LevelMask = 0x3F;
     private const float LevelStep = 0.05f;
+    private const ushort NotFightRegion = 0x2;
 
     public const int CellsPerTile = 2;
 
@@ -99,6 +100,11 @@ public class MapGrid(MapFile file)
     public ushort RegionAt(int tileX, int tileY)
     {
         return TryGetTile(tileX, tileY, out var tile) ? tile.Region : (ushort)0;
+    }
+
+    public bool IsSafeAreaAt(int tileX, int tileY)
+    {
+        return (RegionAt(tileX, tileY) & NotFightRegion) != 0;
     }
 
     public byte IslandAt(int tileX, int tileY)

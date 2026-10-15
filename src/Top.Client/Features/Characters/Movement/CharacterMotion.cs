@@ -29,6 +29,8 @@ public partial class CharacterMotion : Node
 
     private bool _isRunning;
 
+    private Vector2I _tile;
+
     public float TurnRate { get; set; } = 600f;
 
     public float MovingTurnScale { get; set; } = 1f;
@@ -82,6 +84,8 @@ public partial class CharacterMotion : Node
             Speed = state.MoveSpeed,
         };
 
+        motion._tile = ToTile(motion.MapPosition);
+
         motion.Place();
 
         return motion;
@@ -100,6 +104,7 @@ public partial class CharacterMotion : Node
         Turn(seconds);
         Animate();
         Place();
+        CheckTile();
     }
 
     public void Walk(IEnumerable<Vector2> points)
@@ -145,6 +150,7 @@ public partial class CharacterMotion : Node
         MapPosition = position;
 
         Place();
+        CheckTile();
     }
 
     private static float MeasureYaw(Vector2 direction)
@@ -155,6 +161,11 @@ public partial class CharacterMotion : Node
     private static float MeasureTurn(float from, float to)
     {
         return Mathf.PosMod(to - from + HalfTurn, FullTurn) - HalfTurn;
+    }
+
+    private static Vector2I ToTile(Vector2 mapPosition)
+    {
+        return new Vector2I(Mathf.FloorToInt(mapPosition.X), Mathf.FloorToInt(mapPosition.Y));
     }
 
     private void Advance(float seconds)
@@ -223,6 +234,19 @@ public partial class CharacterMotion : Node
     private void PlayRun()
     {
         _character.PlayAction(RunAction, PlayMode.Loop, Crossfade, Speed / RunReferenceSpeed);
+    }
+
+    private void CheckTile()
+    {
+        var tile = ToTile(MapPosition);
+
+        if (tile == _tile)
+        {
+            return;
+        }
+
+        _tile = tile;
+        _character.CheckFightZone();
     }
 
     private void Place()

@@ -8,8 +8,6 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
 {
     private const byte NoArea = 0;
 
-    private const ushort NotFightRegion = 0x2;
-
     private const ushort PlayerKillingRegion = 0x4;
 
     public Destination FindAt(Vector2 mapPoint)
@@ -19,7 +17,7 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
         var area = FindArea(mapGrid.IslandAt(tileX, tileY));
 
         return new Destination(area?.Name ?? map.DisplayName ?? map.Name, ToZoneType(area),
-            ToZoneRule(mapGrid.RegionAt(tileX, tileY)));
+            FindZoneRule(tileX, tileY));
     }
 
     private static ZoneType? ToZoneType(AreaEntry? area)
@@ -32,14 +30,14 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
         };
     }
 
-    private static ZoneRule ToZoneRule(ushort region)
+    private ZoneRule FindZoneRule(int tileX, int tileY)
     {
-        if ((region & NotFightRegion) != 0)
+        if (mapGrid.IsSafeAreaAt(tileX, tileY))
         {
             return ZoneRule.Safe;
         }
 
-        return (region & PlayerKillingRegion) != 0 ? ZoneRule.PlayerKilling : ZoneRule.Battle;
+        return (mapGrid.RegionAt(tileX, tileY) & PlayerKillingRegion) != 0 ? ZoneRule.PlayerKilling : ZoneRule.Battle;
     }
 
     private AreaEntry? FindArea(byte areaId)

@@ -25,6 +25,14 @@ public class CharacterBody
 
     private const uint GripDummy = 0;
 
+    private const uint BackHangDummy = 3;
+
+    private const uint BackDummy = 21;
+
+    private const uint SecondBackDummy = 22;
+
+    private const uint HipDummy = 23;
+
     private const int HeadSlot = 0;
 
     private const int BodySlotCount = 5;
@@ -64,6 +72,36 @@ public class CharacterBody
     private const int MetalPickaxeItemType = 19;
 
     private static readonly NodePath ParentSkeleton = "..";
+
+    private static readonly Dictionary<int, uint> LeftHandBackDummies = new Dictionary<int, uint>
+    {
+        [GreatswordItemType] = BackDummy,
+        [BladeItemType] = BackDummy,
+        [ShortStaffItemType] = BackDummy,
+        [HammerItemType] = BackDummy,
+        [SwordItemType] = SecondBackDummy,
+        [BowItemType] = SecondBackDummy,
+        [ShieldItemType] = SecondBackDummy,
+        [FiregunItemType] = HipDummy,
+        [DaggerItemType] = HipDummy,
+        [GoldPouchItemType] = HipDummy,
+    };
+
+    private static readonly Dictionary<int, uint> RightHandBackDummies = new Dictionary<int, uint>
+    {
+        [SwordItemType] = BackDummy,
+        [GreatswordItemType] = BackDummy,
+        [BladeItemType] = BackDummy,
+        [ShortStaffItemType] = BackDummy,
+        [HammerItemType] = BackDummy,
+        [BowItemType] = SecondBackDummy,
+        [ShieldItemType] = SecondBackDummy,
+        [AxeItemType] = SecondBackDummy,
+        [MetalPickaxeItemType] = SecondBackDummy,
+        [FiregunItemType] = HipDummy,
+        [DaggerItemType] = HipDummy,
+        [GoldPouchItemType] = HipDummy,
+    };
 
     private static readonly WieldStance[] WieldStances =
     [
@@ -116,6 +154,8 @@ public class CharacterBody
     private PlayMode _mode;
 
     private float _speed = 1f;
+
+    private bool _isFight = true;
 
     private double _position;
 
@@ -178,6 +218,26 @@ public class CharacterBody
         {
             PlayAction(playing.Action, playing.Mode, speed: playing.Speed);
         }
+    }
+
+    public void SwitchStance(bool isFight)
+    {
+        if (_isFight == isFight)
+        {
+            return;
+        }
+
+        _isFight = isFight;
+
+        foreach (var (slot, held) in _heldItems)
+        {
+            Attach(slot, held);
+        }
+    }
+
+    public bool CanPlay(int action)
+    {
+        return _rigEntry?.FindClip(action, Stance) != null;
     }
 
     public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
@@ -620,20 +680,15 @@ public class CharacterBody
 
     private bool Hold(int slot, string modelPath, int itemType)
     {
-        if (_heldItems.TryGetValue(slot, out var held) && held.ModelPath == modelPath)
+        if (_heldItems.TryGetValue(slot, out var shown) && shown.ModelPath == modelPath)
         {
-            _heldItems[slot] = held with { ItemType = itemType };
+            if (shown.ItemType != itemType)
+            {
+                _heldItems[slot] = shown with { ItemType = itemType };
+                Attach(slot, _heldItems[slot]);
+            }
 
             return true;
-        }
-
-        var dummyName = Naming.Dummy((uint)slot);
-
-        if (Root.FindChild(dummyName, recursive: true, owned: false) is not Node3D dummy)
-        {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no {dummyName} to hold {modelPath}");
-
-            return false;
         }
 
         if (_modelFactory.Instantiate(modelPath) is not { } model)
@@ -646,16 +701,48 @@ public class CharacterBody
 
         Release(slot);
 
-        if (model.GetNodeOrNull<Node3D>(Naming.Dummy(GripDummy)) is { } grip)
+        var held = new HeldItem(modelPath, itemType, model);
+
+        if (!Attach(slot, held))
         {
-            model.Transform = grip.Transform.AffineInverse();
+            model.Free();
+
+            return false;
         }
 
-        dummy.AddChild(model);
-
-        _heldItems[slot] = new HeldItem(modelPath, itemType, model);
+        _heldItems[slot] = held;
 
         return true;
+    }
+
+    private bool Attach(int slot, HeldItem held)
+    {
+        var attachment = SelectAttachment(slot, held.ItemType);
+        var dummyName = Naming.Dummy(attachment.CharacterDummy);
+
+        if (Root.FindChild(dummyName, recursive: true, owned: false) is not Node3D dummy)
+        {
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no {dummyName} to hold {held.ModelPath}");
+
+            return false;
+        }
+
+        held.Model.GetParent()?.RemoveChild(held.Model);
+        held.Model.Transform = held.Model.GetNodeOrNull<Node3D>(Naming.Dummy(attachment.ItemDummy)) is { } itemDummy
+            ? itemDummy.Transform.AffineInverse()
+            : Transform3D.Identity;
+        dummy.AddChild(held.Model);
+
+        return true;
+    }
+
+    private Attachment SelectAttachment(int slot, int itemType)
+    {
+        var backDummies = slot == LeftHandSlot ? LeftHandBackDummies : RightHandBackDummies;
+
+        return !_isFight && backDummies.TryGetValue(itemType, out var backDummy)
+            ? new Attachment(backDummy, BackHangDummy)
+            : new Attachment((uint)slot, GripDummy);
     }
 
     private void Release(int slot)
@@ -920,6 +1007,8 @@ public class CharacterBody
     private record Part(string ModelPath, IReadOnlyList<MeshInstance3D> Meshes);
 
     private record HeldItem(string ModelPath, int ItemType, Node3D Model);
+
+    private record Attachment(uint CharacterDummy, uint ItemDummy);
 
     private record PartLayout(int DrivingSlot, Func<int, int?> ParentSlotOf);
 

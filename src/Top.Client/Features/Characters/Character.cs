@@ -19,7 +19,11 @@ public partial class Character : Node3D
 
     private const int WaitingAction = 1;
 
+    private const int FightWaitingAction = 4;
+
     private const int RunAction = 5;
+
+    private const int FightRunAction = 6;
 
     private const int DeathAction = 17;
 
@@ -30,6 +34,12 @@ public partial class Character : Node3D
     private ShipTable _shipTable = null!;
 
     private ShipPartTable _shipPartTable = null!;
+
+    private MapGrid _mapGrid = null!;
+
+    private bool _isInFight = true;
+
+    private PlayRequest? _playing;
 
     [Signal]
     public delegate void AnimationEventEventHandler(int action, string name);
@@ -54,6 +64,7 @@ public partial class Character : Node3D
             _nameplate = nameplate,
             _shipTable = shipTable,
             _shipPartTable = shipPartTable,
+            _mapGrid = mapGrid,
         };
 
         character._body = character.LoadBody(modelFactory, rigTable, itemTable);
@@ -73,13 +84,38 @@ public partial class Character : Node3D
 
     public override void _Ready()
     {
-        _body.PreloadActions(WaitingAction, RunAction, DeathAction);
-        _body.PlayAction(WaitingAction, PlayMode.Loop);
+        CheckFightZone();
+        _body.PreloadActions(SelectPose(WaitingAction), SelectPose(RunAction), DeathAction);
+        PlayAction(WaitingAction, PlayMode.Loop);
     }
 
     public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
     {
-        _body.PlayAction(action, mode, blend, speed);
+        _playing = new PlayRequest(action, mode, blend, speed);
+        _body.PlayAction(SelectPose(action), mode, blend, speed);
+    }
+
+    // TODO: Switch the weapons to the hands when an attack starts, also in a safe zone (STAttack in the reference).
+    // TODO: Keep the weapons on the back while the character rides a mount out of a player killing zone.
+    public void CheckFightZone()
+    {
+        var position = Motion.MapPosition;
+        var isInFight = !_mapGrid.IsSafeAreaAt((int)Math.Floor(position.X), (int)Math.Floor(position.Y));
+
+        if (isInFight == _isInFight)
+        {
+            return;
+        }
+
+        var playedPose = _playing is { } played ? SelectPose(played.Action) : (int?)null;
+
+        _isInFight = isInFight;
+        _body.SwitchStance(isInFight);
+
+        if (_playing is { } playing && SelectPose(playing.Action) != playedPose)
+        {
+            PlayAction(playing.Action, playing.Mode, playing.Blend, playing.Speed);
+        }
     }
 
     public void ChangeLook(CharacterLook look)
@@ -145,6 +181,19 @@ public partial class Character : Node3D
         _body.ShowParts(SelectShipParts(look));
     }
 
+    private int SelectPose(int action)
+    {
+        var pose = (_isInFight, action) switch
+        {
+            (true, WaitingAction) => FightWaitingAction,
+            (true, RunAction) => FightRunAction,
+            (false, FightWaitingAction) => WaitingAction,
+            _ => action,
+        };
+
+        return _body.CanPlay(pose) ? pose : action;
+    }
+
     private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
         return Entry.Body?.Kind == CharacterKind.Boat && State.ShipLook is { } shipLook
@@ -184,4 +233,6 @@ public partial class Character : Node3D
     {
         return _shipPartTable.TryGetById(partId, out var part) ? part.ModelPath : null;
     }
+
+    private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed);
 }

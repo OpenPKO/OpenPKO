@@ -28,7 +28,7 @@ public class CharacterRegistryTests
 
     private const string ClipLibraryName = "clips";
 
-    private const string IdleAnimation = "clips/01_waiting";
+    private const string IdleAnimation = "clips/04_waiting2";
 
     private const string BodyIdleAnimation = "01_waiting";
 
@@ -45,7 +45,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Added_character_loops_its_idle_by_replay()
+    public async Task Added_character_in_a_fight_zone_loops_its_fight_idle_by_replay()
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(LanceTypeId);
@@ -71,7 +71,7 @@ public class CharacterRegistryTests
     [TestCase(LanceTypeId, IdleAnimation)]
     [TestCase(WeirdMonsterTypeId, BodyIdleAnimation)]
     [TestCase(Ship01TypeId, BodyIdleAnimation)]
-    public async Task Added_character_plays_its_idle_clip_through_its_rig(int typeId, string idleAnimation)
+    public async Task Added_character_in_a_fight_zone_plays_its_idle_clip_through_its_rig(int typeId, string idleAnimation)
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(typeId);
