@@ -12,6 +12,11 @@
 	"surface.field": "alpha(#000000, 0.3)",
 	"surface.raised": "#1c1d20",
 	"surface.window": "alpha(#141517, 0.94)",
+	"text.markup.item": "#f5c96a",
+	"text.markup.muted": "#a0a4ab",
+	"text.markup.npc": "#8ea2ff",
+	"text.markup.place": "#e79cf5",
+	"text.markup.target": "#ff8a7a",
 	"text.on-accent": "#1c1604"
   }
 }

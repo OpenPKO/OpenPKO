@@ -15,11 +15,13 @@ using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Maps;
+using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Messages;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
@@ -46,6 +48,10 @@ public partial class WorldScene : Node
     private readonly InputGate _inputGate = new InputGate();
 
     private readonly PartyInviteQueue _partyInviteQueue = new();
+
+    private readonly NpcDialog _npcDialog = new();
+
+    private readonly NpcDialogRequest _npcDialogRequest = new();
 
     private PartyRoster _party = null!;
 
@@ -78,6 +84,8 @@ public partial class WorldScene : Node
     private PredictedMotion? _predictedMotion;
 
     private Walkability? _walkability;
+
+    private LinkPlaceLookup _linkPlaces = null!;
 
     private string? _entryFailureText;
 
@@ -144,6 +152,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<TemporaryBagChangedEvent>(ChangeTemporaryBag));
         _subscriptions.Add(_connection.Subscribe<BagLockReportedEvent>(ChangeBagLock));
         _subscriptions.Add(_connection.Subscribe<ItemActionFailedEvent>(ReportItemActionFailure));
+        _subscriptions.Add(_connection.Subscribe<NpcDialogPageShownEvent>(ShowNpcDialogPage));
+        _subscriptions.Add(_connection.Subscribe<NpcDialogClosedEvent>(CloseNpcDialogByServer));
 
         _floatingOrigin = new FloatingOrigin(WorldRoot);
 
@@ -167,6 +177,15 @@ public partial class WorldScene : Node
         Hud.TemporaryBagTakeAllRequested += TakeAllTemporaryBagItems;
         Hud.BagItemDeleteRequested += DeleteBagItem;
         Hud.BagItemThrowRequested += ThrowBagItem;
+        Hud.NpcDialogCloseRequested += CloseNpcDialog;
+        Hud.NpcDialogOptionSelected += index => RunNpcDialogStep(_npcDialog.SelectOption(index));
+        Hud.NpcDialogFocusMoveRequested += MoveNpcDialogFocus;
+        Hud.NpcDialogFocusedOptionSelectRequested += () => RunNpcDialogStep(_npcDialog.SelectFocusedOption());
+        Hud.NpcDialogLinkClicked += partIndex =>
+            RunNpcDialogStep(_npcDialog.FollowLink(partIndex, Map.Entry.DisplayName, FindAreaIdAt, _linkPlaces));
+
+        PlayerController.NpcClicked += ClickNpc;
+        PlayerController.GroundClicked += _npcDialogRequest.Cancel;
 
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
 
@@ -204,6 +223,11 @@ public partial class WorldScene : Node
         {
             _predictedMotion.Process(delta);
             _floatingOrigin.Recentre(_player.Position);
+
+            CloseNpcDialogByDistance();
+            CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
+            RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(_player.Motion.MapPosition),
+                _player.Motion.IsMoving, FindNpcPosition));
 
             Map.SetStreamingCenter(_player.Position);
         }
@@ -284,6 +308,8 @@ public partial class WorldScene : Node
         var shipTable = await _content.TableReader.ReadShips(cancellationToken);
         var shipPartTable = await _content.TableReader.ReadShipParts(cancellationToken);
         var areaTable = await _content.TableReader.ReadAreas(cancellationToken);
+        _linkPlaces = new LinkPlaceLookup(await _content.TableReader.ReadMaps(cancellationToken),
+            await _content.TableReader.ReadNpcs(cancellationToken), areaTable);
 
         var jobTable = await _content.TableReader.ReadJobs(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await _content.TableReader.ReadItemTypes(cancellationToken),
@@ -313,7 +339,8 @@ public partial class WorldScene : Node
 
         Camera.Follow(player, _inputGate, _worldCursorService);
 
-        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate);
+        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
+            new CharacterPicker(_characterRegistry, player.State.WorldId), _worldCursorService);
 
         Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable,
             _content.ModelFactory, rigTable, _localizer);
@@ -632,7 +659,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        var dropPosition = new System.Numerics.Vector2(_player.Motion.MapPosition.X, _player.Motion.MapPosition.Y);
+        var dropPosition = ToContractPoint(_player.Motion.MapPosition);
 
         if (_inventory.ThrowBagItem(source, count, dropPosition, _itemTable) is { } command)
         {
@@ -686,6 +713,130 @@ public partial class WorldScene : Node
         RefreshInvites();
     }
 
+    private void ClickNpc(uint npcId)
+    {
+        if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
+        {
+            RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId, ToContractPoint(_player.Motion.MapPosition),
+                ToContractPoint(npc.Motion.MapPosition)));
+        }
+    }
+
+    private void ShowNpcDialogPage(NpcDialogPageShownEvent shown)
+    {
+        var npcName = IsStandingInWorld() ? _characterRegistry.Find(shown.NpcId)?.State.Name : null;
+
+        _npcDialog.ShowPage(shown, npcName ?? string.Empty);
+        Hud.ShowNpcDialog(_npcDialog);
+    }
+
+    private void CloseNpcDialogByServer(NpcDialogClosedEvent closed)
+    {
+        _npcDialog.CloseByServer(closed);
+        Hud.ShowNpcDialog(_npcDialog);
+    }
+
+    private void CloseNpcDialog()
+    {
+        _npcDialog.Close();
+        Hud.ShowNpcDialog(_npcDialog);
+    }
+
+    private void CloseNpcDialogByDistance()
+    {
+        if (IsStandingInWorld() && _npcDialog.CloseByDistance(ToContractPoint(_player.Motion.MapPosition),
+                FindNpcPosition(_npcDialog.NpcId)))
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void CloseNpcDialogByTimeout(TimeSpan elapsed)
+    {
+        if (_npcDialog.CloseByTimeout(elapsed))
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void MoveNpcDialogFocus(int step)
+    {
+        _npcDialog.MoveFocus(step);
+        Hud.ShowNpcDialog(_npcDialog);
+    }
+
+    private void RunNpcDialogStep(NpcDialogStep step)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (step.Command is { } command)
+        {
+            _connection.Send(command);
+        }
+
+        if (step.IsDialogChanged)
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+
+        if (step.AddressToConfirm is { } address)
+        {
+            Hud.ConfirmNpcDialogAddress(address);
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _npcDialogRequest.Cancel();
+            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+        }
+    }
+
+    private void RunNpcDialogRequestStep(NpcDialogRequestStep step)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (step.Request is { } request)
+        {
+            _connection.Send(request);
+        }
+
+        if (step.FaceTarget is { } faceTarget)
+        {
+            _player.Motion.FaceToward(ToMapPoint(faceTarget));
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion.MoveTo(ToMapPoint(walkTarget));
+        }
+    }
+
+    private System.Numerics.Vector2? FindNpcPosition(uint npcId)
+    {
+        return _characterRegistry.Find(npcId) is { } npc ? ToContractPoint(npc.Motion.MapPosition) : null;
+    }
+
+    private int FindAreaIdAt(System.Numerics.Vector2 mapPoint)
+    {
+        return Map.Grid.IslandAt((int)Math.Floor(mapPoint.X), (int)Math.Floor(mapPoint.Y));
+    }
+
+    private static System.Numerics.Vector2 ToContractPoint(Vector2 mapPoint)
+    {
+        return new System.Numerics.Vector2(mapPoint.X, mapPoint.Y);
+    }
+
+    private static Vector2 ToMapPoint(System.Numerics.Vector2 contractPoint)
+    {
+        return new Vector2(contractPoint.X, contractPoint.Y);
+    }
+
     [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion))]
     private bool IsStandingInWorld()
     {
@@ -712,6 +863,10 @@ public partial class WorldScene : Node
         else if (GameMenu.IsOpen)
         {
             GameMenu.Dismiss();
+        }
+        else if (Hud.IsNpcDialogOpen)
+        {
+            CloseNpcDialog();
         }
         else if (Hud.IsInventoryOpen)
         {

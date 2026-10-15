@@ -87,6 +87,19 @@ public class PredictedMotion
         StartMove(target);
     }
 
+    public void MoveToReachable(Vector2 target)
+    {
+        if (_motion.Speed <= 0f)
+        {
+            return;
+        }
+
+        _pathMode = PathMode.ReachableSearch;
+
+        SnapBackIfDrifted();
+        StartMove(target);
+    }
+
     public void RunToward(Vector2 point)
     {
         if (_motion.Speed <= 0f)
@@ -202,9 +215,12 @@ public class PredictedMotion
 
     private Vector2[] FindPath(Vector2 start, Vector2 target)
     {
-        return _pathMode == PathMode.StraightLine
-            ? _pathfinder.FindStraightLine(start, target)
-            : _pathfinder.FindPath(start, target);
+        return _pathMode switch
+        {
+            PathMode.StraightLine => _pathfinder.FindStraightLine(start, target),
+            PathMode.ReachableSearch => _pathfinder.FindReachablePath(start, target),
+            _ => _pathfinder.FindPath(start, target)
+        };
     }
 
     private void StartMove(Vector2 target)

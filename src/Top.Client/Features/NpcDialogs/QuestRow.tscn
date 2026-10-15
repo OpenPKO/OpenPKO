@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/NpcDialogs/QuestRow.cs" id="1_row"]
+
+[node name="QuestRow" type="Button" node_paths=PackedStringArray("Mark", "TitleLabel", "StatusLabel")]
+custom_minimum_size = Vector2(0, 40)
+focus_mode = 0
+theme_type_variation = &"QuestRow"
+script = ExtResource("1_row")
+Mark = NodePath("Layout/MarkSlot/Mark")
+TitleLabel = NodePath("Layout/Title")
+StatusLabel = NodePath("Layout/Status")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MarkSlot" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Mark" type="Panel" parent="Layout/MarkSlot"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 12.0
+offset_bottom = 12.0
+pivot_offset = Vector2(5, 5)
+rotation = 0.7853982
+mouse_filter = 2
+theme_type_variation = &"NewQuestRowMark"
+
+[node name="Title" type="Label" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"QuestRowTitle"
+text = "Quest"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"NewQuestRowStatus"
+text = "New"
+vertical_alignment = 1
+uppercase = true

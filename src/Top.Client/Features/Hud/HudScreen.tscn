@@ -7,8 +7,9 @@
 [ext_resource type="PackedScene" path="res://Features/Hud/PartyFrame.tscn" id="5_party_frame"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/InventoryWindow.tscn" id="6_inventory_window"]
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="7_toast"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/NpcDialogWindow.tscn" id="8_npc_dialog_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,6 +27,7 @@ PartyFrameScene = ExtResource("5_party_frame")
 InviteCards = NodePath("Stack/InviteBlock/Invites")
 InviteCardScene = ExtResource("4_invite_card")
 InventoryWindow = NodePath("InventoryWindow")
+NpcDialogWindow = NodePath("NpcDialogWindow")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -84,6 +86,10 @@ visible = false
 layout_mode = 0
 offset_left = 835.0
 offset_top = 200.0
+
+[node name="NpcDialogWindow" parent="." instance=ExtResource("8_npc_dialog_window")]
+visible = false
+layout_mode = 0
 
 [node name="Toast" parent="." instance=ExtResource("7_toast")]
 layout_mode = 1

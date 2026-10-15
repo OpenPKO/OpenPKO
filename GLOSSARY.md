@@ -100,3 +100,11 @@ _Avoid_: quality, grade
 An item that goes into the boat's cargo when a character picks it up at sea. A boat can throw it, and it can stay in
 the cargo when the boat loads.
 _Avoid_: cabin item, pick-to
+
+## NPC dialogs
+
+**NPC dialog**:
+The window and the exchange in which a player reads the text of an NPC and selects its options. The legacy client and
+the legacy protocol call it "talk" (talk page, function page, close talk, request talk). The client and the client
+messages use "NPC dialog". Only the legacy protocol layer keeps the legacy names.
+_Avoid_: talk (outside the legacy protocol layer), NPC chat, conversation

@@ -29,6 +29,7 @@ namespace Top.Conversion.Pipeline
             new TerrainTableUnit(tables),
             new MapTableUnit(tables),
             new AreaTableUnit(tables),
+            new NpcTableUnit(tables),
             new TipTableUnit(tables),
             new CharacterTableUnit(tables),
             new JobTableUnit(),

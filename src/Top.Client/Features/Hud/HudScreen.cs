@@ -4,6 +4,7 @@ using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -71,6 +72,16 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void BagItemThrowRequestedEventHandler(int source, int count);
 
+    [Signal] public delegate void NpcDialogCloseRequestedEventHandler();
+
+    [Signal] public delegate void NpcDialogOptionSelectedEventHandler(int index);
+
+    [Signal] public delegate void NpcDialogFocusMoveRequestedEventHandler(int step);
+
+    [Signal] public delegate void NpcDialogFocusedOptionSelectRequestedEventHandler();
+
+    [Signal] public delegate void NpcDialogLinkClickedEventHandler(int partIndex);
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
     [Export] public FairyFrame FairyFrame { get; set; } = null!;
@@ -89,9 +100,13 @@ public partial class HudScreen : Screen
 
     [Export] public InventoryWindow InventoryWindow { get; set; } = null!;
 
+    [Export] public NpcDialogWindow NpcDialogWindow { get; set; } = null!;
+
     [Export] public Toast Toast { get; set; } = null!;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
+
+    public bool IsNpcDialogOpen => NpcDialogWindow.Visible;
 
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs,
@@ -107,6 +122,7 @@ public partial class HudScreen : Screen
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        NpcDialogWindow.Setup(localizer);
     }
 
     public override void _Ready()
@@ -133,6 +149,12 @@ public partial class HudScreen : Screen
         InventoryWindow.BagItemDeleteRequested += source => EmitSignal(SignalName.BagItemDeleteRequested, source);
         InventoryWindow.BagItemThrowRequested += (source, count) =>
             EmitSignal(SignalName.BagItemThrowRequested, source, count);
+        NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
+        NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
+        NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
+        NpcDialogWindow.FocusedOptionSelectRequested +=
+            () => EmitSignal(SignalName.NpcDialogFocusedOptionSelectRequested);
+        NpcDialogWindow.LinkClicked += partIndex => EmitSignal(SignalName.NpcDialogLinkClicked, partIndex);
     }
 
     public void SetPlayer(CharacterState player)
@@ -176,6 +198,16 @@ public partial class HudScreen : Screen
     public void ShowItemActionFailure(ItemActionFailure failure)
     {
         Toast.ShowMessage(_localizer.Text(ItemActionFailureText.Describe(failure)));
+    }
+
+    public void ShowNpcDialog(NpcDialog dialog)
+    {
+        NpcDialogWindow.ShowDialog(dialog);
+    }
+
+    public void ConfirmNpcDialogAddress(string address)
+    {
+        NpcDialogWindow.ConfirmAddress(address);
     }
 
     public void ToggleInventory()

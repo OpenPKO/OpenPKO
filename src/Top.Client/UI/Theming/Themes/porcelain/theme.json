@@ -32,6 +32,12 @@
 	"surface.raised": "#ffffff",
 	"surface.window": "alpha(#f2f5f8, 0.97)",
 	"text.label": "alpha({ink}, 0.68)",
+	"text.link": "#1f62a6",
+	"text.markup.item": "#8a5a00",
+	"text.markup.muted": "#5f6873",
+	"text.markup.npc": "#2f4fd0",
+	"text.markup.place": "#a12d9c",
+	"text.markup.target": "#b8322a",
 	"text.on-accent": "#2a1f04",
 	"window.border": "mix(#7a95ad, {surface.window}, 0.75)",
 	"window.shadow": "alpha({shadow}, 0.11)"

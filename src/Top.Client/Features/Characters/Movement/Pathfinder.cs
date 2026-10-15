@@ -20,6 +20,8 @@ public class Pathfinder(Walkability walkability)
 
     private const sbyte BlockedCell = 2;
 
+    private const int ReachTolerance = 2;
+
     private static readonly int[] StepsX = [0, 1, 0, -1, 1, 1, -1, -1];
 
     private static readonly int[] StepsY = [-1, 0, 1, 0, -1, 1, 1, -1];
@@ -40,6 +42,8 @@ public class Pathfinder(Walkability walkability)
 
     public int WindowSize { get; set; } = 128;
 
+    public int MaximumReachableWindowSize { get; set; } = 1024;
+
     public int MaximumPointCount { get; set; } = 32;
 
     public bool FallsBackToStraightLine { get; set; } = true;
@@ -53,6 +57,31 @@ public class Pathfinder(Walkability walkability)
         if (!TrySearch(startIndex, ToLocalCell(target), out var reachedIndex))
         {
             return FallsBackToStraightLine ? ClipStraightLine(start, target) : [start];
+        }
+
+        return Smooth(start, TraceCells(reachedIndex));
+    }
+
+    public Vector2[] FindReachablePath(Vector2 start, Vector2 target)
+    {
+        var startCell = ToCell(start);
+        var targetCell = ToCell(target);
+        var windowSize = Math.Max(Math.Abs(targetCell.X - startCell.X), Math.Abs(targetCell.Y - startCell.Y))
+                         + WindowSize;
+
+        if (windowSize > MaximumReachableWindowSize)
+        {
+            return [start];
+        }
+
+        OpenWindow(start, (startCell + targetCell) / 2, windowSize);
+
+        var localTarget = ToLocalCell(target);
+
+        if (!TrySearch(ToIndex(ToLocalCell(start)), localTarget, out var reachedIndex)
+            || !IsNear(reachedIndex, localTarget))
+        {
+            return [start];
         }
 
         return Smooth(start, TraceCells(reachedIndex));
@@ -100,8 +129,13 @@ public class Pathfinder(Walkability walkability)
 
     private void OpenWindow(Vector2 start)
     {
-        _windowSize = WindowSize;
-        _windowOrigin = ToCell(start) - (Vector2I.One * (_windowSize / 2));
+        OpenWindow(start, ToCell(start), WindowSize);
+    }
+
+    private void OpenWindow(Vector2 start, Vector2I centerCell, int windowSize)
+    {
+        _windowSize = windowSize;
+        _windowOrigin = centerCell - (Vector2I.One * (_windowSize / 2));
 
         PrepareBuffers();
 
@@ -305,6 +339,12 @@ public class Pathfinder(Walkability walkability)
         }
 
         return cell;
+    }
+
+    private bool IsNear(int index, Vector2I cell)
+    {
+        return MeasureSquaredDistance(cell.X - (index % _windowSize), cell.Y - (index / _windowSize))
+               <= ReachTolerance * ReachTolerance;
     }
 
     private bool IsOpen(int cellX, int cellY)

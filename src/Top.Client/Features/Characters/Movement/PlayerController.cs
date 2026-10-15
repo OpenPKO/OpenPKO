@@ -1,6 +1,8 @@
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Maps;
+using Top.Client.Messages.Play.Data;
+using Top.Client.UI.Cursors;
 
 namespace Top.Client.Features.Characters.Movement;
 
@@ -13,6 +15,10 @@ public partial class PlayerController : Node
     private MapGrid _mapGrid = null!;
 
     private GroundPicker _groundPicker = null!;
+
+    private CharacterPicker _characterPicker = null!;
+
+    private WorldCursorService _worldCursorService = null!;
 
     private InputGate _inputGate = null!;
 
@@ -34,6 +40,12 @@ public partial class PlayerController : Node
 
     [Export] public ClickMarker ClickMarker { get; set; } = null!;
 
+    [Signal]
+    public delegate void NpcClickedEventHandler(uint npcId);
+
+    [Signal]
+    public delegate void GroundClickedEventHandler();
+
     public override void _Ready()
     {
         SetProcess(false);
@@ -41,11 +53,13 @@ public partial class PlayerController : Node
     }
 
     public void Setup(Camera3D camera, Node3D worldRoot, MapGrid mapGrid, PredictedMotion predictedMotion,
-        InputGate inputGate)
+        InputGate inputGate, CharacterPicker characterPicker, WorldCursorService worldCursorService)
     {
         _camera = camera;
         _mapGrid = mapGrid;
         _groundPicker = new GroundPicker(mapGrid, worldRoot);
+        _characterPicker = characterPicker;
+        _worldCursorService = worldCursorService;
         _inputGate = inputGate;
         _predictedMotion = predictedMotion;
         _state = MoveInputState.Idle;
@@ -81,6 +95,17 @@ public partial class PlayerController : Node
 
         GetViewport().SetInputAsHandled();
 
+        if (PickNpc(press.Position) is { } npc)
+        {
+            _state = MoveInputState.Idle;
+
+            EmitSignal(SignalName.NpcClicked, npc.State.WorldId);
+
+            return;
+        }
+
+        EmitSignal(SignalName.GroundClicked);
+
         _state = MoveInputState.Pressed;
         _stateCountdown = HoldDuration;
 
@@ -89,6 +114,8 @@ public partial class PlayerController : Node
 
     public override void _Process(double delta)
     {
+        ShowNpcHover();
+
         switch (_state)
         {
             case MoveInputState.Pressed:
@@ -104,6 +131,24 @@ public partial class PlayerController : Node
     {
         return button is MouseButton.WheelUp or MouseButton.WheelDown or MouseButton.WheelLeft
             or MouseButton.WheelRight;
+    }
+
+    private void ShowNpcHover()
+    {
+        var viewport = GetViewport();
+
+        if (!_inputGate.IsBlocked && viewport.GuiGetHoveredControl() == null
+                                  && PickNpc(viewport.GetMousePosition()) != null)
+        {
+            _worldCursorService.Show(WorldCursor.Chat);
+        }
+    }
+
+    private Character? PickNpc(Vector2 screenPosition)
+    {
+        return _characterPicker.Pick(_camera, screenPosition) is { State.ControlType: CharacterControlType.Npc } npc
+            ? npc
+            : null;
     }
 
     private void MoveToClick(Vector2 screenPosition)

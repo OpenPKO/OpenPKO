@@ -67,6 +67,13 @@ namespace Top.Conversion.Tests.Pipeline
             new AreaRecord { Id = 3, Name = "" },
         ];
 
+        private static readonly NpcListRecord[] NpcRows =
+        [
+            new NpcListRecord { Id = 1, Name = "Argent Teleporter - Jovial", Area = "Argent City", MapName = "Ascaron" },
+            new NpcListRecord { Id = 2, Name = "Senna", Area = "Argent City", MapName = "Ascaron" },
+            new NpcListRecord { Id = 3, Name = "Granny Dong", Area = "Icicle Haven", MapName = "Magical Ocean" },
+        ];
+
         private static readonly TipsList Tips = new TipsList
         {
             Lines = ["At every new level you gain stat points.", "", "You can reset your Stats using Stat Reset."],
@@ -222,7 +229,8 @@ namespace Top.Conversion.Tests.Pipeline
                 ReadClientAttributes(),
                 new Top.Legacy.Tables.Table<StoneInfoRecord>([..StoneRows]),
                 new Top.Legacy.Tables.Table<ItemPreRecord>([..PrefixRows]),
-                ReadGemHints());
+                ReadGemHints(),
+                npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -394,6 +402,15 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "areas.json"));
 
             return new TableFormat().Read<AreaEntry>(stream);
+        }
+
+        private record EmittedNpc(int Id, string Name, string MapName);
+
+        private List<NpcEntry> EmittedNpcs()
+        {
+            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "npcs.json"));
+
+            return new TableFormat().Read<NpcEntry>(stream);
         }
 
         private List<TipEntry> EmittedTips()
@@ -654,6 +671,21 @@ namespace Top.Conversion.Tests.Pipeline
             }));
             Assert.That(EmittedJson("areas.json")[0].ToString(Formatting.None),
                 Is.EqualTo("{\"id\":1,\"name\":\"Argent City\",\"kind\":\"city\"}"));
+        }
+
+        [Test]
+        public void Every_npc_list_row_emits_the_npc_name_and_the_name_of_its_map()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "npcs");
+
+            var entries = EmittedNpcs();
+
+            Assert.That(entries.Select(entry => new EmittedNpc(entry.Id, entry.Name, entry.MapName)), Is.EqualTo(new[]
+            {
+                new EmittedNpc(1, "Argent Teleporter - Jovial", "Ascaron"),
+                new EmittedNpc(2, "Senna", "Ascaron"),
+                new EmittedNpc(3, "Granny Dong", "Magical Ocean"),
+            }));
         }
 
         [Test]
@@ -2021,7 +2053,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "scene-objects", "terrains", "maps", "areas", "tips", "characters", "jobs", "items",
+                "scene-objects", "terrains", "maps", "areas", "npcs", "tips", "characters", "jobs", "items",
                 "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
             }));
             Assert.That(results.Select(result => result.Outcome),

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="SectionHeader" type="Label"]
+custom_minimum_size = Vector2(0, 40)
+theme_type_variation = &"SectionHeader"
+text = "Section"
+vertical_alignment = 1
+uppercase = true
+text_overrun_behavior = 3

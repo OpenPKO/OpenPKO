@@ -629,6 +629,30 @@ public static class ThemeRegistry
         "text.tertiary",
         "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected.");
 
+    public static readonly ColorKey TextMarkupNpc = new(
+        "text.markup.npc",
+        "Name of an NPC in marked text on windows, for example in the text of an NPC dialog. The legacy tag <b…>.");
+
+    public static readonly ColorKey TextMarkupPlace = new(
+        "text.markup.place",
+        "Name of a place in marked text on windows. The legacy tag <p…>, and a <j…> tag with no valid coordinates.");
+
+    public static readonly ColorKey TextMarkupItem = new(
+        "text.markup.item",
+        "Name of an item in marked text on windows. The legacy tag <y…>.");
+
+    public static readonly ColorKey TextMarkupTarget = new(
+        "text.markup.target",
+        "A target in marked text on windows, for example a monster to defeat. The legacy tag <r…>.");
+
+    public static readonly ColorKey TextMarkupMuted = new(
+        "text.markup.muted",
+        "Muted words in marked text on windows. The legacy tag <g…>.");
+
+    public static readonly ColorKey TextLink = new(
+        "text.link",
+        "A link in text on windows, for example a coordinate link in the text of an NPC dialog. The legacy tag <j…(x, y)>.");
+
     public static readonly ColorKey InventoryCharacterPreviewBackground = new(
         "inventory.character-preview.background",
         "Background of the character preview between the two gear columns of the inventory.");
@@ -1098,7 +1122,8 @@ public static class ThemeRegistry
         HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteTextPrimary, HudInviteTextSecondary, HudInviteTextTertiary,
         HudInviteDeclineText, HudInviteDeclineBackgroundHover, HudInviteMeterFill, HudInviteMeterBackground,
         HudBarTrail, HudBarGlow, Mana, Experience,
-        TextTertiary, InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
+        TextTertiary, TextMarkupNpc, TextMarkupPlace, TextMarkupItem, TextMarkupTarget, TextMarkupMuted, TextLink,
+        InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
         BagUnlockFormBackground, BagUnlockFormBorder,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconExpired,

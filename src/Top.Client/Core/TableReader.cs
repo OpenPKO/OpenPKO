@@ -43,6 +43,12 @@ public class TableReader(IContentSource contentSource)
             entries => new AreaTable(entries), cancellationToken);
     }
 
+    public Task<NpcTable> ReadNpcs(CancellationToken cancellationToken = default)
+    {
+        return Resolve<NpcEntry, NpcTable>(NpcTable.Path,
+            entries => new NpcTable(entries), cancellationToken, isOptional: true);
+    }
+
     public Task<TipTable> ReadTips(CancellationToken cancellationToken = default)
     {
         return Resolve<TipEntry, TipTable>(TipTable.Path,

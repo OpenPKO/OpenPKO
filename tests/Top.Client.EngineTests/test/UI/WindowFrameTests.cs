@@ -23,6 +23,29 @@ public class WindowFrameTests
     }
 
     [TestCase]
+    public void A_note_shows_after_the_title()
+    {
+        var frame = AddFrame();
+
+        frame.Note = "Nurse";
+
+        AssertThat(frame.NoteLabel.Visible).IsTrue();
+        AssertThat(frame.NoteLabel.Text).IsEqual("Nurse");
+        AssertThat(frame.NoteLabel.GetIndex()).IsEqual(frame.TitleLabel.GetIndex() + 1);
+    }
+
+    [TestCase]
+    public void A_frame_with_no_note_hides_the_note()
+    {
+        var frame = AddFrame();
+
+        frame.Note = "Nurse";
+        frame.Note = string.Empty;
+
+        AssertThat(frame.NoteLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
     public void A_frame_with_no_footer_actions_hides_its_footer()
     {
         var frame = AddFrame();

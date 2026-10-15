@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://UI/WindowFrame.cs" id="1_frame"]
 
-[node name="WindowFrame" type="PanelContainer" node_paths=PackedStringArray("TitleBar", "TitleLabel", "Body", "Footer", "FooterActions")]
+[node name="WindowFrame" type="PanelContainer" node_paths=PackedStringArray("TitleBar", "TitleLabel", "NoteLabel", "Body", "Footer", "FooterActions")]
 theme_type_variation = &"WindowFrame"
 script = ExtResource("1_frame")
 TitleBar = NodePath("Layout/TitleBar")
-TitleLabel = NodePath("Layout/TitleBar/Row/Title")
+TitleLabel = NodePath("Layout/TitleBar/Row/Heading/Title")
+NoteLabel = NodePath("Layout/TitleBar/Row/Heading/Note")
 Body = NodePath("Layout/Body")
 Footer = NodePath("Layout/Footer")
 FooterActions = NodePath("Layout/Footer/Actions")
@@ -25,10 +26,22 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Layout/TitleBar/Row"]
+[node name="Heading" type="HBoxContainer" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Layout/TitleBar/Row/Heading"]
 layout_mode = 2
 theme_type_variation = &"WindowTitle"
 vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Layout/TitleBar/Row/Heading"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+vertical_alignment = 1
+uppercase = true
 
 [node name="Body" type="MarginContainer" parent="Layout"]
 layout_mode = 2

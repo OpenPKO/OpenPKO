@@ -1,0 +1,21 @@
+using System;
+using Top.Client.Messages;
+using Top.Client.Messages.NpcDialog.Events;
+using Top.Legacy.Protocol.Messages.Talk;
+using Top.Legacy.Protocol.Packets;
+
+namespace Top.Client.LegacyBridge.NpcDialog
+{
+    public static class CloseTalkDecoder
+    {
+        public static IServerEvent Decode(PacketReader packet)
+        {
+            if (packet == null)
+            {
+                throw new ArgumentNullException(nameof(packet));
+            }
+
+            return new NpcDialogClosedEvent(CloseTalk.Read(packet).NpcId);
+        }
+    }
+}

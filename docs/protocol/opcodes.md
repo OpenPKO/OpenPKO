@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 16 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 20 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 18 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 23 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **46** | **51** |
+| **All** | **383** | **386** | **51** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -56,7 +56,7 @@ of `prototype/godot`.
 | [NPC trade](#npc-trade) | 14 | 0 | 3 |
 | [Player trade](#player-trade) | 17 | 0 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
-| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 0 | 5 |
+| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 5 | 5 |
 | [Boat](#boat) | 18 | 0 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
 | [Notices](#notices) | 8 | 0 | 1 |
@@ -320,9 +320,9 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 301 | `CMD_CM_REQUESTNPC` / `CMD_CM_REQUESTTALK` (same value) | C→S game | Talk to an NPC. The packet carries a sub-command (302, 303 or 322). | handled: `CharacterPrl.cpp:386` | sends: `PacketCmd_CS.cpp:328` | no |
-| 302 | `CMD_CM_TALKPAGE` | C→S game | Sub-command of 301: open a dialogue page. | handled inside 301: `MisSdk/NpcSdk.lua:1366` | sends inside 301: `PacketCmd_CS.cpp:330` | no |
-| 303 | `CMD_CM_FUNCITEM` | C→S game | Sub-command of 301: select an NPC menu item. | handled inside 301: `MisSdk/NpcSdk.lua:1425` | sends inside 301: `PacketCmd_CS.cpp:341` | no |
+| 301 | `CMD_CM_REQUESTNPC` / `CMD_CM_REQUESTTALK` (same value) | C→S game | Talk to an NPC. The packet carries a sub-command (302, 303 or 322). | handled: `CharacterPrl.cpp:386` | sends: `PacketCmd_CS.cpp:328` | [yes](npc-dialog.md#request-talk-301-with-the-talk-page-sub-command-302) |
+| 302 | `CMD_CM_TALKPAGE` | C→S game | Sub-command of 301: open a dialogue page. | handled inside 301: `MisSdk/NpcSdk.lua:1366` | sends inside 301: `PacketCmd_CS.cpp:330` | [yes](npc-dialog.md#request-talk-301-with-the-talk-page-sub-command-302) |
+| 303 | `CMD_CM_FUNCITEM` | C→S game | Sub-command of 301: select an NPC menu item. | handled inside 301: `MisSdk/NpcSdk.lua:1425` | sends inside 301: `PacketCmd_CS.cpp:341` | [yes](npc-dialog.md#request-talk-301-with-the-function-item-sub-command-303) |
 | 310 | `CMD_CM_REQUESTAGENCY` | C→S game | Ask for an NPC agency service. | no handler found | never sends | no |
 | 322 | `CMD_CM_MISSION` | C→S game | Sub-command of 301: quest page action. | handled inside 301: `MisSdk/NpcSdk.lua:1804` | sends inside 301: `PacketCmd_CS.cpp:529` | no |
 | 323 | `CMD_CM_MISSIONLIST` | C→S game | Ask for the NPC quest list. | no handler found | never sends | no |
@@ -330,9 +330,9 @@ of `prototype/godot`.
 | 325 | `CMD_CM_MISLOG` | C→S game | Ask for the quest log. | handled: `CharacterPrl.cpp:444` | sends: `PacketCmd_CS.cpp:579` | no |
 | 326 | `CMD_CM_MISLOGINFO` | C→S game | Ask for the details of one quest. | handled: `CharacterPrl.cpp:449` | sends: `PacketCmd_CS.cpp:589` | no |
 | 327 | `CMD_CM_MISLOG_CLEAR` | C→S game | Abandon one quest. | handled: `CharacterPrl.cpp:455` | sends: `PacketCmd_CS.cpp:599` | no |
-| 801 | `CMD_MC_TALKPAGE` | S→C game | NPC dialogue page. | sent: `MisSdk/NpcSdk.lua:95`, `MisSdk/NpcSdk.lua:173` | reads: `NetIF.cpp:77` | no |
-| 802 | `CMD_MC_FUNCPAGE` | S→C game | NPC menu page. | sent: `MisSdk/NpcSdk.lua:198`, `MisSdk/NpcSdk.lua:216` | reads: `NetIF.cpp:78` | no |
-| 803 | `CMD_MC_CLOSETALK` | S→C game | Close the NPC dialogue. | sent: `MisSdk/NpcSdk.lua:262` | reads: `NetIF.cpp:79` | no |
+| 801 | `CMD_MC_TALKPAGE` | S→C game | NPC dialogue page. | sent: `MisSdk/NpcSdk.lua:95`, `MisSdk/NpcSdk.lua:173` | reads: `NetIF.cpp:77` | [yes](npc-dialog.md#talk-page-801) |
+| 802 | `CMD_MC_FUNCPAGE` | S→C game | NPC menu page. | sent: `MisSdk/NpcSdk.lua:198`, `MisSdk/NpcSdk.lua:216` | reads: `NetIF.cpp:78` | [yes](npc-dialog.md#function-page-802) |
+| 803 | `CMD_MC_CLOSETALK` | S→C game | Close the NPC dialogue. | sent: `MisSdk/NpcSdk.lua:262` | reads: `NetIF.cpp:79` | [yes](npc-dialog.md#close-talk-803) |
 | 804 | `CMD_MC_HELPINFO` | S→C game | Help text from an NPC. | sent: `MisSdk/NpcSdk.lua:184` | reads: `NetIF.cpp:80` | no |
 | 822 | `CMD_MC_MISSION` | S→C game | NPC quest list page. | sent: `MisSdk/NpcSdk.lua:333` | reads: `NetIF.cpp:91` | no |
 | 823 | `CMD_MC_MISSIONLIST` | S→C unknown | Quest list. | no sender found | does not read | no |

@@ -25,6 +25,8 @@ public partial class CharacterMotion : Node
 
     private float _targetYaw;
 
+    private Vector2? _facePoint;
+
     private bool _isRunning;
 
     public float TurnRate { get; set; } = 600f;
@@ -87,7 +89,7 @@ public partial class CharacterMotion : Node
 
     public override void _Process(double delta)
     {
-        if (!IsWalking && !_isRunning && _yaw == _targetYaw)
+        if (!IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null)
         {
             return;
         }
@@ -103,6 +105,7 @@ public partial class CharacterMotion : Node
     public void Walk(IEnumerable<Vector2> points)
     {
         _points.Clear();
+        _facePoint = null;
 
         Append(points);
     }
@@ -113,6 +116,11 @@ public partial class CharacterMotion : Node
         {
             _points.Enqueue(point);
         }
+    }
+
+    public void FaceToward(Vector2 point)
+    {
+        _facePoint = point;
     }
 
     public void ChangeSpeed(float speed)
@@ -172,6 +180,16 @@ public partial class CharacterMotion : Node
             MapPosition = point;
             distance -= remaining;
             _points.Dequeue();
+        }
+
+        if (_facePoint is { } facePoint)
+        {
+            _facePoint = null;
+
+            if (facePoint != MapPosition)
+            {
+                _targetYaw = MeasureYaw(facePoint - MapPosition);
+            }
         }
     }
 

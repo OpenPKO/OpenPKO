@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/NpcDialogs/QuestText.cs" id="1_text"]
+
+[node name="QuestText" type="RichTextLabel"]
+theme_type_variation = &"QuestText"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+script = ExtResource("1_text")

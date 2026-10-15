@@ -13,6 +13,7 @@
 
 [node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton") instance=ExtResource("9_frame")]
 script = ExtResource("1_window")
+IsDraggable = true
 CloseButton = NodePath("Layout/TitleBar/Row/Actions/Close")
 GearTab = NodePath("Layout/TitleBar/Row/Tabs/Gear")
 ApparelTab = NodePath("Layout/TitleBar/Row/Tabs/Apparel")
@@ -45,7 +46,7 @@ ConfirmPopup = NodePath("ConfirmPopup")
 DropRing = NodePath("DropRing")
 ItemCellScene = ExtResource("2_item_cell")
 
-[node name="Title" parent="Layout/TitleBar/Row" index="0"]
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
 text = "Inventory"
 metadata/text_key = "inventory.window.title"
 

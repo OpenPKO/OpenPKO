@@ -17,6 +17,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1 |
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
+| [npc-dialog.md](npc-dialog.md) | RequestTalk 301 with TalkPage 302 and FunctionItem 303, TalkPage 801, FunctionPage 802, CloseTalk 803 |
 | [opcodes.md](opcodes.md) | Inventory of all 383 opcodes: server status, original client status, our status, feature group |
 
 The research was done on 2026-09-27 against `sources/` of the reference repo and the working tree of
@@ -81,3 +82,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 17 | The server has one 200 ms throttle for consumable use, shared by all players (`CharacterCmd.cpp:929-934`). A use inside it gets no reply: nothing is used and no failure comes. A script refusal comes as a system notice with the reason, which we do not show, then ITEM_FAILED UNUSE, which the toast shows as "Can't use this item". A teleport scroll is used up but the client stays on the old map (finding 1). | [actions.md](actions.md#item_use-11) |
 | 18 | The group server tells the inviter why a party invite was refused only with a system message 517, which we do not decode. A refused invite looks the same as an open one, and a leave or a kick that the server ignores gets no reply at all. | [party.md](party.md#party-invite-request-6001--leave-6004--kick-6005) |
 | 19 | The game server drops a chat line, a GM command too, that comes less than its `say_interval` (1 s in the shipped config) after the last line. It tells the sender only with a system message 517, which we do not decode, so a dropped line looks the same as a line that the server took. | [chat.md](chat.md#say-1) |
+| 20 | The Lua `FuncPage` sends a function page with no text (`SendFuncPage`, `MisSdk/NpcSdk.lua:196-212`). The reader reads the option count as the text length and drops the packet or shows wrong text, as the original client does. The request talk gets no answer when the player trades, sails, has a stall or a locked bag: the dialog does not open and the client shows nothing. | [npc-dialog.md](npc-dialog.md#function-page-802) |

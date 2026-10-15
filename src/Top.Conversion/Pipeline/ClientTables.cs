@@ -44,6 +44,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<ItemPreRecord>> _itemPrefixes;
         private readonly Lazy<GemHintScript> _gemHints;
         private readonly Lazy<Table<MusicInfoRecord>> _music;
+        private readonly Lazy<Table<NpcListRecord>> _npcs;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -63,6 +64,7 @@ namespace Top.Conversion.Pipeline
             _itemPrefixes = Deferred(() => ReadTable<ItemPreRecord>(settings.Source.Table("itempre.txt")));
             _gemHints = Deferred(() => Read(settings.Source.GemHints, GemHintScript.Read));
             _music = Deferred(() => ReadTable<MusicInfoRecord>(settings.Source.Table("musicinfo.txt")));
+            _npcs = Deferred(() => ReadTable<NpcListRecord>(settings.Source.Table("npclist.txt")));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -72,7 +74,8 @@ namespace Top.Conversion.Pipeline
             Table<ShipInfoRecord> ships = null, Table<ShipItemInfoRecord> shipParts = null,
             Table<AreaRecord> areas = null, TipsList tips = null, ClientAttributeScript clientAttributes = null,
             Table<StoneInfoRecord> stones = null, Table<ItemPreRecord> itemPrefixes = null,
-            GemHintScript gemHints = null, Table<MusicInfoRecord> music = null)
+            GemHintScript gemHints = null, Table<MusicInfoRecord> music = null,
+            Table<NpcListRecord> npcs = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -89,6 +92,7 @@ namespace Top.Conversion.Pipeline
             _itemPrefixes = Ready(itemPrefixes);
             _gemHints = Ready(gemHints);
             _music = Ready(music);
+            _npcs = Ready(npcs);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -121,6 +125,7 @@ namespace Top.Conversion.Pipeline
         public GemHintScript GemHints => _gemHints.Value;
 
         public Table<MusicInfoRecord> Music => _music.Value;
+        public Table<NpcListRecord> Npcs => _npcs.Value;
 
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {

@@ -51,6 +51,10 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.PartyMemberVitals, 519)]
         [TestCase(Opcode.PartyLeaderNotice, 524)]
         [TestCase(Opcode.Say, 1)]
+        [TestCase(Opcode.RequestTalk, 301)]
+        [TestCase(Opcode.TalkPage, 801)]
+        [TestCase(Opcode.FunctionPage, 802)]
+        [TestCase(Opcode.CloseTalk, 803)]
         public void An_opcode_counts_off_the_base_the_original_declares(ushort opcode, int expected)
         {
             Assert.That(opcode, Is.EqualTo(expected));

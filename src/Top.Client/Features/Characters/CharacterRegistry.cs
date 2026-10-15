@@ -33,6 +33,8 @@ public class CharacterRegistry(
 
     private readonly Dictionary<uint, FollowedMotion> _followedMotions = new Dictionary<uint, FollowedMotion>();
 
+    public IEnumerable<Character> Characters => _characters.Values;
+
     public Character Add(CharacterState state, CharacterState player)
     {
         var nameplate = nameplateScene.Instantiate<Nameplate>();

@@ -12,6 +12,9 @@ using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.NpcDialog.Commands;
+using Top.Client.Messages.NpcDialog.Data;
+using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
@@ -26,6 +29,7 @@ using Top.Legacy.Protocol.Messages.Account;
 using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
+using Top.Legacy.Protocol.Messages.Talk;
 using Top.Legacy.Protocol.Packets;
 using Top.Legacy.Protocol.Transport;
 using Top.Logging;
@@ -58,6 +62,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const int FairyAppearanceLink = 24;
         private const short FairyOfLuck = 231;
         private const short FairyOfEvil = 237;
+        private const uint NpcWorldId = 42;
         private const short FairyOfLifeApparel = 5298;
         private const short ShortSword = 1;
         private const short ShortHair = 2000;
@@ -2023,6 +2028,114 @@ namespace Top.Client.LegacyBridge.Tests
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.Say));
             Assert.That(SayRequest.Read(new PacketReader(sent.Payload)).Text, Is.EqualTo("&make 1,1"));
+        }
+
+        [Test]
+        public void An_open_npc_dialog_is_sent_as_the_request_talk_packet_for_the_talk_page()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new OpenNpcDialogCommand(NpcWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTalk));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0000002A" + "012E" + "00"));
+        }
+
+        [Test]
+        public void A_selected_npc_dialog_option_is_sent_as_the_request_talk_packet_for_the_function_item()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SelectNpcDialogOptionCommand(NpcWorldId, 3, 1));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTalk));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0000002A" + "012F" + "03" + "01"));
+        }
+
+        [Test]
+        public void A_talk_page_reports_a_dialog_page_with_the_npc_the_command_as_the_page_and_the_text()
+        {
+            Subscribe<NpcDialogPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TalkPage,
+                Pack(packet => new TalkPage(NpcWorldId, 3, "Anne: Hello").Write(packet)));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<NpcDialogPageShownEvent>();
+            Assert.That(shown.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(shown.PageId, Is.EqualTo(3));
+            Assert.That(shown.Text, Is.EqualTo("Anne: Hello"));
+            Assert.That(shown.Options, Is.Empty);
+            Assert.That(shown.Quests, Is.Empty);
+        }
+
+        [Test]
+        public void A_function_page_reports_a_dialog_page_with_the_npc_the_page_the_text_and_the_options()
+        {
+            Subscribe<NpcDialogPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.FunctionPage,
+                Pack(packet => new FunctionPage(NpcWorldId, 1, "Anne: Hello", ["Buy", "@Forum http://top.example"],
+                    []).Write(packet)));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<NpcDialogPageShownEvent>();
+            Assert.That(shown.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(shown.PageId, Is.EqualTo(1));
+            Assert.That(shown.Text, Is.EqualTo("Anne: Hello"));
+            Assert.That(shown.Options, Is.EqualTo(new[] { "Buy", "@Forum http://top.example" }));
+        }
+
+        [Test]
+        public void A_function_page_reports_the_quests_with_state_2_ready_1_new_4_in_progress_and_others_in_progress()
+        {
+            Subscribe<NpcDialogPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.FunctionPage,
+                Pack(packet => new FunctionPage(NpcWorldId, 1, "Anne: Hello", [],
+                [
+                    new FunctionPageQuest("Leaves", 2), new FunctionPageQuest("Herbs", 1),
+                    new FunctionPageQuest("Recipe", 4), new FunctionPageQuest("Odd", 9)
+                ]).Write(packet)));
+
+            _connection.Drain();
+
+            var quests = TakeSingle<NpcDialogPageShownEvent>().Quests;
+            Assert.That(quests.Select(quest => quest.Title), Is.EqualTo(new[] { "Leaves", "Herbs", "Recipe", "Odd" }));
+            Assert.That(quests.Select(quest => quest.State), Is.EqualTo(new[]
+            {
+                NpcDialogQuestState.Ready, NpcDialogQuestState.New, NpcDialogQuestState.InProgress,
+                NpcDialogQuestState.InProgress
+            }));
+        }
+
+        [Test]
+        public void A_function_page_with_no_quest_count_reports_a_dialog_page()
+        {
+            Subscribe<NpcDialogPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.FunctionPage,
+                Unhex("0000002A" + "00" + "0006" + "416E6E653A" + "00" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<NpcDialogPageShownEvent>().Text, Is.EqualTo("Anne:"));
+        }
+
+        [Test]
+        public void A_close_talk_reports_the_dialog_of_the_npc_closed()
+        {
+            Subscribe<NpcDialogClosedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CloseTalk, Pack(packet => new CloseTalk(NpcWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<NpcDialogClosedEvent>().NpcId, Is.EqualTo(NpcWorldId));
         }
 
         [Test]

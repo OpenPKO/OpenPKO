@@ -1,11 +1,13 @@
 using Top.Client.LegacyBridge.Account;
 using Top.Client.LegacyBridge.Chat;
 using Top.Client.LegacyBridge.Inventory;
+using Top.Client.LegacyBridge.NpcDialog;
 using Top.Client.LegacyBridge.Party;
 using Top.Client.LegacyBridge.Play;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Inventory.Commands;
+using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Play.Commands;
 using Top.Legacy.Protocol;
@@ -69,6 +71,11 @@ namespace Top.Client.LegacyBridge
             AddEncoder<LeavePartyCommand>(Opcode.PartyLeave, LeavePartyEncoder.Encode);
             AddEncoder<KickPartyMemberCommand>(Opcode.PartyKick, KickPartyMemberEncoder.Encode);
             AddEncoder<SayCommand>(Opcode.Say, SayEncoder.Encode);
+            AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
+            AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);
+            AddDecoder(Opcode.TalkPage, TalkPageDecoder.Decode);
+            AddDecoder(Opcode.FunctionPage, FunctionPageDecoder.Decode);
+            AddDecoder(Opcode.CloseTalk, CloseTalkDecoder.Decode);
         }
     }
 }

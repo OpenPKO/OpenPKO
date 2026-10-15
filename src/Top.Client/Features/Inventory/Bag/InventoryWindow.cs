@@ -90,8 +90,6 @@ public partial class InventoryWindow : WindowFrame
 
     private double _tooltipAge;
 
-    private bool _isDragging;
-
     private bool _isBagLocked;
 
     private ItemCell? _draggedCell;
@@ -220,7 +218,6 @@ public partial class InventoryWindow : WindowFrame
         base._Ready();
 
         CloseButton.Pressed += Hide;
-        TitleBar.GuiInput += DragByTitleBar;
         GearTab.Pressed += () => ShowEquipmentLayout(GearLayout);
         ApparelTab.Pressed += () => ShowEquipmentLayout(ApparelLayout);
         VisibilityChanged += ShowTooltip;
@@ -1018,21 +1015,6 @@ public partial class InventoryWindow : WindowFrame
     private ItemEntry? FindItem(int itemId)
     {
         return _itemTable.TryGetById(itemId, out var item) ? item : null;
-    }
-
-    private void DragByTitleBar(InputEvent received)
-    {
-        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
-        {
-            _isDragging = button.Pressed;
-            TitleBar.MouseDefaultCursorShape = _isDragging ? CursorShape.Move : CursorShape.Arrow;
-            TitleBar.AcceptEvent();
-        }
-        else if (received is InputEventMouseMotion motion && _isDragging)
-        {
-            Position = (Position + motion.Relative).Clamp(Vector2.Zero, GetParentAreaSize() - Size);
-            TitleBar.AcceptEvent();
-        }
     }
 
     private record HoveredSlot(ItemPlace Place, BagItem? Item, bool IsLocked);

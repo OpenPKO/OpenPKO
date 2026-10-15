@@ -13,13 +13,21 @@ public static class WindowStyle
 
     public static readonly StringName Title = "WindowTitle";
 
+    public static readonly StringName Note = "WindowNote";
+
     public static readonly StringName Footer = "WindowFooter";
 
     public static readonly StringName Text = "WindowText";
 
+    public static readonly StringName SecondaryText = "SecondaryWindowText";
+
     public static readonly StringName Code = "WindowCode";
 
     private const int TitleFontSize = 15;
+
+    private const int NoteFontSize = 11;
+
+    private const int NoteGlyphSpacing = 2;
 
     private const int TextFontSize = 16;
 
@@ -59,10 +67,18 @@ public static class WindowStyle
         theme.SetFont("font", Title, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));
         theme.SetFontSize("font_size", Title, TitleFontSize);
 
+        theme.SetTypeVariation(Note, LabelType);
+        theme.SetColor("font_color", Note, context.Get(ThemeRegistry.TextLabel));
+        theme.SetFont("font", Note, context.Get(ThemeRegistry.Caps, FontWeight.Bold, NoteGlyphSpacing));
+        theme.SetFontSize("font_size", Note, NoteFontSize);
+
         theme.SetTypeVariation(Text, LabelType);
         theme.SetFont("font", Text, context.Get(ThemeRegistry.Body, FontWeight.Regular));
         theme.SetFontSize("font_size", Text, TextFontSize);
         theme.SetConstant("line_spacing", Text, TextLineSpacing);
+
+        theme.SetTypeVariation(SecondaryText, Text);
+        theme.SetColor("font_color", SecondaryText, context.Get(ThemeRegistry.TextSecondary));
 
         theme.SetTypeVariation(Code, LabelType);
         theme.SetColor("font_color", Code, context.Get(ThemeRegistry.TextLabel));

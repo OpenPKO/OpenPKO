@@ -7,6 +7,7 @@ namespace Top.Legacy.Protocol.Packets
         private const ushort FromGroup = 5000;
         private const ushort ToGroup = 6000;
         private const ushort RoleToGame = ToGame + 300;
+        private const ushort RoleToClient = ToClient + 300;
         private const ushort CharacterToGame = ToGame + 430;
         private const ushort CharacterToClient = ToClient + 430;
 
@@ -68,5 +69,10 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort PartyKick = ToGroup + 5;
 
         public const ushort Say = ToGame + 1;
+
+        public const ushort RequestTalk = RoleToGame + 1;
+        public const ushort TalkPage = RoleToClient + 1;
+        public const ushort FunctionPage = RoleToClient + 2;
+        public const ushort CloseTalk = RoleToClient + 3;
     }
 }

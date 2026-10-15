@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/NpcDialogs/NpcDialogWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="3_section_header"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/ChoiceRow.tscn" id="4_choice_row"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestRow.tscn" id="5_quest_row"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestText.tscn" id="7_quest_text"]
+
+[node name="NpcDialogWindow" node_paths=PackedStringArray("CloseButton", "Scroll", "Content", "QuestText", "QuestSection", "QuestRows", "OptionSection", "OptionRows", "ConfirmPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(460, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Scroll = NodePath("Layout/Body/Scroll")
+Content = NodePath("Layout/Body/Scroll/Content")
+QuestText = NodePath("Layout/Body/Scroll/Content/Layout/TextMargin/Text")
+QuestSection = NodePath("Layout/Body/Scroll/Content/Layout/QuestSection")
+QuestRows = NodePath("Layout/Body/Scroll/Content/Layout/QuestSection/Margin/Layout/Rows")
+OptionSection = NodePath("Layout/Body/Scroll/Content/Layout/OptionSection")
+OptionRows = NodePath("Layout/Body/Scroll/Content/Layout/OptionSection/Margin/Rows")
+ConfirmPopup = NodePath("ConfirmPopup")
+ChoiceRowScene = ExtResource("4_choice_row")
+QuestRowScene = ExtResource("5_quest_row")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Body"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="MarginContainer" parent="Layout/Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TextMargin" type="MarginContainer" parent="Layout/Body/Scroll/Content/Layout"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Text" parent="Layout/Body/Scroll/Content/Layout/TextMargin" instance=ExtResource("7_quest_text")]
+layout_mode = 2
+
+[node name="QuestSection" type="PanelContainer" parent="Layout/Body/Scroll/Content/Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"NpcDialogSection"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Scroll/Content/Layout/QuestSection"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Scroll/Content/Layout/QuestSection/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderMargin" type="MarginContainer" parent="Layout/Body/Scroll/Content/Layout/QuestSection/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="Header" parent="Layout/Body/Scroll/Content/Layout/QuestSection/Margin/Layout/HeaderMargin" instance=ExtResource("3_section_header")]
+layout_mode = 2
+text = "Quests"
+metadata/text_key = "npc-dialog.quests.title"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Scroll/Content/Layout/QuestSection/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="OptionSection" type="PanelContainer" parent="Layout/Body/Scroll/Content/Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"NpcDialogSection"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Scroll/Content/Layout/OptionSection"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 6
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Scroll/Content/Layout/OptionSection/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("6_confirm_popup")]

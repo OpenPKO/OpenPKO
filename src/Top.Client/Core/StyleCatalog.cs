@@ -10,6 +10,7 @@ using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Menu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.MainMenu.Servers.Widgets;
+using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
@@ -50,6 +51,11 @@ public static class StyleCatalog
         LevelHexagonStyle.Build,
         FairyOrbStyle.Build,
         InviteCardStyle.Build,
+        SectionHeaderStyle.Build,
+        ChoiceRowStyle.Build,
+        QuestRowStyle.Build,
+        QuestTextStyle.Build,
+        NpcDialogWindowStyle.Build,
         WindowStyle.Build,
         PopupStyle.Build,
         SceneTextStyle.Build,
