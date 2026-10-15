@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Quests/QuestCard.cs" id="1_card"]
+[ext_resource type="PackedScene" path="res://Features/Quests/ObjectiveList.tscn" id="2_objective_list"]
+
+[node name="QuestCard" type="PanelContainer" node_paths=PackedStringArray("Strip", "TitleLabel", "StatusLabel", "ChevronLabel", "Body", "Objectives", "Meter")]
+custom_minimum_size = Vector2(280, 0)
+mouse_filter = 2
+theme_type_variation = &"QuestCard"
+script = ExtResource("1_card")
+Strip = NodePath("Layout/Strip")
+TitleLabel = NodePath("Layout/Strip/Row/Title")
+StatusLabel = NodePath("Layout/Strip/Row/Status")
+ChevronLabel = NodePath("Layout/Strip/Row/Chevron")
+Body = NodePath("Layout/Body")
+Objectives = NodePath("Layout/Body/Objectives")
+Meter = NodePath("Layout/Meter")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Strip" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"QuestCardStrip"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Strip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Layout/Strip/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"QuestCardTitle"
+vertical_alignment = 1
+uppercase = true
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="Layout/Strip/Row"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"CompletedQuestCardStatus"
+vertical_alignment = 1
+
+[node name="Chevron" type="Label" parent="Layout/Strip/Row"]
+layout_mode = 2
+theme_type_variation = &"QuestCardChevron"
+text = "expand_more"
+vertical_alignment = 1
+
+[node name="Body" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 9
+
+[node name="Objectives" parent="Layout/Body" instance=ExtResource("2_objective_list")]
+layout_mode = 2
+
+[node name="Meter" type="ProgressBar" parent="Layout"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"QuestCardMeter"
+max_value = 1.0
+step = 0.0
+show_percentage = false

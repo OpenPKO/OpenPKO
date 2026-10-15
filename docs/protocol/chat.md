@@ -61,7 +61,83 @@
 
 **Gaps**
 
-- The system message 517 has no decoder. A line that the server drops, and a GM command that it refuses, look the
-  same as a line that it took.
+- A line that the server drops, and a GM command that it refuses, give a system message 517. The client shows it as
+  a toast (see [System message (517)](#system-message-517)), but it does not hold the line back.
 - `CMD_MC_SAY` (501) has no decoder: the client does not show chat.
 - Our sender does not filter the text and does not replace `#21`. The gate drops a line that holds `#21`.
+
+---
+
+## System message (517)
+
+**Type**
+
+- S→C from the game server, the gate and the group server, opcode 517 (`CMD_MC_SYSINFO`). Reader: `SystemInfo`
+  (`Messages/Chat/SystemInfo.cs`) through `SystemInfoDecoder` (`src/Top.Client.LegacyBridge/Chat/SystemInfoDecoder.cs`).
+
+**Payload**
+
+- One sequence: `u16` length, the text and its terminating zero. The game server writes it with `WRITE_SEQ` and
+  `strlen + 1` (`Character.cpp:2016-2017`), the gate and the group server with `WriteString` (`GateServer.cpp:357`,
+  `ToClient.cpp:92`, `GroupServer/Player.cpp:279`). Both forms are the same bytes, so the reader reads one string.
+  `Player.cpp:754-757` writes a `u32` character id after the text; the reader stops after the text. Confirmed against
+  `SC_SysInfo` (`PacketCmd_SC.cpp:491-501`).
+
+**Server**
+
+- `CCharacter::SystemNotice` (`Character.cpp:2003-2019`): the game server and every script `SystemNotice(role,
+  text)`. Examples: a refused chat line (see Say), a quest condition that fails ("Please ensure that you have a Medal
+  of Honor", `MissionSdk.lua:783`), a full quest log for a random quest (`MissionSdk.lua:1704-1709`), an abandon during
+  a trade (`Character.cpp:2209-2231`) and the script errors of `MissionProc`.
+- Party messages (`CharacterCmd.cpp:1423`), duel results (`CharacterCmd.cpp:2594-2655`), world notices
+  (`GameApp.cpp:1383`, `:1524`, `SubMap.cpp:236`), the gate (`ToClient.cpp:92`, `:522`, `:636`,
+  `ToGameServer.cpp:454`) and the group server (`GroupServerApp.cpp:138`, `GroupServerAppServ.cpp:1422`,
+  `Guild.cpp:76`).
+
+**Client**
+
+- `SystemInfoDecoder` returns `ServerNoticeReceivedEvent(Text)`. `WorldScene` shows the text as a
+  `Toast`, as it comes (no localization), and ends the wait of an option in the NPC dialog (`NpcDialog.StopWaiting`). It does not end the wait of a quest
+  action, which waits for the first page of the NPC.
+- **The original client** shows the text in the system channel of the chat window (`NetSysInfo`,
+  `NetProtocol.cpp:1312-1317`).
+
+**Gaps**
+
+- The client has no chat window. A system message shows as a toast until a chat window exists. A new toast replaces
+  the last one, so two messages that come together show only the second.
+- Messages in the lobby (before the world) have no subscriber and are dropped.
+
+---
+
+## Screen notice (860)
+
+**Type**
+
+- S→C from the game server, opcode 860 (`CMD_MC_BICKER_NOTICE`). Reader: `ScreenNotice`
+  (`Messages/Chat/ScreenNotice.cs`) through `ScreenNoticeDecoder`
+  (`src/Top.Client.LegacyBridge/Chat/ScreenNoticeDecoder.cs`).
+
+**Payload**
+
+- One `string`. Confirmed against `CCharacter::BickerNotice` (`Character.cpp:1967-1982`) and `SC_BickerNotice`
+  (`PacketCmd_SC.cpp:523-529`).
+
+**Server**
+
+- The scripts `BickerNotice(role, text)`: quest results ("Quest slots are all taken. accept quest failed!",
+  "Inventory space insufficient, ...", "Quest[name]has failed, ...", "Quest[name]Successfully completed delivery!",
+  `MissionSdk.lua:1373-1541`, `:1791`, `:2013`, `:3742`), shops and ship loads (`NpcSdk.lua:1067-1344`), item, skill and
+  forge scripts (`calculate/*.lua`).
+- The game server: boat building (`CharBoat.cpp`) and the sites in `Character.cpp`, `CharacterCmd.cpp`,
+  `CharacterPrl.cpp`, `GameAppNet.cpp` and `NpcScript.cpp` (42 calls).
+
+**Client**
+
+- `ScreenNoticeDecoder` returns `ServerNoticeReceivedEvent(Text)`. `WorldScene` shows the text as a `Toast`,
+  as it comes, and ends the wait of an option in the NPC dialog.
+- **The original client** shows the text in the middle of the screen (`NetBickerInfo`, `NetProtocol.cpp:1302-1305`).
+
+**Gaps**
+
+- The server text is English and is not localized.

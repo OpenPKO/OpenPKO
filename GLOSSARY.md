@@ -108,3 +108,28 @@ The window and the exchange in which a player reads the text of an NPC and selec
 the legacy protocol call it "talk" (talk page, function page, close talk, request talk). The client and the client
 messages use "NPC dialog". Only the legacy protocol layer keeps the legacy names.
 _Avoid_: talk (outside the legacy protocol layer), NPC chat, conversation
+
+## Quests
+
+**Quest**:
+A task that an NPC gives to a player, with objectives and rewards. The legacy client, the legacy server and the
+legacy protocol call it "mission" (mission page, mission log, `CMD_MC_MISPAGE`). The client and the client messages
+use "quest". Only the legacy protocol layer keeps the legacy name.
+_Avoid_: mission (outside the legacy protocol layer), task
+
+**Quest page**:
+The page of the NPC dialog that shows one quest of the NPC: its text, objectives and rewards, with Accept or
+Complete.
+
+**Quest log**:
+The quests that the player has accepted, at most 10, each with its state: in progress, complete or failed. The Quest
+window shows it.
+_Avoid_: mission log, journal
+
+**Objective**:
+One thing that a quest needs: an item count, a kill count or a text.
+_Avoid_: need (only the legacy name)
+
+**Server notice**:
+A text that the server sends as it is, not localized: a system message (517) or a notice (860). The client shows it
+as a toast.

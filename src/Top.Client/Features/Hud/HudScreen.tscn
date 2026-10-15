@@ -8,8 +8,10 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/Bag/InventoryWindow.tscn" id="6_inventory_window"]
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="7_toast"]
 [ext_resource type="PackedScene" path="res://Features/NpcDialogs/NpcDialogWindow.tscn" id="8_npc_dialog_window"]
+[ext_resource type="PackedScene" path="res://Features/Quests/QuestWindow.tscn" id="9_quest_window"]
+[ext_resource type="PackedScene" path="res://Features/Quests/QuestCard.tscn" id="10_quest_card"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,6 +30,10 @@ InviteCards = NodePath("Stack/InviteBlock/Invites")
 InviteCardScene = ExtResource("4_invite_card")
 InventoryWindow = NodePath("InventoryWindow")
 NpcDialogWindow = NodePath("NpcDialogWindow")
+QuestWindow = NodePath("QuestWindow")
+QuestLogButton = NodePath("QuestLogButton")
+QuestCards = NodePath("QuestCards")
+QuestCardScene = ExtResource("10_quest_card")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -81,6 +87,35 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
+[node name="QuestLogButton" type="Button" parent="."]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 206.0
+offset_right = -16.0
+offset_bottom = 234.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "menu_book"
+metadata/tooltip_key = "quest-log.open"
+
+[node name="QuestCards" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 240.0
+offset_right = -16.0
+offset_bottom = 240.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
 [node name="InventoryWindow" parent="." instance=ExtResource("6_inventory_window")]
 visible = false
 layout_mode = 0
@@ -90,6 +125,12 @@ offset_top = 200.0
 [node name="NpcDialogWindow" parent="." instance=ExtResource("8_npc_dialog_window")]
 visible = false
 layout_mode = 0
+
+[node name="QuestWindow" parent="." instance=ExtResource("9_quest_window")]
+visible = false
+layout_mode = 0
+offset_left = 320.0
+offset_top = 160.0
 
 [node name="Toast" parent="." instance=ExtResource("7_toast")]
 layout_mode = 1

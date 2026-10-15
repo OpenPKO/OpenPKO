@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Quests/QuestDetailsView.cs" id="1_view"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="2_section_header"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestText.tscn" id="3_quest_text"]
+[ext_resource type="PackedScene" path="res://Features/Quests/ObjectiveList.tscn" id="4_objective_list"]
+[ext_resource type="PackedScene" path="res://Features/Quests/RewardRow.tscn" id="5_reward_row"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="6_item_tooltip_group"]
+
+[node name="QuestDetailsView" type="VBoxContainer" node_paths=PackedStringArray("StateLabel", "TitleLabel", "QuestText", "Objectives", "RewardSection", "RewardHeader", "Rewards", "Tooltip")]
+theme_override_constants/separation = 4
+script = ExtResource("1_view")
+StateLabel = NodePath("Heading/State")
+TitleLabel = NodePath("Heading/Title")
+QuestText = NodePath("Heading/Text")
+Objectives = NodePath("ObjectiveSection/Objectives")
+RewardSection = NodePath("RewardSection")
+RewardHeader = NodePath("RewardSection/Header")
+Rewards = NodePath("RewardSection/Rewards")
+Tooltip = NodePath("ItemTooltipGroup")
+RewardRowScene = ExtResource("5_reward_row")
+
+[node name="Heading" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="State" parent="Heading" instance=ExtResource("2_section_header")]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Heading"]
+layout_mode = 2
+theme_type_variation = &"QuestDetailsTitle"
+autowrap_mode = 3
+
+[node name="Text" parent="Heading" instance=ExtResource("3_quest_text")]
+layout_mode = 2
+
+[node name="ObjectiveSection" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" parent="ObjectiveSection" instance=ExtResource("2_section_header")]
+layout_mode = 2
+text = "Objectives"
+metadata/text_key = "quest.objectives.title"
+
+[node name="Objectives" parent="ObjectiveSection" instance=ExtResource("4_objective_list")]
+layout_mode = 2
+
+[node name="RewardSection" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" parent="RewardSection" instance=ExtResource("2_section_header")]
+layout_mode = 2
+text = "Rewards"
+
+[node name="Rewards" type="VBoxContainer" parent="RewardSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("6_item_tooltip_group")]
+layout_mode = 2

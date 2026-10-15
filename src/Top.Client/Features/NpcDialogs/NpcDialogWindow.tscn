@@ -7,19 +7,25 @@
 [ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestRow.tscn" id="5_quest_row"]
 [ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
 [ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestText.tscn" id="7_quest_text"]
+[ext_resource type="PackedScene" path="res://Features/Quests/QuestDetailsView.tscn" id="8_quest_details"]
 
-[node name="NpcDialogWindow" node_paths=PackedStringArray("CloseButton", "Scroll", "Content", "QuestText", "QuestSection", "QuestRows", "OptionSection", "OptionRows", "ConfirmPopup") instance=ExtResource("2_frame")]
+[node name="NpcDialogWindow" node_paths=PackedStringArray("CloseButton", "Scroll", "Content", "TextSection", "QuestText", "QuestSection", "QuestRows", "OptionSection", "OptionRows", "QuestPage", "QuestDetails", "BackButton", "PrimaryButton", "ConfirmPopup") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(460, 0)
 script = ExtResource("1_window")
 IsDraggable = true
 CloseButton = NodePath("Layout/TitleBar/Row/Close")
 Scroll = NodePath("Layout/Body/Scroll")
 Content = NodePath("Layout/Body/Scroll/Content")
+TextSection = NodePath("Layout/Body/Scroll/Content/Layout/TextMargin")
 QuestText = NodePath("Layout/Body/Scroll/Content/Layout/TextMargin/Text")
 QuestSection = NodePath("Layout/Body/Scroll/Content/Layout/QuestSection")
 QuestRows = NodePath("Layout/Body/Scroll/Content/Layout/QuestSection/Margin/Layout/Rows")
 OptionSection = NodePath("Layout/Body/Scroll/Content/Layout/OptionSection")
 OptionRows = NodePath("Layout/Body/Scroll/Content/Layout/OptionSection/Margin/Rows")
+QuestPage = NodePath("Layout/Body/Scroll/Content/Layout/QuestPage")
+QuestDetails = NodePath("Layout/Body/Scroll/Content/Layout/QuestPage/Details")
+BackButton = NodePath("Layout/Footer/Actions/Back")
+PrimaryButton = NodePath("Layout/Footer/Actions/Primary")
 ConfirmPopup = NodePath("ConfirmPopup")
 ChoiceRowScene = ExtResource("4_choice_row")
 QuestRowScene = ExtResource("5_quest_row")
@@ -104,5 +110,27 @@ theme_override_constants/margin_right = 6
 [node name="Rows" type="VBoxContainer" parent="Layout/Body/Scroll/Content/Layout/OptionSection/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 0
+
+[node name="QuestPage" type="MarginContainer" parent="Layout/Body/Scroll/Content/Layout"]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Details" parent="Layout/Body/Scroll/Content/Layout/QuestPage" instance=ExtResource("8_quest_details")]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Back"
+metadata/text_key = "npc-dialog.back"
+
+[node name="Primary" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Accept"
 
 [node name="ConfirmPopup" parent="." instance=ExtResource("6_confirm_popup")]

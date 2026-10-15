@@ -817,6 +817,38 @@ public static class ThemeRegistry
         "data.quest-item",
         "Name of a quest item in its tooltip.");
 
+    public static readonly ColorKey CardBackground = new(
+        "card.background",
+        "Background of a card on the HUD, for example a quest card.");
+
+    public static readonly ColorKey CardBackgroundCompleted = new(
+        "card.background.completed",
+        "Background of a card in the completed tone, for example a quest card of a quest that is ready to turn in.");
+
+    public static readonly ColorKey CardBorderCompleted = new(
+        "card.border.completed",
+        "Border of a card in the completed tone.");
+
+    public static readonly ColorKey CardTextCompleted = new(
+        "card.text.completed",
+        "Title and status text of a card in the completed tone.");
+
+    public static readonly ColorKey CardBackgroundFailed = new(
+        "card.background.failed",
+        "Background of a card in the failed tone, for example a quest card of a quest that failed.");
+
+    public static readonly ColorKey CardBorderFailed = new(
+        "card.border.failed",
+        "Border of a card in the failed tone.");
+
+    public static readonly ColorKey CardTextFailed = new(
+        "card.text.failed",
+        "Title and status text of a card in the failed tone.");
+
+    public static readonly ColorKey ObjectiveListTextFlash = new(
+        "objective-list.text.flash",
+        "Count of a quest objective that just made progress, at the start of its flash.");
+
     public static readonly ColorKey FairyStamina = new(
         "data.fairy.stamina",
         "Stamina bar of the fairy in the HUD and its name in the tip, and the stamina row in the tooltip of a fairy.");
@@ -1134,6 +1166,8 @@ public static class ThemeRegistry
         ItemTooltipDivider, ItemTooltipLevelChipBorder, ItemTooltipItemTypeChipBorder,
         ItemTooltipEquippedChipBackground, ItemTooltipEquippedChipText, ItemTooltipRestrictionChipBackground,
         RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
+        CardBackground, CardBackgroundCompleted, CardBorderCompleted, CardTextCompleted,
+        CardBackgroundFailed, CardBorderFailed, CardTextFailed, ObjectiveListTextFlash,
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,

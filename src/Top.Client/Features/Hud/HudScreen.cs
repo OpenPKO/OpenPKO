@@ -6,6 +6,7 @@ using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
+using Top.Client.Features.Quests;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
@@ -14,6 +15,7 @@ using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 
 namespace Top.Client.Features.Hud;
@@ -28,6 +30,10 @@ public partial class HudScreen : Screen
 
     private readonly List<InviteCard> _inviteCards = [];
 
+    private readonly List<QuestCard> _questCards = [];
+
+    private readonly HashSet<int> _collapsedQuestIds = [];
+
     private JobTable _jobTable = null!;
 
     private CharacterTable _characterTable = null!;
@@ -39,6 +45,8 @@ public partial class HudScreen : Screen
     private ItemTable _itemTable = null!;
 
     private Localizer _localizer = null!;
+
+    private QuestLog? _questLog;
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
 
@@ -78,9 +86,21 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void NpcDialogFocusMoveRequestedEventHandler(int step);
 
-    [Signal] public delegate void NpcDialogFocusedOptionSelectRequestedEventHandler();
+    [Signal] public delegate void NpcDialogFocusedRowSelectRequestedEventHandler();
 
     [Signal] public delegate void NpcDialogLinkClickedEventHandler(int partIndex);
+
+    [Signal] public delegate void NpcDialogQuestSelectedEventHandler(int index);
+
+    [Signal] public delegate void NpcDialogRewardSelectedEventHandler(int index);
+
+    [Signal] public delegate void NpcDialogBackRequestedEventHandler();
+
+    [Signal] public delegate void NpcDialogQuestPageConfirmedEventHandler();
+
+    [Signal] public delegate void QuestSelectedEventHandler(int questId);
+
+    [Signal] public delegate void QuestAbandonConfirmedEventHandler(int questId);
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
@@ -102,14 +122,24 @@ public partial class HudScreen : Screen
 
     [Export] public NpcDialogWindow NpcDialogWindow { get; set; } = null!;
 
+    [Export] public QuestWindow QuestWindow { get; set; } = null!;
+
+    [Export] public Button QuestLogButton { get; set; } = null!;
+
+    [Export] public Container QuestCards { get; set; } = null!;
+
+    [Export] public PackedScene QuestCardScene { get; set; } = null!;
+
     [Export] public Toast Toast { get; set; } = null!;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
     public bool IsNpcDialogOpen => NpcDialogWindow.Visible;
 
+    public bool IsQuestWindowOpen => QuestWindow.Visible;
+
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
-        CharacterTable characters, ModelFactory modelFactory, RigTable rigs,
+        CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
         Localizer localizer)
     {
         _jobTable = jobs;
@@ -122,7 +152,8 @@ public partial class HudScreen : Screen
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
-        NpcDialogWindow.Setup(localizer);
+        NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
+        QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
     }
 
     public override void _Ready()
@@ -152,9 +183,16 @@ public partial class HudScreen : Screen
         NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
         NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
-        NpcDialogWindow.FocusedOptionSelectRequested +=
-            () => EmitSignal(SignalName.NpcDialogFocusedOptionSelectRequested);
+        NpcDialogWindow.FocusedRowSelectRequested += () => EmitSignal(SignalName.NpcDialogFocusedRowSelectRequested);
         NpcDialogWindow.LinkClicked += partIndex => EmitSignal(SignalName.NpcDialogLinkClicked, partIndex);
+        NpcDialogWindow.QuestSelected += index => EmitSignal(SignalName.NpcDialogQuestSelected, index);
+        NpcDialogWindow.RewardSelected += index => EmitSignal(SignalName.NpcDialogRewardSelected, index);
+        NpcDialogWindow.BackRequested += () => EmitSignal(SignalName.NpcDialogBackRequested);
+        NpcDialogWindow.QuestPageConfirmed += () => EmitSignal(SignalName.NpcDialogQuestPageConfirmed);
+        QuestWindow.CloseRequested += CloseQuestWindow;
+        QuestWindow.QuestSelected += questId => EmitSignal(SignalName.QuestSelected, questId);
+        QuestWindow.AbandonConfirmed += questId => EmitSignal(SignalName.QuestAbandonConfirmed, questId);
+        QuestLogButton.Pressed += ToggleQuestWindow;
     }
 
     public void SetPlayer(CharacterState player)
@@ -162,6 +200,8 @@ public partial class HudScreen : Screen
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
         InventoryWindow.ShowPlayer(player);
+        NpcDialogWindow.SetPlayer(player);
+        QuestWindow.SetPlayer(player);
 
         Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
             ? FairyFrame.Position.Y + FairyFrame.Size.Y + FairyFrameMarginBottom + StackSeparation
@@ -208,6 +248,50 @@ public partial class HudScreen : Screen
     public void ConfirmNpcDialogAddress(string address)
     {
         NpcDialogWindow.ConfirmAddress(address);
+    }
+
+    public void ShowNotice(string text)
+    {
+        Toast.ShowMessage(text);
+    }
+
+    public void SetQuestLog(QuestLog log)
+    {
+        _questLog = log;
+        _collapsedQuestIds.IntersectWith(log.Quests.Select(quest => quest.QuestId));
+
+        QuestWindow.SetLog(log);
+        ShowQuestCards(log);
+    }
+
+    public void FlashQuestProgress(IReadOnlyList<QuestProgress> changes)
+    {
+        foreach (var change in changes)
+        {
+            var index = _questLog?.Quests.ToList().FindIndex(quest => quest.QuestId == change.QuestId) ?? -1;
+
+            if (index >= 0 && index < _questCards.Count)
+            {
+                _questCards[index].FlashObjective(change.ObjectiveIndex);
+            }
+
+            QuestWindow.FlashObjective(change.QuestId, change.ObjectiveIndex);
+        }
+    }
+
+    public void ToggleQuestWindow()
+    {
+        QuestWindow.Visible = !QuestWindow.Visible;
+
+        if (QuestWindow.Visible && _questLog?.SelectedQuestId is { } questId)
+        {
+            EmitSignal(SignalName.QuestSelected, questId);
+        }
+    }
+
+    public void CloseQuestWindow()
+    {
+        QuestWindow.Hide();
     }
 
     public void ToggleInventory()
@@ -269,6 +353,50 @@ public partial class HudScreen : Screen
         _partyFrames[characterId] = frame;
 
         return frame;
+    }
+
+    private void ShowQuestCards(QuestLog log)
+    {
+        while (_questCards.Count < log.Quests.Count)
+        {
+            var card = QuestCardScene.Instantiate<QuestCard>();
+
+            card.Setup(_localizer);
+            card.CollapseToggled += ToggleQuestCard;
+            QuestCards.AddChild(card);
+            _questCards.Add(card);
+        }
+
+        for (var index = 0; index < _questCards.Count; index++)
+        {
+            _questCards[index].Visible = index < log.Quests.Count;
+
+            if (index >= log.Quests.Count)
+            {
+                continue;
+            }
+
+            var quest = log.Quests[index];
+            var lines = quest.Details is { } details
+                ? ObjectiveLine.Map(details.Objectives, _itemTable, _characterTable)
+                : [];
+
+            _questCards[index].SetQuest(quest.QuestId, quest.Title ?? QuestWindow.NameOf(quest.QuestId), quest.State,
+                lines, _collapsedQuestIds.Contains(quest.QuestId));
+        }
+    }
+
+    private void ToggleQuestCard(int questId)
+    {
+        if (!_collapsedQuestIds.Remove(questId))
+        {
+            _collapsedQuestIds.Add(questId);
+        }
+
+        if (_questLog != null)
+        {
+            ShowQuestCards(_questLog);
+        }
     }
 
     private InviteCard AddInviteCard()

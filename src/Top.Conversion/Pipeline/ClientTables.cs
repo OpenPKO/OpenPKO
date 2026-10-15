@@ -45,6 +45,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<GemHintScript> _gemHints;
         private readonly Lazy<Table<MusicInfoRecord>> _music;
         private readonly Lazy<Table<NpcListRecord>> _npcs;
+        private readonly Lazy<MissionInfoScript> _questNames;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -65,6 +66,7 @@ namespace Top.Conversion.Pipeline
             _gemHints = Deferred(() => Read(settings.Source.GemHints, GemHintScript.Read));
             _music = Deferred(() => ReadTable<MusicInfoRecord>(settings.Source.Table("musicinfo.txt")));
             _npcs = Deferred(() => ReadTable<NpcListRecord>(settings.Source.Table("npclist.txt")));
+            _questNames = Deferred(() => Read(settings.Source.QuestNames, MissionInfoScript.Read));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -75,7 +77,7 @@ namespace Top.Conversion.Pipeline
             Table<AreaRecord> areas = null, TipsList tips = null, ClientAttributeScript clientAttributes = null,
             Table<StoneInfoRecord> stones = null, Table<ItemPreRecord> itemPrefixes = null,
             GemHintScript gemHints = null, Table<MusicInfoRecord> music = null,
-            Table<NpcListRecord> npcs = null)
+            Table<NpcListRecord> npcs = null, MissionInfoScript quests = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -93,6 +95,7 @@ namespace Top.Conversion.Pipeline
             _gemHints = Ready(gemHints);
             _music = Ready(music);
             _npcs = Ready(npcs);
+            _questNames = Ready(quests);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -126,6 +129,8 @@ namespace Top.Conversion.Pipeline
 
         public Table<MusicInfoRecord> Music => _music.Value;
         public Table<NpcListRecord> Npcs => _npcs.Value;
+
+        public MissionInfoScript QuestNames => _questNames.Value;
 
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {

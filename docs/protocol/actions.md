@@ -667,8 +667,8 @@ original client writes x and y for every negative grid (`ProCirculateCS.cpp:195-
 
 **Server reaction.** `Cmd_UnfixItem` (`CharacterCmd.cpp:1065-1253`):
 
-- ITEM_FAILED KBFULL when the bag has no free slot (`:1076-1080`), before any other check. A bicker notice "Please Make
-  Sure You Have 5 slots Empty !" comes with it, though the check is for 0 free slots.
+- ITEM_FAILED KBFULL when the bag has no free slot (`:1076-1080`), before any other check. A screen notice (860) "Please
+  Make Sure You Have 5 slots Empty !" comes with it, though the check is for 0 free slots.
 - ITEM_FAILED STATE when item actions are not allowed; KBLOCK when the kitbag is locked (trade or stall), locked with
   the security code, or the character reads a book.
 - ITEM_FAILED NONE for a link outside 0-33. An empty link is a success with no sync.

@@ -9,6 +9,7 @@ using NUnit.Framework;
 using Top.Contracts;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
 using Top.Contracts.Tables.World;
@@ -230,7 +231,8 @@ namespace Top.Conversion.Tests.Pipeline
                 new Top.Legacy.Tables.Table<StoneInfoRecord>([..StoneRows]),
                 new Top.Legacy.Tables.Table<ItemPreRecord>([..PrefixRows]),
                 ReadGemHints(),
-                npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]));
+                npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]),
+                quests: ReadQuestNames());
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -281,6 +283,13 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = File.OpenRead(Fixtures.Path("lua/scripts.lua"));
 
             return GemHintScript.Read(stream);
+        }
+
+        private static MissionInfoScript ReadQuestNames()
+        {
+            using var stream = File.OpenRead(Fixtures.Path("lua/mission/missioninfo.lua"));
+
+            return MissionInfoScript.Read(stream);
         }
 
         private static ClientAttributeScript ReadClientAttributes()
@@ -411,6 +420,15 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "npcs.json"));
 
             return new TableFormat().Read<NpcEntry>(stream);
+        }
+
+        private record EmittedQuest(int Id, string Name, QuestKind Kind);
+
+        private List<QuestEntry> EmittedQuests()
+        {
+            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "quests.json"));
+
+            return new TableFormat().Read<QuestEntry>(stream);
         }
 
         private List<TipEntry> EmittedTips()
@@ -686,6 +704,22 @@ namespace Top.Conversion.Tests.Pipeline
                 new EmittedNpc(2, "Senna", "Ascaron"),
                 new EmittedNpc(3, "Granny Dong", "Magical Ocean"),
             }));
+        }
+
+        [Test]
+        public void Every_quest_name_line_emits_the_quest_name_and_its_log_group()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "quests");
+
+            var entries = EmittedQuests().ToDictionary(entry => entry.Id);
+
+            Assert.That(entries, Has.Count.EqualTo(9));
+            Assert.That(new EmittedQuest(entries[1].Id, entries[1].Name, entries[1].Kind),
+                Is.EqualTo(new EmittedQuest(1, "Welcome", QuestKind.Normal)));
+            Assert.That(entries[254].Kind, Is.EqualTo(QuestKind.History));
+            Assert.That(entries[3000].Kind, Is.EqualTo(QuestKind.Guild));
+            Assert.That(EmittedJson("quests.json")[0].ToString(Formatting.None),
+                Is.EqualTo("{\"id\":1,\"name\":\"Welcome\",\"kind\":\"normal\"}"));
         }
 
         [Test]
@@ -2053,7 +2087,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "scene-objects", "terrains", "maps", "areas", "npcs", "tips", "characters", "jobs", "items",
+                "scene-objects", "terrains", "maps", "areas", "npcs", "quests", "tips", "characters", "jobs", "items",
                 "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
             }));
             Assert.That(results.Select(result => result.Outcome),

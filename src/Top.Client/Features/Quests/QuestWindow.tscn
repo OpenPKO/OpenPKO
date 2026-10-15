@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Quests/QuestWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="3_section_header"]
+[ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestRow.tscn" id="4_quest_row"]
+[ext_resource type="PackedScene" path="res://Features/Quests/QuestDetailsView.tscn" id="5_quest_details"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
+
+[node name="QuestWindow" node_paths=PackedStringArray("CloseButton", "Groups", "EmptyLabel", "QuestDetails", "AbandonButton", "ConfirmPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(760, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Groups = NodePath("Layout/Body/Columns/ListScroll/Margin/List/Groups")
+EmptyLabel = NodePath("Layout/Body/Columns/ListScroll/Margin/List/Empty")
+QuestDetails = NodePath("Layout/Body/Columns/DetailsScroll/Margin/Details")
+AbandonButton = NodePath("Layout/Footer/Actions/Abandon")
+ConfirmPopup = NodePath("ConfirmPopup")
+SectionHeaderScene = ExtResource("3_section_header")
+QuestRowScene = ExtResource("4_quest_row")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Quests"
+metadata/text_key = "quest-log.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Columns" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ListScroll" type="ScrollContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(300, 480)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Columns/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 8
+
+[node name="List" type="VBoxContainer" parent="Layout/Body/Columns/ListScroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Groups" type="VBoxContainer" parent="Layout/Body/Columns/ListScroll/Margin/List"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Empty" type="Label" parent="Layout/Body/Columns/ListScroll/Margin/List"]
+layout_mode = 2
+theme_type_variation = &"SecondaryWindowText"
+text = "No quests yet."
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/text_key = "quest-log.empty"
+
+[node name="DetailsScroll" type="ScrollContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(460, 480)
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Columns/DetailsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Details" parent="Layout/Body/Columns/DetailsScroll/Margin" instance=ExtResource("5_quest_details")]
+visible = false
+layout_mode = 2
+
+[node name="Abandon" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"DestructiveButton"
+disabled = true
+text = "Abandon"
+metadata/text_key = "quest-log.abandon"
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("6_confirm_popup")]

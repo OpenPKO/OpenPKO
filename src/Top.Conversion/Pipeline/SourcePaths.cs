@@ -32,6 +32,8 @@ namespace Top.Conversion.Pipeline
 
         public string GemHints => Path.Combine(_root, "scripts", "lua", "table", "scripts.lua");
 
+        public string QuestNames => Path.Combine(_root, "scripts", "lua", "mission", "missioninfo.lua");
+
         public string Model(string folder, string fileName) => Path.Combine(Models, folder, fileName);
 
         public string MapTerrain(string name) => Path.Combine(Maps, name + ".map");

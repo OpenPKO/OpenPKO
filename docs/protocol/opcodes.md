@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 18 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 23 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 22 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 32 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **51** | **51** |
+| **All** | **383** | **386** | **64** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -56,10 +56,10 @@ of `prototype/godot`.
 | [NPC trade](#npc-trade) | 14 | 0 | 3 |
 | [Player trade](#player-trade) | 17 | 0 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
-| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 5 | 5 |
+| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 16 | 5 |
 | [Boat](#boat) | 18 | 0 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
-| [Notices](#notices) | 8 | 0 | 1 |
+| [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 0 | 2 |
 | [Guild](#guild) | 28 | 0 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
@@ -324,12 +324,12 @@ of `prototype/godot`.
 | 302 | `CMD_CM_TALKPAGE` | C→S game | Sub-command of 301: open a dialogue page. | handled inside 301: `MisSdk/NpcSdk.lua:1366` | sends inside 301: `PacketCmd_CS.cpp:330` | [yes](npc-dialog.md#request-talk-301-with-the-talk-page-sub-command-302) |
 | 303 | `CMD_CM_FUNCITEM` | C→S game | Sub-command of 301: select an NPC menu item. | handled inside 301: `MisSdk/NpcSdk.lua:1425` | sends inside 301: `PacketCmd_CS.cpp:341` | [yes](npc-dialog.md#request-talk-301-with-the-function-item-sub-command-303) |
 | 310 | `CMD_CM_REQUESTAGENCY` | C→S game | Ask for an NPC agency service. | no handler found | never sends | no |
-| 322 | `CMD_CM_MISSION` | C→S game | Sub-command of 301: quest page action. | handled inside 301: `MisSdk/NpcSdk.lua:1804` | sends inside 301: `PacketCmd_CS.cpp:529` | no |
+| 322 | `CMD_CM_MISSION` | C→S game | Sub-command of 301: quest page action. | handled inside 301: `MisSdk/NpcSdk.lua:1804` | sends inside 301: `PacketCmd_CS.cpp:529` | [yes](quests.md#request-talk-301-with-the-mission-sub-command-322) |
 | 323 | `CMD_CM_MISSIONLIST` | C→S game | Ask for the NPC quest list. | no handler found | never sends | no |
 | 324 | `CMD_CM_MISSIONTALK` | C→S game | Ask for a quest dialogue. | no handler found | never sends | no |
-| 325 | `CMD_CM_MISLOG` | C→S game | Ask for the quest log. | handled: `CharacterPrl.cpp:444` | sends: `PacketCmd_CS.cpp:579` | no |
-| 326 | `CMD_CM_MISLOGINFO` | C→S game | Ask for the details of one quest. | handled: `CharacterPrl.cpp:449` | sends: `PacketCmd_CS.cpp:589` | no |
-| 327 | `CMD_CM_MISLOG_CLEAR` | C→S game | Abandon one quest. | handled: `CharacterPrl.cpp:455` | sends: `PacketCmd_CS.cpp:599` | no |
+| 325 | `CMD_CM_MISLOG` | C→S game | Ask for the quest log. | handled: `CharacterPrl.cpp:444` | sends: `PacketCmd_CS.cpp:579` | [yes](quests.md#quest-log-request-325-quest-details-request-326-abandon-request-327) |
+| 326 | `CMD_CM_MISLOGINFO` | C→S game | Ask for the details of one quest. | handled: `CharacterPrl.cpp:449` | sends: `PacketCmd_CS.cpp:589` | [yes](quests.md#quest-log-request-325-quest-details-request-326-abandon-request-327) |
+| 327 | `CMD_CM_MISLOG_CLEAR` | C→S game | Abandon one quest. | handled: `CharacterPrl.cpp:455` | sends: `PacketCmd_CS.cpp:599` | [yes](quests.md#quest-log-request-325-quest-details-request-326-abandon-request-327) |
 | 801 | `CMD_MC_TALKPAGE` | S→C game | NPC dialogue page. | sent: `MisSdk/NpcSdk.lua:95`, `MisSdk/NpcSdk.lua:173` | reads: `NetIF.cpp:77` | [yes](npc-dialog.md#talk-page-801) |
 | 802 | `CMD_MC_FUNCPAGE` | S→C game | NPC menu page. | sent: `MisSdk/NpcSdk.lua:198`, `MisSdk/NpcSdk.lua:216` | reads: `NetIF.cpp:78` | [yes](npc-dialog.md#function-page-802) |
 | 803 | `CMD_MC_CLOSETALK` | S→C game | Close the NPC dialogue. | sent: `MisSdk/NpcSdk.lua:262` | reads: `NetIF.cpp:79` | [yes](npc-dialog.md#close-talk-803) |
@@ -338,13 +338,13 @@ of `prototype/godot`.
 | 823 | `CMD_MC_MISSIONLIST` | S→C unknown | Quest list. | no sender found | does not read | no |
 | 824 | `CMD_MC_MISSIONTALK` | S→C unknown | Quest dialogue. | no sender found | does not read | no |
 | 825 | `CMD_MC_NPCSTATECHG` | S→C game | Quest marker state of an NPC. | sent: `Character.cpp:2177` | reads: `NetIF.cpp:98` | no |
-| 826 | `CMD_MC_TRIGGER_ACTION` | S→C game | Quest trigger progress, for example a kill count. | sent: `Mission.cpp:661`, `Mission.cpp:808` | reads: `NetIF.cpp:103` | no |
-| 827 | `CMD_MC_MISPAGE` | S→C game | Quest page: text, needs and rewards. | sent: `MisSdk/MissionSdk.lua:1924`, `MisSdk/MissionSdk.lua:2062` | reads: `NetIF.cpp:92` | no |
-| 828 | `CMD_MC_MISLOG` | S→C game | Quest log. | sent: `Mission.cpp:1625` | reads: `NetIF.cpp:93` | no |
-| 829 | `CMD_MC_MISLOGINFO` | S→C game | Details of one quest in the log. | sent: `MisSdk/MissionSdk.lua:1843` | reads: `NetIF.cpp:94` | no |
-| 830 | `CMD_MC_MISLOG_CHANGE` | S→C game | State of a quest in the log changed. | sent: `Mission.cpp:1760`, `Mission.cpp:1780` | reads: `NetIF.cpp:97` | no |
-| 831 | `CMD_MC_MISLOG_CLEAR` | S→C game | Remove a quest from the log. | sent: `Mission.cpp:1679` | reads: `NetIF.cpp:95` | no |
-| 832 | `CMD_MC_MISLOG_ADD` | S→C game | Add a quest to the log. | sent: `Mission.cpp:1688` | reads: `NetIF.cpp:96` | no |
+| 826 | `CMD_MC_TRIGGER_ACTION` | S→C game | Quest trigger progress, for example a kill count. | sent: `Mission.cpp:661`, `Mission.cpp:808` | reads: `NetIF.cpp:103` | [yes](quests.md#trigger-action-826) |
+| 827 | `CMD_MC_MISPAGE` | S→C game | Quest page: text, needs and rewards. | sent: `MisSdk/MissionSdk.lua:1924`, `MisSdk/MissionSdk.lua:2062` | reads: `NetIF.cpp:92` | [yes](quests.md#quest-page-827) |
+| 828 | `CMD_MC_MISLOG` | S→C game | Quest log. | sent: `Mission.cpp:1625` | reads: `NetIF.cpp:93` | [yes](quests.md#quest-log-828) |
+| 829 | `CMD_MC_MISLOGINFO` | S→C game | Details of one quest in the log. | sent: `MisSdk/MissionSdk.lua:1843` | reads: `NetIF.cpp:94` | [yes](quests.md#quest-details-829) |
+| 830 | `CMD_MC_MISLOG_CHANGE` | S→C game | State of a quest in the log changed. | sent: `Mission.cpp:1760`, `Mission.cpp:1780` | reads: `NetIF.cpp:97` | [yes](quests.md#quest-log-change-830) |
+| 831 | `CMD_MC_MISLOG_CLEAR` | S→C game | Remove a quest from the log. | sent: `Mission.cpp:1679` | reads: `NetIF.cpp:95` | [yes](quests.md#quest-log-clear-831-and-quest-log-add-832) |
+| 832 | `CMD_MC_MISLOG_ADD` | S→C game | Add a quest to the log. | sent: `Mission.cpp:1688` | reads: `NetIF.cpp:96` | [yes](quests.md#quest-log-clear-831-and-quest-log-add-832) |
 
 ## Boat
 
@@ -406,11 +406,11 @@ of `prototype/godot`.
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
 | 503 | `CMD_MC_MAPCRASH` | S→C game, gate | Show an error text in a box. The gate uses it for login errors. | sent: `ToClient.cpp:757`, `ToClient.cpp:1456` | reads: `NetIF.cpp:101` | no |
-| 517 | `CMD_MC_SYSINFO` | S→C game, gate, group | System text in the chat window. | sent: `Character.cpp:2016`, `CharacterCmd.cpp:1423` | reads: `NetIF.cpp:70` | no |
+| 517 | `CMD_MC_SYSINFO` | S→C game, gate, group | System text in the chat window. | sent: `Character.cpp:2016`, `CharacterCmd.cpp:1423` | reads: `NetIF.cpp:70` | [yes](chat.md#system-message-517) |
 | 518 | `CMD_MC_ALARM` | S→C unknown | Alarm text. | no sender found | does not read | no |
 | 521 | `CMD_MC_MESSAGE` | S→C game | Message box text. | sent: `Character.cpp:5505` | reads: `NetIF.cpp:189` | no |
 | 568 | `CMD_MC_POPUP_NOTICE` | S→C game | Pop-up notice text. | sent: `Character.cpp:2035` | reads: `NetIF.cpp:74` | no |
-| 860 | `CMD_MC_BICKER_NOTICE` | S→C game | Notice text. | sent: `Character.cpp:1980` | reads: `NetIF.cpp:126` | no |
+| 860 | `CMD_MC_BICKER_NOTICE` | S→C game | Notice text. | sent: `Character.cpp:1980` | reads: `NetIF.cpp:126` | [yes](chat.md#screen-notice-860) |
 | 892 | `CMD_MC_COLOUR_NOTICE` | S→C game | Notice text with a colour. | sent: `Character.cpp:1996` | reads: `NetIF.cpp:127` | no |
 | 5414 | `CMD_PC_ERRMSG` | S→C group | Error text from the group server. | sent: `GroupServerAppServ.cpp:159`, `GroupServerAppServ.cpp:333` | reads: `NetIF.cpp:100` | no |
 

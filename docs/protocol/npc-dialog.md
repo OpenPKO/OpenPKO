@@ -28,7 +28,7 @@ See [README.md](README.md) for the file path conventions.
   (`ROLE_FIRSTPAGE`, `RoleCommon.h:56`). Confirmed against the original client (`PacketCmd_CS.cpp:325-333`,
   `CS_RequestTalk`) and the Lua handler (`MisSdk/NpcSdk.lua:1365-1367`, `ReadWord` then `ReadByte`).
 - The same opcode carries the sub-commands 303 (`CMD_CM_FUNCITEM`, select an option, see the next section) and 322
-  (`CMD_CM_MISSION`). The client does not send 322 yet.
+  (`CMD_CM_MISSION`, the quest page, see [quests.md](quests.md#request-talk-301-with-the-mission-sub-command-322)).
 
 **Server**
 
@@ -90,8 +90,9 @@ See [README.md](README.md) for the file path conventions.
 **Client**
 
 - **Click on an option row, or Enter on the focused row:** `NpcDialogWindow` emits `OptionSelected` or
-  `FocusedOptionSelectRequested`. `WorldScene` calls `NpcDialog.SelectOption` or `NpcDialog.SelectFocusedOption`,
+  `FocusedRowSelectRequested`. `WorldScene` calls `NpcDialog.SelectOption` or `NpcDialog.SelectFocusedRow`,
   which gives `SelectNpcDialogOptionCommand(NpcId, PageId, OptionIndex)` and disables the rows until the next page.
+  Up and Down move the focus over the quest rows first, then the option rows.
 - **No page and no close in 3 s:** `NpcDialog.CloseByTimeout` closes the dialog.
 - **A link option** (starts with `@` and contains `http`) sends no command. The window shows a `ConfirmPopup` with the
   web address. Confirm opens the address with `OS.ShellOpen`.
@@ -102,7 +103,7 @@ See [README.md](README.md) for the file path conventions.
 
 - An option whose function sends the packet of another window (trade, forge, repair) gets no page. The dialog closes
   after 3 s. The client does not read these packets yet.
-- A `SystemNotice` refusal gets no page. The dialog closes after 3 s.
+- A `SystemNotice` refusal gets no page. The notice shows as a toast and ends the wait, so the rows are enabled again.
 
 ---
 
@@ -170,12 +171,13 @@ See [README.md](README.md) for the file path conventions.
 - `NpcDialog.ShowPage` keeps up to 8 options (`ROLE_MAXNUM_FUNCITEM`, `RoleCommon.h:20`). An option that starts with `@`
   loses the `@`. If it then contains `http`, the text before `http` is the row text and the rest is the web address,
   as in the original client (`UINpcTalkForm.cpp:83-96`). The quests are sorted Ready, New, In progress.
-- `NpcDialogWindow` shows the quests as disabled `QuestRow`s under a "Quests" `SectionHeader`, and the options as
-  `ChoiceRow`s. Each section is hidden when it has no rows. A page for another NPC replaces the dialog.
+- `NpcDialogWindow` shows the quests as `QuestRow`s under a "Quests" `SectionHeader`, and the options as
+  `ChoiceRow`s. Each section is hidden when it has no rows. A page for another NPC replaces the dialog. A click on a
+  quest row asks for its quest page (see [quests.md](quests.md#quest-page-827)) with the index of the quest in this
+  packet, not in the sorted list.
 
 **Gaps**
 
-- The quest rows are disabled. Quest pages (`CMD_MC_MISPAGE`) are not implemented.
 - The options after the eighth are dropped. `JumpPage` sends more than 8 options when the script sets a larger
   `count` on the page (`MisSdk/NpcSdk.lua:385-388`), and `FuncPage` can send 9 (`ROLE_MAXNUM_PAGEITEM`,
   `MisSdk/NpcSdk.lua:86`). The original client also keeps 8.

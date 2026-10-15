@@ -30,6 +30,7 @@ namespace Top.Conversion.Pipeline
             new MapTableUnit(tables),
             new AreaTableUnit(tables),
             new NpcTableUnit(tables),
+            new QuestTableUnit(tables),
             new TipTableUnit(tables),
             new CharacterTableUnit(tables),
             new JobTableUnit(),

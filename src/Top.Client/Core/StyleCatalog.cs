@@ -12,6 +12,7 @@ using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
+using Top.Client.Features.Quests;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -56,6 +57,10 @@ public static class StyleCatalog
         QuestRowStyle.Build,
         QuestTextStyle.Build,
         NpcDialogWindowStyle.Build,
+        ObjectiveListStyle.Build,
+        QuestDetailsStyle.Build,
+        RewardRowStyle.Build,
+        QuestCardStyle.Build,
         WindowStyle.Build,
         PopupStyle.Build,
         SceneTextStyle.Build,

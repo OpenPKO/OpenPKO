@@ -69,10 +69,23 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort PartyKick = ToGroup + 5;
 
         public const ushort Say = ToGame + 1;
+        public const ushort SystemInfo = ToClient + 17;
+        public const ushort ScreenNotice = RoleToClient + 60;
 
         public const ushort RequestTalk = RoleToGame + 1;
         public const ushort TalkPage = RoleToClient + 1;
         public const ushort FunctionPage = RoleToClient + 2;
         public const ushort CloseTalk = RoleToClient + 3;
+
+        public const ushort MissionLogRequest = RoleToGame + 25;
+        public const ushort MissionLogInfoRequest = RoleToGame + 26;
+        public const ushort MissionLogClearRequest = RoleToGame + 27;
+        public const ushort TriggerAction = RoleToClient + 26;
+        public const ushort MissionPage = RoleToClient + 27;
+        public const ushort MissionLog = RoleToClient + 28;
+        public const ushort MissionLogInfo = RoleToClient + 29;
+        public const ushort MissionLogChange = RoleToClient + 30;
+        public const ushort MissionLogClear = RoleToClient + 31;
+        public const ushort MissionLogAdd = RoleToClient + 32;
     }
 }

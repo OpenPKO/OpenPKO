@@ -21,7 +21,7 @@ public class QuestRowTests
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
 
-        row.ShowQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
+        row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
         var mark = (StyleBoxFlat)row.Mark.GetThemeStylebox("panel");
         AssertThat(row.TitleLabel.Text).IsEqual("Leaves Collection");
@@ -38,7 +38,7 @@ public class QuestRowTests
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
 
-        row.ShowQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), true);
+        row.SetQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), true);
 
         var mark = (StyleBoxFlat)row.Mark.GetThemeStylebox("panel");
         AssertThat(mark.DrawCenter).IsTrue();
@@ -52,7 +52,7 @@ public class QuestRowTests
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
 
-        row.ShowQuest(new NpcDialogQuest("Decoction Recipe", NpcDialogQuestState.InProgress), true);
+        row.SetQuest(new NpcDialogQuest("Decoction Recipe", NpcDialogQuestState.InProgress), true);
 
         var mark = (StyleBoxFlat)row.Mark.GetThemeStylebox("panel");
         AssertThat(mark.DrawCenter).IsFalse();
@@ -66,7 +66,7 @@ public class QuestRowTests
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
 
-        row.ShowQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
+        row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
         AssertThat(row.GetThemeStylebox("normal")).IsInstanceOf<StyleBoxEmpty>();
         AssertThat(((StyleBoxFlat)row.GetThemeStylebox("hover")).BgColor)
@@ -79,7 +79,7 @@ public class QuestRowTests
     {
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
-        row.ShowQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
+        row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
         row.IsFocused = true;
 
@@ -95,7 +95,7 @@ public class QuestRowTests
         var loaded = await LoadNavy();
         var row = AddRow(loaded);
 
-        row.ShowQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), false);
+        row.SetQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), false);
 
         AssertThat(row.Disabled).IsTrue();
         AssertThat(row.MouseDefaultCursorShape).IsEqual(Control.CursorShape.Arrow);

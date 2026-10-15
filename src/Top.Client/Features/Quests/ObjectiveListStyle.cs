@@ -1,0 +1,38 @@
+using Godot;
+using Top.Client.Features.NpcDialogs;
+using Top.Client.UI;
+using Top.Client.UI.Theming;
+
+namespace Top.Client.Features.Quests;
+
+public static class ObjectiveListStyle
+{
+    public static readonly StringName Name = "ObjectiveListName";
+
+    public static readonly StringName Count = "ObjectiveListCount";
+
+    public static readonly StringName Text = "ObjectiveListText";
+
+    public static readonly StringName FlashColorName = "flash_color";
+
+    private const int NameFontSize = 14;
+
+    private const int CountFontSize = 12;
+
+    private const int TextFontSize = 14;
+
+    public static void Build(Theme theme, ThemeContext context)
+    {
+        LabelStyleFactory.Add(theme, Name, context.Get(ThemeRegistry.TextPrimary),
+            context.Get(ThemeRegistry.Body, FontWeight.Medium), NameFontSize);
+        LabelStyleFactory.Add(theme, Count, context.Get(ThemeRegistry.TextPrimary),
+            context.Get(ThemeRegistry.Mono, FontWeight.Medium), CountFontSize);
+        theme.SetColor(FlashColorName, Count, context.Get(ThemeRegistry.ObjectiveListTextFlash));
+
+        theme.SetTypeVariation(Text, QuestTextStyle.Text);
+        theme.SetColor("default_color", Text, context.Get(ThemeRegistry.TextPrimary));
+        theme.SetFont("normal_font", Text, context.Get(ThemeRegistry.Body, FontWeight.Medium));
+        theme.SetFontSize("normal_font_size", Text, TextFontSize);
+        theme.SetFontSize("bold_font_size", Text, TextFontSize);
+    }
+}

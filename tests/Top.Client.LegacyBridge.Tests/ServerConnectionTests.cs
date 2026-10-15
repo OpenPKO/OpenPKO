@@ -9,6 +9,7 @@ using Top.Client.Messages.Events;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Chat.Commands;
+using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
@@ -21,12 +22,16 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Quests.Commands;
+using Top.Client.Messages.Quests.Data;
+using Top.Client.Messages.Quests.Events;
 using Top.Contracts;
 using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Crypto;
 using Top.Legacy.Protocol.Messages.Characters;
 using Top.Legacy.Protocol.Messages.Account;
 using Top.Legacy.Protocol.Messages.Chat;
+using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Messages.Talk;
@@ -69,7 +74,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const short TotemMarker = 9998;
         private const byte AlreadyActing = 1;
         private const byte TaskSync = 4;
-        private const ushort SystemInfo = 517;
+        private const ushort UnreadMissionList = 823;
         private const byte BaseMoveSpeed = 69;
         private const uint PinnedWorldId = 11;
         private const byte KitbagInit = 0;
@@ -210,6 +215,21 @@ namespace Top.Client.LegacyBridge.Tests
             "61A861A8000000000001010000000001000000000000000001001A0000001C0000001D0000001B0000001E00000000000000" +
             "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
             "0000000000000000000000000000000000";
+
+        private const string PinnedFoodForTheNavyLogHex = "01" + "00CC" + "00";
+
+        private const string PinnedFoodForTheNavyDetailsHex =
+            "00CC" + "0012" + "466F6F6420666F7220746865204E61767900"
+            + "03" + "00" + "0F7B" + "0005" + "00" + "00" + "0F7C" + "000A" + "00" + "00" + "0C2C" + "000A" + "05"
+            + "00" + "00"
+            + "00D8"
+            + "3C743E4920646F6E2774207468696E6B20796F75206172652063617061626C6520746F206361727279206F757420746865736520"
+            + "646966666963756C74207461736B732E205065726861707320796F7520636F756C642068656C70206F757420627920636F6C6C65"
+            + "6374696E6720696E6772656469656E747320666F72206F757220666F6F642E3C6E3E3C743E49206E6565642035203C7942756262"
+            + "6C6520436C616D204D6561743E2C203130203C7953656120536E61696C204D6561743E20616E64203130203C79456C76656E2046"
+            + "72756974733E2E00";
+
+        private const string PinnedNoPermissionHex = "000F" + "4E6F207065726D697369736F6E0A00";
 
         private const string PinnedLedByT1Hex = "00000004" + "0000000C";
 
@@ -2139,6 +2159,328 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_screen_notice_reports_a_notice_with_the_server_text()
+        {
+            Subscribe<ServerNoticeReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ScreenNotice,
+                Pack(packet => new ScreenNotice("Quest slots are all taken.").Write(packet)));
+
+            _connection.Drain();
+
+            var notice = TakeSingle<ServerNoticeReceivedEvent>();
+            Assert.That(notice.Text, Is.EqualTo("Quest slots are all taken."));
+        }
+
+        [Test]
+        public void A_system_info_reports_a_system_message_with_the_server_text()
+        {
+            Subscribe<ServerNoticeReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SystemInfo, Unhex("0006" + "48656C6C6F" + "00"));
+
+            _connection.Drain();
+
+            var notice = TakeSingle<ServerNoticeReceivedEvent>();
+            Assert.That(notice.Text, Is.EqualTo("Hello"));
+        }
+
+        [Test]
+        public void A_selected_npc_dialog_quest_is_sent_as_the_request_talk_packet_for_the_mission_select()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SelectNpcDialogQuestCommand(NpcWorldId, 2));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTalk));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0000002A" + "0142" + "04" + "02"));
+        }
+
+        [Test]
+        public void An_accepted_quest_is_sent_as_the_mission_page_accept_with_no_reward_and_parameter_0()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new AcceptQuestCommand(NpcWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTalk));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0000002A" + "0142" + "06" + "00" + "00"));
+        }
+
+        [Test]
+        public void A_completed_quest_is_sent_as_the_mission_page_delivery_with_the_reward_and_parameter_0()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CompleteQuestCommand(NpcWorldId, 1));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTalk));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0000002A" + "0142" + "07" + "01" + "00"));
+        }
+
+        [TestCase(MissionPage.Accept, NpcDialogQuestState.New)]
+        [TestCase(MissionPage.Delivery, NpcDialogQuestState.Ready)]
+        [TestCase(MissionPage.Pending, NpcDialogQuestState.InProgress)]
+        public void A_mission_page_reports_a_quest_page_in_the_state_of_its_command(byte command,
+            NpcDialogQuestState state)
+        {
+            Subscribe<QuestPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionPage,
+                Pack(packet => new MissionPage(command, NpcWorldId, "Herbs", HerbsContent()).Write(packet)));
+
+            _connection.Drain();
+
+            var page = TakeSingle<QuestPageShownEvent>();
+            Assert.That(page.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(page.State, Is.EqualTo(state));
+            Assert.That(page.Title, Is.EqualTo("Herbs"));
+            Assert.That(page.Details.Text, Is.EqualTo("Ditto: Bring me herbs."));
+        }
+
+        [Test]
+        public void A_mission_page_reports_the_objectives_with_their_kind_target_and_counts()
+        {
+            Subscribe<QuestPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionPage,
+                Pack(packet => new MissionPage(MissionPage.Pending, NpcWorldId, "Herbs", HerbsContent()).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<QuestPageShownEvent>().Details.Objectives, Is.EqualTo(new[]
+            {
+                new QuestObjective(QuestObjectiveKind.Item, 200, 10, 3, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Kill, 100, 5, 2, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Text, 0, 0, 0, "Talk to Senna")
+            }));
+        }
+
+        [Test]
+        public void A_mission_page_reports_the_reward_mode_and_each_reward_with_its_value_and_count()
+        {
+            Subscribe<QuestPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionPage,
+                Pack(packet => new MissionPage(MissionPage.Delivery, NpcWorldId, "Herbs", HerbsContent()).Write(packet)));
+
+            _connection.Drain();
+
+            var details = TakeSingle<QuestPageShownEvent>().Details;
+            Assert.That(details.RewardMode, Is.EqualTo(QuestRewardMode.SelectOne));
+            Assert.That(details.Rewards, Is.EqualTo(new[]
+            {
+                new QuestReward(QuestRewardKind.Item, 3856, 2), new QuestReward(QuestRewardKind.Money, 500, 0),
+                new QuestReward(QuestRewardKind.Fame, 5, 0), new QuestReward(QuestRewardKind.TradeTax, 3, 1),
+                new QuestReward(QuestRewardKind.FairyExperience, 40, 10), new QuestReward(QuestRewardKind.Unknown, 1, 1)
+            }));
+        }
+
+        [Test]
+        public void A_mission_page_with_select_type_1_or_another_value_gives_all_rewards()
+        {
+            Subscribe<QuestPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionPage,
+                Pack(packet => new MissionPage(MissionPage.Delivery, NpcWorldId, "Herbs",
+                    new MissionContent([], MissionContent.SelectAll, [], "")).Write(packet)));
+            Gate.Listener.OnReceived(Opcode.MissionPage,
+                Pack(packet => new MissionPage(MissionPage.Delivery, NpcWorldId, "Herbs",
+                    new MissionContent([], 7, [], "")).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered.Cast<QuestPageShownEvent>().Select(page => page.Details.RewardMode),
+                Is.EqualTo(new[] { QuestRewardMode.All, QuestRewardMode.All }));
+        }
+
+        [Test]
+        public void A_mission_page_with_an_unknown_need_kind_is_dropped()
+        {
+            Subscribe<QuestPageShownEvent>();
+            _connection.Connect(Host, Port, true);
+
+            Assert.That(() => Gate.Listener.OnReceived(Opcode.MissionPage,
+                    Unhex("08" + "0000002A" + "0001" + "00" + "01" + "02" + "0001" + "0001" + "01")),
+                Throws.InstanceOf<System.IO.InvalidDataException>());
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
+        public void A_quest_log_sync_is_sent_as_the_mission_log_request_with_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SyncQuestLogCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.MissionLogRequest));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_quest_details_sync_and_an_abandon_are_sent_with_the_quest_id()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SyncQuestDetailsCommand(1234));
+            _connection.Send(new AbandonQuestCommand(1234));
+
+            Assert.That(Gate.Sent.Select(sent => sent.Opcode),
+                Is.EqualTo(new[] { Opcode.MissionLogInfoRequest, Opcode.MissionLogClearRequest }));
+            Assert.That(Gate.Sent.Select(sent => Convert.ToHexString(sent.Payload)), Is.EqualTo(new[] { "04D2", "04D2" }));
+        }
+
+        [Test]
+        public void A_mission_log_reports_the_quest_log_with_state_0_in_progress_1_complete_2_failed()
+        {
+            Subscribe<QuestLogListedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLog, Unhex("03" + "04D2" + "00" + "0010" + "01" + "0011" + "02"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<QuestLogListedEvent>().Entries, Is.EqualTo(new[]
+            {
+                new QuestLogEntry(1234, QuestLogState.InProgress), new QuestLogEntry(16, QuestLogState.Complete),
+                new QuestLogEntry(17, QuestLogState.Failed)
+            }));
+        }
+
+        [Test]
+        public void A_mission_log_info_reports_the_quest_details()
+        {
+            Subscribe<QuestDetailsShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLogInfo,
+                Pack(packet => new MissionLogInfo(1234, "Herbs", HerbsContent()).Write(packet)));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<QuestDetailsShownEvent>();
+            Assert.That(shown.QuestId, Is.EqualTo(1234));
+            Assert.That(shown.Title, Is.EqualTo("Herbs"));
+            Assert.That(shown.Details.Objectives, Has.Count.EqualTo(3));
+            Assert.That(shown.Details.Rewards, Has.Count.EqualTo(6));
+        }
+
+        [Test]
+        public void A_mission_log_change_in_both_forms_reports_the_new_state_of_the_quest()
+        {
+            Subscribe<QuestLogStateChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLogChange, Unhex("04D2" + "01"));
+            Gate.Listener.OnReceived(Opcode.MissionLogChange, Unhex("03" + "04D2" + "02"));
+
+            _connection.Drain();
+
+            var changes = _delivered.Cast<QuestLogStateChangedEvent>().ToList();
+            Assert.That(changes.Select(change => change.QuestId), Is.EqualTo(new[] { 1234, 1234 }));
+            Assert.That(changes.Select(change => change.State),
+                Is.EqualTo(new[] { QuestLogState.Complete, QuestLogState.Failed }));
+        }
+
+        [Test]
+        public void A_mission_log_add_and_a_mission_log_clear_report_the_quest_added_and_removed()
+        {
+            Subscribe<QuestLogAddedEvent>();
+            Subscribe<QuestLogRemovedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLogAdd, Unhex("04D2" + "00"));
+            Gate.Listener.OnReceived(Opcode.MissionLogClear, Unhex("04D2"));
+
+            _connection.Drain();
+
+            var added = (QuestLogAddedEvent)_delivered[0];
+            Assert.That(added.QuestId, Is.EqualTo(1234));
+            Assert.That(added.State, Is.EqualTo(QuestLogState.InProgress));
+            Assert.That(((QuestLogRemovedEvent)_delivered[1]).QuestId, Is.EqualTo(1234));
+        }
+
+        [TestCase(TriggerAction.Kill, QuestObjectiveKind.Kill)]
+        [TestCase(TriggerAction.GetItem, QuestObjectiveKind.Item)]
+        public void A_kill_or_get_item_trigger_action_reports_quest_progress(byte type, QuestObjectiveKind kind)
+        {
+            Subscribe<QuestProgressChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TriggerAction, Pack(packet => new TriggerAction(type, 100, 5, 3).Write(packet)));
+
+            _connection.Drain();
+
+            var progress = TakeSingle<QuestProgressChangedEvent>();
+            Assert.That(progress.Kind, Is.EqualTo(kind));
+            Assert.That(progress.TargetId, Is.EqualTo(100));
+            Assert.That(progress.Count, Is.EqualTo(5));
+            Assert.That(progress.CurrentCount, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void A_pinned_quest_log_reports_its_one_quest_in_progress()
+        {
+            Subscribe<QuestLogListedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLog, Unhex(PinnedFoodForTheNavyLogHex));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<QuestLogListedEvent>().Entries,
+                Is.EqualTo(new[] { new QuestLogEntry(204, QuestLogState.InProgress) }));
+        }
+
+        [Test]
+        public void Pinned_quest_details_report_the_name_the_item_objectives_and_the_text()
+        {
+            Subscribe<QuestDetailsShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.MissionLogInfo, Unhex(PinnedFoodForTheNavyDetailsHex));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<QuestDetailsShownEvent>();
+            Assert.That(shown.QuestId, Is.EqualTo(204));
+            Assert.That(shown.Title, Is.EqualTo("Food for the Navy"));
+            Assert.That(shown.Details.Objectives, Is.EqualTo(new[]
+            {
+                new QuestObjective(QuestObjectiveKind.Item, 3963, 5, 0, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Item, 3964, 10, 0, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Item, 3116, 10, 5, string.Empty)
+            }));
+            Assert.That(shown.Details.RewardMode, Is.EqualTo(QuestRewardMode.SelectOne));
+            Assert.That(shown.Details.Rewards, Is.Empty);
+            Assert.That(shown.Details.Text, Does.StartWith("<t>I don't think you are capable"));
+        }
+
+        [Test]
+        public void A_pinned_system_message_reports_its_text()
+        {
+            Subscribe<ServerNoticeReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SystemInfo, Unhex(PinnedNoPermissionHex));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ServerNoticeReceivedEvent>().Text, Is.EqualTo("No permisison\n"));
+        }
+
+        [Test]
+        public void A_trigger_action_of_another_kind_reports_nothing()
+        {
+            Subscribe<QuestProgressChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TriggerAction, Pack(packet => new TriggerAction(7, 1, 0, 0).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
         public void A_pinned_join_reports_the_full_list_and_the_member_that_joined()
         {
             Subscribe<PartyChangedEvent>();
@@ -2520,11 +2862,11 @@ namespace Top.Client.LegacyBridge.Tests
         {
             _connection.Connect(Host, Port, true);
 
-            Gate.Listener.OnReceived(SystemInfo, new PacketReader(Array.Empty<byte>()));
-            Gate.Listener.OnReceived(SystemInfo, new PacketReader(Array.Empty<byte>()));
+            Gate.Listener.OnReceived(UnreadMissionList, new PacketReader(Array.Empty<byte>()));
+            Gate.Listener.OnReceived(UnreadMissionList, new PacketReader(Array.Empty<byte>()));
 
             Assert.That(_log.Entries.Select(entry => entry.Level), Is.EqualTo(new[] { LogLevel.Info, LogLevel.Info }));
-            Assert.That(_log.Entries.Select(entry => entry.Message), Has.All.Contains(SystemInfo.ToString()));
+            Assert.That(_log.Entries.Select(entry => entry.Message), Has.All.Contains(UnreadMissionList.ToString()));
         }
 
         [Test]
@@ -2585,11 +2927,11 @@ namespace Top.Client.LegacyBridge.Tests
         {
             var observer = ConnectObserved();
 
-            Gate.Listener.OnReceived(SystemInfo, Unhex("0102"));
+            Gate.Listener.OnReceived(UnreadMissionList, Unhex("0102"));
 
             var observed = observer.Packets.Single();
             Assert.That(observed.Direction, Is.EqualTo(PacketDirection.Incoming));
-            Assert.That(observed.Opcode, Is.EqualTo(SystemInfo));
+            Assert.That(observed.Opcode, Is.EqualTo(UnreadMissionList));
             Assert.That(observed.Bytes.ToArray(), Is.EqualTo(new byte[] { 0x01, 0x02 }));
             Assert.That(observed.Messages, Is.Empty);
             Assert.That(observed.EmptyReason, Is.EqualTo(EmptyPacketReason.NoDecoder));
@@ -2765,6 +3107,22 @@ namespace Top.Client.LegacyBridge.Tests
         private static PacketReader Pack(LoginReply reply)
         {
             return Pack(reply.Write);
+        }
+
+        private static MissionContent HerbsContent()
+        {
+            return new MissionContent(
+                [
+                    MissionNeed.Counted(MissionNeed.Item, 200, 10, 3), MissionNeed.Counted(MissionNeed.Kill, 100, 5, 2),
+                    MissionNeed.Described("Talk to Senna")
+                ],
+                MissionContent.SelectOne,
+                [
+                    new MissionPrize(MissionPrize.Item, 3856, 2), new MissionPrize(MissionPrize.Money, 500, 0),
+                    new MissionPrize(MissionPrize.Fame, 5, 0), new MissionPrize(MissionPrize.TradeTax, 3, 1),
+                    new MissionPrize(MissionPrize.FairyExperience, 40, 10), new MissionPrize(9, 1, 1)
+                ],
+                "Ditto: Bring me herbs.");
         }
 
         private static PacketReader Unhex(string hex)

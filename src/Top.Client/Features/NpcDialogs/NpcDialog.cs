@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Data;
 using Top.Client.Messages.NpcDialog.Events;
+using Top.Client.Messages.Quests.Data;
 
 namespace Top.Client.Features.NpcDialogs;
 
@@ -33,6 +34,16 @@ public partial class NpcDialog
 
     private TimeSpan _waitTime;
 
+    private IReadOnlyList<byte> _questPageIndexes = [];
+
+    private int? _focusedRowIndex;
+
+    private int? _selectedQuestIndex;
+
+    private bool _isQuestActionSent;
+
+    private string _npcFullName = string.Empty;
+
     public bool IsOpen { get; private set; }
 
     public uint NpcId { get; private set; }
@@ -49,12 +60,31 @@ public partial class NpcDialog
 
     public IReadOnlyList<NpcDialogOption> Options { get; private set; } = [];
 
-    // TODO: quest pages (#88) make the quests selectable.
-    public bool CanSelectQuests => false;
+    public NpcDialogQuestPage? QuestPage { get; private set; }
+
+    public int? SelectedRewardIndex { get; private set; }
 
     public bool IsWaiting { get; private set; }
 
-    public int? FocusedOptionIndex { get; private set; }
+    public int? FocusedQuestIndex => QuestPage == null && _focusedRowIndex < Quests.Count ? _focusedRowIndex : null;
+
+    public int? FocusedOptionIndex => QuestPage == null && _focusedRowIndex >= Quests.Count
+        ? _focusedRowIndex - Quests.Count
+        : null;
+
+    public bool CanSelectRewards => QuestPage is
+        { State: NpcDialogQuestState.Ready, Details: { RewardMode: QuestRewardMode.SelectOne, Rewards.Count: > 0 } };
+
+    public bool CanAccept => QuestPage is { State: NpcDialogQuestState.New } && !IsWaiting;
+
+    public bool CanComplete => QuestPage is { State: NpcDialogQuestState.Ready } && !IsWaiting
+                                                                             && (!CanSelectRewards
+                                                                                 || SelectedRewardIndex != null);
+
+    public static IReadOnlyList<MarkupPart> ParseServerText(string text)
+    {
+        return MarkupParser.Parse(JoinLegacyLines(text));
+    }
 
     public static bool IsInRange(Vector2 playerPosition, Vector2 npcPosition)
     {
@@ -68,24 +98,134 @@ public partial class NpcDialog
         NpcRole = separator < 0 ? string.Empty : npcFullName[..separator];
         NpcName = separator < 0 ? npcFullName : npcFullName[(separator + RoleSeparator.Length)..];
         NpcId = shown.NpcId;
-        Text = LegacyLineBreak().Replace(RemoveNamePrefix(shown.Text, npcFullName, NpcName), " ").Trim();
+        _npcFullName = npcFullName;
+        Text = CleanText(shown.Text);
         TextParts = MarkupParser.Parse(Text);
-        Quests = shown.Quests.OrderBy(quest => QuestOrder(quest.State)).ToList();
+        var quests = shown.Quests.Select((quest, index) => new PageQuest(quest, (byte)index))
+            .OrderBy(pageQuest => QuestOrder(pageQuest.Quest.State))
+            .ToList();
+
+        Quests = quests.Select(pageQuest => pageQuest.Quest).ToList();
         Options = shown.Options.Take(MaximumOptionCount).Select(ParseOption).ToList();
-        FocusedOptionIndex = null;
+        QuestPage = null;
+        SelectedRewardIndex = null;
         IsWaiting = false;
         IsOpen = true;
+        _questPageIndexes = quests.Select(pageQuest => pageQuest.PageIndex).ToList();
+        _focusedRowIndex = null;
+        _selectedQuestIndex = null;
+        _isQuestActionSent = false;
         _pageId = shown.PageId;
     }
 
-    public NpcDialogStep SelectOption(int index)
+    public NpcDialogStep SelectQuest(int index)
     {
-        if (!IsOpen || IsWaiting || index < 0 || index >= Options.Count)
+        if (!IsOpen || IsWaiting || QuestPage != null || index < 0 || index >= Quests.Count)
         {
             return NpcDialogStep.None;
         }
 
-        FocusedOptionIndex = index;
+        _focusedRowIndex = index;
+        _selectedQuestIndex = index;
+        StartWaiting();
+
+        return new NpcDialogStep(new SelectNpcDialogQuestCommand(NpcId, _questPageIndexes[index]),
+            IsDialogChanged: true);
+    }
+
+    public bool ShowQuestPage(QuestPageShownEvent shown)
+    {
+        if (!IsOpen || shown.NpcId != NpcId)
+        {
+            return false;
+        }
+
+        QuestPage = new NpcDialogQuestPage(shown.Title, shown.State, shown.Details,
+            MarkupParser.Parse(CleanText(shown.Details.Text)));
+        SelectedRewardIndex = null;
+        IsWaiting = false;
+        _isQuestActionSent = false;
+
+        return true;
+    }
+
+    public bool SelectReward(int index)
+    {
+        if (!CanSelectRewards || IsWaiting || index < 0 || index >= QuestPage!.Details.Rewards.Count)
+        {
+            return false;
+        }
+
+        SelectedRewardIndex = index;
+
+        return true;
+    }
+
+    public NpcDialogStep AcceptQuest()
+    {
+        if (!CanAccept)
+        {
+            return NpcDialogStep.None;
+        }
+
+        StartQuestAction();
+
+        return new NpcDialogStep(new AcceptQuestCommand(NpcId), new OpenNpcDialogCommand(NpcId),
+            IsDialogChanged: true);
+    }
+
+    public NpcDialogStep CompleteQuest()
+    {
+        if (!CanComplete)
+        {
+            return NpcDialogStep.None;
+        }
+
+        StartQuestAction();
+
+        return new NpcDialogStep(new CompleteQuestCommand(NpcId, (byte)(SelectedRewardIndex ?? 0)),
+            new OpenNpcDialogCommand(NpcId), IsDialogChanged: true);
+    }
+
+    public NpcDialogStep ConfirmQuestPage()
+    {
+        return QuestPage?.State == NpcDialogQuestState.New ? AcceptQuest() : CompleteQuest();
+    }
+
+    public bool Back()
+    {
+        if (!IsOpen || IsWaiting || QuestPage == null)
+        {
+            return false;
+        }
+
+        QuestPage = null;
+        SelectedRewardIndex = null;
+        _focusedRowIndex = _selectedQuestIndex;
+
+        return true;
+    }
+
+    public bool StopWaiting()
+    {
+        if (!IsOpen || !IsWaiting || _isQuestActionSent)
+        {
+            return false;
+        }
+
+        IsWaiting = false;
+
+        return true;
+    }
+
+    public NpcDialogStep SelectOption(int index)
+    {
+        if (!IsOpen || IsWaiting || QuestPage != null || index < 0 || index >= Options.Count)
+        {
+            return NpcDialogStep.None;
+        }
+
+        _focusedRowIndex = Quests.Count + index;
 
         if (Options[index].Address is { } address)
         {
@@ -94,23 +234,29 @@ public partial class NpcDialog
                 : NpcDialogStep.None;
         }
 
-        IsWaiting = true;
-        _waitTime = TimeSpan.Zero;
+        StartWaiting();
 
         return new NpcDialogStep(new SelectNpcDialogOptionCommand(NpcId, _pageId, (byte)index),
             IsDialogChanged: true);
     }
 
-    public NpcDialogStep SelectFocusedOption()
+    public NpcDialogStep SelectFocusedRow()
     {
-        return FocusedOptionIndex is { } index ? SelectOption(index) : NpcDialogStep.None;
+        if (FocusedQuestIndex is { } questIndex)
+        {
+            return SelectQuest(questIndex);
+        }
+
+        return FocusedOptionIndex is { } optionIndex ? SelectOption(optionIndex) : NpcDialogStep.None;
     }
 
     public NpcDialogStep FollowLink(int partIndex, string currentMapName, Func<Vector2, int> findAreaIdAt,
         LinkPlaceLookup places)
     {
-        if (!IsOpen || partIndex < 0 || partIndex >= TextParts.Count
-            || TextParts[partIndex] is not { Kind: MarkupPartKind.Link, Point: { } point } link
+        var parts = QuestPage?.TextParts ?? TextParts;
+
+        if (!IsOpen || partIndex < 0 || partIndex >= parts.Count
+            || parts[partIndex] is not { Kind: MarkupPartKind.Link, Point: { } point } link
             || point.X > MaximumLinkCoordinate || point.Y > MaximumLinkCoordinate)
         {
             return NpcDialogStep.None;
@@ -125,14 +271,16 @@ public partial class NpcDialog
 
     public void MoveFocus(int step)
     {
-        if (!IsOpen || IsWaiting || Options.Count == 0)
+        var rowCount = Quests.Count + Options.Count;
+
+        if (!IsOpen || IsWaiting || QuestPage != null || rowCount == 0)
         {
             return;
         }
 
-        FocusedOptionIndex = FocusedOptionIndex is { } index
-            ? Math.Clamp(index + step, 0, Options.Count - 1)
-            : step > 0 ? 0 : Options.Count - 1;
+        _focusedRowIndex = _focusedRowIndex is { } index
+            ? Math.Clamp(index + step, 0, rowCount - 1)
+            : step > 0 ? 0 : rowCount - 1;
     }
 
     public void Close()
@@ -183,6 +331,28 @@ public partial class NpcDialog
     [GeneratedRegex(@"\s*_\s*")]
     private static partial Regex LegacyLineBreak();
 
+    private string CleanText(string text)
+    {
+        return JoinLegacyLines(RemoveNamePrefix(text, _npcFullName, NpcName));
+    }
+
+    private void StartWaiting()
+    {
+        IsWaiting = true;
+        _waitTime = TimeSpan.Zero;
+    }
+
+    private void StartQuestAction()
+    {
+        StartWaiting();
+        _isQuestActionSent = true;
+    }
+
+    private static string JoinLegacyLines(string text)
+    {
+        return LegacyLineBreak().Replace(text, " ").Trim();
+    }
+
     private static int QuestOrder(NpcDialogQuestState state)
     {
         return state switch
@@ -228,4 +398,6 @@ public partial class NpcDialog
 
         return text;
     }
+
+    private record PageQuest(NpcDialogQuest Quest, byte PageIndex);
 }

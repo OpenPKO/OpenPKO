@@ -2,10 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Quests;
 using Top.Client.Messages.NpcDialog.Data;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
+using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.NpcDialogs;
 
@@ -17,9 +23,11 @@ public partial class NpcDialogWindow : WindowFrame
 
     private Localizer _localizer = null!;
 
-    private bool _hasOptions;
+    private bool _hasRows;
 
-    private bool _hasFocusedOption;
+    private bool _hasFocusedRow;
+
+    private bool _isQuestPageShown;
 
     private string _address = string.Empty;
 
@@ -30,19 +38,33 @@ public partial class NpcDialogWindow : WindowFrame
     public delegate void OptionSelectedEventHandler(int index);
 
     [Signal]
+    public delegate void QuestSelectedEventHandler(int index);
+
+    [Signal]
     public delegate void FocusMoveRequestedEventHandler(int step);
 
     [Signal]
-    public delegate void FocusedOptionSelectRequestedEventHandler();
+    public delegate void FocusedRowSelectRequestedEventHandler();
 
     [Signal]
     public delegate void LinkClickedEventHandler(int partIndex);
+
+    [Signal]
+    public delegate void RewardSelectedEventHandler(int index);
+
+    [Signal]
+    public delegate void BackRequestedEventHandler();
+
+    [Signal]
+    public delegate void QuestPageConfirmedEventHandler();
 
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public ScrollContainer Scroll { get; set; } = null!;
 
     [Export] public Control Content { get; set; } = null!;
+
+    [Export] public Control TextSection { get; set; } = null!;
 
     [Export] public QuestText QuestText { get; set; } = null!;
 
@@ -53,6 +75,14 @@ public partial class NpcDialogWindow : WindowFrame
     [Export] public Control OptionSection { get; set; } = null!;
 
     [Export] public Container OptionRows { get; set; } = null!;
+
+    [Export] public Control QuestPage { get; set; } = null!;
+
+    [Export] public QuestDetailsView QuestDetails { get; set; } = null!;
+
+    [Export] public Button BackButton { get; set; } = null!;
+
+    [Export] public Button PrimaryButton { get; set; } = null!;
 
     [Export] public ConfirmPopup ConfirmPopup { get; set; } = null!;
 
@@ -66,6 +96,10 @@ public partial class NpcDialogWindow : WindowFrame
 
         CloseButton.Pressed += () => EmitSignal(SignalName.CloseRequested);
         QuestText.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
+        QuestDetails.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
+        QuestDetails.RewardSelected += index => EmitSignal(SignalName.RewardSelected, index);
+        BackButton.Pressed += () => EmitSignal(SignalName.BackRequested);
+        PrimaryButton.Pressed += () => EmitSignal(SignalName.QuestPageConfirmed);
         Content.MinimumSizeChanged += () => Callable.From(FitBody).CallDeferred();
         ConfirmPopup.Confirmed += () => OS.ShellOpen(_address);
         VisibilityChanged += CloseConfirmPopup;
@@ -73,12 +107,25 @@ public partial class NpcDialogWindow : WindowFrame
 
     public override void _UnhandledInput(InputEvent received)
     {
-        if (!Visible || !_hasOptions)
+        if (!Visible)
         {
             return;
         }
 
-        if (received.IsActionPressed("ui_up"))
+        if (_isQuestPageShown)
+        {
+            if (!received.IsActionPressed("ui_accept"))
+            {
+                return;
+            }
+
+            EmitSignal(SignalName.QuestPageConfirmed);
+        }
+        else if (!_hasRows)
+        {
+            return;
+        }
+        else if (received.IsActionPressed("ui_up"))
         {
             EmitSignal(SignalName.FocusMoveRequested, -1);
         }
@@ -86,9 +133,9 @@ public partial class NpcDialogWindow : WindowFrame
         {
             EmitSignal(SignalName.FocusMoveRequested, 1);
         }
-        else if (received.IsActionPressed("ui_accept") && _hasFocusedOption)
+        else if (received.IsActionPressed("ui_accept") && _hasFocusedRow)
         {
-            EmitSignal(SignalName.FocusedOptionSelectRequested);
+            EmitSignal(SignalName.FocusedRowSelectRequested);
         }
         else
         {
@@ -98,9 +145,17 @@ public partial class NpcDialogWindow : WindowFrame
         GetViewport().SetInputAsHandled();
     }
 
-    public void Setup(Localizer localizer)
+    public void Setup(Localizer localizer, ItemTable items, CharacterTable characters,
+        ItemTooltipMapper itemTooltipMapper, TextureCache textures)
     {
         _localizer = localizer;
+
+        QuestDetails.Setup(localizer, items, characters, itemTooltipMapper, textures);
+    }
+
+    public void SetPlayer(CharacterState player)
+    {
+        QuestDetails.SetPlayer(player);
     }
 
     public void ShowDialog(NpcDialog dialog)
@@ -114,10 +169,15 @@ public partial class NpcDialogWindow : WindowFrame
 
         Title = dialog.NpcName;
         Note = dialog.NpcRole;
-        QuestText.ShowParts(dialog.TextParts);
 
-        ShowQuests(dialog);
-        ShowOptions(dialog);
+        if (dialog.QuestPage is { } questPage)
+        {
+            ShowQuestPage(dialog, questPage);
+        }
+        else
+        {
+            ShowTalkPage(dialog);
+        }
 
         if (Visible)
         {
@@ -147,15 +207,90 @@ public partial class NpcDialogWindow : WindowFrame
         };
     }
 
+    private static string FindQuestPageTitleKey(NpcDialogQuestState state)
+    {
+        return state switch
+        {
+            NpcDialogQuestState.Ready => "npc-dialog.quest-page.ready",
+            NpcDialogQuestState.New => "npc-dialog.quest-page.new",
+            _ => "npc-dialog.quest-page.in-progress"
+        };
+    }
+
+    private void ShowTalkPage(NpcDialog dialog)
+    {
+        var isPageChanged = _isQuestPageShown;
+
+        _isQuestPageShown = false;
+        TextSection.Visible = true;
+        QuestPage.Visible = false;
+        Footer.Visible = false;
+        QuestText.ShowParts(dialog.TextParts);
+
+        ShowQuests(dialog);
+        ShowOptions(dialog);
+
+        _hasRows = dialog.Quests.Count + dialog.Options.Count > 0;
+        _hasFocusedRow = dialog.FocusedQuestIndex is not null || dialog.FocusedOptionIndex is not null;
+
+        if (FindFocusedRow(dialog) is { } focused)
+        {
+            Callable.From(() => Scroll.EnsureControlVisible(focused)).CallDeferred();
+        }
+        else if (!dialog.IsWaiting || isPageChanged)
+        {
+            Scroll.ScrollVertical = 0;
+        }
+    }
+
+    private void ShowQuestPage(NpcDialog dialog, NpcDialogQuestPage questPage)
+    {
+        var isPageChanged = !_isQuestPageShown;
+        var isNew = questPage.State == NpcDialogQuestState.New;
+
+        _isQuestPageShown = true;
+        _hasRows = false;
+        _hasFocusedRow = false;
+        TextSection.Visible = false;
+        QuestSection.Visible = false;
+        OptionSection.Visible = false;
+        QuestPage.Visible = true;
+        Footer.Visible = true;
+
+        QuestDetails.SetQuest(new QuestDetailsContent(_localizer.Text(FindQuestPageTitleKey(questPage.State)),
+            questPage.Title, questPage.TextParts, questPage.Details, IsProgressHidden: isNew,
+            CanSelectRewards: dialog.CanSelectRewards && !dialog.IsWaiting,
+            SelectedRewardIndex: dialog.SelectedRewardIndex));
+
+        PrimaryButton.Text = _localizer.Text(isNew ? "npc-dialog.accept" : "npc-dialog.complete");
+        PrimaryButton.Disabled = isNew ? !dialog.CanAccept : !dialog.CanComplete;
+        BackButton.Disabled = dialog.IsWaiting;
+
+        if (!isPageChanged)
+        {
+            if (!PrimaryButton.Disabled && BackButton.HasFocus())
+            {
+                PrimaryButton.GrabFocus();
+            }
+
+            return;
+        }
+
+        Scroll.ScrollVertical = 0;
+        Callable.From(() => (PrimaryButton.Disabled ? BackButton : PrimaryButton).GrabFocus()).CallDeferred();
+    }
+
     private void ShowQuests(NpcDialog dialog)
     {
-        var rows = FitRows<QuestRow>(QuestRows, QuestRowScene, dialog.Quests.Count, _ => { });
+        var rows = FitRows<QuestRow>(QuestRows, QuestRowScene, dialog.Quests.Count,
+            row => row.Pressed += () => EmitSignal(SignalName.QuestSelected, row.GetIndex()));
 
         for (var index = 0; index < rows.Count; index++)
         {
             var quest = dialog.Quests[index];
 
-            rows[index].ShowQuest(quest, dialog.CanSelectQuests);
+            rows[index].SetQuest(quest, !dialog.IsWaiting);
+            rows[index].IsFocused = dialog.FocusedQuestIndex == index;
             _localizer.Bind(rows[index].StatusLabel, Label.PropertyName.Text, FindQuestStateTextKey(quest.State));
         }
 
@@ -174,18 +309,17 @@ public partial class NpcDialogWindow : WindowFrame
             rows[index].IsFocused = dialog.FocusedOptionIndex == index;
         }
 
-        _hasOptions = rows.Count > 0;
-        _hasFocusedOption = dialog.FocusedOptionIndex is not null;
-        OptionSection.Visible = _hasOptions;
+        OptionSection.Visible = rows.Count > 0;
+    }
 
-        if (dialog.FocusedOptionIndex is { } focused)
+    private Control? FindFocusedRow(NpcDialog dialog)
+    {
+        if (dialog.FocusedQuestIndex is { } questIndex)
         {
-            Callable.From(() => Scroll.EnsureControlVisible(rows[focused])).CallDeferred();
+            return QuestRows.GetChild<Control>(questIndex);
         }
-        else if (!dialog.IsWaiting)
-        {
-            Scroll.ScrollVertical = 0;
-        }
+
+        return dialog.FocusedOptionIndex is { } optionIndex ? OptionRows.GetChild<Control>(optionIndex) : null;
     }
 
     private static List<TRow> FitRows<TRow>(Container rows, PackedScene rowScene, int count, Action<TRow> prepare)

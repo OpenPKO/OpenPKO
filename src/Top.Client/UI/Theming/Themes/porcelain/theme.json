@@ -12,6 +12,7 @@
 	"border.normal": "mix({ink}, {surface.window}, 0.25)",
 	"border.strong": "mix({ink}, {surface.window}, 0.39)",
 	"button.background.hover": "alpha({ink}, 0.1)",
+	"card.text.failed": "#a3281c",
 	"control.background.toggled": "alpha({accent.normal}, 0.22)",
 	"destructive.normal": "#c0392b",
 	"dropdown.border": "mix({ink}, {surface.raised}, 0.18)",

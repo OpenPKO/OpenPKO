@@ -7,6 +7,7 @@ using Top.Content;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
 using Top.Contracts.Tables.World;
@@ -47,6 +48,12 @@ public class TableReader(IContentSource contentSource)
     {
         return Resolve<NpcEntry, NpcTable>(NpcTable.Path,
             entries => new NpcTable(entries), cancellationToken, isOptional: true);
+    }
+
+    public Task<QuestTable> ReadQuests(CancellationToken cancellationToken = default)
+    {
+        return Resolve<QuestEntry, QuestTable>(QuestTable.Path,
+            entries => new QuestTable(entries), cancellationToken, isOptional: true);
     }
 
     public Task<TipTable> ReadTips(CancellationToken cancellationToken = default)

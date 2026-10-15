@@ -17,7 +17,9 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Maps;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
+using Top.Client.Features.Quests;
 using Top.Client.Messages;
+using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
@@ -27,6 +29,8 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Quests.Commands;
+using Top.Client.Messages.Quests.Events;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
@@ -41,6 +45,8 @@ public partial class WorldScene : Node
 {
     private static readonly StringName InventoryAction = "inventory";
 
+    private static readonly StringName QuestLogAction = "quest_log";
+
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
     private readonly List<IDisposable> _subscriptions = [];
@@ -52,6 +58,8 @@ public partial class WorldScene : Node
     private readonly NpcDialog _npcDialog = new();
 
     private readonly NpcDialogRequest _npcDialogRequest = new();
+
+    private readonly QuestLog _questLog = new();
 
     private PartyRoster _party = null!;
 
@@ -154,6 +162,14 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<ItemActionFailedEvent>(ReportItemActionFailure));
         _subscriptions.Add(_connection.Subscribe<NpcDialogPageShownEvent>(ShowNpcDialogPage));
         _subscriptions.Add(_connection.Subscribe<NpcDialogClosedEvent>(CloseNpcDialogByServer));
+        _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
+        _subscriptions.Add(_connection.Subscribe<ServerNoticeReceivedEvent>(ShowServerNotice));
+        _subscriptions.Add(_connection.Subscribe<QuestLogListedEvent>(ListQuests));
+        _subscriptions.Add(_connection.Subscribe<QuestLogAddedEvent>(AddQuest));
+        _subscriptions.Add(_connection.Subscribe<QuestLogStateChangedEvent>(ChangeQuestState));
+        _subscriptions.Add(_connection.Subscribe<QuestLogRemovedEvent>(RemoveQuest));
+        _subscriptions.Add(_connection.Subscribe<QuestDetailsShownEvent>(ShowQuestDetails));
+        _subscriptions.Add(_connection.Subscribe<QuestProgressChangedEvent>(ChangeQuestProgress));
 
         _floatingOrigin = new FloatingOrigin(WorldRoot);
 
@@ -180,9 +196,15 @@ public partial class WorldScene : Node
         Hud.NpcDialogCloseRequested += CloseNpcDialog;
         Hud.NpcDialogOptionSelected += index => RunNpcDialogStep(_npcDialog.SelectOption(index));
         Hud.NpcDialogFocusMoveRequested += MoveNpcDialogFocus;
-        Hud.NpcDialogFocusedOptionSelectRequested += () => RunNpcDialogStep(_npcDialog.SelectFocusedOption());
+        Hud.NpcDialogFocusedRowSelectRequested += () => RunNpcDialogStep(_npcDialog.SelectFocusedRow());
         Hud.NpcDialogLinkClicked += partIndex =>
             RunNpcDialogStep(_npcDialog.FollowLink(partIndex, Map.Entry.DisplayName, FindAreaIdAt, _linkPlaces));
+        Hud.NpcDialogQuestSelected += index => RunNpcDialogStep(_npcDialog.SelectQuest(index));
+        Hud.NpcDialogRewardSelected += SelectQuestReward;
+        Hud.NpcDialogBackRequested += BackFromQuestPage;
+        Hud.NpcDialogQuestPageConfirmed += () => RunNpcDialogStep(_npcDialog.ConfirmQuestPage());
+        Hud.QuestSelected += SelectQuest;
+        Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
 
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.GroundClicked += _npcDialogRequest.Cancel;
@@ -192,6 +214,7 @@ public partial class WorldScene : Node
         Map.Setup(_content);
 
         _connection.Send(new SyncTemporaryBagCommand());
+        _connection.Send(new SyncQuestLogCommand());
 
         EnterMap();
     }
@@ -214,6 +237,12 @@ public partial class WorldScene : Node
             GetViewport().SetInputAsHandled();
 
             Hud.ToggleInventory();
+        }
+        else if (inputEvent.IsActionPressed(QuestLogAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            Hud.ToggleQuestWindow();
         }
     }
 
@@ -308,6 +337,7 @@ public partial class WorldScene : Node
         var shipTable = await _content.TableReader.ReadShips(cancellationToken);
         var shipPartTable = await _content.TableReader.ReadShipParts(cancellationToken);
         var areaTable = await _content.TableReader.ReadAreas(cancellationToken);
+        var questTable = await _content.TableReader.ReadQuests(cancellationToken);
         _linkPlaces = new LinkPlaceLookup(await _content.TableReader.ReadMaps(cancellationToken),
             await _content.TableReader.ReadNpcs(cancellationToken), areaTable);
 
@@ -343,9 +373,10 @@ public partial class WorldScene : Node
             new CharacterPicker(_characterRegistry, player.State.WorldId), _worldCursorService);
 
         Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable,
-            _content.ModelFactory, rigTable, _localizer);
+            _content.ModelFactory, rigTable, questTable, _localizer);
         Hud.SetPlayer(player.State);
         Hud.ShowInventory(_inventory);
+        Hud.SetQuestLog(_questLog);
 
         UpdateHudVisibility();
 
@@ -730,6 +761,108 @@ public partial class WorldScene : Node
         Hud.ShowNpcDialog(_npcDialog);
     }
 
+    private void ShowQuestPage(QuestPageShownEvent shown)
+    {
+        if (_npcDialog.ShowQuestPage(shown))
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void SelectQuestReward(int index)
+    {
+        if (_npcDialog.SelectReward(index))
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void BackFromQuestPage()
+    {
+        if (_npcDialog.Back())
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void ShowServerNotice(ServerNoticeReceivedEvent received)
+    {
+        Hud.ShowNotice(received.Text);
+
+        if (_npcDialog.StopWaiting())
+        {
+            Hud.ShowNpcDialog(_npcDialog);
+        }
+    }
+
+    private void ListQuests(QuestLogListedEvent listed)
+    {
+        foreach (var command in _questLog.List(listed))
+        {
+            _connection.Send(command);
+        }
+
+        RefreshQuestLog();
+    }
+
+    private void AddQuest(QuestLogAddedEvent added)
+    {
+        _connection.Send(_questLog.Add(added));
+        RefreshQuestLog();
+    }
+
+    private void ChangeQuestState(QuestLogStateChangedEvent changed)
+    {
+        if (_questLog.ChangeState(changed))
+        {
+            RefreshQuestLog();
+        }
+    }
+
+    private void RemoveQuest(QuestLogRemovedEvent removed)
+    {
+        _questLog.Remove(removed);
+        RefreshQuestLog();
+    }
+
+    private void ShowQuestDetails(QuestDetailsShownEvent shown)
+    {
+        if (_questLog.SetDetails(shown))
+        {
+            RefreshQuestLog();
+        }
+    }
+
+    private void ChangeQuestProgress(QuestProgressChangedEvent changed)
+    {
+        var changes = _questLog.ApplyProgress(changed);
+
+        if (changes.Count == 0 || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        RefreshQuestLog();
+        Hud.FlashQuestProgress(changes);
+    }
+
+    private void SelectQuest(int questId)
+    {
+        if (_questLog.Select(questId) is { } command)
+        {
+            _connection.Send(command);
+            RefreshQuestLog();
+        }
+    }
+
+    private void RefreshQuestLog()
+    {
+        if (IsStandingInWorld())
+        {
+            Hud.SetQuestLog(_questLog);
+        }
+    }
+
     private void CloseNpcDialogByServer(NpcDialogClosedEvent closed)
     {
         _npcDialog.CloseByServer(closed);
@@ -775,6 +908,11 @@ public partial class WorldScene : Node
         if (step.Command is { } command)
         {
             _connection.Send(command);
+        }
+
+        if (step.PageRequest is { } pageRequest)
+        {
+            _connection.Send(pageRequest);
         }
 
         if (step.IsDialogChanged)
@@ -864,9 +1002,17 @@ public partial class WorldScene : Node
         {
             GameMenu.Dismiss();
         }
+        else if (Hud.IsNpcDialogOpen && _npcDialog.QuestPage != null)
+        {
+            BackFromQuestPage();
+        }
         else if (Hud.IsNpcDialogOpen)
         {
             CloseNpcDialog();
+        }
+        else if (Hud.IsQuestWindowOpen)
+        {
+            Hud.CloseQuestWindow();
         }
         else if (Hud.IsInventoryOpen)
         {

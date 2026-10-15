@@ -1,5 +1,6 @@
 using Godot;
 using Top.Client.Messages.NpcDialog.Data;
+using Top.Client.Messages.Quests.Data;
 
 namespace Top.Client.Features.NpcDialogs;
 
@@ -11,7 +12,7 @@ public partial class QuestRow : NpcDialogRow
 
     [Export] public Label StatusLabel { get; set; } = null!;
 
-    public void ShowQuest(NpcDialogQuest quest, bool isEnabled)
+    public void SetQuest(NpcDialogQuest quest, bool isEnabled)
     {
         var variations = quest.State switch
         {
@@ -20,7 +21,25 @@ public partial class QuestRow : NpcDialogRow
             _ => new StateVariations(QuestRowStyle.InProgressStatus, QuestRowStyle.InProgressMark)
         };
 
-        TitleLabel.Text = quest.Title;
+        SetRow(quest.Title, variations, isEnabled);
+    }
+
+    public void SetLoggedQuest(string title, QuestLogState state, bool isSelected)
+    {
+        var variations = state switch
+        {
+            QuestLogState.Complete => new StateVariations(QuestRowStyle.ReadyStatus, QuestRowStyle.ReadyMark),
+            QuestLogState.Failed => new StateVariations(QuestRowStyle.FailedStatus, QuestRowStyle.FailedMark),
+            _ => new StateVariations(QuestRowStyle.InProgressStatus, QuestRowStyle.InProgressMark)
+        };
+
+        SetRow(title, variations, isEnabled: true);
+        IsFocused = isSelected;
+    }
+
+    private void SetRow(string title, StateVariations variations, bool isEnabled)
+    {
+        TitleLabel.Text = title;
         TitleLabel.ThemeTypeVariation = isEnabled ? QuestRowStyle.Title : QuestRowStyle.DisabledTitle;
         StatusLabel.ThemeTypeVariation = variations.Status;
         Mark.ThemeTypeVariation = variations.Mark;

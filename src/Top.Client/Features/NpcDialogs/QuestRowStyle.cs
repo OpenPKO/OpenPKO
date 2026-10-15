@@ -20,11 +20,15 @@ public static class QuestRowStyle
 
     public static readonly StringName InProgressStatus = "InProgressQuestRowStatus";
 
+    public static readonly StringName FailedStatus = "FailedQuestRowStatus";
+
     public static readonly StringName ReadyMark = "ReadyQuestRowMark";
 
     public static readonly StringName NewMark = "NewQuestRowMark";
 
     public static readonly StringName InProgressMark = "InProgressQuestRowMark";
+
+    public static readonly StringName FailedMark = "FailedQuestRowMark";
 
     private const int TitleFontSize = 16;
 
@@ -69,10 +73,12 @@ public static class QuestRowStyle
         BuildStatus(theme, ReadyStatus, context.Get(ThemeRegistry.AccentText));
         BuildStatus(theme, NewStatus, context.Get(ThemeRegistry.TextTertiary));
         BuildStatus(theme, InProgressStatus, context.Get(ThemeRegistry.TextLabel));
+        BuildStatus(theme, FailedStatus, context.Get(ThemeRegistry.StatusError));
 
         BuildMark(theme, ReadyMark, StyleBoxFactory.CreateFlat(accent, StyleBoxFactory.SquareCorner));
         BuildMark(theme, NewMark, CreateOutlineMark(accent));
         BuildMark(theme, InProgressMark, CreateOutlineMark(context.Get(ThemeRegistry.TextPlaceholder)));
+        BuildMark(theme, FailedMark, CreateOutlineMark(context.Get(ThemeRegistry.StatusError)));
     }
 
     private static void BuildStatus(Theme theme, StringName status, Color color)

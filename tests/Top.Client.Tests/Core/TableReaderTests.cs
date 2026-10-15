@@ -11,6 +11,7 @@ using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Tests.Core
@@ -28,6 +29,7 @@ namespace Top.Client.Tests.Core
             _content.Add(MapTable.Path, """[{ "id": 1, "name": "garner", "mapPath": "maps/garner.map", "startPosition": { "x": 2202, "y": 2782 } }]""");
             _content.Add(AreaTable.Path, """[{ "id": 1, "name": "Argent City", "kind": "city" }]""");
             _content.Add(NpcTable.Path, """[{ "id": 2, "name": "Senna", "mapName": "Ascaron" }]""");
+            _content.Add(QuestTable.Path, """[{ "id": 254, "name": "Sea Haven", "kind": "history" }]""");
             _content.Add(TipTable.Path, """[{ "id": 1, "text": "You can reset your Stats using Stat Reset." }]""");
             _content.Add(JobTable.Path, """[{ "id": 0, "name": "Newbie" }, { "id": 1, "name": "Swordsman" }]""");
             _content.Add(TerrainTable.Path, """[{ "id": 3, "texturePath": "textures/terrain/sand01.png", "editorCategory": 2 }]""");
@@ -152,6 +154,7 @@ namespace Top.Client.Tests.Core
             Assert.That((await _reader.ReadAreas())[1].Kind, Is.EqualTo(AreaKind.City));
             Assert.That((await _reader.ReadMaps())[1].StartPosition, Is.EqualTo(new Float2(2202f, 2782f)));
             Assert.That((await _reader.ReadNpcs())[2].MapName, Is.EqualTo("Ascaron"));
+            Assert.That((await _reader.ReadQuests())[254].Kind, Is.EqualTo(QuestKind.History));
             Assert.That((await _reader.ReadTips())[1].Text, Is.EqualTo("You can reset your Stats using Stat Reset."));
             Assert.That((await _reader.ReadTerrains())[3].TexturePath, Is.EqualTo("textures/terrain/sand01.png"));
             Assert.That((await _reader.ReadTerrains())[3].EditorCategory, Is.EqualTo(2));
@@ -238,6 +241,14 @@ namespace Top.Client.Tests.Core
             var reader = new TableReader(new CountedContent());
 
             Assert.That(await reader.ReadTips(), Is.Empty);
+        }
+
+        [Test]
+        public async Task A_content_pack_with_no_quest_table_reads_as_no_quests()
+        {
+            var reader = new TableReader(new CountedContent());
+
+            Assert.That(await reader.ReadQuests(), Is.Empty);
         }
 
         [Test]

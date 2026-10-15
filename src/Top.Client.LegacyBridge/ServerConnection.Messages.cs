@@ -4,12 +4,14 @@ using Top.Client.LegacyBridge.Inventory;
 using Top.Client.LegacyBridge.NpcDialog;
 using Top.Client.LegacyBridge.Party;
 using Top.Client.LegacyBridge.Play;
+using Top.Client.LegacyBridge.Quests;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Play.Commands;
+using Top.Client.Messages.Quests.Commands;
 using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Packets;
 
@@ -76,6 +78,21 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.TalkPage, TalkPageDecoder.Decode);
             AddDecoder(Opcode.FunctionPage, FunctionPageDecoder.Decode);
             AddDecoder(Opcode.CloseTalk, CloseTalkDecoder.Decode);
+            AddEncoder<SelectNpcDialogQuestCommand>(Opcode.RequestTalk, SelectNpcDialogQuestEncoder.Encode);
+            AddEncoder<AcceptQuestCommand>(Opcode.RequestTalk, AcceptQuestEncoder.Encode);
+            AddEncoder<CompleteQuestCommand>(Opcode.RequestTalk, CompleteQuestEncoder.Encode);
+            AddDecoder(Opcode.MissionPage, QuestPageDecoder.Decode);
+            AddEncoder<SyncQuestLogCommand>(Opcode.MissionLogRequest, SyncQuestLogEncoder.Encode);
+            AddEncoder<SyncQuestDetailsCommand>(Opcode.MissionLogInfoRequest, SyncQuestDetailsEncoder.Encode);
+            AddEncoder<AbandonQuestCommand>(Opcode.MissionLogClearRequest, AbandonQuestEncoder.Encode);
+            AddDecoder(Opcode.MissionLog, QuestLogDecoder.Decode);
+            AddDecoder(Opcode.MissionLogInfo, QuestDetailsDecoder.Decode);
+            AddDecoder(Opcode.MissionLogChange, QuestLogChangeDecoder.Decode);
+            AddDecoder(Opcode.MissionLogClear, QuestLogClearDecoder.Decode);
+            AddDecoder(Opcode.MissionLogAdd, QuestLogAddDecoder.Decode);
+            AddDecoder(Opcode.TriggerAction, TriggerActionDecoder.Decode);
+            AddDecoder(Opcode.SystemInfo, SystemInfoDecoder.Decode);
+            AddDecoder(Opcode.ScreenNotice, ScreenNoticeDecoder.Decode);
         }
     }
 }

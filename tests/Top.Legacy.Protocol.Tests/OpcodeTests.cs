@@ -55,6 +55,18 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.TalkPage, 801)]
         [TestCase(Opcode.FunctionPage, 802)]
         [TestCase(Opcode.CloseTalk, 803)]
+        [TestCase(Opcode.SystemInfo, 517)]
+        [TestCase(Opcode.ScreenNotice, 860)]
+        [TestCase(Opcode.MissionLogRequest, 325)]
+        [TestCase(Opcode.MissionLogInfoRequest, 326)]
+        [TestCase(Opcode.MissionLogClearRequest, 327)]
+        [TestCase(Opcode.TriggerAction, 826)]
+        [TestCase(Opcode.MissionPage, 827)]
+        [TestCase(Opcode.MissionLog, 828)]
+        [TestCase(Opcode.MissionLogInfo, 829)]
+        [TestCase(Opcode.MissionLogChange, 830)]
+        [TestCase(Opcode.MissionLogClear, 831)]
+        [TestCase(Opcode.MissionLogAdd, 832)]
         public void An_opcode_counts_off_the_base_the_original_declares(ushort opcode, int expected)
         {
             Assert.That(opcode, Is.EqualTo(expected));
