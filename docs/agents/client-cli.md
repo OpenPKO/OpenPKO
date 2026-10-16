@@ -21,6 +21,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 |------------------------------------|-------------------------------------------------------------------------------|
 | `play <character>`                 | log in, select the character by name and enter the world                      |
 | `move <x> <z> [timeout]`           | walk to the point and wait until the move ends. A block or a refusal fails it |
+| `teleport <x> <z> <map> [timeout]` | send `&move <x>,<z>,<map>` and wait for the map entry. GM only, whole meters  |
 | `wait-actor <name> [timeout]`      | wait until the actor is in sight. Ends at once when it is already in sight    |
 | `wait-event <EventName> [timeout]` | wait for a server event by its type name, such as `PartyInvitedEvent`         |
 | `sleep <seconds>`                  | wait a fixed time. `sleep 0` is permitted                                     |
@@ -39,8 +40,8 @@ Rules:
     the start of `play`. An event that arrived during an earlier step counts. An event from before the previous wait
     does not count. The client keeps the newest 10,000 events. The result shows the event with its values, for
     example `PartyInvitedEvent { InviterId = 7, InviterName = "T1" } arrived`.
-  - `move` and `use` wait for the reply to what they send. An event of the same type from before the step does not
-    count. So after a step that causes the same event, wait for that event first: for example, put
+  - `move`, `teleport` and `use` wait for the reply to what they send. An event of the same type from before the
+    step does not count. So after a step that causes the same event, wait for that event first: for example, put
     `wait-event BagChangedEvent` between a `&make` and a `use`.
   - `accept` and `decline` use up their invite and all older invites.
 - Steps that do not wait

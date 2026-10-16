@@ -53,9 +53,7 @@ public class CharacterInventory
     {
         _playerId = entered.Character.WorldId;
 
-        ApplyBag(entered.Bag);
-        ApplyEquipment(entered.Equipment);
-        IsBagLocked = entered.IsBagLocked;
+        Load(entered);
     }
 
     public IReadOnlyList<BagItem?> Bag => _bag;
@@ -75,6 +73,13 @@ public class CharacterInventory
     public bool CanSortBag => CanChangeBag;
 
     public bool CanTakeAllTemporaryBagItems => TakeableTemporaryBagSlots.Any();
+
+    public void Load(MapEnteredEvent entered)
+    {
+        ApplyBag(entered.Bag);
+        ApplyEquipment(entered.Equipment);
+        IsBagLocked = entered.IsBagLocked;
+    }
 
     public MoveBagItemCommand? ChangeBag(BagChangedEvent changed)
     {

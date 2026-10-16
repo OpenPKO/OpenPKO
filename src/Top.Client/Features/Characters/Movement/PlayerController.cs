@@ -68,6 +68,16 @@ public partial class PlayerController : Node
         SetProcessUnhandledInput(true);
     }
 
+    public void Release()
+    {
+        SetProcess(false);
+        SetProcessUnhandledInput(false);
+
+        _state = MoveInputState.Idle;
+
+        ClickMarker.Hide();
+    }
+
     public override void _UnhandledInput(InputEvent received)
     {
         if (_inputGate.IsBlocked || received is not InputEventMouseButton { Pressed: true } press

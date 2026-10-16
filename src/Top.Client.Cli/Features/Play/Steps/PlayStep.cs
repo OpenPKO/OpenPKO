@@ -55,8 +55,6 @@ public class PlayStep(string characterName) : IParsableStep<PlayStep>
                 ScenarioSession.DefaultTimeLimit, "map entry",
                 failed => $"the server refused to let {characterName} enter with code {failed.Code}");
 
-            state.Enter(entered.Character);
-
             return StepResult.Done(
                 $"{characterName} entered {entered.MapName} at {ValueText.FromPoint(state.Position)}");
         }

@@ -87,6 +87,26 @@ public class CharacterRegistryTests
         AssertThat(drivingPlayers[0].CurrentAnimation.ToString()).IsEqual(idleAnimation);
     }
 
+    [TestCase]
+    public async Task Remove_all_takes_every_character_out_of_the_registry_and_the_scene()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var monster = CreatePlayerState(WeirdMonsterTypeId) with
+        {
+            WorldId = 2, ControlType = CharacterControlType.Monster
+        };
+
+        registry.Add(player, player);
+        registry.Add(monster, player);
+
+        registry.RemoveAll();
+
+        AssertThat(registry.Characters.Any()).IsFalse();
+        AssertThat(registry.Find(monster.WorldId)).IsNull();
+        AssertThat(_characterRoot.GetChildren().OfType<Character>().Any()).IsFalse();
+    }
+
     private static CharacterState CreatePlayerState(int typeId)
     {
         return new CharacterState(1, CharacterControlType.Player, typeId, "Tester", System.Numerics.Vector2.Zero, 0,

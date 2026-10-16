@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using Top.Client.Cli.Core;
+using Top.Client.Messages.Chat.Commands;
 
 namespace Top.Client.Cli.Features.Chat;
 
@@ -11,7 +13,7 @@ public class ChatState(TimeSpan sayInterval)
 
     private readonly Stopwatch _sinceLastSay = new();
 
-    public TimeSpan TimeUntilNextSay
+    private TimeSpan TimeUntilNextSay
     {
         get
         {
@@ -26,8 +28,19 @@ public class ChatState(TimeSpan sayInterval)
         }
     }
 
-    public void MarkSay()
+    public TimeSpan SayAfterInterval(ScenarioSession session, string text)
     {
+        if (session == null)
+        {
+            throw new ArgumentNullException(nameof(session));
+        }
+
+        var wait = TimeUntilNextSay;
+
+        session.DrainFor(wait, "the wait for the say interval");
+        session.Send(new SayCommand(text));
         _sinceLastSay.Restart();
+
+        return wait;
     }
 }

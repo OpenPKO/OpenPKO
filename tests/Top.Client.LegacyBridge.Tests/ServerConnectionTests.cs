@@ -659,6 +659,25 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_second_enter_map_reply_after_the_first_entry_reports_the_new_map()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply().Write(packet)));
+            _connection.Drain();
+            _delivered.Clear();
+            Gate.Listener.OnReceived(Opcode.EnterMap,
+                Pack(packet => BuildEnterMapReply(EnteredAtEdge, mapName: "magicsea").Write(packet)));
+
+            _connection.Drain();
+
+            var entered = TakeSingle<MapEnteredEvent>();
+            Assert.That(entered.MapName, Is.EqualTo("magicsea"));
+            Assert.That(entered.EnterType, Is.EqualTo(EnterType.Edge));
+            Assert.That(entered.Character.WorldId, Is.EqualTo(1));
+        }
+
+        [Test]
         public void An_enter_map_reply_reports_the_move_speed_in_meters_per_second()
         {
             Subscribe<MapEnteredEvent>();
@@ -3171,7 +3190,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
-            KitbagSlot[] kitbag = null, bool isKitbagLocked = false)
+            KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner")
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
                 "Crew", "Yarr", 2, string.Empty, 1, new Point(190261, 284880), 40, 359, 9, true, 0,
@@ -3186,7 +3205,7 @@ namespace Top.Client.LegacyBridge.Tests
             };
             var shortcuts = Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
 
-            return new EnterMapReply(SwitchMap.Entered(enterType, false, "garner", true), false, isKitbagLocked, 0,
+            return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
                 actor, 28, 0, Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
                 new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, Array.Empty<Boat>(), 1);
         }

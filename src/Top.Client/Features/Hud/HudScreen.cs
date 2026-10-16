@@ -304,6 +304,14 @@ public partial class HudScreen : Screen
         InventoryWindow.Hide();
     }
 
+    public void CloseWindows()
+    {
+        GetViewport().GuiCancelDrag();
+
+        CloseInventory();
+        CloseQuestWindow();
+    }
+
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)
     {
         while (_inviteCards.Count < invites.Count)

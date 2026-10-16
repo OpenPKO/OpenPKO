@@ -102,6 +102,7 @@ public class StepExecutor : IDisposable
 
         registry.Add<PlayStep>();
         registry.Add<MoveStep>();
+        registry.Add<TeleportStep>();
         registry.Add<WaitActorStep>();
         registry.Add<WaitEventStep>();
         registry.Add<SleepStep>();

@@ -250,6 +250,23 @@ public class CharacterInventoryTests
     }
 
     [Test]
+    public void A_later_map_entry_applies_its_bag_equipment_and_bag_lock_and_keeps_the_temporary_bag()
+    {
+        _inventory.ChangeTemporaryBag(new TemporaryBagChangedEvent(new BagSync(16, [new BagSlot(2, Rum)])));
+
+        _inventory.Load(BuildMapEntered(new BagSync(24, [new BagSlot(0, null), new BagSlot(5, Map)]),
+            BuildEquipment((EquipmentSlot.Ring1, Ring)), isBagLocked: true));
+
+        Assert.That(_inventory.Bag[0], Is.Null);
+        Assert.That(_inventory.Bag[1], Is.EqualTo(Apple));
+        Assert.That(_inventory.Bag[5], Is.EqualTo(Map));
+        Assert.That(_inventory.Equipment[(int)EquipmentSlot.Ring1], Is.EqualTo(Ring));
+        Assert.That(_inventory.Equipment[(int)EquipmentSlot.Body], Is.Null);
+        Assert.That(_inventory.IsBagLocked, Is.True);
+        Assert.That(_inventory.TemporaryBag[2], Is.EqualTo(Rum));
+    }
+
+    [Test]
     public void A_lock_leaves_the_bag_unlocked_until_the_server_reports_it_locked()
     {
         Assert.That(_inventory.LockBag(), Is.InstanceOf<LockBagCommand>());

@@ -194,5 +194,82 @@ namespace Top.Contracts.Assets.Tests
 
             Assert.That(() => MapFile.Read(stream), Throws.TypeOf<InvalidDataException>());
         }
+
+        [Test]
+        public void Reading_at_a_tile_gives_only_the_chunk_that_holds_the_tile()
+        {
+            var map = new MapFile(128, 128, 64);
+            map.Chunks[0, 0] = FullyPopulatedChunk(64);
+            map.Chunks[1, 1] = FullyPopulatedChunk(64);
+            map.Chunks[1, 1].Tiles[0].Island = 42;
+
+            var read = Read(map).ReadChunkAt(64, 64);
+
+            Assert.That(read.Chunks[1, 1].Tiles, Is.EqualTo(map.Chunks[1, 1].Tiles));
+            Assert.That(read.Chunks[0, 0], Is.Null);
+        }
+
+        [Test]
+        public void Reading_at_a_tile_outside_the_map_gives_no_chunk()
+        {
+            var map = new MapFile(128, 128, 64);
+            map.Chunks[0, 0] = FullyPopulatedChunk(64);
+
+            var read = Read(map).ReadChunkAt(-1, 200);
+
+            Assert.That(read.Chunks[0, 0], Is.Null);
+        }
+
+        [Test]
+        public void One_open_file_reads_a_chunk_and_then_the_whole_map()
+        {
+            var map = new MapFile(128, 128, 64);
+            map.Chunks[0, 0] = FullyPopulatedChunk(64);
+            map.Chunks[1, 1] = FullyPopulatedChunk(64);
+
+            var reader = Read(map);
+            reader.ReadChunkAt(64, 64);
+            var read = reader.ReadAll();
+
+            Assert.That(read.Chunks[0, 0].Tiles, Is.EqualTo(map.Chunks[0, 0].Tiles));
+            Assert.That(read.Chunks[1, 1].Tiles, Is.EqualTo(map.Chunks[1, 1].Tiles));
+        }
+
+        [Test]
+        public void A_file_with_no_chunk_size_is_rejected()
+        {
+            using var body = new MemoryStream();
+            using (var writer = new BinaryWriter(body, System.Text.Encoding.UTF8, leaveOpen: true))
+            {
+                writer.Write(128);
+                writer.Write(128);
+                writer.Write(0);
+            }
+
+            using var stream = new MemoryStream();
+            using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+            {
+                writer.Write(MapFile.Version);
+            }
+
+            using (var deflated = new System.IO.Compression.GZipStream(stream,
+                       System.IO.Compression.CompressionLevel.Fastest, leaveOpen: true))
+            {
+                body.WriteTo(deflated);
+            }
+
+            stream.Position = 0;
+
+            Assert.That(() => MapFileReader.Read(stream), Throws.TypeOf<InvalidDataException>());
+        }
+
+        private static MapFileReader Read(MapFile map)
+        {
+            using var stream = new MemoryStream();
+            map.Write(stream);
+            stream.Position = 0;
+
+            return MapFileReader.Read(stream);
+        }
     }
 }

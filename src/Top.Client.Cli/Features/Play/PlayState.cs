@@ -16,6 +16,7 @@ public class PlayState
             throw new ArgumentNullException(nameof(session));
         }
 
+        session.Subscribe<MapEnteredEvent>(entered => Enter(entered.Character));
         session.Subscribe<CharacterMovedEvent>(FollowOwnMove);
         session.Subscribe<DisconnectedEvent>(_ => Leave());
     }

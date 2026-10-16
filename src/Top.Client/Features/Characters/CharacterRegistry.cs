@@ -90,6 +90,18 @@ public class CharacterRegistry(
         character.QueueFree();
     }
 
+    public void RemoveAll()
+    {
+        foreach (var character in _characters.Values)
+        {
+            characterRoot.RemoveChild(character);
+            character.QueueFree();
+        }
+
+        _characters.Clear();
+        _followedMotions.Clear();
+    }
+
     private CharacterEntry FindEntry(CharacterState state)
     {
         return characterTable.TryGetById(state.TypeId, out var entry)

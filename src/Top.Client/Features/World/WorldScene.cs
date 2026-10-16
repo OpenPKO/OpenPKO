@@ -35,7 +35,11 @@ using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts;
+using Top.Contracts.Assets.Maps;
+using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Rigs;
+using Top.Contracts.Tables.Ships;
 using Top.Contracts.Tables.World;
 using Top.Logging;
 
@@ -65,7 +69,17 @@ public partial class WorldScene : Node
 
     private CharacterInventory _inventory = null!;
 
+    private CharacterTable _characterTable = null!;
+
+    private RigTable _rigTable = null!;
+
     private ItemTable _itemTable = null!;
+
+    private ShipTable _shipTable = null!;
+
+    private ShipPartTable _shipPartTable = null!;
+
+    private AreaTable _areaTable = null!;
 
     private Session _session = null!;
 
@@ -96,6 +110,10 @@ public partial class WorldScene : Node
     private LinkPlaceLookup _linkPlaces = null!;
 
     private string? _entryFailureText;
+
+    private TipTable _tipTable = null!;
+
+    private bool _isLeaving;
 
     [Export] public Node3D WorldRoot { get; set; } = null!;
 
@@ -142,6 +160,8 @@ public partial class WorldScene : Node
     {
         _subscriptions.Add(_connection.Subscribe<PlayEndedEvent>(ReturnToCharacterSelect));
         _subscriptions.Add(_connection.Subscribe<EndPlayFailedEvent>(ReportEndPlayFailure));
+        _subscriptions.Add(_connection.Subscribe<MapEnteredEvent>(SwitchMap));
+        _subscriptions.Add(_connection.Subscribe<BeginPlayFailedEvent>(ReportBeginPlayFailure));
         _subscriptions.Add(_connection.Subscribe<CharacterAppearedEvent>(AddSeenCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterDisappearedEvent>(RemoveCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(FollowCharacter));
@@ -293,17 +313,11 @@ public partial class WorldScene : Node
     {
         var entered = _payload.EnteredMap;
 
-        if (entered.EnterType == EnterType.Carry)
-        {
-            LoadingScreen.Begin();
-        }
-        else
-        {
-            LoadingScreen.Hide();
-        }
+        ShowLoadingScreen(entered.EnterType == EnterType.Carry);
 
         try
         {
+            await SetupSession(_cancellationTokenSource.Token);
             await LoadMap(entered, _cancellationTokenSource.Token);
         }
         catch (OperationCanceledException)
@@ -311,9 +325,7 @@ public partial class WorldScene : Node
         }
         catch (Exception exception)
         {
-            Log.Error($"map {entered.MapName} broke while loading", exception);
-
-            LeaveWorld(ToEntryFailureText(entered.MapName, exception));
+            FailMapEntry(entered.MapName, exception);
         }
         finally
         {
@@ -321,41 +333,161 @@ public partial class WorldScene : Node
         }
     }
 
-    private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
+    private async void SwitchMap(MapEnteredEvent entered)
     {
-        var tipTable = await _content.TableReader.ReadTips(cancellationToken);
-
-        if (tipTable.Count > 0)
+        if (_isLeaving)
         {
-            LoadingScreen.ShowTip(PickTip(tipTable));
+            return;
         }
 
-        var characterTable = await _content.TableReader.ReadCharacters(cancellationToken);
-        var rigTable = await _content.TableReader.ReadRigs(cancellationToken);
-        var itemTable = await _content.TableReader.ReadItems(cancellationToken);
-        _itemTable = itemTable;
-        var shipTable = await _content.TableReader.ReadShips(cancellationToken);
-        var shipPartTable = await _content.TableReader.ReadShipParts(cancellationToken);
-        var areaTable = await _content.TableReader.ReadAreas(cancellationToken);
-        var questTable = await _content.TableReader.ReadQuests(cancellationToken);
-        _linkPlaces = new LinkPlaceLookup(await _content.TableReader.ReadMaps(cancellationToken),
-            await _content.TableReader.ReadNpcs(cancellationToken), areaTable);
+        if (!IsStandingInWorld())
+        {
+            Log.Warning($"map entry to {entered.MapName} came while the player is not in the world, ignored");
 
-        var jobTable = await _content.TableReader.ReadJobs(cancellationToken);
-        var itemTooltipMapper = new ItemTooltipMapper(await _content.TableReader.ReadItemTypes(cancellationToken),
-            await _content.TableReader.ReadItemPrefixes(cancellationToken),
-            await _content.TableReader.ReadGems(cancellationToken), jobTable, characterTable);
+            return;
+        }
 
-        var spawnPoint = new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
+        var isSameMap = entered.MapName == Map.Entry.Name;
 
+        _connection.PauseDrain();
+
+        try
+        {
+            Log.Info($"switching from {Map.Entry.Name} to {entered.MapName} by {entered.EnterType}");
+
+            ShowLoadingScreen(!isSameMap);
+            ResetWorldState();
+
+            if (isSameMap)
+            {
+                PlacePlayer(entered);
+            }
+            else
+            {
+                ShowTip();
+                Map.Clear();
+
+                await LoadMap(entered, _cancellationTokenSource.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception exception)
+        {
+            FailMapEntry(entered.MapName, exception);
+        }
+        finally
+        {
+            _connection.ResumeDrain();
+        }
+    }
+
+    private void ReportBeginPlayFailure(BeginPlayFailedEvent failed)
+    {
+        if (_isLeaving || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        Log.Warning($"map switch refused with code {failed.Code}, staying on {Map.Entry.Name}");
+
+        Hud.ShowNotice(_localizer.Text(ServerErrorText.ToKey(failed.Code)));
+    }
+
+    private void ShowLoadingScreen(bool isShown)
+    {
+        if (isShown)
+        {
+            LoadingScreen.Show();
+        }
+        else
+        {
+            LoadingScreen.Hide();
+        }
+    }
+
+    private void ResetWorldState()
+    {
+        _inputGate.IsBlocked = true;
+
+        CloseNpcDialog();
+        _npcDialogRequest.Cancel();
+
+        Hud.CloseWindows();
+        GameMenu.Dismiss();
+
+        PlayerController.Release();
+        Camera.Unfollow();
+
+        _predictedMotion = null;
+        _walkability = null;
+        _player = null;
+
+        UpdateHudVisibility();
+
+        _characterRegistry.RemoveAll();
+    }
+
+    private void FailMapEntry(string mapName, Exception exception)
+    {
+        Log.Error($"map {mapName} broke while loading", exception);
+
+        LeaveWorld(ToEntryFailureText(mapName, exception));
+    }
+
+    private async Task SetupSession(CancellationToken cancellationToken)
+    {
+        var tableReader = _content.TableReader;
+        _tipTable = await tableReader.ReadTips(cancellationToken);
+
+        ShowTip();
+
+        _characterTable = await tableReader.ReadCharacters(cancellationToken);
+        _rigTable = await tableReader.ReadRigs(cancellationToken);
+        _itemTable = await tableReader.ReadItems(cancellationToken);
+        _shipTable = await tableReader.ReadShips(cancellationToken);
+        _shipPartTable = await tableReader.ReadShipParts(cancellationToken);
+        _areaTable = await tableReader.ReadAreas(cancellationToken);
+        var questTable = await tableReader.ReadQuests(cancellationToken);
+        _linkPlaces = new LinkPlaceLookup(await tableReader.ReadMaps(cancellationToken),
+            await tableReader.ReadNpcs(cancellationToken), _areaTable);
+
+        var jobTable = await tableReader.ReadJobs(cancellationToken);
+        var itemTooltipMapper = new ItemTooltipMapper(await tableReader.ReadItemTypes(cancellationToken),
+            await tableReader.ReadItemPrefixes(cancellationToken),
+            await tableReader.ReadGems(cancellationToken), jobTable, _characterTable);
+
+        Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
+            _content.ModelFactory, _rigTable, questTable, _localizer);
+    }
+
+    private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
+    {
         await Map.Load(lookup => lookup.FindByName(entered.MapName), LoadingScreen.ShowStage,
-            (mapEntry, mapGrid) =>
-                LoadingScreen.ShowDestination(new DestinationLookup(mapEntry, areaTable, mapGrid).FindAt(spawnPoint)),
-            cancellationToken);
+            (mapEntry, mapFile) => ShowDestination(mapEntry, mapFile, entered), cancellationToken);
 
         _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
-            characterTable, _content.ModelFactory, rigTable, itemTable, shipTable, shipPartTable, Map.Grid,
+            _characterTable, _content.ModelFactory, _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid,
             _localizer);
+
+        PlacePlayer(entered);
+
+        LoadingScreen.Finish();
+    }
+
+    private void ShowDestination(MapEntry mapEntry, MapFileReader mapFile, MapEnteredEvent entered)
+    {
+        var spawnPoint = new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
+        var spawnChunk = new MapGrid(mapFile.ReadChunkAt((int)Math.Floor(spawnPoint.X),
+            (int)Math.Floor(spawnPoint.Y)));
+
+        LoadingScreen.ShowDestination(new DestinationLookup(mapEntry, _areaTable, spawnChunk).FindAt(spawnPoint));
+    }
+
+    private void PlacePlayer(MapEnteredEvent entered)
+    {
+        _inventory.Load(entered);
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
@@ -372,24 +504,24 @@ public partial class WorldScene : Node
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
             new CharacterPicker(_characterRegistry, player.State.WorldId), _worldCursorService);
 
-        Hud.Setup(jobTable, itemTable, itemTooltipMapper, _content.TextureCache, characterTable,
-            _content.ModelFactory, rigTable, questTable, _localizer);
         Hud.SetPlayer(player.State);
-        Hud.ShowInventory(_inventory);
-        Hud.SetQuestLog(_questLog);
+        RefreshInventory();
+        RefreshQuestLog();
 
         UpdateHudVisibility();
-
-        LoadingScreen.Finish();
+        UpdateInputGate();
 
         Log.Info($"entered {Map.Entry.DisplayName} ({Map.Entry.Name}) at ({entered.Character.Position.X} m, "
                  + $"{entered.Character.Position.Y} m) facing {entered.Character.Angle} as {entered.Character.Name}, "
                  + $"standing at {player.Position}");
     }
 
-    private static string PickTip(TipTable tips)
+    private void ShowTip()
     {
-        return tips.ElementAt(Random.Shared.Next(tips.Count)).Text;
+        if (_tipTable.Count > 0)
+        {
+            LoadingScreen.ShowTip(_tipTable.ElementAt(Random.Shared.Next(_tipTable.Count)).Text);
+        }
     }
 
     private void AddSeenCharacter(CharacterAppearedEvent appeared)
@@ -1023,7 +1155,12 @@ public partial class WorldScene : Node
             GameMenu.Open();
         }
 
-        _inputGate.IsBlocked = GameMenu.IsOpen;
+        UpdateInputGate();
+    }
+
+    private void UpdateInputGate()
+    {
+        _inputGate.IsBlocked = GameMenu.IsOpen || !IsStandingInWorld();
     }
 
     private void LogOut()
@@ -1058,6 +1195,7 @@ public partial class WorldScene : Node
 
     private void EndPlay()
     {
+        _isLeaving = true;
         _inputGate.IsBlocked = true;
 
         Map.Clear();

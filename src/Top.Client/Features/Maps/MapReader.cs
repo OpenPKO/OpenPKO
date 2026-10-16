@@ -10,12 +10,22 @@ public class MapReader(IContentSource contentSource)
 {
     public async Task<MapGrid> Read(string path, CancellationToken cancellationToken = default)
     {
+        var mapFile = await ReadFile(path, cancellationToken);
+
+        return new MapGrid(await Task.Run(mapFile.ReadAll, cancellationToken));
+    }
+
+    public async Task<MapFileReader> ReadFile(string path, CancellationToken cancellationToken = default)
+    {
         var bytes = await contentSource.Read(path);
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var stream = new MemoryStream(bytes);
+        return await Task.Run(() =>
+        {
+            using var stream = new MemoryStream(bytes);
 
-        return new MapGrid(MapFile.Read(stream));
+            return MapFileReader.Read(stream);
+        }, cancellationToken);
     }
 }

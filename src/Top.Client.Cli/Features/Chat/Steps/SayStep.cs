@@ -1,7 +1,6 @@
 using System;
 using Top.Client.Cli.Core;
 using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Chat.Commands;
 
 namespace Top.Client.Cli.Features.Chat.Steps;
 
@@ -20,12 +19,7 @@ public class SayStep(string text) : IParsableStep<SayStep>
     {
         session.GetState<PlayState>().RequireCharacter();
 
-        var chat = session.GetState<ChatState>();
-        var wait = chat.TimeUntilNextSay;
-
-        session.DrainFor(wait, "the wait for the say interval");
-        session.Send(new SayCommand(text));
-        chat.MarkSay();
+        var wait = session.GetState<ChatState>().SayAfterInterval(session, text);
 
         return StepResult.Done(wait > TimeSpan.Zero
             ? $"said the line after {ValueText.FromSeconds(wait)} for the say interval"

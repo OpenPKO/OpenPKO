@@ -21,8 +21,8 @@ public partial class LoadingScreen : Panel
     private static readonly StageShare[] StageShares =
     [
         new StageShare(MapLoadStage.Tables, "world.loading.tables", 5),
-        new StageShare(MapLoadStage.Materials, "world.loading.materials", 10),
         new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 10),
+        new StageShare(MapLoadStage.Materials, "world.loading.materials", 10),
         new StageShare(MapLoadStage.ModelCache, "world.loading.models", 60),
         new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 15)
     ];
@@ -83,7 +83,7 @@ public partial class LoadingScreen : Panel
         ShowProgress(Math.Max(_progress, Math.Min(eased, _stageEnd - StageEndGap)));
     }
 
-    public void Begin()
+    public new void Show()
     {
         Open();
 
@@ -156,7 +156,16 @@ public partial class LoadingScreen : Panel
 
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 0f, FadeSeconds);
-        _fade.TweenCallback(Callable.From(Hide));
+        _fade.TweenCallback(Callable.From(() => base.Hide()));
+    }
+
+    public new void Hide()
+    {
+        _fade?.Kill();
+        _destinationFade?.Kill();
+        _isRunning = false;
+
+        base.Hide();
     }
 
     public void Fail()
@@ -217,7 +226,7 @@ public partial class LoadingScreen : Panel
         Diamond.IsPulsing = true;
 
         ShowProgress(0);
-        Show();
+        base.Show();
     }
 
     private void ShowProgress(double progress)

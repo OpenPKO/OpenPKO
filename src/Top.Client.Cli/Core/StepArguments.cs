@@ -26,6 +26,16 @@ public class StepArguments(IReadOnlyList<string> values)
         throw new StepFailedException($"'{values[index]}' is not a number of meters");
     }
 
+    public int ReadWholeMeters(int index)
+    {
+        if (int.TryParse(values[index], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var meters))
+        {
+            return meters;
+        }
+
+        throw new StepFailedException($"'{values[index]}' is not a whole number of meters");
+    }
+
     public int ReadBagSlot(int index)
     {
         if (int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out var bagSlot) &&

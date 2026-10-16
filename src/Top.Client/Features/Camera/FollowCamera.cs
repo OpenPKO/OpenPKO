@@ -92,6 +92,13 @@ public partial class FollowCamera : Camera3D
         Place();
     }
 
+    public void Unfollow()
+    {
+        _target = null;
+
+        _worldCursorService?.Release();
+    }
+
     public void YawBy(float radians)
     {
         _pose.YawBy(radians);

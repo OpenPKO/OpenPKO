@@ -52,7 +52,7 @@ public partial class Map : Node3D
     }
 
     public async Task Load(Func<MapLookup, MapEntry> selectMap, Action<MapLoadStage>? showStage = null,
-        Action<MapEntry, MapGrid>? showMap = null, CancellationToken cancellationToken = default)
+        Action<MapEntry, MapFileReader>? showMap = null, CancellationToken cancellationToken = default)
     {
         await EnterStage(MapLoadStage.Tables, showStage, cancellationToken);
 
@@ -62,16 +62,18 @@ public partial class Map : Node3D
         var terrains = await _content.TableReader.ReadTerrains(cancellationToken);
         var sceneObjects = await _content.TableReader.ReadSceneObjects(cancellationToken);
 
+        await EnterStage(MapLoadStage.MapFile, showStage, cancellationToken);
+
+        var mapFile = await new MapReader(source).ReadFile(mapEntry.MapPath, cancellationToken);
+
+        showMap?.Invoke(mapEntry, mapFile);
+
+        var mapGrid = new MapGrid(await Task.Run(mapFile.ReadAll, cancellationToken));
+
         await EnterStage(MapLoadStage.Materials, showStage, cancellationToken);
 
         var terrainMaterial = await TerrainMaterialReader.Read(source, terrains, cancellationToken);
         var waterMaterial = await WaterMaterialReader.Read(source, cancellationToken);
-
-        await EnterStage(MapLoadStage.MapFile, showStage, cancellationToken);
-
-        var mapGrid = await new MapReader(source).Read(mapEntry.MapPath, cancellationToken);
-
-        showMap?.Invoke(mapEntry, mapGrid);
 
         await EnterStage(MapLoadStage.ModelCache, showStage, cancellationToken);
 

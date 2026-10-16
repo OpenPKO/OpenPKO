@@ -223,6 +223,17 @@ public partial class InventoryWindow : WindowFrame
         VisibilityChanged += ShowTooltip;
         VisibilityChanged += SortMenu.Hide;
         VisibilityChanged += CloseItemMenu;
+        VisibilityChanged += () =>
+        {
+            if (!Visible)
+            {
+                QuantityPopup.Hide();
+                ConfirmPopup.Hide();
+
+                _confirmQuantity = null;
+                _confirmItemAction = null;
+            }
+        };
         LockButton.Pressed += PressLock;
         UnlockForm.UnlockRequested += code => EmitSignal(SignalName.BagUnlockRequested, code);
         UnlockForm.CodeRejected += error => EmitSignal(SignalName.UnlockCodeRejected, error);
