@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bl18wchagstc2" path="res://Features/Camera/FollowCamera.cs" id="3_udrme"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Nameplate.tscn" id="4_plate"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/PlayerController.cs" id="5_player"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateLayer.cs" id="11_nameplates"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Movement/ClickMarker.tscn" id="6_marker"]
 [ext_resource type="Script" uid="uid://dyhkuh0lc7s1i" path="res://Features/World/LoadingScreen.cs" id="7_loading"]
 [ext_resource type="PackedScene" path="res://Features/World/GameMenu.tscn" id="8_game_menu"]
@@ -12,17 +13,17 @@
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="10_busy"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="11_zone_line"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "PlayerController", "Hud", "LoadingScreen", "GameMenu")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "PlayerController", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
 Camera = NodePath("WorldRoot/FollowCamera")
 Characters = NodePath("WorldRoot/Characters")
 PlayerController = NodePath("PlayerController")
+Nameplates = NodePath("Nameplates")
 Hud = NodePath("Ui/Root/Hud")
 LoadingScreen = NodePath("Ui/Root/LoadingScreen")
 GameMenu = NodePath("Ui/Root/GameMenu")
-NameplateScene = ExtResource("4_plate")
 
 [node name="Ambient" type="ShaderGlobalsOverride" parent="." unique_id=1995814966]
 
@@ -45,6 +46,11 @@ StartFov = 32.0
 [node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("ClickMarker")]
 script = ExtResource("5_player")
 ClickMarker = NodePath("../WorldRoot/ClickMarker")
+
+[node name="Nameplates" type="CanvasLayer" parent="."]
+process_priority = 2
+script = ExtResource("11_nameplates")
+NameplateScene = ExtResource("4_plate")
 
 [node name="Ui" type="CanvasLayer" parent="." unique_id=1469466712]
 

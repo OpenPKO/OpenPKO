@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 
 namespace Top.Client.UI.Popups;
 
@@ -30,11 +31,11 @@ public partial class PopupBase : PopupPanel
             return;
         }
 
-        if (inputEvent.IsActionPressed("ui_cancel"))
+        if (inputEvent.IsActionPressed(InputActionName.Cancel))
         {
             Close();
         }
-        else if (inputEvent.IsActionPressed("ui_accept"))
+        else if (inputEvent.IsActionPressed(InputActionName.Accept))
         {
             Accept();
         }
@@ -110,8 +111,8 @@ public partial class PopupBase : PopupPanel
 
     private static bool IsDirection(InputEvent inputEvent)
     {
-        return inputEvent.IsActionPressed("ui_left") || inputEvent.IsActionPressed("ui_right")
-            || inputEvent.IsActionPressed("ui_up") || inputEvent.IsActionPressed("ui_down");
+        return inputEvent.IsActionPressed(InputActionName.Left) || inputEvent.IsActionPressed(InputActionName.Right)
+            || inputEvent.IsActionPressed(InputActionName.Up) || inputEvent.IsActionPressed(InputActionName.Down);
     }
 
     private Tween Fade(float alpha)

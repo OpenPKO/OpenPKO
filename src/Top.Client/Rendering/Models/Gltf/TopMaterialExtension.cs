@@ -12,26 +12,63 @@ namespace Top.Client.Rendering.Models.Gltf;
 [Tool]
 public partial class TopMaterialExtension : GltfDocumentExtension
 {
+    private const string BakedKey = "TOP_baked";
+
+    private const string PngMimeType = "image/png";
+
+    public static void SetBaked(GltfState state, bool baked)
+    {
+        state.SetAdditionalData(BakedKey, baked);
+    }
+
+    public override Error _ParseImageData(GltfState state, byte[] imageData, string mimeType, Image retImage)
+    {
+        if (mimeType != PngMimeType)
+        {
+            Log.Warning($"{state.GetSceneName()}: a {mimeType} image gets no mipmaps");
+
+            return Error.Ok;
+        }
+
+        var error = retImage.LoadPngFromBuffer(imageData);
+
+        if (error != Error.Ok)
+        {
+            Log.Warning($"{state.GetSceneName()}: an image did not decode: {error}");
+
+            return Error.Ok;
+        }
+
+        if (retImage.GenerateMipmaps() is var mipmapError and not Error.Ok)
+        {
+            Log.Warning($"{state.GetSceneName()}: an image has no mipmaps: {mipmapError}");
+        }
+
+        return Error.Ok;
+    }
+
     public override Error _ImportPostParse(GltfState state)
     {
-        var descriptions = MaterialDescriptions.Resolve(state).Materials;
+        var descriptions = MaterialDescriptions.Resolve(state);
 
         if (descriptions.Count == 0)
         {
             return Error.Ok;
         }
 
-        GenerateMipmaps(state);
-
         var parsed = state.Materials;
         var replacements = new Array<Material>();
+        var skinned = FindSkinnedMaterials(state, parsed);
+        var baked = state.GetAdditionalData(BakedKey).AsBool();
 
         for (var i = 0; i < parsed.Count; i++)
         {
             var description = i < descriptions.Count ? descriptions[i] : new JObject();
+            var skinning = !baked ? Skinning.None : skinned.Contains(i) ? Skinning.Skinned : Skinning.Rigid;
             var material = ModelShaderBuilder.CreateMaterial(
                 RenderStateReader.Read(description),
-                ReadBaseColorTexture(state, description));
+                ReadBaseColorTexture(state, description),
+                skinning);
 
             material.ResourceName = parsed[i].ResourceName;
             replacements.Add(material);
@@ -48,7 +85,7 @@ public partial class TopMaterialExtension : GltfDocumentExtension
         TopImportMarker.Stamp(root);
 
         MaterialTracks.AddPlayers(root, state.Materials,
-            ReadExtras(MaterialDescriptions.Resolve(state).Materials),
+            ReadExtras(MaterialDescriptions.Resolve(state)),
             index => ResolveTexture(state, index));
 
         return Error.Ok;
@@ -66,39 +103,27 @@ public partial class TopMaterialExtension : GltfDocumentExtension
         return extras;
     }
 
-    private static void GenerateMipmaps(GltfState state)
+    private static HashSet<int> FindSkinnedMaterials(GltfState state, Array<Material> parsed)
     {
-        var images = state.Images;
+        var skinned = new HashSet<int>();
+        var meshes = state.Meshes;
 
-        for (var i = 0; i < images.Count; i++)
+        foreach (var node in state.Nodes)
         {
-            if (images[i]?.GetImage() is not { } image || image.HasMipmaps())
+            if (node.Skin < 0 || node.Mesh < 0)
             {
                 continue;
             }
 
-            if (image.IsCompressed())
+            var surfaces = meshes[node.Mesh].Mesh;
+
+            for (var surface = 0; surface < surfaces.GetSurfaceCount(); surface++)
             {
-                Log.Warning(
-                    $"{state.GetSceneName()}: image {i} '{images[i].ResourceName}' is compressed and has no mipmaps");
-
-                continue;
+                skinned.Add(parsed.IndexOf(surfaces.GetSurfaceMaterial(surface)));
             }
-
-            if (image.GenerateMipmaps() is var error and not Error.Ok)
-            {
-                Log.Warning($"{state.GetSceneName()}: image {i} '{images[i].ResourceName}' has no mipmaps: {error}");
-
-                continue;
-            }
-
-            var texture = ImageTexture.CreateFromImage(image);
-
-            texture.ResourceName = images[i].ResourceName;
-            images[i] = texture;
         }
 
-        state.Images = images;
+        return skinned;
     }
 
     private static void ReplaceSurfaceMaterials(GltfState state, Array<Material> parsed,

@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
 using Top.Contracts;
 using Top.Contracts.Assets.Models;
@@ -17,11 +20,11 @@ namespace Top.Client.Features.Characters;
 
 public class CharacterBody
 {
-    private const string SkeletonName = "Skeleton3D";
-
     private const string CapsuleName = "Capsule";
 
-    private const string ClipLibraryName = "clips";
+    private const string DummyPattern = "dummy_*";
+
+    private const string SkeletonName = "Skeleton3D";
 
     private const uint GripDummy = 0;
 
@@ -71,7 +74,13 @@ public class CharacterBody
 
     private const int MetalPickaxeItemType = 19;
 
-    private static readonly NodePath ParentSkeleton = "..";
+    private static readonly NodePath NoSkeleton = new NodePath();
+
+    private static readonly StringName BoneFrames = "bone_frames";
+
+    private static readonly StringName RigidBind = "rigid_bind";
+
+    private static readonly StringName[] RigidRows = ["rigid_row0", "rigid_row1", "rigid_row2"];
 
     private static readonly Dictionary<int, uint> LeftHandBackDummies = new Dictionary<int, uint>
     {
@@ -123,15 +132,13 @@ public class CharacterBody
     ];
 
     private readonly CharacterEntry _entry;
-    private readonly string? _contentPath;
     private readonly ModelFactory _modelFactory;
     private readonly RigEntry? _rigEntry;
     private readonly ItemTable? _itemTable;
-    private readonly Rig? _rig;
     private readonly PartLayout? _partLayout;
     private readonly bool _holdsItems;
 
-    private readonly AnimationLibrary _clips = new AnimationLibrary();
+    private readonly CancellationTokenSource _loading = new CancellationTokenSource();
 
     private readonly Dictionary<int, Part> _parts = new Dictionary<int, Part>();
 
@@ -139,84 +146,88 @@ public class CharacterBody
 
     private readonly Dictionary<int, HeldItem> _heldItems = new Dictionary<int, HeldItem>();
 
-    private readonly List<int> _preloadedActions = new List<int>();
+    private CancellationTokenSource? _lookLoading;
 
-    private AnimationPlayer? _animationPlayer;
+    private RigBake? _bake;
 
-    private (int Action, PlayMode Mode, float Speed)? _playing;
+    private BakedPlayback? _playback;
 
-    private RigAction? _action;
+    private CharacterLook? _look;
 
-    private RigClip? _clip;
+    private IReadOnlyList<string?>? _partPaths;
 
-    private string? _animationName;
-
-    private PlayMode _mode;
-
-    private float _speed = 1f;
+    private Playing? _playing;
 
     private bool _isFight = true;
 
-    private double _position;
-
-    private CharacterBody(Node3D root, CharacterEntry entry, string? contentPath, ModelFactory modelFactory,
-        RigEntry? rigEntry, ItemTable? itemTable, Rig? rig, PartLayout? partLayout, bool holdsItems)
+    private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
+        CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
     {
-        Root = root;
         _entry = entry;
-        _contentPath = contentPath;
         _modelFactory = modelFactory;
         _rigEntry = rigEntry;
         _itemTable = itemTable;
-        _rig = rig;
-        _partLayout = partLayout;
+        _look = look;
+        _partPaths = partPaths;
         _holdsItems = holdsItems;
+
+        if (partPaths != null)
+        {
+            _partLayout = entry.Body.Kind == CharacterKind.Boat
+                ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf)
+                : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf);
+        }
+
+        Root = new BodyRoot { Visible = false };
+        Root.TreeExited += _loading.Cancel;
     }
 
     public event Action<int, string>? AnimationEvent;
 
-    public Node3D Root { get; }
+    public event Action? Shown;
+
+    public event Action? LookShown;
+
+    public BodyRoot Root { get; }
+
+    public bool IsShown { get; private set; }
 
     private Stance Stance => SelectStance(GetHeldItemType(LeftHandSlot), GetHeldItemType(RightHandSlot));
 
     public static CharacterBody Load(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
         RigTable rigTable, ItemTable itemTable, bool holdsItems = true)
     {
-        var rigEntry = FindRig(entry, rigTable);
+        var partPaths = entry.Body switch
+        {
+            BoatBody { PartPaths.Count: > 0 } boat => ToSlotList(boat.PartPaths),
+            TowerBody { PartPaths.Count: > 0 } tower => ToSlotList(tower.PartPaths),
+            _ => null,
+        };
+        var body = new CharacterBody(entry, modelFactory, FindRig(entry, rigTable), itemTable, look, partPaths,
+            holdsItems);
 
-        return LoadOrCreateCapsule(entry, modelFactory,
-            () => LoadBody(entry, look, modelFactory, rigEntry, itemTable, holdsItems));
+        body.ShowWhenLoaded();
+
+        return body;
     }
 
     public static CharacterBody LoadParts(CharacterEntry entry, IReadOnlyList<string?> partPaths,
         ModelFactory modelFactory, RigTable rigTable)
     {
-        var rigEntry = FindRig(entry, rigTable);
+        var body = new CharacterBody(entry, modelFactory, FindRig(entry, rigTable), null, null, partPaths, false);
 
-        return LoadOrCreateCapsule(entry, modelFactory, () => FromParts(entry, partPaths, modelFactory, rigEntry));
+        body.ShowWhenLoaded();
+
+        return body;
     }
 
     public void ChangeLook(CharacterLook look)
     {
-        if (_rig == null)
+        _look = look;
+
+        if (_entry.Body is PlayerBody)
         {
-            return;
-        }
-
-        var stance = Stance;
-
-        ShowLook(look);
-
-        if (Stance == stance)
-        {
-            return;
-        }
-
-        LoadClips(_preloadedActions);
-
-        if (_playing is { } playing)
-        {
-            PlayAction(playing.Action, playing.Mode, speed: playing.Speed);
+            ShowWhenLoaded();
         }
     }
 
@@ -242,12 +253,12 @@ public class CharacterBody
 
     public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
     {
-        if (_rigEntry == null)
+        _playing = new Playing(action, mode, speed);
+
+        if (_rigEntry == null || _playback == null)
         {
             return;
         }
-
-        _playing = (action, mode, speed);
 
         var stance = Stance;
 
@@ -259,23 +270,25 @@ public class CharacterBody
             return;
         }
 
-        Play(row, clip, mode, blend, speed);
+        if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed)) is { } played)
+        {
+            _playback.Play(row, played, mode == PlayMode.Loop, blend, speed);
+        }
     }
 
-    public void PreloadActions(params int[] actions)
+    public Transform3D? GetDummyTransform(uint dummyId)
     {
-        foreach (var action in actions)
-        {
-            if (!_preloadedActions.Contains(action))
-            {
-                _preloadedActions.Add(action);
-            }
-        }
-
-        LoadClips(actions);
+        return _playback?.GetDummyTransform(dummyId);
     }
 
     public void ShowParts(IReadOnlyList<string?> partPaths)
+    {
+        _partPaths = partPaths;
+
+        ShowWhenLoaded();
+    }
+
+    private void ShowRigidParts(IReadOnlyList<string?> partPaths)
     {
         if (_partLayout is not { } layout)
         {
@@ -322,107 +335,227 @@ public class CharacterBody
         }
     }
 
-    private static CharacterBody LoadOrCreateCapsule(CharacterEntry entry, ModelFactory modelFactory,
-        Func<CharacterBody?> load)
+    private async void ShowWhenLoaded()
     {
+        _lookLoading?.Cancel();
+        _lookLoading?.Dispose();
+        _lookLoading = CancellationTokenSource.CreateLinkedTokenSource(_loading.Token);
+
+        var cancellationToken = _lookLoading.Token;
+
         try
         {
-            if (load() is { } body)
-            {
-                return body;
-            }
+            // A body that is removed in the frame that adds it queues no work.
+            await Task.Yield();
 
-            Log.Warning($"{entry.Name} (type {entry.Id}) has no body that loads and stands as a capsule");
+            cancellationToken.ThrowIfCancellationRequested();
+
+            await Task.WhenAll(ImportFiles(_look, _partPaths, cancellationToken));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
         }
         catch (Exception exception)
         {
-            Log.Error($"the body of {entry.Name} (type {entry.Id}) broke while loading and stands as a capsule",
-                exception);
+            Log.Error($"the files of {_entry.Name} (type {_entry.Id}) broke while loading", exception);
         }
 
-        return CreateCapsule(entry, modelFactory);
+        _modelFactory.RunInMainThreadBudget(Show, cancellationToken);
     }
 
-    private static CharacterBody? LoadBody(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
-        RigEntry? rigEntry, ItemTable itemTable, bool holdsItems)
+    private IEnumerable<Task> ImportFiles(CharacterLook? look, IReadOnlyList<string?>? partPaths,
+        CancellationToken cancellationToken)
     {
-        return entry.Body switch
+        return _entry.Body switch
         {
-            PlayerBody player when rigEntry is { SkeletonPath.Length: > 0 } => FromRig(entry,
-                look ?? new CharacterLook(0, ToSlotList(player.DefaultItemIds)), modelFactory, rigEntry, itemTable,
-                holdsItems),
-            CreatureBody { ModelPath.Length: > 0 } creature => FromModel(entry, creature.ModelPath,
-                modelFactory, rigEntry),
-            BoatBody { PartPaths.Count: > 0 } boat => FromParts(entry, ToSlotList(boat.PartPaths), modelFactory,
-                rigEntry),
-            TowerBody { PartPaths.Count: > 0 } tower => FromParts(entry, ToSlotList(tower.PartPaths),
-                modelFactory, rigEntry),
-            _ => null,
+            _ when _partLayout is { } layout => partPaths!.Select((path, slot) => path == null
+                ? Task.CompletedTask
+                : slot == layout.DrivingSlot
+                    ? _modelFactory.ImportCharacter(path, ImportLevel.Needed, cancellationToken)
+                    : _modelFactory.Import(path, ImportLevel.Needed, cancellationToken)),
+            PlayerBody player when _rigEntry is { SkeletonPath.Length: > 0 } rigEntry => ImportLook(rigEntry,
+                look ?? ToDefaultLook(player), cancellationToken),
+            CreatureBody { ModelPath.Length: > 0 } creature when _rigEntry != null =>
+                [_modelFactory.BakeModel(_rigEntry, creature.ModelPath, ImportLevel.Needed, cancellationToken)],
+            _ => [],
         };
     }
 
-    private static CharacterBody? FromRig(CharacterEntry entry, CharacterLook look, ModelFactory modelFactory,
-        RigEntry rigEntry, ItemTable itemTable, bool holdsItems)
+    private IEnumerable<Task> ImportLook(RigEntry rigEntry, CharacterLook look, CancellationToken cancellationToken)
     {
-        if (modelFactory.InstantiateRig(rigEntry.SkeletonPath) is not { } instance)
+        var wornItems = Enumerable.Range(0, BodySlotCount).SelectMany(slot => ListWornItems(slot, look));
+        EquippedItem[] heldItems = _holdsItems
+            ? [new EquippedItem(GetEquipmentAt(look, RightHandSlot), RightHandSlot),
+                new EquippedItem(GetEquipmentAt(look, LeftHandSlot), LeftHandSlot)]
+            : [];
+
+        return FindModelPaths(wornItems)
+            .Select(path => _modelFactory.ImportWornPart(rigEntry, path, ImportLevel.Needed, cancellationToken))
+            .Concat(FindModelPaths(heldItems).Select(path =>
+                _modelFactory.ImportBaked(path, rigEntry.SkeletonPath, ImportLevel.Needed, cancellationToken)))
+            .Append(_modelFactory.BakeRig(rigEntry, ImportLevel.Needed, cancellationToken));
+    }
+
+    private IEnumerable<string> FindModelPaths(IEnumerable<EquippedItem> equippedItems)
+    {
+        return equippedItems
+            .Select(equipped => _itemTable != null && _itemTable.TryGetById(equipped.ItemId, out var item)
+                                                   && item.CanEquipAt(equipped.Slot)
+                ? item.ModelPathFor(_entry.Body.RigId)
+                : null)
+            .OfType<string>()
+            .Distinct();
+    }
+
+    private void Show()
+    {
+        if (IsShown)
         {
-            return null;
+            ShowChangedLook();
+
+            return;
         }
 
-        if (instance.Root.GetNodeOrNull<Skeleton3D>(SkeletonName) is not { } skeleton)
+        if (!TryBuild())
         {
-            Log.Error($"the rig {rigEntry.SkeletonPath} of {entry.Name} (type {entry.Id}) " +
-                      $"has no {SkeletonName} under its root");
-
-            instance.Root.Free();
-
-            return null;
+            ShowCapsule();
         }
 
-        var body = new CharacterBody(instance.Root, entry, rigEntry.SkeletonPath, modelFactory, rigEntry, itemTable,
-            new Rig(skeleton, instance.Skin), null, holdsItems).DriveWithRootPlayer();
+        Root.Visible = true;
+        IsShown = true;
 
-        body.ShowLook(look);
+        if (_playing is { } playing)
+        {
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed);
+        }
 
-        return body;
+        Shown?.Invoke();
     }
 
-    private static CharacterBody? FromModel(CharacterEntry entry, string modelPath, ModelFactory modelFactory,
-        RigEntry? rigEntry)
+    private void ShowChangedLook()
     {
-        return modelFactory.InstantiateCharacter(modelPath) is { } model
-            ? new CharacterBody(model, entry, modelPath, modelFactory, rigEntry, null, null, null, false)
-                .DriveWithRootPlayer()
-            : null;
+        if (_entry.Body is not PlayerBody)
+        {
+            ShowRigidParts(_partPaths!);
+        }
+        else if (_playback != null)
+        {
+            var stance = Stance;
+
+            ShowLook(_look!);
+
+            if (Stance != stance && _playing is { } playing && FindPlayed(playing.Action) is { } played)
+            {
+                _playback.Continue(played.Action, played.Clip);
+            }
+        }
+
+        LookShown?.Invoke();
     }
 
-    private static CharacterBody FromParts(CharacterEntry entry, IReadOnlyList<string?> partPaths,
-        ModelFactory modelFactory, RigEntry? rigEntry)
+    private bool TryBuild()
     {
-        var partLayout = entry.Body.Kind == CharacterKind.Boat
-            ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf)
-            : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf);
-        var body = new CharacterBody(new Node3D(), entry, null, modelFactory, rigEntry, null, null, partLayout, false);
+        try
+        {
+            if (Build())
+            {
+                return true;
+            }
 
-        body.ShowParts(partPaths);
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no body that loads and stands as a capsule");
+        }
+        catch (Exception exception)
+        {
+            Log.Error($"the body of {_entry.Name} (type {_entry.Id}) broke while loading and stands as a capsule",
+                exception);
+        }
 
-        return body;
+        return false;
     }
 
-    private static CharacterBody CreateCapsule(CharacterEntry entry, ModelFactory modelFactory)
+    private bool Build()
     {
-        var height = entry.Size.Height;
-        var radius = Mathf.Min(entry.Size.Radius, height / 2f);
-        var root = new Node3D();
+        return _entry.Body switch
+        {
+            _ when _partLayout != null => BuildFromParts(_partPaths!),
+            PlayerBody player when _rigEntry is { SkeletonPath.Length: > 0 } rigEntry => BuildFromBake(rigEntry,
+                _look ?? ToDefaultLook(player)),
+            CreatureBody { ModelPath.Length: > 0 } creature when _rigEntry != null =>
+                BuildFromModel(creature.ModelPath),
+            _ => false,
+        };
+    }
 
-        root.AddChild(new MeshInstance3D
+    private bool BuildFromBake(RigEntry rigEntry, CharacterLook look)
+    {
+        if (_modelFactory.FindRigBake(rigEntry) is not { } bake)
+        {
+            return false;
+        }
+
+        CreatePlayback(bake);
+        ShowLook(look);
+
+        return true;
+    }
+
+    private bool BuildFromModel(string modelPath)
+    {
+        if (_modelFactory.FindModelBake(modelPath) is not { } bake
+            || _modelFactory.InstantiateBaked(modelPath, modelPath) is not { } model)
+        {
+            return false;
+        }
+
+        CreatePlayback(bake);
+        ShowModel(model, bake, _playback!);
+
+        return true;
+    }
+
+    private bool BuildFromParts(IReadOnlyList<string?> partPaths)
+    {
+        if (_rigEntry != null)
+        {
+            CreatePlayback(null);
+        }
+
+        ShowRigidParts(partPaths);
+
+        return true;
+    }
+
+    private void CreatePlayback(RigBake? bake)
+    {
+        _bake = bake;
+        _playback = new BakedPlayback(bake, Fire);
+        Root.Playback = _playback;
+    }
+
+    private void ShowCapsule()
+    {
+        var height = _entry.Size.Height;
+        var radius = Mathf.Min(_entry.Size.Radius, height / 2f);
+
+        _bake = null;
+        _playback = null;
+        Root.Playback = null;
+        _parts.Clear();
+        _rigidParts.Clear();
+        _heldItems.Clear();
+
+        foreach (var child in Root.GetChildren())
+        {
+            child.Free();
+        }
+
+        Root.AddChild(new MeshInstance3D
         {
             Name = CapsuleName,
             Mesh = new CapsuleMesh { Height = height, Radius = radius },
             Position = Vector3.Up * (height / 2f),
         });
-
-        return new CharacterBody(root, entry, null, modelFactory, null, null, null, null, false);
     }
 
     private static RigEntry? FindRig(CharacterEntry entry, RigTable rigTable)
@@ -456,6 +589,11 @@ public class CharacterBody
         return values;
     }
 
+    private static CharacterLook ToDefaultLook(PlayerBody player)
+    {
+        return new CharacterLook(0, ToSlotList(player.DefaultItemIds));
+    }
+
     private static int GetEquipmentAt(CharacterLook look, int slot)
     {
         return slot < look.EquipmentIds.Count ? look.EquipmentIds[slot] : 0;
@@ -468,26 +606,6 @@ public class CharacterBody
         return index >= 0 ? WieldStances[index].Stance : Stance.Fists;
     }
 
-    private static AnimationPlayer AddAnimationPlayer(Node3D root)
-    {
-        var player = new AnimationPlayer { Name = TopAnimationExtension.AnimationPlayerName };
-
-        root.AddChild(player);
-
-        return player;
-    }
-
-    private static void PlayOverAndOver(AnimationPlayer player)
-    {
-        if (player.GetAnimationList() is not [var animationName, ..])
-        {
-            return;
-        }
-
-        player.AnimationFinished += finished => player.Play(finished);
-        player.Play(animationName);
-    }
-
     private static IReadOnlyList<MeshInstance3D> FindPartMeshes(Node model)
     {
         return model.FindChildren("*", nameof(MeshInstance3D), owned: false)
@@ -496,37 +614,91 @@ public class CharacterBody
             .ToList();
     }
 
-    private static void BindToSkeleton(MeshInstance3D mesh, Rig rig)
+    private static Transform3D MeasureRelative(Node3D node, Node ancestor)
     {
-        mesh.GetParent().RemoveChild(mesh);
-        mesh.Owner = null;
+        var relative = Transform3D.Identity;
 
-        if (mesh.Skin != null && HasSameBinds(mesh.Skin, rig.Skin))
+        for (var current = node; current != null && current != ancestor; current = current.GetParentOrNull<Node3D>())
         {
-            mesh.Skin = rig.Skin;
+            relative = current.Transform * relative;
         }
 
-        rig.Skeleton.AddChild(mesh);
-        mesh.Skeleton = ParentSkeleton;
+        return relative;
     }
 
-    private static bool HasSameBinds(Skin partSkin, Skin rigSkin)
+    private static void SetBoneFrames(MeshInstance3D mesh, Texture2D boneFrames)
     {
-        if (partSkin.GetBindCount() != rigSkin.GetBindCount())
+        for (var surface = 0; surface < mesh.Mesh.GetSurfaceCount(); surface++)
         {
+            if (mesh.Mesh.SurfaceGetMaterial(surface) is ShaderMaterial material
+                && material.GetShaderParameter(BoneFrames).As<Texture2D>() != boneFrames)
+            {
+                material.SetShaderParameter(BoneFrames, boneFrames);
+            }
+        }
+    }
+
+    private static void SetRigidRows(MeshInstance3D mesh, Transform3D fromBind)
+    {
+        var basis = fromBind.Basis;
+        var origin = fromBind.Origin;
+
+        mesh.SetInstanceShaderParameter(RigidRows[0], new Vector4(basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X));
+        mesh.SetInstanceShaderParameter(RigidRows[1], new Vector4(basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y));
+        mesh.SetInstanceShaderParameter(RigidRows[2], new Vector4(basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z));
+    }
+
+    private static void SkinFromBake(MeshInstance3D mesh, RigBake bake, BakedPlayback playback)
+    {
+        mesh.Skin = null;
+        mesh.Skeleton = NoSkeleton;
+        mesh.CustomAabb = bake.MeasureSkinnedBounds(mesh.GetAabb());
+
+        SetBoneFrames(mesh, bake.Texture);
+        playback.Add(mesh);
+    }
+
+    private bool WearMesh(MeshInstance3D mesh, string modelPath, RigEntry rigEntry, RigBake rigBake,
+        BakedPlayback playback)
+    {
+        if (mesh.Skin is not { } skin || _modelFactory.FindRigBake(rigEntry, skin) is not { } skinBake)
+        {
+            Log.Warning($"{mesh.Name} of the part {modelPath} on {_entry.Name} (type {_entry.Id}) has no skin " +
+                        $"that rig {rigEntry.Id} bakes and does not show");
+
             return false;
         }
 
-        for (var bind = 0; bind < rigSkin.GetBindCount(); bind++)
-        {
-            if (partSkin.GetBindName(bind) != rigSkin.GetBindName(bind)
-                || !partSkin.GetBindPose(bind).IsEqualApprox(rigSkin.GetBindPose(bind)))
-            {
-                return false;
-            }
-        }
+        mesh.GetParent().RemoveChild(mesh);
+        mesh.Owner = null;
+        mesh.Transform = rigBake.SkeletonTransform * mesh.Transform;
+
+        SkinFromBake(mesh, skinBake, playback);
+        Root.AddChild(mesh);
 
         return true;
+    }
+
+    private void ShowModel(Node3D model, RigBake bake, BakedPlayback playback)
+    {
+        if (model.GetNodeOrNull<Skeleton3D>(SkeletonName) is { } skeleton)
+        {
+            foreach (var mesh in skeleton.GetChildren().OfType<MeshInstance3D>())
+            {
+                SkinFromBake(mesh, bake, playback);
+            }
+
+            foreach (var attachment in skeleton.GetChildren().OfType<BoneAttachment3D>())
+            {
+                attachment.Free();
+            }
+
+            skeleton.ReplaceBy(new Node3D { Name = skeleton.Name, Transform = skeleton.Transform });
+            skeleton.Free();
+        }
+
+        model.GetNodeOrNull(TopAnimationExtension.AnimationPlayerName)?.Free();
+        Root.AddChild(model);
     }
 
     private void ShowLook(CharacterLook look)
@@ -547,17 +719,25 @@ public class CharacterBody
 
     private void WearSlot(int slot, CharacterLook look)
     {
+        if (!ListWornItems(slot, look).Any(equipped => TryWear(slot, equipped.ItemId, equipped.Slot)))
+        {
+            TakeOff(slot);
+        }
+    }
+
+    private IEnumerable<EquippedItem> ListWornItems(int slot, CharacterLook look)
+    {
         var apparelSlot = slot + ApparelSlotOffset;
 
-        if (TryWear(slot, GetEquipmentAt(look, apparelSlot), apparelSlot)
-            || TryWear(slot, GetEquipmentAt(look, slot), slot)
-            || (slot == HeadSlot && TryWear(slot, look.HairId, slot))
-            || TryWear(slot, GetDefaultItemAt(slot), slot))
+        yield return new EquippedItem(GetEquipmentAt(look, apparelSlot), apparelSlot);
+        yield return new EquippedItem(GetEquipmentAt(look, slot), slot);
+
+        if (slot == HeadSlot)
         {
-            return;
+            yield return new EquippedItem(look.HairId, slot);
         }
 
-        TakeOff(slot);
+        yield return new EquippedItem(GetDefaultItemAt(slot), slot);
     }
 
     private bool TryWear(int partSlot, int itemId, int itemSlot)
@@ -582,6 +762,48 @@ public class CharacterBody
     private int GetHeldItemType(int slot)
     {
         return _heldItems.TryGetValue(slot, out var held) ? held.ItemType : EmptyHandItemType;
+    }
+
+    private PlayedClip? FindPlayed(int action)
+    {
+        return _rigEntry?.FindAction(action, Stance) is { } row
+               && _rigEntry.FindClip(row) is { } clip
+               && FindBakedClip(clip) is { } baked
+            ? new PlayedClip(row, baked)
+            : null;
+    }
+
+    private BakedClip? FindBakedClip(RigClip clip)
+    {
+        if (_bake != null && _bake.Clips.TryGetValue(clip.Name, out var baked))
+        {
+            return baked;
+        }
+
+        Log.Warning($"{_entry.Name} (type {_entry.Id}) has no baked clip {clip.Name} in rig {_rigEntry?.Id}");
+
+        return null;
+    }
+
+    private BakedClip? PlayAnimation(RigClip clip, float blend, float speed)
+    {
+        if (_playback?.AnimationPlayer is not { } player)
+        {
+            return null;
+        }
+
+        var animation = clip.Animation ?? clip.Name;
+
+        if (!player.HasAnimation(animation))
+        {
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no animation {animation} in its driving part");
+
+            return null;
+        }
+
+        player.Play(animation, blend, speed);
+
+        return new BakedClip(0, 1, (float)player.GetAnimation(animation).Length);
     }
 
     private int GetDefaultItemAt(int slot)
@@ -629,7 +851,7 @@ public class CharacterBody
 
     private bool Wear(int slot, string modelPath)
     {
-        if (_rig == null)
+        if (_bake == null || _playback == null || _rigEntry == null)
         {
             Log.Warning($"{_entry.Name} (type {_entry.Id}) has no rig and cannot wear {modelPath}");
 
@@ -641,7 +863,7 @@ public class CharacterBody
             return true;
         }
 
-        if (_modelFactory.InstantiateCharacter(modelPath) is not { } model)
+        if (_modelFactory.InstantiateBaked(modelPath, _rigEntry.SkeletonPath) is not { } model)
         {
             Log.Warning($"the part {modelPath} for slot {slot} of {_entry.Name} (type {_entry.Id}) did not load");
 
@@ -650,12 +872,9 @@ public class CharacterBody
 
         TakeOff(slot);
 
-        var meshes = FindPartMeshes(model);
-
-        foreach (var mesh in meshes)
-        {
-            BindToSkeleton(mesh, _rig);
-        }
+        var meshes = FindPartMeshes(model)
+            .Where(mesh => WearMesh(mesh, modelPath, _rigEntry, _bake, _playback))
+            .ToList();
 
         model.Free();
 
@@ -673,6 +892,7 @@ public class CharacterBody
 
         foreach (var mesh in part.Meshes)
         {
+            _playback?.Remove(mesh);
             mesh.GetParent().RemoveChild(mesh);
             mesh.Free();
         }
@@ -691,7 +911,14 @@ public class CharacterBody
             return true;
         }
 
-        if (_modelFactory.Instantiate(modelPath) is not { } model)
+        if (_bake == null || _playback == null || _rigEntry == null)
+        {
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no rig and cannot hold {modelPath}");
+
+            return false;
+        }
+
+        if (_modelFactory.InstantiateBaked(modelPath, _rigEntry.SkeletonPath) is not { } model)
         {
             Log.Warning($"the held item {modelPath} for slot {slot} of {_entry.Name} (type {_entry.Id}) " +
                         "did not load");
@@ -701,16 +928,43 @@ public class CharacterBody
 
         Release(slot);
 
-        var held = new HeldItem(modelPath, itemType, model);
+        var itemDummies = new Dictionary<uint, Transform3D>();
 
-        if (!Attach(slot, held))
+        foreach (var itemDummy in new[] { GripDummy, BackHangDummy })
         {
-            model.Free();
+            if (model.GetNodeOrNull<Node3D>(Naming.Dummy(itemDummy)) is { } node)
+            {
+                itemDummies[itemDummy] = node.Transform;
+            }
+        }
+
+        var meshes = model.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().ToList();
+        var fromModel = meshes.Select(mesh => MeasureRelative(mesh, model)).ToList();
+
+        foreach (var mesh in meshes)
+        {
+            mesh.Transform = MeasureRelative(mesh.GetParent<Node3D>(), model).AffineInverse();
+            SetBoneFrames(mesh, _bake.Texture);
+            _playback.Add(mesh);
+        }
+
+        foreach (var node in model.FindChildren(DummyPattern, owned: false))
+        {
+            node.Free();
+        }
+
+        model.GetNodeOrNull(TopAnimationExtension.AnimationPlayerName)?.Free();
+        model.Transform = _bake.SkeletonTransform;
+        Root.AddChild(model);
+
+        _heldItems[slot] = new HeldItem(modelPath, itemType, model, meshes, fromModel, itemDummies);
+
+        if (!Attach(slot, _heldItems[slot]))
+        {
+            Release(slot);
 
             return false;
         }
-
-        _heldItems[slot] = held;
 
         return true;
     }
@@ -718,20 +972,28 @@ public class CharacterBody
     private bool Attach(int slot, HeldItem held)
     {
         var attachment = SelectAttachment(slot, held.ItemType);
-        var dummyName = Naming.Dummy(attachment.CharacterDummy);
 
-        if (Root.FindChild(dummyName, recursive: true, owned: false) is not Node3D dummy)
+        if (_bake == null || !_bake.Dummies.TryGetValue(attachment.CharacterDummy, out var dummy))
         {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no {dummyName} to hold {held.ModelPath}");
+            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no {Naming.Dummy(attachment.CharacterDummy)} " +
+                        $"to hold {held.ModelPath}");
 
             return false;
         }
 
-        held.Model.GetParent()?.RemoveChild(held.Model);
-        held.Model.Transform = held.Model.GetNodeOrNull<Node3D>(Naming.Dummy(attachment.ItemDummy)) is { } itemDummy
-            ? itemDummy.Transform.AffineInverse()
+        var fromDummy = held.ItemDummies.TryGetValue(attachment.ItemDummy, out var itemDummy)
+            ? itemDummy.Inverse()
             : Transform3D.Identity;
-        dummy.AddChild(held.Model);
+
+        for (var index = 0; index < held.Meshes.Count; index++)
+        {
+            var mesh = held.Meshes[index];
+
+            mesh.CustomAabb = _bake.MeasureRigidBounds(dummy.BoneOffset * fromDummy * held.FromModel[index],
+                mesh.GetAabb());
+            mesh.SetInstanceShaderParameter(RigidBind, dummy.Bind);
+            SetRigidRows(mesh, dummy.BindOffset * fromDummy * held.FromModel[index]);
+        }
 
         return true;
     }
@@ -752,118 +1014,39 @@ public class CharacterBody
             return;
         }
 
+        foreach (var mesh in held.Meshes)
+        {
+            _playback?.Remove(mesh);
+        }
+
         held.Model.GetParent().RemoveChild(held.Model);
         held.Model.Free();
     }
 
-    private void LoadClips(IEnumerable<int> actions)
-    {
-        if (_rigEntry == null)
-        {
-            return;
-        }
-
-        var stance = Stance;
-
-        foreach (var action in actions)
-        {
-            if (_rigEntry.FindClip(action, stance) is { } clip)
-            {
-                AddAnimation(clip);
-            }
-        }
-    }
-
-    private void Play(RigAction action, RigClip clip, PlayMode mode, float blend, float speed)
-    {
-        if (_animationPlayer == null)
-        {
-            _action = action;
-            _clip = clip;
-            _animationName = null;
-            _mode = mode;
-            _speed = speed;
-
-            return;
-        }
-
-        if (AddAnimation(clip) is not { } animationName)
-        {
-            return;
-        }
-
-        var isContinued = _action?.Id == action.Id
-                          && _animationName == animationName
-                          && _animationPlayer.IsPlaying();
-        var isSpeedChanged = speed != _speed;
-
-        _action = action;
-        _clip = clip;
-        _animationName = animationName;
-        _mode = mode;
-        _speed = speed;
-
-        if (isContinued)
-        {
-            if (isSpeedChanged)
-            {
-                _animationPlayer.Play(animationName, customBlend: 0, customSpeed: speed);
-            }
-
-            return;
-        }
-
-        _animationPlayer.Play(animationName, blend, speed);
-        _position = 0;
-        _animationPlayer.Seek(0, update: true);
-        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.Begin);
-    }
-
-    private CharacterBody DriveWithRootPlayer()
-    {
-        DriveWith(Root.GetNodeOrNull<AnimationPlayer>(TopAnimationExtension.AnimationPlayerName)
-                  ?? AddAnimationPlayer(Root));
-
-        return this;
-    }
-
     private void DriveWith(AnimationPlayer? player)
     {
-        if (player == _animationPlayer)
+        if (_playback == null || _playback.AnimationPlayer == player)
         {
             return;
         }
 
-        if (_animationPlayer != null)
+        _playback.AnimationPlayer = player;
+
+        if (player != null)
         {
-            _animationPlayer.MixerApplied -= AdvancePlayback;
-            _animationPlayer.AnimationFinished -= FinishPlayback;
+            player.CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual;
         }
 
-        _animationPlayer = player;
-
-        if (player == null)
+        if (_playing is { } playing)
         {
-            return;
-        }
-
-        if (!player.HasAnimationLibrary(ClipLibraryName))
-        {
-            player.AddAnimationLibrary(ClipLibraryName, _clips);
-        }
-
-        player.MixerApplied += AdvancePlayback;
-        player.AnimationFinished += FinishPlayback;
-
-        if (_action != null && _clip != null)
-        {
-            Play(_action, _clip, _mode, 0f, _speed);
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed);
         }
     }
 
     private RigidPart? LoadRigidPart(int slot, string modelPath, bool isDriving)
     {
-        if (_modelFactory.InstantiateCharacter(modelPath) is not { } root)
+        if ((isDriving ? _modelFactory.InstantiateCharacter(modelPath) : _modelFactory.Instantiate(modelPath))
+            is not { } root)
         {
             Log.Warning($"the part {modelPath} for slot {slot} of {_entry.Name} (type {_entry.Id}) did not load");
 
@@ -872,11 +1055,6 @@ public class CharacterBody
 
         var node = root.GetChildren().OfType<Node3D>().FirstOrDefault(child => Naming.IsGeometry(child.Name)) ?? root;
         var player = root.GetNodeOrNull<AnimationPlayer>(TopAnimationExtension.AnimationPlayerName);
-
-        if (!isDriving && player != null)
-        {
-            PlayOverAndOver(player);
-        }
 
         return new RigidPart(modelPath, root, node, player);
     }
@@ -900,95 +1078,6 @@ public class CharacterBody
         }
     }
 
-    private string? AddAnimation(RigClip clip)
-    {
-        if (_animationPlayer == null)
-        {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no part that plays actions and plays no {clip.Name}");
-
-            return null;
-        }
-
-        var animation = clip.Animation ?? clip.Name;
-
-        if (clip.FilePath == null || clip.FilePath == _contentPath)
-        {
-            if (_animationPlayer.HasAnimation(animation))
-            {
-                return animation;
-            }
-
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) has no animation {animation} in {_contentPath}");
-
-            return null;
-        }
-
-        var animationName = $"{ClipLibraryName}/{clip.Name}";
-
-        if (_clips.HasAnimation(clip.Name))
-        {
-            return animationName;
-        }
-
-        if (_modelFactory.LoadAnimation(clip.FilePath, animation) is not { } loaded)
-        {
-            Log.Warning($"{_entry.Name} (type {_entry.Id}) found no animation {animation} in {clip.FilePath}");
-
-            return null;
-        }
-
-        _clips.AddAnimation(clip.Name, loaded);
-
-        return animationName;
-    }
-
-    private void AdvancePlayback()
-    {
-        if (_action is not { } action || _animationName is not { } animationName
-            || _animationPlayer?.CurrentAnimation != animationName)
-        {
-            return;
-        }
-
-        var from = _position;
-
-        _position = _animationPlayer.CurrentAnimationPosition;
-        FireEventsBetween(action, from, _position);
-    }
-
-    private void FinishPlayback(StringName animationName)
-    {
-        if (_action is not { } action || _animationName != animationName.ToString())
-        {
-            return;
-        }
-
-        var from = _position;
-
-        _position = 0;
-        FireEventsBetween(action, from, double.PositiveInfinity);
-        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.End);
-
-        if (_action != action || _mode != PlayMode.Loop || _animationPlayer == null || _animationPlayer.IsPlaying())
-        {
-            return;
-        }
-
-        _animationPlayer.Play(animationName, customSpeed: _speed);
-        Fire(action, Top.Contracts.Tables.Rigs.AnimationEvent.Begin);
-    }
-
-    private void FireEventsBetween(RigAction action, double from, double to)
-    {
-        foreach (var animationEvent in action.Events ?? [])
-        {
-            if (animationEvent.Time >= from && animationEvent.Time < to)
-            {
-                Fire(action, animationEvent.Name);
-            }
-        }
-    }
-
     private void Fire(RigAction action, string name)
     {
         AnimationEvent?.Invoke(action.Id, name);
@@ -1002,11 +1091,16 @@ public class CharacterBody
         }
     }
 
-    private record Rig(Skeleton3D Skeleton, Skin Skin);
+    private record EquippedItem(int ItemId, int Slot);
 
     private record Part(string ModelPath, IReadOnlyList<MeshInstance3D> Meshes);
 
-    private record HeldItem(string ModelPath, int ItemType, Node3D Model);
+    private record HeldItem(string ModelPath, int ItemType, Node3D Model, IReadOnlyList<MeshInstance3D> Meshes,
+        IReadOnlyList<Transform3D> FromModel, IReadOnlyDictionary<uint, Transform3D> ItemDummies);
+
+    private record PlayedClip(RigAction Action, BakedClip Clip);
+
+    private record Playing(int Action, PlayMode Mode, float Speed);
 
     private record Attachment(uint CharacterDummy, uint ItemDummy);
 

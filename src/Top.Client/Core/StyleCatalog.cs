@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Top.Client.Features.Characters;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -70,6 +71,7 @@ public static class StyleCatalog
         ServerLineStyle.Build,
         CharacterSelectStyle.Build,
         StandNameplateStyle.Build,
+        NameplateStyle.Build,
         InventoryWindowStyle.Build,
         BagUnlockFormStyle.Build,
         ItemCellStyle.Build,

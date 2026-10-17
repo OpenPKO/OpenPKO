@@ -31,7 +31,7 @@ the server to the same version.
 
 ## Launch profile
 
-In a debug build, a launch profile logs in and enters the world as a named character, with no clicks. A profile is
+In a debug build, or in a release export started with `--debug-mode`, a launch profile logs in and enters the world as a named character, with no clicks. A profile is
 `%APPDATA%\Godot\app_userdata\Top.Client\launch_profiles\<name>.json`, outside the repo:
 
 ```json
@@ -39,10 +39,44 @@ In a debug build, a launch profile logs in and enters the world as a named chara
 ```
 
 - Shell: `<godot> --path src/Top.Client -- --launch-profile <name>`.
+- Release export: `artifacts/Top.Client.exe -- --debug-mode --launch-profile <name>`.
 - Editor: `project_run`, then `game_eval` with `get_node("/root/App").StartProfileLaunch("<name>")` at the main menu.
   Do not await in that eval: the scene change removes the eval node and stops the game at a debugger break.
 
 A failure logs `launch profile failed: <reason>` and shows the main menu.
+
+## Release export
+
+The `Windows Release` preset exports the client to `artifacts/Top.Client.exe`, next to `artifacts/content`:
+
+```sh
+"$GODOT_BIN" --headless --path src/Top.Client --export-release "Windows Release"
+```
+
+## Crowd benchmark
+
+Runs in a release export with `--debug-mode`, after the launch profile enters the world, then quits. Give the shell a
+timeout: a failed launch profile does not quit. Measure with the window in focus, vsync off, on mains power.
+
+```sh
+artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark count=300,seed=1,area=square,walkers=50
+```
+
+| Setting   | Default  | Values                  |
+| --------- | -------- | ----------------------- |
+| `count`   | `300`    | 0 or more characters    |
+| `seed`    | `1`      | any integer             |
+| `area`    | `square` | `square` or `circle`    |
+| `radius`  | `20`     | circle radius in m, > 0 |
+| `walkers` | `50`     | percent, 0 to 100       |
+
+Steps: `Spawn` (until the last body shows), `Idle` (60 s), `SecondIdle` (60 s), `NamesHeld` (10 s, Shift held),
+`NamesReleased` (1 frame), `LookChange` (20 characters change in one frame to item models that no crowd character
+and not the player wears or has as a default, until the last new look shows). Each step logs a `crowd benchmark <step>` row that ends with the step
+time in s. Each frame over 33 ms logs a `crowd benchmark slow frame <step>` row.
+
+In a slow frame row, "after draw" includes the next frame's `process_frame` handlers (animation clock), and GPU time
+is from a frame some frames earlier.
 
 ## Top.Client.Cli
 

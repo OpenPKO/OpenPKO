@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Characters;
@@ -35,6 +36,8 @@ public partial class CharacterStand : StaticBody3D
 
     private float _headHeight;
 
+    private uint _layers = DefaultLayers;
+
     [Export] public MeshInstance3D Placeholder { get; set; } = null!;
 
     [Export] public CollisionShape3D Shape { get; set; } = null!;
@@ -50,6 +53,7 @@ public partial class CharacterStand : StaticBody3D
     [Export] public float PoseBlendSeconds { get; set; } = 0.17f;
 
     public bool IsOccupied { get; private set; }
+
 
     public override void _Ready()
     {
@@ -92,11 +96,13 @@ public partial class CharacterStand : StaticBody3D
 
         // TODO: Carry the weapons on the back dummies, as the original does out of fight, when characters get a
         // fight state.
-        _body = CharacterBody.Load(entry, characterSlot.Look, modelFactory, rigTable, itemTable);
+        var body = CharacterBody.Load(entry, characterSlot.Look, modelFactory, rigTable, itemTable);
 
-        AddChild(_body.Root);
+        _body = body;
+        body.Shown += () => TintBody(body);
 
-        _body.PreloadActions(WaitingAction, ShowAction);
+        AddChild(body.Root);
+
         _body.PlayAction(WaitingAction, PlayMode.Loop);
 
         Shape.Shape = new CapsuleShape3D
@@ -187,9 +193,21 @@ public partial class CharacterStand : StaticBody3D
         _body = null;
     }
 
+    private void TintBody(CharacterBody body)
+    {
+        if (body != _body)
+        {
+            return;
+        }
+
+        DuplicateMeshesAndMaterials(body.Root);
+        ApplyLighting(_skin.AlbedoColor, _layers);
+    }
+
     private void ApplyLighting(Color tint, uint layers)
     {
         _skin.AlbedoColor = tint;
+        _layers = layers;
 
         if (_body == null)
         {
@@ -202,7 +220,58 @@ public partial class CharacterStand : StaticBody3D
                      .OfType<GeometryInstance3D>())
         {
             geometry.Layers = layers;
-            geometry.SetInstanceShaderParameter(AmbientTint, ambientTint);
+
+            if (geometry is MeshInstance3D { Mesh: { } mesh })
+            {
+                SetAmbientTint(mesh, ambientTint);
+            }
+        }
+    }
+
+    private static void DuplicateMeshesAndMaterials(Node root)
+    {
+        var materialCopies = new Dictionary<Material, Material>();
+
+        foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), owned: false)
+                     .OfType<MeshInstance3D>()
+                     .Where(candidate => candidate.Mesh != null))
+        {
+            var mesh = (Mesh)instance.Mesh.Duplicate();
+
+            for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+            {
+                if (mesh.SurfaceGetMaterial(surface) is not { } material)
+                {
+                    continue;
+                }
+
+                if (!materialCopies.TryGetValue(material, out var copy))
+                {
+                    copy = (Material)material.Duplicate();
+                    materialCopies[material] = copy;
+                }
+
+                mesh.SurfaceSetMaterial(surface, copy);
+            }
+
+            instance.Mesh = mesh;
+        }
+
+        // The material animation players cached the shared materials when the body entered the tree.
+        foreach (var mixer in root.FindChildren("*", nameof(AnimationMixer), owned: false).OfType<AnimationMixer>())
+        {
+            mixer.ClearCaches();
+        }
+    }
+
+    private static void SetAmbientTint(Mesh mesh, Vector3 tint)
+    {
+        for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+        {
+            if (mesh.SurfaceGetMaterial(surface) is ShaderMaterial material)
+            {
+                material.SetShaderParameter(AmbientTint, tint);
+            }
         }
     }
 

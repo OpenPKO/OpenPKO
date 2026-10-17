@@ -5,6 +5,10 @@ namespace Top.Legacy.MindPower.Geometry
     /// </summary>
     public static class FvfFlags
     {
+        public const uint PositionMask = 16398;
+        public const uint XyzB2 = 8;
+        public const uint XyzB3 = 10;
+        public const uint XyzB4 = 12;
         public const uint Normal = 16;
         public const uint Diffuse = 64;
         public const uint TexMask = 3840;

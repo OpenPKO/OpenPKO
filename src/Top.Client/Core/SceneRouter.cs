@@ -8,7 +8,6 @@ using Top.Client.Messages;
 using Top.Client.Tools;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.Core;
@@ -20,7 +19,6 @@ public class SceneRouter(
     IServerConnection connection,
     ServerContent content,
     WorldCursorService worldCursorService,
-    ActiveTheme activeTheme,
     Localizer localizer)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
@@ -63,8 +61,7 @@ public class SceneRouter(
     public void GoToWorld(WorldPayload payload)
     {
         GoTo<WorldScene>(WorldScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, activeTheme,
-                localizer));
+            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer));
     }
 
     public void LeaveServer()

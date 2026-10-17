@@ -77,9 +77,11 @@ public class ProfileLauncherTests
 
         _session = new Session();
         var serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+
+        StartNavy();
+
         var router = new SceneRouter(_tree, serverStore, _session, _connection,
-            TestContent.ServerContent, new WorldCursorService(new CursorSkin()),
-            StartNavy(), new Localizer("en"));
+            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"));
 
         _launcher = new ProfileLauncher(_connection, _session, router);
     }
@@ -204,13 +206,9 @@ public class ProfileLauncherTests
         AssertThat(_connection.Sent.OfType<LogInCommand>().Count()).IsEqual(2);
     }
 
-    private static ActiveTheme StartNavy()
+    private static void StartNavy()
     {
-        var activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
-
-        activeTheme.Start(ThemeLibrary.NavyId);
-
-        return activeTheme;
+        new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
     }
 
     private static LoginSucceededEvent CreateLoginReply(params string[] characterNames)

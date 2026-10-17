@@ -8,8 +8,15 @@
 //   TOP_SRC_COLOR    the source colour enters the blend scaled by itself
 //   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB
 //   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform
+//   TOP_SKINNED      the vertex shader skins the mesh from baked clips
+//   TOP_RIGID        the vertex shader moves the mesh with one bind of baked clips
+//   TOP_LOOPED       the vertex shader skins the mesh from baked clips that loop
 
 #include "res://Rendering/Assets/Color.gdshaderinc"
+
+#if defined(TOP_SKINNED) || defined(TOP_RIGID) || defined(TOP_LOOPED)
+#include "res://Rendering/Assets/Skinning.gdshaderinc"
+#endif
 
 uniform sampler2D base_map : filter_linear_mipmap, repeat_enable;
 uniform float alpha_cutoff = 0.5;
@@ -22,7 +29,7 @@ global uniform vec3 ambient_sky_color;
 global uniform vec3 ambient_horizon_color;
 global uniform vec3 ambient_ground_color;
 
-instance uniform vec3 ambient_tint = vec3(1.0);
+uniform vec3 ambient_tint = vec3(1.0);
 
 varying vec3 world_normal;
 #endif
@@ -43,6 +50,30 @@ vec3 add_in_srgb(vec2 frame_uv, vec3 source) {
 #endif
 
 void vertex() {
+#ifdef TOP_SKINNED
+	mat4 skinning = sample_pose(int(BONE_INDICES.x)) * BONE_WEIGHTS.x
+			+ sample_pose(int(BONE_INDICES.y)) * BONE_WEIGHTS.y
+			+ sample_pose(int(BONE_INDICES.z)) * BONE_WEIGHTS.z
+			+ sample_pose(int(BONE_INDICES.w)) * BONE_WEIGHTS.w;
+#endif
+
+#ifdef TOP_RIGID
+	mat4 skinning = sample_pose(rigid_bind) * rows_to_matrix(rigid_row0, rigid_row1, rigid_row2);
+#endif
+
+#ifdef TOP_LOOPED
+	float phase = measure_phase(MODEL_MATRIX[3].xyz);
+	mat4 skinning = sample_loop(int(BONE_INDICES.x), phase) * BONE_WEIGHTS.x
+			+ sample_loop(int(BONE_INDICES.y), phase) * BONE_WEIGHTS.y
+			+ sample_loop(int(BONE_INDICES.z), phase) * BONE_WEIGHTS.z
+			+ sample_loop(int(BONE_INDICES.w), phase) * BONE_WEIGHTS.w;
+#endif
+
+#if defined(TOP_SKINNED) || defined(TOP_RIGID) || defined(TOP_LOOPED)
+	VERTEX = (skinning * vec4(VERTEX, 1.0)).xyz;
+	NORMAL = normalize(mat3(skinning) * NORMAL);
+#endif
+
 #ifndef TOP_UNLIT
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
 #endif

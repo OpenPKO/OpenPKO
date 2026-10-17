@@ -25,17 +25,15 @@ public partial class Character : Node3D
 
     private const int FightRunAction = 6;
 
-    private const int DeathAction = 17;
-
     private CharacterBody _body = null!;
-
-    private Nameplate _nameplate = null!;
 
     private ShipTable _shipTable = null!;
 
     private ShipPartTable _shipPartTable = null!;
 
     private MapGrid _mapGrid = null!;
+
+    private NameplateLayer _nameplates = null!;
 
     private bool _isInFight = true;
 
@@ -44,27 +42,37 @@ public partial class Character : Node3D
     [Signal]
     public delegate void AnimationEventEventHandler(int action, string name);
 
+    [Signal]
+    public delegate void BodyShownEventHandler();
+
+    [Signal]
+    public delegate void LookShownEventHandler();
+
     public CharacterState State { get; private set; } = null!;
 
     public CharacterEntry Entry { get; private set; } = null!;
 
     public CharacterMotion Motion { get; private set; } = null!;
 
+    public Nameplate Nameplate { get; private set; } = null!;
+
     public float HeightOffset { get; set; }
+
+    public bool IsBodyShown => _body.IsShown;
 
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         RigTable rigTable, ItemTable itemTable, ShipTable shipTable,
-        ShipPartTable shipPartTable, MapGrid mapGrid, Nameplate nameplate)
+        ShipPartTable shipPartTable, MapGrid mapGrid, NameplateLayer nameplates, CharacterState player)
     {
         var character = new Character
         {
             Name = state.WorldId.ToString(),
             State = state,
             Entry = entry,
-            _nameplate = nameplate,
             _shipTable = shipTable,
             _shipPartTable = shipPartTable,
             _mapGrid = mapGrid,
+            _nameplates = nameplates,
         };
 
         character._body = character.LoadBody(modelFactory, rigTable, itemTable);
@@ -73,11 +81,14 @@ public partial class Character : Node3D
             character.EmitSignal(SignalName.AnimationEvent, action, name);
         character.AddChild(character._body.Root);
 
-        nameplate.Position = Vector3.Up * entry.Size.Height;
-        character.AddChild(nameplate);
+        character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
 
         character.Motion = CharacterMotion.Create(character, mapGrid);
         character.AddChild(character.Motion);
+
+        character._body.Shown += character.ShowNameplate;
+        character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
+        character._body.LookShown += () => character.EmitSignal(SignalName.LookShown);
 
         return character;
     }
@@ -85,7 +96,6 @@ public partial class Character : Node3D
     public override void _Ready()
     {
         CheckFightZone();
-        _body.PreloadActions(SelectPose(WaitingAction), SelectPose(RunAction), DeathAction);
         PlayAction(WaitingAction, PlayMode.Loop);
     }
 
@@ -116,6 +126,11 @@ public partial class Character : Node3D
         {
             PlayAction(playing.Action, playing.Mode, playing.Blend, playing.Speed);
         }
+    }
+
+    public Transform3D? GetDummyTransform(uint dummyId)
+    {
+        return _body.GetDummyTransform(dummyId);
     }
 
     public void ChangeLook(CharacterLook look)
@@ -154,19 +169,14 @@ public partial class Character : Node3D
             MoveSpeed = changed.MoveSpeed ?? State.MoveSpeed,
         };
 
-        _nameplate.ChangeCharacter(State);
+        Nameplate.ChangeCharacter(State);
     }
 
     public void ChangeTeamLeader(uint teamLeaderId)
     {
         State = State with { TeamLeaderId = teamLeaderId };
 
-        _nameplate.ChangeCharacter(State);
-    }
-
-    public void ChangePlayer(CharacterState player)
-    {
-        _nameplate.ChangePlayer(player);
+        Nameplate.ChangeCharacter(State);
     }
 
     public void ChangeShipLook(ShipLook look)
@@ -179,6 +189,16 @@ public partial class Character : Node3D
         }
 
         _body.ShowParts(SelectShipParts(look));
+    }
+
+    private void ShowNameplate()
+    {
+        Nameplate.IsBodyShown = true;
+
+        if (IsInsideTree())
+        {
+            _nameplates.Move(Nameplate);
+        }
     }
 
     private int SelectPose(int action)

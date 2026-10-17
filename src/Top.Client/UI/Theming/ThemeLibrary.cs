@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Top.Client.Core;
 using Top.Content;
 using Top.Logging;
 
@@ -18,11 +19,7 @@ public class ThemeLibrary(IContentSource source)
 
     private const string BaseThemePath = ThemeFolder + "/base/theme.json";
 
-    // TODO: this reads res:// with System.IO, so it works only in the source checkout. An exported build keeps res://
-    // inside the .pck, so it has no themes, custom cursors or nameplate font. Before the first export, read through an
-    // IContentSource on Godot FileAccess and add the theme folders to the export filter.
-    public static ThemeLibrary BuiltIn { get; } =
-        new ThemeLibrary(new FolderContentSource(ProjectSettings.GlobalizePath(ThemeFolder)));
+    public static ThemeLibrary BuiltIn { get; } = new ThemeLibrary(new ResourceContentSource(ThemeFolder));
 
     public async Task<IReadOnlyList<ResolvedTheme>> LoadAll()
     {

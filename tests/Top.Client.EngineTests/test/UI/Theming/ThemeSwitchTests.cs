@@ -29,6 +29,14 @@ public class ThemeSwitchTests
 
     private static readonly Color ContrastColor = Color.FromHtml("#ff00ff");
 
+    private static readonly StringName FontColorName = "font_color";
+
+    private static readonly StringName FontOutlineColorName = "font_outline_color";
+
+    private static readonly StringName FontName = "font";
+
+    private static readonly StringName PanelName = "panel";
+
     private ActiveTheme _activeTheme = null!;
 
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
@@ -73,18 +81,21 @@ public class ThemeSwitchTests
         var nameplate = AddNameplate();
         var navy = _activeTheme.Context!;
 
-        AssertThat(nameplate.NameLabel.Modulate).IsEqual(navy.Get(ThemeRegistry.WorldText));
-        AssertThat(nameplate.HealthFill.Modulate).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
+        await WaitForFrame();
+
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldText));
+        AssertThat(nameplate.HealthFill.Color).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
 
         await _activeTheme.Select(ContrastId);
+        await WaitForFrame();
 
-        AssertThat(nameplate.NameLabel.Modulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.NameLabel.OutlineModulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.GuildLabel.Modulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.HealthBar.Modulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.HealthFill.Modulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.HealthLabel.Modulate).IsEqual(ContrastColor);
-        AssertThat(nameplate.NameLabel.Font)
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontOutlineColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
+        AssertThat(((StyleBoxFlat)nameplate.HealthBar.GetThemeStylebox(PanelName)).BgColor).IsEqual(ContrastColor);
+        AssertThat(nameplate.HealthFill.Color).IsEqual(ContrastColor);
+        AssertThat(nameplate.HealthLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.NameLabel.GetThemeFont(FontName))
             .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.World, FontWeight.Regular));
     }
 
@@ -173,14 +184,14 @@ public class ThemeSwitchTests
 
     private Nameplate AddNameplate()
     {
-        var camera = AutoFree(new Camera3D())!;
+        var target = AutoFree(new Node3D())!;
         var nameplate = AutoFree(GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn").Instantiate<Nameplate>())!;
         var character = new CharacterState(1, CharacterControlType.Player, 1, "Tester", System.Numerics.Vector2.Zero, 0,
             0, 0, 0, "Guild", string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
 
-        Tree.Root.AddChild(camera);
+        Tree.Root.AddChild(target);
 
-        nameplate.Setup(camera, new InputGate(), _activeTheme, new Localizer("en"), character, character);
+        nameplate.Setup(new Localizer("en"), target, 0f, character, new NameplateRule(character, false, false));
 
         Tree.Root.AddChild(nameplate);
 

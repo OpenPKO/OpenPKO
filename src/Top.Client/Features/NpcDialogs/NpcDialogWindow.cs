@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Quests;
 using Top.Client.Messages.NpcDialog.Data;
@@ -114,7 +115,7 @@ public partial class NpcDialogWindow : WindowFrame
 
         if (_isQuestPageShown)
         {
-            if (!received.IsActionPressed("ui_accept"))
+            if (!received.IsActionPressed(InputActionName.Accept))
             {
                 return;
             }
@@ -125,15 +126,15 @@ public partial class NpcDialogWindow : WindowFrame
         {
             return;
         }
-        else if (received.IsActionPressed("ui_up"))
+        else if (received.IsActionPressed(InputActionName.Up))
         {
             EmitSignal(SignalName.FocusMoveRequested, -1);
         }
-        else if (received.IsActionPressed("ui_down"))
+        else if (received.IsActionPressed(InputActionName.Down))
         {
             EmitSignal(SignalName.FocusMoveRequested, 1);
         }
-        else if (received.IsActionPressed("ui_accept") && _hasFocusedRow)
+        else if (received.IsActionPressed(InputActionName.Accept) && _hasFocusedRow)
         {
             EmitSignal(SignalName.FocusedRowSelectRequested);
         }

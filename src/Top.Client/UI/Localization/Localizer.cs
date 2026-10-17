@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Godot;
+using Top.Client.Core;
 using Top.Content;
 using Top.Logging;
 
@@ -19,8 +20,7 @@ public partial class Localizer
 
     private const string OtherCategory = "other";
 
-    private static readonly IContentSource Source =
-        new FolderContentSource(ProjectSettings.GlobalizePath("res://UI/Localization"));
+    private static readonly IContentSource Source = new ResourceContentSource("res://UI/Localization");
 
     private static readonly IReadOnlyDictionary<string, object> EmptyArguments = new Dictionary<string, object>();
 

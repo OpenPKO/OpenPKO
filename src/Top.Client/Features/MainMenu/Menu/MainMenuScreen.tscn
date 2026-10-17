@@ -91,3 +91,6 @@ text = "Exit"
 uppercase = true
 metadata/text_key = "main-menu.menu.exit"
 
+[editable path="Block/Items/Online"]
+[editable path="Block/Items/Settings"]
+[editable path="Block/Items/Exit"]

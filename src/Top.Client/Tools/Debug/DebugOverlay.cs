@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Messages;
+using Top.Client.Tools.Debug.Crowd;
 using Top.Client.Tools.Debug.Languages;
 using Top.Client.Tools.Debug.MapOverlays;
 using Top.Client.Tools.Debug.Packets;
@@ -22,6 +23,8 @@ public partial class DebugOverlay : CanvasLayer
     private readonly DebugMenu _menu = new DebugMenu();
 
     private DebugFeature[] _features = [];
+
+    private CrowdFeature _crowdFeature = null!;
 
     private IServerConnection _connection = null!;
 
@@ -50,6 +53,8 @@ public partial class DebugOverlay : CanvasLayer
 
         var serverPathRecorder = new ServerPathRecorder(_connection, TimeProvider.System);
 
+        _crowdFeature = new CrowdFeature(this);
+
         _features =
         [
             new FpsLabelFeature(this),
@@ -57,6 +62,7 @@ public partial class DebugOverlay : CanvasLayer
             new PacketLogFeature(this, PacketLog),
             new ServerPathFeature(this, serverPathRecorder, ServerPathScope.Player),
             new ServerPathFeature(this, serverPathRecorder, ServerPathScope.OtherCharacters),
+            _crowdFeature,
             new MapOverlayFeature("Cell grid", (grid, _) => new CellGridMeshBuilder(grid)),
             new MapOverlayFeature("Cell height colour", (grid, _) => new CellHeightMeshBuilder(grid)),
             new MapOverlayFeature("Blocked cells", (grid, walkability) => new BlockedCellMeshBuilder(grid, walkability))
@@ -100,6 +106,11 @@ public partial class DebugOverlay : CanvasLayer
         {
             _menu.Refresh(scene);
         }
+    }
+
+    public void RunCrowdBenchmarkOnWorldEntry(CrowdSettings settings)
+    {
+        _crowdFeature.RunBenchmarkOnWorldEntry(settings);
     }
 
     public void AddWindow(DebugWindow window)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.UI.Localization;
 
@@ -43,7 +44,7 @@ public partial class StepBlock : VBoxContainer
 
     public override void _Input(InputEvent inputEvent)
     {
-        if (!inputEvent.IsActionPressed("ui_cancel"))
+        if (!inputEvent.IsActionPressed(InputActionName.Cancel))
         {
             return;
         }
@@ -55,7 +56,7 @@ public partial class StepBlock : VBoxContainer
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (!inputEvent.IsActionPressed("ui_accept"))
+        if (!inputEvent.IsActionPressed(InputActionName.Accept))
         {
             return;
         }

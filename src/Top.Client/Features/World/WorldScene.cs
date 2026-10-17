@@ -33,7 +33,6 @@ using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Events;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.Characters;
@@ -95,8 +94,6 @@ public partial class WorldScene : Node
 
     private WorldCursorService _worldCursorService = null!;
 
-    private ActiveTheme _activeTheme = null!;
-
     private Localizer _localizer = null!;
 
     private FloatingOrigin _floatingOrigin = null!;
@@ -131,7 +128,7 @@ public partial class WorldScene : Node
 
     [Export] public PlayerController PlayerController { get; set; } = null!;
 
-    [Export] public PackedScene NameplateScene { get; set; } = null!;
+    [Export] public NameplateLayer Nameplates { get; set; } = null!;
 
     [Export] public HudScreen Hud { get; set; } = null!;
 
@@ -143,9 +140,10 @@ public partial class WorldScene : Node
 
     public Walkability? Walkability => _walkability;
 
+    public CharacterRegistry CharacterRegistry => _characterRegistry;
+
     public void Setup(Session session, IServerConnection connection, ServerContent content,
-        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, ActiveTheme activeTheme,
-        Localizer localizer)
+        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer)
     {
         _session = session;
         _connection = connection;
@@ -153,7 +151,6 @@ public partial class WorldScene : Node
         _router = router;
         _payload = payload;
         _worldCursorService = worldCursorService;
-        _activeTheme = activeTheme;
         _localizer = localizer;
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
@@ -253,7 +250,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        if (inputEvent.IsActionPressed("ui_cancel"))
+        if (inputEvent.IsActionPressed(InputActionName.Cancel))
         {
             GetViewport().SetInputAsHandled();
 
@@ -486,11 +483,14 @@ public partial class WorldScene : Node
         _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
         _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
 
-        _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
-            _characterTable, _content.ModelFactory, _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid,
-            _localizer);
+        Nameplates.Setup(Camera, _inputGate, _localizer);
 
-        PlacePlayer(entered);
+        _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
+            _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid);
+
+        var player = PlacePlayer(entered);
+
+        await WaitForBody(player, cancellationToken);
 
         LoadingScreen.Finish();
     }
@@ -531,7 +531,7 @@ public partial class WorldScene : Node
         }
     }
 
-    private void PlacePlayer(MapEnteredEvent entered)
+    private Character PlacePlayer(MapEnteredEvent entered)
     {
         _inventory.Load(entered);
 
@@ -560,6 +560,24 @@ public partial class WorldScene : Node
         Log.Info($"entered {Map.Entry.DisplayName} ({Map.Entry.Name}) at ({entered.Character.Position.X} m, "
                  + $"{entered.Character.Position.Y} m) facing {entered.Character.Angle} as {entered.Character.Name}, "
                  + $"standing at {player.Position}");
+
+        return player;
+    }
+
+    private static async Task WaitForBody(Character character, CancellationToken cancellationToken)
+    {
+        if (character.IsBodyShown)
+        {
+            return;
+        }
+
+        var shown = new TaskCompletionSource();
+
+        character.BodyShown += () => shown.TrySetResult();
+
+        await using var registration = cancellationToken.Register(() => shown.TrySetCanceled(cancellationToken));
+
+        await shown.Task;
     }
 
     private void ShowTip()

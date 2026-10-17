@@ -182,7 +182,7 @@ public partial class CharacterSelectScreen : Screen
 
     public override void _Input(InputEvent inputEvent)
     {
-        if (MessagePopup.Visible || !inputEvent.IsActionPressed("ui_cancel"))
+        if (MessagePopup.Visible || !inputEvent.IsActionPressed(InputActionName.Cancel))
         {
             return;
         }
@@ -212,15 +212,15 @@ public partial class CharacterSelectScreen : Screen
             return;
         }
 
-        if (inputEvent.IsActionPressed("ui_left"))
+        if (inputEvent.IsActionPressed(InputActionName.Left))
         {
             MoveSelection(-1);
         }
-        else if (inputEvent.IsActionPressed("ui_right"))
+        else if (inputEvent.IsActionPressed(InputActionName.Right))
         {
             MoveSelection(1);
         }
-        else if (inputEvent.IsActionPressed("ui_accept"))
+        else if (inputEvent.IsActionPressed(InputActionName.Accept))
         {
             PressPrimary();
 

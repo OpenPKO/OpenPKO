@@ -121,7 +121,7 @@ public partial class FollowCamera : Camera3D
 
     private void SetCameraCursor()
     {
-        if (_inputGate!.IsActionPressed("camera_turn"))
+        if (_inputGate!.IsActionPressed(InputActionName.CameraTurn))
         {
             _worldCursorService!.Hold(WorldCursor.Camera);
         }
@@ -141,28 +141,28 @@ public partial class FollowCamera : Camera3D
             return true;
         }
 
-        if (received is InputEventMouseMotion motion && _inputGate!.IsActionPressed("camera_turn"))
+        if (received is InputEventMouseMotion motion && _inputGate!.IsActionPressed(InputActionName.CameraTurn))
         {
             YawBy(-motion.ScreenRelative.X * Sensitivity);
 
             return true;
         }
 
-        if (received.IsActionPressed("camera_zoom_in"))
+        if (received.IsActionPressed(InputActionName.CameraZoomIn))
         {
             ZoomBy(-ZoomStep * ReadNotches(received));
 
             return true;
         }
 
-        if (received.IsActionPressed("camera_zoom_out"))
+        if (received.IsActionPressed(InputActionName.CameraZoomOut))
         {
             ZoomBy(ZoomStep * ReadNotches(received));
 
             return true;
         }
 
-        if (received.IsActionPressed("camera_recentre"))
+        if (received.IsActionPressed(InputActionName.CameraRecentre))
         {
             Recentre();
 

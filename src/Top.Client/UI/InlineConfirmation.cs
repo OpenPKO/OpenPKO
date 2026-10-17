@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.Core;
 using Top.Client.UI.Localization;
 
 namespace Top.Client.UI;
@@ -34,7 +35,8 @@ public partial class InlineConfirmation : MarginContainer
             _isKeyboardInput = true;
         }
 
-        if (IsAnswerable() && inputEvent.IsActionPressed("ui_accept") && GetViewport().GuiGetFocusOwner() == null)
+        if (IsAnswerable() && inputEvent.IsActionPressed(InputActionName.Accept)
+            && GetViewport().GuiGetFocusOwner() == null)
         {
             GetViewport().SetInputAsHandled();
 

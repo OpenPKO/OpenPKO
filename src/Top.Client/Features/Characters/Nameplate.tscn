@@ -1,93 +1,61 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Characters/Nameplate.cs" id="1_script"]
-[ext_resource type="FontFile" uid="uid://byt641qi1v28v" path="res://UI/Theming/Themes/base/fonts/simsun.ttc" id="2_font"]
 
-[sub_resource type="Gradient" id="Gradient_white"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_bar"]
-gradient = SubResource("Gradient_white")
-width = 90
-height = 8
-
-[node name="Nameplate" type="Node3D" node_paths=PackedStringArray("NameLabel", "GuildLabel", "HealthLabel", "HealthBar", "HealthFill")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("NameLabel", "GuildLabel", "HealthLabel", "HealthBar", "HealthFill")]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
 script = ExtResource("1_script")
-NameLabel = NodePath("NameLabel")
-GuildLabel = NodePath("GuildLabel")
-HealthLabel = NodePath("HealthLabel")
-HealthBar = NodePath("HealthBar")
-HealthFill = NodePath("HealthFill")
+NameLabel = NodePath("Lines/NameLabel")
+GuildLabel = NodePath("Lines/GuildLabel")
+HealthLabel = NodePath("Lines/HealthLabel")
+HealthBar = NodePath("Lines/HealthBar")
+HealthFill = NodePath("Lines/HealthBar/HealthFill")
 
-[node name="NameLabel" type="Label3D" parent="."]
-visible = false
-cast_shadow = 0
-gi_mode = 0
-pixel_size = 1.0
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 123
-outline_render_priority = 122
-font = ExtResource("2_font")
-font_size = 18
-outline_size = 4
-vertical_alignment = 2
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 2
 
-[node name="GuildLabel" type="Label3D" parent="."]
+[node name="NameLabel" type="Label" parent="Lines"]
 visible = false
-cast_shadow = 0
-gi_mode = 0
-pixel_size = 1.0
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 123
-outline_render_priority = 122
-modulate = Color(0.969, 0.624, 0.122, 1)
-font = ExtResource("2_font")
-font_size = 18
-outline_size = 4
-vertical_alignment = 2
+layout_mode = 2
+theme_type_variation = &"NameplateText"
+horizontal_alignment = 1
 
-[node name="HealthLabel" type="Label3D" parent="."]
+[node name="GuildLabel" type="Label" parent="Lines"]
 visible = false
-cast_shadow = 0
-gi_mode = 0
-pixel_size = 1.0
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 123
-outline_render_priority = 122
-font = ExtResource("2_font")
-font_size = 18
-outline_size = 4
-vertical_alignment = 2
+layout_mode = 2
+theme_type_variation = &"GuildNameplateText"
+horizontal_alignment = 1
 
-[node name="HealthBar" type="Sprite3D" parent="."]
+[node name="HealthLabel" type="Label" parent="Lines"]
 visible = false
-cast_shadow = 0
-gi_mode = 0
-centered = false
-modulate = Color(0, 0, 0, 0.565)
-pixel_size = 1.0
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 120
-texture = SubResource("GradientTexture2D_bar")
+layout_mode = 2
+theme_type_variation = &"NameplateText"
+horizontal_alignment = 1
 
-[node name="HealthFill" type="Sprite3D" parent="."]
+[node name="HealthBar" type="Panel" parent="Lines"]
 visible = false
-cast_shadow = 0
-gi_mode = 0
-centered = false
-pixel_size = 1.0
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 121
-texture = SubResource("GradientTexture2D_bar")
-region_enabled = true
-region_rect = Rect2(0, 0, 90, 8)
+custom_minimum_size = Vector2(90, 8)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"NameplateBar"
+
+[node name="HealthFill" type="ColorRect" parent="Lines/HealthBar"]
+layout_mode = 0
+offset_bottom = 8.0
+mouse_filter = 2

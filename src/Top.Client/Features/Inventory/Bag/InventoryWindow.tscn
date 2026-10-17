@@ -373,3 +373,6 @@ theme_type_variation = &"DropdownMenuItem"
 text = "Unlock"
 metadata/text_key = "inventory.item-menu.unlock"
 alignment = 0
+
+[editable path="Layout/Body/Columns/Bags/BagHeader/Sort"]
+[editable path="Layout/TitleBar/Row/Actions/Lock"]

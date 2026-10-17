@@ -45,6 +45,7 @@ and a descriptive name would not add value.
 ### Methods
 
 **DO** Give methods names that are verbs or verb phrases.
+**DO** name a method after the operation it performs, in engine or domain terms, not after the goal it serves.
 
 ### Properties
 
@@ -81,6 +82,12 @@ public class Control {
 deconstruction, also in tests.
 **DO** put a feature aggregate in its feature folder. `Top.Client.Core` is app plumbing only.
 **DO** design types for the game. Tests use the public seams; no type, split or visibility exists only for a test.
+
+## Per-frame code
+
+**DO** pass `StringName` and `NodePath` values from `static readonly` fields in code that runs every frame, never a
+`string`. This covers input action names, animation names, signal names and node paths in `_Process`, `_Input`,
+`_UnhandledInput`, `_GuiInput` and mixer callbacks. A `string` converts to a new `StringName` on each call.
 
 ## Porting
 

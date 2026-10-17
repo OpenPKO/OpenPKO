@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Rendering.Models;
 using Top.Contracts.Tables.World;
@@ -9,15 +11,14 @@ public class SceneObjectFactory(SceneObjectTable sceneObjectTable, ModelFactory 
 {
     public Node3D? Instantiate(int id)
     {
-        return TryFindModelPath(id, out var modelPath) ? modelFactory.Instantiate(modelPath) : null;
+        return TryFindModelPath(id, out var modelPath) ? modelFactory.InstantiateSceneObject(modelPath) : null;
     }
 
-    public void Preload(int id)
+    public Task Preload(int id, CancellationToken cancellationToken)
     {
-        if (TryFindModelPath(id, out var modelPath))
-        {
-            modelFactory.Preload(modelPath);
-        }
+        return TryFindModelPath(id, out var modelPath)
+            ? modelFactory.ImportSceneObject(modelPath, ImportLevel.Preload, cancellationToken)
+            : Task.CompletedTask;
     }
 
     private bool TryFindModelPath(int id, [NotNullWhen(true)] out string? modelPath)

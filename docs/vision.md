@@ -330,8 +330,8 @@ up the UI:
   windows. These windows can only add UI. The client can remove them, and this has no effect on other UI.
 - **Client scripts.** These come with the future client script tier.
 
-Nameplates and HP bars are 3D labels and sprites in the world. The core UI does not use UI frameworks from third
-parties.
+Nameplates and HP bars are 2D controls on one canvas layer over the world, at the projected head position. The core
+UI does not use UI frameworks from third parties.
 
 **Server scripts.** The vanilla scripts are 221 Lua scripts with approximately 167,000 lines. They contain
 missions, NPC dialogs and events. These scripts run without changes on an embedded Lua runtime in the C# server.

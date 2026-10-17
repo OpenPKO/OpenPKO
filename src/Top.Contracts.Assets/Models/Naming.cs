@@ -44,6 +44,14 @@ namespace Top.Contracts.Assets.Models
             return DummyPrefix + dummyId;
         }
 
+        public static bool TryParseDummy(string name, out uint dummyId)
+        {
+            dummyId = 0;
+
+            return name.StartsWith(DummyPrefix, StringComparison.Ordinal)
+                   && uint.TryParse(name.Substring(DummyPrefix.Length), out dummyId);
+        }
+
         public static string Helper(string meshName, int index)
         {
             return string.IsNullOrEmpty(meshName)

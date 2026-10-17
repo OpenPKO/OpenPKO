@@ -31,6 +31,8 @@ public partial class CharacterMotion : Node
 
     private Vector2I _tile;
 
+    private bool _isPathOpen;
+
     public float TurnRate { get; set; } = 600f;
 
     public float MovingTurnScale { get; set; } = 1f;
@@ -49,7 +51,15 @@ public partial class CharacterMotion : Node
 
     public bool IsMoving => _points.Count > 0;
 
-    public bool IsPathOpen { get; set; }
+    public bool IsPathOpen
+    {
+        get => _isPathOpen;
+        set
+        {
+            _isPathOpen = value;
+            SetProcess(true);
+        }
+    }
 
     public float RemainingDistance
     {
@@ -70,6 +80,8 @@ public partial class CharacterMotion : Node
 
     private bool IsWalking => IsMoving || IsPathOpen;
 
+    private bool IsSettled => !IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null;
+
     public static CharacterMotion Create(Character character, MapGrid mapGrid)
     {
         var state = character.State;
@@ -87,14 +99,17 @@ public partial class CharacterMotion : Node
         motion._tile = ToTile(motion.MapPosition);
 
         motion.Place();
+        motion.SetProcess(false);
 
         return motion;
     }
 
     public override void _Process(double delta)
     {
-        if (!IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null)
+        if (IsSettled)
         {
+            SetProcess(false);
+
             return;
         }
 
@@ -111,6 +126,7 @@ public partial class CharacterMotion : Node
     {
         _points.Clear();
         _facePoint = null;
+        SetProcess(true);
 
         Append(points);
     }
@@ -121,16 +137,20 @@ public partial class CharacterMotion : Node
         {
             _points.Enqueue(point);
         }
+
+        SetProcess(true);
     }
 
     public void FaceToward(Vector2 point)
     {
         _facePoint = point;
+        SetProcess(true);
     }
 
     public void ChangeSpeed(float speed)
     {
         Speed = speed;
+        SetProcess(true);
 
         if (Speed <= 0f)
         {
@@ -146,6 +166,7 @@ public partial class CharacterMotion : Node
     public void SnapTo(Vector2 position)
     {
         _points.Clear();
+        SetProcess(true);
 
         MapPosition = position;
 

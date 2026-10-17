@@ -60,6 +60,7 @@ namespace Top.Conversion.Tests
                 LocalMatrix = Matrix4x4.Identity,
                 Mesh = new Mesh
                 {
+                    Fvf = FvfFlags.XyzB2 | FvfFlags.LastBetaUbyte4,
                     PointType = 4,
                     Vertices =
                     [
@@ -135,6 +136,31 @@ namespace Top.Conversion.Tests
                 1f, 0f, 0f, 0f,
                 1f, 0f, 0f, 0f,
             }));
+        }
+
+        [TestCase(FvfFlags.LastBetaUbyte4, new[] { 0f, 0f, 0f, 0f }, new[] { 1f, 0f, 0f, 0f })]
+        [TestCase(FvfFlags.XyzB2 | FvfFlags.LastBetaUbyte4, new[] { 0f, 0f, 0f, 0f }, new[] { 0f, 1f, 0f, 0f })]
+        [TestCase(FvfFlags.XyzB3 | FvfFlags.LastBetaUbyte4, new[] { 0.5f, 0.25f, 0.2f, 0.05f },
+            new[] { 0.5f, 0.25f, 0.25f, 0f })]
+        [TestCase(FvfFlags.XyzB4 | FvfFlags.LastBetaUbyte4, new[] { 0.25f, 0.25f, 0.25f, 0f },
+            new[] { 0.25f, 0.25f, 0.25f, 0.25f })]
+        public void Last_blended_bone_takes_the_weight_the_stored_weights_leave(uint fvf, float[] stored,
+            float[] expected)
+        {
+            var obj = MakeSkinnedObject();
+
+            obj.Mesh.Fvf = fvf;
+            obj.Mesh.SkinBlends[0] = new SkinBlend
+            {
+                BoneIndex = 0x00000001,
+                Weight0 = stored[0], Weight1 = stored[1], Weight2 = stored[2], Weight3 = stored[3],
+            };
+
+            var file = GltfExport.Object("rig", obj, MakeSkeleton());
+            var data = new GltfData(new GltfFile { Document = file.Document, BinChunk = file.BinChunk });
+            var primitive = file.Document.Meshes.First(m => m.Name == "geom_3").Primitives[0];
+
+            Assert.That(data.ReadFloats(primitive.Attributes["WEIGHTS_0"]).Take(4), Is.EqualTo(expected));
         }
 
         [Test]

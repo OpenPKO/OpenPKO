@@ -1,82 +1,45 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Godot;
 using Newtonsoft.Json.Linq;
 
 namespace Top.Client.Rendering.Models.Gltf;
 
-[Tool]
-public partial class MaterialDescriptions : RefCounted
+public static class MaterialDescriptions
 {
-    private const string Key = "TOP_material_descriptions";
+    private const string MaterialsKey = "materials";
 
-    public IReadOnlyList<JObject> Materials { get; private set; } = [];
+    private static readonly ConditionalWeakTable<GltfState, IReadOnlyList<JObject>> Resolved =
+        new ConditionalWeakTable<GltfState, IReadOnlyList<JObject>>();
 
-    public static MaterialDescriptions Resolve(GltfState state)
+    // Godot writes U+000B as \v, which is not a JSON escape. The regex replaces \v only when an odd number of
+    // backslashes come before the v.
+    private static readonly Regex VerticalTab = new Regex(@"(?<!\\)((?:\\\\)*)\\v", RegexOptions.Compiled);
+
+    public static IReadOnlyList<JObject> Resolve(GltfState state)
     {
-        if (state.GetAdditionalData(Key).As<MaterialDescriptions>() is { } known)
-        {
-            return known;
-        }
-
-        var resolved = new MaterialDescriptions();
-
-        if (state.Json.TryGetValue("materials", out var described))
-        {
-            resolved.Materials = ToMaterials(described.AsGodotArray());
-        }
-
-        state.SetAdditionalData(Key, resolved);
-
-        return resolved;
+        return Resolved.GetValue(state, known => Parse(known.Json));
     }
 
-    private static JObject[] ToMaterials(Godot.Collections.Array described)
+    public static void Release(GltfState state)
     {
-        var materials = new JObject[described.Count];
-
-        for (var i = 0; i < materials.Length; i++)
-        {
-            materials[i] = ToJson(described[i]) as JObject ?? new JObject();
-        }
-
-        return materials;
+        Resolved.Remove(state);
     }
 
-    private static JToken ToJson(Variant value)
+    public static IReadOnlyList<JObject> Parse(Godot.Collections.Dictionary json)
     {
-        return value.VariantType switch
+        if (!json.TryGetValue(MaterialsKey, out var described))
         {
-            Variant.Type.Dictionary => ToJson(value.AsGodotDictionary()),
-            Variant.Type.Array => ToJson(value.AsGodotArray()),
-            Variant.Type.Bool => new JValue(value.AsBool()),
-            Variant.Type.Int => new JValue(value.AsInt64()),
-            Variant.Type.Float => new JValue(value.AsDouble()),
-            Variant.Type.String or Variant.Type.StringName => new JValue(value.AsString()),
-            _ => JValue.CreateNull(),
-        };
-    }
-
-    private static JObject ToJson(Godot.Collections.Dictionary members)
-    {
-        var described = new JObject();
-
-        foreach (var member in members)
-        {
-            described[member.Key.AsString()] = ToJson(member.Value);
+            return [];
         }
 
-        return described;
-    }
-
-    private static JArray ToJson(Godot.Collections.Array items)
-    {
-        var described = new JArray();
-
-        foreach (var item in items)
+        using (described)
         {
-            described.Add(ToJson(item));
-        }
+            var text = VerticalTab.Replace(Json.Stringify(described, fullPrecision: true), "$1\\u000b");
 
-        return described;
+            return JArray.Parse(text).Select(material => material as JObject ?? new JObject()).ToList();
+        }
     }
 }

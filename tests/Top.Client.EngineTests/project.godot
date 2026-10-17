@@ -95,9 +95,14 @@ lights_and_shadows/positional_shadow/soft_shadow_filter_quality=4
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality.mobile=3
 anti_aliasing/quality/msaa_2d=2
 anti_aliasing/quality/msaa_3d=2
+limits/global_shader_variables/buffer_size=262144
 
 [shader_globals]
 
+animation_time={
+"type": "float",
+"value": 0.0
+}
 ambient_sky_color={
 "type": "vec3",
 "value": Vector3(0.409, 0.505, 0.647)

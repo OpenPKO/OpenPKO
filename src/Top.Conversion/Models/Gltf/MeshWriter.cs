@@ -45,13 +45,25 @@ namespace Top.Conversion.Models.Gltf
 
         public SkinAttributes AddSkinAttributes(Mesh mesh)
         {
+            var bones = BlendedBones(mesh.Fvf);
             var joints = new ushort[mesh.SkinBlends.Length * 4];
             var weights = new Vector4[mesh.SkinBlends.Length];
 
             for (var v = 0; v < mesh.SkinBlends.Length; v++)
             {
                 var blend = mesh.SkinBlends[v];
-                var w = new[] { blend.Weight0, blend.Weight1, blend.Weight2, blend.Weight3 };
+                var stored = new[] { blend.Weight0, blend.Weight1, blend.Weight2 };
+                var w = new float[4];
+                var rest = 1f;
+
+                // The original vertex shader reads one weight less than it blends and gives the last bone the rest.
+                for (var k = 0; k < bones - 1; k++)
+                {
+                    w[k] = stored[k];
+                    rest -= stored[k];
+                }
+
+                w[bones - 1] = MathF.Max(0f, rest);
                 weights[v] = new Vector4(w[0], w[1], w[2], w[3]);
 
                 for (var k = 0; k < 4; k++)
@@ -68,6 +80,21 @@ namespace Top.Conversion.Models.Gltf
             {
                 Joints = _gltf.Buffer.AddJoints(joints),
                 Weights = _gltf.Buffer.AddVec4(weights, vertexData: true),
+            };
+        }
+
+        /// <summary>
+        /// With D3DFVF_LASTBETA_UBYTE4 the last beta holds the bone indices, so a vertex blends one bone per beta.
+        /// <br/> _ConvertMeshDataVB (lwgraphicsutil.cpp), pb1u4nt0_ld.vsh
+        /// </summary>
+        private static int BlendedBones(uint fvf)
+        {
+            return (fvf & FvfFlags.PositionMask) switch
+            {
+                FvfFlags.XyzB2 => 2,
+                FvfFlags.XyzB3 => 3,
+                FvfFlags.XyzB4 => 4,
+                _ => 1,
             };
         }
 

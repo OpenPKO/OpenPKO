@@ -8,6 +8,7 @@ using Top.Client.LegacyBridge;
 using Top.Client.Messages;
 using Top.Client.Messages.Events;
 using Top.Client.Tools.Debug;
+using Top.Client.Tools.Debug.Crowd;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
@@ -30,6 +31,8 @@ public partial class App : Node
     private const string DebugModeArgument = "--debug-mode";
 
     private const string LaunchProfileArgument = "--launch-profile";
+
+    private const string CrowdBenchmarkArgument = "--crowd-benchmark";
 
     private ServerConnection _connection = null!;
 
@@ -99,20 +102,20 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _activeTheme, _localizer);
+            Content, _worldCursorService, _localizer);
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 
         _connection.Subscribe<DisconnectedEvent>(_connectionWatch.ReportLostConnection);
 
-        if (OS.IsDebugBuild())
+        if (IsDebugModeOn())
         {
             _profileLauncher = new ProfileLauncher(_connection, _session, _router);
         }
 
         _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice));
 
-        if (ReadLaunchProfileArgument() is { } profileName)
+        if (ReadArgumentValue(LaunchProfileArgument) is { } profileName)
         {
             StartProfileLaunch(profileName);
         }
@@ -127,6 +130,11 @@ public partial class App : Node
             _debugOverlay.Setup(_connection, _activeTheme, _localizer, _settings);
 
             AddChild(_debugOverlay);
+        }
+
+        if (ReadArgumentValue(CrowdBenchmarkArgument) is { } benchmarkSettings)
+        {
+            StartCrowdBenchmark(benchmarkSettings);
         }
     }
 
@@ -166,10 +174,34 @@ public partial class App : Node
         _profileLauncher.Launch(profile);
     }
 
-    private static string? ReadLaunchProfileArgument()
+    private void StartCrowdBenchmark(string text)
+    {
+        if (_debugOverlay == null)
+        {
+            Log.Error($"{CrowdBenchmarkArgument} needs {DebugModeArgument}");
+
+            GetTree().Quit(1);
+
+            return;
+        }
+
+        if (CrowdSettings.Parse(text) is not { } settings)
+        {
+            Log.Error($"{CrowdBenchmarkArgument} {text} is not valid, "
+                      + "for example: count=300,seed=1,area=circle,radius=20,walkers=50");
+
+            GetTree().Quit(1);
+
+            return;
+        }
+
+        _debugOverlay.RunCrowdBenchmarkOnWorldEntry(settings);
+    }
+
+    private static string? ReadArgumentValue(string argument)
     {
         var arguments = OS.GetCmdlineUserArgs();
-        var index = Array.IndexOf(arguments, LaunchProfileArgument);
+        var index = Array.IndexOf(arguments, argument);
 
         if (index < 0)
         {
@@ -181,7 +213,7 @@ public partial class App : Node
             return arguments[index + 1];
         }
 
-        Log.Error($"{LaunchProfileArgument} needs a profile name");
+        Log.Error($"{argument} needs a value");
 
         return null;
     }

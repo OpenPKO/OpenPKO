@@ -131,3 +131,7 @@ metadata/text_key = "common.cancel"
 custom_minimum_size = Vector2(104, 40)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
+
+[editable path="ActionArea/Items/Exit"]
+[editable path="ActionArea/Items/LogOut"]
+[editable path="ActionArea/Items/SwitchCharacter"]

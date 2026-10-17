@@ -8,6 +8,8 @@ namespace Top.Client.Rendering.Models.Animations;
 
 public static class MaterialTracks
 {
+    public const string PlayerName = "MaterialAnimationPlayer";
+
     private const string AnimationName = "materials";
 
     public static void AddPlayers(Node root, Godot.Collections.Array<Material> materials,
@@ -180,7 +182,7 @@ public static class MaterialTracks
     private static void AddPlayer(Node root, Animation animation)
     {
         var library = new AnimationLibrary();
-        var player = new AnimationPlayer { Name = "MaterialAnimationPlayer" };
+        var player = new AnimationPlayer { Name = PlayerName };
 
         library.AddAnimation(AnimationName, animation);
         player.AddAnimationLibrary("", library);

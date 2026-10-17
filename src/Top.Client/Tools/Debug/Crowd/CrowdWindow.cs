@@ -1,0 +1,125 @@
+using System;
+using Godot;
+
+namespace Top.Client.Tools.Debug.Crowd;
+
+public partial class CrowdWindow : DebugWindow
+{
+    private const int MaxCount = 5000;
+
+    private const int MaxPercent = 100;
+
+    private const double MaxRadius = 200;
+
+    private static readonly CrowdSettings Defaults = new CrowdSettings();
+
+    private readonly SpinBox _count = new SpinBox { MinValue = 1, MaxValue = MaxCount, Value = Defaults.Count };
+
+    private readonly SpinBox _seed = new SpinBox { MinValue = 0, MaxValue = int.MaxValue, Value = Defaults.Seed };
+
+    private readonly OptionButton _area = new OptionButton();
+
+    private readonly SpinBox _circleRadius = new SpinBox
+    {
+        MinValue = 1, MaxValue = MaxRadius, Value = Defaults.CircleRadius, Suffix = "m"
+    };
+
+    private readonly SpinBox _walkerPercent = new SpinBox
+    {
+        MinValue = 0, MaxValue = MaxPercent, Value = Defaults.WalkerPercent, Suffix = "%"
+    };
+
+    private readonly Button _spawn = new Button { Text = "Spawn" };
+
+    private readonly Button _disperse = new Button { Text = "Disperse" };
+
+    private readonly Button _runBenchmark = new Button { Text = "Run benchmark" };
+
+    private readonly TextEdit _results = new TextEdit
+    {
+        Editable = false,
+        WrapMode = TextEdit.LineWrappingMode.Boundary,
+        SizeFlagsVertical = Control.SizeFlags.ExpandFill
+    };
+
+    public CrowdWindow()
+    {
+        Name = nameof(CrowdWindow);
+        Title = "Crowd";
+
+        foreach (var area in Enum.GetValues<CrowdArea>())
+        {
+            _area.AddItem(area.ToString(), (int)area);
+        }
+
+        _area.Selected = (int)Defaults.Area;
+        _area.ItemSelected += _ => ShowRadiusForArea();
+
+        ShowRadiusForArea();
+
+        _spawn.Pressed += () => SpawnRequested?.Invoke();
+        _disperse.Pressed += () => DisperseRequested?.Invoke();
+        _runBenchmark.Pressed += () => BenchmarkRequested?.Invoke();
+
+        var settings = new GridContainer { Columns = 2 };
+
+        AddSetting(settings, "Count", _count);
+        AddSetting(settings, "Seed", _seed);
+        AddSetting(settings, "Area", _area);
+        AddSetting(settings, "Circle radius", _circleRadius);
+        AddSetting(settings, "Walkers", _walkerPercent);
+
+        var buttons = new HBoxContainer();
+
+        buttons.AddChild(_spawn);
+        buttons.AddChild(_disperse);
+        buttons.AddChild(_runBenchmark);
+
+        var layout = new VBoxContainer();
+
+        layout.AddChild(settings);
+        layout.AddChild(buttons);
+        layout.AddChild(_results);
+
+        AddContent(layout);
+    }
+
+    public event Action? SpawnRequested;
+
+    public event Action? DisperseRequested;
+
+    public event Action? BenchmarkRequested;
+
+    public CrowdSettings Settings => new CrowdSettings((int)_count.Value, (int)_seed.Value,
+        (CrowdArea)_area.GetSelectedId(), (float)_circleRadius.Value, (int)_walkerPercent.Value);
+
+    public void ClearRows()
+    {
+        _results.Text = string.Empty;
+    }
+
+    public void ShowRow(string row)
+    {
+        _results.Text += row + "\n";
+    }
+
+    public void SetBusy(bool isBusy)
+    {
+        _spawn.Disabled = isBusy;
+        _disperse.Disabled = isBusy;
+        _runBenchmark.Disabled = isBusy;
+    }
+
+    private static void AddSetting(GridContainer settings, string name, Control control)
+    {
+        control.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+
+        settings.AddChild(new Label { Text = name });
+        settings.AddChild(control);
+    }
+
+    private void ShowRadiusForArea()
+    {
+        _circleRadius.Editable = (CrowdArea)_area.GetSelectedId() == CrowdArea.Circle;
+    }
+}

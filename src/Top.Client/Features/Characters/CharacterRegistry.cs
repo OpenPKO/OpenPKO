@@ -1,12 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -16,18 +13,14 @@ namespace Top.Client.Features.Characters;
 
 public class CharacterRegistry(
     Node3D characterRoot,
-    PackedScene nameplateScene,
-    Camera3D camera,
-    InputGate inputGate,
-    ActiveTheme activeTheme,
+    NameplateLayer nameplates,
     CharacterTable characterTable,
     ModelFactory modelFactory,
     RigTable rigTable,
     ItemTable itemTable,
     ShipTable shipTable,
     ShipPartTable shipPartTable,
-    MapGrid mapGrid,
-    Localizer localizer)
+    MapGrid mapGrid)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
@@ -35,14 +28,14 @@ public class CharacterRegistry(
 
     public IEnumerable<Character> Characters => _characters.Values;
 
+    public CharacterTable CharacterTable => characterTable;
+
+    public ItemTable ItemTable => itemTable;
+
     public Character Add(CharacterState state, CharacterState player)
     {
-        var nameplate = nameplateScene.Instantiate<Nameplate>();
-
-        nameplate.Setup(camera, inputGate, activeTheme, localizer, state, player);
-
         var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, itemTable,
-            shipTable, shipPartTable, mapGrid, nameplate);
+            shipTable, shipPartTable, mapGrid, nameplates, player);
 
         characterRoot.AddChild(character);
 
@@ -71,10 +64,7 @@ public class CharacterRegistry(
 
     public void ChangePlayer(CharacterState player)
     {
-        foreach (var character in _characters.Values)
-        {
-            character.ChangePlayer(player);
-        }
+        nameplates.ChangePlayer(player);
     }
 
     public void Remove(uint worldId)
@@ -86,6 +76,7 @@ public class CharacterRegistry(
             return;
         }
 
+        nameplates.Remove(character.Nameplate);
         characterRoot.RemoveChild(character);
         character.QueueFree();
     }

@@ -16,7 +16,8 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint playerId,
         {
             var bounds = MeasureBounds(character);
 
-            if (character.State.WorldId == playerId || !bounds.IntersectsSegment(origin, end))
+            if (character.State.WorldId == playerId || !character.IsBodyShown
+                || !bounds.IntersectsSegment(origin, end))
             {
                 continue;
             }

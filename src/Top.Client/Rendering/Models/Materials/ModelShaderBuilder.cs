@@ -12,9 +12,11 @@ public static class ModelShaderBuilder
 
     private static readonly Dictionary<string, Shader> Variants = new Dictionary<string, Shader>();
 
-    public static ShaderMaterial CreateMaterial(RenderState state, Texture2D? texture)
+    private static readonly Dictionary<Shader, RenderState> States = new Dictionary<Shader, RenderState>();
+
+    public static ShaderMaterial CreateMaterial(RenderState state, Texture2D? texture, Skinning skinning)
     {
-        var material = new ShaderMaterial { Shader = ResolveShader(state) };
+        var material = new ShaderMaterial { Shader = ResolveShader(state, skinning) };
 
         material.SetShaderParameter("base_map", texture is null ? default : (Variant)texture);
         material.SetShaderParameter("alpha_cutoff", state.Cutoff);
@@ -23,9 +25,9 @@ public static class ModelShaderBuilder
         return material;
     }
 
-    public static Shader ResolveShader(RenderState state)
+    public static Shader ResolveShader(RenderState state, Skinning skinning)
     {
-        var code = BuildCode(state);
+        var code = BuildCode(state, skinning);
 
         lock (Variants)
         {
@@ -37,12 +39,25 @@ public static class ModelShaderBuilder
             var shader = new Shader { Code = code };
 
             Variants[code] = shader;
+            States[shader] = state;
 
             return shader;
         }
     }
 
-    private static string BuildCode(RenderState state)
+    public static Shader? ResolveShader(Shader variant, Skinning skinning)
+    {
+        RenderState? state;
+
+        lock (Variants)
+        {
+            States.TryGetValue(variant, out state);
+        }
+
+        return state == null ? null : ResolveShader(state, skinning);
+    }
+
+    private static string BuildCode(RenderState state, Skinning skinning)
     {
         var modes = new List<string> { SelectCullMode(state.Cull) };
         var defines = new List<string>();
@@ -87,6 +102,22 @@ public static class ModelShaderBuilder
         if (state.UvAnimated)
         {
             defines.Add("TOP_UV_ANIMATED");
+        }
+
+        switch (skinning)
+        {
+            case Skinning.Skinned:
+                defines.Add("TOP_SKINNED");
+
+                break;
+            case Skinning.Rigid:
+                defines.Add("TOP_RIGID");
+
+                break;
+            case Skinning.Looped:
+                defines.Add("TOP_LOOPED");
+
+                break;
         }
 
         var code = new StringBuilder("shader_type spatial;\n")

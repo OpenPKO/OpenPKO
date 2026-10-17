@@ -13,10 +13,8 @@ public class GodotLogWriter : ILogWriter
         switch (level)
         {
             case LogLevel.Error:
-                GD.PushError(text);
-                break;
             case LogLevel.Warning:
-                GD.PushWarning(text);
+                GD.PrintErr(text);
                 break;
             default:
                 GD.Print(text);

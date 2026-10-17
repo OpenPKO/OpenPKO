@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.UI;
 
 namespace Top.Client.Features.MainMenu.Lists;
@@ -57,7 +58,7 @@ public partial class ListRow : Button
             return;
         }
 
-        if (!inputEvent.IsActionPressed("ui_accept"))
+        if (!inputEvent.IsActionPressed(InputActionName.Accept))
         {
             return;
         }

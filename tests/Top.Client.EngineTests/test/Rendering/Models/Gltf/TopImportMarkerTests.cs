@@ -1,5 +1,7 @@
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Gltf;
 using static GdUnit4.Assertions;
 
@@ -27,8 +29,10 @@ public class TopImportMarkerTests
 
     [TestCase("models/scene/bl-bd001.glb")]
     [TestCase("models/character/0000000000.glb")]
-    public void Models_loaded_through_the_extensions_are_stamped(string contentPath)
+    public async Task Models_loaded_through_the_extensions_are_stamped(string contentPath)
     {
+        await TestContent.ServerContent.ModelFactory.Import(contentPath, ImportLevel.Needed, default);
+
         var model = AutoFree(TestContent.ServerContent.ModelFactory.Instantiate(contentPath)!)!;
 
         AssertThat(TopImportMarker.IsStamped(Pack(model))).IsTrue();

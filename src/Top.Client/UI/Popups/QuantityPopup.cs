@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.UI.Buttons;
 
 namespace Top.Client.UI.Popups;
@@ -72,7 +73,7 @@ public partial class QuantityPopup : PopupBase
 
     private void CloseOnCancel(InputEvent received)
     {
-        if (received.IsActionPressed("ui_cancel"))
+        if (received.IsActionPressed(InputActionName.Cancel))
         {
             QuantityEdit.AcceptEvent();
             Close();

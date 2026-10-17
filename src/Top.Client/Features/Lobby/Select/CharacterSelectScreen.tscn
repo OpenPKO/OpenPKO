@@ -326,3 +326,6 @@ layout_mode = 1
 
 [node name="MessagePopup" parent="." instance=ExtResource("2_message_popup")]
 visible = false
+
+[editable path="ActionArea/ChangeCodeForm"]
+[editable path="ActionArea/FirstCodeForm"]

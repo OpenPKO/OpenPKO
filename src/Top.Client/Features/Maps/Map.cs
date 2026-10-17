@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -15,15 +16,7 @@ namespace Top.Client.Features.Maps;
 
 public partial class Map : Node3D
 {
-    private const ulong ModelCacheBudgetMicroseconds = 50000;
-
-    private readonly List<int> _modelCacheQueue = [];
-
     private ServerContent _content = null!;
-
-    private SceneObjectFactory? _modelCacheFactory;
-
-    private TaskCompletionSource? _modelCacheWarmed;
 
     private ChunkStreamer? _chunkStreamer;
 
@@ -44,11 +37,6 @@ public partial class Map : Node3D
     public void Setup(ServerContent content)
     {
         _content = content;
-    }
-
-    public override void _Process(double delta)
-    {
-        AdvanceModelCache();
     }
 
     public async Task Load(Func<MapLookup, MapEntry> selectMap, Action<MapLoadStage>? showStage = null,
@@ -154,61 +142,12 @@ public partial class Map : Node3D
     private async Task WarmModelCache(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory,
         CancellationToken cancellationToken)
     {
-        _modelCacheQueue.Clear();
-        _modelCacheQueue.AddRange(CollectModelIds(mapGrid));
-        _modelCacheFactory = sceneObjectFactory;
+        var ids = CollectModelIds(mapGrid);
+        var started = Time.GetTicksUsec();
 
-        var warmed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Task.WhenAll(ids.Select(id => sceneObjectFactory.Preload(id, cancellationToken)));
 
-        _modelCacheWarmed = warmed;
-
-        try
-        {
-            using (cancellationToken.Register(() => warmed.TrySetCanceled(cancellationToken)))
-            {
-                await warmed.Task;
-            }
-        }
-        finally
-        {
-            _modelCacheWarmed = null;
-            _modelCacheFactory = null;
-            _modelCacheQueue.Clear();
-        }
-    }
-
-    private void AdvanceModelCache()
-    {
-        if (_modelCacheWarmed is not { Task.IsCompleted: false } warmed)
-        {
-            return;
-        }
-
-        var deadline = Time.GetTicksUsec() + ModelCacheBudgetMicroseconds;
-
-        while (_modelCacheQueue.Count > 0 && Time.GetTicksUsec() < deadline)
-        {
-            PreloadSceneObject(_modelCacheQueue[^1]);
-
-            _modelCacheQueue.RemoveAt(_modelCacheQueue.Count - 1);
-        }
-
-        if (_modelCacheQueue.Count == 0)
-        {
-            warmed.TrySetResult();
-        }
-    }
-
-    private void PreloadSceneObject(int id)
-    {
-        try
-        {
-            _modelCacheFactory!.Preload(id);
-        }
-        catch (Exception exception)
-        {
-            Log.Error($"scene object {id} broke while loading", exception);
-        }
+        Log.Info($"warmed the model cache with {ids.Count} models in {(Time.GetTicksUsec() - started) / 1000} ms");
     }
 
     private void ApplySunlight(MapEntry mapEntry)
