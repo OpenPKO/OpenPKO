@@ -28,11 +28,6 @@ public class LoadingScreenStyleTests
             [LoadingScreenStyle.StageWord] = "Label",
             [LoadingScreenStyle.Percent] = LoadingScreenStyle.StageWord,
             [LoadingScreenStyle.Tip] = "Label",
-            [LoadingScreenStyle.ZoneWord] = "Label",
-            [LoadingScreenStyle.SafeZoneWord] = LoadingScreenStyle.ZoneWord,
-            [LoadingScreenStyle.BattleZoneWord] = LoadingScreenStyle.ZoneWord,
-            [LoadingScreenStyle.CityZoneWord] = LoadingScreenStyle.ZoneWord,
-            [LoadingScreenStyle.FieldZoneWord] = LoadingScreenStyle.ZoneWord,
             [GameMenuStyle.ConfirmTitle] = "Label",
             [GameMenuStyle.ConfirmText] = "Label"
         };
@@ -53,7 +48,7 @@ public class LoadingScreenStyleTests
         var labels = new[]
         {
             LoadingScreenStyle.Title, LoadingScreenStyle.StageWord, LoadingScreenStyle.Tip,
-            LoadingScreenStyle.ZoneWord, GameMenuStyle.ConfirmTitle, GameMenuStyle.ConfirmText
+            GameMenuStyle.ConfirmTitle, GameMenuStyle.ConfirmText
         };
 
         foreach (var label in labels)
@@ -80,29 +75,6 @@ public class LoadingScreenStyleTests
             .IsEqual(loaded.Theme.Get(ThemeRegistry.LoadingBarFillFailed));
         AssertThat(((StyleBoxFlat)failed.GetThemeStylebox("background")).BgColor)
             .IsEqual(loaded.Theme.Get(ThemeRegistry.LoadingBarTrack));
-    }
-
-    [TestCase]
-    public async Task A_zone_word_takes_its_colour_from_its_zone_key_and_its_size_from_the_zone_word()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var zones = new Dictionary<StringName, ColorKey>
-        {
-            [LoadingScreenStyle.SafeZoneWord] = ThemeRegistry.ZoneSafe,
-            [LoadingScreenStyle.BattleZoneWord] = ThemeRegistry.ZoneBattle,
-            [LoadingScreenStyle.CityZoneWord] = ThemeRegistry.ZoneCity,
-            [LoadingScreenStyle.FieldZoneWord] = ThemeRegistry.ZoneField
-        };
-        var plain = AddToRoot(new Label { Theme = theme, ThemeTypeVariation = LoadingScreenStyle.ZoneWord });
-
-        foreach (var zone in zones)
-        {
-            var label = AddToRoot(new Label { Theme = theme, ThemeTypeVariation = zone.Key });
-
-            AssertThat(label.GetThemeColor("font_color")).IsEqual(loaded!.Theme.Get(zone.Value));
-            AssertThat(label.GetThemeFontSize("font_size")).IsEqual(plain.GetThemeFontSize("font_size"));
-        }
     }
 
     [TestCase]

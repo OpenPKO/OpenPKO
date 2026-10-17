@@ -47,6 +47,8 @@ namespace Top.Client.Features.World;
 
 public partial class WorldScene : Node
 {
+    private const string SeaRegionKey = "world.sea-region";
+
     private static readonly StringName InventoryAction = "inventory";
 
     private static readonly StringName QuestLogAction = "quest_log";
@@ -112,6 +114,10 @@ public partial class WorldScene : Node
     private string? _entryFailureText;
 
     private TipTable _tipTable = null!;
+
+    private Destination? _destination;
+
+    private ZoneWatcher? _zoneWatcher;
 
     private bool _isLeaving;
 
@@ -230,6 +236,7 @@ public partial class WorldScene : Node
         PlayerController.GroundClicked += _npcDialogRequest.Cancel;
 
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
+        LoadingScreen.FadedOut += ShowZoneBanner;
 
         Map.Setup(_content);
 
@@ -272,6 +279,7 @@ public partial class WorldScene : Node
         {
             _predictedMotion.Process(delta);
             _floatingOrigin.Recentre(_player.Position);
+            _zoneWatcher?.CheckZoneAt(_player.Motion.MapPosition);
 
             CloseNpcDialogByDistance();
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
@@ -415,6 +423,7 @@ public partial class WorldScene : Node
         _npcDialogRequest.Cancel();
 
         Hud.CloseWindows();
+        Hud.HideZoneBanner();
         GameMenu.Dismiss();
 
         PlayerController.Release();
@@ -467,6 +476,16 @@ public partial class WorldScene : Node
         await Map.Load(lookup => lookup.FindByName(entered.MapName), LoadingScreen.ShowStage,
             (mapEntry, mapFile) => ShowDestination(mapEntry, mapFile, entered), cancellationToken);
 
+        var mapGrid = Map.Grid;
+        var areaRules = await Task.Run(() => AreaRuleLookup.Build(mapGrid), cancellationToken);
+        var zoneLookup = CreateDestinationLookup(Map.Entry, mapGrid, areaRules);
+
+        _destination = zoneLookup.FindAt(ToSpawnPoint(entered));
+
+        // TODO: Pop the Minimap badge and add the chat line on RuleChanged.
+        _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
+        _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
+
         _characterRegistry = new CharacterRegistry(Characters, NameplateScene, Camera, _inputGate, _activeTheme,
             _characterTable, _content.ModelFactory, _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid,
             _localizer);
@@ -478,11 +497,38 @@ public partial class WorldScene : Node
 
     private void ShowDestination(MapEntry mapEntry, MapFileReader mapFile, MapEnteredEvent entered)
     {
-        var spawnPoint = new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
+        var spawnPoint = ToSpawnPoint(entered);
         var spawnChunk = new MapGrid(mapFile.ReadChunkAt((int)Math.Floor(spawnPoint.X),
             (int)Math.Floor(spawnPoint.Y)));
 
-        LoadingScreen.ShowDestination(new DestinationLookup(mapEntry, _areaTable, spawnChunk).FindAt(spawnPoint));
+        LoadingScreen.ShowDestination(CreateDestinationLookup(mapEntry, spawnChunk).FindAt(spawnPoint));
+    }
+
+    private DestinationLookup CreateDestinationLookup(MapEntry mapEntry, MapGrid mapGrid,
+        AreaRuleLookup? areaRules = null)
+    {
+        return new DestinationLookup(mapEntry, _areaTable, mapGrid, mapName => _localizer.Text(SeaRegionKey,
+            new Dictionary<string, object> { ["map"] = mapName }), areaRules);
+    }
+
+    private static Vector2 ToSpawnPoint(MapEnteredEvent entered)
+    {
+        return new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
+    }
+
+    private void ShowAnnouncedZone(Destination destination)
+    {
+        _destination = null;
+
+        Hud.ShowZoneBanner(destination);
+    }
+
+    private void ShowZoneBanner()
+    {
+        if (_destination != null && Map.Entry.ShowsAreaNames)
+        {
+            Hud.ShowZoneBanner(_destination);
+        }
     }
 
     private void PlacePlayer(MapEnteredEvent entered)

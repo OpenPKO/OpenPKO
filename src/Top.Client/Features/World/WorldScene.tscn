@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Features/World/GameMenu.tscn" id="8_game_menu"]
 [ext_resource type="PackedScene" path="res://Features/Hud/HudScreen.tscn" id="9_hud"]
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="10_busy"]
+[ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="11_zone_line"]
 
 [node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "PlayerController", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
@@ -60,7 +61,7 @@ mouse_filter = 2
 visible = false
 layout_mode = 1
 
-[node name="LoadingScreen" type="Panel" parent="Ui/Root" unique_id=643509321 node_paths=PackedStringArray("Diamond", "Bar", "StageWord", "Percent", "Title", "ZoneLine", "ZoneTypeWord", "ZoneSeparator", "ZoneRuleWord", "Tip")]
+[node name="LoadingScreen" type="Panel" parent="Ui/Root" unique_id=643509321 node_paths=PackedStringArray("Diamond", "Bar", "StageWord", "Percent", "Title", "ZoneLine", "Tip")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -75,9 +76,6 @@ StageWord = NodePath("Column/StageLine/StageWord")
 Percent = NodePath("Column/StageLine/Percent")
 Title = NodePath("Column/TitleSlot/Title")
 ZoneLine = NodePath("Column/ZoneLine")
-ZoneTypeWord = NodePath("Column/ZoneLine/ZoneType")
-ZoneSeparator = NodePath("Column/ZoneLine/ZoneSeparator")
-ZoneRuleWord = NodePath("Column/ZoneLine/ZoneRule")
 Tip = NodePath("Tip")
 
 [node name="Column" type="VBoxContainer" parent="Ui/Root/LoadingScreen"]
@@ -114,27 +112,10 @@ theme_type_variation = &"LoadingTitle"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ZoneLine" type="HBoxContainer" parent="Ui/Root/LoadingScreen/Column"]
+[node name="ZoneLine" parent="Ui/Root/LoadingScreen/Column" instance=ExtResource("11_zone_line")]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="ZoneType" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
-layout_mode = 2
-theme_type_variation = &"LoadingZoneWord"
-uppercase = true
-
-[node name="ZoneSeparator" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
-layout_mode = 2
-theme_type_variation = &"LoadingZoneWord"
-text = " · "
-
-[node name="ZoneRule" type="Label" parent="Ui/Root/LoadingScreen/Column/ZoneLine"]
-layout_mode = 2
-theme_type_variation = &"LoadingZoneWord"
-uppercase = true
 
 [node name="BarSlot" type="MarginContainer" parent="Ui/Root/LoadingScreen/Column"]
 layout_mode = 2

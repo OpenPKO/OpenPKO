@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hud/ZoneBanner.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="2_zone_line"]
+[ext_resource type="Script" path="res://Features/Hud/ZoneBannerTitle.cs" id="3_title"]
+
+[node name="ZoneBanner" type="Control" node_paths=PackedStringArray("ZoneLine", "Title", "Background", "TopLine", "BottomLine")]
+visible = false
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 128.0
+offset_bottom = 228.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+ZoneLine = NodePath("Column/ZoneLine")
+Title = NodePath("Column/Title")
+Background = NodePath("Background")
+TopLine = NodePath("TopLine")
+BottomLine = NodePath("BottomLine")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+theme_type_variation = &"ZoneBannerBackground"
+
+[node name="TopLine" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+theme_type_variation = &"ZoneBannerLine"
+
+[node name="BottomLine" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
+grow_horizontal = 2
+grow_vertical = 0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+theme_type_variation = &"ZoneBannerLine"
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ZoneLine" parent="Column" instance=ExtResource("2_zone_line")]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
+Kind = 1
+
+[node name="Title" type="Control" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_title")

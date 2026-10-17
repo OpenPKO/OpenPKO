@@ -311,7 +311,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneDestructiveText = new(
         "scene.destructive.text",
-        "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item.");
+        "Text of a destructive control on a scene under the pointer, for example Exit in a menu. Also the selection mark of that menu item, and the lines of the zone banner for a PK zone.");
 
     public static readonly ColorKey SceneControlBackgroundHover = new(
         "scene.control.background.hover",
@@ -863,19 +863,19 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ZoneSafe = new(
         "data.zone.safe",
-        "Safe zone word on the loading screen.");
+        "Lines of the zone banner for a safe zone.");
 
     public static readonly ColorKey ZoneBattle = new(
         "data.zone.battle",
-        "PK zone and battle zone word on the loading screen.");
+        "Lines of the zone banner for a battle zone.");
 
     public static readonly ColorKey ZoneCity = new(
         "data.zone.city",
-        "City word on the loading screen.");
+        "City zone type word on the loading screen.");
 
     public static readonly ColorKey ZoneField = new(
         "data.zone.field",
-        "Field word on the loading screen.");
+        "Field zone type word on the loading screen.");
 
     public static readonly ColorKey LoadingBackground = new(
         "loading.background",
@@ -899,7 +899,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LoadingTextZone = new(
         "loading.text.zone",
-        "The dot between the zone type and the zone rule on the loading screen. The zone words use the data.zone colours.");
+        "Base colour of the zone type word on the loading screen. The City and Field words use the data.zone colours.");
+
+    public static readonly ColorKey ZoneBannerBackground = new(
+        "zone-banner.background",
+        "Background of the zone banner, the band with the zone name that shows after a map loads. The band fades out at both ends.");
 
     public static readonly ColorKey ToastBackground = new(
         "toast.background",
@@ -1171,7 +1175,7 @@ public static class ThemeRegistry
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,
-        LoadingTextZone, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
+        LoadingTextZone, ZoneBannerBackground, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
         Body, Mono, Caps, Display, World,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,

@@ -20,16 +20,6 @@ public static class LoadingScreenStyle
 
     public static readonly StringName Tip = "LoadingTip";
 
-    public static readonly StringName ZoneWord = "LoadingZoneWord";
-
-    public static readonly StringName SafeZoneWord = "LoadingZoneSafe";
-
-    public static readonly StringName BattleZoneWord = "LoadingZoneBattle";
-
-    public static readonly StringName CityZoneWord = "LoadingZoneCity";
-
-    public static readonly StringName FieldZoneWord = "LoadingZoneField";
-
     private const int TitleFontSize = 44;
 
     private const int StageWordFontSize = 13;
@@ -39,12 +29,6 @@ public static class LoadingScreenStyle
     private const int TipFontSize = 17;
 
     private const int TipLineSpacing = 4;
-
-    private const int ZoneWordFontSize = 14;
-
-    private const int ZoneWordGlyphSpacing = 3;
-
-    private static readonly StringName LabelType = "Label";
 
     private static readonly StringName PanelType = "Panel";
 
@@ -76,12 +60,5 @@ public static class LoadingScreenStyle
         LabelStyleFactory.Add(theme, Tip, context.Get(ThemeRegistry.SceneTextTertiary),
             context.Get(ThemeRegistry.Body, FontWeight.Regular), TipFontSize);
         theme.SetConstant("line_spacing", Tip, TipLineSpacing);
-
-        LabelStyleFactory.Add(theme, ZoneWord, context.Get(ThemeRegistry.LoadingTextZone),
-            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, ZoneWordGlyphSpacing), ZoneWordFontSize);
-        LabelStyleFactory.AddVariant(theme, SafeZoneWord, ZoneWord, context.Get(ThemeRegistry.ZoneSafe));
-        LabelStyleFactory.AddVariant(theme, BattleZoneWord, ZoneWord, context.Get(ThemeRegistry.ZoneBattle));
-        LabelStyleFactory.AddVariant(theme, CityZoneWord, ZoneWord, context.Get(ThemeRegistry.ZoneCity));
-        LabelStyleFactory.AddVariant(theme, FieldZoneWord, ZoneWord, context.Get(ThemeRegistry.ZoneField));
     }
 }

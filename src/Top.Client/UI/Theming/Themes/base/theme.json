@@ -222,7 +222,8 @@
 	"world.bar.background": "alpha(#000000, 0.57)",
 	"world.text": "{scene.text.primary}",
 	"world.text.guild": "#f79f1f",
-	"world.text.outline": "#000000"
+	"world.text.outline": "#000000",
+	"zone-banner.background": "alpha({overlay.shade}, 0.72)"
   },
   "fonts": {
 	"body": { "files": { "regular": "fonts/Barlow-Regular.ttf", "medium": "fonts/Barlow-Medium.ttf", "semibold": "fonts/Barlow-SemiBold.ttf", "bold": "fonts/Barlow-Bold.ttf" } },

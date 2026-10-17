@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Top.Client.Features.Hud;
 using Top.Client.Features.Maps;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
@@ -39,6 +40,8 @@ public partial class LoadingScreen : Panel
 
     private bool _isRunning;
 
+    public event Action? FadedOut;
+
     [Export] public BusyIndicator Diamond { get; set; } = null!;
 
     [Export] public ProgressBar Bar { get; set; } = null!;
@@ -49,19 +52,15 @@ public partial class LoadingScreen : Panel
 
     [Export] public Label Title { get; set; } = null!;
 
-    [Export] public Control ZoneLine { get; set; } = null!;
-
-    [Export] public Label ZoneTypeWord { get; set; } = null!;
-
-    [Export] public Label ZoneSeparator { get; set; } = null!;
-
-    [Export] public Label ZoneRuleWord { get; set; } = null!;
+    [Export] public ZoneLine ZoneLine { get; set; } = null!;
 
     [Export] public Label Tip { get; set; } = null!;
 
     public void Setup(Localizer localizer)
     {
         _localizer = localizer;
+
+        ZoneLine.Setup(localizer);
     }
 
     public override void _Ready()
@@ -126,15 +125,7 @@ public partial class LoadingScreen : Panel
     {
         Title.Text = destination.Title;
 
-        ZoneTypeWord.Visible = destination.ZoneType != null;
-        ZoneSeparator.Visible = destination.ZoneType != null;
-
-        if (destination.ZoneType is { } type)
-        {
-            ShowZoneWord(ZoneTypeWord, ToZoneWord(type));
-        }
-
-        ShowZoneWord(ZoneRuleWord, ToZoneWord(destination.ZoneRule));
+        ZoneLine.ShowZone(destination.ZoneType);
 
         _destinationFade?.Kill();
         _destinationFade = CreateTween().SetParallel();
@@ -156,7 +147,12 @@ public partial class LoadingScreen : Panel
 
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 0f, FadeSeconds);
-        _fade.TweenCallback(Callable.From(() => base.Hide()));
+        _fade.TweenCallback(Callable.From(() =>
+        {
+            base.Hide();
+
+            FadedOut?.Invoke();
+        }));
     }
 
     public new void Hide()
@@ -177,33 +173,6 @@ public partial class LoadingScreen : Panel
         _localizer.Bind(StageWord, Label.PropertyName.Text, ReturnKey);
         Percent.Hide();
         Bar.ThemeTypeVariation = LoadingScreenStyle.FailedBar;
-    }
-
-    private static ZoneWord ToZoneWord(ZoneType type)
-    {
-        return type switch
-        {
-            ZoneType.City => new ZoneWord("world.loading.zone-city", LoadingScreenStyle.CityZoneWord),
-            ZoneType.Field => new ZoneWord("world.loading.zone-field", LoadingScreenStyle.FieldZoneWord),
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "The loading screen has no word for this type.")
-        };
-    }
-
-    private static ZoneWord ToZoneWord(ZoneRule rule)
-    {
-        return rule switch
-        {
-            ZoneRule.Safe => new ZoneWord("world.loading.zone-safe", LoadingScreenStyle.SafeZoneWord),
-            ZoneRule.PlayerKilling => new ZoneWord("world.loading.zone-player-killing", LoadingScreenStyle.BattleZoneWord),
-            ZoneRule.Battle => new ZoneWord("world.loading.zone-battle", LoadingScreenStyle.BattleZoneWord),
-            _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "The loading screen has no word for this rule.")
-        };
-    }
-
-    private void ShowZoneWord(Label label, ZoneWord word)
-    {
-        _localizer.Bind(label, Label.PropertyName.Text, word.Key);
-        label.ThemeTypeVariation = word.ThemeType;
     }
 
     private void ShowBusyCursor()
@@ -238,6 +207,4 @@ public partial class LoadingScreen : Panel
     }
 
     private record StageShare(MapLoadStage Stage, string Key, double Share);
-
-    private record ZoneWord(string Key, StringName ThemeType);
 }

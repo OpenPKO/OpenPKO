@@ -73,6 +73,8 @@
   "hud.health": "HP",
   "hud.level": "LV {level}",
   "hud.mana": "SP",
+  "hud.zone.city": "City",
+  "hud.zone.field": "Field",
   "inventory.apparel-slot.body": "Apparel · Body",
   "inventory.apparel-slot.bow": "Apparel · Bow",
   "inventory.apparel-slot.dagger": "Apparel · Dagger",
@@ -356,9 +358,5 @@
   "world.loading.returning": "Returning to character select",
   "world.loading.tables": "Reading tables",
   "world.loading.terrain": "Building world",
-  "world.loading.zone-battle": "Battle zone",
-  "world.loading.zone-city": "City",
-  "world.loading.zone-field": "Field",
-  "world.loading.zone-player-killing": "PK zone",
-  "world.loading.zone-safe": "Safe zone"
+  "world.sea-region": "{map} Sea Region"
 }

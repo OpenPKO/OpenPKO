@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hud/ZoneLine.cs" id="1_script"]
+
+[node name="ZoneLine" type="HBoxContainer" node_paths=PackedStringArray("TypeWord")]
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_script")
+TypeWord = NodePath("TypeWord")
+
+[node name="TypeWord" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"ZoneLineWord"
+uppercase = true

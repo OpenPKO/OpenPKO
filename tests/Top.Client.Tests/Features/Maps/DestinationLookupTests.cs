@@ -32,7 +32,7 @@ namespace Top.Client.Tests.Features.Maps
                 new AreaEntry { Id = 3 }
             ]);
 
-            _lookup = new DestinationLookup(map, areas, new MapGrid(_mapFile));
+            _lookup = new DestinationLookup(map, areas, new MapGrid(_mapFile), mapName => $"{mapName} Sea Region");
         }
 
         [Test]
@@ -46,14 +46,14 @@ namespace Top.Client.Tests.Features.Maps
         }
 
         [Test]
-        public void A_field_area_in_a_player_killing_tile_is_a_player_killing_field()
+        public void A_field_area_in_a_tile_with_the_unused_player_killing_flag_is_a_battle_field()
         {
             SetTile(1, 2, area: 2, LandRegion | PlayerKillingRegion);
 
             var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination,
-                Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.PlayerKilling)));
+                Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Battle)));
         }
 
         [Test]
@@ -67,33 +67,34 @@ namespace Top.Client.Tests.Features.Maps
         }
 
         [Test]
-        public void A_tile_with_no_area_is_titled_after_the_map_and_has_no_type()
+        public void A_tile_with_no_area_is_the_sea_region_of_the_map_and_has_no_type()
         {
             SetTile(1, 2, area: 0, LandRegion | NotFightRegion);
 
             var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
 
-            Assert.That(destination, Is.EqualTo(new Destination("Ascaron", null, ZoneRule.Safe)));
+            Assert.That(destination, Is.EqualTo(new Destination("Ascaron Sea Region", null, ZoneRule.Safe)));
         }
 
         [Test]
-        public void A_tile_with_an_area_the_table_does_not_know_is_titled_after_the_map_and_has_no_type()
+        public void A_tile_with_an_area_the_table_does_not_know_is_the_sea_region_of_the_map_and_has_no_type()
         {
             SetTile(1, 2, area: 9, LandRegion);
 
             var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
 
-            Assert.That(destination, Is.EqualTo(new Destination("Ascaron", null, ZoneRule.Battle)));
+            Assert.That(destination, Is.EqualTo(new Destination("Ascaron Sea Region", null, ZoneRule.Battle)));
         }
 
         [Test]
-        public void An_area_with_no_name_is_titled_after_the_map_and_keeps_its_type()
+        public void An_area_with_no_name_is_the_sea_region_of_the_map_and_keeps_its_type()
         {
             SetTile(1, 2, area: 3, LandRegion);
 
             var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
 
-            Assert.That(destination, Is.EqualTo(new Destination("Ascaron", ZoneType.Field, ZoneRule.Battle)));
+            Assert.That(destination,
+                Is.EqualTo(new Destination("Ascaron Sea Region", ZoneType.Field, ZoneRule.Battle)));
         }
 
         [Test]

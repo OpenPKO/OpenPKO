@@ -77,6 +77,8 @@ public static class StyleCatalog
         BusyIndicatorStyle.Build,
         ToastStyle.Build,
         LoadingScreenStyle.Build,
+        ZoneLineStyle.Build,
+        ZoneBannerStyle.Build,
         GameMenuStyle.Build,
         FpsLabelStyle.Build,
         DebugWindowStyle.Build

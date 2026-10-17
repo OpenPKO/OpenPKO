@@ -4,6 +4,7 @@ using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Maps;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
@@ -130,6 +131,8 @@ public partial class HudScreen : Screen
 
     [Export] public PackedScene QuestCardScene { get; set; } = null!;
 
+    [Export] public ZoneBanner ZoneBanner { get; set; } = null!;
+
     [Export] public Toast Toast { get; set; } = null!;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
@@ -154,6 +157,7 @@ public partial class HudScreen : Screen
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
+        ZoneBanner.Setup(localizer);
     }
 
     public override void _Ready()
@@ -253,6 +257,16 @@ public partial class HudScreen : Screen
     public void ShowNotice(string text)
     {
         Toast.ShowMessage(text);
+    }
+
+    public void ShowZoneBanner(Destination destination)
+    {
+        ZoneBanner.ShowDestination(destination);
+    }
+
+    public void HideZoneBanner()
+    {
+        ZoneBanner.Hide();
     }
 
     public void SetQuestLog(QuestLog log)

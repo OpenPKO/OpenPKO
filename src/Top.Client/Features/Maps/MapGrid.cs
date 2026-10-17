@@ -12,6 +12,7 @@ public class MapGrid(MapFile file)
     private const byte SignBit = 0x40;
     private const byte LevelMask = 0x3F;
     private const float LevelStep = 0.05f;
+    private const ushort LandRegion = 0x1;
     private const ushort NotFightRegion = 0x2;
 
     public const int CellsPerTile = 2;
@@ -102,9 +103,44 @@ public class MapGrid(MapFile file)
         return TryGetTile(tileX, tileY, out var tile) ? tile.Region : (ushort)0;
     }
 
+    public bool IsLandAt(int tileX, int tileY)
+    {
+        return (RegionAt(tileX, tileY) & LandRegion) != 0;
+    }
+
     public bool IsSafeAreaAt(int tileX, int tileY)
     {
         return (RegionAt(tileX, tileY) & NotFightRegion) != 0;
+    }
+
+    // TODO: Return PlayerKilling outside a safe zone on a map where the server turns on PK (MapCanPK).
+    public static ZoneRule ToZoneRule(MapTile tile)
+    {
+        return (tile.Region & NotFightRegion) != 0 ? ZoneRule.Safe : ZoneRule.Battle;
+    }
+
+    public ZoneRule ZoneRuleAt(int tileX, int tileY)
+    {
+        return ToZoneRule(TileAt(tileX, tileY));
+    }
+
+    public IEnumerable<MapTile> FindLandTiles()
+    {
+        foreach (var chunk in file.Chunks)
+        {
+            if (chunk == null)
+            {
+                continue;
+            }
+
+            foreach (var tile in chunk.Tiles)
+            {
+                if ((tile.Region & LandRegion) != 0)
+                {
+                    yield return tile;
+                }
+            }
+        }
     }
 
     public byte IslandAt(int tileX, int tileY)

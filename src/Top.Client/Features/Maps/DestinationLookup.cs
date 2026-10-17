@@ -4,20 +4,20 @@ using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Maps;
 
-public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
+public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid, Func<string, string> seaRegionTitle,
+    AreaRuleLookup? areaRules = null)
 {
     private const byte NoArea = 0;
-
-    private const ushort PlayerKillingRegion = 0x4;
 
     public Destination FindAt(Vector2 mapPoint)
     {
         var tileX = (int)Math.Floor(mapPoint.X);
         var tileY = (int)Math.Floor(mapPoint.Y);
-        var area = FindArea(mapGrid.IslandAt(tileX, tileY));
+        var areaId = mapGrid.IslandAt(tileX, tileY);
+        var area = FindArea(areaId);
 
-        return new Destination(area?.Name ?? map.DisplayName ?? map.Name, ToZoneType(area),
-            FindZoneRule(tileX, tileY));
+        return new Destination(area?.Name ?? seaRegionTitle(map.DisplayName ?? map.Name), ToZoneType(area),
+            areaRules?.FindByAreaId(areaId) ?? mapGrid.ZoneRuleAt(tileX, tileY));
     }
 
     private static ZoneType? ToZoneType(AreaEntry? area)
@@ -28,16 +28,6 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid)
             { Kind: AreaKind.City } => ZoneType.City,
             _ => ZoneType.Field
         };
-    }
-
-    private ZoneRule FindZoneRule(int tileX, int tileY)
-    {
-        if (mapGrid.IsSafeAreaAt(tileX, tileY))
-        {
-            return ZoneRule.Safe;
-        }
-
-        return (mapGrid.RegionAt(tileX, tileY) & PlayerKillingRegion) != 0 ? ZoneRule.PlayerKilling : ZoneRule.Battle;
     }
 
     private AreaEntry? FindArea(byte areaId)
