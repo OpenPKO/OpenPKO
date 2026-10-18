@@ -60,6 +60,10 @@ public class CharacterRegistryTests
 
     private const int Waiting2Action = 4;
 
+    private const int DieAction = 17;
+
+    private const int FallDownAction = 39;
+
     private const int FiregunItemId = 37;
 
     private const string ClipFolder = "animations";
@@ -305,6 +309,57 @@ public class CharacterRegistryTests
         await WaitForBody(character);
 
         AssertThat(begun).ContainsExactly(Run2Action);
+    }
+
+    [TestCase]
+    public async Task Dying_character_plays_the_die_pose_then_falls_down_and_plays_no_later_action()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, player, player);
+        var fired = RecordEvents(character);
+
+        character.Die();
+        await WaitForEnds(fired, FallDownAction, 1);
+        character.PlayAction(RunAction, PlayMode.Loop);
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(character.IsDead).IsTrue();
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(DieAction, FallDownAction);
+    }
+
+    [TestCase]
+    public async Task Character_that_is_dying_when_seen_shows_the_fall_down_pose()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId, PlayerWorldId);
+        var state = CreatePlayerState(LanceTypeId, StrangerWorldId) with { LifeState = CharacterLifeState.Dying };
+        var character = registry.Add(state, player);
+        var fired = RecordEvents(character);
+
+        await WaitForBody(character);
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(character.IsDead).IsTrue();
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(FallDownAction);
+    }
+
+    [TestCase]
+    public async Task Look_change_of_a_fallen_character_does_not_play_the_fall_again()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, player, player);
+        var fired = RecordEvents(character);
+
+        character.Die();
+        await WaitForEnds(fired, FallDownAction, 1);
+        fired.Clear();
+        character.ChangeLook(HoldShortSword());
+        await WaitForMeshChange(character, ReadMeshes(character));
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(ReadBegunActions(fired)).IsEmpty();
     }
 
     [TestCase]
@@ -885,6 +940,29 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
+    public async Task Death_stops_the_walk_and_a_dead_character_takes_no_new_path()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId);
+        var character = registry.Add(state, state);
+
+        await WaitForFrames(2);
+
+        character.Motion.Walk([new Vector2(20f, 0f)]);
+
+        await WaitForFrames(2);
+
+        character.Die();
+        var diedAt = character.Motion.MapPosition;
+        character.Motion.Walk([new Vector2(0f, 20f)]);
+
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(character.Motion.IsMoving).IsFalse();
+        AssertThat(character.Motion.MapPosition).IsEqual(diedAt);
+    }
+
+    [TestCase]
     public async Task Walk_starts_the_motion_and_arrival_stops_it()
     {
         var motion = await AddStandingMotion();
@@ -1139,6 +1217,23 @@ public class CharacterRegistryTests
         {
             await WaitForFrames(1);
         }
+    }
+
+    private static List<FiredEvent> RecordEvents(Character character)
+    {
+        var fired = new List<FiredEvent>();
+
+        character.AnimationEvent += (action, name) =>
+            fired.Add(new FiredEvent(character, action, name, AnimationClock.Now));
+
+        return fired;
+    }
+
+    private static int[] ReadBegunActions(List<FiredEvent> fired)
+    {
+        return fired.Where(candidate => candidate.Name == AnimationEvent.Begin)
+            .Select(candidate => candidate.Action)
+            .ToArray();
     }
 
     private static async Task<double> WaitForEnds(List<FiredEvent> fired, int action, int count)

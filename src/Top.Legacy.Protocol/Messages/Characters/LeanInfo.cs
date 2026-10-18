@@ -34,10 +34,9 @@ namespace Top.Legacy.Protocol.Messages.Characters
             var state = packet.ReadByte();
             var pose = packet.ReadInt();
             var angle = packet.ReadInt();
-            var x = packet.ReadInt();
-            var y = packet.ReadInt();
+            var position = packet.ReadPoint();
 
-            return new LeanInfo(state, pose, angle, new Point(x, y), packet.ReadInt());
+            return new LeanInfo(state, pose, angle, position, packet.ReadInt());
         }
 
         public void Write(PacketWriter packet)
@@ -50,8 +49,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
             packet.WriteByte(State);
             packet.WriteInt(Pose);
             packet.WriteInt(Angle);
-            packet.WriteInt(Position.X);
-            packet.WriteInt(Position.Y);
+            packet.WritePoint(Position);
             packet.WriteInt(Height);
         }
     }

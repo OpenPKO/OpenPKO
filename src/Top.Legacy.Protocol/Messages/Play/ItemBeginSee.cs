@@ -48,14 +48,13 @@ namespace Top.Legacy.Protocol.Messages.Play
             var worldId = packet.ReadUInt();
             var handle = packet.ReadInt();
             var itemId = packet.ReadInt();
-            var x = packet.ReadInt();
-            var y = packet.ReadInt();
+            var position = packet.ReadPoint();
             var angle = packet.ReadShort();
             var count = packet.ReadShort();
             var appearType = packet.ReadByte();
             var sourceId = packet.ReadInt();
 
-            return new ItemBeginSee(worldId, handle, itemId, new Point(x, y), angle, count, appearType, sourceId,
+            return new ItemBeginSee(worldId, handle, itemId, position, angle, count, appearType, sourceId,
                 EntityEvent.Read(packet));
         }
 
@@ -69,8 +68,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             packet.WriteUInt(WorldId);
             packet.WriteInt(Handle);
             packet.WriteInt(ItemId);
-            packet.WriteInt(Position.X);
-            packet.WriteInt(Position.Y);
+            packet.WritePoint(Position);
             packet.WriteShort(Angle);
             packet.WriteShort(Count);
             packet.WriteByte(AppearType);

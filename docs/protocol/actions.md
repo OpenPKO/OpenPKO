@@ -34,7 +34,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 1 | MOVE | C→S and S→C | yes | **yes** |
 | 2 | SKILL | C→S only | no | – |
 | 3 | SKILL_SRC | S→C | yes | no |
-| 4 | SKILL_TAR | S→C | yes | no |
+| 4 | [SKILL_TAR](#skill_tar-4) | S→C | yes | **yes** |
 | 5 | LOOK | S→C (the C→S handler is commented out, `CharacterPrl.cpp:2443-2460`) | yes | **yes** |
 | 6 | KITBAG | S→C | yes | **yes** |
 | 7 | SKILLBAG | – | no. The skill bag goes in `CMD_MC_SYNSKILLBAG` (`Character.cpp:5429-5437`) | – |
@@ -156,6 +156,11 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
 
 ### SKILL_TAR (4)
 
+**Type:** S→C game, NotiAction 508, action 4. Reader: `SkillTargetNotice` (`Messages/Play/SkillTargetNotice.cs:36-53`)
+with `SkillFire` (`SkillFire.cs`) for the fight id, the source, the skill and the execution time, `FightResult`
+(`FightResult.cs`) for the target and the source block and `SkillStateSync` (`SkillStateSync.cs`) for the optional state
+blocks. Unlike the original client, it reads the full packet, also the source states.
+
 **Payload.** Server: `FightAble.cpp:828-873`.
 
 | Field | Type | Notes |
@@ -185,7 +190,66 @@ through `g_CTimeSkillMgr`.
 
 **Normal combat HP changes reach the client here, not in AttributeSync.** See [attributes.md](attributes.md).
 
-**Our client:** not read, dropped.
+**Our client:**
+
+- `ActionNoticeDecoder.DecodeSkillTarget` (`ActionNoticeDecoder.cs:52-71`) returns `CharacterHitEvent(WorldId,
+  SourceId, SkillId, Target, Source, IsCritical, IsMissed, KnockBackPosition)`. `Target` and `Source` are
+  `HitResult(IsDead, Attributes)`; `Source` is `null` when the packet has no source block (a skill on itself).
+  `IsDead` is the `enumFSTATE_DIE` bit (`0x0100`, `FightResult.DeadState`) of that side's fight state. The knock-back
+  position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same 11 ids as
+  AttributeSync. Every SKILL_TAR makes an event, also a miss with no attribute change.
+- `WorldScene.ApplyHit` (`WorldScene.cs:741-754`) applies the target result, then the source result to the character
+  with the source id, through `ApplyHitResult` (`:756-778`). The source is dead when the hit kills it, for example
+  with reflected damage (`FightAble.cpp:407-410`); the original then also runs `ChaDied` for the attacker
+  (`NetProtocol.cpp:963-976`).
+- `ChangeCharacterAttributes` (`WorldScene.cs:705-739`), which AttributeSync uses too, changes the attributes of the
+  character in view (`Character.ChangeAttributes`), so the nameplate shows the new HP. For the player it refreshes the
+  player frame (`Hud.SetPlayer`). A move speed change goes to the motion of the character, also from a hit. For a party
+  member with vitals, `ApplyHitResult` changes the HP on the party frame (`PartyRoster.ChangeHealth`,
+  `PartyRoster.cs:43-47`). The original client does not do this; it waits for the next PartyMemberVitals 519 (1 s).
+- A dead target that is not already dead gets `Character.Die` (`Character.cs:134-145`): life state `Dying` (server
+  WITHERING, 5), the walk in progress stops (`CharacterMotion.Stop`), pose 17 (`POSE_DIE`) once, then pose 39
+  (`POSE_FALLDOWN`) once, which holds its last frame (the `AnimationEvent` handler in `Character.Create`,
+  `Character.cs:91-97`). A rig with no clip for pose 17 goes to pose 39 at once. This is `CReadyDieState`
+  (`STReadyDie.cpp:63-95`). While dead, `Character.PlayAction` plays nothing, `CharacterMotion.Walk` and `Append` take
+  no path, so a stop or a run does not stand the body up, and `PredictedMotion` does not start a move for the player
+  (`PredictedMotion.CanMove`, `PredictedMotion.cs:82`).
+- For the player, `ApplyHitResult` logs `main character died` and emits the `WorldScene.PlayerDied` signal. This is the
+  `CStartMgr::MainChaDied` call (`STReadyDie.cpp:37`). The death window and respawn subscribe to it later (#167).
+- A character that comes into view with life state `Dying`, `Reviving` or `Dead` (server WITHERING 5, RESUMEING 6 or DIE
+  7) shows pose 39 at once (`Character._Ready`, `Character.cs:112-124`; `CharacterState.IsDead` with the
+  `CharacterLifeState` enum), as the original does in BeginSee (`NetProtocol.cpp:619-623`).
+
+**Confirmed live on 2026-10-18** (`GM6` in the client, `GM7` in `Top.Client.Cli`, Big Scorpion 247 made with
+`&lua_all CreateChaNearPlayer(GetPlayerByName("<name>"), 247)`):
+
+- Each scorpion hit gave one SKILL_TAR with skill 25, type ATTACK and only HP (id 1) in the target block. The player
+  frame and the nameplate showed the new HP.
+- The last hit had the DIE bit, and HP below zero (-11 and -7 in two runs). One hit and one kill from this check are
+  pinned in `tests/fixtures/packets/skill-target-scorpion-hit.hex` and `skill-target-scorpion-kill.hex`: fight state `0x0010` on a hit, a
+  source block with no attributes, and the skill target pair (`lTarInfo1` = the target world id). The client logged `main character died`,
+  the player frame showed the dead style, and the body played the die pose and stayed down. A click on the ground did
+  not move it.
+- A dead character that came into view (the dead `GM7` called `GM6` with `&call`) showed the fall-down pose at once.
+- `&lua_all Hp_Endure_Dmg(GetPlayerByName("<name>"), 10000000)` sends **no SKILL_TAR and no AttributeSync**. It calls
+  `SetCharaAttr` (`functions.lua:146-151`, then `SetChaAttr`), which changes the server value only. HP was
+  -19999952 on the server, and the character stayed alive and standing in both clients for 17 s with no packet about
+  it. So this command does not kill, and the client cannot show a death from it.
+
+**Gaps:**
+
+- The source skill states are read and dropped. The player's own SP change after a cast also comes in AttributeSync
+  ATTACK (`FightAble.cpp:459`).
+- The target and source skill states are read and dropped.
+- The attribute sync type of the target block (always 3, ATTACK) is read and dropped.
+- Target attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
+- `SkillFire` (the fight id, the source position, the skill target pair `lTarInfo1`, `lTarInfo2` and the execution
+  time) is read and dropped, except the source id and the skill id.
+- Damage numbers, crit text, miss text, hit effects, knock-back motion and the death effect (`sDieEff`), the fly-off arc
+  and the corpse fade (`nDiedBehave`) are not shown.
+- Nothing brings a dead character back up yet. Respawn is #167.
+- The original queues a hit behind earlier packets for the same character (`HMSynchroObj.cpp:54-90`). We apply it at
+  once.
 
 ### LOOK (5)
 

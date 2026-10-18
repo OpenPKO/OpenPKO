@@ -125,6 +125,9 @@ public partial class WorldScene : Node
 
     private bool _isLeaving;
 
+    [Signal]
+    public delegate void PlayerDiedEventHandler();
+
     [Export] public Node3D WorldRoot { get; set; } = null!;
 
     [Export] public Map Map { get; set; } = null!;
@@ -184,6 +187,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<ActionFailedEvent>(RecoverFromFailedAction));
         _subscriptions.Add(_connection.Subscribe<PreMoveTimeChangedEvent>(ChangePreMoveTime));
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
+        _subscriptions.Add(_connection.Subscribe<CharacterHitEvent>(ApplyHit));
         _subscriptions.Add(_connection.Subscribe<CharacterLookChangedEvent>(ChangeLook));
         _subscriptions.Add(_connection.Subscribe<FairyConditionChangedEvent>(ChangeFairyCondition));
         _subscriptions.Add(_connection.Subscribe<ShipLookChangedEvent>(ChangeShipLook));
@@ -692,32 +696,84 @@ public partial class WorldScene : Node
 
     private void ChangeAttributes(CharacterAttributesChangedEvent changed)
     {
+        if (IsStandingInWorld())
+        {
+            ChangeCharacterAttributes(changed.WorldId, changed.Attributes);
+        }
+    }
+
+    private Character? ChangeCharacterAttributes(uint worldId, ChangedAttributes attributes)
+    {
+        var character = _characterRegistry.Find(worldId);
+
+        if (character == null)
+        {
+            return null;
+        }
+
+        character.ChangeAttributes(attributes);
+
+        if (character == _player)
+        {
+            Hud.SetPlayer(character.State);
+        }
+
+        if (attributes.MoveSpeed is { } moveSpeed)
+        {
+            ChangeSpeed(character, moveSpeed);
+        }
+
+        return character;
+    }
+
+    private void ChangeSpeed(Character character, float moveSpeed)
+    {
+        if (character == _player)
+        {
+            _predictedMotion!.ChangeSpeed(moveSpeed);
+        }
+        else
+        {
+            character.Motion.ChangeSpeed(moveSpeed);
+        }
+    }
+
+    private void ApplyHit(CharacterHitEvent hit)
+    {
         if (!IsStandingInWorld())
         {
             return;
         }
 
-        var character = _characterRegistry.Find(changed.WorldId);
+        ApplyHitResult(hit.WorldId, hit.Target, hit);
 
-        character?.ChangeAttributes(changed.Attributes);
-
-        if (IsOwnCharacter(changed.WorldId))
+        if (hit.Source is { } source)
         {
-            Hud.SetPlayer(_player.State);
+            ApplyHitResult(hit.SourceId, source, hit);
+        }
+    }
+
+    private void ApplyHitResult(uint worldId, HitResult result, CharacterHitEvent hit)
+    {
+        var character = ChangeCharacterAttributes(worldId, result.Attributes);
+
+        if (result.Attributes.Health is { } health && _party.ChangeHealth(worldId, health))
+        {
+            RefreshParty();
         }
 
-        if (changed.Attributes.MoveSpeed is not { } moveSpeed)
+        if (!result.IsDead || character is not { IsDead: false })
         {
             return;
         }
 
-        if (IsOwnCharacter(changed.WorldId))
+        character.Die();
+
+        if (character == _player)
         {
-            _predictedMotion.ChangeSpeed(moveSpeed);
-        }
-        else
-        {
-            character?.Motion.ChangeSpeed(moveSpeed);
+            Log.Info($"main character died: {_player.State.Name} in the hit of {hit.SourceId} on {hit.WorldId} "
+                     + $"with skill {hit.SkillId}");
+            EmitSignal(SignalName.PlayerDied);
         }
     }
 

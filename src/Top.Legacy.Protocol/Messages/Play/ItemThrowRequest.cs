@@ -26,17 +26,16 @@ namespace Top.Legacy.Protocol.Messages.Play
         {
             var gridId = packet.ReadShort();
             var count = packet.ReadShort();
-            var x = packet.ReadInt();
+            var position = packet.ReadPoint();
 
-            return new ItemThrowRequest(worldId, packetId, gridId, count, new Point(x, packet.ReadInt()));
+            return new ItemThrowRequest(worldId, packetId, gridId, count, position);
         }
 
         protected override void WriteBody(PacketWriter packet)
         {
             packet.WriteShort(GridId);
             packet.WriteShort(Count);
-            packet.WriteInt(DropPosition.X);
-            packet.WriteInt(DropPosition.Y);
+            packet.WritePoint(DropPosition);
         }
     }
 }

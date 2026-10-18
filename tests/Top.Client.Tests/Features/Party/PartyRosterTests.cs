@@ -117,6 +117,41 @@ public class PartyRosterTests
     }
 
     [Test]
+    public void A_hit_on_a_member_changes_the_health_and_keeps_the_other_vitals()
+    {
+        Join(Anne, Player);
+        _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));
+
+        var isChanged = _party.ChangeHealth(Anne.CharacterId, 40);
+
+        Assert.That(isChanged, Is.True);
+        Assert.That(_party.Members.Single().Vitals, Is.EqualTo(AnneHurtVitals));
+    }
+
+    [Test]
+    public void A_hit_on_a_member_with_no_vitals_yet_changes_nothing()
+    {
+        Join(Anne, Player);
+
+        var isChanged = _party.ChangeHealth(Anne.CharacterId, 40);
+
+        Assert.That(isChanged, Is.False);
+        Assert.That(_party.Members.Single().Vitals, Is.Null);
+    }
+
+    [Test]
+    public void A_hit_on_a_character_out_of_the_party_changes_nothing()
+    {
+        Join(Anne, Player);
+        _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));
+
+        var isChanged = _party.ChangeHealth(Mary.CharacterId, 40);
+
+        Assert.That(isChanged, Is.False);
+        Assert.That(_party.Members.Single().Vitals, Is.EqualTo(AnneVitals));
+    }
+
+    [Test]
     public void Vitals_with_no_party_are_ignored()
     {
         _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));

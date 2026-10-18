@@ -642,7 +642,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(entered.Character.Name, Is.EqualTo("Blackbeard"));
             Assert.That(entered.Character.Position, Is.EqualTo(new Vector2(1902.61f, 2848.80f)));
             Assert.That(entered.Character.Angle, Is.EqualTo(359));
-            Assert.That(entered.Character.ExistState, Is.EqualTo(1));
+            Assert.That(entered.Character.LifeState, Is.EqualTo(CharacterLifeState.Idle));
             Assert.That(entered.Character.TeamLeaderId, Is.EqualTo(9));
             Assert.That(entered.Character.GuildId, Is.EqualTo(12));
             Assert.That(entered.Character.GuildName, Is.EqualTo("Crew"));
@@ -1809,6 +1809,73 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(_delivered, Is.Empty);
             Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
             Assert.That(_log.Entries.Single().Message, Does.Contain(Opcode.NotiAction.ToString()));
+        }
+
+        [Test]
+        public void A_skill_target_action_reports_the_hit_and_the_new_health_of_the_target()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillTarget(0, new Point(220416, 278016));
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.WorldId, Is.EqualTo(CrabWorldId));
+            Assert.That(hit.SourceId, Is.EqualTo(PinnedWorldId));
+            Assert.That(hit.SkillId, Is.EqualTo(25));
+            Assert.That(hit.Target, Is.EqualTo(new HitResult(false, new ChangedAttributes { Health = 32 })));
+            Assert.That(hit.Source, Is.Null);
+            Assert.That(hit.IsCritical, Is.True);
+            Assert.That(hit.IsMissed, Is.False);
+            Assert.That(hit.KnockBackPosition, Is.EqualTo(new Vector2(2204.16f, 2780.16f)));
+        }
+
+        [Test]
+        public void A_scorpion_kill_the_server_sent_reports_a_dead_target_with_health_below_zero()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                new PacketReader(Fixtures.ReadPacket("skill-target-scorpion-kill")));
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.WorldId, Is.EqualTo(20));
+            Assert.That(hit.SourceId, Is.EqualTo(0xB0003297));
+            Assert.That(hit.Target, Is.EqualTo(new HitResult(true, new ChangedAttributes { Health = -11 })));
+            Assert.That(hit.Source, Is.EqualTo(new HitResult(false, new ChangedAttributes())));
+        }
+
+        [Test]
+        public void A_skill_target_action_with_the_dead_fight_state_reports_a_dead_target()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillTarget(FightResult.DeadState | 0x0001, null);
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.Target.IsDead, Is.True);
+            Assert.That(hit.KnockBackPosition, Is.Null);
+        }
+
+        [Test]
+        public void A_skill_target_action_with_the_dead_fight_state_in_the_source_block_reports_a_dead_source()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            var source = new FightResult(FightResult.DeadState, 3,
+                [new CharacterAttribute(CharacterAttribute.Health, -4)], null);
+            ReceiveSkillTarget(0, null, source);
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.Target.IsDead, Is.False);
+            Assert.That(hit.Source, Is.EqualTo(new HitResult(true, new ChangedAttributes { Health = -4 })));
         }
 
         [Test]
@@ -3161,6 +3228,18 @@ namespace Top.Client.LegacyBridge.Tests
         {
             Gate.Listener.OnReceived(Opcode.FailedAction,
                 Pack(packet => new FailedActionNotice(1, MoveRequest.Action, reason).Write(packet)));
+        }
+
+        private void ReceiveSkillTarget(int fightState, Point? knockBackPosition, FightResult source = null)
+        {
+            var target = new FightResult((short)fightState, 3, [new CharacterAttribute(CharacterAttribute.Health, 32)],
+                null);
+            var fire = new SkillFire(1, PinnedWorldId, new Point(220349, 277825), 25,
+                new Point(unchecked((int)CrabWorldId), 0), 0);
+
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new SkillTargetNotice(CrabWorldId, 42, fire, target, isCritical: true, isMissed: false,
+                    knockBackPosition, source).Write(packet)));
         }
 
         private void ReceiveAttributeSync(byte syncType, params CharacterAttribute[] attributes)

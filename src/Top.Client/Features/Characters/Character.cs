@@ -10,6 +10,7 @@ using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
 using Top.Logging;
+using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
 
 namespace Top.Client.Features.Characters;
 
@@ -24,6 +25,10 @@ public partial class Character : Node3D
     private const int RunAction = 5;
 
     private const int FightRunAction = 6;
+
+    private const int DieAction = 17;
+
+    private const int FallDownAction = 39;
 
     private CharacterBody _body = null!;
 
@@ -62,6 +67,8 @@ public partial class Character : Node3D
 
     public bool IsBoat => Entry.Body?.Kind == CharacterKind.Boat;
 
+    public bool IsDead => State.IsDead;
+
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         RigTable rigTable, ItemTable itemTable, ShipTable shipTable,
         ShipPartTable shipPartTable, MapGrid mapGrid, NameplateLayer nameplates, CharacterState player)
@@ -81,6 +88,13 @@ public partial class Character : Node3D
         character._body.Root.Name = BodyName;
         character._body.AnimationEvent += (action, name) =>
             character.EmitSignal(SignalName.AnimationEvent, action, name);
+        character._body.AnimationEvent += (action, name) =>
+        {
+            if (character.IsDead && action == DieAction && name == RigAnimationEvent.End)
+            {
+                character.Play(FallDownAction, PlayMode.Once);
+            }
+        };
         character.AddChild(character._body.Root);
 
         character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
@@ -98,13 +112,36 @@ public partial class Character : Node3D
     public override void _Ready()
     {
         CheckFightZone();
-        PlayAction(WaitingAction, PlayMode.Loop);
+
+        if (IsDead)
+        {
+            Play(FallDownAction, PlayMode.Once);
+        }
+        else
+        {
+            PlayAction(WaitingAction, PlayMode.Loop);
+        }
     }
 
     public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
     {
-        _playing = new PlayRequest(action, mode, blend, speed);
-        _body.PlayAction(SelectPose(action), mode, blend, speed);
+        if (!IsDead)
+        {
+            Play(action, mode, blend, speed);
+        }
+    }
+
+    public void Die()
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        State = State with { LifeState = CharacterLifeState.Dying };
+
+        Motion.Stop();
+        Play(_body.CanPlay(DieAction) ? DieAction : FallDownAction, PlayMode.Once);
     }
 
     // TODO: Switch the weapons to the hands when an attack starts, also in a safe zone (STAttack in the reference).
@@ -126,7 +163,7 @@ public partial class Character : Node3D
 
         if (_playing is { } playing && SelectPose(playing.Action) != playedPose)
         {
-            PlayAction(playing.Action, playing.Mode, playing.Blend, playing.Speed);
+            Play(playing.Action, playing.Mode, playing.Blend, playing.Speed);
         }
     }
 
@@ -191,6 +228,12 @@ public partial class Character : Node3D
         }
 
         _body.ShowParts(SelectShipParts(look));
+    }
+
+    private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f)
+    {
+        _playing = new PlayRequest(action, mode, blend, speed);
+        _body.PlayAction(SelectPose(action), mode, blend, speed);
     }
 
     private void ShowNameplate()

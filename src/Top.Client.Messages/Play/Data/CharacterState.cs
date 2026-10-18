@@ -6,7 +6,7 @@ namespace Top.Client.Messages.Play.Data
     public record CharacterState
     {
         public CharacterState(uint worldId, CharacterControlType controlType, int typeId, string name,
-            Vector2 position, int angle, int existState, uint teamLeaderId, int guildId, string guildName,
+            Vector2 position, int angle, CharacterLifeState lifeState, uint teamLeaderId, int guildId, string guildName,
             string guildMotto,
             int guildPermission, int level, int health, int maxHealth, int mana, int maxMana, int job,
             long experience, long levelThreshold, long nextLevelThreshold, long gold, float moveSpeed,
@@ -18,7 +18,7 @@ namespace Top.Client.Messages.Play.Data
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Position = position;
             Angle = angle;
-            ExistState = existState;
+            LifeState = lifeState;
             TeamLeaderId = teamLeaderId;
             GuildId = guildId;
             GuildName = guildName ?? throw new ArgumentNullException(nameof(guildName));
@@ -51,7 +51,7 @@ namespace Top.Client.Messages.Play.Data
 
         public int Angle { get; init; }
 
-        public int ExistState { get; init; }
+        public CharacterLifeState LifeState { get; init; }
 
         public uint TeamLeaderId { get; init; }
 
@@ -88,5 +88,8 @@ namespace Top.Client.Messages.Play.Data
         public CharacterLook? Look { get; init; }
 
         public ShipLook? ShipLook { get; init; }
+
+        public bool IsDead => LifeState is CharacterLifeState.Dying or CharacterLifeState.Reviving
+            or CharacterLifeState.Dead;
     }
 }

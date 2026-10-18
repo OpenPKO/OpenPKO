@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Top.Legacy.Protocol.Messages.Characters;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Packets;
 
@@ -20,6 +21,24 @@ namespace Top.Legacy.Protocol.Tests
         private const string KitbagAction = "06";
 
         private const string TemporaryKitbagAction = "1C";
+
+        private const string SkillTargetAction = "04";
+
+        private const string ScorpionHit = "skill-target-scorpion-hit";
+
+        private const string ScorpionKill = "skill-target-scorpion-kill";
+
+        // TODO: replace with captured server bytes of a skill that a character casts on itself.
+        private const string SelfHit =
+            "01" + "0000" + "00" + "00" + "00" + "0000000B" + "00035CBD" + "00043D41" + "00000019" + "0000000B" +
+            "00000000" + "0000" + "03" + "0001" + "02" + "00000020" + "00" + "00";
+
+        // TODO: replace with captured server bytes of a hit with knock-back and skill states.
+        private const string KnockBackWithStates =
+            "01" + "0000" + "01" + "00" + "01" + "00035D00" + "00043E00" + "0000000B" + "00035CBD" + "00043D41" +
+            "00000019" + "B00028CA" + "00000000" + "0000" + "03" + "0001" + "01" + "00000040" +
+            "01" + "0012D687" + "01" + "0A" + "02" + "00002710" + "0012D600" +
+            "01" + "0000" + "03" + "0001" + "02" + "00000050" + "01" + "0012D687" + "00";
 
         private const string PinnedKitbagLockedHex = "00000002" + "00000001" + "0F" + "0007";
 
@@ -224,6 +243,117 @@ namespace Top.Legacy.Protocol.Tests
             ActionNotice.Read(new PacketReader(bytes)).Write(packet);
 
             Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_skill_target_action_of_a_monster_hit_carries_the_hit_the_new_health_and_the_monster_block()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket(ScorpionHit));
+
+            var notice = ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(20));
+            Assert.That(notice.ActionType, Is.EqualTo(SkillTargetNotice.Action));
+            var hit = (SkillTargetNotice)notice;
+            Assert.That(hit.Fire.FightId, Is.EqualTo(1));
+            Assert.That(hit.IsCritical, Is.False);
+            Assert.That(hit.IsMissed, Is.False);
+            Assert.That(hit.KnockBackPosition, Is.Null);
+            Assert.That(hit.Fire.SourceId, Is.EqualTo(0xB0003297));
+            Assert.That(hit.Fire.SourcePosition, Is.EqualTo(new Point(230000, 258000)));
+            Assert.That(hit.Fire.SkillId, Is.EqualTo(25), "the normal attack");
+            Assert.That(hit.Fire.SkillTarget, Is.EqualTo(new Point(20, 0x02002E3D)));
+            Assert.That(hit.Fire.ExecutionTime, Is.EqualTo(1));
+            Assert.That(hit.Target.FightState, Is.EqualTo(0x0010));
+            Assert.That(hit.Target.IsDead, Is.False);
+            Assert.That(hit.Target.AttributeType, Is.EqualTo(3), "attack");
+            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Health));
+            Assert.That(hit.Target.Attributes.Single().Value, Is.EqualTo(7));
+            Assert.That(hit.Target.SkillStates, Is.Null);
+            Assert.That(hit.Source.FightState, Is.Zero);
+            Assert.That(hit.Source.AttributeType, Is.EqualTo(3));
+            Assert.That(hit.Source.Attributes, Is.Empty);
+            Assert.That(hit.Source.SkillStates, Is.Null);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_target_action_that_kills_carries_the_dead_state_and_health_below_zero()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket(ScorpionKill));
+
+            var hit = (SkillTargetNotice)ActionNotice.Read(packet);
+
+            Assert.That(hit.Target.FightState, Is.EqualTo(FightResult.DeadState));
+            Assert.That(hit.Target.IsDead, Is.True);
+            Assert.That(hit.Target.Attributes.Single().Value, Is.EqualTo(-11));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_target_action_that_a_character_casts_on_itself_has_no_source_block()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillTargetAction + SelfHit));
+
+            var hit = (SkillTargetNotice)ActionNotice.Read(packet);
+
+            Assert.That(hit.Fire.SourceId, Is.EqualTo(11));
+            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(hit.Source, Is.Null);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_target_action_with_knock_back_carries_the_position_and_the_states_of_both_sides()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillTargetAction + KnockBackWithStates));
+
+            var hit = (SkillTargetNotice)ActionNotice.Read(packet);
+
+            Assert.That(hit.IsCritical, Is.True);
+            Assert.That(hit.KnockBackPosition, Is.EqualTo(new Point(220416, 278016)));
+            Assert.That(hit.Target.SkillStates.ServerTime, Is.EqualTo(1234567));
+            var state = hit.Target.SkillStates.States.Single();
+            Assert.That(state.Id, Is.EqualTo(10));
+            Assert.That(state.Level, Is.EqualTo(2));
+            Assert.That(state.Duration, Is.EqualTo(10000));
+            Assert.That(state.StartTime, Is.EqualTo(1234432));
+            Assert.That(hit.Source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(hit.Source.Attributes.Single().Value, Is.EqualTo(80));
+            Assert.That(hit.Source.SkillStates.States, Is.Empty);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(ScorpionHit)]
+        [TestCase(ScorpionKill)]
+        public void A_captured_skill_target_action_writes_back_the_bytes_it_was_read_from(string capture)
+        {
+            var bytes = Fixtures.ReadPacket(capture);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [TestCase(SelfHit)]
+        [TestCase(KnockBackWithStates)]
+        public void A_skill_target_action_writes_back_the_bytes_it_was_read_from(string body)
+        {
+            var bytes = Hex.Bytes(Header + SkillTargetAction + body);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_skill_target_action_that_runs_out_of_bytes_throws()
+        {
+            Assert.That(
+                () => ActionNotice.Read(new PacketReader(Fixtures.ReadPacket(ScorpionKill)[..^1])),
+                Throws.InstanceOf<InvalidDataException>());
         }
 
         [Test]

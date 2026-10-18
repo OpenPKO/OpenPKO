@@ -159,7 +159,7 @@ Notes:
 | CharacterBeginSee (504) | `OnBeginSeen` (`Character.cpp:578-581`) | Player: ids 0-73. Monster or NPC: LV, HP, MXHP, ASPD, MSPD. Type INIT. To the one viewer. | `CharacterBeginSee.cs:79-80`, then `CharacterStateMapper.cs:23` |
 | EnterMap (516) | `Cmd_EnterMap` (`CharacterCmd.cpp:266-267`) | `SetChangeFlag`, so ids 0-73. Type INIT. | `EnterMapReply.cs:158` |
 | EnterMap boat list | `WriteItemChaBoat` (`CharacterPacket.cpp:542`, `Character.cpp:5444`) | Boat ids 0-73, INIT | `Boat.cs:48-49` |
-| NotiAction SKILL_TAR (508) | `NotiSkillTarToEyeshot` (`FightAble.cpp:849, 862`) | Target block and source block, type ATTACK, to view. **Normal combat damage to HP reaches clients here, not in 509.** | Not read. See [actions.md](actions.md#skill_tar-4) |
+| NotiAction SKILL_TAR (508) | `NotiSkillTarToEyeshot` (`FightAble.cpp:849, 862`) | Target block and source block, type ATTACK, to view. **Normal combat damage to HP reaches clients here, not in 509.** | Target attributes read as `CharacterHitEvent`. See [actions.md](actions.md#skill_tar-4) |
 
 The original client reads the block at `PacketCmd_SC.cpp:245, 276` (`SC_EnterMap`), `:593` (`SC_ChaBeginSee`) and
 `:721` (`SC_AddItemCha`). All go through `NetSynAttr`.
@@ -238,7 +238,7 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    does not refresh other nameplates (TODO at `Nameplate.cs:67-68`). The original calls `RefreshLevel`.
 8. **Queue order.** The original waits until earlier packets for the same character run (`HMSynchroObj.cpp:54-90`). We
    apply at once. This matters only when we add damage display.
-9. **Combat HP is outside this packet.** HP from normal hits comes in NotiAction SKILL_TAR, which we do not read. In
-   our client, HP changes only through RECTIFY, SKILL_STATE and AUTO_RESUME.
+9. **Combat HP is outside this packet.** HP from normal hits comes in NotiAction SKILL_TAR, which we read as
+   `CharacterHitEvent` (see [actions.md](actions.md#skill_tar-4)).
 10. **Server behaviour to know** (not our defects): `RectifyAttr` does not send an SP-only clamp
     (`FightAble.cpp:472-492`). The guild disband sync sends nothing (`GameAppNet.cpp:1531`).

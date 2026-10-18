@@ -76,6 +76,12 @@ namespace Top.Legacy.Protocol.Packets
             _packet.AddRange(raw);
         }
 
+        public void WritePoint(Point point)
+        {
+            WriteInt(point.X);
+            WriteInt(point.Y);
+        }
+
         public void WritePoints(Point[] points)
         {
             if (points == null)

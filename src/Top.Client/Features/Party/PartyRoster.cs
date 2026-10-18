@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Top.Client.Messages.Party.Events;
@@ -36,12 +37,27 @@ public class PartyRoster(uint playerId)
 
     public void ChangeVitals(PartyMemberVitalsChangedEvent changed)
     {
-        var index = _members.FindIndex(member => member.CharacterId == changed.MemberId);
+        ChangeMember(changed.MemberId, member => member with { Vitals = changed.Vitals });
+    }
 
-        if (index >= 0)
+    public bool ChangeHealth(uint characterId, int health)
+    {
+        return FindMember(characterId)?.Vitals is { } vitals
+               && ChangeMember(characterId, member => member with { Vitals = vitals with { Health = health } });
+    }
+
+    private bool ChangeMember(uint characterId, Func<PartyRosterMember, PartyRosterMember> change)
+    {
+        var index = _members.FindIndex(member => member.CharacterId == characterId);
+
+        if (index < 0)
         {
-            _members[index] = _members[index] with { Vitals = changed.Vitals };
+            return false;
         }
+
+        _members[index] = change(_members[index]);
+
+        return true;
     }
 
     private PartyRosterMember? FindMember(uint characterId)

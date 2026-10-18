@@ -106,6 +106,13 @@ namespace Top.Legacy.Protocol.Packets
             return raw;
         }
 
+        public Point ReadPoint()
+        {
+            var x = ReadInt();
+
+            return new Point(x, ReadInt());
+        }
+
         public Point[] ReadPoints()
         {
             var raw = ReadSequence();

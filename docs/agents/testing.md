@@ -30,6 +30,10 @@ playing and that you did not start belongs to someone else: send it no evals and
 - To walk the player, click the ground: send a left button press and release at
   `camera.unproject_position(world_root.to_global(Vector3(x, height, y)))`, where `x` and `y` are map units. Keep the
   point off the HUD. To put a character at a place before the check, use `teleport` of `Top.Client.Cli`.
+- A press held longer than `PlayerController.HoldDuration` (0.2 s) changes the move to follow-the-cursor mode: the
+  player follows the cursor until the next click. A press and a release in two `game_manage input_mouse` calls can be
+  more than 0.2 s apart. Send both in one `game_eval` with `Input.parse_input_event`, or send the next click to stop
+  the follow.
 - Use `editor_screenshot` with `max_resolution` 800 or lower. Larger captures can fail with a transport error.
 - Give `game_manage get_ui_elements` a `root_path` and a small `max_depth`. With no root, one call returns the full
   UI tree, about 30 KB.

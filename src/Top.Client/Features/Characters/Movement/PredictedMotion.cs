@@ -16,6 +16,8 @@ public class PredictedMotion
 
     private const float RateFallPerSecond = 1.5f;
 
+    private readonly Character _character;
+
     private readonly CharacterMotion _motion;
 
     private readonly IServerConnection _connection;
@@ -45,6 +47,7 @@ public class PredictedMotion
     public PredictedMotion(Character character, IServerConnection connection, Pathfinder pathfinder,
         float movingTurnScale = 0.75f)
     {
+        _character = character;
         _motion = character.Motion;
         _connection = connection;
         _pathfinder = pathfinder;
@@ -76,9 +79,11 @@ public class PredictedMotion
 
     public float LeadTime { get; set; } = 1f;
 
+    private bool CanMove => _motion.Speed > 0f && !_character.IsDead;
+
     public void MoveTo(Vector2 target)
     {
-        if (_motion.Speed <= 0f)
+        if (!CanMove)
         {
             return;
         }
@@ -91,7 +96,7 @@ public class PredictedMotion
 
     public void MoveToReachable(Vector2 target)
     {
-        if (_motion.Speed <= 0f)
+        if (!CanMove)
         {
             return;
         }
@@ -104,7 +109,7 @@ public class PredictedMotion
 
     public void RunToward(Vector2 point)
     {
-        if (_motion.Speed <= 0f)
+        if (!CanMove)
         {
             return;
         }

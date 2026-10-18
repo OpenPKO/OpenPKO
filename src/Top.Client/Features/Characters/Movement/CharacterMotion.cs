@@ -124,6 +124,11 @@ public partial class CharacterMotion : Node
 
     public void Walk(IEnumerable<Vector2> points)
     {
+        if (_character.IsDead)
+        {
+            return;
+        }
+
         _points.Clear();
         _facePoint = null;
         SetProcess(true);
@@ -133,12 +138,24 @@ public partial class CharacterMotion : Node
 
     public void Append(IEnumerable<Vector2> points)
     {
+        if (_character.IsDead)
+        {
+            return;
+        }
+
         foreach (var point in points)
         {
             _points.Enqueue(point);
         }
 
         SetProcess(true);
+    }
+
+    public void Stop()
+    {
+        _points.Clear();
+        _facePoint = null;
+        IsPathOpen = false;
     }
 
     public void FaceToward(Vector2 point)

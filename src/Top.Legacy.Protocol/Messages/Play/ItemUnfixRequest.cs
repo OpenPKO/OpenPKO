@@ -50,9 +50,9 @@ namespace Top.Legacy.Protocol.Messages.Play
                 return new ItemUnfixRequest(worldId, packetId, linkId, gridId);
             }
 
-            var x = packet.ReadInt();
+            var position = packet.ReadPoint();
 
-            return new ItemUnfixRequest(worldId, packetId, linkId, new Point(x, packet.ReadInt()));
+            return new ItemUnfixRequest(worldId, packetId, linkId, position);
         }
 
         protected override void WriteBody(PacketWriter packet)
@@ -62,8 +62,7 @@ namespace Top.Legacy.Protocol.Messages.Play
 
             if (DropPosition is { } position)
             {
-                packet.WriteInt(position.X);
-                packet.WriteInt(position.Y);
+                packet.WritePoint(position);
             }
         }
     }

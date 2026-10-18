@@ -29,7 +29,7 @@ namespace Top.Client.LegacyBridge.Play
                 actor.Name,
                 MapPointMapper.ToMapPoint(actor.Position),
                 actor.Angle,
-                actor.ExistState,
+                (CharacterLifeState)actor.ExistState,
                 actor.TeamLeaderId,
                 actor.GuildId,
                 actor.GuildName,

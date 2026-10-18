@@ -117,7 +117,7 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 `CharacterStateMapper` (`CharacterStateMapper.cs:25-49`) keeps:
 
 - WorldId, ControlType, TypeId (from `ActorCreate.CharacterId`, which is the server's `GetCat()`), Name, Position,
-  Angle, ExistState, TeamLeaderId, guild id, name, motto and permission
+  Angle, ExistState (as `LifeState`), TeamLeaderId, guild id, name, motto and permission
 - Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold and MoveSpeed (`ChangedAttributesMapper.cs`)
 - the character look (hair, 34 item ids, fairy) or the ship look (BoatId, Header, Engine)
 
@@ -137,7 +137,6 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 - The mapper drops all attributes except the 11 it maps. It also drops these actor fields: CommunityId and
   CommunityName (really the main character id and name), GmLevel, Handle, Motto, Icon, StallName, Radius, IsPlayer,
   Side, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body, Cannon and Equipment.
-- `ExistState` is in `CharacterState`, but nothing in `Top.Client` reads it.
 - **Login at sea:** the controlled character is the boat in `Boats` that matches `MainCharacterId`. We create the
   human from `Actor`, and the boat is never created.
 - The fixed boat item id list, and the `WriteBoat` count bug under [Boat](#boat).
@@ -212,7 +211,6 @@ The subscriber is `WorldScene.AddSeenCharacter` (`WorldScene.cs:84, 246-257`):
 - Read and dropped (each has a TODO): NpcShow, PoseState, Lean, Seat, AttributeType, ServerTime, SkillStates.
 - The same actor fields and attributes are dropped as in EnterMap. A monster sends no Mana, MaxMana or Job, so the
   mapper sets them to 0. ASPD is dropped.
-- ExistState is not used. A dead character (WITHERING = 5) that comes into view looks alive.
 
 ---
 

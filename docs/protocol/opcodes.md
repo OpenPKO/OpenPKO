@@ -150,7 +150,7 @@ of `prototype/godot`.
 |---|---|---|---|---|---|---|
 | 6 | `CMD_CM_BEGINACTION` | C→S game | Start an action: move, skill, item use and more. | handled: `CharacterPrl.cpp:297` | sends: `ProCirculateCS.cpp:26` | [yes](actions.md#beginaction-6) |
 | 7 | `CMD_CM_ENDACTION` | C→S game | Stop the current action. | handled: `CharacterPrl.cpp:311` | sends: `ProCirculateCS.cpp:391` | [yes](actions.md#endaction-7) |
-| 508 | `CMD_MC_NOTIACTION` | S→C game | Action of a character in view: move, skill, look, kitbag and more. | sent: `Character.cpp:5280`, `Character.cpp:5297` | reads: `NetIF.cpp:68` | [yes](actions.md#notiaction-508) |
+| 508 | `CMD_MC_NOTIACTION` | S→C game | Action of a character in view: move, skill result (SKILL_TAR: HP and death), look, kitbag and more. | sent: `Character.cpp:5280`, `Character.cpp:5297`, `FightAble.cpp:875` (SKILL_TAR) | reads: `NetIF.cpp:68` | [yes](actions.md#notiaction-508) |
 | 520 | `CMD_MC_FAILEDACTION` | S→C game | An action failed. | sent: `Character.cpp:1675` | reads: `NetIF.cpp:188` | [yes](actions.md#failedaction-520) |
 | 536 | `CMD_MC_PREMOVE_TIME` | S→C game | Time the client may move before the server confirms. | sent: `Character.cpp:5473` | reads: `NetIF.cpp:200` | [yes](actions.md#premovetime-536) |
 

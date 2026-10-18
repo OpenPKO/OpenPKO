@@ -141,8 +141,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
             var guildPermission = packet.ReadInt();
             var stallName = packet.ReadString();
             var existState = packet.ReadShort();
-            var x = packet.ReadInt();
-            var y = packet.ReadInt();
+            var position = packet.ReadPoint();
             var radius = packet.ReadInt();
             var angle = packet.ReadShort();
             var teamLeaderId = packet.ReadUInt();
@@ -154,7 +153,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
 
             return new ActorCreate(characterId, worldId, communityId, communityName, gmLevel, handle, controlType,
                 name, motto, icon, guildId, guildName, guildMotto, guildPermission, stallName, existState,
-                new Point(x, y), radius, angle, teamLeaderId, isPlayer, side, entityEvent, look, pkControl,
+                position, radius, angle, teamLeaderId, isPlayer, side, entityEvent, look, pkControl,
                 AppendLook.ReadList(packet));
         }
 
@@ -181,8 +180,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
             packet.WriteInt(GuildPermission);
             packet.WriteString(StallName);
             packet.WriteShort(ExistState);
-            packet.WriteInt(Position.X);
-            packet.WriteInt(Position.Y);
+            packet.WritePoint(Position);
             packet.WriteInt(Radius);
             packet.WriteShort(Angle);
             packet.WriteUInt(TeamLeaderId);
