@@ -18,6 +18,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.SceneEvents;
 using Top.Client.Messages;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
@@ -66,6 +67,8 @@ public partial class WorldScene : Node
 
     private readonly QuestLog _questLog = new();
 
+    private readonly SceneEventRequest _sceneEventRequest = new();
+
     private PartyRoster _party = null!;
 
     private CharacterInventory _inventory = null!;
@@ -81,6 +84,8 @@ public partial class WorldScene : Node
     private ShipPartTable _shipPartTable = null!;
 
     private AreaTable _areaTable = null!;
+
+    private SceneEventTable _sceneEventTable = null!;
 
     private Session _session = null!;
 
@@ -99,6 +104,8 @@ public partial class WorldScene : Node
     private FloatingOrigin _floatingOrigin = null!;
 
     private CharacterRegistry _characterRegistry = null!;
+
+    private SceneEventRegistry _sceneEventRegistry = null!;
 
     private Character? _player;
 
@@ -129,6 +136,10 @@ public partial class WorldScene : Node
     [Export] public PlayerController PlayerController { get; set; } = null!;
 
     [Export] public NameplateLayer Nameplates { get; set; } = null!;
+
+    [Export] public Node3D SceneEvents { get; set; } = null!;
+
+    [Export] public PackedScene SceneEventMarkerScene { get; set; } = null!;
 
     [Export] public HudScreen Hud { get; set; } = null!;
 
@@ -168,6 +179,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterAppearedEvent>(AddSeenCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterDisappearedEvent>(RemoveCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(FollowCharacter));
+        _subscriptions.Add(_connection.Subscribe<GroundItemAppearedEvent>(AddGroundItem));
+        _subscriptions.Add(_connection.Subscribe<GroundItemDisappearedEvent>(RemoveGroundItem));
         _subscriptions.Add(_connection.Subscribe<ActionFailedEvent>(RecoverFromFailedAction));
         _subscriptions.Add(_connection.Subscribe<PreMoveTimeChangedEvent>(ChangePreMoveTime));
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
@@ -230,7 +243,8 @@ public partial class WorldScene : Node
         Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
 
         PlayerController.NpcClicked += ClickNpc;
-        PlayerController.GroundClicked += _npcDialogRequest.Cancel;
+        PlayerController.SceneEventClicked += ClickSceneEvent;
+        PlayerController.GroundClicked += CancelWalkRequests;
 
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
         LoadingScreen.FadedOut += ShowZoneBanner;
@@ -282,6 +296,8 @@ public partial class WorldScene : Node
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
             RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(_player.Motion.MapPosition),
                 _player.Motion.IsMoving, FindNpcPosition));
+            RunSceneEventRequestStep(_sceneEventRequest.Update(ToContractPoint(_player.Motion.MapPosition),
+                _predictedMotion.IsMoving, FindSceneEvent));
 
             Map.SetStreamingCenter(_player.Position);
         }
@@ -417,7 +433,7 @@ public partial class WorldScene : Node
         _inputGate.IsBlocked = true;
 
         CloseNpcDialog();
-        _npcDialogRequest.Cancel();
+        CancelWalkRequests();
 
         Hud.CloseWindows();
         Hud.HideZoneBanner();
@@ -433,6 +449,7 @@ public partial class WorldScene : Node
         UpdateHudVisibility();
 
         _characterRegistry.RemoveAll();
+        _sceneEventRegistry.RemoveAll();
     }
 
     private void FailMapEntry(string mapName, Exception exception)
@@ -455,6 +472,7 @@ public partial class WorldScene : Node
         _shipTable = await tableReader.ReadShips(cancellationToken);
         _shipPartTable = await tableReader.ReadShipParts(cancellationToken);
         _areaTable = await tableReader.ReadAreas(cancellationToken);
+        _sceneEventTable = await tableReader.ReadSceneEvents(cancellationToken);
         var questTable = await tableReader.ReadQuests(cancellationToken);
         _linkPlaces = new LinkPlaceLookup(await tableReader.ReadMaps(cancellationToken),
             await tableReader.ReadNpcs(cancellationToken), _areaTable);
@@ -487,6 +505,7 @@ public partial class WorldScene : Node
 
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
             _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid);
+        _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
 
         var player = PlacePlayer(entered);
 
@@ -548,7 +567,8 @@ public partial class WorldScene : Node
         Camera.Follow(player, _inputGate, _worldCursorService);
 
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
-            new CharacterPicker(_characterRegistry, player.State.WorldId), _worldCursorService);
+            new CharacterPicker(_characterRegistry, player.State.WorldId),
+            new SceneEventPicker(_sceneEventRegistry, player.IsBoat), _worldCursorService);
 
         Hud.SetPlayer(player.State);
         RefreshInventory();
@@ -606,6 +626,34 @@ public partial class WorldScene : Node
         if (IsStandingInWorld() && !IsOwnCharacter(disappeared.WorldId))
         {
             _characterRegistry.Remove(disappeared.WorldId);
+        }
+    }
+
+    private void AddGroundItem(GroundItemAppearedEvent appeared)
+    {
+        // TODO: Show ground items with no scene event, such as loot and thrown items.
+        if (!IsStandingInWorld() || appeared.SceneEvent is not { } sceneEvent)
+        {
+            return;
+        }
+
+        if (!_sceneEventTable.TryGetById(sceneEvent.Id, out var entry))
+        {
+            Log.Warning($"ground item {appeared.WorldId} has scene event {sceneEvent.Id}, which the scene event "
+                        + "table does not have, ignored");
+
+            return;
+        }
+
+        _sceneEventRegistry.Add(new SceneEventSpot(appeared.WorldId, appeared.Handle, appeared.Position, entry),
+            sceneEvent.Name);
+    }
+
+    private void RemoveGroundItem(GroundItemDisappearedEvent disappeared)
+    {
+        if (IsStandingInWorld())
+        {
+            _sceneEventRegistry.Remove(disappeared.WorldId);
         }
     }
 
@@ -944,9 +992,48 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
         {
+            _sceneEventRequest.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId, ToContractPoint(_player.Motion.MapPosition),
                 ToContractPoint(npc.Motion.MapPosition)));
         }
+    }
+
+    private void ClickSceneEvent(uint worldId)
+    {
+        if (!IsStandingInWorld() || !_sceneEventRegistry.TryGetById(worldId, out var spot))
+        {
+            return;
+        }
+
+        _npcDialogRequest.Cancel();
+
+        RunSceneEventRequestStep(_sceneEventRequest.Start(_player.State.WorldId, spot,
+            ToContractPoint(_player.Motion.MapPosition), _player.IsBoat, _predictedMotion.IsMoving));
+    }
+
+    // TODO: Play the trigger effect and sound of the scene event entry, once the client renders effects.
+    private void RunSceneEventRequestStep(SceneEventRequestStep step)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (step.Trigger is { } trigger)
+        {
+            _connection.Send(trigger);
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+        }
+    }
+
+    private void CancelWalkRequests()
+    {
+        _npcDialogRequest.Cancel();
+        _sceneEventRequest.Cancel();
     }
 
     private void ShowNpcDialogPage(NpcDialogPageShownEvent shown)
@@ -1154,6 +1241,11 @@ public partial class WorldScene : Node
     private System.Numerics.Vector2? FindNpcPosition(uint npcId)
     {
         return _characterRegistry.Find(npcId) is { } npc ? ToContractPoint(npc.Motion.MapPosition) : null;
+    }
+
+    private SceneEventSpot? FindSceneEvent(uint worldId)
+    {
+        return _sceneEventRegistry.TryGetById(worldId, out var spot) ? spot : null;
     }
 
     private int FindAreaIdAt(System.Numerics.Vector2 mapPoint)

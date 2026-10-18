@@ -19,9 +19,17 @@ from the editor, reads the live scene tree and UI controls, sends clicks and key
 logs. The addon runs only in a visible editor. A headless editor skips it. The addon is in git, and `.mcp.json` pins
 the server to the same version.
 
+The editor is shared with the user and with other agents. Before `project_run`, read `editor_state`. A game that is
+playing and that you did not start belongs to someone else: send it no evals and no input, and ask the user.
+
 - Read logs with `logs_read` source `game` or `editor`. Source `all` returns mostly plugin readiness lines.
 - To screenshot one component, instance its scene under a new `CanvasLayer` with `game_eval`. Call only C# methods
   with Variant parameters (`int?` is not one). An eval error stops the game at a break: stop it and run again.
+- A `game_eval` runs for 8 s at most, then stops the game at a break. Do one step in each eval, for example one walk
+  of 12 m. Get the tree from a node that stays in it, for example `get_tree().current_scene.get_tree()`.
+- To walk the player, click the ground: send a left button press and release at
+  `camera.unproject_position(world_root.to_global(Vector3(x, height, y)))`, where `x` and `y` are map units. Keep the
+  point off the HUD. To put a character at a place before the check, use `teleport` of `Top.Client.Cli`.
 - Use `editor_screenshot` with `max_resolution` 800 or lower. Larger captures can fail with a transport error.
 - Give `game_manage get_ui_elements` a `root_path` and a small `max_depth`. With no root, one call returns the full
   UI tree, about 30 KB.

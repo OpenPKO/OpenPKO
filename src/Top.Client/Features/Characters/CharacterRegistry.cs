@@ -85,6 +85,7 @@ public class CharacterRegistry(
     {
         foreach (var character in _characters.Values)
         {
+            nameplates.Remove(character.Nameplate);
             characterRoot.RemoveChild(character);
             character.QueueFree();
         }

@@ -1,0 +1,209 @@
+using System.Numerics;
+using NUnit.Framework;
+using Top.Client.Features.SceneEvents;
+using Top.Contracts.Tables.World;
+
+namespace Top.Client.Tests.Features.SceneEvents;
+
+public class SceneEventRequestTests
+{
+    private const uint PlayerId = 12;
+
+    private const uint PortalId = 0xB00028C4;
+
+    private const int PortalHandle = 0x03000000;
+
+    private static readonly Vector2 PortalPosition = new(1786.14f, 2646.96f);
+
+    private static readonly SceneEventEntry PortalEvent = new()
+    {
+        Id = 1, Kind = SceneEventKind.Action, Trigger = SceneEventTrigger.Click,
+        TriggerRadius = 2f, UsableBy = SceneEventUser.Any
+    };
+
+    private static readonly SceneEventEntry SeaPortalEvent = new()
+    {
+        Id = 4, Kind = SceneEventKind.Action, Trigger = SceneEventTrigger.Click,
+        TriggerRadius = 2f, UsableBy = SceneEventUser.Boat
+    };
+
+    private static readonly SceneEventEntry RangeEvent = new()
+    {
+        Id = 5, Kind = SceneEventKind.Action, Trigger = SceneEventTrigger.Distance,
+        TriggerRadius = 2f, UsableBy = SceneEventUser.Any
+    };
+
+    private static readonly SceneEventEntry SurveyEvent = new()
+    {
+        Id = 3, Kind = SceneEventKind.Entity, Trigger = SceneEventTrigger.Click, UsableBy = SceneEventUser.Any
+    };
+
+    private static readonly SceneEventSpot Portal = new(PortalId, PortalHandle, PortalPosition, PortalEvent);
+
+    private SceneEventRequest _request;
+
+    [SetUp]
+    public void CreateRequest()
+    {
+        _request = new SceneEventRequest();
+    }
+
+    [Test]
+    public void Start_for_a_portal_within_2_meters_triggers_its_event_at_once()
+    {
+        var step = _request.Start(PlayerId, Portal, PortalPosition + new Vector2(1.5f, 0f), isOnBoat: false,
+            isPlayerMoving: false);
+
+        Assert.That(step.WalkTarget, Is.Null);
+        Assert.That(step.Trigger?.WorldId, Is.EqualTo(PlayerId));
+        Assert.That(step.Trigger?.TargetId, Is.EqualTo(PortalId));
+        Assert.That(step.Trigger?.TargetHandle, Is.EqualTo(PortalHandle));
+        Assert.That(step.Trigger?.SceneEventId, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Start_for_a_portal_within_2_meters_while_the_player_walks_walks_onto_it()
+    {
+        var step = _request.Start(PlayerId, Portal, PortalPosition + new Vector2(1.5f, 0f), isOnBoat: false,
+            isPlayerMoving: true);
+
+        Assert.That(step.Trigger, Is.Null);
+        Assert.That(step.WalkTarget, Is.EqualTo(PortalPosition));
+    }
+
+    [Test]
+    public void Start_for_a_portal_further_than_2_meters_walks_onto_it()
+    {
+        var step = _request.Start(PlayerId, Portal, PortalPosition + new Vector2(0f, 10f), isOnBoat: false,
+            isPlayerMoving: false);
+
+        Assert.That(step.Trigger, Is.Null);
+        Assert.That(step.WalkTarget, Is.EqualTo(PortalPosition));
+    }
+
+    [Test]
+    public void A_walk_to_a_portal_triggers_nothing_while_the_player_is_further_than_2_meters()
+    {
+        WalkToPortal();
+
+        var step = _request.Update(PortalPosition + new Vector2(0f, 5f), true, FindPortal);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+    }
+
+    [Test]
+    public void A_walk_to_a_portal_triggers_nothing_while_the_walk_goes_on_within_2_meters()
+    {
+        WalkToPortal();
+
+        var step = _request.Update(PortalPosition + new Vector2(0f, 1.9f), true, FindPortal);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+    }
+
+    [Test]
+    public void A_walk_to_a_portal_triggers_its_event_when_the_walk_ends_within_2_meters()
+    {
+        WalkToPortal();
+        _request.Update(PortalPosition + new Vector2(0f, 1.9f), true, FindPortal);
+
+        var step = _request.Update(PortalPosition, false, FindPortal);
+
+        Assert.That(step.Trigger?.TargetId, Is.EqualTo(PortalId));
+        Assert.That(step.Trigger?.WorldId, Is.EqualTo(PlayerId));
+    }
+
+    [Test]
+    public void A_walk_to_a_portal_triggers_its_event_only_once()
+    {
+        WalkToPortal();
+        _request.Update(PortalPosition, false, FindPortal);
+
+        var step = _request.Update(PortalPosition, false, FindPortal);
+
+        Assert.That(step.Trigger, Is.Null);
+    }
+
+    [Test]
+    public void A_walk_that_stops_further_than_2_meters_from_the_portal_ends_the_request()
+    {
+        WalkToPortal();
+        _request.Update(PortalPosition + new Vector2(0f, 4f), false, FindPortal);
+
+        var step = _request.Update(PortalPosition, false, FindPortal);
+
+        Assert.That(step.Trigger, Is.Null);
+    }
+
+    [Test]
+    public void A_walk_to_a_portal_that_goes_out_of_sight_ends_the_request()
+    {
+        WalkToPortal();
+        _request.Update(PortalPosition + new Vector2(0f, 5f), true, _ => null);
+
+        var step = _request.Update(PortalPosition, true, FindPortal);
+
+        Assert.That(step.Trigger, Is.Null);
+    }
+
+    [Test]
+    public void Cancel_during_the_walk_cancels_the_trigger()
+    {
+        WalkToPortal();
+        _request.Cancel();
+
+        var step = _request.Update(PortalPosition, true, FindPortal);
+
+        Assert.That(step.Trigger, Is.Null);
+    }
+
+    [Test]
+    public void Start_for_a_boat_portal_on_foot_does_nothing_and_ends_the_last_request()
+    {
+        WalkToPortal();
+        var seaPortal = Portal with { Entry = SeaPortalEvent };
+
+        var step = _request.Start(PlayerId, seaPortal, PortalPosition, isOnBoat: false, isPlayerMoving: false);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+        Assert.That(_request.Update(PortalPosition, true, FindPortal).Trigger, Is.Null);
+    }
+
+    [Test]
+    public void Start_for_a_boat_portal_on_a_boat_triggers_its_event()
+    {
+        var seaPortal = Portal with { Entry = SeaPortalEvent };
+
+        var step = _request.Start(PlayerId, seaPortal, PortalPosition, isOnBoat: true, isPlayerMoving: false);
+
+        Assert.That(step.Trigger?.SceneEventId, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void Start_for_an_event_that_triggers_by_distance_does_nothing()
+    {
+        var step = _request.Start(PlayerId, Portal with { Entry = RangeEvent }, PortalPosition, isOnBoat: false,
+            isPlayerMoving: false);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+    }
+
+    [Test]
+    public void Start_for_an_entity_event_does_nothing()
+    {
+        var step = _request.Start(PlayerId, Portal with { Entry = SurveyEvent }, PortalPosition, isOnBoat: false,
+            isPlayerMoving: false);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+    }
+
+    private void WalkToPortal()
+    {
+        _request.Start(PlayerId, Portal, PortalPosition + new Vector2(0f, 10f), isOnBoat: false, isPlayerMoving: false);
+    }
+
+    private static SceneEventSpot? FindPortal(uint worldId)
+    {
+        return worldId == PortalId ? Portal : null;
+    }
+}

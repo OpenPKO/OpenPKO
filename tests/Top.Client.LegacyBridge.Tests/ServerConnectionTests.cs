@@ -300,6 +300,14 @@ namespace Top.Client.LegacyBridge.Tests
 
         private const string PinnedT1TakeIntoFullBagHex = "0000000C" + "00000002" + "0F" + "0002";
 
+        private const string PinnedPortalHex =
+            "B00028C4" + "03000000" + "000000C1" + "0002B9B6" + "000409F8" + "E269" + "0001" + "02" + "00000000"
+            + "B00028C4" + "02" + "0001" + "000100";
+
+        private const string PinnedDroppedAppleHex =
+            "B00028D0" + "01000000" + "000000B7" + "0002B9B6" + "000409F8" + "0000" + "0003" + "01" + "B00027CA"
+            + "B00028D0" + "02" + "0000" + "000100";
+
         private const uint PinnedT1WorldId = 12;
 
         private List<FakeGate> _gates;
@@ -1960,6 +1968,77 @@ namespace Top.Client.LegacyBridge.Tests
             var disappeared = TakeSingle<CharacterDisappearedEvent>();
             Assert.That(disappeared.WorldId, Is.EqualTo(CrabWorldId));
             Assert.That(disappeared.SeeType, Is.EqualTo(SeeType.Switch));
+        }
+
+        [Test]
+        public void A_pinned_portal_reports_a_ground_item_with_its_scene_event_at_its_place_in_meters()
+        {
+            Subscribe<GroundItemAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemBeginSee, Unhex(PinnedPortalHex));
+
+            _connection.Drain();
+
+            var appeared = TakeSingle<GroundItemAppearedEvent>();
+            Assert.That(appeared.WorldId, Is.EqualTo(0xB00028C4));
+            Assert.That(appeared.Handle, Is.EqualTo(0x03000000));
+            Assert.That(appeared.ItemId, Is.EqualTo(193));
+            Assert.That(appeared.Position, Is.EqualTo(new Vector2(1786.14f, 2646.96f)));
+            Assert.That(appeared.SceneEvent, Is.EqualTo(new SceneEvent(1, string.Empty)));
+        }
+
+        [Test]
+        public void A_dropped_item_reports_a_ground_item_with_no_scene_event()
+        {
+            Subscribe<GroundItemAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemBeginSee, Unhex(PinnedDroppedAppleHex));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GroundItemAppearedEvent>().SceneEvent, Is.Null);
+        }
+
+        [Test]
+        public void A_scene_event_id_with_an_entity_state_reports_the_event_record_id_only()
+        {
+            Subscribe<GroundItemAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemBeginSee, Unhex(PinnedPortalHex.Replace("020001000100", "021003000100")));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GroundItemAppearedEvent>().SceneEvent!.Id, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void A_pinned_item_end_reports_the_ground_item_gone()
+        {
+            Subscribe<GroundItemDisappearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemEndSee, Unhex("B00028C4"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GroundItemDisappearedEvent>().WorldId, Is.EqualTo(0xB00028C4));
+        }
+
+        [Test]
+        public void A_scene_event_trigger_is_sent_as_a_begin_action_event_of_the_target()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new TriggerSceneEventCommand(PinnedT1WorldId, 0xB00028C4, 0x03000000, 1));
+
+            var sent = Gate.Sent.Single();
+            var request = BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            var triggered = (EventRequest)request;
+            Assert.That(triggered.TargetId, Is.EqualTo(0xB00028C4));
+            Assert.That(triggered.TargetHandle, Is.EqualTo(0x03000000));
+            Assert.That(triggered.EventId, Is.EqualTo(1));
         }
 
         [Test]

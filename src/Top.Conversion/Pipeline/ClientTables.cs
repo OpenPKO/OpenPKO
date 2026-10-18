@@ -46,6 +46,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<MusicInfoRecord>> _music;
         private readonly Lazy<Table<NpcListRecord>> _npcs;
         private readonly Lazy<MissionInfoScript> _questNames;
+        private readonly Lazy<Table<ObjectEventRecord>> _sceneEvents;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -67,6 +68,7 @@ namespace Top.Conversion.Pipeline
             _music = Deferred(() => ReadTable<MusicInfoRecord>(settings.Source.Table("musicinfo.txt")));
             _npcs = Deferred(() => ReadTable<NpcListRecord>(settings.Source.Table("npclist.txt")));
             _questNames = Deferred(() => Read(settings.Source.QuestNames, MissionInfoScript.Read));
+            _sceneEvents = Deferred(() => ReadTable<ObjectEventRecord>(settings.Source.Table("objevent.txt")));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -77,7 +79,8 @@ namespace Top.Conversion.Pipeline
             Table<AreaRecord> areas = null, TipsList tips = null, ClientAttributeScript clientAttributes = null,
             Table<StoneInfoRecord> stones = null, Table<ItemPreRecord> itemPrefixes = null,
             GemHintScript gemHints = null, Table<MusicInfoRecord> music = null,
-            Table<NpcListRecord> npcs = null, MissionInfoScript quests = null)
+            Table<NpcListRecord> npcs = null, MissionInfoScript quests = null,
+            Table<ObjectEventRecord> sceneEvents = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -96,6 +99,7 @@ namespace Top.Conversion.Pipeline
             _music = Ready(music);
             _npcs = Ready(npcs);
             _questNames = Ready(quests);
+            _sceneEvents = Ready(sceneEvents);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -131,6 +135,8 @@ namespace Top.Conversion.Pipeline
         public Table<NpcListRecord> Npcs => _npcs.Value;
 
         public MissionInfoScript QuestNames => _questNames.Value;
+
+        public Table<ObjectEventRecord> SceneEvents => _sceneEvents.Value;
 
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {

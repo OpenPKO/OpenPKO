@@ -101,6 +101,46 @@ An item that goes into the boat's cargo when a character picks it up at sea. A b
 the cargo when the boat loads.
 _Avoid_: cabin item, pick-to
 
+## World
+
+**Scene event**:
+A thing in the world that the player clicks to make the server act, for example a portal. The server puts it on a
+ground item or a character. Its row in `scene-events.json` (legacy `objevent.txt`) gives how it triggers, the cursor
+and who can use it: all, a character on foot or a boat.
+_Avoid_: object event, event entity
+
+**Portal**:
+A scene event on a ground item that moves the player to a place on the same or a different map. A static portal comes
+from the `swhmap` table of the map, and a dynamic portal from a Lua script. The legacy client calls it a jump point.
+_Avoid_: jump point, switch point, map entry (outside the legacy server)
+
+**Area**:
+A named part of a map, from the area table, with a kind: city or field. Each map tile holds an area id, and id 0 is no
+area. Area borders do not follow safe zone borders, and some land tiles have no area.
+_Avoid_: island (only the legacy name of the tile field), region
+
+**Zone type**:
+The kind of the area on a tile, City or Field, or none when the tile has no area. The zone banner and the loading
+screen show it as a word.
+_Avoid_: area kind (outside the area table)
+
+**Zone rule**:
+What players can do on a tile: Safe (no fight), Battle (fight) or PK (player killing). Safe comes from the not-fight
+flag of the tile. PK comes from the server for a whole map, not from the tile.
+_Avoid_: zone type, fight zone, region flag
+
+**Area rule**:
+The zone rule that most of the land tiles of an area have. The zone banner shows it, because one area can have safe
+and battle tiles.
+
+**Sea region**:
+A tile with no area. Its title is the map name and "Sea Region", for example "Ascaron Sea Region".
+
+**Zone banner**:
+The band at the top of the screen that shows the zone type and the area name when the player enters a new area, and
+after a map load.
+_Avoid_: big text (only the legacy name of the title-only form)
+
 ## NPC dialogs
 
 **NPC dialog**:

@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.Features.World;
 
 namespace Top.Client.Features.Characters;
 
@@ -7,35 +8,16 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint playerId,
 {
     public Character? Pick(Camera3D camera, Vector2 onViewport)
     {
-        var origin = camera.ProjectRayOrigin(onViewport);
-        var end = origin + (camera.ProjectRayNormal(onViewport) * reach);
-        Character? nearest = null;
-        var nearestDistance = float.MaxValue;
-
-        foreach (var character in characterRegistry.Characters)
-        {
-            var bounds = MeasureBounds(character);
-
-            if (character.State.WorldId == playerId || !character.IsBodyShown
-                || !bounds.IntersectsSegment(origin, end))
-            {
-                continue;
-            }
-
-            var distance = origin.DistanceTo(bounds.GetCenter());
-
-            if (distance < nearestDistance)
-            {
-                nearest = character;
-                nearestDistance = distance;
-            }
-        }
-
-        return nearest;
+        return BoundsPicker.PickNearest(camera, onViewport, reach, characterRegistry.Characters, MeasureBounds);
     }
 
-    private Aabb MeasureBounds(Character character)
+    private Aabb? MeasureBounds(Character character)
     {
+        if (character.State.WorldId == playerId || !character.IsBodyShown)
+        {
+            return null;
+        }
+
         var radius = Mathf.Max(character.Entry.Size.Radius, minimumRadius);
         var foot = character.GlobalPosition;
 

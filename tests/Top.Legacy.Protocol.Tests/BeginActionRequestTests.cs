@@ -50,6 +50,12 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string ItemDeleteHex = Header + ItemDeleteAction + "0005";
 
+        private const string EventAction = "12";
+
+        private const string PortalEventOfThePinnedPortal = "B00028C4" + "03000000" + "0001";
+
+        private const string EventHex = Header + EventAction + PortalEventOfThePinnedPortal;
+
         private static readonly Point[] PinnedPath = { new Point(224675, 282675), new Point(224475, 282675) };
 
         [Test]
@@ -71,6 +77,28 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(request.PacketId, Is.EqualTo(1));
             Assert.That(request.ActionType, Is.EqualTo(MoveRequest.Action));
             Assert.That(((MoveRequest)request).Path, Is.EqualTo(PinnedPath));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void An_event_writes_the_bytes_the_reference_server_accepted()
+        {
+            var request = new EventRequest(1, 1, 0xB00028C4, 0x03000000, 1);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(EventHex)));
+        }
+
+        [Test]
+        public void An_event_names_the_target_its_handle_and_the_event()
+        {
+            var packet = new PacketReader(Hex.Bytes(EventHex));
+
+            var request = (EventRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(EventRequest.Action));
+            Assert.That(request.TargetId, Is.EqualTo(0xB00028C4));
+            Assert.That(request.TargetHandle, Is.EqualTo(0x03000000));
+            Assert.That(request.EventId, Is.EqualTo(1));
             Assert.That(packet.Remaining, Is.Zero);
         }
 

@@ -36,11 +36,15 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.EndPlayReply, EndPlayDecoder.Decode);
             AddDecoder(Opcode.CharacterBeginSee, CharacterBeginSeeDecoder.Decode);
             AddDecoder(Opcode.CharacterEndSee, CharacterEndSeeDecoder.Decode);
+            AddDecoder(Opcode.ItemBeginSee, ItemBeginSeeDecoder.Decode);
+            AddDecoder(Opcode.ItemEndSee, ItemEndSeeDecoder.Decode);
             AddDecoder(Opcode.NotiAction, ActionNoticeDecoder.Decode);
             AddDecoder(Opcode.AttributeSync, AttributeSyncDecoder.Decode);
             AddEncoder<MoveCommand>(Opcode.BeginAction, (command, packet) =>
                 MoveEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<StopMoveCommand>(Opcode.EndAction, StopMoveEncoder.Encode);
+            AddEncoder<TriggerSceneEventCommand>(Opcode.BeginAction, (command, packet) =>
+                TriggerSceneEventEncoder.Encode(command, IssuePacketId(), packet));
             AddDecoder(Opcode.FailedAction, FailedActionDecoder.Decode);
             AddDecoder(Opcode.PreMoveTime, PreMoveTimeDecoder.Decode);
             AddEncoder<SyncTemporaryBagCommand>(Opcode.TemporaryKitbagSync, SyncTemporaryBagEncoder.Encode);

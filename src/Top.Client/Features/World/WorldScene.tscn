@@ -12,15 +12,18 @@
 [ext_resource type="PackedScene" path="res://Features/Hud/HudScreen.tscn" id="9_hud"]
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="10_busy"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="11_zone_line"]
+[ext_resource type="PackedScene" path="res://Features/SceneEvents/SceneEventMarker.tscn" id="12_scene_event"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "PlayerController", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "PlayerController", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
 Camera = NodePath("WorldRoot/FollowCamera")
 Characters = NodePath("WorldRoot/Characters")
+SceneEvents = NodePath("WorldRoot/SceneEvents")
 PlayerController = NodePath("PlayerController")
 Nameplates = NodePath("Nameplates")
+SceneEventMarkerScene = ExtResource("12_scene_event")
 Hud = NodePath("Ui/Root/Hud")
 LoadingScreen = NodePath("Ui/Root/LoadingScreen")
 GameMenu = NodePath("Ui/Root/GameMenu")
@@ -40,6 +43,8 @@ StartHeight = 3.665
 StartFov = 32.0
 
 [node name="Characters" type="Node3D" parent="WorldRoot" unique_id=251340809]
+
+[node name="SceneEvents" type="Node3D" parent="WorldRoot"]
 
 [node name="ClickMarker" parent="WorldRoot" instance=ExtResource("6_marker")]
 

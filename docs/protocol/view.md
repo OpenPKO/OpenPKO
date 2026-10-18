@@ -268,6 +268,102 @@ our own, it calls `CharacterRegistry.Remove` (`CharacterRegistry.cs:65-76`), whi
 
 ---
 
+## ItemBeginSee (506)
+
+`CMD_MC_ITEMBEGINSEE` (`NetCommand.h`). Server to client.
+
+**Reader:** `ItemBeginSee.Read` (`Messages/Play/ItemBeginSee.cs:41-60`). Decoder `ItemBeginSeeDecoder`, registered at
+`ServerConnection.Messages.cs:39`.
+
+### Payload
+
+| # | Field | Type | Notes |
+|---|---|---|---|
+| 1 | worldId | uint | |
+| 2 | handle | int | The client sends it back in EVENT (18) |
+| 3 | itemId | int | Item table id. 193 is a land portal, 2492 a sea portal |
+| 4 | x | int | Centimetres |
+| 5 | y | int | Centimetres |
+| 6 | angle | short | |
+| 7 | count | short | |
+| 8 | appearType | byte | `EItemAppearType`: 1 natural, 2 throw, 3 monster drop (`CompCommand.h`) |
+| 9 | sourceId | int | The entity that threw or dropped the item |
+| 10 | event | [EntityEvent](#entityevent) | Event id 0: the item has no scene event |
+
+Server writer: `CItem::OnBeginSeen` (`Item.cpp:48-67`), sent to self.
+
+### When the server sends it
+
+The item comes into the eyeshot of the player: `CCharacter::OnBeginSee` (`Character.cpp:468-474`) from
+`CEyeshotCell::EnterEyeshot` (`EyeshotCell.cpp:83`). This covers every item that is on the map when the player
+enters it or walks near it, and every new item near the player.
+
+| Situation | Path | event |
+|---|---|---|
+| **Static portal.** Every row of `<map>swhmap.txt` is an item with event id `lEventID` (1 land, 4 sea) when the map opens. Touch type range, exec type static map entry | `CMapSwitchEntitySpawn::Load` (`EntitySpawn.cpp:193-225`) from `SubMap.cpp:98` | portal, name empty |
+| **Dynamic portal.** Lua `config_entry` sets the item (`SetMapEntryEntiID(entry, 2492, 4)`, `server/GameServer/resource/darkswamp/entry.lua`). Exec type dynamic map entry | `GameAppNet.cpp:1951-1970` | portal, name from `SetMapEntryEventName`, for example "Dark Swamp" |
+| An item thrown by a player | `Cmd_ThrowItem` (`CharacterCmd.cpp:1581`), unequip to the ground (`:1175`), trade and bag overflow (`Character.cpp:3420, 3495, 3646`, `CharTrade.cpp:1677, 1767`) | none |
+| Monster loot | `FightAble.cpp:2079, 2217, 2285` | none |
+| GM `&make` to the ground | `CharacterSuperCmd.cpp:763` | none |
+
+A captured static portal (the first row of `garnerswhmap.txt`):
+`B00028C4 03000000 000000C1 0002B9B6 000409F8 E269 0001 02 00000000 B00028C4 02 0001 000100`. Pinned in
+`ItemBeginSeeTests` and `ServerConnectionTests`.
+
+### Our handling
+
+`ItemBeginSeeDecoder` (`Play/ItemBeginSeeDecoder.cs`) returns `GroundItemAppearedEvent(WorldId, Handle, ItemId,
+Position in metres, SceneEvent)`. `SceneEvent` is `null` for event id 0, else `SceneEvent(eventId & 0x0FFF, name)`.
+
+The subscriber is `WorldScene.AddGroundItem` (`WorldScene.cs:632-650`). In the world, an item with a scene event
+becomes a `SceneEventSpot` with its row of `tables/scene-events.json` (`SceneEventTable`, converted from
+`objevent.txt`). `SceneEventRegistry.Add` places a `SceneEventMarker`: a ring on the ground and the event name above
+it. A scene event id that the table does not have logs a warning. How the player uses it: see
+[EVENT (18)](actions.md#event-18).
+
+### Gaps
+
+- An item with no scene event (loot, thrown items) is decoded and not shown. Nothing picks it up.
+- The marker is a placeholder ring. The original shows the born effect of the event row (468 land, 494 sea) and no
+  item model. The client renders no effects yet.
+- The top 4 bits of the event id (the entity state of an ENTITY type event, `Event.cpp:116`) are dropped. Portals
+  are ACTION type events, where the original client reads no state.
+- angle, count, appearType and sourceId are dropped.
+- `CMD_MC_EVENT_INFO` 541, which renames the event of an item in view (`MapEntry.cpp:44-53`), is not read. A dynamic
+  portal that is renamed while in view keeps its old name.
+
+---
+
+## ItemEndSee (507)
+
+`CMD_MC_ITEMENDSEE` (`NetCommand.h`). Server to client.
+
+**Reader:** `ItemEndSee.Read` (`Messages/Play/ItemEndSee.cs:15-23`). Decoder `ItemEndSeeDecoder`, registered at
+`ServerConnection.Messages.cs:40`.
+
+**Payload:** worldId uint. Server writer: `CItem::OnEndSeen` (`Item.cpp:69-75`), sent to self.
+
+### When the server sends it
+
+`CCharacter::OnEndSee` (`Character.cpp:476-482`): the item leaves the eyeshot of the player. The player walks away,
+leaves the map (`SubMap::GoOut` on a map switch, the same paths as [CharacterEndSee](#characterendsee-505)), or the
+item leaves the map: it is picked up, its show time ends (`CItem::Run`, `Item.cpp:77-103`), or a dynamic portal closes
+(`CDynMapEntryCell::FreeEnti`).
+
+After a portal trigger, the server sends ItemEndSee for the portal before the EnterMap.
+
+### Our handling
+
+`ItemEndSeeDecoder` (`Play/ItemEndSeeDecoder.cs`) returns `GroundItemDisappearedEvent(WorldId)`. The subscriber
+`WorldScene.RemoveGroundItem` (`WorldScene.cs:652-658`) calls `SceneEventRegistry.Remove`. A map switch also clears
+all markers (`WorldScene.ResetWorldState`).
+
+### Gaps
+
+- No field is skipped.
+
+---
+
 ## Embedded blocks
 
 ### ActorCreate

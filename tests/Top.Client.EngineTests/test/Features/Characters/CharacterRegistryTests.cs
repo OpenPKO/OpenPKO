@@ -746,6 +746,29 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
+    public async Task Remove_all_takes_every_nameplate_off_the_nameplate_layer()
+    {
+        using var log = new CaptureLog();
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var monster = CreatePlayerState(WeirdMonsterTypeId) with
+        {
+            WorldId = 2, ControlType = CharacterControlType.Monster
+        };
+
+        registry.Add(player, player);
+        registry.Add(monster, player);
+
+        registry.RemoveAll();
+
+        await WaitForFrames(FramesAfterRemoval);
+
+        AssertThat(_characterRoot.GetChildren().OfType<NameplateLayer>().Single().GetChildren().OfType<Nameplate>()
+            .Any()).IsFalse();
+        AssertThat(log.Errors.ToList()).IsEmpty();
+    }
+
+    [TestCase]
     public async Task Meshes_of_a_world_character_have_no_ambient_tint_instance_parameter()
     {
         var registry = await CreateRegistry();

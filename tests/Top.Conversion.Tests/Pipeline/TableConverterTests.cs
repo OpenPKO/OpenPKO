@@ -75,6 +75,25 @@ namespace Top.Conversion.Tests.Pipeline
             new NpcListRecord { Id = 3, Name = "Granny Dong", Area = "Icicle Haven", MapName = "Magical Ocean" },
         ];
 
+        private static readonly ObjectEventRecord[] SceneEventRows =
+        [
+            new ObjectEventRecord
+            {
+                Id = 1, Name = "Portal", EventType = EventType.Action, ArouseType = EventArouseType.Click,
+                ArouseRadius = 200, Effect = 399, Music = 147, BornEffect = 468, Cursor = 9, MainCharacterType = 0
+            },
+            new ObjectEventRecord
+            {
+                Id = 3, Name = "Survey", EventType = EventType.Entity, ArouseType = EventArouseType.Click,
+                ArouseRadius = 0, Effect = 0, Music = 0, BornEffect = 0, Cursor = 19, MainCharacterType = 0
+            },
+            new ObjectEventRecord
+            {
+                Id = 4, Name = "Portal (sea)", EventType = EventType.Action, ArouseType = EventArouseType.Distance,
+                ArouseRadius = 350, Effect = 399, Music = 147, BornEffect = 494, Cursor = 10, MainCharacterType = 2
+            },
+        ];
+
         private static readonly TipsList Tips = new TipsList
         {
             Lines = ["At every new level you gain stat points.", "", "You can reset your Stats using Stat Reset."],
@@ -232,7 +251,8 @@ namespace Top.Conversion.Tests.Pipeline
                 new Top.Legacy.Tables.Table<ItemPreRecord>([..PrefixRows]),
                 ReadGemHints(),
                 npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]),
-                quests: ReadQuestNames());
+                quests: ReadQuestNames(),
+                sceneEvents: new Top.Legacy.Tables.Table<ObjectEventRecord>([..SceneEventRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -720,6 +740,23 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entries[3000].Kind, Is.EqualTo(QuestKind.Guild));
             Assert.That(EmittedJson("quests.json")[0].ToString(Formatting.None),
                 Is.EqualTo("{\"id\":1,\"name\":\"Welcome\",\"kind\":\"normal\"}"));
+        }
+
+        [Test]
+        public void Every_object_event_row_emits_how_the_scene_event_triggers_and_who_can_use_it()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "scene-events");
+
+            Assert.That(EmittedJson("scene-events.json").Select(entry => entry.ToString(Formatting.None)),
+                Is.EqualTo(new[]
+                {
+                    "{\"id\":1,\"name\":\"Portal\",\"kind\":\"action\",\"trigger\":\"click\",\"triggerRadius\":2.0,"
+                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":468,\"cursor\":\"land\",\"usableBy\":\"any\"}",
+                    "{\"id\":3,\"name\":\"Survey\",\"kind\":\"entity\",\"trigger\":\"click\",\"triggerRadius\":0.0,"
+                    + "\"cursor\":\"search\",\"usableBy\":\"any\"}",
+                    "{\"id\":4,\"name\":\"Portal (sea)\",\"kind\":\"action\",\"trigger\":\"distance\",\"triggerRadius\":3.5,"
+                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":494,\"cursor\":\"board\",\"usableBy\":\"boat\"}",
+                }));
         }
 
         [Test]
@@ -2087,8 +2124,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "scene-objects", "terrains", "maps", "areas", "npcs", "quests", "tips", "characters", "jobs", "items",
-                "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
+                "scene-objects", "terrains", "maps", "areas", "npcs", "quests", "tips", "scene-events", "characters", "jobs",
+                "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));

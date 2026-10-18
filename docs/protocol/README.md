@@ -11,8 +11,8 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | File | Packets |
 |---|---|
 | [session.md](session.md) | ServerPublicKey 943, PrivateKey 355, Ping 515/15, CheckPing 537/17, GroupPing 5022/6022, Login 431/931, Logout 432, DeleteCharacter 436/936, CreateSecondPassword 346/941, ChangeSecondPassword 347/942, BeginPlay 433/933, EndPlay 434/934 |
-| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, and the blocks they embed |
-| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6, EndAction 7, FailedAction 520, PreMoveTime 536 |
+| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
+| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
@@ -86,3 +86,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 20 | The Lua `FuncPage` sends a function page with no text (`SendFuncPage`, `MisSdk/NpcSdk.lua:196-212`). The reader reads the option count as the text length and drops the packet or shows wrong text, as the original client does. The request talk gets no answer when the player trades, sails, has a stall or a locked bag: the dialog does not open and the client shows nothing. | [npc-dialog.md](npc-dialog.md#function-page-802) |
 | 21 | The server writes the failure of a quest (830) with one more byte, the log index, before the quest id (`Mission.cpp:1801`). The original client reads wrong values. Our reader skips the byte when the packet has 4 bytes. | [quests.md](quests.md#quest-log-change-830) |
 | 22 | The quest packets have no request id. A quest page (827) shows only in an open dialog of the same NPC. After Accept or Complete the client asks for the first page of the NPC at once, because a quest with more steps sends no quest log packet at the first NPC. A server notice during an option wait ends the wait, also a notice that has no relation to the option. | [quests.md](quests.md#request-talk-301-with-the-mission-sub-command-322) |
+| 23 | Ground items with no scene event (loot, thrown items) are decoded and not shown. Only portals and other scene events show, as a placeholder ring. | [view.md](view.md#itembeginsee-506) |

@@ -1,0 +1,51 @@
+# Cursors
+
+The client shows legacy cursor art. Read this document when you add world hover, a click interaction, an NPC action or
+a UI drag. Connect the cursor of your feature when you implement the feature, and change its status in the table.
+
+## How to connect a cursor
+
+- **World hover** (a feature that reacts to the mouse over the world): call `WorldCursorService.Show(WorldCursor.X)` in
+  each frame in which the cursor applies. The service clears the value after each frame. If your feature stops calling
+  `Show`, the cursor goes back to `normal`.
+- **Held action** (a cursor that stays while a button is held, for example the camera turn): call
+  `WorldCursorService.Hold(WorldCursor.X)` in each frame in which the action is held, and `Release()` when it ends.
+  `FollowCamera` is the example.
+- **UI control**: set `MouseDefaultCursorShape` of the control, or `Input.SetDefaultCursorShape`. `CursorSkin` gives
+  the legacy art to each shape in `CursorKeyResolver.KeysByShape`. Do not call `WorldCursorService` for the UI.
+- **Priority** (`CursorKeyResolver.Resolve`): a held action, then the UI control under the mouse, then wait, then a world
+  hover (only when no UI control is under the mouse), then `normal`. Wait wins over a world hover. The legacy order is
+  the opposite, because input is blocked while the client waits.
+- **A new key**: add it to `CursorKey`, to `ThemeRegistry` (a cursor key with a description and an optional fallback) and to the `cursors` group of `Themes/base/theme.json`. A key without art in a theme
+  shows `normal`. Add a `WorldCursor` value with a `<summary>` that names the legacy trigger.
+
+Legacy references are in `sources/Client/src/` of the reference repo. `WorldScene.cpp` has the world hover code.
+`UICursor.h` and `UIRender.cpp` (`CCursor::Init`) have the cursor states and the file list. The art of a world cursor
+replaces the art of the default Godot shape while no UI control is under the mouse.
+
+## Cursor table
+
+| Key | Source file | Legacy trigger (reference file and line) | Godot use | Status |
+| --- | --- | --- | --- | --- |
+| `normal` | `normal.ani` | Default state (`UIRender.cpp:1328`, `NetProtocol.cpp:337`) | Shapes Arrow, Cross, Help | connected |
+| `active` | `mouseon.ani` | Link or button hover (`UIMemo.cpp:1548`); chair or wall in the world (`WorldScene.cpp:1032`, `WorldScene.cpp:1037`) | Shape PointingHand. `WorldCursor.Active` is for the chair and the wall | connected (UI), not connected (world) |
+| `click` | `mouseclick.ani` | Mission text in a memo (`UIMemo.cpp:455`, `UIMemo.cpp:467`, `UIMemo.cpp:1579`) | No Godot shape. Use `Input.SetCustomMouseCursor` only if a feature needs it | not connected |
+| `drag` | `drag.ani` | Drag in progress (`UIGuiData.cpp:230`); the legacy client also uses it for resize (`UIRender.cpp:1331`) | Shapes Drag, CanDrop, Move, HSize, BDiagSize, FDiagSize | connected |
+| `vertical` | `vertical.ani` | Vertical drag handle (`UICozeForm.cpp:849`, `UICozeForm.cpp:857`); the legacy client loads the drag art here | Shape VSize | connected |
+| `wait` | `wait.ani` | Wait for the server (`GameAppInterface.cpp:1074`, `UIItemCommand.cpp:1802`, `UIDoublePwdForm.cpp:395`) | Shapes Busy, Wait. `WaitPopup` sets the default shape to Busy | connected |
+| `forbid` | `forbid.ani` | Scene event or item that the character cannot use (`WorldScene.cpp:955`, `WorldScene.cpp:989`) | Shape Forbidden (UI). `WorldCursor.Forbid`, shown by `PlayerController` over a scene event that the player cannot use | connected |
+| `attack` | `attack.ani` | Mouse on a character that can be attacked (`WorldScene.cpp:973`, `WorldScene.cpp:1000`) | `WorldCursor.Attack` | not connected |
+| `skill` | `skill.ani` | A skill is ready, also an area skill (`WorldScene.cpp:356`, `WorldScene.cpp:366`, `WorldScene.cpp:859`, `WorldScene.cpp:902`) | `WorldCursor.Skill` | not connected |
+| `land` | `land.ani` | Walk from a ship to land (`WorldScene.cpp:412`); the `sCursor` 9 of a portal scene event (`objevent.txt`) | `WorldCursor.Land`, shown by `PlayerController` over a portal and while the character follows the held mouse button (auto walk). The original shows no special cursor in auto walk (user decision) | connected (portal, auto walk), not connected (ship to land) |
+| `board` | `sail.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Board`, shown by `PlayerController` over a scene event whose `cursor` is `board` | connected |
+| `pick` | `pick.ani` | Mouse on an item that can be picked up (`WorldScene.cpp:960`) | `WorldCursor.Pick` | not connected |
+| `camera` | `camera.ani` | Camera turn, right mouse button held (`WorldScene.cpp:712`) | `WorldCursor.Camera`, held by `FollowCamera` while `camera_turn` is held | connected |
+| `chat` | `chat.ani` | Mouse on an NPC that can talk (`WorldScene.cpp:994`) | `WorldCursor.Chat`, shown by `PlayerController` while `CharacterPicker` finds an NPC under the mouse | connected |
+| `player` | `mouseright.ani` | Mouse on another player character (`WorldScene.cpp:1009`) | `WorldCursor.Player` | not connected |
+| `hide` | `hide.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Hide`, shown by `PlayerController` over a scene event whose `cursor` is `hide` | connected |
+| `search` | `search.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Search`, shown by `PlayerController` over a scene event whose `cursor` is `search` | connected |
+| `block` | `block.ani` | Mouse on a blocked terrain cell (`WorldScene.cpp:1061`) | `WorldCursor.Block` | not connected |
+| `repair` | `repair.ani` | NPC repair state (`STNpcTalk.cpp:143`, `STNpcTalk.cpp:189`) | `WorldCursor.Repair`, held while the repair state is active | not connected |
+| `feed` | `feed.ani` | NPC feed state (`STNpcTalk.cpp:165`) | `WorldCursor.Feed`, held while the feed state is active | not connected |
+
+The legacy states `stSize`, `stLevel` and `stHover` have no key. They share the art of `drag` and `active`.

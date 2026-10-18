@@ -60,6 +60,8 @@ public partial class Character : Node3D
 
     public bool IsBodyShown => _body.IsShown;
 
+    public bool IsBoat => Entry.Body?.Kind == CharacterKind.Boat;
+
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         RigTable rigTable, ItemTable itemTable, ShipTable shipTable,
         ShipPartTable shipPartTable, MapGrid mapGrid, NameplateLayer nameplates, CharacterState player)
@@ -181,7 +183,7 @@ public partial class Character : Node3D
 
     public void ChangeShipLook(ShipLook look)
     {
-        if (Entry.Body?.Kind != CharacterKind.Boat)
+        if (!IsBoat)
         {
             Log.Info($"{State.Name} (type {Entry.Id}) is not a boat and shows no ship {look.ShipId}");
 
@@ -216,7 +218,7 @@ public partial class Character : Node3D
 
     private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
-        return Entry.Body?.Kind == CharacterKind.Boat && State.ShipLook is { } shipLook
+        return IsBoat && State.ShipLook is { } shipLook
             ? CharacterBody.LoadParts(Entry, SelectShipParts(shipLook), modelFactory, rigTable)
             : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);
     }

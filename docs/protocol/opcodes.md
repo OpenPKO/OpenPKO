@@ -35,18 +35,18 @@ of `prototype/godot`.
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
 | Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 22 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 32 | 30 (no sender found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 34 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **64** | **51** |
+| **All** | **383** | **386** | **66** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
 | Feature group | Opcodes | Implemented | No sender or handler |
 |---|---|---|---|
 | [Session](#session) | 35 | 21 | 2 |
-| [Map and view](#map-and-view) | 14 | 3 | 2 |
+| [Map and view](#map-and-view) | 14 | 5 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 0 | 0 |
 | [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 1 | 2 |
@@ -133,8 +133,8 @@ of `prototype/godot`.
 | 345 | `CMD_CM_ENTITY_EVENT` | C→S game | Use a map event entity, for example a resource or a trigger. | handled: `CharacterPrl.cpp:612` | sends: `PacketCmd_CS.cpp:696` | no |
 | 504 | `CMD_MC_CHABEGINSEE` | S→C game | A character comes into view. | sent: `Character.cpp:516` | reads: `NetIF.cpp:64` | [yes](view.md#characterbeginsee-504) |
 | 505 | `CMD_MC_CHAENDSEE` | S→C game | A character goes out of view. | sent: `Character.cpp:600` | reads: `NetIF.cpp:65` | [yes](view.md#characterendsee-505) |
-| 506 | `CMD_MC_ITEMBEGINSEE` | S→C game | An item on the ground comes into view. | sent: `Item.cpp:51` | reads: `NetIF.cpp:75` | no |
-| 507 | `CMD_MC_ITEMENDSEE` | S→C game | An item on the ground goes out of view. | sent: `Item.cpp:72` | reads: `NetIF.cpp:76` | no |
+| 506 | `CMD_MC_ITEMBEGINSEE` | S→C game | An item on the ground comes into view. | sent: `Item.cpp:51` | reads: `NetIF.cpp:75` | [yes](view.md#itembeginsee-506) |
+| 507 | `CMD_MC_ITEMENDSEE` | S→C game | An item on the ground goes out of view. | sent: `Item.cpp:72` | reads: `NetIF.cpp:76` | [yes](view.md#itemendsee-507) |
 | 516 | `CMD_MC_ENTERMAP` | S→C game | Enter a map with the full state of the own character. | sent: `CharacterCmd.cpp:36`, `GameAppNet.cpp:514` | reads: `NetIF.cpp:57` | [yes](view.md#entermap-516) |
 | 522 | `CMD_MC_ASTATEBEGINSEE` | S→C game | An area state (map region effect) comes into view. | sent: `MgrUnitEx.h:313`, `StateCell.cpp:366` | reads: `NetIF.cpp:190` | no |
 | 523 | `CMD_MC_ASTATEENDSEE` | S→C game | An area state goes out of view. | sent: `MgrUnitEx.h:334`, `StateCell.cpp:387` | reads: `NetIF.cpp:191` | no |

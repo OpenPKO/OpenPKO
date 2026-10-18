@@ -72,6 +72,8 @@ public class PredictedMotion
 
     public float PreMoveTime { get; set; } = 0.5f;
 
+    public bool IsMoving => _motion.IsMoving || _isAwaitingServerEnd || _isSendPending;
+
     public float LeadTime { get; set; } = 1f;
 
     public void MoveTo(Vector2 target)

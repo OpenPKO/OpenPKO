@@ -32,6 +32,7 @@ namespace Top.Conversion.Pipeline
             new NpcTableUnit(tables),
             new QuestTableUnit(tables),
             new TipTableUnit(tables),
+            new SceneEventTableUnit(tables),
             new CharacterTableUnit(tables),
             new JobTableUnit(),
             new ItemTableUnit(tables),

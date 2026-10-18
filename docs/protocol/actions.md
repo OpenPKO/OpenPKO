@@ -48,7 +48,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 15 | ITEM_FAILED | S→C | yes | **yes** |
 | 16 | LEAN | C→S, S→C relay | yes | no |
 | 17 | CHANGE_CHA | S→C | yes | no |
-| 18 | EVENT | C→S | no | – |
+| 18 | [EVENT](#event-18) | C→S | no | – |
 | 19 | FACE | C→S, S→C relay | yes | no |
 | 20 | STOP_STATE | C→S | no | – |
 | 21 | SKILL_POSE | C→S, S→C relay | yes | no |
@@ -521,15 +521,16 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 **Our client**
 
 - It sends **MOVE (1)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
-  **ITEM_DELETE (13)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
+  **ITEM_DELETE (13)**, **EVENT (18)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
   (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
   throw, `ItemUnfixRequest` (`Messages/Play/ItemUnfixRequest.cs`) the unequip, `ItemUseRequest`
   (`Messages/Play/ItemUseRequest.cs`) the equip, `ItemMoveRequest` (`Messages/Play/ItemMoveRequest.cs`) the item move,
   `ItemDeleteRequest` (`Messages/Play/ItemDeleteRequest.cs`) the delete, `TemporaryKitbagDragRequest`
-  (`Messages/Play/TemporaryKitbagDragRequest.cs`) the take from the temporary bag. [ITEM_THROW](#item_throw-9),
-  [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13)
-  and [KITBAGTMP_DRAG](#kitbagtmp_drag-29) have their own sections. The rest of this section is about MOVE.
+  (`Messages/Play/TemporaryKitbagDragRequest.cs`) the take from the temporary bag, `EventRequest`
+  (`Messages/Play/EventRequest.cs`) the scene event trigger. [ITEM_THROW](#item_throw-9),
+  [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13),
+  [EVENT](#event-18) and [KITBAGTMP_DRAG](#kitbagtmp_drag-29) have their own sections. The rest of this section is about MOVE.
 - `MoveEncoder` (`MoveEncoder.cs:11-21`) takes `MoveCommand(worldId, path of 2 or more points)`. packetId is
   `++_packetId` (`ServerConnection.cs:176-179`), reset to 0 on connect (`:64`). Registered at
   `ServerConnection.Messages.cs:31-32`.
@@ -623,8 +624,9 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
 
 **Gaps:**
 
-- The drop position is the character's own position. The original drops 1 m toward the mouse. The client does not
-  read 506, so the thrown item is not shown on the ground, and nothing picks it up (ITEM_PICK (8) is out of scope).
+- The drop position is the character's own position. The original drops 1 m toward the mouse. The client reads 506
+  but shows only items with a scene event ([ItemBeginSee](view.md#itembeginsee-506)), so the thrown item is not shown
+  on the ground, and nothing picks it up (ITEM_PICK (8) is out of scope).
 - The client position is the predicted one. A throw sent while the character walks can be more than 3.5 m from the
   server position and gets DISTANCE. The first windowed run met this.
 - A refused throw is shown in the HUD toast. A drag of an item that `CanThrowBagItem` refuses shows nothing.
@@ -905,6 +907,78 @@ slot. A console tool's delete of an empty slot gave `00000002 00000003 0F 0001` 
   no Delete key.
 - Delete in the menu while the bag is locked was not run live: the security codes of the test characters are not
   known. The unit tests cover it.
+
+### EVENT (18)
+
+**Payload:** `u32 targetId, i32 targetHandle, u16 eventId` (`CharacterPrl.cpp:2478-2492`). Original client:
+`ProCirculateCS.cpp:283-296`. eventId is the event record id (`objevent.txt`), not the raw id of the EntityEvent block.
+
+**Original client.** A scene event comes on a ground item ([ItemBeginSee](view.md#itembeginsee-506)) or a character.
+`stNetEvent::Exec` (`NetProtocol.cpp:2795-2817`) makes a `CEvent` from the `objevent` row and shows the born effect.
+Over the item, the cursor is the `sCursor` of the row when `chMainChaType` allows the controlled character (0 all, 1
+on foot, 2 boat), else `forbid` (`WorldScene.cpp:62-72, 945-957`). A click with arouse type click (all four rows of
+`objevent.txt`) walks onto the item (`CMouseDown::ActEvent`, `MouseDown.cpp:637-677`). `CEventState::_Start`
+(`STNpcTalk.cpp:114-129`) sends EVENT when the character is within 200 cm. ACTION type events send EVENT (18), ENTITY
+type events send `CMD_CM_ENTITY_EVENT` 345 (`Event.cpp:52-80`). Arouse type distance (no row uses it) triggers when
+the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
+
+**Our client**
+
+- `TriggerSceneEventEncoder` (`src/Top.Client.LegacyBridge/Play/TriggerSceneEventEncoder.cs`) takes
+  `TriggerSceneEventCommand(worldId, targetId, targetHandle, sceneEventId)` and writes an `EventRequest`. The packet
+  id comes from the same counter as MOVE. Registered at `ServerConnection.Messages.cs:46-47`.
+- Hover: `PlayerController.ShowWorldHover` picks a `SceneEventMarker` before an NPC (`SceneEventPicker`, which
+  shares `BoundsPicker` with `CharacterPicker`). It shows `PickedSceneEvent.Cursor`: the `cursor` of the
+  `scene-events.json` row (`land` for a portal) when the event is clickable, else `forbid`.
+  `SceneEventSpot.IsClickableBy` needs an ACTION kind row with trigger click that the player can use (on foot or on a
+  boat).
+- Click: a click on a scene event that is not clickable is a ground click, as in the original. Else
+  `PlayerController` emits `SceneEventClicked` with the world id of the item (`PlayerController.cs:116-123`), and
+  `WorldScene.ClickSceneEvent` (`WorldScene.cs:1001-1013`) starts `SceneEventRequest`. When the player stands within
+  2 m, it sends at once. Else the player walks onto the item (`MoveToReachable`). `SceneEventRequest.Update`, called
+  each frame, sends when the walk has ended within 2 m. The walk has ended when `PredictedMotion.IsMoving` is false:
+  the local path is done and the server has ended the move. The server position lags the predicted one, and the server
+  checks 350 cm, so a send during the walk can fail. The original also sends after the move state ends
+  (`MouseDown.cpp:667-674`).
+- The request ends with no send when the walk ends further than 2 m away, the item goes out of view, the player clicks
+  the ground or an NPC, or the map switches.
+
+**Server reaction.** `CCharacter::ExecuteEvent` (`Character.cpp:4782-4843`):
+
+- No reply when the target is not a live entity (`CharacterPrl.cpp:2482-2488`) or the character is more than
+  `defRANGE_TOUCH_DIS` = 350 cm from it (`Character.cpp:4790`, `CompCommand.h:457`). The eventId is not checked.
+- Static map entry: `SwitchMap` to the target of the `swhmap` row (`Character.cpp:4795-4802`). EndSee and ItemEndSee
+  for all in view, then [EnterMap](view.md#entermap-516) with enter type **Edge** (`CharacterCmd.cpp:114-118`), on
+  the same map or after the gate moves the player to another game server.
+- Dynamic map entry (`Character.cpp:4803-4835`): a system notice when the copy is closed or full; Lua
+  `check_can_enter_<map>` can refuse with its own notice (Dark Swamp: level 40-55); else Lua `begin_enter_<map>`,
+  which calls `MoveCity` and so `SwitchMap`.
+
+**Checked** on the test server:
+
+- A console tool 2 m from a static portal sent `<worldId> <packetId> 12 B00028C4 03000000 0001`. The server sent
+  505 and 507 for all in view, then EnterMap to the target map and position of the `swhmap` row, enter type Edge.
+- In the Godot client a few metres from the same portal: the ring showed at the portal, a click walked the player to
+  it, and the client switched to the target map and position. The ring of the return portal showed at the arrival
+  place.
+- A dead character sends no move the server accepts (`CharacterPrl.cpp:1966-1973`), so it cannot walk to a portal.
+
+**Gaps:**
+
+- Map-edge exits are for boats only. `CCharacter::AfterStepMove` (`Character.cpp:1552-1618`) switches a boat that
+  comes within 50 m of the east or west map edge: garner to magicsea, magicsea to darkblue or garner, darkblue to
+  magicsea. The target position is 60 m inside the other edge. The client sends nothing for it: it gets EnterMap
+  with enter type Edge, which [EnterMap](view.md#entermap-516) handles. It was not checked live, because the client
+  cannot control a boat yet.
+- The original shows no loading screen for an Edge switch while the world is open: only Carry calls `Loading`
+  (`NetProtocol.cpp:1284-1292`). We show the loading screen when a portal goes to another map, and never when it
+  goes to a place on the same map (`WorldScene.SwitchMap`, user decision, 2026-10-18).
+- The trigger effect and sound of the row (399, 147) do not play. The client renders no effects.
+- Arouse type distance is not implemented. No row of `objevent.txt` uses it.
+- ENTITY type events (`CMD_CM_ENTITY_EVENT` 345) and scene events on characters (the EntityEvent of
+  [ActorCreate](view.md#actorcreate)) are not handled.
+- The original blocks a second click on the same event for `DELAY_TIME` (`MouseDown.cpp:653-657`). We have no delay.
+- The hover cursor was not checked live.
 
 ### KITBAGTMP_DRAG (29)
 
