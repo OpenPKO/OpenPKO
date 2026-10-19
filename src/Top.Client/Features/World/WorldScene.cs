@@ -18,6 +18,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
 using Top.Client.Messages;
 using Top.Client.Messages.Chat.Events;
@@ -68,6 +69,8 @@ public partial class WorldScene : Node
     private readonly QuestLog _questLog = new();
 
     private readonly SceneEventRequest _sceneEventRequest = new();
+
+    private readonly DeathPrompt _deathPrompt = new();
 
     private PartyRoster _party = null!;
 
@@ -188,6 +191,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PreMoveTimeChangedEvent>(ChangePreMoveTime));
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
         _subscriptions.Add(_connection.Subscribe<CharacterHitEvent>(ApplyHit));
+        _subscriptions.Add(_connection.Subscribe<ReviveOfferedEvent>(ShowReviveOffer));
         _subscriptions.Add(_connection.Subscribe<CharacterLookChangedEvent>(ChangeLook));
         _subscriptions.Add(_connection.Subscribe<FairyConditionChangedEvent>(ChangeFairyCondition));
         _subscriptions.Add(_connection.Subscribe<ShipLookChangedEvent>(ChangeShipLook));
@@ -245,6 +249,10 @@ public partial class WorldScene : Node
         Hud.NpcDialogQuestPageConfirmed += () => RunNpcDialogStep(_npcDialog.ConfirmQuestPage());
         Hud.QuestSelected += SelectQuest;
         Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
+        Hud.TownRespawnRequested += ReturnToTown;
+        Hud.ReviveOfferAnswered += AnswerReviveOffer;
+
+        PlayerDied += ShowDeathPrompt;
 
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.SceneEventClicked += ClickSceneEvent;
@@ -442,6 +450,9 @@ public partial class WorldScene : Node
         Hud.CloseWindows();
         Hud.HideZoneBanner();
         GameMenu.Dismiss();
+
+        _deathPrompt.Respawn();
+        Hud.ShowDeathPrompt(_deathPrompt);
 
         PlayerController.Release();
         Camera.Unfollow();
@@ -762,6 +773,8 @@ public partial class WorldScene : Node
             RefreshParty();
         }
 
+        // TODO: The GM kill Hp_Endure_Dmg sets the HP to 0 with no die hit, so the player does not die here (finding 24
+        // in docs/protocol/README.md). Add a GM kill on the server that calls SetDie, then check the death window live.
         if (!result.IsDead || character is not { IsDead: false })
         {
             return;
@@ -775,6 +788,50 @@ public partial class WorldScene : Node
                      + $"with skill {hit.SkillId}");
             EmitSignal(SignalName.PlayerDied);
         }
+    }
+
+    // TODO: Close the trade windows and the ship window when the player dies, once the client has them.
+    private void ShowDeathPrompt()
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        CloseNpcDialog();
+        CancelWalkRequests();
+        PlayerController.Release();
+
+        _deathPrompt.Die(Map.Entry.Name, _player.IsBoat);
+        Hud.ShowDeathPrompt(_deathPrompt);
+    }
+
+    private void ShowReviveOffer(ReviveOfferedEvent offered)
+    {
+        Log.Info($"revive offer {offered.Choice} for {offered.WorldId}: {offered.Text}");
+
+        _deathPrompt.ReceiveOffer(offered.Text, offered.Choice);
+        Hud.ShowDeathPrompt(_deathPrompt);
+    }
+
+    private void ReturnToTown()
+    {
+        SendRespawnChoice(_deathPrompt.ReturnToTown());
+    }
+
+    private void AnswerReviveOffer(bool isAccepted)
+    {
+        SendRespawnChoice(_deathPrompt.AnswerOffer(isAccepted));
+    }
+
+    private void SendRespawnChoice(ChooseRespawnCommand? command)
+    {
+        if (command != null)
+        {
+            _connection.Send(command);
+        }
+
+        Hud.ShowDeathPrompt(_deathPrompt);
     }
 
     private void ChangeLook(CharacterLookChangedEvent changed)

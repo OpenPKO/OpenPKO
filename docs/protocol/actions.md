@@ -215,7 +215,8 @@ through `g_CTimeSkillMgr`.
   no path, so a stop or a run does not stand the body up, and `PredictedMotion` does not start a move for the player
   (`PredictedMotion.CanMove`, `PredictedMotion.cs:82`).
 - For the player, `ApplyHitResult` logs `main character died` and emits the `WorldScene.PlayerDied` signal. This is the
-  `CStartMgr::MainChaDied` call (`STReadyDie.cpp:37`). The death window and respawn subscribe to it later (#167).
+  `CStartMgr::MainChaDied` call (`STReadyDie.cpp:37`). `WorldScene.ShowDeathPrompt` opens the death window on it
+  (see [respawn.md](respawn.md#the-death-window)).
 - A character that comes into view with life state `Dying`, `Reviving` or `Dead` (server WITHERING 5, RESUMEING 6 or DIE
   7) shows pose 39 at once (`Character._Ready`, `Character.cs:112-124`; `CharacterState.IsDead` with the
   `CharacterLifeState` enum), as the original does in BeginSee (`NetProtocol.cpp:619-623`).
@@ -268,19 +269,22 @@ through `g_CTimeSkillMgr`.
       hasAttr is 1.
     - CHANGE then has: `i16 endure[0], i16 energy[0], u8 valid, u8 tradable, i32 expiration`.
 
-**Defect in CHANGE: the server writes fewer bytes than both clients read.**
+**CHANGE: the server writes 2 bytes for an unchanged slot.**
 
 - In CHANGE mode the server writes **only `i16 0`** (2 bytes) for a slot that did not change
   (`CharacterPacket.cpp:429-436`). It does the same for a null look (`:313-317`) and in the blind-chaos branch
   (`:354-361`).
-- The original client reads `id + dbId + needLv` (8 bytes) for every slot (`PacketCmd_SC.cpp:3515-3517`). Our
-  `ItemGrid.ReadLink` (`ItemGrid.cs:114-121`) does the same.
 - Most senders call `SetLookChangeFlag()` first (default `false`, `Character.h:619`; `Character.cpp:887-897`), so most
-  slots are unchanged. A CHANGE packet with any unchanged slot then reads wrong in both clients. In our client the
-  read most likely throws at the packet end, and the packet is dropped (`GateConnection.cs:306-309`).
-- Our tests build CHANGE packets with our own writer, which writes 8 bytes for each empty slot
-  (`ServerConnectionTests.cs:847-880`). The tests do not show the defect.
-- **Not confirmed on the wire.** Capture a real CHANGE packet before a fix.
+  slots are unchanged. Only the hair change sets all flags (`CharacterPrl.cpp:2687`), and it sends SWITCH. A slot that
+  changed to empty would write 8 bytes (`i16 0, u32 dbId, i16 needLv`); no CHANGE sender makes one.
+- The original client reads `id + dbId + needLv` (8 bytes) for every slot (`PacketCmd_SC.cpp:3515-3517`). It reads past
+  the slot and gets wrong values for the rest of the packet.
+- `ItemGrid.ReadLink` reads only the `i16 0` for an empty slot in CHANGE mode, and `ItemGrid.WriteLink` writes only
+  that. An unchanged slot reads as an empty link.
+- Confirmed live on 2026-10-19: a Sentry Crab hit on GM6 sent a 99-byte CHANGE look: hair 2000, link 0 is item 1115
+  with endure 19995 and energy 7000, and 33 links of `0000`. It is pinned in
+  `tests/fixtures/packets/look-change-durability.hex`. Before the fix, the reader threw at the packet end and the client
+  logged `the handler for packet 508 failed` after hits.
 
 **Situations**
 

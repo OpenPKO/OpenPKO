@@ -47,6 +47,8 @@ namespace Top.Client.LegacyBridge
                 TriggerSceneEventEncoder.Encode(command, IssuePacketId(), packet));
             AddDecoder(Opcode.FailedAction, FailedActionDecoder.Decode);
             AddDecoder(Opcode.PreMoveTime, PreMoveTimeDecoder.Decode);
+            AddDecoder(Opcode.QueryRelive, QueryReliveDecoder.Decode);
+            AddEncoder<ChooseRespawnCommand>(Opcode.DieReturn, DieReturnEncoder.Encode);
             AddEncoder<SyncTemporaryBagCommand>(Opcode.TemporaryKitbagSync, SyncTemporaryBagEncoder.Encode);
             AddDecoder(Opcode.TemporaryKitbagSyncReply, TemporaryBagSyncDecoder.Decode);
             AddEncoder<LockBagCommand>(Opcode.KitbagLock, LockBagEncoder.Encode);

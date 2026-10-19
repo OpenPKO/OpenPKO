@@ -141,6 +141,11 @@ The band at the top of the screen that shows the zone type and the area name whe
 after a map load.
 _Avoid_: big text (only the legacy name of the title-only form)
 
+**Respawn**:
+The return of a dead player to life, at a place the player or the server selects: the town, the same place, or the
+town of the map. The server applies it when the wither time ends, as a map entry.
+_Avoid_: relive (only the legacy name of the packets)
+
 ## NPC dialogs
 
 **NPC dialog**:

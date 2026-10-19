@@ -44,6 +44,8 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort AttributeSync = ToClient + 9;
         public const ushort FailedAction = ToClient + 20;
         public const ushort PreMoveTime = ToClient + 36;
+        public const ushort DieReturn = ToGame + 10;
+        public const ushort QueryRelive = ToClient + 35;
 
         public const ushort KitbagLock = ToGame + 31;
         public const ushort KitbagUnlock = ToGame + 32;

@@ -14,6 +14,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
 | [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
+| [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
@@ -66,7 +67,7 @@ These are defects or missing behaviour with a visible effect. The files give the
 |---|---|---|
 | 1 | Only the first EnterMap is handled. Map switch, teleport, relive and the GM transform send EnterMap again while the player is in the world. No subscriber exists then, and the event is dropped. The client keeps the old map. | [view.md](view.md#entermap-516) |
 | 2 | The client does not track the controlled character. Boat launch and dock do not move control. A login at sea shows the human and no boat. | [view.md](view.md#characterbeginsee-504) |
-| 3 | A LOOK NotiAction with sync type CHANGE is shorter than our reader expects: the server writes 2 bytes for an unchanged slot, the reader reads 8. The fairy condition path depends on this packet. No capture confirms it yet. | [actions.md](actions.md#look-5) |
+| 3 | A LOOK NotiAction with sync type CHANGE has 2 bytes for an unchanged slot, not 8. The server sends it after every hit and skill cast. The original client reads 8 and gets wrong values. Our reader reads 2 (fixed 2026-10-19, pinned on a live capture). | [actions.md](actions.md#look-5) |
 | 4 | Normal combat HP changes come in NotiAction SKILL_TAR. We read it for HP and death, but we drop the source block and the skill states, and show no damage numbers or hit effects. | [actions.md](actions.md#skill_tar-4) |
 | 5 | The group server always refuses a security code change with 534, because of a stray `;` (`GroupServerAppServ.cpp:2058-2060`). | [session.md](session.md#changesecondpassword-347--reply-942) |
 | 6 | When the client is in the wrong state, the gate answers Create and Change security code with a DeleteCharacterReply 936 code 2. We drop it, and the form waits and does not stop. | [session.md](session.md#deletecharacter-436--deletecharacterreply-936) |
@@ -87,3 +88,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 21 | The server writes the failure of a quest (830) with one more byte, the log index, before the quest id (`Mission.cpp:1801`). The original client reads wrong values. Our reader skips the byte when the packet has 4 bytes. | [quests.md](quests.md#quest-log-change-830) |
 | 22 | The quest packets have no request id. A quest page (827) shows only in an open dialog of the same NPC. After Accept or Complete the client asks for the first page of the NPC at once, because a quest with more steps sends no quest log packet at the first NPC. A server notice during an option wait ends the wait, also a notice that has no relation to the option. | [quests.md](quests.md#request-talk-301-with-the-mission-sub-command-322) |
 | 23 | Ground items with no scene event (loot, thrown items) are decoded and not shown. Only portals and other scene events show, as a placeholder ring. | [view.md](view.md#itembeginsee-506) |
+| 24 | The GM kill `Hp_Endure_Dmg` only sets HP. The server does not call `SetDie`: no hit comes, the death window does not open (also in the original client), and a die return has no effect until the next log in. Kill the player with a monster to check the death flow. | [respawn.md](respawn.md#gaps) |

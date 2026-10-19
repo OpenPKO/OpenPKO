@@ -5,6 +5,11 @@
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "common.ok": "OK",
+  "death-window.boat": "You will be sent back to your spawn point. Salvage your ship at the Harbor Operator.",
+  "death-window.land": "Revive in town?",
+  "death-window.return-to-spawn": "Return to spawn point",
+  "death-window.revive-in-town": "Revive in town",
+  "death-window.title": "Revive",
   "error.connection.broken": "The connection to the server was lost.",
   "error.connection.client-closed": "The client closed the connection.",
   "error.connection.handshake-failed": "The server did not accept an encrypted connection.",
@@ -325,6 +330,9 @@
   "quest.state.complete": "Complete",
   "quest.state.failed": "Failed",
   "quest.state.in-progress": "In progress",
+  "revive-offer.accept": "Accept",
+  "revive-offer.decline": "Decline",
+  "revive-offer.title": "Revive",
   "time.days-ago": {
 	"one": "{count} day ago",
 	"other": "{count} days ago"

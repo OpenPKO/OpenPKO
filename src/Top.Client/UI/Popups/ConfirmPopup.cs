@@ -8,6 +8,9 @@ public partial class ConfirmPopup : PopupBase
     [Signal]
     public delegate void ConfirmedEventHandler();
 
+    [Signal]
+    public delegate void ClosedEventHandler();
+
     [Export] public Label MessageLabel { get; set; } = null!;
 
     [Export] public Button ConfirmButton { get; set; } = null!;
@@ -46,15 +49,25 @@ public partial class ConfirmPopup : PopupBase
         Confirm();
     }
 
+    protected override void Close()
+    {
+        CloseWith(SignalName.Closed);
+    }
+
     private void Confirm()
+    {
+        CloseWith(SignalName.Confirmed);
+    }
+
+    private void CloseWith(StringName signal)
     {
         if (IsClosing)
         {
             return;
         }
 
-        Close();
+        base.Close();
 
-        EmitSignal(SignalName.Confirmed);
+        EmitSignal(signal);
     }
 }

@@ -28,6 +28,8 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string ScorpionKill = "skill-target-scorpion-kill";
 
+        private const string LookChangeDurability = "look-change-durability";
+
         // TODO: replace with captured server bytes of a skill that a character casts on itself.
         private const string SelfHit =
             "01" + "0000" + "00" + "00" + "00" + "0000000B" + "00035CBD" + "00043D41" + "00000019" + "0000000B" +
@@ -57,13 +59,15 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string EmptyLink = "0000" + "00000000" + "0000";
 
+        private const string UnchangedLink = "0000";
+
         private const string ShortSwordInRightHand =
             "0001" + "0000BEEF" + "0000" + "0032" + "0000" + "01" + "01" + "00000000";
 
         private static readonly string LookChange =
             "01" + "0001" + "00" + "07D0" +
-            string.Concat(Enumerable.Repeat(EmptyLink, 9)) + ShortSwordInRightHand +
-            string.Concat(Enumerable.Repeat(EmptyLink, 24));
+            string.Concat(Enumerable.Repeat(UnchangedLink, 9)) + ShortSwordInRightHand +
+            string.Concat(Enumerable.Repeat(UnchangedLink, 24));
 
         [Test]
         public void A_look_action_names_the_character_and_carries_its_look()
@@ -80,6 +84,34 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(look.Links[9].Id, Is.EqualTo(1), "the right hand holds the short sword");
             Assert.That(look.Links.Count(link => !link.IsEmpty), Is.EqualTo(1));
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_pinned_durability_change_reads_the_changed_link_and_two_bytes_for_each_unchanged_link()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket(LookChangeDurability));
+
+            var look = ((LookNotice)ActionNotice.Read(packet)).Look;
+
+            Assert.That(look.IsItemDataSync, Is.True);
+            Assert.That(look.HairId, Is.EqualTo(2000));
+            Assert.That(look.Links[0].Id, Is.EqualTo(1115));
+            Assert.That(look.Links[0].Endure[0], Is.EqualTo(19995));
+            Assert.That(look.Links[0].Energy[0], Is.EqualTo(7000));
+            Assert.That(look.Links[0].IsValid, Is.True);
+            Assert.That(look.Links.Count(link => !link.IsEmpty), Is.EqualTo(1));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_pinned_durability_change_writes_back_the_bytes_the_server_sent()
+        {
+            var bytes = Fixtures.ReadPacket(LookChangeDurability);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
         }
 
         [Test]

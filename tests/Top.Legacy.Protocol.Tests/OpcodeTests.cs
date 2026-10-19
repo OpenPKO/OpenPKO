@@ -29,6 +29,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.AttributeSync, 509)]
         [TestCase(Opcode.FailedAction, 520)]
         [TestCase(Opcode.PreMoveTime, 536)]
+        [TestCase(Opcode.DieReturn, 10)]
+        [TestCase(Opcode.QueryRelive, 535)]
         [TestCase(Opcode.KitbagLock, 31)]
         [TestCase(Opcode.KitbagUnlock, 32)]
         [TestCase(Opcode.KitbagLockState, 553)]

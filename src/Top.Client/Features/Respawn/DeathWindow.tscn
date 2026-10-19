@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Respawn/DeathWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="3_confirm_popup"]
+
+[node name="DeathWindow" type="Control" node_paths=PackedStringArray("Center", "Frame", "MessageLabel", "TownButton", "ReviveOfferPopup")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_window")
+Center = NodePath("Center")
+Frame = NodePath("Center/Frame")
+MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Message")
+TownButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Town")
+ReviveOfferPopup = NodePath("ReviveOfferPopup")
+
+[node name="Center" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" parent="Center" instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(338, 0)
+layout_mode = 2
+theme_type_variation = &"WindowText"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+alignment = 2
+
+[node name="Town" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="ReviveOfferPopup" parent="." instance=ExtResource("3_confirm_popup")]
+
+[node name="Cancel" parent="ReviveOfferPopup/Center/Frame/Layout/Body/Layout/Buttons" index="0"]
+metadata/text_key = "revive-offer.decline"
+
+[editable path="Center/Frame"]
+[editable path="ReviveOfferPopup"]

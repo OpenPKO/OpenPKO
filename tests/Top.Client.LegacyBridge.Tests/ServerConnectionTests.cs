@@ -1922,6 +1922,39 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_query_relive_reports_a_revive_offer_with_the_server_text_and_the_offered_respawn()
+        {
+            Subscribe<ReviveOfferedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.QueryRelive,
+                Pack(packet => new QueryRelive(PinnedWorldId, "Revive?", 2).Write(packet)));
+
+            _connection.Drain();
+
+            var offered = TakeSingle<ReviveOfferedEvent>();
+            Assert.That(offered.WorldId, Is.EqualTo(PinnedWorldId));
+            Assert.That(offered.Text, Is.EqualTo("Revive?"));
+            Assert.That(offered.Choice, Is.EqualTo(RespawnChoice.InPlace));
+        }
+
+        [TestCase(RespawnChoice.Town, (byte)1)]
+        [TestCase(RespawnChoice.InPlace, (byte)2)]
+        [TestCase(RespawnChoice.InPlaceDeclined, (byte)3)]
+        [TestCase(RespawnChoice.MapTown, (byte)4)]
+        [TestCase(RespawnChoice.MapTownDeclined, (byte)5)]
+        public void A_respawn_choice_is_sent_as_the_die_return_packet_with_the_relive_type(RespawnChoice choice,
+            byte reliveType)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ChooseRespawnCommand(choice));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.DieReturn));
+            Assert.That(sent.Payload, Is.EqualTo(new[] { reliveType }));
+        }
+
+        [Test]
         public void A_regeneration_sync_reports_the_new_health_and_nothing_else()
         {
             Subscribe<CharacterAttributesChangedEvent>();

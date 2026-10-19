@@ -8,6 +8,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Respawn;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
@@ -48,6 +49,7 @@ public partial class HudScreen : Screen
     private Localizer _localizer = null!;
 
     private QuestLog? _questLog;
+
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
 
@@ -103,6 +105,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void QuestAbandonConfirmedEventHandler(int questId);
 
+    [Signal] public delegate void TownRespawnRequestedEventHandler();
+
+    [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
     [Export] public FairyFrame FairyFrame { get; set; } = null!;
@@ -133,6 +139,9 @@ public partial class HudScreen : Screen
 
     [Export] public ZoneBanner ZoneBanner { get; set; } = null!;
 
+    [Export] public DeathWindow DeathWindow { get; set; } = null!;
+
+
     [Export] public Toast Toast { get; set; } = null!;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
@@ -158,6 +167,7 @@ public partial class HudScreen : Screen
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         ZoneBanner.Setup(localizer);
+        DeathWindow.Setup(localizer);
     }
 
     public override void _Ready()
@@ -197,6 +207,8 @@ public partial class HudScreen : Screen
         QuestWindow.QuestSelected += questId => EmitSignal(SignalName.QuestSelected, questId);
         QuestWindow.AbandonConfirmed += questId => EmitSignal(SignalName.QuestAbandonConfirmed, questId);
         QuestLogButton.Pressed += ToggleQuestWindow;
+        DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
+        DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
     }
 
     public void SetPlayer(CharacterState player)
@@ -267,6 +279,11 @@ public partial class HudScreen : Screen
     public void HideZoneBanner()
     {
         ZoneBanner.Hide();
+    }
+
+    public void ShowDeathPrompt(DeathPrompt prompt)
+    {
+        DeathWindow.ShowPrompt(prompt);
     }
 
     public void SetQuestLog(QuestLog log)

@@ -112,6 +112,12 @@ namespace Top.Legacy.Protocol.Messages.Characters
             }
 
             var id = packet.ReadShort();
+
+            if (id == 0 && syncType == LookInfo.ItemDataSync)
+            {
+                return new ItemGrid(id, 0, 0, 0, NoWear, NoWear, 0, false, false, 0, null, null, null, null);
+            }
+
             var dbId = packet.ReadUInt();
             var needLevel = packet.ReadShort();
 
@@ -155,6 +161,12 @@ namespace Top.Legacy.Protocol.Messages.Characters
             }
 
             packet.WriteShort(Id);
+
+            if (IsEmpty && syncType == LookInfo.ItemDataSync)
+            {
+                return;
+            }
+
             packet.WriteUInt(DbId);
             packet.WriteShort(NeedLevel);
 

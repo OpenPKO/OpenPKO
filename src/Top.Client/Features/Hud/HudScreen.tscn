@@ -11,8 +11,9 @@
 [ext_resource type="PackedScene" path="res://Features/Quests/QuestWindow.tscn" id="9_quest_window"]
 [ext_resource type="PackedScene" path="res://Features/Quests/QuestCard.tscn" id="10_quest_card"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneBanner.tscn" id="11_zone_banner"]
+[ext_resource type="PackedScene" path="res://Features/Respawn/DeathWindow.tscn" id="12_death_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "DeathWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,6 +37,7 @@ QuestLogButton = NodePath("QuestLogButton")
 QuestCards = NodePath("QuestCards")
 QuestCardScene = ExtResource("10_quest_card")
 ZoneBanner = NodePath("ZoneBanner")
+DeathWindow = NodePath("DeathWindow")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -135,6 +137,9 @@ offset_left = 320.0
 offset_top = 160.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
+layout_mode = 1
+
+[node name="DeathWindow" parent="." instance=ExtResource("12_death_window")]
 layout_mode = 1
 
 [node name="Toast" parent="." instance=ExtResource("7_toast")]

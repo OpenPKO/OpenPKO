@@ -158,9 +158,9 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 10 | `CMD_CM_DIE_RETURN` | C→S game | After death, choose to revive or return to the town. | handled: `CharacterPrl.cpp:317` | sends: `PacketCmd_CS.cpp:286` | no |
+| 10 | `CMD_CM_DIE_RETURN` | C→S game | After death, choose to revive or return to the town. | handled: `CharacterPrl.cpp:317` | sends: `PacketCmd_CS.cpp:286` | [yes](respawn.md#diereturn-10) |
 | 94 | `CMD_CM_PK_CTRL` | C→S game | Turn PK mode on or off. | handled: `CharacterPrl.cpp:1882` | never sends | no |
-| 535 | `CMD_MC_QUERY_RELIVE` | S→C game | Ask the dead player to accept a revive. | sent: `Character.cpp:671` | reads: `NetIF.cpp:197` | no |
+| 535 | `CMD_MC_QUERY_RELIVE` | S→C game | Ask the dead player to accept a revive. | sent: `Character.cpp:671` | reads: `NetIF.cpp:197` | [yes](respawn.md#queryrelive-535) |
 | 542 | `CMD_MC_SIDE_INFO` | S→C game | Side (faction) of a character in view. | sent: `Character.cpp:5496` | reads: `NetIF.cpp:207` | no |
 
 ## Character: attributes, skills, look
