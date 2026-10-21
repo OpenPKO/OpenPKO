@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Rendering.Models.Animations;
+using Top.Client.Rendering.Models.Cache;
 using Top.Client.Rendering.Models.Gltf;
 using Top.Contracts.Tables.Rigs;
 using Top.Logging;
@@ -32,6 +33,10 @@ public class ModelFactory
 
     private readonly ImportQueue _queue;
 
+    private readonly ModelCache? _cache;
+
+    private readonly List<Task> _cacheWrites = [];
+
     private readonly Dictionary<ModelKey, ImportedModel?> _models = new Dictionary<ModelKey, ImportedModel?>();
 
     private readonly Dictionary<ModelKey, ModelUnit> _pending = new Dictionary<ModelKey, ModelUnit>();
@@ -42,9 +47,10 @@ public class ModelFactory
 
     private readonly Dictionary<SkinPair, bool> _bindMatches = new Dictionary<SkinPair, bool>();
 
-    public ModelFactory(string contentFolder)
+    public ModelFactory(string contentFolder, string? cacheFolder = null)
     {
         _contentFolder = contentFolder;
+        _cache = cacheFolder == null ? null : new ModelCache(cacheFolder);
         _queue = new ImportQueue(
             ProjectSettings.GetSetting(WorkerCountSetting, DefaultWorkerCount).AsInt32(),
             ProjectSettings.GetSetting(MainThreadBudgetSetting, DefaultMainThreadBudgetMilliseconds).AsDouble());
@@ -163,6 +169,13 @@ public class ModelFactory
             .Select(skin => Bake(ToSkinKey(rigEntry.SkeletonPath, skin), rigEntry, level, cancellationToken)));
     }
 
+    public TimeSpan MainThreadTime => Stopwatch.GetElapsedTime(0, _queue.MainThreadTicks);
+
+    public Task WaitForCacheWrites()
+    {
+        return Task.WhenAll(_cacheWrites.ToList());
+    }
+
     public void RunInMainThreadBudget(Action action, CancellationToken cancellationToken)
     {
         _queue.AddMainThreadWork(new ActionUnit(action), cancellationToken);
@@ -271,6 +284,27 @@ public class ModelFactory
     private static IReadOnlyList<Skin> ReadSkins(GltfState state)
     {
         return state.GetSkins().Select(skin => skin.GodotSkin).ToList();
+    }
+
+    private static IReadOnlyList<Skin> ReadSkins(PackedScene scene)
+    {
+        var state = scene.GetState();
+        var property = $"metadata/{ModelCache.SkinsMeta}";
+
+        for (var i = 0; state.GetNodeCount() > 0 && i < state.GetNodePropertyCount(0); i++)
+        {
+            if (state.GetNodePropertyName(0, i) == property)
+            {
+                return state.GetNodePropertyValue(0, i).AsGodotArray<Skin>().ToList();
+            }
+        }
+
+        return [];
+    }
+
+    private string ResolveContentFile(string contentPath)
+    {
+        return Path.Combine(_contentFolder, contentPath.Replace('/', Path.DirectorySeparatorChar));
     }
 
     private Node3D? InstantiateModel(ModelKey key)
@@ -415,6 +449,7 @@ public class ModelFactory
         finally
         {
             MaterialDescriptions.Release(state);
+            TopMaterialExtension.TakeImages(state);
             state.Dispose();
         }
     }
@@ -436,7 +471,7 @@ public class ModelFactory
 
     private Node3D? GenerateScene(string contentPath, GltfState state)
     {
-        var path = Path.Combine(_contentFolder, contentPath.Replace('/', Path.DirectorySeparatorChar));
+        var path = ResolveContentFile(contentPath);
         var document = new GltfDocument();
         var error = document.AppendFromFile(path, state, NamedSkinBindsFlag);
 
@@ -471,8 +506,31 @@ public class ModelFactory
 
         private IReadOnlyList<Skin> _skins = [];
 
+        private string? _cachePath;
+
+        private bool _isCacheLoad;
+
+        private bool _isCacheRejected;
+
+        private IReadOnlyDictionary<ArrayMesh, ImporterMesh> _meshSources =
+            new Dictionary<ArrayMesh, ImporterMesh>();
+
+        private IReadOnlyDictionary<Texture2D, Image>? _images;
+
+        public override bool IsLoaded => !_isCacheLoad
+                                         || ResourceLoader.LoadThreadedGetStatus(_cachePath)
+                                         != ResourceLoader.ThreadLoadStatus.InProgress;
+
         public override void Generate()
         {
+            if (FindCachePath() is { } cachePath && !_isCacheRejected && ModelCache.Contains(cachePath)
+                && ResourceLoader.LoadThreadedRequest(cachePath) == Error.Ok)
+            {
+                _isCacheLoad = true;
+
+                return;
+            }
+
             var state = new GltfState();
 
             TopAnimationExtension.SetAutoplay(state, key.Autoplay);
@@ -487,16 +545,35 @@ public class ModelFactory
 
                 _root = root;
                 _skins = ReadSkins(state);
+
+                if (_cachePath != null)
+                {
+                    _meshSources = state.GetMeshes()
+                        .Select(mesh => mesh.Mesh)
+                        .Where(mesh => mesh != null && mesh.GetSurfaceCount() > 0)
+                        .ToDictionary(mesh => mesh.GetMesh());
+                }
             }
             finally
             {
                 MaterialDescriptions.Release(state);
+
+                var images = TopMaterialExtension.TakeImages(state);
+
+                _images = _cachePath != null ? images : null;
                 state.Dispose();
             }
         }
 
         public override void Pack()
         {
+            if (_isCacheLoad)
+            {
+                PackCacheLoad();
+
+                return;
+            }
+
             factory._pending.Remove(key);
 
             if (_root is not { } root)
@@ -513,6 +590,11 @@ public class ModelFactory
 
             var materialPlayers = key.IsSceneObject ? TakeMaterialPlayers(root) : [];
             var packed = new PackedScene();
+
+            if (_cachePath != null)
+            {
+                root.SetMeta(ModelCache.SkinsMeta, new Godot.Collections.Array<Skin>(_skins));
+            }
             var packError = packed.Pack(root);
 
             if (packError != Error.Ok)
@@ -525,6 +607,15 @@ public class ModelFactory
                 return;
             }
 
+            if (_cachePath != null && _images != null)
+            {
+                factory._cacheWrites.RemoveAll(write => write.IsCompleted);
+                factory._cacheWrites.Add(factory._cache!.SaveScene(_cachePath, packed, _meshSources, _images,
+                    _isCacheRejected));
+                _meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
+                _images = null;
+            }
+
             if (materialPlayers.Count > 0)
             {
                 HostMaterialPlayers(root, materialPlayers);
@@ -535,6 +626,34 @@ public class ModelFactory
             }
 
             factory._models[key] = new ImportedModel(packed, _skins);
+        }
+
+        private string? FindCachePath()
+        {
+            if (_cachePath == null && factory._cache is { } cache && !key.IsSceneObject
+                && factory.ResolveContentFile(key.ContentPath) is var file && File.Exists(file))
+            {
+                _cachePath = cache.ResolveScenePath(file, $"{key.Autoplay}:{key.BakedRigPath != null}");
+            }
+
+            return _cachePath;
+        }
+
+        private void PackCacheLoad()
+        {
+            _isCacheLoad = false;
+
+            if (ResourceLoader.LoadThreadedGet(_cachePath) is PackedScene scene)
+            {
+                factory._pending.Remove(key);
+                factory._models[key] = new ImportedModel(scene, ReadSkins(scene));
+
+                return;
+            }
+
+            Log.Warning($"the cache file {_cachePath} of {key.ContentPath} did not load, the model imports again");
+            _isCacheRejected = true;
+            IsGenerated = false;
         }
 
         public override void Drop()
@@ -578,8 +697,20 @@ public class ModelFactory
 
         private TimeSpan _sampleTime;
 
+        private bool _isCached;
+
         public override void Generate()
         {
+            var cachePath = factory._cache?.ResolveBakePath(ListFiles(), Describe());
+
+            if (cachePath != null && factory._cache!.ReadFrames(cachePath) is { } cached)
+            {
+                _frames = cached;
+                _isCached = true;
+
+                return;
+            }
+
             var started = Stopwatch.GetTimestamp();
             var clips = factory.ImportClips(rigEntry, key.RigPath, rigAnimations);
             var parsed = Stopwatch.GetTimestamp();
@@ -588,6 +719,30 @@ public class ModelFactory
             _clipCount = clips.Count;
             _parseTime = Stopwatch.GetElapsedTime(started, parsed);
             _sampleTime = Stopwatch.GetElapsedTime(parsed);
+
+            if (cachePath != null)
+            {
+                factory._cache!.WriteFrames(cachePath, _frames);
+            }
+        }
+
+        private IEnumerable<string> ListFiles()
+        {
+            return (rigEntry.Clips ?? [])
+                .Select(clip => clip.FilePath ?? key.RigPath)
+                .Prepend(key.RigPath)
+                .Distinct()
+                .Select(factory.ResolveContentFile)
+                .Where(File.Exists);
+        }
+
+        private string Describe()
+        {
+            var clips = (rigEntry.Clips ?? []).Select(clip => $"{clip.Name}={clip.Animation}@{clip.FilePath}");
+            var bindPoses = Enumerable.Range(0, bindSkin.GetBindCount())
+                .Select(bind => $"{bindSkin.GetBindName(bind)}={bindSkin.GetBindPose(bind)}");
+
+            return string.Join('|', clips.Prepend(key.RigPath).Concat(bindPoses));
         }
 
         public override void Pack()
@@ -605,9 +760,12 @@ public class ModelFactory
             var texture = ImageTexture.CreateFromImage(Image.CreateFromData(frames.Width, frames.Height, false,
                 Image.Format.Rgbah, MemoryMarshal.AsBytes(frames.Texels.AsSpan())));
 
-            Log.Info($"baked {_clipCount} clips of rig {rigEntry.Id} ({key.RigPath}) for {binds.Count} binds: " +
-                     $"parse {_parseTime.TotalMilliseconds:0} ms, sample {_sampleTime.TotalMilliseconds:0} ms, " +
-                     $"texture {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
+            Log.Info(_isCached
+                ? $"loaded the bake of rig {rigEntry.Id} ({key.RigPath}) for {binds.Count} binds from the model " +
+                  $"cache: texture {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms"
+                : $"baked {_clipCount} clips of rig {rigEntry.Id} ({key.RigPath}) for {binds.Count} binds: " +
+                  $"parse {_parseTime.TotalMilliseconds:0} ms, sample {_sampleTime.TotalMilliseconds:0} ms, " +
+                  $"texture {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
 
             factory._bakes[key] = new RigBake(bindSkin, texture, frames.Clips, frames.Dummies, skeleton.Transform,
                 frames.RestBounds, frames.Bounds);

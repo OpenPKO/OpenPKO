@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using Godot;
 using Godot.Collections;
 using Newtonsoft.Json.Linq;
@@ -18,13 +20,49 @@ public partial class TopMaterialExtension : GltfDocumentExtension
 
     private const string PngMimeType = "image/png";
 
+    private static readonly ConditionalWeakTable<GltfState, List<Image>> ParsedImages =
+        new ConditionalWeakTable<GltfState, List<Image>>();
+
     public static void SetBaked(GltfState state, bool baked)
     {
         state.SetAdditionalData(BakedKey, baked);
     }
 
+    public static IReadOnlyDictionary<Texture2D, Image>? TakeImages(GltfState state)
+    {
+        if (!ParsedImages.TryGetValue(state, out var images))
+        {
+            images = [];
+        }
+
+        ParsedImages.Remove(state);
+
+        var textures = state.Images.Where(texture => texture != null).ToList();
+
+        if (textures.Count != images.Count)
+        {
+            return null;
+        }
+
+        var sources = new System.Collections.Generic.Dictionary<Texture2D, Image>();
+
+        for (var i = 0; i < textures.Count; i++)
+        {
+            if (textures[i].GetWidth() != images[i].GetWidth() || textures[i].GetHeight() != images[i].GetHeight())
+            {
+                return null;
+            }
+
+            sources[textures[i]] = images[i];
+        }
+
+        return sources;
+    }
+
     public override Error _ParseImageData(GltfState state, byte[] imageData, string mimeType, Image retImage)
     {
+        ParsedImages.GetOrCreateValue(state).Add(retImage);
+
         if (mimeType != PngMimeType)
         {
             Log.Warning($"{state.GetSceneName()}: a {mimeType} image gets no mipmaps");

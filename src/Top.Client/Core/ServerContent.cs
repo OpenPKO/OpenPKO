@@ -6,10 +6,10 @@ namespace Top.Client.Core;
 
 public class ServerContent
 {
-    public ServerContent(string folder)
+    public ServerContent(string folder, string? modelCacheFolder = null)
     {
         ContentRoot = new ContentRoot(folder);
-        ModelFactory = new ModelFactory(ContentRoot.Folder);
+        ModelFactory = new ModelFactory(ContentRoot.Folder, modelCacheFolder);
         TableReader = new TableReader(ContentRoot.Source);
         TextureCache = new TextureCache(new TextureReader(ContentRoot.Source));
         EffectLibrary = new EffectLibrary(ContentRoot.Source);

@@ -9,15 +9,21 @@ namespace Top.Client.Rendering.Models;
 
 internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
 {
+    private const int LoadChecksPerFrame = 64;
+
     private readonly object _lock = new object();
 
     private readonly List<ImportUnit>[] _queued = [[], []];
 
     private readonly List<ImportUnit> _ready = [];
 
+    private readonly List<ImportUnit> _loading = [];
+
     private readonly long _mainThreadTicks = (long)(mainThreadMilliseconds * Stopwatch.Frequency / 1000);
 
     private bool _isStarted;
+
+    public long MainThreadTicks { get; private set; }
 
     public void Add(ImportUnit unit, ImportLevel level, CancellationToken cancellationToken)
     {
@@ -142,13 +148,41 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
     // values, which has no lock.
     private void RunMainThreadWork()
     {
-        var deadline = Stopwatch.GetTimestamp() + _mainThreadTicks;
+        var started = Stopwatch.GetTimestamp();
+        var deadline = started + _mainThreadTicks;
         var packed = 0;
+
+        TakeLoaded();
 
         while ((packed == 0 || Stopwatch.GetTimestamp() < deadline) && TakeReady() is { } unit)
         {
             Complete(unit);
             packed++;
+        }
+
+        MainThreadTicks += Stopwatch.GetTimestamp() - started;
+    }
+
+    private void TakeLoaded()
+    {
+        var waiting = 0;
+
+        for (var i = 0; i < _loading.Count && waiting < LoadChecksPerFrame;)
+        {
+            if (!_loading[i].IsLoaded)
+            {
+                waiting++;
+                i++;
+
+                continue;
+            }
+
+            lock (_lock)
+            {
+                _ready.Add(_loading[i]);
+            }
+
+            _loading.RemoveAt(i);
         }
     }
 
@@ -200,6 +234,13 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
             return;
         }
 
+        if (!unit.IsLoaded)
+        {
+            _loading.Add(unit);
+
+            return;
+        }
+
         try
         {
             unit.Pack();
@@ -207,6 +248,17 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
         catch (Exception exception)
         {
             Log.Error($"{unit} broke while loading", exception);
+        }
+
+        if (!unit.IsGenerated)
+        {
+            if (!Requeue(unit))
+            {
+                unit.Drop();
+                unit.Cancel();
+            }
+
+            return;
         }
 
         unit.Finish();

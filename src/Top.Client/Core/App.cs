@@ -9,6 +9,7 @@ using Top.Client.Messages;
 using Top.Client.Messages.Events;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Crowd;
+using Top.Client.Tools.Debug.Models;
 using Top.Client.Tools.Launch;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
@@ -24,6 +25,8 @@ public partial class App : Node
 
     private const string SettingsFilePath = "user://settings.json";
 
+    private const string ModelCacheFolderPath = "user://model_cache";
+
     private const string LaunchProfileFolderPath = "user://launch_profiles";
 
     private const string ContentFolderSetting = "top/content/folder";
@@ -33,6 +36,8 @@ public partial class App : Node
     private const string LaunchProfileArgument = "--launch-profile";
 
     private const string CrowdBenchmarkArgument = "--crowd-benchmark";
+
+    private const string ModelCacheMeasurementArgument = "--model-cache-measurement";
 
     private ServerConnection _connection = null!;
 
@@ -73,7 +78,7 @@ public partial class App : Node
 
         _connection = new ServerConnection(_debugOverlay?.PacketLog);
 
-        Content = new ServerContent(ReadContentFolder());
+        Content = new ServerContent(ReadContentFolder(), ModelCacheFolderPath);
 
         ServerStore = new ServerStore(ProjectSettings.GlobalizePath(ServerFilePath));
 
@@ -136,6 +141,11 @@ public partial class App : Node
         {
             StartCrowdBenchmark(benchmarkSettings);
         }
+
+        if (OS.GetCmdlineUserArgs().Contains(ModelCacheMeasurementArgument))
+        {
+            StartModelCacheMeasurement();
+        }
     }
 
     public override void _Process(double delta)
@@ -196,6 +206,20 @@ public partial class App : Node
         }
 
         _debugOverlay.RunCrowdBenchmarkOnWorldEntry(scenes);
+    }
+
+    private void StartModelCacheMeasurement()
+    {
+        if (_debugOverlay == null)
+        {
+            Log.Error($"{ModelCacheMeasurementArgument} needs {DebugModeArgument}");
+
+            GetTree().Quit(1);
+
+            return;
+        }
+
+        AddChild(ModelCacheMeasurement.Create(Content, ModelCacheFolderPath));
     }
 
     private static string? ReadArgumentValue(string argument)

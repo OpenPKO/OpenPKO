@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Godot;
+using Newtonsoft.Json;
 using Top.Contracts.Assets.Models.Materials;
 using Top.Logging;
 
@@ -8,7 +9,18 @@ namespace Top.Client.Rendering.Models.Materials;
 
 public static class ModelShaderBuilder
 {
+    private const string BaseMapParameter = "base_map";
+
+    private const string AlphaCutoffParameter = "alpha_cutoff";
+
+    private const string OpacityParameter = "opacity";
+
     private const string BodyPath = "res://Rendering/Assets/Model.gdshaderinc";
+
+    private const string VariantMeta = "top_shader_variant";
+
+    public static readonly IReadOnlyList<string> MaterialParameters =
+        [BaseMapParameter, AlphaCutoffParameter, OpacityParameter];
 
     private static readonly Dictionary<string, Shader> Variants = new Dictionary<string, Shader>();
 
@@ -18,9 +30,9 @@ public static class ModelShaderBuilder
     {
         var material = new ShaderMaterial { Shader = ResolveShader(state, skinning) };
 
-        material.SetShaderParameter("base_map", texture is null ? default : (Variant)texture);
-        material.SetShaderParameter("alpha_cutoff", state.Cutoff);
-        material.SetShaderParameter("opacity", state.Opacity);
+        material.SetShaderParameter(BaseMapParameter, texture is null ? default : (Variant)texture);
+        material.SetShaderParameter(AlphaCutoffParameter, state.Cutoff);
+        material.SetShaderParameter(OpacityParameter, state.Opacity);
 
         return material;
     }
@@ -81,11 +93,37 @@ public static class ModelShaderBuilder
         return ResolveShader(light, known.Skinning, isScrolled: true);
     }
 
+    public static bool DescribeVariant(Shader variant, Resource target)
+    {
+        if (FindVariant(variant) is not { } known)
+        {
+            return false;
+        }
+
+        target.SetMeta(VariantMeta, JsonConvert.SerializeObject(known));
+
+        return true;
+    }
+
     private static ShaderVariant? FindVariant(Shader variant)
     {
         lock (Variants)
         {
-            return States.TryGetValue(variant, out var known) ? known : null;
+            if (States.TryGetValue(variant, out var known))
+            {
+                return known;
+            }
+
+            if (!variant.HasMeta(VariantMeta)
+                || JsonConvert.DeserializeObject<ShaderVariant>(variant.GetMeta(VariantMeta).AsString()) is not { } described)
+            {
+                return null;
+            }
+
+            Variants.TryAdd(variant.Code, variant);
+            States[variant] = described;
+
+            return described;
         }
     }
 
