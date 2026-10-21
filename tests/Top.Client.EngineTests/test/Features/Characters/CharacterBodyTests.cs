@@ -9,6 +9,7 @@ using Top.Client.Features.Characters;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Animations;
+using Top.Client.Rendering.Models.Gltf;
 using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Characters.Bodies;
@@ -30,6 +31,10 @@ public class CharacterBodyTests
     private const int SwordItemId = 1;
 
     private const int RightHandSlot = 9;
+
+    private const int SwordApparelSlot = 28;
+
+    private const int SwordApparelItemId = 5001;
 
     private const uint GripDummyId = 0;
 
@@ -128,6 +133,55 @@ public class CharacterBodyTests
         await AssertHeldAt(body, swordPath, BackDummyId, BackHangDummyId);
     }
 
+    [TestCase]
+    public async Task Sword_with_a_sword_apparel_shows_the_apparel_model_in_the_hand()
+    {
+        var equipmentIds = new int[SwordApparelSlot + 1];
+
+        equipmentIds[RightHandSlot] = SwordItemId;
+        equipmentIds[SwordApparelSlot] = SwordApparelItemId;
+
+        var (body, _) = await LoadLance(new CharacterLook(0, equipmentIds));
+        AutoFree(body.Root);
+
+        body.SwitchStance(true);
+
+        await AssertHeldAt(body, await FindLanceModelPath(SwordApparelItemId), RightHandSlot, GripDummyId);
+        AssertThat(body.GetHeldItemId(new CharacterLook(0, equipmentIds), RightHandSlot))
+            .IsEqual(SwordApparelItemId);
+    }
+
+    [TestCase]
+    public async Task Held_item_hides_its_light_layer_until_the_hand_shows_a_light_texture()
+    {
+        var (body, _) = await LoadLance(new CharacterLook(0, HoldInRightHand(SwordItemId)));
+        AutoFree(body.Root);
+        var layer = FindHeldMeshes(body).Single(IsLightLayer);
+        var texture = ImageTexture.CreateFromImage(Image.CreateEmpty(2, 2, false, Image.Format.Rgba8));
+
+        AssertThat(layer.Visible).OverrideFailureMessage("an item with no refine hides its light layer").IsFalse();
+
+        body.ShowItemLight(RightHandSlot, texture);
+
+        var light = (ShaderMaterial)layer.GetSurfaceOverrideMaterial(0);
+
+        AssertThat(layer.Visible).IsTrue();
+        AssertThat(light.GetShaderParameter("base_map").As<Texture2D>()).IsEqual(texture);
+        AssertThat(light.Shader.Code).Contains("blend_add").Contains("TOP_UV_ANIMATED").Contains("TOP_UV_SCROLL");
+        AssertThat(light.GetShaderParameter("uv_scroll_start").AsSingle()).IsEqual((float)AnimationClock.Now);
+        AssertThat(body.Root.FindChildren("*", nameof(AnimationPlayer), owned: false)
+            .Cast<AnimationPlayer>().Where(player => player.HasAnimation("light_scroll"))).IsEmpty();
+
+        body.ShowItemLight(RightHandSlot, null);
+
+        AssertThat(layer.Visible).IsFalse();
+    }
+
+    private static bool IsLightLayer(MeshInstance3D mesh)
+    {
+        return mesh.Mesh.SurfaceGetMaterial(0).GetMeta(TopMaterialExtension.MaterialIndexMeta, -1).AsInt32() == 1;
+    }
+
     private static int[] HoldInRightHand(int itemId)
     {
         var equipmentIds = new int[RightHandSlot + 1];
@@ -141,16 +195,25 @@ public class CharacterBodyTests
     {
         var content = TestContent.ServerContent;
         var characters = await content.TableReader.ReadCharacters();
-        var items = await content.TableReader.ReadItems();
         characters.TryGetById(LanceTypeId, out var lance);
-        items.TryGetById(SwordItemId, out var sword);
 
         var body = CharacterBody.Load(lance!, look, content.ModelFactory, await content.TableReader.ReadRigs(),
-            items);
+            await content.TableReader.ReadItems());
 
         await WaitForBody(body);
 
-        return (body, sword!.ModelPaths[lance!.Body.RigId]);
+        return (body, await FindLanceModelPath(SwordItemId));
+    }
+
+    private static async Task<string> FindLanceModelPath(int itemId)
+    {
+        var content = TestContent.ServerContent;
+        var characters = await content.TableReader.ReadCharacters();
+        var items = await content.TableReader.ReadItems();
+        characters.TryGetById(LanceTypeId, out var lance);
+        items.TryGetById(itemId, out var item);
+
+        return item!.ModelPaths[lance!.Body.RigId];
     }
 
     private static async Task AssertHeldAt(CharacterBody body, string modelPath, uint characterDummy, uint itemDummy)

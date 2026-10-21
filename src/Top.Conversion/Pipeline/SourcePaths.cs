@@ -24,9 +24,15 @@ namespace Top.Conversion.Pipeline
 
         public string Cursors => Path.Combine(_root, "cursor");
 
+        public string Effects => Path.Combine(_root, "effect");
+
         public string CharacterAction => Path.Combine(_root, "scripts", "txt", "CharacterAction.tx");
 
         public string Tips => Path.Combine(_root, "scripts", "txt", "tips.tx");
+
+        public string ItemLights => Path.Combine(_root, "scripts", "txt", "item.lit");
+
+        public string LightAnimations => Path.Combine(_root, "scripts", "txt", "aaa.tx");
 
         public string ClientAttributes => Path.Combine(_root, "scripts", "lua", "CharacterConf.clu");
 

@@ -47,6 +47,14 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<NpcListRecord>> _npcs;
         private readonly Lazy<MissionInfoScript> _questNames;
         private readonly Lazy<Table<ObjectEventRecord>> _sceneEvents;
+        private readonly Lazy<Table<SceneEffectInfoRecord>> _effects;
+        private readonly Lazy<Table<ItemRefineInfoRecord>> _refines;
+        private readonly Lazy<Table<ItemRefineEffectInfoRecord>> _refineEffects;
+        private readonly Lazy<ItemLitTable> _itemLights;
+        private readonly Lazy<Table<MagicSingleInfoRecord>> _projectiles;
+        private readonly Lazy<Table<MagicGroupInfoRecord>> _projectileGroups;
+        private readonly Lazy<Table<SkillInfoRecord>> _skills;
+        private readonly Lazy<AnimLightTable> _lightAnimations;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -69,6 +77,17 @@ namespace Top.Conversion.Pipeline
             _npcs = Deferred(() => ReadTable<NpcListRecord>(settings.Source.Table("npclist.txt")));
             _questNames = Deferred(() => Read(settings.Source.QuestNames, MissionInfoScript.Read));
             _sceneEvents = Deferred(() => ReadTable<ObjectEventRecord>(settings.Source.Table("objevent.txt")));
+            _effects = Deferred(() => ReadTable<SceneEffectInfoRecord>(settings.Source.Table("sceneffectinfo.txt")));
+            _refines = Deferred(() => ReadTable<ItemRefineInfoRecord>(settings.Source.Table("itemrefineinfo.txt")));
+            _refineEffects = Deferred(() =>
+                ReadTable<ItemRefineEffectInfoRecord>(settings.Source.Table("itemrefineeffectinfo.txt")));
+            _itemLights = Deferred(() => Read(settings.Source.ItemLights, ItemLitTable.Read));
+            _projectiles = Deferred(() =>
+                ReadTable<MagicSingleInfoRecord>(settings.Source.Table("magicsingleinfo.txt")));
+            _projectileGroups = Deferred(() =>
+                ReadTable<MagicGroupInfoRecord>(settings.Source.Table("magicgroupinfo.txt")));
+            _skills = Deferred(() => ReadTable<SkillInfoRecord>(settings.Source.Table("skillinfo.txt")));
+            _lightAnimations = Deferred(() => Read(settings.Source.LightAnimations, AnimLightTable.Read));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -80,7 +99,11 @@ namespace Top.Conversion.Pipeline
             Table<StoneInfoRecord> stones = null, Table<ItemPreRecord> itemPrefixes = null,
             GemHintScript gemHints = null, Table<MusicInfoRecord> music = null,
             Table<NpcListRecord> npcs = null, MissionInfoScript quests = null,
-            Table<ObjectEventRecord> sceneEvents = null)
+            Table<ObjectEventRecord> sceneEvents = null,
+            Table<SceneEffectInfoRecord> effects = null, Table<ItemRefineInfoRecord> refines = null,
+            Table<ItemRefineEffectInfoRecord> refineEffects = null, ItemLitTable itemLights = null,
+            Table<MagicSingleInfoRecord> projectiles = null, Table<MagicGroupInfoRecord> projectileGroups = null,
+            Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -100,6 +123,14 @@ namespace Top.Conversion.Pipeline
             _npcs = Ready(npcs);
             _questNames = Ready(quests);
             _sceneEvents = Ready(sceneEvents);
+            _effects = Ready(effects);
+            _refines = Ready(refines);
+            _refineEffects = Ready(refineEffects);
+            _itemLights = Ready(itemLights);
+            _projectiles = Ready(projectiles);
+            _projectileGroups = Ready(projectileGroups);
+            _skills = Ready(skills);
+            _lightAnimations = Ready(lightAnimations);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -137,6 +168,21 @@ namespace Top.Conversion.Pipeline
         public MissionInfoScript QuestNames => _questNames.Value;
 
         public Table<ObjectEventRecord> SceneEvents => _sceneEvents.Value;
+        public Table<SceneEffectInfoRecord> Effects => _effects.Value;
+
+        public Table<ItemRefineInfoRecord> Refines => _refines.Value;
+
+        public Table<ItemRefineEffectInfoRecord> RefineEffects => _refineEffects.Value;
+
+        public ItemLitTable ItemLights => _itemLights.Value;
+
+        public Table<MagicSingleInfoRecord> Projectiles => _projectiles.Value;
+
+        public Table<MagicGroupInfoRecord> ProjectileGroups => _projectileGroups.Value;
+
+        public Table<SkillInfoRecord> Skills => _skills.Value;
+
+        public AnimLightTable LightAnimations => _lightAnimations.Value;
 
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {

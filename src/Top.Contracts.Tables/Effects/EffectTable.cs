@@ -1,0 +1,13 @@
+using System.Collections.Generic;
+
+namespace Top.Contracts.Tables.Effects
+{
+    public class EffectTable : Table<EffectEntry>
+    {
+        public const string Path = "tables/effects.json";
+
+        public EffectTable(IEnumerable<EffectEntry> entries) : base(entries)
+        {
+        }
+    }
+}

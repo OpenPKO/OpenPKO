@@ -36,6 +36,11 @@ namespace Top.Conversion.Pipeline.Tables
 
         private static readonly float[] LowHpThresholds = [0.2f, 0.5f, 0.8f];
 
+        /// <summary>
+        /// The original hides the attached effects of these types (CHA1 to CHA4), and shows only the running effects.
+        /// </summary>
+        private static readonly int[] HiddenAttachedEffectTypes = [45, 48, 49, 31];
+
         private static readonly Dictionary<int, PlayableCharacter> PlayableCharacters = new()
         {
             [1] = new PlayableCharacter("Lance", new PortraitCamera { Angle = 30, Distance = 2.25f, Height = 0.65f }),
@@ -81,7 +86,7 @@ namespace Top.Conversion.Pipeline.Tables
                 },
                 Effects = new CharacterEffects
                 {
-                    AttachedEffectIds = (row.FeffIds ?? []).Where(effectId => effectId != 0).ToArray(),
+                    AttachedEffectIds = CreateAttachedEffectIds(row),
                     AnimationEventEffects = CreateAnimationEventEffects(row, body.RigId),
                     LowHp = CreateLowHpEffects(row.HpEffects ?? []),
                     SpawnEffectId = row.BornEffect,
@@ -186,6 +191,26 @@ namespace Top.Conversion.Pipeline.Tables
             return soundId != NoSound && tables.Music != null && tables.Music.TryGetById(soundId, out var sound)
                 ? sound.Name
                 : null;
+        }
+
+        private static int[] CreateAttachedEffectIds(Original.CharacterInfoRecord row)
+        {
+            var effectIds = (row.FeffIds ?? []).Where(effectId => effectId != 0).ToArray();
+
+            if (!HiddenAttachedEffectTypes.Contains(row.Id))
+            {
+                return effectIds;
+            }
+
+            var hidden = effectIds.Where(effectId => !EffectTableUnit.RunningEffectIds.Contains(effectId)).ToArray();
+
+            if (hidden.Length > 0)
+            {
+                Log.Warning($"characterinfo {row.Id} '{row.Name}' never shows attached effects "
+                            + $"{string.Join(", ", hidden)} in the original, so they are left out");
+            }
+
+            return effectIds.Except(hidden).ToArray();
         }
 
         private AnimationEventEffect[] CreateAnimationEventEffects(Original.CharacterInfoRecord row, int rigId)

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Maps;
+using Top.Client.Rendering.Effects;
 using Top.Logging;
 
 namespace Top.Client.Tools;
@@ -29,7 +30,12 @@ public partial class MapViewer : Node3D
 
     public override void _Ready()
     {
-        Map.Setup(_content);
+        var effects = new EffectRenderer();
+
+        effects.Setup(_content.TextureCache, _content.ModelFactory, _content.EffectLibrary, _content.TableReader);
+        AddChild(effects);
+
+        Map.Setup(_content, effects);
 
         EnterMap();
     }

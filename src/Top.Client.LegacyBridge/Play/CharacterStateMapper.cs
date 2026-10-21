@@ -7,6 +7,8 @@ namespace Top.Client.LegacyBridge.Play
 {
     public static class CharacterStateMapper
     {
+        private const int EndurePerDurability = 50;
+
         public static CharacterState ToCharacterState(ActorCreate actor,
             IReadOnlyList<CharacterAttribute> attributes)
         {
@@ -63,13 +65,18 @@ namespace Top.Client.LegacyBridge.Play
             }
 
             var equipmentIds = new int[look.Links.Count];
+            var durabilities = new int[look.Links.Count];
+            var forgeParameters = new int[look.Links.Count];
 
             for (var link = 0; link < equipmentIds.Length; link++)
             {
                 equipmentIds[link] = look.Links[link].Id;
+                durabilities[link] = look.Links[link].Endure[0] / EndurePerDurability;
+                forgeParameters[link] = look.Links[link].Forge ?? 0;
             }
 
-            return new CharacterLook(look.HairId, equipmentIds, FairyMapper.ToFairy(look));
+            return new CharacterLook(look.HairId, equipmentIds, FairyMapper.ToFairy(look), durabilities,
+                forgeParameters);
         }
 
         public static ShipLook? ToShipLook(LookInfo look)

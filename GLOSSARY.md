@@ -69,6 +69,29 @@ _Avoid_: fly off, die action
 The action that a character plays when the server spawns it in the rest state.
 _Avoid_: dormancy, sleep
 
+## Effects
+
+**Particle effect**:
+An effect that is a list of systems and strips. It comes from a `.par` file.
+_Avoid_: part control (only the legacy name `CMPPartCtrl`)
+
+**Model effect**:
+An effect that is a list of sub-effects that start together. It comes from a `.eff` file.
+_Avoid_: model eff (only the legacy name `CMPModelEff`)
+
+**System**:
+One particle system of a particle effect: a set of modules that spawn, move and end its particles.
+_Avoid_: part sys (only the legacy name `CMPPartSys`), system type (the original type is replaced by a module set)
+
+**Sub-effect**:
+One mesh track of a model effect: a mesh, a texture, a blend class and keyframes.
+_Avoid_: I_Effect (only the legacy name)
+
+**Strip**:
+The ribbon between two dummies of a particle effect. It is not the original system type 6, which shows one static
+mesh or model effect.
+_Avoid_: CMPStrip (only the legacy name)
+
 ## Items
 
 **Equip slot**:

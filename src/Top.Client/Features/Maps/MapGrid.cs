@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
+using Top.Client.Rendering.Effects;
 using Top.Contracts.Assets.Maps;
 
 namespace Top.Client.Features.Maps;
 
-public class MapGrid(MapFile file)
+public class MapGrid(MapFile file) : ITerrain
 {
     private const byte BlockedBit = 0x80;
     private const byte SignBit = 0x40;

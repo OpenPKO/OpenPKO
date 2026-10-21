@@ -3,7 +3,9 @@ using Godot;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -16,11 +18,15 @@ public class CharacterRegistry(
     NameplateLayer nameplates,
     CharacterTable characterTable,
     ModelFactory modelFactory,
+    TextureCache textureCache,
     RigTable rigTable,
     ItemTable itemTable,
+    RefineEffectTable refineEffectTable,
+    GemTable gemTable,
     ShipTable shipTable,
     ShipPartTable shipPartTable,
-    MapGrid mapGrid)
+    MapGrid mapGrid,
+    EffectRenderer effectRenderer)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
@@ -32,10 +38,14 @@ public class CharacterRegistry(
 
     public ItemTable ItemTable => itemTable;
 
+    public RefineEffectTable RefineEffectTable => refineEffectTable;
+
+    public GemTable GemTable => gemTable;
+
     public Character Add(CharacterState state, CharacterState player)
     {
-        var character = Character.Create(state, FindEntry(state), modelFactory, rigTable, itemTable,
-            shipTable, shipPartTable, mapGrid, nameplates, player);
+        var character = Character.Create(state, FindEntry(state), modelFactory, textureCache, rigTable, itemTable,
+            refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, player);
 
         characterRoot.AddChild(character);
 
@@ -65,6 +75,11 @@ public class CharacterRegistry(
     public void ChangePlayer(CharacterState player)
     {
         nameplates.ChangePlayer(player);
+
+        foreach (var character in _characters.Values)
+        {
+            character.ChangePlayer(player);
+        }
     }
 
     public void Remove(uint worldId)

@@ -81,11 +81,30 @@ artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name>
 | `area`    | `square` | `square` or `circle`    |
 | `radius`  | `20`     | circle radius in m, > 0 |
 | `walkers` | `50`     | percent, 0 to 100       |
+| `effects` | `false`  | `true` or `false`       |
+| `steps`   | all      | the last step to run    |
+| `idle`    | `60`     | step length in s, >= 30 |
 
-Steps: `Spawn` (until the last body shows), `Idle` (60 s), `SecondIdle` (60 s), `NamesHeld` (10 s, Shift held),
+With `effects=true`, each character has a fairy and a forged weapon with a refine glow, 30% have an aura, and each
+character plays a random skill effect with a chance of 5% per second. A character that gets no glow logs a warning.
+With `effects=false`, the crowd has the same characters, weapons and walks, with no fairy, aura, forge or skill effect.
+`steps` stops the run after the given step, for example `steps=Idle`.
+`idle` sets the length of the `Idle` and `SecondIdle` steps.
+
+A `;` separates the scenes of a scene list. One launch runs the scenes one after the other, with one login and one
+map load, and quits after the last scene. Each scene spawns its crowd again and starts with a `crowd benchmark
+started with` row. Use a list such as A;B;A;B to compare two scenes, also for GPU time: the GPU clock changes from
+run to run.
+
+```sh
+artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark "count=1000,steps=Idle,idle=30;count=1000,effects=true,steps=Idle,idle=30"
+```
+
+Steps: `Spawn` (until the last body shows), `Idle` (`idle` s), `SecondIdle` (`idle` s), `NamesHeld` (10 s, Shift held),
 `NamesReleased` (1 frame), `LookChange` (20 characters change in one frame to item models that no crowd character
 and not the player wears or has as a default, until the last new look shows). Each step logs a `crowd benchmark <step>` row that ends with the step
-time in s. Each frame over 33 ms logs a `crowd benchmark slow frame <step>` row.
+time in s. A row also has the effect renderer time and the simulation part of it, the live effects, the effect draws,
+and the drawn effect instances. Each frame over 33 ms logs a `crowd benchmark slow frame <step>` row.
 
 In a slow frame row, "after draw" includes the next frame's `process_frame` handlers (animation clock), and GPU time
 is from a frame some frames earlier.

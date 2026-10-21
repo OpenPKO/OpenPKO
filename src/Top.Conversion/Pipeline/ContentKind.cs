@@ -6,6 +6,7 @@ namespace Top.Conversion.Pipeline
     /// The content families the command line converts. Conversion output is
     /// laid out under these names. Boat and tower parts convert with the
     /// characters that are built of them and land under their own name.
+    /// Effects convert as model effects with their textures.
     /// Cursors are opt-in: their output is committed to the client theme, so a
     /// run converts them only on request.
     /// </summary>
@@ -25,7 +26,9 @@ namespace Top.Conversion.Pipeline
 
         public const string Cursor = "cursor";
 
-        public static readonly IReadOnlyList<string> Defaults = [Character, Item, Scene, Table, Map];
+        public const string Effect = "effect";
+
+        public static readonly IReadOnlyList<string> Defaults = [Character, Item, Scene, Table, Map, Effect];
 
         public static readonly IReadOnlyList<string> All = [..Defaults, Cursor];
     }

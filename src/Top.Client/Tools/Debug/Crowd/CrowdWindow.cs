@@ -29,9 +29,11 @@ public partial class CrowdWindow : DebugWindow
         MinValue = 0, MaxValue = MaxPercent, Value = Defaults.WalkerPercent, Suffix = "%"
     };
 
+    private readonly CheckBox _hasEffects = new CheckBox { ButtonPressed = Defaults.HasEffects };
+
     private readonly Button _spawn = new Button { Text = "Spawn" };
 
-    private readonly Button _disperse = new Button { Text = "Disperse" };
+    private readonly Button _despawn = new Button { Text = "Despawn" };
 
     private readonly Button _runBenchmark = new Button { Text = "Run benchmark" };
 
@@ -58,7 +60,7 @@ public partial class CrowdWindow : DebugWindow
         ShowRadiusForArea();
 
         _spawn.Pressed += () => SpawnRequested?.Invoke();
-        _disperse.Pressed += () => DisperseRequested?.Invoke();
+        _despawn.Pressed += () => DespawnRequested?.Invoke();
         _runBenchmark.Pressed += () => BenchmarkRequested?.Invoke();
 
         var settings = new GridContainer { Columns = 2 };
@@ -68,11 +70,12 @@ public partial class CrowdWindow : DebugWindow
         AddSetting(settings, "Area", _area);
         AddSetting(settings, "Circle radius", _circleRadius);
         AddSetting(settings, "Walkers", _walkerPercent);
+        AddSetting(settings, "Effects", _hasEffects);
 
         var buttons = new HBoxContainer();
 
         buttons.AddChild(_spawn);
-        buttons.AddChild(_disperse);
+        buttons.AddChild(_despawn);
         buttons.AddChild(_runBenchmark);
 
         var layout = new VBoxContainer();
@@ -86,12 +89,13 @@ public partial class CrowdWindow : DebugWindow
 
     public event Action? SpawnRequested;
 
-    public event Action? DisperseRequested;
+    public event Action? DespawnRequested;
 
     public event Action? BenchmarkRequested;
 
     public CrowdSettings Settings => new CrowdSettings((int)_count.Value, (int)_seed.Value,
-        (CrowdArea)_area.GetSelectedId(), (float)_circleRadius.Value, (int)_walkerPercent.Value);
+        (CrowdArea)_area.GetSelectedId(), (float)_circleRadius.Value, (int)_walkerPercent.Value,
+        _hasEffects.ButtonPressed);
 
     public void ClearRows()
     {
@@ -106,7 +110,7 @@ public partial class CrowdWindow : DebugWindow
     public void SetBusy(bool isBusy)
     {
         _spawn.Disabled = isBusy;
-        _disperse.Disabled = isBusy;
+        _despawn.Disabled = isBusy;
         _runBenchmark.Disabled = isBusy;
     }
 

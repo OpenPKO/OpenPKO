@@ -23,6 +23,14 @@ namespace Top.Contracts.Tables.World
         [JsonProperty("range")] public int Range;
         [JsonProperty("attenuation")] public float Attenuation;
         [JsonProperty("animationId")] public int AnimationId;
+        [JsonProperty("animation", NullValueHandling = NullValueHandling.Ignore)] public PointLightKey[] Animation;
+    }
+
+    public class PointLightKey
+    {
+        [JsonProperty("frame")] public int Frame;
+        [JsonProperty("color")] public Rgb Color;
+        [JsonProperty("range")] public float Range;
     }
 
     public class AmbientLightEntry : SceneObjectEntry

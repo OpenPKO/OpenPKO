@@ -10,6 +10,10 @@ public class BenchmarkRecorder(string step)
 
     private readonly List<double> _draws = [];
 
+    private readonly List<double> _effectProcesses = [];
+
+    private readonly List<double> _simulations = [];
+
     private readonly int _generation0AtStart = GC.CollectionCount(0);
 
     private readonly int _generation1AtStart = GC.CollectionCount(1);
@@ -24,12 +28,20 @@ public class BenchmarkRecorder(string step)
 
     private double _pipelineCompilations;
 
+    private double _effectTotal;
+
+    private double _effectDrawTotal;
+
+    private double _instanceTotal;
+
     public int FrameCount => _frames.Count;
 
     public void Add(double frameMilliseconds, double? drawMilliseconds, TimeSpan collectionPause,
-        double gpuMilliseconds, double drawCalls, double pipelineCompilations)
+        double gpuMilliseconds, double drawCalls, double pipelineCompilations, EffectCounters effects)
     {
         _frames.Add(frameMilliseconds);
+        _effectProcesses.Add(effects.ProcessMilliseconds);
+        _simulations.Add(effects.SimulationMilliseconds);
 
         if (drawMilliseconds is { } draw)
         {
@@ -39,6 +51,9 @@ public class BenchmarkRecorder(string step)
         _gpuTotal += gpuMilliseconds;
         _drawCallTotal += drawCalls;
         _pipelineCompilations += pipelineCompilations;
+        _effectTotal += effects.EffectCount;
+        _effectDrawTotal += effects.DrawCount;
+        _instanceTotal += effects.InstanceCount;
 
         if (collectionPause > _longestCollectionPause)
         {
@@ -55,6 +70,7 @@ public class BenchmarkRecorder(string step)
             GC.CollectionCount(1) - _generation1AtStart,
             GC.CollectionCount(2) - _generation2AtStart,
             _longestCollectionPause.TotalMilliseconds, _gpuTotal / frameCount, _drawCallTotal / frameCount,
-            _pipelineCompilations);
+            _pipelineCompilations, FrameStatistics.From(_effectProcesses), FrameStatistics.From(_simulations),
+            _effectTotal / frameCount, _effectDrawTotal / frameCount, _instanceTotal / frameCount);
     }
 }

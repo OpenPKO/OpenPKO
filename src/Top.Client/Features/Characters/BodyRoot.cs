@@ -4,6 +4,10 @@ namespace Top.Client.Features.Characters;
 
 public partial class BodyRoot : Node3D
 {
+    private readonly object _globalTransformLock = new object();
+
+    private Transform3D _globalTransform = Transform3D.Identity;
+
     private BakedPlayback? _playback;
 
     public BakedPlayback? Playback
@@ -16,7 +20,18 @@ public partial class BodyRoot : Node3D
 
             if (IsInsideTree())
             {
-                _playback?.Start(GlobalTransform);
+                _playback?.Start();
+            }
+        }
+    }
+
+    public Transform3D CachedGlobalTransform
+    {
+        get
+        {
+            lock (_globalTransformLock)
+            {
+                return _globalTransform;
             }
         }
     }
@@ -27,17 +42,28 @@ public partial class BodyRoot : Node3D
         {
             case NotificationEnterTree:
                 SetNotifyTransform(true);
-                Playback?.Start(GlobalTransform);
+                CacheGlobalTransform();
+                Playback?.Start();
 
                 break;
             case NotificationTransformChanged:
-                Playback?.Move(GlobalTransform);
+                CacheGlobalTransform();
 
                 break;
             case NotificationExitTree:
                 Playback?.Stop();
 
                 break;
+        }
+    }
+
+    private void CacheGlobalTransform()
+    {
+        var globalTransform = GlobalTransform;
+
+        lock (_globalTransformLock)
+        {
+            _globalTransform = globalTransform;
         }
     }
 }

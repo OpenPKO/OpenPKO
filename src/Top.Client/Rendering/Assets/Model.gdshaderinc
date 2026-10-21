@@ -8,6 +8,7 @@
 //   TOP_SRC_COLOR    the source colour enters the blend scaled by itself
 //   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB
 //   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform
+//   TOP_UV_SCROLL    the texture offset loops from (0, 0) to (1, 1) from uv_scroll_start
 //   TOP_SKINNED      the vertex shader skins the mesh from baked clips
 //   TOP_RIGID        the vertex shader moves the mesh with one bind of baked clips
 //   TOP_LOOPED       the vertex shader skins the mesh from baked clips that loop
@@ -23,6 +24,18 @@ uniform float alpha_cutoff = 0.5;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 uv_transform = vec4(1.0, 0.0, 0.0, 1.0);
 uniform vec2 uv_offset = vec2(0.0, 0.0);
+
+#ifdef TOP_UV_SCROLL
+#if !defined(TOP_SKINNED) && !defined(TOP_RIGID) && !defined(TOP_LOOPED)
+global uniform float animation_time;
+#endif
+
+// The original loops the offset in 360 frames at 30 frames per second.
+const float UV_SCROLL_SECONDS = 12.0;
+
+// animation_time does not roll over, so the loop has no jump.
+uniform float uv_scroll_start = 0.0;
+#endif
 
 #ifndef TOP_UNLIT
 global uniform vec3 ambient_sky_color;
@@ -84,6 +97,10 @@ void vertex() {
 	UV = vec2(
 			UV.x * uv_transform.x + UV.y * uv_transform.z + uv_offset.x,
 			UV.x * uv_transform.y + UV.y * uv_transform.w + uv_offset.y);
+#endif
+
+#ifdef TOP_UV_SCROLL
+	UV += vec2(fract((animation_time - uv_scroll_start) / UV_SCROLL_SECONDS));
 #endif
 }
 

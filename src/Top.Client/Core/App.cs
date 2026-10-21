@@ -185,17 +185,17 @@ public partial class App : Node
             return;
         }
 
-        if (CrowdSettings.Parse(text) is not { } settings)
+        if (CrowdSettings.ParseScenes(text) is not { } scenes)
         {
             Log.Error($"{CrowdBenchmarkArgument} {text} is not valid, "
-                      + "for example: count=300,seed=1,area=circle,radius=20,walkers=50");
+                      + "for example: count=300,seed=1,area=circle,radius=20,walkers=50;count=300,effects=true");
 
             GetTree().Quit(1);
 
             return;
         }
 
-        _debugOverlay.RunCrowdBenchmarkOnWorldEntry(settings);
+        _debugOverlay.RunCrowdBenchmarkOnWorldEntry(scenes);
     }
 
     private static string? ReadArgumentValue(string argument)

@@ -5,9 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Maps.SceneEffects;
 using Top.Client.Features.Maps.SceneObjects;
 using Top.Client.Features.Maps.Terrain;
 using Top.Client.Features.Maps.Water;
+using Top.Client.Rendering.Effects;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.World;
 using Top.Logging;
@@ -17,6 +19,8 @@ namespace Top.Client.Features.Maps;
 public partial class Map : Node3D
 {
     private ServerContent _content = null!;
+
+    private EffectRenderer _effectRenderer = null!;
 
     private ChunkStreamer? _chunkStreamer;
 
@@ -34,9 +38,10 @@ public partial class Map : Node3D
 
     public MapGrid Grid { get; private set; } = null!;
 
-    public void Setup(ServerContent content)
+    public void Setup(ServerContent content, EffectRenderer effectRenderer)
     {
         _content = content;
+        _effectRenderer = effectRenderer;
     }
 
     public async Task Load(Func<MapLookup, MapEntry> selectMap, Action<MapLoadStage>? showStage = null,
@@ -77,7 +82,9 @@ public partial class Map : Node3D
         Water.Initialize(mapGrid, waterMaterial);
         SceneObjects.Initialize(mapGrid, sceneObjectFactory);
 
-        _chunkStreamer = new ChunkStreamer(mapGrid, StreamingRadius, Terrain, Water, SceneObjects);
+        _effectRenderer.Manager.Terrain = mapGrid;
+        _chunkStreamer = new ChunkStreamer(mapGrid, StreamingRadius, Terrain, Water, SceneObjects,
+            new SceneEffectLoader(mapGrid, _effectRenderer));
 
         Entry = mapEntry;
         Grid = mapGrid;

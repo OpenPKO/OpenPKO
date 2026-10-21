@@ -30,6 +30,8 @@ namespace Top.Conversion.Pipeline.Tables
         private const int ApparelSlotOffset = 19;
         private const int LeftHandSlot = 6;
         private const int RightHandSlot = 9;
+        private const int DaggerApparelSlot = 26;
+        private const int ShieldApparelSlot = 33;
         private const string NoUse = "0";
         private const int AnyId = -1;
         private const int Padding = -2;
@@ -368,7 +370,7 @@ namespace Top.Conversion.Pipeline.Tables
 
         private static bool IsHandSlot(int slot)
         {
-            return slot is LeftHandSlot or RightHandSlot;
+            return slot is LeftHandSlot or RightHandSlot or >= DaggerApparelSlot and <= ShieldApparelSlot;
         }
     }
 }

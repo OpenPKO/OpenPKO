@@ -23,26 +23,7 @@ namespace Top.Conversion.Pipeline
     {
         private readonly TableFormat _format = new TableFormat();
 
-        private readonly IReadOnlyList<ITableUnit> _units =
-        [
-            new SceneObjectTableUnit(tables),
-            new TerrainTableUnit(tables),
-            new MapTableUnit(tables),
-            new AreaTableUnit(tables),
-            new NpcTableUnit(tables),
-            new QuestTableUnit(tables),
-            new TipTableUnit(tables),
-            new SceneEventTableUnit(tables),
-            new CharacterTableUnit(tables),
-            new JobTableUnit(),
-            new ItemTableUnit(tables),
-            new ItemTypeTableUnit(),
-            new ItemPrefixTableUnit(tables),
-            new GemTableUnit(tables),
-            new RigTableUnit(tables),
-            new ShipTableUnit(tables),
-            new ShipPartTableUnit(tables)
-        ];
+        private readonly IReadOnlyList<ITableUnit> _units = CreateUnits(settings, tables);
 
         public TableResult Convert(ITableUnit unit)
         {
@@ -81,6 +62,36 @@ namespace Top.Conversion.Pipeline
                 Convert,
                 unit => new TableResult(unit.Name, ConversionOutcome.Failed),
                 progress, cancellation);
+        }
+
+        private static IReadOnlyList<ITableUnit> CreateUnits(ConversionSettings settings, ClientTables tables)
+        {
+            var projectiles = new ProjectileTableUnit(tables, settings.Source);
+
+            return
+            [
+                new SceneObjectTableUnit(tables),
+                new TerrainTableUnit(tables),
+                new MapTableUnit(tables),
+                new AreaTableUnit(tables),
+                new NpcTableUnit(tables),
+                new QuestTableUnit(tables),
+                new TipTableUnit(tables),
+                new SceneEventTableUnit(tables),
+                new CharacterTableUnit(tables),
+                new JobTableUnit(),
+                new ItemTableUnit(tables),
+                new ItemTypeTableUnit(),
+                new ItemPrefixTableUnit(tables),
+                new GemTableUnit(tables),
+                new RigTableUnit(tables),
+                new ShipTableUnit(tables),
+                new ShipPartTableUnit(tables),
+                new EffectTableUnit(tables, settings.Source),
+                new RefineEffectTableUnit(tables, settings),
+                projectiles,
+                new ProjectileGroupTableUnit(tables, projectiles)
+            ];
         }
     }
 }

@@ -26,10 +26,6 @@ public class BakedPlayback
 
     private readonly List<MeshInstance3D> _meshes = [];
 
-    private readonly object _globalTransformLock = new object();
-
-    private Transform3D _globalTransform = Transform3D.Identity;
-
     private volatile ClipMix _mix = new ClipMix(new ClipPlay(new BakedClip(RestRow, 1, 0f), 0.0, 1f, false), null,
         0.0, 0f);
 
@@ -54,10 +50,10 @@ public class BakedPlayback
 
     public AnimationPlayer? AnimationPlayer { get; set; }
 
-    public void Start(Transform3D globalTransform)
-    {
-        Move(globalTransform);
+    public IEnumerable<uint> DummyIds => _bake?.Dummies.Keys ?? [];
 
+    public void Start()
+    {
         if (_isRunning)
         {
             return;
@@ -71,14 +67,6 @@ public class BakedPlayback
     {
         _isRunning = false;
         AnimationClock.Remove(_step);
-    }
-
-    public void Move(Transform3D globalTransform)
-    {
-        lock (_globalTransformLock)
-        {
-            _globalTransform = globalTransform;
-        }
     }
 
     public void Add(MeshInstance3D mesh)
@@ -145,14 +133,7 @@ public class BakedPlayback
             return null;
         }
 
-        Transform3D globalTransform;
-
-        lock (_globalTransformLock)
-        {
-            globalTransform = _globalTransform;
-        }
-
-        return globalTransform * _bake.SkeletonTransform * _mix.Sample(dummy.Rows, AnimationClock.Now) * dummy.BindOffset;
+        return _bake.SkeletonTransform * _mix.Sample(dummy.Rows, AnimationClock.Now) * dummy.BindOffset;
     }
 
     private void Advance(double now)

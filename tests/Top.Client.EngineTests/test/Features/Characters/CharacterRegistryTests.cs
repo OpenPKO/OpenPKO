@@ -13,6 +13,7 @@ using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
 using Top.Contracts;
@@ -1415,9 +1416,16 @@ public class CharacterRegistryTests
         StartNavy();
         nameplates.Setup(_camera, new InputGate(), new Localizer("en"));
 
+        var effectRenderer = new EffectRenderer();
+
+        effectRenderer.Setup(content.TextureCache, content.ModelFactory, content.EffectLibrary, tables);
+        _characterRoot.AddChild(effectRenderer);
+
         return new CharacterRegistry(_characterRoot, nameplates, characterTable ?? await tables.ReadCharacters(),
-            modelFactory ?? content.ModelFactory, await tables.ReadRigs(), itemTable ?? await tables.ReadItems(),
-            await tables.ReadShips(), await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath));
+            modelFactory ?? content.ModelFactory, content.TextureCache, await tables.ReadRigs(), itemTable ?? await tables.ReadItems(),
+            await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
+            await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath),
+            effectRenderer);
     }
 
     private record FiredEvent(Character Character, int Action, string Name, double Time);

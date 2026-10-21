@@ -31,6 +31,7 @@ namespace Top.Conversion.Pipeline
             Tables = new TableConverter(settings, tables);
             Maps = new MapConverter(settings, tables);
             Cursors = new CursorConverter(settings);
+            Effects = new EffectConverter(settings, Models);
         }
 
         public ConversionSettings Settings { get; }
@@ -53,6 +54,8 @@ namespace Top.Conversion.Pipeline
 
         public CursorConverter Cursors { get; }
 
+        public EffectConverter Effects { get; }
+
         public IEnumerable<UnitResult> ConvertAll(string kind, IProgress<ConversionProgress> progress = null,
             CancellationToken cancellation = default)
         {
@@ -64,6 +67,7 @@ namespace Top.Conversion.Pipeline
                 ContentKind.Table => Tables.ConvertAll(progress, cancellation),
                 ContentKind.Map => Maps.ConvertAll(progress, cancellation),
                 ContentKind.Cursor => Cursors.ConvertAll(progress, cancellation),
+                ContentKind.Effect => Effects.ConvertAll(progress, cancellation),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
             };
         }

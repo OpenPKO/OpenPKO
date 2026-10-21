@@ -33,6 +33,7 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Events;
+using Top.Client.Rendering.Effects;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Contracts;
@@ -81,6 +82,10 @@ public partial class WorldScene : Node
     private RigTable _rigTable = null!;
 
     private ItemTable _itemTable = null!;
+
+    private RefineEffectTable _refineEffectTable = null!;
+
+    private GemTable _gemTable = null!;
 
     private ShipTable _shipTable = null!;
 
@@ -159,6 +164,10 @@ public partial class WorldScene : Node
 
     public CharacterRegistry CharacterRegistry => _characterRegistry;
 
+    public EffectRenderer EffectRenderer { get; private set; } = null!;
+
+    public EffectLibrary EffectLibrary => _content.EffectLibrary;
+
     public void Setup(Session session, IServerConnection connection, ServerContent content,
         SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer)
     {
@@ -217,6 +226,11 @@ public partial class WorldScene : Node
 
         _floatingOrigin = new FloatingOrigin(WorldRoot);
 
+        EffectRenderer = new EffectRenderer();
+        EffectRenderer.Setup(_content.TextureCache, _content.ModelFactory, _content.EffectLibrary,
+            _content.TableReader);
+        WorldRoot.AddChild(EffectRenderer);
+
         GameMenu.SwitchCharacterConfirmed += SwitchCharacter;
         GameMenu.LogOutConfirmed += LogOut;
         GameMenu.ExitConfirmed += Exit;
@@ -261,7 +275,7 @@ public partial class WorldScene : Node
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
         LoadingScreen.FadedOut += ShowZoneBanner;
 
-        Map.Setup(_content);
+        Map.Setup(_content, EffectRenderer);
 
         _connection.Send(new SyncTemporaryBagCommand());
         _connection.Send(new SyncQuestLogCommand());
@@ -312,6 +326,7 @@ public partial class WorldScene : Node
                 _predictedMotion.IsMoving, FindSceneEvent));
 
             Map.SetStreamingCenter(_player.Position);
+            EffectRenderer.Manager.ShowCentre = EffectRenderer.ToLocal(_player.GlobalPosition);
         }
     }
 
@@ -484,6 +499,8 @@ public partial class WorldScene : Node
         _characterTable = await tableReader.ReadCharacters(cancellationToken);
         _rigTable = await tableReader.ReadRigs(cancellationToken);
         _itemTable = await tableReader.ReadItems(cancellationToken);
+        _refineEffectTable = await tableReader.ReadRefineEffects(cancellationToken);
+        _gemTable = await tableReader.ReadGems(cancellationToken);
         _shipTable = await tableReader.ReadShips(cancellationToken);
         _shipPartTable = await tableReader.ReadShipParts(cancellationToken);
         _areaTable = await tableReader.ReadAreas(cancellationToken);
@@ -495,7 +512,7 @@ public partial class WorldScene : Node
         var jobTable = await tableReader.ReadJobs(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await tableReader.ReadItemTypes(cancellationToken),
             await tableReader.ReadItemPrefixes(cancellationToken),
-            await tableReader.ReadGems(cancellationToken), jobTable, _characterTable);
+            _gemTable, jobTable, _characterTable);
 
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
             _content.ModelFactory, _rigTable, questTable, _localizer);
@@ -507,6 +524,7 @@ public partial class WorldScene : Node
             (mapEntry, mapFile) => ShowDestination(mapEntry, mapFile, entered), cancellationToken);
 
         var mapGrid = Map.Grid;
+
         var areaRules = await Task.Run(() => AreaRuleLookup.Build(mapGrid), cancellationToken);
         var zoneLookup = CreateDestinationLookup(Map.Entry, mapGrid, areaRules);
 
@@ -519,7 +537,8 @@ public partial class WorldScene : Node
         Nameplates.Setup(Camera, _inputGate, _localizer);
 
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
-            _rigTable, _itemTable, _shipTable, _shipPartTable, Map.Grid);
+            _content.TextureCache, _rigTable, _itemTable, _refineEffectTable, _gemTable, _shipTable, _shipPartTable, Map.Grid,
+            EffectRenderer);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
 
         var player = PlacePlayer(entered);

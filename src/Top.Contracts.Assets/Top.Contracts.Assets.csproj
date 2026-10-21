@@ -6,4 +6,7 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
+  </ItemGroup>
 </Project>

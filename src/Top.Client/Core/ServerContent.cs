@@ -1,3 +1,4 @@
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 
@@ -11,6 +12,7 @@ public class ServerContent
         ModelFactory = new ModelFactory(ContentRoot.Folder);
         TableReader = new TableReader(ContentRoot.Source);
         TextureCache = new TextureCache(new TextureReader(ContentRoot.Source));
+        EffectLibrary = new EffectLibrary(ContentRoot.Source);
     }
 
     public ContentRoot ContentRoot { get; }
@@ -20,4 +22,6 @@ public class ServerContent
     public TableReader TableReader { get; }
 
     public TextureCache TextureCache { get; }
+
+    public EffectLibrary EffectLibrary { get; }
 }

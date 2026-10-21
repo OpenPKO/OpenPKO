@@ -1528,6 +1528,26 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_look_action_reports_the_durability_and_the_forge_parameter_of_each_link()
+        {
+            Subscribe<CharacterLookChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var links = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
+            links[RightHandLink] = new ItemGrid(ShortSword, 0xBEEF, 0, 1, new short[] { 1_250, 2_500 }, new short[2], 0,
+                true, true, 0, null, 2_001_002, 7, null);
+            var look = LookInfo.OfCharacter(LookInfo.FullSync, 1, ShortHair, links);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new LookNotice(CrabWorldId, 42, look).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<CharacterLookChangedEvent>().Look;
+            Assert.That(changed.Durabilities![RightHandLink], Is.EqualTo(25), "1250 endure in the packet");
+            Assert.That(changed.ForgeParameters![RightHandLink], Is.EqualTo(2_001_002));
+            Assert.That(changed.ForgeParameters.Count(forge => forge != 0), Is.EqualTo(1));
+        }
+
+        [Test]
         public void A_look_action_reports_the_item_in_each_equipment_slot_of_the_character()
         {
             Subscribe<CharacterLookChangedEvent>();

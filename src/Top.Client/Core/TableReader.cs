@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Top.Content;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Effects;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
@@ -104,6 +105,12 @@ public class TableReader(IContentSource contentSource)
             entries => new GemTable(entries), cancellationToken);
     }
 
+    public Task<RefineEffectTable> ReadRefineEffects(CancellationToken cancellationToken = default)
+    {
+        return Resolve<RefineEffectEntry, RefineEffectTable>(RefineEffectTable.Path,
+            entries => new RefineEffectTable(entries), cancellationToken);
+    }
+
     public Task<RigTable> ReadRigs(CancellationToken cancellationToken = default)
     {
         return Resolve<RigEntry, RigTable>(RigTable.Path,
@@ -120,6 +127,24 @@ public class TableReader(IContentSource contentSource)
     {
         return Resolve<ShipPartEntry, ShipPartTable>(ShipPartTable.Path,
             entries => new ShipPartTable(entries), cancellationToken);
+    }
+
+    public Task<EffectTable> ReadEffects(CancellationToken cancellationToken = default)
+    {
+        return Resolve<EffectEntry, EffectTable>(EffectTable.Path,
+            entries => new EffectTable(entries), cancellationToken);
+    }
+
+    public Task<ProjectileTable> ReadProjectiles(CancellationToken cancellationToken = default)
+    {
+        return Resolve<ProjectileEntry, ProjectileTable>(ProjectileTable.Path,
+            entries => new ProjectileTable(entries), cancellationToken);
+    }
+
+    public Task<ProjectileGroupTable> ReadProjectileGroups(CancellationToken cancellationToken = default)
+    {
+        return Resolve<ProjectileGroupEntry, ProjectileGroupTable>(ProjectileGroupTable.Path,
+            entries => new ProjectileGroupTable(entries), cancellationToken);
     }
 
     private Task<TTable> Resolve<TEntry, TTable>(string path, Func<List<TEntry>, TTable> build,

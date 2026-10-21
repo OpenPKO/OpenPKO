@@ -12,7 +12,7 @@ public static class ModelShaderBuilder
 
     private static readonly Dictionary<string, Shader> Variants = new Dictionary<string, Shader>();
 
-    private static readonly Dictionary<Shader, RenderState> States = new Dictionary<Shader, RenderState>();
+    private static readonly Dictionary<Shader, ShaderVariant> States = new Dictionary<Shader, ShaderVariant>();
 
     public static ShaderMaterial CreateMaterial(RenderState state, Texture2D? texture, Skinning skinning)
     {
@@ -27,7 +27,12 @@ public static class ModelShaderBuilder
 
     public static Shader ResolveShader(RenderState state, Skinning skinning)
     {
-        var code = BuildCode(state, skinning);
+        return ResolveShader(state, skinning, isScrolled: false);
+    }
+
+    private static Shader ResolveShader(RenderState state, Skinning skinning, bool isScrolled)
+    {
+        var code = BuildCode(state, skinning, isScrolled);
 
         lock (Variants)
         {
@@ -39,7 +44,7 @@ public static class ModelShaderBuilder
             var shader = new Shader { Code = code };
 
             Variants[code] = shader;
-            States[shader] = state;
+            States[shader] = new ShaderVariant(state, skinning, isScrolled);
 
             return shader;
         }
@@ -47,17 +52,44 @@ public static class ModelShaderBuilder
 
     public static Shader? ResolveShader(Shader variant, Skinning skinning)
     {
-        RenderState? state;
-
-        lock (Variants)
-        {
-            States.TryGetValue(variant, out state);
-        }
-
-        return state == null ? null : ResolveShader(state, skinning);
+        return FindVariant(variant) is { } known ? ResolveShader(known.State, skinning, known.IsScrolled) : null;
     }
 
-    private static string BuildCode(RenderState state, Skinning skinning)
+    public static Shader? ResolveLightShader(Shader variant)
+    {
+        if (FindVariant(variant) is not { } known)
+        {
+            return null;
+        }
+
+        var state = known.State;
+        var light = new RenderState
+        {
+            TextureFile = state.TextureFile,
+            SrcBlend = BlendFactor.One,
+            DstBlend = BlendFactor.One,
+            BlendEnabled = true,
+            ZWrite = state.ZWrite,
+            Cull = state.Cull,
+            AlphaTest = state.AlphaTest,
+            Cutoff = state.Cutoff,
+            Lit = state.Lit,
+            UvAnimated = true,
+            Transparency = TransparencyMode.Additive,
+        };
+
+        return ResolveShader(light, known.Skinning, isScrolled: true);
+    }
+
+    private static ShaderVariant? FindVariant(Shader variant)
+    {
+        lock (Variants)
+        {
+            return States.TryGetValue(variant, out var known) ? known : null;
+        }
+    }
+
+    private static string BuildCode(RenderState state, Skinning skinning, bool isScrolled)
     {
         var modes = new List<string> { SelectCullMode(state.Cull) };
         var defines = new List<string>();
@@ -102,6 +134,11 @@ public static class ModelShaderBuilder
         if (state.UvAnimated)
         {
             defines.Add("TOP_UV_ANIMATED");
+        }
+
+        if (isScrolled)
+        {
+            defines.Add("TOP_UV_SCROLL");
         }
 
         switch (skinning)
@@ -194,6 +231,8 @@ public static class ModelShaderBuilder
 
         Log.Warning($"blend {source}/{destination} has no Godot render mode");
     }
+
+    private record ShaderVariant(RenderState State, Skinning Skinning, bool IsScrolled);
 
     private static string SelectCullMode(FaceCulling cull)
     {

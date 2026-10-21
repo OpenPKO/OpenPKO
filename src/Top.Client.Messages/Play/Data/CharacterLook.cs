@@ -5,11 +5,14 @@ namespace Top.Client.Messages.Play.Data
 {
     public class CharacterLook
     {
-        public CharacterLook(int hairId, IReadOnlyList<int> equipmentIds, Fairy? fairy = null)
+        public CharacterLook(int hairId, IReadOnlyList<int> equipmentIds, Fairy? fairy = null,
+            IReadOnlyList<int>? durabilities = null, IReadOnlyList<int>? forgeParameters = null)
         {
             HairId = hairId;
             EquipmentIds = equipmentIds ?? throw new ArgumentNullException(nameof(equipmentIds));
             Fairy = fairy;
+            Durabilities = durabilities;
+            ForgeParameters = forgeParameters;
         }
 
         public int HairId { get; }
@@ -17,5 +20,9 @@ namespace Top.Client.Messages.Play.Data
         public IReadOnlyList<int> EquipmentIds { get; }
 
         public Fairy? Fairy { get; }
+
+        public IReadOnlyList<int>? Durabilities { get; }
+
+        public IReadOnlyList<int>? ForgeParameters { get; }
     }
 }

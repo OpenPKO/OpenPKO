@@ -18,7 +18,8 @@ namespace Top.Conversion.Pipeline
     /// under the output kind folder. A skinned .lgo object binds to the
     /// skeleton of the body type that wears it in the item table. When no body
     /// type or more than one body type wears it, the first four characters of its name
-    /// select the .lab. With no .lab there, it converts rigid. A source path
+    /// select the .lab. With no .lab there, it converts rigid. An effect mesh always
+    /// converts rigid. A source path
     /// already converted returns the same artifact marked skipped. A part of a
     /// boat or a tower converts rigid under the machine kind, and when it
     /// plays its character's actions, its track is cut into their clips.
@@ -189,7 +190,9 @@ namespace Top.Conversion.Pipeline
         private GltfFile BuildObject(GeometryObject obj, string name, string kind, string uriPrefix,
             Func<TextureStage, float, bool> isTranslucent)
         {
-            var skinned = obj.Mesh?.SkinBlends != null && obj.Mesh.SkinBlends.Length > 0;
+            // The original loads an effect mesh as an item of no character, so no body type skeleton binds to it.
+            var skinned = kind != ContentKind.Effect
+                          && obj.Mesh?.SkinBlends != null && obj.Mesh.SkinBlends.Length > 0;
             var skeleton = skinned ? LoadSkeleton(name) : null;
 
             return skeleton != null

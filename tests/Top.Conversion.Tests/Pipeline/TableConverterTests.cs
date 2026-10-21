@@ -252,7 +252,13 @@ namespace Top.Conversion.Tests.Pipeline
                 ReadGemHints(),
                 npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]),
                 quests: ReadQuestNames(),
-                sceneEvents: new Top.Legacy.Tables.Table<ObjectEventRecord>([..SceneEventRows]));
+                sceneEvents: new Top.Legacy.Tables.Table<ObjectEventRecord>([..SceneEventRows]),
+                effects: new Top.Legacy.Tables.Table<SceneEffectInfoRecord>([]),
+                refines: new Top.Legacy.Tables.Table<ItemRefineInfoRecord>([]),
+                refineEffects: new Top.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([]),
+                projectiles: new Top.Legacy.Tables.Table<MagicSingleInfoRecord>([]),
+                projectileGroups: new Top.Legacy.Tables.Table<MagicGroupInfoRecord>([]),
+                lightAnimations: LightAnimations());
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -297,6 +303,20 @@ namespace Top.Conversion.Tests.Pipeline
                 HintFunction = "ItemHint_ABOLUO", ItemRgb = 0xFFA500,
             },
         ];
+
+        private static AnimLightTable LightAnimations()
+        {
+            var table = new AnimLightTable();
+
+            table.Groups.Add(new AnimLightGroup());
+            table.Groups.Add(new AnimLightGroup());
+            table.Groups[1].Keyframes.Add(new AnimLightKeyframe
+                { Id = 0, Ambient = [51 / 255f, 97 / 255f, 246 / 255f], Range = 10 });
+            table.Groups[1].Keyframes.Add(new AnimLightKeyframe
+                { Id = 20, Ambient = [31 / 255f, 77 / 255f, 223 / 255f], Range = 4.5f });
+
+            return table;
+        }
 
         private static GemHintScript ReadGemHints()
         {
@@ -616,6 +636,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(pointLight.Range, Is.EqualTo(500));
             Assert.That(pointLight.Attenuation, Is.EqualTo(0.7f));
             Assert.That(pointLight.AnimationId, Is.EqualTo(9));
+            Assert.That(pointLight.Animation, Is.Null, "the light animations have no animation 9");
             Assert.That(((AmbientLightEntry)entries[2]).Color, Is.EqualTo(new Rgb(10, 20, 30)));
             Assert.That(((FogEntry)entries[3]).Color, Is.EqualTo(new Rgb(1, 2, 3)));
             Assert.That(EmittedJson("scene-objects.json").Select(entry => (string)entry["color"]),
@@ -625,6 +646,24 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(emitted.SoundPath, Is.EqualTo("wave.wav"));
             Assert.That(emitted.MaxDistance, Is.EqualTo(9.5f), "the legacy distance is in centimetres");
+        }
+
+        [Test]
+        public void A_point_light_carries_the_keys_of_its_light_animation()
+        {
+            var light = new SceneObjectInfoRecord
+            {
+                Id = 2, Name = string.Empty, Type = 3, PointColor = new[] { 255, 128, 0 },
+                PointLightRange = 10, PointLightAnimCtrlId = 1,
+            };
+
+            Run(Converter(rows: light));
+
+            var animation = ((PointLightEntry)Emitted().Single()).Animation;
+
+            Assert.That(animation.Select(key => key.Frame), Is.EqualTo(new[] { 0, 20 }));
+            Assert.That(animation.Select(key => key.Color), Is.EqualTo(new[] { new Rgb(51, 97, 246), new Rgb(31, 77, 223) }));
+            Assert.That(animation.Select(key => key.Range), Is.EqualTo(new[] { 10f, 4.5f }));
         }
 
         [Test]
@@ -984,6 +1023,22 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_type_that_hides_its_attached_effects_keeps_only_its_running_effects_and_logs_the_others()
+        {
+            var crab = ForestSpirit();
+            crab.Id = 31;
+            crab.FeffIds = [469, 459];
+
+            Run(CharacterConverter(crab, ForestSpirit()), "characters");
+
+            var entries = EmittedCharacters().ToDictionary(entry => entry.Id);
+
+            Assert.That(entries[31].Effects.AttachedEffectIds, Is.EqualTo(new[] { 459 }));
+            Assert.That(entries[103].Effects.AttachedEffectIds, Is.EqualTo(new[] { 97, 98 }));
+            Assert.That(_log.Warnings, Has.Some.Contains("characterinfo 31").And.Contains("469"));
+        }
+
+        [Test]
         public void A_creature_reads_back_its_groups_in_metres_and_fractions()
         {
             Run(CharacterConverter(ForestSpirit()), "characters");
@@ -1220,6 +1275,25 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(entry.EquipSlots, Is.EqualTo(new[] { 21 }), "slot 21 shows over the body part at slot 2");
             Assert.That(entry.ModelPaths[1], Is.EqualTo("models/character/0000920002.glb"));
+        }
+
+        [Test]
+        public void A_weapon_apparel_item_emits_a_model_per_player_rig_from_the_item_models()
+        {
+            var sword = new ItemInfoRecord
+            {
+                Id = 5001, Name = "Sword of Azure Flame", Type = ItemType.Sword, EquipSlots = [28, 32],
+                Modules = ["10100001", "01010027", "02010025", "01010027", "0"],
+            };
+
+            Run(Converter([sword], rows: Row(42, "Stone01.lgo")), "items");
+
+            Assert.That(EmittedItems().Single().ModelPaths, Is.EqualTo(new Dictionary<int, string>
+            {
+                [1] = "models/item/01010027.glb",
+                [2] = "models/item/02010025.glb",
+                [3] = "models/item/01010027.glb",
+            }), "slots 28 and 32 show over the swords in the hands");
         }
 
         [Test]
@@ -2125,7 +2199,8 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
                 "scene-objects", "terrains", "maps", "areas", "npcs", "quests", "tips", "scene-events", "characters", "jobs",
-                "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
+                "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts", "effects",
+                "refine-effects", "projectiles", "projectile-groups",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));

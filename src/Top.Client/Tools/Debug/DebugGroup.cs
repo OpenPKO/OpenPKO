@@ -5,5 +5,6 @@ public enum DebugGroup
     Performance,
     Network,
     Characters,
+    Effects,
     Map
 }

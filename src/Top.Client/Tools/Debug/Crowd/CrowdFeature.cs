@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.World;
 
@@ -15,7 +16,7 @@ public class CrowdFeature(DebugOverlay overlay) : DebugFeature
 
     private Crowd? _crowd;
 
-    private CrowdSettings? _worldEntryBenchmark;
+    private IReadOnlyList<CrowdSettings> _worldEntryScenes = [];
 
     public override string DisplayName => "Crowd";
 
@@ -26,9 +27,9 @@ public class CrowdFeature(DebugOverlay overlay) : DebugFeature
         return scene is WorldScene { Walkability: not null, Player.IsBodyShown: true };
     }
 
-    public void RunBenchmarkOnWorldEntry(CrowdSettings settings)
+    public void RunBenchmarkOnWorldEntry(IReadOnlyList<CrowdSettings> scenes)
     {
-        _worldEntryBenchmark = settings;
+        _worldEntryScenes = scenes;
 
         IsOn = true;
     }
@@ -43,23 +44,25 @@ public class CrowdFeature(DebugOverlay overlay) : DebugFeature
         _world = world;
         _window = new CrowdWindow { Position = WindowPosition, Size = WindowSize };
         _window.SpawnRequested += () => Spawn(_window!.Settings);
-        _window.DisperseRequested += Disperse;
+        _window.DespawnRequested += Despawn;
         _window.BenchmarkRequested += () => RunBenchmark(_window!.Settings);
         _window.CloseRequested += TurnOff;
 
         overlay.AddWindow(_window);
 
-        if (_worldEntryBenchmark is { } settings)
+        if (_worldEntryScenes.Count > 0)
         {
-            _worldEntryBenchmark = null;
+            var scenes = _worldEntryScenes;
 
-            RunBenchmark(settings).Finished += () => overlay.GetTree().Quit();
+            _worldEntryScenes = [];
+
+            RunScenes(scenes, 0);
         }
     }
 
     protected override void Disable()
     {
-        Disperse();
+        Despawn();
 
         _window?.QueueFree();
         _window = null;
@@ -68,18 +71,18 @@ public class CrowdFeature(DebugOverlay overlay) : DebugFeature
 
     private void Spawn(CrowdSettings settings)
     {
-        Disperse();
+        Despawn();
 
         _crowd = Crowd.Create(_world!, settings);
 
         _world!.AddChild(_crowd);
     }
 
-    private void Disperse()
+    private void Despawn()
     {
         if (GodotObject.IsInstanceValid(_crowd))
         {
-            _crowd.Disperse();
+            _crowd.Despawn();
             _crowd.QueueFree();
         }
 
@@ -101,6 +104,18 @@ public class CrowdFeature(DebugOverlay overlay) : DebugFeature
         _crowd!.AddChild(benchmark);
 
         return benchmark;
+    }
+
+    private void RunScenes(IReadOnlyList<CrowdSettings> scenes, int index)
+    {
+        if (index >= scenes.Count)
+        {
+            overlay.GetTree().Quit();
+
+            return;
+        }
+
+        RunBenchmark(scenes[index]).Finished += () => RunScenes(scenes, index + 1);
     }
 
     private void TurnOff()

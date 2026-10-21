@@ -12,6 +12,8 @@ namespace Top.Client.Rendering.Models.Gltf;
 [Tool]
 public partial class TopMaterialExtension : GltfDocumentExtension
 {
+    public const string MaterialIndexMeta = "gltf_material_index";
+
     private const string BakedKey = "TOP_baked";
 
     private const string PngMimeType = "image/png";
@@ -71,6 +73,7 @@ public partial class TopMaterialExtension : GltfDocumentExtension
                 skinning);
 
             material.ResourceName = parsed[i].ResourceName;
+            material.SetMeta(MaterialIndexMeta, i);
             replacements.Add(material);
         }
 

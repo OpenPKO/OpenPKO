@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Top.Client.Rendering.Lights;
 using Top.Contracts.Assets.Maps;
 using Top.Logging;
 
@@ -109,8 +110,11 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
             return;
         }
 
-        instance.Position = MapSpace
-            .ToWorld(placement.X, placement.Y, _mapGrid.MeasurePlacementHeight(placement));
+        var height = instance is SceneLight
+            ? _mapGrid.GroundHeightAt(placement.X, placement.Y)
+            : _mapGrid.MeasurePlacementHeight(placement);
+
+        instance.Position = MapSpace.ToWorld(placement.X, placement.Y, height);
         instance.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(placement.Yaw), 0f);
 
         group.AddChild(instance);

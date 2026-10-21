@@ -8,6 +8,7 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
+using Top.Client.Rendering.Models.Materials;
 using Top.Contracts;
 using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Characters;
@@ -74,11 +75,30 @@ public class CharacterBody
 
     private const int MetalPickaxeItemType = 19;
 
+    private const int LightMaterialIndex = 1;
+
+    private static readonly Dictionary<int, int> ApparelSlots = new()
+    {
+        [SwordItemType] = (int)EquipmentSlot.SwordApparel,
+        [GreatswordItemType] = (int)EquipmentSlot.GreatswordApparel,
+        [BowItemType] = (int)EquipmentSlot.BowApparel,
+        [FiregunItemType] = (int)EquipmentSlot.GunApparel,
+        [DaggerItemType] = (int)EquipmentSlot.DaggerApparel,
+        [ShortStaffItemType] = (int)EquipmentSlot.StaffApparel,
+        [ShieldItemType] = (int)EquipmentSlot.ShieldApparel,
+    };
+
     private static readonly NodePath NoSkeleton = new NodePath();
 
     private static readonly StringName BoneFrames = "bone_frames";
 
+    private static readonly StringName BaseMap = "base_map";
+
     private static readonly StringName RigidBind = "rigid_bind";
+
+    private static readonly StringName UvOffset = "uv_offset";
+
+    private static readonly StringName UvScrollStart = "uv_scroll_start";
 
     private static readonly StringName[] RigidRows = ["rigid_row0", "rigid_row1", "rigid_row2"];
 
@@ -145,6 +165,10 @@ public class CharacterBody
     private readonly Dictionary<int, RigidPart> _rigidParts = new Dictionary<int, RigidPart>();
 
     private readonly Dictionary<int, HeldItem> _heldItems = new Dictionary<int, HeldItem>();
+
+    private readonly HeldPose?[] _heldPoses = new HeldPose?[RightHandSlot + 1];
+
+    private readonly Texture2D?[] _itemLights = new Texture2D?[RightHandSlot + 1];
 
     private CancellationTokenSource? _lookLoading;
 
@@ -276,9 +300,25 @@ public class CharacterBody
         }
     }
 
+    public IEnumerable<uint> DummyIds => _playback?.DummyIds ?? [];
+
     public Transform3D? GetDummyTransform(uint dummyId)
     {
-        return _playback?.GetDummyTransform(dummyId);
+        return _playback?.GetDummyTransform(dummyId) is { } dummy ? Root.CachedGlobalTransform * dummy : null;
+    }
+
+    public Transform3D? GetItemDummyTransform(int slot, uint itemDummyId)
+    {
+        return slot >= 0 && slot < _heldPoses.Length && _heldPoses[slot] is { } pose
+               && pose.EffectDummies.TryGetValue(itemDummyId, out var itemDummy)
+               && GetDummyTransform(pose.CharacterDummy) is { } dummy
+            ? dummy * pose.FromDummy * itemDummy
+            : null;
+    }
+
+    public bool IsHolding(int slot)
+    {
+        return slot >= 0 && slot < _heldPoses.Length && _heldPoses[slot] != null;
     }
 
     public void ShowParts(IReadOnlyList<string?> partPaths)
@@ -386,8 +426,7 @@ public class CharacterBody
     {
         var wornItems = Enumerable.Range(0, BodySlotCount).SelectMany(slot => ListWornItems(slot, look));
         EquippedItem[] heldItems = _holdsItems
-            ? [new EquippedItem(GetEquipmentAt(look, RightHandSlot), RightHandSlot),
-                new EquippedItem(GetEquipmentAt(look, LeftHandSlot), LeftHandSlot)]
+            ? [SelectHeldItem(look, RightHandSlot), SelectHeldItem(look, LeftHandSlot)]
             : [];
 
         return FindModelPaths(wornItems)
@@ -601,7 +640,8 @@ public class CharacterBody
 
     private static Stance SelectStance(int leftHandItemType, int rightHandItemType)
     {
-        var index = Array.FindIndex(WieldStances, wieldStance => wieldStance.Matches(leftHandItemType, rightHandItemType));
+        var index = Array.FindIndex(WieldStances,
+            wieldStance => wieldStance.Matches(leftHandItemType, rightHandItemType));
 
         return index >= 0 ? WieldStances[index].Stance : Stance.Fists;
     }
@@ -713,8 +753,8 @@ public class CharacterBody
             return;
         }
 
-        HoldSlot(RightHandSlot, GetEquipmentAt(look, RightHandSlot));
-        HoldSlot(LeftHandSlot, GetEquipmentAt(look, LeftHandSlot));
+        HoldSlot(RightHandSlot, look);
+        HoldSlot(LeftHandSlot, look);
     }
 
     private void WearSlot(int slot, CharacterLook look)
@@ -747,16 +787,45 @@ public class CharacterBody
                && Wear(partSlot, modelPath);
     }
 
-    private void HoldSlot(int slot, int itemId)
+    public int GetHeldItemId(CharacterLook look, int slot)
     {
-        if (FindItem(itemId) is { } item
-            && FindModelPath(item, slot) is { } modelPath
+        return SelectHeldItem(look, slot).ItemId;
+    }
+
+    private void HoldSlot(int slot, CharacterLook look)
+    {
+        var shown = SelectHeldItem(look, slot);
+
+        if (FindItem(GetEquipmentAt(look, slot)) is { } item
+            && FindItem(shown.ItemId) is { } shownItem
+            && FindModelPath(shownItem, shown.Slot) is { } modelPath
             && Hold(slot, modelPath, item.TypeId))
         {
             return;
         }
 
         Release(slot);
+    }
+
+    private EquippedItem SelectHeldItem(CharacterLook look, int slot)
+    {
+        var itemId = GetEquipmentAt(look, slot);
+
+        return _itemTable != null && _itemTable.TryGetById(itemId, out var item)
+                                  && SelectApparelSlot(item.TypeId, slot) is { } apparelSlot
+                                  && GetEquipmentAt(look, apparelSlot) is var apparelId and not 0
+            ? new EquippedItem(apparelId, apparelSlot)
+            : new EquippedItem(itemId, slot);
+    }
+
+    private static int? SelectApparelSlot(int itemType, int slot)
+    {
+        if (itemType == SwordItemType && slot == LeftHandSlot)
+        {
+            return (int)EquipmentSlot.OffHandSwordApparel;
+        }
+
+        return ApparelSlots.TryGetValue(itemType, out var apparelSlot) ? apparelSlot : null;
     }
 
     private int GetHeldItemType(int slot)
@@ -938,6 +1007,16 @@ public class CharacterBody
             }
         }
 
+        var effectDummies = new Dictionary<uint, Transform3D>();
+
+        foreach (var node in model.FindChildren(DummyPattern, owned: false).OfType<Node3D>())
+        {
+            if (Naming.TryParseDummy(node.Name, out var itemDummy))
+            {
+                effectDummies[itemDummy] = MeasureRelative(node, model);
+            }
+        }
+
         var meshes = model.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().ToList();
         var fromModel = meshes.Select(mesh => MeasureRelative(mesh, model)).ToList();
 
@@ -957,7 +1036,8 @@ public class CharacterBody
         model.Transform = _bake.SkeletonTransform;
         Root.AddChild(model);
 
-        _heldItems[slot] = new HeldItem(modelPath, itemType, model, meshes, fromModel, itemDummies);
+        _heldItems[slot] = new HeldItem(modelPath, itemType, model, meshes, fromModel, itemDummies, effectDummies,
+            meshes.Where(IsLightMesh).ToList());
 
         if (!Attach(slot, _heldItems[slot]))
         {
@@ -966,7 +1046,63 @@ public class CharacterBody
             return false;
         }
 
+        ShowLight(slot, _heldItems[slot]);
+
         return true;
+    }
+
+    public void ShowItemLight(int slot, Texture2D? texture)
+    {
+        if (slot < 0 || slot >= _itemLights.Length || _itemLights[slot] == texture)
+        {
+            return;
+        }
+
+        _itemLights[slot] = texture;
+
+        if (_heldItems.TryGetValue(slot, out var held))
+        {
+            ShowLight(slot, held);
+        }
+    }
+
+    private static bool IsLightMesh(MeshInstance3D mesh)
+    {
+        return mesh.Mesh is { } shape && shape.GetSurfaceCount() == 1
+                                      && shape.SurfaceGetMaterial(0) is { } material
+                                      && material.GetMeta(TopMaterialExtension.MaterialIndexMeta, -1).AsInt32()
+                                      == LightMaterialIndex;
+    }
+
+    private void ShowLight(int slot, HeldItem held)
+    {
+        var texture = _itemLights[slot];
+
+        foreach (var mesh in held.LightMeshes)
+        {
+            var light = texture != null ? CreateLight(mesh, texture) : null;
+
+            mesh.Visible = light != null;
+            mesh.SetSurfaceOverrideMaterial(0, light);
+        }
+    }
+
+    private static ShaderMaterial? CreateLight(MeshInstance3D mesh, Texture2D texture)
+    {
+        if (mesh.Mesh.SurfaceGetMaterial(0) is not ShaderMaterial layer
+            || ModelShaderBuilder.ResolveLightShader(layer.Shader) is not { } shader)
+        {
+            return null;
+        }
+
+        var light = (ShaderMaterial)layer.Duplicate();
+
+        light.Shader = shader;
+        light.SetShaderParameter(BaseMap, texture);
+        light.SetShaderParameter(UvOffset, Vector2.Zero);
+        light.SetShaderParameter(UvScrollStart, (float)AnimationClock.Now);
+
+        return light;
     }
 
     private bool Attach(int slot, HeldItem held)
@@ -995,6 +1131,8 @@ public class CharacterBody
             SetRigidRows(mesh, dummy.BindOffset * fromDummy * held.FromModel[index]);
         }
 
+        _heldPoses[slot] = new HeldPose(attachment.CharacterDummy, fromDummy, held.EffectDummies);
+
         return true;
     }
 
@@ -1013,6 +1151,8 @@ public class CharacterBody
         {
             return;
         }
+
+        _heldPoses[slot] = null;
 
         foreach (var mesh in held.Meshes)
         {
@@ -1095,14 +1235,26 @@ public class CharacterBody
 
     private record Part(string ModelPath, IReadOnlyList<MeshInstance3D> Meshes);
 
-    private record HeldItem(string ModelPath, int ItemType, Node3D Model, IReadOnlyList<MeshInstance3D> Meshes,
-        IReadOnlyList<Transform3D> FromModel, IReadOnlyDictionary<uint, Transform3D> ItemDummies);
+    private record HeldItem(
+        string ModelPath,
+        int ItemType,
+        Node3D Model,
+        IReadOnlyList<MeshInstance3D> Meshes,
+        IReadOnlyList<Transform3D> FromModel,
+        IReadOnlyDictionary<uint, Transform3D> ItemDummies,
+        IReadOnlyDictionary<uint, Transform3D> EffectDummies,
+        IReadOnlyList<MeshInstance3D> LightMeshes);
 
     private record PlayedClip(RigAction Action, BakedClip Clip);
 
     private record Playing(int Action, PlayMode Mode, float Speed);
 
     private record Attachment(uint CharacterDummy, uint ItemDummy);
+
+    private record HeldPose(
+        uint CharacterDummy,
+        Transform3D FromDummy,
+        IReadOnlyDictionary<uint, Transform3D> EffectDummies);
 
     private record PartLayout(int DrivingSlot, Func<int, int?> ParentSlotOf);
 

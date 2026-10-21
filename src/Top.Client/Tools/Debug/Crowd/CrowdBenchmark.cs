@@ -7,8 +7,6 @@ namespace Top.Client.Tools.Debug.Crowd;
 
 public partial class CrowdBenchmark : Node
 {
-    private const double IdleSeconds = 60;
-
     private const double NamesHeldSeconds = 10;
 
     private const double MicrosecondsPerSecond = 1_000_000;
@@ -78,7 +76,7 @@ public partial class CrowdBenchmark : Node
             _recorder.Add(frameMilliseconds, counters.DrawMillisecondsSince(last),
                 counters.CollectionPause - last.CollectionPause, gpuMilliseconds,
                 Godot.Performance.GetMonitor(Godot.Performance.Monitor.RenderTotalDrawCallsInFrame),
-                counters.PipelinesSince(last));
+                counters.PipelinesSince(last), EffectCounters.Read(_crowd.EffectRenderer));
 
             if (frameMilliseconds > FrameStatistics.SlowFrameMilliseconds)
             {
@@ -110,7 +108,7 @@ public partial class CrowdBenchmark : Node
         {
             BenchmarkStep.Spawn => _crowd.IsSpawned,
             BenchmarkStep.Idle or BenchmarkStep.SecondIdle =>
-                now - _stepStartMicroseconds >= IdleSeconds * MicrosecondsPerSecond,
+                now - _stepStartMicroseconds >= _crowd.Settings.IdleSeconds * MicrosecondsPerSecond,
             BenchmarkStep.NamesHeld => now - _stepStartMicroseconds >= NamesHeldSeconds * MicrosecondsPerSecond,
             BenchmarkStep.LookChange => !_crowd.IsChangingLooks && _recorder.FrameCount > 0,
             _ => _recorder.FrameCount > 0
@@ -127,7 +125,7 @@ public partial class CrowdBenchmark : Node
 
         var next = _step + 1;
 
-        if (Enum.IsDefined(next))
+        if (Enum.IsDefined(next) && _step != _crowd.Settings.LastStep)
         {
             BeginStep(next, now);
 

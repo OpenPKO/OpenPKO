@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Top.Contracts;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.World;
 using Top.Legacy.Tables.Records;
@@ -22,7 +23,30 @@ namespace Top.Conversion.Pipeline.Tables
             return tables.SceneObjects?.Select(Entry);
         }
 
-        private static SceneObjectEntry Entry(SceneObjectInfoRecord row)
+        private PointLightKey[] SelectAnimation(int animationId)
+        {
+            if (tables.LightAnimations is not { } animations || animationId < 0
+                || animationId >= animations.Groups.Count || animations.Groups[animationId].Keyframes.Count == 0)
+            {
+                return null;
+            }
+
+            return animations.Groups[animationId].Keyframes
+                .Select(key => new PointLightKey
+                {
+                    Frame = key.Id,
+                    Color = new Rgb(ToByte(key.Ambient[0]), ToByte(key.Ambient[1]), ToByte(key.Ambient[2])),
+                    Range = key.Range,
+                })
+                .ToArray();
+        }
+
+        private static byte ToByte(float channel)
+        {
+            return (byte)System.Math.Round(channel * byte.MaxValue);
+        }
+
+        private SceneObjectEntry Entry(SceneObjectInfoRecord row)
         {
             var kind = (SceneObjectKind)row.Type;
 
@@ -38,6 +62,7 @@ namespace Top.Conversion.Pipeline.Tables
                     Range = row.PointLightRange,
                     Attenuation = row.PointLightAttenuation,
                     AnimationId = row.PointLightAnimCtrlId,
+                    Animation = SelectAnimation(row.PointLightAnimCtrlId),
                 },
                 SceneObjectKind.AmbientLight => new AmbientLightEntry { Color = TableColor.Read(row.EnvColor) },
                 SceneObjectKind.Fog => new FogEntry { Color = TableColor.Read(row.FogColor) },

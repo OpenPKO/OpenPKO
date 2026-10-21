@@ -330,6 +330,12 @@ through `g_CTimeSkillMgr`.
    and `CharacterBody.ChangeLook` (`CharacterBody.cs:157-179`), which dresses the model again and reloads clips if the
    stance changed. For the own character it also refreshes the HUD.
 
+   The look also carries the durability (endure[0] / 50) and the forge parameter (0 when hasDb is 0) of each link
+   (`CharacterStateMapper.ToCharacterLook`). `Character.ShowItemEffects` plays from them, as the original
+   `CCharacter::UpdataItem` (`Character.cpp:1873-1907`) and `CSceneItem::SetForgeEffect` (`SceneItem.cpp:421-500`)
+   do: the equipped effect of the wing, cloak, fairy (or fairy apparel), rear fairy and glow apparel links while the
+   link has durability left, and the refine effect of the forge parameter on the right and left hand items.
+
    The same event carries `Equipment`: the 34 links as `BagItem`s, from `EquipmentMapper.ToEquipment`
    (`EquipmentMapper.cs:10-27`). A link with id 9999 (`enumEQUIP_BOTH_HAND`, the other hand of a two-handed item) or
    9998 (`enumEQUIP_TOTEM`, a link a body item also takes) is no item and maps to `null`. The original equip form clears
@@ -347,6 +353,8 @@ We do not apply the PK-silver filter of the original client.
 
 **Gaps (equipment).**
 
+- CHANGE does not change the equipped effects: a durability that a CHANGE carries does not start or stop them. Only
+  the next SWITCH does. What the original does with CHANGE durability for these effects is not checked.
 - CHANGE does not reach the Inventory. The original copies endure[0], energy[0], valid, tradable and expiration into
   the equipped items (`UpdataEquipData`, `UIEquipForm.cpp:796-823`). Our equipped items keep the values of the last
   SWITCH, so a tooltip (ticket 05) would show old durability.

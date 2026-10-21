@@ -1,11 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
+using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Characters.Bodies;
+using Top.Contracts.Tables.Effects;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
@@ -14,7 +21,7 @@ using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
 
 namespace Top.Client.Features.Characters;
 
-public partial class Character : Node3D
+public partial class Character : Node3D, IFollowedObject
 {
     private const string BodyName = "Body";
 
@@ -30,6 +37,24 @@ public partial class Character : Node3D
 
     private const int FallDownAction = 39;
 
+    private const int NoEffect = 0;
+
+    public const int NoDummy = -1;
+
+    private const float RangedTargetDistance = 5;
+
+    private const int LowHpDummy = 4;
+
+    private const int NoDurability = 0;
+
+    private static readonly int[] EffectSlots =
+    [
+        (int)EquipmentSlot.Wings, (int)EquipmentSlot.Cloak, (int)EquipmentSlot.Fairy, (int)EquipmentSlot.RearFairy,
+        (int)EquipmentSlot.GlowApparel,
+    ];
+
+    private static readonly int[] RefineSlots = [(int)EquipmentSlot.RightHand, (int)EquipmentSlot.LeftHand];
+
     private CharacterBody _body = null!;
 
     private ShipTable _shipTable = null!;
@@ -39,6 +64,40 @@ public partial class Character : Node3D
     private MapGrid _mapGrid = null!;
 
     private NameplateLayer _nameplates = null!;
+
+    private EffectRenderer _effectRenderer = null!;
+
+    private CharacterState _player = null!;
+
+    private ItemTable _itemTable = null!;
+
+    private RefineEffectTable _refineEffectTable = null!;
+
+    private GemTable _gemTable = null!;
+
+    private TextureCache _textureCache = null!;
+
+    private Dictionary<int, HandItem> _handItems = [];
+
+    private readonly List<int> _itemPlayIds = [];
+
+    private IReadOnlyList<ItemEffectPlay> _itemPlays = [];
+
+    private int _itemChangeCount;
+
+    private int _lowHpEffectId = NoEffect;
+
+    private int? _lowHpPlayId;
+
+    private readonly List<EffectEntry> _runningEffects = [];
+
+    private readonly List<int> _runningPlayIds = [];
+
+    private readonly List<int> _attachedPlayIds = [];
+
+    private bool _isRunning;
+
+    private int _runChangeCount;
 
     private bool _isInFight = true;
 
@@ -70,20 +129,28 @@ public partial class Character : Node3D
     public bool IsDead => State.IsDead;
 
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
-        RigTable rigTable, ItemTable itemTable, ShipTable shipTable,
-        ShipPartTable shipPartTable, MapGrid mapGrid, NameplateLayer nameplates, CharacterState player)
+        TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
+        GemTable gemTable, ShipTable shipTable, ShipPartTable shipPartTable, MapGrid mapGrid,
+        NameplateLayer nameplates, EffectRenderer effectRenderer, CharacterState player)
     {
         var character = new Character
         {
             Name = state.WorldId.ToString(),
             State = state,
             Entry = entry,
+            _itemTable = itemTable,
+            _refineEffectTable = refineEffectTable,
+            _gemTable = gemTable,
+            _textureCache = textureCache,
             _shipTable = shipTable,
             _shipPartTable = shipPartTable,
             _mapGrid = mapGrid,
             _nameplates = nameplates,
+            _effectRenderer = effectRenderer,
+            _player = player,
         };
 
+        character._handItems = RefineSlots.ToDictionary(slot => slot, slot => new HandItem(character, slot));
         character._body = character.LoadBody(modelFactory, rigTable, itemTable);
         character._body.Root.Name = BodyName;
         character._body.AnimationEvent += (action, name) =>
@@ -95,6 +162,7 @@ public partial class Character : Node3D
                 character.Play(FallDownAction, PlayMode.Once);
             }
         };
+        character._body.AnimationEvent += (_, name) => character.PlayAnimationEventEffects(name);
         character.AddChild(character._body.Root);
 
         character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
@@ -104,6 +172,7 @@ public partial class Character : Node3D
 
         character._body.Shown += character.ShowNameplate;
         character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
+        character._body.Shown += character.RefreshLowHpEffect;
         character._body.LookShown += () => character.EmitSignal(SignalName.LookShown);
 
         return character;
@@ -120,6 +189,28 @@ public partial class Character : Node3D
         else
         {
             PlayAction(WaitingAction, PlayMode.Loop);
+        }
+
+        StartEffects();
+    }
+
+    public override void _ExitTree()
+    {
+        foreach (var id in _attachedPlayIds.Concat(_runningPlayIds).Concat(_itemPlayIds))
+        {
+            _effectRenderer.Manager.Stop(id);
+        }
+
+        if (_lowHpPlayId is { } lowHp)
+        {
+            _effectRenderer.Manager.Stop(lowHp);
+        }
+
+        _effectRenderer.Manager.Unlink(this);
+
+        foreach (var held in _handItems.Values)
+        {
+            _effectRenderer.Manager.Stop(held);
         }
     }
 
@@ -167,9 +258,46 @@ public partial class Character : Node3D
         }
     }
 
+    public IEnumerable<uint> DummyIds => _body.DummyIds;
+
+    public Transform3D GetBodyTransform()
+    {
+        return _body.Root.CachedGlobalTransform;
+    }
+
     public Transform3D? GetDummyTransform(uint dummyId)
     {
         return _body.GetDummyTransform(dummyId);
+    }
+
+    public Transform3D? GetItemDummyTransform(int slot, uint itemDummyId)
+    {
+        return _body.GetItemDummyTransform(slot, itemDummyId);
+    }
+
+    public IFollowedItem GetHandItem(EquipmentSlot slot)
+    {
+        return _handItems[(int)slot];
+    }
+
+    public async void PlaySkill(AttackEffect attack, Character target)
+    {
+        foreach (var action in attack.ActionEffects)
+        {
+            _ = PlayEffect(action.EffectId, ToDummyNumber(action.Dummy), loops: null);
+        }
+
+        if (attack.Projectile is { } projectile
+            && await StartProjectile(projectile, attack.TargetDummy, target) is { } projectileId)
+        {
+            await _effectRenderer.WaitForEnd(projectileId);
+        }
+
+        if (attack.TargetEffectId is { } targetEffectId && IsInstanceValid(target) && target.IsInsideTree())
+        {
+            _ = target.PlayEffect(targetEffectId, ToDummyNumber(attack.TargetDummy), loops: null,
+                GetBodyTransform().Basis);
+        }
     }
 
     public void ChangeLook(CharacterLook look)
@@ -177,6 +305,7 @@ public partial class Character : Node3D
         State = State with { Look = look };
 
         _body.ChangeLook(look);
+        ShowItemEffects();
     }
 
     public void ChangeFairyCondition(int itemId, int stamina, int growth)
@@ -188,7 +317,11 @@ public partial class Character : Node3D
 
         var changedFairy = fairy with { Stamina = stamina, Growth = growth };
 
-        State = State with { Look = new CharacterLook(look.HairId, look.EquipmentIds, changedFairy) };
+        State = State with
+        {
+            Look = new CharacterLook(look.HairId, look.EquipmentIds, changedFairy, look.Durabilities,
+                look.ForgeParameters),
+        };
     }
 
     public void ChangeAttributes(ChangedAttributes changed)
@@ -209,6 +342,16 @@ public partial class Character : Node3D
         };
 
         Nameplate.ChangeCharacter(State);
+
+        if (changed.Health != null || changed.MaxHealth != null)
+        {
+            RefreshLowHpEffect();
+        }
+    }
+
+    public void ChangePlayer(CharacterState player)
+    {
+        _player = player;
     }
 
     public void ChangeTeamLeader(uint teamLeaderId)
@@ -234,6 +377,7 @@ public partial class Character : Node3D
     {
         _playing = new PlayRequest(action, mode, blend, speed);
         _body.PlayAction(SelectPose(action), mode, blend, speed);
+        ChangeRunning(action == RunAction);
     }
 
     private void ShowNameplate()
@@ -244,6 +388,366 @@ public partial class Character : Node3D
         {
             _nameplates.Move(Nameplate);
         }
+    }
+
+    private async void StartEffects()
+    {
+        if (State.LifeState == CharacterLifeState.Spawning && Entry.Effects.SpawnEffectId != NoEffect)
+        {
+            _ = _effectRenderer.Start(Entry.Effects.SpawnEffectId,
+                new Transform3D(Basis.Identity, _effectRenderer.ToLocal(GlobalPosition)));
+        }
+
+        ShowItemEffects();
+
+        foreach (var effectId in Entry.Effects.AttachedEffectIds)
+        {
+            if (await _effectRenderer.FindEntry(effectId) is not { } entry)
+            {
+                continue;
+            }
+
+            if (!entry.ShowsWhileRunning)
+            {
+                StartAttachedEffect(entry, runChangeCount: null);
+
+                continue;
+            }
+
+            _runningEffects.Add(entry);
+
+            if (_isRunning)
+            {
+                StartAttachedEffect(entry, _runChangeCount);
+            }
+        }
+    }
+
+    private void ChangeRunning(bool isRunning)
+    {
+        if (isRunning == _isRunning)
+        {
+            return;
+        }
+
+        _isRunning = isRunning;
+        _runChangeCount++;
+
+        foreach (var id in _runningPlayIds)
+        {
+            _effectRenderer.Manager.Stop(id);
+        }
+
+        _runningPlayIds.Clear();
+
+        if (!isRunning)
+        {
+            return;
+        }
+
+        foreach (var entry in _runningEffects)
+        {
+            StartAttachedEffect(entry, _runChangeCount);
+        }
+    }
+
+    private async void StartAttachedEffect(EffectEntry entry, int? runChangeCount)
+    {
+        foreach (var dummy in entry.Dummies)
+        {
+            var id = await Start(entry, dummy >= 0 ? FollowMode.Bind : FollowMode.Follow, (uint)Math.Max(dummy, 0),
+                entry.Loops);
+
+            if (id is not { } started)
+            {
+                continue;
+            }
+
+            if (runChangeCount == null)
+            {
+                _attachedPlayIds.Add(started);
+
+                continue;
+            }
+
+            if (runChangeCount == _runChangeCount)
+            {
+                _runningPlayIds.Add(started);
+            }
+            else
+            {
+                _effectRenderer.Manager.Stop(started);
+            }
+        }
+    }
+
+    private async void RefreshLowHpEffect()
+    {
+        var health = State.MaxHealth > 0 ? (float)State.Health / State.MaxHealth : 1f;
+        var effectId = Entry.Effects.LowHp.Where(effect => health < effect.Below).MinBy(effect => effect.Below)
+            ?.EffectId ?? NoEffect;
+
+        if (effectId == _lowHpEffectId)
+        {
+            return;
+        }
+
+        if (_lowHpPlayId is { } playing)
+        {
+            _effectRenderer.Manager.Stop(playing);
+        }
+
+        _lowHpEffectId = effectId;
+        _lowHpPlayId = null;
+
+        var id = await PlayEffect(effectId, LowHpDummy, loops: true);
+
+        if (_lowHpEffectId == effectId)
+        {
+            _lowHpPlayId = id;
+        }
+        else if (id is { } stale)
+        {
+            _effectRenderer.Manager.Stop(stale);
+        }
+    }
+
+    private void PlayAnimationEventEffects(string name)
+    {
+        foreach (var effect in Entry.Effects.AnimationEventEffects)
+        {
+            if (effect.Event == name)
+            {
+                _ = PlayEffect(effect.EffectId, effect.Dummy, loops: null);
+            }
+        }
+    }
+
+    // TODO: Play Entry.Effects.DeathEffectId with PlayEffect when the combat feature adds the death event (STReadyDie
+    // in the reference).
+    public async Task<int?> PlayEffect(int effectId, int dummy, bool? loops, Basis? direction = null)
+    {
+        if (effectId == NoEffect || await _effectRenderer.FindEntry(effectId) is not { } entry)
+        {
+            return null;
+        }
+
+        if (dummy >= 0 && GetDummyTransform((uint)dummy) != null)
+        {
+            return await Start(entry, FollowMode.Bind, (uint)dummy, loops ?? entry.Loops);
+        }
+
+        return entry.Dummies is [>= 0 and var recordDummy, ..]
+            ? await Start(entry, entry.Follow, (uint)recordDummy, loops ?? entry.Loops, direction: direction)
+            : await Start(entry, FollowMode.Follow, 0, loops ?? entry.Loops);
+    }
+
+    private static int ToDummyNumber(uint? dummy)
+    {
+        return dummy is { } number ? (int)number : NoDummy;
+    }
+
+    private async Task<int?> StartProjectile(AttackProjectile projectile, uint? targetDummy, Character target)
+    {
+        var start = FindProjectileStart(projectile);
+        var end = FindProjectileEnd(projectile, targetDummy, target);
+        var isFan = projectile.RangeShape == RangeShape.Fan;
+        float? distance = isFan ? projectile.FanRadius : null;
+
+        return target.StopIfRemoved(StopIfRemoved(projectile.IsGroup
+            ? await _effectRenderer.StartProjectileGroup(projectile.Id, start, end, target, projectile.Speed,
+                distance, isFan ? Mathf.DegToRad(projectile.FanAngle) : ProjectilePlayback.DefaultFanAngle)
+            : await _effectRenderer.StartProjectile(projectile.Id, start, end, target, projectile.Speed, distance)));
+    }
+
+    private Vector3 FindProjectileStart(AttackProjectile projectile)
+    {
+        if (projectile.ActionDummy is { } actionDummy && GetDummyTransform(actionDummy) is { } dummy)
+        {
+            return dummy.Origin;
+        }
+
+        var attackSlot = _body.IsHolding((int)EquipmentSlot.RightHand)
+            ? (int)EquipmentSlot.RightHand
+            : (int)EquipmentSlot.LeftHand;
+
+        if (projectile.ItemDummy is { } itemDummy && GetItemDummyTransform(attackSlot, itemDummy) is { } item)
+        {
+            return item.Origin;
+        }
+
+        return GetBodyTransform().Origin;
+    }
+
+    private Vector3 FindProjectileEnd(AttackProjectile projectile, uint? targetDummy, Character target)
+    {
+        var end = targetDummy is { } dummyId && target.GetDummyTransform(dummyId) is { } dummy
+            ? dummy.Origin
+            : target.GetBodyTransform().Origin;
+
+        if (projectile.RangeShape is not (RangeShape.Fan or RangeShape.Stick))
+        {
+            return end;
+        }
+
+        var body = GetBodyTransform().Origin;
+        var toEnd = new Vector3(end.X - body.X, 0, end.Z - body.Z).Normalized() * RangedTargetDistance;
+
+        return new Vector3(body.X + toEnd.X, end.Y, body.Z + toEnd.Z);
+    }
+
+    private async void ShowItemEffects()
+    {
+        ShowItemLights();
+
+        var plays = State.Look is { } look ? ListItemEffects(look).Concat(ListRefineEffects(look)).ToList() : [];
+
+        if (plays.SequenceEqual(_itemPlays))
+        {
+            return;
+        }
+
+        _itemPlays = plays;
+
+        var changeCount = ++_itemChangeCount;
+
+        foreach (var id in _itemPlayIds)
+        {
+            _effectRenderer.Manager.Stop(id);
+        }
+
+        _itemPlayIds.Clear();
+
+        foreach (var play in plays)
+        {
+            if (await _effectRenderer.FindEntry(play.EffectId) is not { } entry
+                || await Start(entry, play.Follow, play.Dummy, loops: true, play.Followed, play.Scale, play.Alpha)
+                    is not { } started)
+            {
+                continue;
+            }
+
+            if (changeCount == _itemChangeCount)
+            {
+                _itemPlayIds.Add(started);
+            }
+            else
+            {
+                _effectRenderer.Manager.Stop(started);
+            }
+        }
+    }
+
+    private IEnumerable<ItemEffectPlay> ListItemEffects(CharacterLook look)
+    {
+        foreach (var slot in EffectSlots)
+        {
+            var itemId = GetLinkValue(look.EquipmentIds, slot);
+            var apparelId = slot == (int)EquipmentSlot.Fairy && itemId != 0
+                ? GetLinkValue(look.EquipmentIds, (int)EquipmentSlot.FairyApparel)
+                : 0;
+
+            itemId = apparelId != 0 ? apparelId : itemId;
+
+            if (itemId == 0 || (look.Durabilities != null && GetLinkValue(look.Durabilities, slot) <= NoDurability)
+                || !_itemTable.TryGetById(itemId, out var item))
+            {
+                continue;
+            }
+
+            foreach (var effect in item.Effects)
+            {
+                if (effect.Trigger != ItemEffectTrigger.Equipped
+                    || (effect.CharacterIds is { Length: > 0 } characterIds && !characterIds.Contains(Entry.Id)))
+                {
+                    continue;
+                }
+
+                yield return new ItemEffectPlay(this, effect.EffectId,
+                    effect.Dummy != null ? FollowMode.Bind : FollowMode.Follow, (uint)(effect.Dummy ?? 0),
+                    effect.Scale is { } scale ? new Vector3(scale.X, scale.Y, scale.Z) : null, null);
+            }
+        }
+    }
+
+    private async void ShowItemLights()
+    {
+        var look = State.Look;
+
+        foreach (var slot in RefineSlots)
+        {
+            var texturePath = look != null ? FindLightTexturePath(look, slot) : null;
+            var texture = texturePath != null ? await _textureCache.Read(texturePath) : null;
+
+            if (State.Look == look)
+            {
+                _body.ShowItemLight(slot, texture);
+            }
+        }
+    }
+
+    private string? FindLightTexturePath(CharacterLook look, int slot)
+    {
+        return FindRefine(look, slot) is { Entry: var entry, Refine: var refine }
+            ? entry.Lights.FirstOrDefault(light => light.RefineType == refine.RefineType
+                                                   && light.Level == refine.EffectLevel)?.TexturePath
+            : null;
+    }
+
+    private IEnumerable<ItemEffectPlay> ListRefineEffects(CharacterLook look)
+    {
+        foreach (var slot in RefineSlots)
+        {
+            if (FindRefine(look, slot) is not { Entry: var refineEffects, Refine: var refine })
+            {
+                continue;
+            }
+
+            foreach (var effect in refineEffects.Effects)
+            {
+                if (effect.RefineType == refine.RefineType && effect.CharacterId == Entry.Id
+                    && effect.Level == refine.EffectLevel)
+                {
+                    yield return new ItemEffectPlay(_handItems[slot], effect.EffectId, FollowMode.Bind,
+                        (uint)effect.Dummy, Vector3.One * effect.Scale, refine.Alpha);
+                }
+            }
+        }
+    }
+
+    private HandRefine? FindRefine(CharacterLook look, int slot)
+    {
+        var forgeParameter = look.ForgeParameters != null ? GetLinkValue(look.ForgeParameters, slot) : 0;
+
+        return forgeParameter != 0
+               && _refineEffectTable.TryGetById(_body.GetHeldItemId(look, slot), out var entry)
+               && ItemRefine.Read(forgeParameter, _gemTable) is { } refine
+            ? new HandRefine(entry, refine)
+            : null;
+    }
+
+    private static int GetLinkValue(IReadOnlyList<int> values, int index)
+    {
+        return index < values.Count ? values[index] : 0;
+    }
+
+    private async Task<int?> Start(EffectEntry entry, FollowMode follow, uint dummyId, bool loops,
+        IFollowedObject? followed = null, Vector3? scale = null, float? alpha = null, Basis? direction = null)
+    {
+        return StopIfRemoved(await _effectRenderer.Start(entry, followed ?? this, follow, dummyId, loops, scale,
+            alpha, direction));
+    }
+
+    private int? StopIfRemoved(int? id)
+    {
+        if (id is not { } started || (IsInstanceValid(this) && IsInsideTree()))
+        {
+            return id;
+        }
+
+        _effectRenderer.Manager.Stop(started);
+
+        return null;
     }
 
     private int SelectPose(int action)
@@ -300,4 +804,22 @@ public partial class Character : Node3D
     }
 
     private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed);
+
+    private record HandRefine(RefineEffectEntry Entry, ItemRefine Refine);
+
+    private record ItemEffectPlay(IFollowedObject Followed, int EffectId, FollowMode Follow, uint Dummy,
+        Vector3? Scale, float? Alpha);
+
+    private class HandItem(Character character, int slot) : IFollowedItem
+    {
+        public Transform3D GetBodyTransform()
+        {
+            return character.GetBodyTransform();
+        }
+
+        public Transform3D? GetDummyTransform(uint dummyId)
+        {
+            return character.GetItemDummyTransform(slot, dummyId);
+        }
+    }
 }

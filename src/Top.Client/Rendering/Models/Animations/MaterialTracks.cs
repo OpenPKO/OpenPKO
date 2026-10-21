@@ -10,6 +10,8 @@ public static class MaterialTracks
 {
     public const string PlayerName = "MaterialAnimationPlayer";
 
+    public const string UvOffsetProperty = "shader_parameter/uv_offset";
+
     private const string AnimationName = "materials";
 
     public static void AddPlayers(Node root, Godot.Collections.Array<Material> materials,
@@ -96,7 +98,7 @@ public static class MaterialTracks
         var length = frames.Length / rate;
         var animation = ResolveAnimation(animations, length);
         var transforms = AddTrack(animation, $"{path}:shader_parameter/uv_transform");
-        var offsets = AddTrack(animation, $"{path}:shader_parameter/uv_offset");
+        var offsets = AddTrack(animation, $"{path}:{UvOffsetProperty}");
         var transform = new Vector4(1f, 0f, 0f, 1f);
         var offset = Vector2.Zero;
 

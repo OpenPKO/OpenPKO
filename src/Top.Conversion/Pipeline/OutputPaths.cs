@@ -1,4 +1,5 @@
 using System.IO;
+using Top.Contracts.Assets.Effects;
 using Top.Conversion.Textures;
 
 namespace Top.Conversion.Pipeline
@@ -31,6 +32,10 @@ namespace Top.Conversion.Pipeline
         public static string MapContentPath(string name) => $"maps/{Lower(name)}.map";
 
         public static string CursorContentPath(string key) => $"cursors/{Lower(key)}.png";
+
+        public string ModelEffect(string name) => At(ModelEffectFile.ContentPath(name));
+
+        public string ParticleEffect(string name) => At(ParticleEffectFile.ContentPath(name));
 
         public string ThemeFile => At("theme.json");
 
