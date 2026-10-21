@@ -23,9 +23,15 @@ public class ModelFactory
 
     private const string MainThreadBudgetSetting = "top/import/main_thread_budget_ms";
 
+    public const string CacheLoadRequestsSetting = "top/import/cache_load_requests";
+
+    private const string MaterialPlayersMeta = "material_players";
+
     private const int DefaultWorkerCount = 2;
 
     private const double DefaultMainThreadBudgetMilliseconds = 4;
+
+    private const int DefaultCacheLoadRequests = 2;
 
     private static GltfDocumentExtension[]? _extensions;
 
@@ -34,6 +40,8 @@ public class ModelFactory
     private readonly ImportQueue _queue;
 
     private readonly ModelCache? _cache;
+
+    private readonly SemaphoreSlim _cacheLoadRequests;
 
     private readonly List<Task> _cacheWrites = [];
 
@@ -51,6 +59,8 @@ public class ModelFactory
     {
         _contentFolder = contentFolder;
         _cache = cacheFolder == null ? null : new ModelCache(cacheFolder);
+        _cacheLoadRequests = new SemaphoreSlim(Math.Max(1,
+            ProjectSettings.GetSetting(CacheLoadRequestsSetting, DefaultCacheLoadRequests).AsInt32()));
         _queue = new ImportQueue(
             ProjectSettings.GetSetting(WorkerCountSetting, DefaultWorkerCount).AsInt32(),
             ProjectSettings.GetSetting(MainThreadBudgetSetting, DefaultMainThreadBudgetMilliseconds).AsDouble());
@@ -270,15 +280,51 @@ public class ModelFactory
         return players;
     }
 
-    private static void HostMaterialPlayers(Node3D root, List<AnimationPlayer> players)
+    private static PackedScene? PackMaterialPlayers(List<AnimationPlayer> players, string contentPath)
     {
+        var holder = new Node();
+
         foreach (var player in players)
         {
-            root.AddChild(player);
+            holder.AddChild(player);
+            player.Owner = holder;
         }
 
-        root.Visible = false;
-        ((SceneTree)Engine.GetMainLoop()).Root.CallDeferred(Node.MethodName.AddChild, root);
+        var scene = new PackedScene();
+        var error = scene.Pack(holder);
+
+        holder.Free();
+
+        if (error == Error.Ok)
+        {
+            return scene;
+        }
+
+        Log.Error($"the material players of {contentPath} did not pack: {error}");
+
+        return null;
+    }
+
+    private static void HostMaterialPlayers(PackedScene scene)
+    {
+        if (ReadRootMeta(scene, MaterialPlayersMeta).As<PackedScene>() is not { } players)
+        {
+            return;
+        }
+
+        var host = scene.Instantiate<Node3D>();
+        var holder = players.Instantiate();
+
+        foreach (var player in holder.GetChildren())
+        {
+            player.Owner = null;
+            holder.RemoveChild(player);
+            host.AddChild(player);
+        }
+
+        holder.Free();
+        host.Visible = false;
+        ((SceneTree)Engine.GetMainLoop()).Root.CallDeferred(Node.MethodName.AddChild, host);
     }
 
     private static IReadOnlyList<Skin> ReadSkins(GltfState state)
@@ -288,23 +334,51 @@ public class ModelFactory
 
     private static IReadOnlyList<Skin> ReadSkins(PackedScene scene)
     {
+        return ReadRootMeta(scene, ModelCache.SkinsMeta) is { VariantType: Variant.Type.Array } skins
+            ? skins.AsGodotArray<Skin>().ToList()
+            : [];
+    }
+
+    private static Variant ReadRootMeta(PackedScene scene, string name)
+    {
         var state = scene.GetState();
-        var property = $"metadata/{ModelCache.SkinsMeta}";
+        var property = $"metadata/{name}";
 
         for (var i = 0; state.GetNodeCount() > 0 && i < state.GetNodePropertyCount(0); i++)
         {
             if (state.GetNodePropertyName(0, i) == property)
             {
-                return state.GetNodePropertyValue(0, i).AsGodotArray<Skin>().ToList();
+                return state.GetNodePropertyValue(0, i);
             }
         }
 
-        return [];
+        return default;
     }
 
     private string ResolveContentFile(string contentPath)
     {
         return Path.Combine(_contentFolder, contentPath.Replace('/', Path.DirectorySeparatorChar));
+    }
+
+    private bool RequestCacheLoad(string cachePath)
+    {
+        _cacheLoadRequests.Wait();
+
+        if (ResourceLoader.LoadThreadedRequest(cachePath) == Error.Ok)
+        {
+            return true;
+        }
+
+        _cacheLoadRequests.Release();
+
+        return false;
+    }
+
+    private Resource? TakeCacheLoad(string cachePath)
+    {
+        _cacheLoadRequests.Release();
+
+        return ResourceLoader.LoadThreadedGet(cachePath);
     }
 
     private Node3D? InstantiateModel(ModelKey key)
@@ -512,8 +586,7 @@ public class ModelFactory
 
         private bool _isCacheRejected;
 
-        private IReadOnlyDictionary<ArrayMesh, ImporterMesh> _meshSources =
-            new Dictionary<ArrayMesh, ImporterMesh>();
+        private Dictionary<ArrayMesh, ImporterMesh> _meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
 
         private IReadOnlyDictionary<Texture2D, Image>? _images;
 
@@ -524,7 +597,7 @@ public class ModelFactory
         public override void Generate()
         {
             if (FindCachePath() is { } cachePath && !_isCacheRejected && ModelCache.Contains(cachePath)
-                && ResourceLoader.LoadThreadedRequest(cachePath) == Error.Ok)
+                && factory.RequestCacheLoad(cachePath))
             {
                 _isCacheLoad = true;
 
@@ -583,25 +656,32 @@ public class ModelFactory
                 return;
             }
 
-            if (key.IsSceneObject && SceneObjectBaker.Bake(root, key.ContentPath))
+            if (key.IsSceneObject && SceneObjectBaker.Bake(root, key.ContentPath) is { } loop)
             {
                 AnimationClock.Start();
+                AddLoopSources(loop);
             }
 
-            var materialPlayers = key.IsSceneObject ? TakeMaterialPlayers(root) : [];
+            if (key.IsSceneObject && TakeMaterialPlayers(root) is { Count: > 0 } materialPlayers
+                && PackMaterialPlayers(materialPlayers, key.ContentPath) is { } players)
+            {
+                root.SetMeta(MaterialPlayersMeta, players);
+            }
+
             var packed = new PackedScene();
 
             if (_cachePath != null)
             {
                 root.SetMeta(ModelCache.SkinsMeta, new Godot.Collections.Array<Skin>(_skins));
             }
+
             var packError = packed.Pack(root);
+
+            root.Free();
 
             if (packError != Error.Ok)
             {
                 Log.Error($"{key.ContentPath} did not pack: {packError}");
-                root.Free();
-                materialPlayers.ForEach(player => player.Free());
                 factory._models[key] = null;
 
                 return;
@@ -616,24 +696,33 @@ public class ModelFactory
                 _images = null;
             }
 
-            if (materialPlayers.Count > 0)
-            {
-                HostMaterialPlayers(root, materialPlayers);
-            }
-            else
-            {
-                root.Free();
-            }
+            HostMaterialPlayers(packed);
 
             factory._models[key] = new ImportedModel(packed, _skins);
         }
 
+        private void AddLoopSources(BakedLoop loop)
+        {
+            if (_cachePath == null)
+            {
+                return;
+            }
+
+            foreach (var (mesh, source) in loop.MeshSources)
+            {
+                _meshSources[mesh] = source;
+            }
+
+            _images = _images?.Append(KeyValuePair.Create(loop.Frames, loop.FrameImage)).ToDictionary();
+        }
+
         private string? FindCachePath()
         {
-            if (_cachePath == null && factory._cache is { } cache && !key.IsSceneObject
+            if (_cachePath == null && factory._cache is { } cache
                 && factory.ResolveContentFile(key.ContentPath) is var file && File.Exists(file))
             {
-                _cachePath = cache.ResolveScenePath(file, $"{key.Autoplay}:{key.BakedRigPath != null}");
+                _cachePath = cache.ResolveScenePath(file,
+                    $"{key.Autoplay}:{key.BakedRigPath != null}:{key.IsSceneObject}");
             }
 
             return _cachePath;
@@ -643,10 +732,16 @@ public class ModelFactory
         {
             _isCacheLoad = false;
 
-            if (ResourceLoader.LoadThreadedGet(_cachePath) is PackedScene scene)
+            if (factory.TakeCacheLoad(_cachePath!) is PackedScene scene)
             {
                 factory._pending.Remove(key);
                 factory._models[key] = new ImportedModel(scene, ReadSkins(scene));
+
+                if (key.IsSceneObject)
+                {
+                    AnimationClock.Start();
+                    HostMaterialPlayers(scene);
+                }
 
                 return;
             }

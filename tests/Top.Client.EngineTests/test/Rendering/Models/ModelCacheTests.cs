@@ -35,6 +35,20 @@ public class ModelCacheTests
 
     private const string BakedLinePrefix = "baked ";
 
+    private const string NodeAnimatedModel = "models/scene/bl-bd013.glb";
+
+    private const string TwoSkinModel = "models/scene/nml-bd083.glb";
+
+    private const string ClipLengthsModel = "models/scene/cc-bd007.glb";
+
+    private const string BakedMaterialModel = "models/scene/by-bd045.glb";
+
+    private const string MaterialPlayerPattern = "MaterialAnimationPlayer*";
+
+    private const double MaterialStepSeconds = 0.5;
+
+    private static readonly string[] AnimatedParameters = ["opacity", "uv_transform", "uv_offset", BaseMap];
+
     private readonly List<ModelFactory> _factories = [];
 
     private string _cacheFolder = null!;
@@ -319,7 +333,93 @@ public class ModelCacheTests
         }
     }
 
+    [TestCase(NodeAnimatedModel)]
+    [TestCase(TwoSkinModel)]
+    [TestCase(ClipLengthsModel)]
+    public async Task Map_object_loads_from_the_cache_with_the_same_baked_pose(string path)
+    {
+        using var log = new CaptureLog();
+        var first = CreateFactory(ContentFolder);
+
+        await first.ImportSceneObject(path, ImportLevel.Needed);
+        await first.WaitForCacheWrites();
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportSceneObject(path, ImportLevel.Needed);
+
+        var imported = AutoFree(first.InstantiateSceneObject(path)!)!;
+        var loaded = AutoFree(second.InstantiateSceneObject(path)!)!;
+
+        AssertThat(loaded.SceneFilePath)
+            .OverrideFailureMessage($"{path} did not load from the cache: {string.Join("; ", log.Warnings)}")
+            .StartsWith(_cacheFolder);
+        AssertThat(log.Messages.Count(message => message.StartsWith(BakedLinePrefix))).IsEqual(1);
+        AssertThat(ReadMaterials(loaded).Count(material => material.GetShaderParameter(ModelShaderBuilder.BoneFrames).Obj != null))
+            .IsGreater(0);
+        AssertThat(ReadMeshes(loaded).Select(mesh => mesh.CustomAabb))
+            .ContainsExactly(ReadMeshes(imported).Select(mesh => mesh.CustomAabb));
+        AssertSameModel(path, imported, loaded);
+    }
+
+    [TestCase]
+    public async Task Instances_of_a_cached_map_object_share_one_material_animation_player()
+    {
+        var root = ((SceneTree)Engine.GetMainLoop()).Root;
+        var first = CreateFactory(ContentFolder);
+
+        await first.ImportSceneObject(BakedMaterialModel, ImportLevel.Needed);
+        await first.WaitForCacheWrites();
+        await WaitForFrames(1);
+
+        var before = CountMaterialPlayers(root);
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportSceneObject(BakedMaterialModel, ImportLevel.Needed);
+
+        var firstInstance = AutoFree(second.InstantiateSceneObject(BakedMaterialModel)!)!;
+        var secondInstance = AutoFree(second.InstantiateSceneObject(BakedMaterialModel)!)!;
+
+        root.AddChild(firstInstance);
+        root.AddChild(secondInstance);
+
+        await WaitForFrames(2);
+
+        var start = ReadMaterialValues(firstInstance);
+
+        await root.ToSignal(root.GetTree().CreateTimer(MaterialStepSeconds), Timer.SignalName.Timeout);
+
+        AssertThat(firstInstance.SceneFilePath).StartsWith(_cacheFolder);
+        AssertThat(CountMaterialPlayers(firstInstance) + CountMaterialPlayers(secondInstance)).IsEqual(0);
+        AssertThat(CountMaterialPlayers(root) - before).IsEqual(1);
+        AssertThat(ReadMaterialValues(firstInstance).SequenceEqual(start)).OverrideFailureMessage(
+            $"the animated material values stay at {string.Join(", ", start)}").IsFalse();
+        AssertThat(ReadMaterialValues(secondInstance).SequenceEqual(ReadMaterialValues(firstInstance))).IsTrue();
+    }
+
     private static string ContentFolder => TestContent.ServerContent.ContentRoot.Folder;
+
+    private static int CountMaterialPlayers(Node node)
+    {
+        return node.FindChildren(MaterialPlayerPattern, nameof(AnimationPlayer), owned: false).Count;
+    }
+
+    private static List<string> ReadMaterialValues(Node model)
+    {
+        return ReadMaterials(model)
+            .SelectMany(material => AnimatedParameters.Select(name => material.GetShaderParameter(name).ToString()))
+            .ToList();
+    }
+
+    private static async Task WaitForFrames(int count)
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+
+        for (var frame = 0; frame < count; frame++)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        }
+    }
 
     private ModelFactory CreateFactory(string contentFolder)
     {
@@ -399,8 +499,18 @@ public class ModelCacheTests
 
                 AssertThat(actualArrays.RecursiveEqual(expectedArrays))
                     .OverrideFailureMessage($"{context} surface {surface} has other arrays").IsTrue();
-                AssertSameMaterial(context, (ShaderMaterial)expectedMesh.Mesh.SurfaceGetMaterial(surface),
-                    (ShaderMaterial)actualMesh.Mesh.SurfaceGetMaterial(surface));
+                var expectedMaterial = expectedMesh.Mesh.SurfaceGetMaterial(surface);
+                var actualMaterial = actualMesh.Mesh.SurfaceGetMaterial(surface);
+
+                if (expectedMaterial is ShaderMaterial expectedShaderMaterial)
+                {
+                    AssertSameMaterial(context, expectedShaderMaterial, (ShaderMaterial)actualMaterial);
+                }
+                else
+                {
+                    AssertThat(actualMaterial?.GetClass() == expectedMaterial?.GetClass())
+                        .OverrideFailureMessage($"{context} surface {surface} has another material").IsTrue();
+                }
             }
         }
     }

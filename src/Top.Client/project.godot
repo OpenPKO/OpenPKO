@@ -139,3 +139,4 @@ content/folder="content"
 content/folder.editor="res://../../artifacts/content"
 import/worker_count=2
 import/main_thread_budget_ms=4.0
+import/cache_load_requests=2

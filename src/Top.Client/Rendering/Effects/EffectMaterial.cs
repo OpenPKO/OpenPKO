@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Godot;
+using Top.Client.Rendering.Models.Materials;
 using Top.Contracts.Assets.Effects;
 
 namespace Top.Client.Rendering.Effects;
@@ -16,8 +17,6 @@ public static class EffectMaterial
 
     private static readonly StringName BaseMap = "base_map";
 
-    private static readonly StringName BoneFrames = "bone_frames";
-
     private static readonly StringName ClipLength = "clip_length";
 
     private static readonly Dictionary<string, Shader> Shaders = new Dictionary<string, Shader>();
@@ -31,7 +30,7 @@ public static class EffectMaterial
 
         if (clip != null)
         {
-            material.SetShaderParameter(BoneFrames, clip.BoneFrames);
+            material.SetShaderParameter(ModelShaderBuilder.BoneFrames, clip.BoneFrames);
             material.SetShaderParameter(ClipLength, clip.Length);
         }
 

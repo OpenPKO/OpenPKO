@@ -40,7 +40,8 @@ public class ModelCache
     [
         nameof(PackedScene), nameof(MissingResource), nameof(Skin), nameof(AnimationLibrary), nameof(Animation),
         nameof(Image), nameof(Node3D), nameof(MeshInstance3D), nameof(AnimationPlayer), nameof(Skeleton3D),
-        nameof(BoneAttachment3D), nameof(ArrayMesh), nameof(ShaderMaterial), nameof(ImageTexture), nameof(Shader)
+        nameof(BoneAttachment3D), nameof(ArrayMesh), nameof(ShaderMaterial), nameof(ImageTexture), nameof(Shader),
+        nameof(StandardMaterial3D)
     ];
 
     private readonly string _folder;
@@ -471,7 +472,7 @@ public class ModelCache
 
         private readonly ModelCache _cache;
 
-        private readonly Godot.Collections.Dictionary _bundled;
+        private readonly PackedScene _scene;
 
         private readonly IReadOnlyDictionary<ArrayMesh, ImporterMesh> _sources;
 
@@ -485,21 +486,14 @@ public class ModelCache
 
         private readonly Dictionary<Texture2D, Image> _textures = new Dictionary<Texture2D, Image>();
 
-        private readonly Godot.Collections.Array _variants = [];
-
         public SceneSave(ModelCache cache, PackedScene scene, IReadOnlyDictionary<ArrayMesh, ImporterMesh> sources,
             IReadOnlyDictionary<Texture2D, Image> images, IReadOnlyDictionary<ShaderMaterial, MaterialValues> materials)
         {
             _cache = cache;
-            _bundled = scene.Get(PackedScene.PropertyName._Bundled).AsGodotDictionary().Duplicate();
             _sources = sources;
             _images = images;
             _materials = materials;
-
-            foreach (var variant in _bundled["variants"].AsGodotArray())
-            {
-                _variants.Add(Convert(variant));
-            }
+            _scene = ConvertScene(scene);
         }
 
         public void Write(string path, bool isRepair)
@@ -514,12 +508,26 @@ public class ModelCache
                 _cache.SaveTexture(texture, image, isRepair);
             }
 
-            _bundled["variants"] = _variants;
+            _cache.WriteResource(_scene, path);
+        }
 
-            var scene = new PackedScene();
+        private PackedScene ConvertScene(PackedScene scene)
+        {
+            var bundled = scene.Get(PackedScene.PropertyName._Bundled).AsGodotDictionary().Duplicate();
+            var variants = new Godot.Collections.Array();
 
-            scene.Set(PackedScene.PropertyName._Bundled, _bundled);
-            _cache.WriteResource(scene, path);
+            foreach (var variant in bundled["variants"].AsGodotArray())
+            {
+                variants.Add(Convert(variant));
+            }
+
+            bundled["variants"] = variants;
+
+            var converted = new PackedScene();
+
+            converted.Set(PackedScene.PropertyName._Bundled, bundled);
+
+            return converted;
         }
 
         private static Godot.Collections.Array CreateSurfaces(SavedMesh saved)
@@ -603,11 +611,14 @@ public class ModelCache
                     return ConvertMesh(mesh);
                 case ShaderMaterial material:
                     return ConvertMaterial(material);
+                case PackedScene scene:
+                    return ConvertScene(scene);
                 case Texture2D texture when _images.TryGetValue(texture, out var image):
                     _textures[texture] = image;
 
                     return texture;
                 case Skin:
+                case StandardMaterial3D { AlbedoTexture: null }:
                     return instance;
                 case AnimationLibrary library:
                     foreach (var name in library.GetAnimationList())

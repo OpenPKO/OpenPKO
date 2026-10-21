@@ -113,7 +113,7 @@ public partial class Map : Node3D
         _chunkStreamer?.SetCenter(MapSpace.ToMap(worldPosition));
     }
 
-    private static HashSet<int> CollectModelIds(MapGrid mapGrid)
+    public static HashSet<int> CollectModelIds(MapGrid mapGrid)
     {
         var ids = new HashSet<int>();
 
@@ -146,7 +146,7 @@ public partial class Map : Node3D
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private async Task WarmModelCache(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory,
+    public static async Task WarmModelCache(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory,
         CancellationToken cancellationToken)
     {
         var ids = CollectModelIds(mapGrid);

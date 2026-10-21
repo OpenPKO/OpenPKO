@@ -7,10 +7,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Maps;
+using Top.Client.Features.Maps.SceneObjects;
 using Top.Client.Rendering.Models;
 using Top.Client.Tools.Debug.Crowd;
 using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Rigs;
+using Top.Contracts.Tables.World;
 using Top.Logging;
 
 namespace Top.Client.Tools.Debug.Models;
@@ -20,6 +23,10 @@ public partial class ModelCacheMeasurement : Node
     private const double BytesPerMegabyte = 1_000_000;
 
     private const int SettleFrames = 10;
+
+    private const string MapName = "garner";
+
+    private const string EffectModelFolder = "models/effect";
 
     private ServerContent _content = null!;
 
@@ -94,10 +101,19 @@ public partial class ModelCacheMeasurement : Node
         var partList = await ListParts();
         var rigs = partList.Rigs;
         var parts = partList.Parts;
+        var mapObjects = await ListMapObjects();
+        var effectModels = ListEffectModels();
         var filesBefore = CountFiles("scenes");
 
-        Log.Info($"model cache measurement: {parts.Count} part and item files for {rigs.Count} rigs, "
-             + $"{filesBefore} scene files in the cache before, debug build {OS.IsDebugBuild()}");
+        Log.Info($"model cache measurement: {mapObjects.ModelPaths.Count} {MapName} map objects, "
+             + $"{effectModels.Count} effect models, {parts.Count} part and item files for {rigs.Count} rigs, "
+             + $"{filesBefore} scene files in the cache before, debug build {OS.IsDebugBuild()}, cache load requests "
+             + ProjectSettings.GetSetting(ModelFactory.CacheLoadRequestsSetting, "default"));
+
+        await MeasureLoad($"{MapName} map objects",
+            () => Map.WarmModelCache(mapObjects.Grid, mapObjects.Factory, CancellationToken.None));
+        await MeasureLoad("effect models", () => Task.WhenAll(effectModels.Select(path =>
+            factory.Import(path, ImportLevel.Preload, CancellationToken.None))));
 
         await WaitFrames(SettleFrames);
         StartRecording();
@@ -128,20 +144,71 @@ public partial class ModelCacheMeasurement : Node
 
         ShowFrames($"cache writes after the load {Stopwatch.GetElapsedTime(saveStarted).TotalMilliseconds:0} ms");
 
-        var fromCache = parts.Count(part =>
+        var mapObjectsFromCache = CountFromCache(mapObjects.ModelPaths, factory.InstantiateSceneObject);
+        var effectModelsFromCache = CountFromCache(effectModels, factory.Instantiate);
+        var fromCache = CountFromCache(parts, part => factory.InstantiateBaked(part.Path, part.RigPath));
+
+        Log.Info($"model cache measurement: from the cache {mapObjectsFromCache} of {mapObjects.ModelPaths.Count} "
+             + $"map objects, {effectModelsFromCache} of {effectModels.Count} effect models, "
+             + $"{fromCache} of {parts.Count} part and item models, "
+             + $"{CountFiles("scenes") - filesBefore} new scene files; on disk "
+             + string.Join(", ", new[] { "scenes", "textures", "shaders", "bakes" }
+                 .Select(kind => $"{kind} {FormatMegabytes(MeasureFolder(kind))}")));
+    }
+
+    private async Task MeasureLoad(string title, Func<Task> load)
+    {
+        await WaitFrames(SettleFrames);
+        StartRecording();
+
+        var started = Stopwatch.GetTimestamp();
+
+        await load();
+
+        _isRecording = false;
+
+        ShowFrames($"load of {title} {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
+    }
+
+    private static int CountFromCache<T>(IEnumerable<T> models, Func<T, Node3D?> instantiate)
+    {
+        return models.Count(entry =>
         {
-            var model = factory.InstantiateBaked(part.Path, part.RigPath);
+            var model = instantiate(entry);
             var isCached = model?.SceneFilePath.Length > 0;
 
             model?.Free();
 
             return isCached;
         });
+    }
 
-        Log.Info($"model cache measurement: {fromCache} of {parts.Count} models from the cache, "
-             + $"{CountFiles("scenes") - filesBefore} new scene files; on disk "
-             + string.Join(", ", new[] { "scenes", "textures", "shaders", "bakes" }
-                 .Select(kind => $"{kind} {FormatMegabytes(MeasureFolder(kind))}")));
+    private async Task<MapObjects> ListMapObjects()
+    {
+        var tables = _content.TableReader;
+        var source = _content.ContentRoot.Source;
+        var sceneObjects = await tables.ReadSceneObjects();
+        var mapEntry = new MapLookup(await tables.ReadMaps(), source).FindByName(MapName);
+        var mapFile = await new MapReader(source).ReadFile(mapEntry.MapPath);
+        var grid = new MapGrid(await Task.Run(mapFile.ReadAll));
+        var modelPaths = Map.CollectModelIds(grid)
+            .Select(id => sceneObjects.TryGetById(id, out var entry) ? entry : null)
+            .Where(entry => entry is { Kind: SceneObjectKind.Model } && !string.IsNullOrEmpty(entry.ModelPath))
+            .Select(entry => entry!.ModelPath)
+            .Distinct()
+            .ToList();
+
+        return new MapObjects(grid, new SceneObjectFactory(sceneObjects, _content.ModelFactory), modelPaths);
+    }
+
+    private List<string> ListEffectModels()
+    {
+        var folder = Path.Combine(_content.ContentRoot.Folder, EffectModelFolder);
+
+        return Directory.EnumerateFiles(folder, "*.glb")
+            .Select(file => $"{EffectModelFolder}/{Path.GetFileName(file)}")
+            .Order()
+            .ToList();
     }
 
     private void StartRecording()
@@ -222,4 +289,6 @@ public partial class ModelCacheMeasurement : Node
     private record PartFile(string Path, string RigPath);
 
     private record PartList(List<RigEntry> Rigs, List<PartFile> Parts);
+
+    private record MapObjects(MapGrid Grid, SceneObjectFactory Factory, List<string> ModelPaths);
 }

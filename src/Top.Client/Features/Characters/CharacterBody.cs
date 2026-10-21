@@ -90,8 +90,6 @@ public class CharacterBody
 
     private static readonly NodePath NoSkeleton = new NodePath();
 
-    private static readonly StringName BoneFrames = "bone_frames";
-
     private static readonly StringName BaseMap = "base_map";
 
     private static readonly StringName RigidBind = "rigid_bind";
@@ -671,9 +669,9 @@ public class CharacterBody
         for (var surface = 0; surface < mesh.Mesh.GetSurfaceCount(); surface++)
         {
             if (mesh.Mesh.SurfaceGetMaterial(surface) is ShaderMaterial material
-                && material.GetShaderParameter(BoneFrames).As<Texture2D>() != boneFrames)
+                && material.GetShaderParameter(ModelShaderBuilder.BoneFrames).As<Texture2D>() != boneFrames)
             {
-                material.SetShaderParameter(BoneFrames, boneFrames);
+                material.SetShaderParameter(ModelShaderBuilder.BoneFrames, boneFrames);
             }
         }
     }

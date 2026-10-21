@@ -25,13 +25,11 @@ public static class SceneObjectBaker
 
     private const string DummyPattern = "dummy_*";
 
-    private static readonly StringName BoneFrames = "bone_frames";
-
-    public static bool Bake(Node3D root, string contentPath)
+    public static BakedLoop? Bake(Node3D root, string contentPath)
     {
         if (BakeLoop(root, contentPath) is not { } loop)
         {
-            return false;
+            return null;
         }
 
         foreach (var mesh in loop.Meshes)
@@ -42,7 +40,7 @@ public static class SceneObjectBaker
             }
         }
 
-        return true;
+        return loop;
     }
 
     public static BakedLoop? BakeLoop(Node3D root, string contentPath)
@@ -99,16 +97,19 @@ public static class SceneObjectBaker
             CloseLoop(texels, width, bind, frameCounts[bind], binds[bind].SkeletonJoint >= 0);
         }
 
-        var texture = ImageTexture.CreateFromImage(Image.CreateFromData(width, height, false, Image.Format.Rgbah,
-            MemoryMarshal.AsBytes(texels.AsSpan())));
+        var image = Image.CreateFromData(width, height, false, Image.Format.Rgbah,
+            MemoryMarshal.AsBytes(texels.AsSpan()));
+        var texture = ImageTexture.CreateFromImage(image);
         var materialTargets = ReadMaterialTargets(root);
+        var meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
 
         for (var index = 0; index < meshes.Count; index++)
         {
             var firstBind = binds.FindIndex(bind => bind.Mesh == index);
-
-            ShowBaked(root, meshes[index], firstBind, binds[firstBind].SkeletonJoint >= 0,
+            var source = ShowBaked(root, meshes[index], firstBind, binds[firstBind].SkeletonJoint >= 0,
                 bounds[index] ?? meshes[index].Mesh.GetAabb());
+
+            meshSources[source.GetMesh()] = source;
         }
 
         foreach (var target in materialTargets)
@@ -137,7 +138,7 @@ public static class SceneObjectBaker
         Log.Info($"baked {clips.Count} clips of {contentPath} for {binds.Count} binds: {width}x{height} texels, " +
                  $"{texels.Length * sizeof(ushort)} bytes, {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms");
 
-        return new BakedLoop(texture, frameCounts.Max() / AnimationRate.FramesPerSecond, meshes);
+        return new BakedLoop(texture, image, frameCounts.Max() / AnimationRate.FramesPerSecond, meshes, meshSources);
     }
 
     private static List<AnimationPlayer> FindPlayers(Node root, string namePrefix)
@@ -335,10 +336,11 @@ public static class SceneObjectBaker
             ((lastRow + 1) * width + bind * TexelsPerBind) * ChannelsPerTexel, TexelsPerBind * ChannelsPerTexel);
     }
 
-    private static void ShowBaked(Node3D root, MeshInstance3D mesh, int firstBind, bool isSkinned, Aabb bounds)
+    private static ImporterMesh ShowBaked(Node3D root, MeshInstance3D mesh, int firstBind, bool isSkinned,
+        Aabb bounds)
     {
         var source = (ArrayMesh)mesh.Mesh;
-        var rebuilt = new ArrayMesh { ResourceName = source.ResourceName };
+        var rebuilt = new ImporterMesh { ResourceName = source.ResourceName };
 
         for (var surface = 0; surface < source.GetSurfaceCount(); surface++)
         {
@@ -358,9 +360,8 @@ public static class SceneObjectBaker
             arrays[(int)Mesh.ArrayType.Bones] = bones;
             arrays[(int)Mesh.ArrayType.Weights] = weights;
 
-            rebuilt.AddSurfaceFromArrays(source.SurfaceGetPrimitiveType(surface), arrays);
-            rebuilt.SurfaceSetName(surface, source.SurfaceGetName(surface));
-            rebuilt.SurfaceSetMaterial(surface, source.SurfaceGetMaterial(surface));
+            rebuilt.AddSurface(source.SurfaceGetPrimitiveType(surface), arrays,
+                material: source.SurfaceGetMaterial(surface), name: source.SurfaceGetName(surface));
         }
 
         if (mesh.GetParent() != root)
@@ -371,11 +372,13 @@ public static class SceneObjectBaker
             mesh.Owner = root;
         }
 
-        mesh.Mesh = rebuilt;
+        mesh.Mesh = rebuilt.GetMesh();
         mesh.Skin = null;
         mesh.Skeleton = new NodePath();
         mesh.Transform = Transform3D.Identity;
         mesh.CustomAabb = bounds;
+
+        return rebuilt;
     }
 
     private static void SetLoopedShader(Material? material, Texture2D frames, Node mesh, string contentPath)
@@ -384,7 +387,7 @@ public static class SceneObjectBaker
             && ModelShaderBuilder.ResolveShader(shaded.Shader, Skinning.Looped) is { } looped)
         {
             shaded.Shader = looped;
-            shaded.SetShaderParameter(BoneFrames, frames);
+            shaded.SetShaderParameter(ModelShaderBuilder.BoneFrames, frames);
         }
         else
         {

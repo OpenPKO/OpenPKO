@@ -15,12 +15,16 @@ public static class ModelShaderBuilder
 
     private const string OpacityParameter = "opacity";
 
+    private const string BoneFramesParameter = "bone_frames";
+
     private const string BodyPath = "res://Rendering/Assets/Model.gdshaderinc";
 
     private const string VariantMeta = "top_shader_variant";
 
     public static readonly IReadOnlyList<string> MaterialParameters =
-        [BaseMapParameter, AlphaCutoffParameter, OpacityParameter];
+        [BaseMapParameter, AlphaCutoffParameter, OpacityParameter, BoneFramesParameter];
+
+    public static readonly StringName BoneFrames = BoneFramesParameter;
 
     private static readonly Dictionary<string, Shader> Variants = new Dictionary<string, Shader>();
 
