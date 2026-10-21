@@ -8,7 +8,7 @@ public class PerformancePanelFeature(DebugOverlay overlay) : DebugFeature
 
     private const int TopMargin = 64;
 
-    private static readonly Vector2I PanelSize = new Vector2I(300, 340);
+    private static readonly Vector2I PanelSize = new Vector2I(300, 470);
 
     private PerformancePanel? _panel;
 

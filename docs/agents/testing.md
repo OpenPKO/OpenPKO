@@ -109,6 +109,15 @@ and the drawn effect instances. Each frame over 33 ms logs a `crowd benchmark sl
 In a slow frame row, "after draw" includes the next frame's `process_frame` handlers (animation clock), and GPU time
 is from a frame some frames earlier.
 
+## Memory
+
+The performance panel of the debug menu shows the GPU memory of the engine and the RAM of the process. The GPU
+memory rows do not include the memory of the driver. To read all the dedicated GPU memory of the process, in MiB:
+
+```powershell
+((Get-Counter "\GPU Process Memory(pid_$((Get-Process Top.Client).Id)_*)\Dedicated Usage").CounterSamples | Measure-Object CookedValue -Sum).Sum / 1MB
+```
+
 ## Top.Client.Cli
 
 `Top.Client.Cli` is a scripted second player on the live server. It runs a scenario file: log in, walk, wait for

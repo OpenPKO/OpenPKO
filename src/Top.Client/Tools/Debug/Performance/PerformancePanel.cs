@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Top.Client.Tools.Debug.Performance;
@@ -9,6 +10,8 @@ public partial class PerformancePanel : DebugWindow
     private const double MicrosecondsPerMillisecond = 1000.0;
 
     private const double MillisecondsPerSecond = 1000.0;
+
+    private const double BytesPerMebibyte = 1024 * 1024;
 
     private readonly FrameTimeGraph _graph = new FrameTimeGraph();
 
@@ -27,6 +30,16 @@ public partial class PerformancePanel : DebugWindow
     private readonly Label _objects = new Label();
 
     private readonly Label _primitives = new Label();
+
+    private readonly Label _textureMemory = new Label();
+
+    private readonly Label _bufferMemory = new Label();
+
+    private readonly Label _videoMemory = new Label();
+
+    private readonly Label _ram = new Label();
+
+    private readonly Label _managedRam = new Label();
 
     private Rid _measuredViewport;
 
@@ -53,6 +66,11 @@ public partial class PerformancePanel : DebugWindow
         AddValue(values, "Draw calls", _drawCalls);
         AddValue(values, "Objects", _objects);
         AddValue(values, "Primitives", _primitives);
+        AddValue(values, "Texture memory", _textureMemory);
+        AddValue(values, "Buffer memory", _bufferMemory);
+        AddValue(values, "Total video memory", _videoMemory);
+        AddValue(values, "Heap RAM used", _managedRam);
+        AddValue(values, "Total RAM used", _ram);
 
         _graph.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
@@ -114,6 +132,16 @@ public partial class PerformancePanel : DebugWindow
         return $"{Godot.Performance.GetMonitor(monitor):N0}";
     }
 
+    private static string FormatMebibytes(Godot.Performance.Monitor monitor)
+    {
+        return FormatMebibytes(Godot.Performance.GetMonitor(monitor));
+    }
+
+    private static string FormatMebibytes(double bytes)
+    {
+        return $"{bytes / BytesPerMebibyte:N0} MiB";
+    }
+
     private void ShowValues(double averageFrameMilliseconds)
     {
         var processSeconds = Godot.Performance.GetMonitor(Godot.Performance.Monitor.TimeProcess);
@@ -129,5 +157,10 @@ public partial class PerformancePanel : DebugWindow
         _drawCalls.Text = FormatCount(Godot.Performance.Monitor.RenderTotalDrawCallsInFrame);
         _objects.Text = FormatCount(Godot.Performance.Monitor.RenderTotalObjectsInFrame);
         _primitives.Text = FormatCount(Godot.Performance.Monitor.RenderTotalPrimitivesInFrame);
+        _textureMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderTextureMemUsed);
+        _bufferMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderBufferMemUsed);
+        _videoMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderVideoMemUsed);
+        _ram.Text = FormatMebibytes(System.Environment.WorkingSet);
+        _managedRam.Text = FormatMebibytes(GC.GetTotalMemory(false));
     }
 }
