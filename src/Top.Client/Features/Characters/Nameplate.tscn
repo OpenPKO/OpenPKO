@@ -1,18 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Characters/Nameplate.cs" id="1_script"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="2_leader_mark"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateBarGroup.cs" id="3_bar_group"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateLevelCircle.cs" id="4_level_circle"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("NameLabel", "GuildLabel", "HealthLabel", "HealthBar", "HealthFill")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
+GuildLine = NodePath("Lines/GuildLine")
+LeaderMark = NodePath("Lines/GuildLine/LeaderMark")
+GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
 NameLabel = NodePath("Lines/NameLabel")
-GuildLabel = NodePath("Lines/GuildLabel")
-HealthLabel = NodePath("Lines/HealthLabel")
-HealthBar = NodePath("Lines/HealthBar")
-HealthFill = NodePath("Lines/HealthBar/HealthFill")
+BarGroup = NodePath("Lines/BarGroup")
 
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -29,33 +32,59 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 2
 
+[node name="GuildLine" type="HBoxContainer" parent="Lines"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="LeaderMark" type="Control" parent="Lines/GuildLine"]
+visible = false
+custom_minimum_size = Vector2(13, 11)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"NameplateLeaderMark"
+script = ExtResource("2_leader_mark")
+
+[node name="GuildLabel" type="Label" parent="Lines/GuildLine"]
+layout_mode = 2
+theme_type_variation = &"GuildNameplateText"
+uppercase = true
+
 [node name="NameLabel" type="Label" parent="Lines"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"NameplateText"
 horizontal_alignment = 1
 
-[node name="GuildLabel" type="Label" parent="Lines"]
+[node name="BarGroup" type="Control" parent="Lines" node_paths=PackedStringArray("Fills", "LevelCircle")]
 visible = false
-layout_mode = 2
-theme_type_variation = &"GuildNameplateText"
-horizontal_alignment = 1
-
-[node name="HealthLabel" type="Label" parent="Lines"]
-visible = false
-layout_mode = 2
-theme_type_variation = &"NameplateText"
-horizontal_alignment = 1
-
-[node name="HealthBar" type="Panel" parent="Lines"]
-visible = false
-custom_minimum_size = Vector2(90, 8)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"NameplateBar"
+theme_type_variation = &"NameplateBarGroup"
+script = ExtResource("3_bar_group")
+Fills = NodePath("Fills")
+LevelCircle = NodePath("LevelCircle")
 
-[node name="HealthFill" type="ColorRect" parent="Lines/HealthBar"]
-layout_mode = 0
-offset_bottom = 8.0
+[node name="Fills" type="Control" parent="Lines/BarGroup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+
+[node name="LevelCircle" type="Control" parent="Lines/BarGroup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"NameplateLevelCircle"
+script = ExtResource("4_level_circle")

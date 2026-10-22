@@ -38,7 +38,7 @@ namespace Top.Contracts
                     || !uint.TryParse(hex.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture,
                         out var value))
                 {
-                    throw new JsonSerializationException($"the colour '{reader.Value}' is not a #RRGGBBAA hex string");
+                    throw new JsonSerializationException($"the color '{reader.Value}' is not a #RRGGBBAA hex string");
                 }
 
                 return new Rgba((byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value);

@@ -167,7 +167,7 @@ public class ItemTooltipMapperTests
     }
 
     [Test]
-    public void A_gem_is_named_in_its_own_colour_and_its_ladder_shows_its_level()
+    public void A_gem_is_named_in_its_own_color_and_its_ladder_shows_its_level()
     {
         var description = Map(FieryGem, BuildItem(FieryGem, maxEnergy: 3));
 

@@ -53,7 +53,7 @@ public class LoadingScreenStyleTests
 
         foreach (var label in labels)
         {
-            AssertThat(theme.HasColor("font_color", label)).OverrideFailureMessage($"{label} has no colour").IsTrue();
+            AssertThat(theme.HasColor("font_color", label)).OverrideFailureMessage($"{label} has no color").IsTrue();
             AssertThat(theme.HasFont("font", label)).OverrideFailureMessage($"{label} has no font").IsTrue();
             AssertThat(theme.HasFontSize("font_size", label))
                 .OverrideFailureMessage($"{label} has no font size")
@@ -78,7 +78,7 @@ public class LoadingScreenStyleTests
     }
 
     [TestCase]
-    public async Task A_confirm_text_of_the_game_menu_takes_its_shadow_colour_from_the_scene_text_shadow_colour()
+    public async Task A_confirm_text_of_the_game_menu_takes_its_shadow_color_from_the_scene_text_shadow_color()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -91,7 +91,7 @@ public class LoadingScreenStyleTests
     }
 
     [TestCase]
-    public async Task The_game_menu_dim_shows_the_scrim_colour()
+    public async Task The_game_menu_dim_shows_the_scrim_color()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);

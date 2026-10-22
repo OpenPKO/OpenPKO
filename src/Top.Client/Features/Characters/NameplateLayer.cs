@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Characters;
 
@@ -20,8 +19,6 @@ public partial class NameplateLayer : CanvasLayer
 
     private InputGate _inputGate = null!;
 
-    private Localizer _localizer = null!;
-
     private CharacterState? _player;
 
     private bool _isShowAllNamesHeld;
@@ -32,11 +29,10 @@ public partial class NameplateLayer : CanvasLayer
 
     private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld);
 
-    public void Setup(Camera3D camera, InputGate inputGate, Localizer localizer)
+    public void Setup(Camera3D camera, InputGate inputGate)
     {
         _camera = camera;
         _inputGate = inputGate;
-        _localizer = localizer;
     }
 
     public override void _Process(double delta)
@@ -59,7 +55,7 @@ public partial class NameplateLayer : CanvasLayer
             ChangePlayer(player);
         }
 
-        nameplate.Setup(_localizer, target, height, character, Rule);
+        nameplate.Setup(target, height, character, Rule);
 
         AddChild(nameplate);
         _nameplates.Add(nameplate);

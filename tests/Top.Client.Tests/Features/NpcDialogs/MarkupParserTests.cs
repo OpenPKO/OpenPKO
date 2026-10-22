@@ -19,7 +19,7 @@ public class MarkupParserTests
     }
 
     [Test]
-    public void Each_colour_tag_marks_its_text_with_its_kind()
+    public void Each_color_tag_marks_its_text_with_its_kind()
     {
         var parts = MarkupParser.Parse("<bAnne><pThundoria Bank><yBottles><rWolves><gMaybe>");
 
@@ -149,7 +149,7 @@ public class MarkupParserTests
     }
 
     [Test]
-    public void An_empty_colour_tag_has_no_part()
+    public void An_empty_color_tag_has_no_part()
     {
         Assert.That(MarkupParser.Parse("a<b>b"), Is.EqualTo(new[] { Plain("ab") }));
     }

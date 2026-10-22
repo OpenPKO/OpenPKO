@@ -15,7 +15,7 @@ public class QuestTextTests
     private const string ScenePath = "res://Features/NpcDialogs/QuestText.tscn";
 
     [TestCase]
-    public async Task Plain_text_shows_in_the_secondary_text_colour()
+    public async Task Plain_text_shows_in_the_secondary_text_color()
     {
         var loaded = await LoadNavy();
         var text = AddText(loaded);
@@ -27,7 +27,7 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task Each_marked_kind_shows_bold_in_the_colour_of_its_theme_key()
+    public async Task Each_marked_kind_shows_bold_in_the_color_of_its_theme_key()
     {
         var loaded = await LoadNavy();
         var text = AddText(loaded);
@@ -53,7 +53,7 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task A_coordinate_link_shows_its_label_in_the_link_colour()
+    public async Task A_coordinate_link_shows_its_label_in_the_link_color()
     {
         var loaded = await LoadNavy();
         var text = AddText(loaded);

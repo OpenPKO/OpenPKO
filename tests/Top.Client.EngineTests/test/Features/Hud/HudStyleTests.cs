@@ -82,7 +82,7 @@ public class HudStyleTests
             AssertThat(theme.GetFontList(label)).OverrideFailureMessage($"{label} has no font").Contains("font");
             AssertThat(theme.GetFontSizeList(label)).OverrideFailureMessage($"{label} has no font size")
                 .Contains("font_size");
-            AssertThat(theme.HasColor("font_color", label)).OverrideFailureMessage($"{label} has no colour").IsTrue();
+            AssertThat(theme.HasColor("font_color", label)).OverrideFailureMessage($"{label} has no color").IsTrue();
         }
     }
 
@@ -140,7 +140,7 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_dead_portrait_ring_uses_the_dead_colours_and_a_leader_ring_uses_the_accent()
+    public async Task A_dead_portrait_ring_uses_the_dead_colors_and_a_leader_ring_uses_the_accent()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -176,7 +176,7 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_dead_name_label_uses_the_dead_colour()
+    public async Task A_dead_name_label_uses_the_dead_color()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -190,7 +190,7 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_full_fairy_growth_bar_and_glow_use_the_growth_full_colour()
+    public async Task A_full_fairy_growth_bar_uses_the_growth_full_color()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -204,20 +204,7 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_full_fairy_orb_glow_changes_its_style()
-    {
-        var theme = await BuildNavy();
-        var glow = AddScene<FairyOrbGlow>(FairyFramePath, "Row/Orb/Glow", theme);
-        var normal = glow.GetThemeStylebox("panel");
-
-        glow.IsFull = true;
-
-        AssertThat(glow.GetThemeStylebox("panel")).IsNotSame(normal);
-        AssertThat(glow.ThemeTypeVariation).IsEqual(FairyOrbStyle.GlowFullGrowth);
-    }
-
-    [TestCase]
-    public async Task The_health_bar_reads_its_tier_colours_from_the_theme()
+    public async Task The_health_bar_reads_its_tier_colors_from_the_theme()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -226,7 +213,6 @@ public class HudStyleTests
         AssertThat(bar.GetThemeColor("high")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HealthHigh));
         AssertThat(bar.GetThemeColor("middle")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthMiddle));
         AssertThat(bar.GetThemeColor("low")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthLow));
-        AssertThat(bar.GetThemeConstant("bevel")).IsGreater(0);
     }
 
     private static async Task<Theme> BuildNavy()

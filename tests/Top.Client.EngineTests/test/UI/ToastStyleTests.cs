@@ -14,7 +14,7 @@ namespace Top.Client.EngineTests.Test.UI;
 public class ToastStyleTests
 {
     [TestCase]
-    public async Task A_toast_takes_its_colours_and_radius_from_the_toast_keys()
+    public async Task A_toast_takes_its_colors_and_radius_from_the_toast_keys()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
@@ -51,7 +51,7 @@ public class ToastStyleTests
     }
 
     [TestCase]
-    public async Task The_busy_indicator_diamond_and_its_glow_take_the_loading_bar_fill_colour()
+    public async Task The_busy_indicator_diamond_and_its_glow_take_the_loading_bar_fill_color()
     {
         var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
         var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);

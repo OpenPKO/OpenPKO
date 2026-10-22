@@ -625,7 +625,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void The_over_life_keys_hold_size_colour_and_angle_in_client_axes_and_degrees()
+        public void The_over_life_keys_hold_size_color_and_angle_in_client_axes_and_degrees()
         {
             var source = Blast();
             source.FrameSize = [0.5f];

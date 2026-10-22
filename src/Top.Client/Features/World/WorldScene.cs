@@ -534,7 +534,7 @@ public partial class WorldScene : Node
         _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
         _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
 
-        Nameplates.Setup(Camera, _inputGate, _localizer);
+        Nameplates.Setup(Camera, _inputGate);
 
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
             _content.TextureCache, _rigTable, _itemTable, _refineEffectTable, _gemTable, _shipTable, _shipPartTable, Map.Grid,

@@ -91,7 +91,7 @@ public static class ThemeLoader
         {
             if (property.Name == "palette")
             {
-                Log.Error($"theme {id}: the palette group is not supported, give each colour as a hex value");
+                Log.Error($"theme {id}: the palette group is not supported, give each color as a hex value");
 
                 return null;
             }
@@ -397,7 +397,7 @@ public static class ThemeLoader
             {
                 var cycle = _resolving[start..];
 
-                Log.Error($"theme {theme.Id}: the colour keys reference each other: " +
+                Log.Error($"theme {theme.Id}: the color keys reference each other: " +
                     string.Join(" -> ", cycle.Append(key).Select(member => member.Name)));
 
                 cycle.ForEach(member => _resolved[member] = null);
@@ -454,8 +454,8 @@ public static class ThemeLoader
                 ColorKey target when IsData(key) && !IsData(target) =>
                     throw new FormatException($"a data. key references only data. keys, and {name} is not one"),
                 ColorKey target => Get(target),
-                not null => throw new FormatException($"{name} is not a colour key"),
-                null => throw new FormatException($"{name} is not a colour key")
+                not null => throw new FormatException($"{name} is not a color key"),
+                null => throw new FormatException($"{name} is not a color key")
             };
         }
 

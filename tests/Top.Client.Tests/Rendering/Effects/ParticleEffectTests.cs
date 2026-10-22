@@ -332,7 +332,7 @@ public class ParticleEffectTests
     }
 
     [Test]
-    public void A_continuous_particle_draws_at_the_size_and_colour_of_its_first_key_in_the_step_it_spawns()
+    public void A_continuous_particle_draws_at_the_size_and_color_of_its_first_key_in_the_step_it_spawns()
     {
         var color = new Color(1, 0.5f, 0.25f, 0.75f);
 
@@ -402,7 +402,7 @@ public class ParticleEffectTests
     }
 
     [Test]
-    public void A_particle_alpha_below_one_takes_the_place_of_the_model_effect_alpha_and_its_colour_does_not()
+    public void A_particle_alpha_below_one_takes_the_place_of_the_model_effect_alpha_and_its_color_does_not()
     {
         Start(Single(ModelEffect(Vector3.Zero, color: new Color(1, 0.5f, 0, 1))) with
         {
@@ -738,7 +738,7 @@ public class ParticleEffectTests
     }
 
     [Test]
-    public void A_decal_shows_on_the_ground_below_its_particle_with_the_size_and_colour_of_its_keys()
+    public void A_decal_shows_on_the_ground_below_its_particle_with_the_size_and_color_of_its_keys()
     {
         _manager.Terrain = new Plateau(2);
         Start(Decal(), new Vector3(1, 5, 3));

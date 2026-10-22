@@ -10,7 +10,7 @@ using Top.Logging;
 namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
-    /// Maps stoneinfo rows to gems: the name, the gem item, the colour its
+    /// Maps stoneinfo rows to gems: the name, the gem item, the color its
     /// name and socket show in, the refine glow class, the item types it can
     /// be socketed into, and the stat bonus per gem level that its hint
     /// function in scripts.lua gives. The hint text is a label such as

@@ -3,17 +3,15 @@
 [ext_resource type="Script" path="res://Features/Hud/FairyFrame.cs" id="1_frame"]
 [ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
-[ext_resource type="Script" path="res://Features/Hud/FairyOrbGlow.cs" id="4_orb_glow"]
 [ext_resource type="Script" path="res://Features/Hud/FairyGrowthBar.cs" id="5_growth_bar"]
 
-[node name="FairyFrame" type="Control" node_paths=PackedStringArray("OrbGlow", "Icon", "FullGrowthBackground", "StaminaBar", "GrowthBar", "LevelLabel", "Tip", "TipHeader")]
+[node name="FairyFrame" type="Control" node_paths=PackedStringArray("Icon", "FullGrowthBackground", "StaminaBar", "GrowthBar", "LevelLabel", "Tip", "TipHeader")]
 custom_minimum_size = Vector2(280, 28)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 280.0
 offset_bottom = 28.0
 script = ExtResource("1_frame")
-OrbGlow = NodePath("Row/Orb/Glow")
 Icon = NodePath("Row/Orb/Body/Icon")
 FullGrowthBackground = NodePath("FullGrowthBackground")
 StaminaBar = NodePath("Row/Bars/Stamina")
@@ -58,15 +56,6 @@ custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-
-[node name="Glow" type="Panel" parent="Row/Orb"]
-layout_mode = 0
-offset_left = -18.0
-offset_top = -18.0
-offset_right = 46.0
-offset_bottom = 46.0
-mouse_filter = 2
-script = ExtResource("4_orb_glow")
 
 [node name="Ring" type="Panel" parent="Row/Orb"]
 layout_mode = 0
@@ -164,7 +153,7 @@ text = "LV 0"
 [node name="StaminaLine" type="HBoxContainer" parent="Tip/Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Key" type="Label" parent="Tip/Lines/StaminaLine"]
 layout_mode = 2
@@ -181,7 +170,7 @@ text = "0 / 0"
 [node name="GrowthLine" type="HBoxContainer" parent="Tip/Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Key" type="Label" parent="Tip/Lines/GrowthLine"]
 layout_mode = 2

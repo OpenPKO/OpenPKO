@@ -6,7 +6,7 @@ using Top.Legacy.MindPower;
 namespace Top.Conversion.Effects
 {
     /// <summary>
-    /// The effect file forms of the original vector and colour values.
+    /// The effect file forms of the original vector and color values.
     /// </summary>
     internal static class EffectValues
     {

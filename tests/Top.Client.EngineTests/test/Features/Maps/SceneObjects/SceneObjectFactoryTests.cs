@@ -20,7 +20,7 @@ public class SceneObjectFactoryTests
     private const int Sound = 480;
 
     [TestCase]
-    public async Task A_point_light_scene_object_is_an_omni_light_with_the_colour_and_range_of_its_first_key()
+    public async Task A_point_light_scene_object_is_an_omni_light_with_the_color_and_range_of_its_first_key()
     {
         var content = TestContent.ServerContent;
         var factory = new SceneObjectFactory(await content.TableReader.ReadSceneObjects(), content.ModelFactory);
@@ -35,7 +35,7 @@ public class SceneObjectFactoryTests
     }
 
     [TestCase]
-    public async Task A_point_light_plays_the_colour_and_range_keys_of_its_animation_in_a_loop_that_ends_on_its_first_key()
+    public async Task A_point_light_plays_the_color_and_range_keys_of_its_animation_in_a_loop_that_ends_on_its_first_key()
     {
         var content = TestContent.ServerContent;
         var factory = new SceneObjectFactory(await content.TableReader.ReadSceneObjects(), content.ModelFactory);

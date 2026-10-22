@@ -126,9 +126,8 @@ theme_type_variation = &"HudPartyHealthBar"
 script = ExtResource("4_health_bar")
 
 [node name="ManaBar" type="Control" parent="Column"]
-custom_minimum_size = Vector2(171, 3)
+custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
-size_flags_horizontal = 0
 mouse_filter = 2
 theme_type_variation = &"HudPartyManaBar"
 script = ExtResource("3_bar")

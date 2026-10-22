@@ -63,7 +63,7 @@ public class EffectManagerTests
     }
 
     [Test]
-    public void A_sub_effect_stands_at_its_key_position_from_the_emitter_with_its_scale_and_colour()
+    public void A_sub_effect_stands_at_its_key_position_from_the_emitter_with_its_scale_and_color()
     {
         var emitter = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), new Vector3(10, 0, 0));
 

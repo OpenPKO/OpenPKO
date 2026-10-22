@@ -16,8 +16,6 @@ public partial class HealthBar : HudBar
 
     private Tween? _trailFollow;
 
-    private bool IsLow => Fraction <= LowTierFraction;
-
     protected override void OnFractionChanged()
     {
         _trailFollow?.Kill();
@@ -35,25 +33,17 @@ public partial class HealthBar : HudBar
         _trailFollow.TweenMethod(Callable.From<float>(MoveTrail), _trail, Fraction, TrailFollowSeconds);
     }
 
-    protected override void DrawUnderTrack(Vector2[] shape)
+    protected override void DrawFill()
     {
-        var width = Size.X * Mathf.Max(Fraction, _trail);
-
-        if (IsLow && width > 0f)
-        {
-            DrawStyleBox(GetThemeStylebox(HudBarStyle.GlowName), new Rect2(0f, 0f, width, Size.Y));
-        }
-    }
-
-    protected override void DrawFill(Vector2[] shape)
-    {
-        DrawSpan(shape, _trail, GetThemeColor(HudBarStyle.TrailName));
-        DrawSpan(shape, Fraction, GetThemeColor(SelectTierColor()));
+        DrawSpan(_trail, GetThemeColor(HudBarStyle.TrailName));
+        DrawSpan(Fraction, GetThemeColor(SelectTierColor()));
     }
 
     private StringName SelectTierColor()
     {
-        return Fraction > HighTierFraction ? HudBarStyle.HighName : IsLow ? HudBarStyle.LowName : HudBarStyle.MiddleName;
+        return Fraction > HighTierFraction ? HudBarStyle.HighName
+            : Fraction > LowTierFraction ? HudBarStyle.MiddleName
+            : HudBarStyle.LowName;
     }
 
     private void MoveTrail(float trail)

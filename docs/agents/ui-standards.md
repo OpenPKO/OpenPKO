@@ -43,16 +43,16 @@ from `IconCaptionButton`.
 
 ## Theme keys
 
-**DO** name a theme key `<part>.<role>[.<state>]`, for example `button.background.hover`. Data colours start with
+**DO** name a theme key `<part>.<role>[.<state>]`, for example `button.background.hover`. Data colors start with
 `data.`. All keys of one component share its part prefix.
 **DO** start a key for scenes with `scene.`, then use the same words as the key for windows, for example
 `scene.text.primary` next to `text.primary`, `scene.field.border` next to `field.border`.
 **DO** put the state last: `scene.row.border.selected`, not `scene.selection.border`.
 **DO** keep the description of a key in `ThemeRegistry.cs` the same as its use. When a component stops using a key or
 uses it for a different part, change the description in the same change.
-**DO** give a new colour key a value in the base theme (`Themes/base/theme.json`), usually a reference to the role key
+**DO** give a new color key a value in the base theme (`Themes/base/theme.json`), usually a reference to the role key
 that it shows, for example `control.border.hover` to `mix({ink}, {surface.window}, 0.26)`, and give no value for it in
-Navy. Give a value in Navy only when the design colour is different from every role. Each key that Navy must give is
+Navy. Give a value in Navy only when the design color is different from every role. Each key that Navy must give is
 one more key for each theme author.
 
 ## Names in general

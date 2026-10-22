@@ -190,7 +190,7 @@ public class EffectRendererTests
     }
 
     [TestCase]
-    public async Task A_decal_draws_as_a_godot_decal_with_its_texture_size_and_colour()
+    public async Task A_decal_draws_as_a_godot_decal_with_its_texture_size_and_color()
     {
         _renderer.Manager.Start(Shadow(BlendClass.Normal), new Transform3D(Basis.Identity, new Vector3(1, 0, 2)),
             loops: false);

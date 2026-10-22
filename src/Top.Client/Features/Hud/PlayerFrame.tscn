@@ -45,9 +45,9 @@ script = ExtResource("2_background")
 [node name="ExperienceRow" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 96.0
-offset_top = 78.0
+offset_top = 77.0
 offset_right = 416.0
-offset_bottom = 91.0
+offset_bottom = 90.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
@@ -205,7 +205,7 @@ theme_type_variation = &"HudTip"
 [node name="Line" type="HBoxContainer" parent="Column/HealthBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Key" type="Label" parent="Column/HealthBar/Tip/Line"]
 layout_mode = 2
@@ -219,9 +219,8 @@ theme_type_variation = &"HudTipText"
 text = "0 / 0"
 
 [node name="ManaBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
-custom_minimum_size = Vector2(250, 5)
+custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-size_flags_horizontal = 0
 theme_type_variation = &"HudManaBar"
 script = ExtResource("3_bar")
 Tip = NodePath("Tip")
@@ -243,7 +242,7 @@ theme_type_variation = &"HudTip"
 [node name="Line" type="HBoxContainer" parent="Column/ManaBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Key" type="Label" parent="Column/ManaBar/Tip/Line"]
 layout_mode = 2

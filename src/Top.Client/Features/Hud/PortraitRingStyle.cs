@@ -46,6 +46,7 @@ public static class PortraitRingStyle
     {
         var accent = context.Get(ThemeRegistry.HudAccent);
         var halo = context.Get(ThemeRegistry.HudPortraitHalo);
+        var haloLeader = context.Get(ThemeRegistry.HudPortraitHaloLeader);
         var shadow = context.Get(ThemeRegistry.HudShadow);
 
         foreach (var geometry in Geometries)
@@ -59,7 +60,7 @@ public static class PortraitRingStyle
             AddPanel(theme, normal.Halo, null,
                 CreateHalo(geometry, shape, ScaleOpacity(halo, geometry), haloShadow));
             AddPanel(theme, leader.Halo, normal.Halo,
-                CreateHalo(geometry, shape, ScaleOpacity(new Color(accent, halo.A), geometry), haloShadow));
+                CreateHalo(geometry, shape, ScaleOpacity(haloLeader, geometry), haloShadow));
             AddPanel(theme, dead.Halo, normal.Halo,
                 CreateHalo(geometry, shape, Colors.Transparent, haloShadow));
 

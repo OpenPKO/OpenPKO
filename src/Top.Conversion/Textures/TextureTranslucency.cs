@@ -35,7 +35,7 @@ namespace Top.Conversion.Textures
             {
                 if (decoded.ColorKey != stage.ColorKeyType)
                 {
-                    Log.Warning($"texture '{stage.FileName}' is converted with colour key " +
+                    Log.Warning($"texture '{stage.FileName}' is converted with color key " +
                                 $"{decoded.ColorKey}, not {stage.ColorKeyType}");
                 }
             }

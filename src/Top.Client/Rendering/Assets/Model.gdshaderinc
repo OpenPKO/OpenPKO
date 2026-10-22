@@ -4,8 +4,8 @@
 //   TOP_ALPHA_TEST   cut fragments whose texture alpha is under alpha_cutoff
 //   TOP_OPAQUE       the variant stays in Godot's opaque pipeline
 //   TOP_UNLIT        the variant declares unshaded, so lighting is skipped
-//   TOP_SRC_ONE      the source colour enters the blend unscaled
-//   TOP_SRC_COLOR    the source colour enters the blend scaled by itself
+//   TOP_SRC_ONE      the source color enters the blend unscaled
+//   TOP_SRC_COLOR    the source color enters the blend scaled by itself
 //   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB
 //   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform
 //   TOP_UV_SCROLL    the texture offset loops from (0, 0) to (1, 1) from uv_scroll_start

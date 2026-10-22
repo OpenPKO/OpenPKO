@@ -1,7 +1,4 @@
 {
-  "characters.nameplate.guild": "{name}({motto})",
-  "characters.nameplate.monster-level": "Lv{level} {name}",
-  "characters.nameplate.unknown-level": "??? {name}",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "common.ok": "OK",

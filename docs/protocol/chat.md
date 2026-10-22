@@ -46,7 +46,7 @@
   - Else `:368-370`: the Lua function `HandleChat` (`server/GameServer/Addons/chathandler.lua:15`) runs. It takes a
     line that starts with `/` as a script command: it answers with a notice and drops the line. `:371-375`: on a
     blind-chaos map a PK player gets a system message, and the line is dropped.
-  - Else `:377-382`: `CMD_MC_SAY` (501) with the speaker's world id, the text and the chat colour goes to the
+  - Else `:377-382`: `CMD_MC_SAY` (501) with the speaker's world id, the text and the chat color goes to the
     eyeshot.
 
 **Client**

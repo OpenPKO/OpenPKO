@@ -367,7 +367,7 @@ public class ParticleEffectLibraryTests
     }
 
     [Test]
-    public async Task A_strip_reads_its_dummies_samples_interval_life_colour_and_draw_key()
+    public async Task A_strip_reads_its_dummies_samples_interval_life_color_and_draw_key()
     {
         AddStrips(Strip);
 

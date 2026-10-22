@@ -139,7 +139,7 @@ public class StripTests
     }
 
     [Test]
-    public void The_alpha_of_a_sample_falls_from_one_to_zero_over_the_life_and_its_colour_stays()
+    public void The_alpha_of_a_sample_falls_from_one_to_zero_over_the_life_and_its_color_stays()
     {
         Start();
 

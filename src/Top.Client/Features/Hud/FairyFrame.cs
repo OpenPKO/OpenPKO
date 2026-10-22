@@ -29,8 +29,6 @@ public partial class FairyFrame : Control
 
     private string? _iconPath;
 
-    [Export] public FairyOrbGlow OrbGlow { get; set; } = null!;
-
     [Export] public TextureRect Icon { get; set; } = null!;
 
     [Export] public Control FullGrowthBackground { get; set; } = null!;
@@ -160,7 +158,6 @@ public partial class FairyFrame : Control
         _isBlinkLit = false;
         _blinkElapsed = 0.0;
 
-        OrbGlow.IsFull = isFull;
         FullGrowthBackground.Visible = isFull;
 
         SetProcess(isFull);

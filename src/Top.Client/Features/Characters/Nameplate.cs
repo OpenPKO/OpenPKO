@@ -1,19 +1,23 @@
-using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
 using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
 
 public partial class Nameplate : Control
 {
-    private const int MonsterLevelGate = 10;
+    private const int HighestLevelDifference = 7;
 
-    private const float HalfHealth = 0.5f;
+    private const int HigherLevelDifference = 5;
+
+    private const int HighLevelDifference = 3;
+
+    private const int EvenLevelDifference = -2;
+
+    private const int LowLevelDifference = -4;
+
+    private const int LowerLevelDifference = -6;
 
     private static readonly StringName FontColorName = "font_color";
-
-    private Localizer _localizer = null!;
 
     private Node3D _target = null!;
 
@@ -22,6 +26,14 @@ public partial class Nameplate : Control
     private CharacterState _character = null!;
 
     private NameplateRule _rule;
+
+    private NameplateRelation _relation;
+
+    private StringName? _nameColor;
+
+    private bool? _isTeamLookShown;
+
+    private bool _isLeaderShown;
 
     private float _healthFraction;
 
@@ -32,15 +44,15 @@ public partial class Nameplate : Control
 
     private int _zIndex;
 
-    [Export] public Label NameLabel { get; set; } = null!;
+    [Export] public Control GuildLine { get; set; } = null!;
+
+    [Export] public Control LeaderMark { get; set; } = null!;
 
     [Export] public Label GuildLabel { get; set; } = null!;
 
-    [Export] public Label HealthLabel { get; set; } = null!;
+    [Export] public Label NameLabel { get; set; } = null!;
 
-    [Export] public Control HealthBar { get; set; } = null!;
-
-    [Export] public ColorRect HealthFill { get; set; } = null!;
+    [Export] public NameplateBarGroup BarGroup { get; set; } = null!;
 
     public bool HasParts { get; private set; }
 
@@ -57,10 +69,10 @@ public partial class Nameplate : Control
 
     public Vector3 HeadPosition => _target.ToGlobal(_headOffset);
 
-    public void Setup(Localizer localizer, Node3D target, float height, CharacterState character,
-        NameplateRule rule)
+    private bool IsTeamLook => _relation is NameplateRelation.Own or NameplateRelation.Team;
+
+    public void Setup(Node3D target, float height, CharacterState character, NameplateRule rule)
     {
-        _localizer = localizer;
         _target = target;
         _headOffset = Vector3.Up * height;
         _rule = rule;
@@ -68,21 +80,11 @@ public partial class Nameplate : Control
         ChangeCharacter(character);
     }
 
-    public override void _EnterTree()
-    {
-        _localizer.LanguageChanged += ShowTexts;
-    }
-
-    public override void _ExitTree()
-    {
-        _localizer.LanguageChanged -= ShowTexts;
-    }
-
     public override void _Notification(int what)
     {
-        if (what == NotificationThemeChanged)
+        if (what == NotificationThemeChanged && _nameColor != null)
         {
-            ShowHealthColor();
+            NameLabel.AddThemeColorOverride(FontColorName, NameLabel.GetThemeColor(_nameColor, NameplateStyle.Text));
         }
     }
 
@@ -90,34 +92,28 @@ public partial class Nameplate : Control
     {
         _character = character;
 
-        // TODO: follow the player's level changes too; the monster level gate reads the player state of the setup or
-        // of the last team leader change.
-        ShowTexts();
-
         var maxHealth = Mathf.Max(character.MaxHealth, 0);
         var health = Mathf.Clamp(character.Health, 0, maxHealth);
-        var barSize = HealthBar.CustomMinimumSize;
+        var maxMana = Mathf.Max(character.MaxMana, 0);
+        var mana = Mathf.Clamp(character.Mana, 0, maxMana);
+
         _healthFraction = maxHealth > 0 ? (float)health / maxHealth : 0f;
 
-        HealthLabel.Text = $"{health}/{maxHealth}";
-        HealthFill.Size = new Vector2(barSize.X * _healthFraction, barSize.Y);
-        ShowHealthColor();
+        // TODO: an NPC shows its function on the guild line, when the client has it.
+        NameLabel.Text = character.Name;
+        GuildLabel.Text = character.GuildName;
 
-        Arrange();
+        BarGroup.ShowLevel(character.Level);
+        BarGroup.ShowAmounts(_healthFraction, maxMana > 0 ? (float)mana / maxMana : 0f);
+
+        ShowRelation();
     }
 
     public void ChangeRule(NameplateRule rule)
     {
-        var isPlayerChanged = !ReferenceEquals(rule.Player, _rule.Player);
-
         _rule = rule;
 
-        if (isPlayerChanged)
-        {
-            ShowTexts();
-        }
-
-        Arrange();
+        ShowRelation();
     }
 
     public void MoveTo(Vector2 point, int zIndex)
@@ -138,6 +134,20 @@ public partial class Nameplate : Control
         ShowOnScreen(false);
     }
 
+    private static StringName? SelectLevelColor(int difference)
+    {
+        return difference switch
+        {
+            >= HighestLevelDifference => NameplateStyle.LevelHighestName,
+            >= HigherLevelDifference => NameplateStyle.LevelHigherName,
+            >= HighLevelDifference => NameplateStyle.LevelHighName,
+            >= EvenLevelDifference => null,
+            >= LowLevelDifference => NameplateStyle.LevelLowName,
+            >= LowerLevelDifference => NameplateStyle.LevelLowerName,
+            _ => NameplateStyle.LevelLowestName
+        };
+    }
+
     private void ShowOnScreen(bool isOnScreen)
     {
         if (isOnScreen == _isOnScreen)
@@ -149,70 +159,76 @@ public partial class Nameplate : Control
         Visible = isOnScreen;
     }
 
-    private void ShowTexts()
+    private void ShowRelation()
     {
-        NameLabel.Text = ToNameText(_character, _rule.Player.Level);
-        GuildLabel.Text = ToGuildText(_character);
-    }
+        _relation = _rule.RelationOf(_character);
 
-    private string ToNameText(CharacterState character, int playerLevel)
-    {
-        if (character.ControlType != CharacterControlType.Monster)
+        var isLeader = IsTeamLook && NameplateRule.IsTeamLeader(_character);
+
+        if (IsTeamLook != _isTeamLookShown)
         {
-            return character.Name;
+            _isTeamLookShown = IsTeamLook;
+
+            GuildLabel.ThemeTypeVariation = IsTeamLook ? NameplateStyle.TeamGuildText : NameplateStyle.GuildText;
+            GuildLabel.Uppercase = !IsTeamLook;
         }
 
-        return character.Level - playerLevel <= MonsterLevelGate
-            ? _localizer.Text("characters.nameplate.monster-level",
-                new Dictionary<string, object> { ["level"] = character.Level, ["name"] = character.Name })
-            : _localizer.Text("characters.nameplate.unknown-level",
-                new Dictionary<string, object> { ["name"] = character.Name });
-    }
-
-    private string ToGuildText(CharacterState character)
-    {
-        if (character.GuildName.Length == 0)
+        if (isLeader != _isLeaderShown)
         {
-            return string.Empty;
+            _isLeaderShown = isLeader;
+            LeaderMark.Visible = isLeader;
         }
 
-        // TODO: the retheme lane draws the guild leader flag, texture/ui/guildflag.tga, left of the guild line.
-        return character.GuildMotto.Length > 0
-            ? _localizer.Text("characters.nameplate.guild",
-                new Dictionary<string, object> { ["name"] = character.GuildName, ["motto"] = character.GuildMotto })
-            : character.GuildName;
+        BarGroup.ShowRelation(_relation, isLeader);
+
+        ShowNameColor();
+        Arrange();
     }
 
-    private Color MeasureHealthColor()
+    // TODO: follow the player's level changes too; the monster name color reads the player state of the setup or
+    // of the last team leader change.
+    private StringName? SelectNameColor()
     {
-        var middle = GetThemeColor(NameplateStyle.MiddleName, NameplateStyle.Bar);
-
-        return _healthFraction > HalfHealth
-            ? middle.Lerp(GetThemeColor(NameplateStyle.HighName, NameplateStyle.Bar),
-                (_healthFraction - HalfHealth) / HalfHealth)
-            : GetThemeColor(NameplateStyle.LowName, NameplateStyle.Bar).Lerp(middle, _healthFraction / HalfHealth);
+        return _relation switch
+        {
+            NameplateRelation.Team => NameplateStyle.TeamName,
+            NameplateRelation.Npc => NameplateStyle.NpcName,
+            NameplateRelation.Monster => SelectLevelColor(_character.Level - _rule.Player.Level),
+            _ => null
+        };
     }
 
-    private void ShowHealthColor()
+    private void ShowNameColor()
     {
-        var color = MeasureHealthColor();
+        var nameColor = SelectNameColor();
 
-        HealthLabel.AddThemeColorOverride(FontColorName, color);
-        HealthFill.Color = color;
+        if (nameColor == _nameColor)
+        {
+            return;
+        }
+
+        _nameColor = nameColor;
+
+        if (nameColor != null)
+        {
+            NameLabel.AddThemeColorOverride(FontColorName, NameLabel.GetThemeColor(nameColor, NameplateStyle.Text));
+        }
+        else
+        {
+            NameLabel.RemoveThemeColorOverride(FontColorName);
+        }
     }
 
     private void Arrange()
     {
-        var showsName = _rule.ShowsName(_character);
-        var showsBar = _rule.ShowsHealth(_character) && _healthFraction > 0f;
+        var shouldShowName = _rule.ShouldShowName(_character);
+        var shouldShowBarGroup = _rule.ShouldShowHealth(_character) && _healthFraction > 0f;
 
-        HealthBar.Visible = showsBar;
-        HealthLabel.Visible = showsBar;
-        GuildLabel.Visible = showsName && _character.GuildName.Length > 0;
-        // TODO: the retheme lane draws the team leader flag, the original's GetLeaderPic, over a leader's name.
-        NameLabel.Visible = showsName;
+        GuildLine.Visible = shouldShowName && _character.GuildName.Length > 0;
+        NameLabel.Visible = shouldShowName;
+        BarGroup.Visible = shouldShowBarGroup;
 
-        HasParts = _isBodyShown && (showsName || showsBar);
+        HasParts = _isBodyShown && (shouldShowName || shouldShowBarGroup);
 
         if (!HasParts)
         {

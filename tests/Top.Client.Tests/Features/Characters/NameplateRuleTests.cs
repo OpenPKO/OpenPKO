@@ -23,7 +23,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false);
             var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
 
-            Assert.That(rule.ShowsName(npc), Is.True);
+            Assert.That(rule.ShouldShowName(npc), Is.True);
         }
 
         [Test]
@@ -31,8 +31,8 @@ namespace Top.Client.Tests.Features.Characters
         {
             var rule = new NameplateRule(Player, false, false);
 
-            Assert.That(rule.ShowsName(Player), Is.True);
-            Assert.That(rule.ShowsHealth(Player), Is.True);
+            Assert.That(rule.ShouldShowName(Player), Is.True);
+            Assert.That(rule.ShouldShowHealth(Player), Is.True);
         }
 
         [TestCase(CharacterControlType.Player)]
@@ -42,8 +42,8 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false);
             var other = CreateCharacter(OtherWorldId, controlType);
 
-            Assert.That(rule.ShowsName(other), Is.False);
-            Assert.That(rule.ShowsHealth(other), Is.False);
+            Assert.That(rule.ShouldShowName(other), Is.False);
+            Assert.That(rule.ShouldShowHealth(other), Is.False);
         }
 
         [TestCase(CharacterControlType.Player)]
@@ -54,8 +54,8 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, true, false);
             var other = CreateCharacter(OtherWorldId, controlType);
 
-            Assert.That(rule.ShowsName(other), Is.True);
-            Assert.That(rule.ShowsName(Player), Is.True);
+            Assert.That(rule.ShouldShowName(other), Is.True);
+            Assert.That(rule.ShouldShowName(Player), Is.True);
         }
 
         [TestCase(CharacterControlType.Player, true)]
@@ -67,7 +67,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, true, false);
             var other = CreateCharacter(OtherWorldId, controlType);
 
-            Assert.That(rule.ShowsHealth(other), Is.EqualTo(isBarred));
+            Assert.That(rule.ShouldShowHealth(other), Is.EqualTo(isBarred));
         }
 
         [Test]
@@ -76,8 +76,8 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, true);
             var leader = CreateCharacter(LeaderWorldId, CharacterControlType.Player, LeaderWorldId);
 
-            Assert.That(rule.ShowsName(leader), Is.True);
-            Assert.That(rule.ShowsHealth(leader), Is.True);
+            Assert.That(rule.ShouldShowName(leader), Is.True);
+            Assert.That(rule.ShouldShowHealth(leader), Is.True);
         }
 
         [Test]
@@ -87,10 +87,10 @@ namespace Top.Client.Tests.Features.Characters
             var member = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
             var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
 
-            Assert.That(rule.ShowsName(member), Is.False);
-            Assert.That(rule.ShowsName(npc), Is.False);
-            Assert.That(rule.ShowsName(Player), Is.False);
-            Assert.That(rule.ShowsHealth(Player), Is.False);
+            Assert.That(rule.ShouldShowName(member), Is.False);
+            Assert.That(rule.ShouldShowName(npc), Is.False);
+            Assert.That(rule.ShouldShowName(Player), Is.False);
+            Assert.That(rule.ShouldShowHealth(Player), Is.False);
         }
 
         [Test]
@@ -100,8 +100,8 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(player, false, false);
             var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
 
-            Assert.That(rule.ShowsName(teamMate), Is.True);
-            Assert.That(rule.ShowsHealth(teamMate), Is.True);
+            Assert.That(rule.ShouldShowName(teamMate), Is.True);
+            Assert.That(rule.ShouldShowHealth(teamMate), Is.True);
         }
 
         [Test]
@@ -112,10 +112,53 @@ namespace Top.Client.Tests.Features.Characters
             var stranger = CreateCharacter(6, CharacterControlType.Player, 6);
             var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
 
-            Assert.That(rule.ShowsName(stranger), Is.False);
-            Assert.That(rule.ShowsHealth(stranger), Is.False);
-            Assert.That(rule.ShowsName(npc), Is.True);
-            Assert.That(rule.ShowsHealth(npc), Is.False);
+            Assert.That(rule.ShouldShowName(stranger), Is.False);
+            Assert.That(rule.ShouldShowHealth(stranger), Is.False);
+            Assert.That(rule.ShouldShowName(npc), Is.True);
+            Assert.That(rule.ShouldShowHealth(npc), Is.False);
+        }
+
+        [Test]
+        public void The_players_own_character_has_the_own_relation_in_a_team()
+        {
+            var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId);
+            var rule = new NameplateRule(player, false, false);
+
+            Assert.That(rule.RelationOf(player), Is.EqualTo(NameplateRelation.Own));
+        }
+
+        [Test]
+        public void A_team_mate_has_the_team_relation()
+        {
+            var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId);
+            var rule = new NameplateRule(player, false, false);
+            var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
+
+            Assert.That(rule.RelationOf(teamMate), Is.EqualTo(NameplateRelation.Team));
+        }
+
+        [TestCase(CharacterControlType.Player, NameplateRelation.Player)]
+        [TestCase(CharacterControlType.Npc, NameplateRelation.Npc)]
+        [TestCase(CharacterControlType.Monster, NameplateRelation.Monster)]
+        [TestCase(CharacterControlType.PlayerPet, NameplateRelation.Player)]
+        public void A_character_outside_the_team_has_the_relation_of_its_control_type(
+            CharacterControlType controlType, NameplateRelation relation)
+        {
+            var rule = new NameplateRule(Player, false, false);
+            var other = CreateCharacter(OtherWorldId, controlType);
+
+            Assert.That(rule.RelationOf(other), Is.EqualTo(relation));
+        }
+
+        [Test]
+        public void Only_the_character_with_its_own_team_leader_id_is_a_team_leader()
+        {
+            var leader = CreateCharacter(LeaderWorldId, CharacterControlType.Player, LeaderWorldId);
+            var member = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
+
+            Assert.That(NameplateRule.IsTeamLeader(leader), Is.True);
+            Assert.That(NameplateRule.IsTeamLeader(member), Is.False);
+            Assert.That(NameplateRule.IsTeamLeader(Player), Is.False);
         }
 
         private static CharacterState CreateCharacter(uint worldId, CharacterControlType controlType,

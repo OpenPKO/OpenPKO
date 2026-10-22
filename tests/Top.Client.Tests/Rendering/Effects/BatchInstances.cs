@@ -4,7 +4,7 @@ using Top.Client.Rendering.Effects;
 namespace Top.Client.Tests.Rendering.Effects;
 
 /// <summary>
-/// Reads the instances of a batch from the MultiMesh buffer layout: a 3 x 4 transform by rows, the colour, then the
+/// Reads the instances of a batch from the MultiMesh buffer layout: a 3 x 4 transform by rows, the color, then the
 /// custom data.
 /// </summary>
 internal static class BatchInstances

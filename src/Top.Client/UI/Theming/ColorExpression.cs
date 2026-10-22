@@ -51,7 +51,7 @@ public static class ColorExpression
 
                 var hex = text[start.._position];
 
-                return hex.Length is 7 or 9 ? Color.FromHtml(hex) : throw CreateError($"{hex} is not a hex colour");
+                return hex.Length is 7 or 9 ? Color.FromHtml(hex) : throw CreateError($"{hex} is not a hex color");
             }
 
             var nameStart = _position;
@@ -71,7 +71,7 @@ public static class ColorExpression
                 "mix" => Mix(ReadColor(), ReadColorArgument(), ReadFractionArgument()),
                 "lighten" => OkLab.AddLightness(ReadColor(), ReadNumberArgument()),
                 "darken" => OkLab.AddLightness(ReadColor(), -ReadNumberArgument()),
-                _ => throw CreateError($"\"{function}\" is not a colour function: alpha, mix, lighten or darken")
+                _ => throw CreateError($"\"{function}\" is not a color function: alpha, mix, lighten or darken")
             };
 
             Expect(')');
@@ -106,7 +106,7 @@ public static class ColorExpression
 
             if (_position < text.Length)
             {
-                throw CreateError($"\"{text[_position..]}\" is not expected after the colour");
+                throw CreateError($"\"{text[_position..]}\" is not expected after the color");
             }
         }
 

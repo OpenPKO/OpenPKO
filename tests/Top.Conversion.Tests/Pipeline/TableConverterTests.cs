@@ -640,7 +640,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(((AmbientLightEntry)entries[2]).Color, Is.EqualTo(new Rgb(10, 20, 30)));
             Assert.That(((FogEntry)entries[3]).Color, Is.EqualTo(new Rgb(1, 2, 3)));
             Assert.That(EmittedJson("scene-objects.json").Select(entry => (string)entry["color"]),
-                Is.EqualTo(new[] { null, "#FF8000", "#0A141E", "#010203", null }), "table colours are hex strings");
+                Is.EqualTo(new[] { null, "#FF8000", "#0A141E", "#010203", null }), "table colors are hex strings");
 
             var emitted = (SoundEntry)entries[4];
 
@@ -2220,7 +2220,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_gem_emits_its_name_its_item_its_colour_its_glow_class_and_its_bonus_per_level()
+        public void A_gem_emits_its_name_its_item_its_color_its_glow_class_and_its_bonus_per_level()
         {
             Run(Converter(), "gems");
 

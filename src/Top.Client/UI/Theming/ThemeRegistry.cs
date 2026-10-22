@@ -7,11 +7,11 @@ public static class ThemeRegistry
 {
     public static readonly ColorKey Ink = new(
         "ink",
-        "Colour of text and icons on windows. The text steps are this colour in different alphas.");
+        "Color of text and icons on windows. The text steps are this color in different alphas.");
 
     public static readonly ColorKey SurfaceWindow = new(
         "surface.window",
-        "Background of windows, for example the inventory. Borders on windows mix ink into this colour.");
+        "Background of windows, for example the inventory. Borders on windows mix ink into this color.");
 
     public static readonly ColorKey SurfaceField = new(
         "surface.field",
@@ -23,7 +23,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey Shadow = new(
         "shadow",
-        "Colour of shadows under windows and of the scrim. The shadow keys are this colour in different alphas.");
+        "Color of shadows under windows and of the scrim. The shadow keys are this color in different alphas.");
 
     public static readonly ColorKey StatusError = new(
         "status.error",
@@ -39,19 +39,19 @@ public static class ThemeRegistry
 
     public static readonly ColorKey OverlayInk = new(
         "overlay.ink",
-        "Colour of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this colour in different alphas.");
+        "Color of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this color in different alphas.");
 
     public static readonly ColorKey OverlayShade = new(
         "overlay.shade",
-        "Dark colour of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this colour in different alphas.");
+        "Dark color of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this color in different alphas.");
 
     public static readonly ColorKey OverlayAccent = new(
         "overlay.accent",
-        "Accent colour over the 3D world and on scenes, for example the border of a selected row, the border of a toast and the progress bar of the loading screen.");
+        "Accent color over the 3D world and on scenes, for example the border of a selected row, the border of a toast and the progress bar of the loading screen.");
 
     public static readonly ColorKey OverlayDanger = new(
         "overlay.danger",
-        "Colour of a destructive action on scenes, for example the text and the border of a Delete button.");
+        "Color of a destructive action on scenes, for example the text and the border of a Delete button.");
 
     public static readonly ColorKey BorderFaint = new(
         "border.faint",
@@ -247,11 +247,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WindowShadowColor = new(
         "window.shadow",
-        "Colour of the shadow under windows, for example the inventory.");
+        "Color of the shadow under windows, for example the inventory.");
 
     public static readonly ColorKey ModalShadowColor = new(
         "modal.shadow",
-        "Colour of the shadow under a popup that blocks the screen, for example a confirm popup.");
+        "Color of the shadow under a popup that blocks the screen, for example a confirm popup.");
 
     public static readonly ColorKey Scrim = new(
         "scrim",
@@ -263,7 +263,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey RaisedShadowColor = new(
         "raised.shadow",
-        "Colour of the shadow under controls that stand above a scene background, for example a primary button on a scene.");
+        "Color of the shadow under controls that stand above a scene background, for example a primary button on a scene.");
 
     public static readonly ColorKey ControlBackgroundToggled = new(
         "control.background.toggled",
@@ -279,7 +279,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey DropdownShadowColor = new(
         "dropdown.shadow",
-        "Colour of the shadow under a dropdown menu.");
+        "Color of the shadow under a dropdown menu.");
 
     public static readonly ColorKey SceneTextPrimary = new(
         "scene.text.primary",
@@ -371,7 +371,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SelectionMarkShadowColor = new(
         "selection-mark.shadow",
-        "Colour of the glow around the selection mark of a menu item.");
+        "Color of the glow around the selection mark of a menu item.");
 
     public static readonly ColorKey SceneTextError = new(
         "scene.text.error",
@@ -431,47 +431,67 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneTextShadowColor = new(
         "scene.text.shadow",
-        "Colour of the shadow under large text on scenes, for example the step titles and the wordmark.");
+        "Color of the shadow under large text on scenes, for example the step titles and the wordmark.");
 
     public static readonly ColorKey SceneTextSmallShadowColor = new(
         "scene.text.shadow.small",
-        "Colour of the shadow under small text on scenes, for example the server line and an error line.");
+        "Color of the shadow under small text on scenes, for example the server line and an error line.");
 
-    public static readonly ColorKey WorldText = new(
-        "world.text",
-        "Text over the 3D world, for example the name of a character on its nameplate.");
+    public static readonly ColorKey WorldTextTeam = new(
+        "world.text.team",
+        "Name of a team member on a nameplate.");
 
-    public static readonly ColorKey WorldTextOutline = new(
-        "world.text.outline",
-        "Outline of text over the 3D world. It keeps the text readable over any ground.");
+    public static readonly ColorKey WorldTextNpc = new(
+        "world.text.npc",
+        "Name of an NPC on a nameplate.");
 
-    public static readonly ColorKey WorldTextGuild = new(
-        "world.text.guild",
-        "Guild name and motto on a nameplate.");
-
-    public static readonly ColorKey WorldBarBackground = new(
-        "world.bar.background",
-        "Empty part of a bar over the 3D world, for example the health bar on a nameplate.");
+    public static readonly ColorKey WorldBarBorder = new(
+        "world.bar.border",
+        "Dark edge around the bars of a nameplate, the plate under its health bar and the shadow of the team leader crown.");
 
     public static readonly ColorKey HealthHigh = new(
         "data.health.high",
-        "Health bar at more than half health on the HUD, and at full health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health.");
+        "Health bar at more than half health on the HUD and on a nameplate.");
 
     public static readonly ColorKey HealthMiddle = new(
         "data.health.middle",
-        "Health bar at half health or less on the HUD, and at half health on a nameplate.");
+        "Health bar at half health or less on the HUD and on a nameplate.");
 
     public static readonly ColorKey HealthLow = new(
         "data.health.low",
-        "Health bar at low health on the HUD, the text DEAD, and the health bar at no health on a nameplate. On a nameplate the colour changes gradually to data.health.middle at half health.");
+        "Health bar at low health on the HUD and on a nameplate, the health bar of a monster on a nameplate, the text DEAD and the jewel of the team leader crown.");
+
+    public static readonly ColorKey LevelHighest = new(
+        "data.level.highest",
+        "Name of a monster on a nameplate at 7 or more levels over the player.");
+
+    public static readonly ColorKey LevelHigher = new(
+        "data.level.higher",
+        "Name of a monster on a nameplate at 5 or 6 levels over the player.");
+
+    public static readonly ColorKey LevelHigh = new(
+        "data.level.high",
+        "Name of a monster on a nameplate at 3 or 4 levels over the player.");
+
+    public static readonly ColorKey LevelLow = new(
+        "data.level.low",
+        "Name of a monster on a nameplate at 3 or 4 levels under the player.");
+
+    public static readonly ColorKey LevelLower = new(
+        "data.level.lower",
+        "Name of a monster on a nameplate at 5 or 6 levels under the player.");
+
+    public static readonly ColorKey LevelLowest = new(
+        "data.level.lowest",
+        "Name of a monster on a nameplate at 7 or more levels under the player.");
 
     public static readonly ColorKey HudText = new(
         "hud.text",
-        "Main text of the HUD: names, health numbers and the text of tips.");
+        "Main text of the HUD: names, health numbers and the text of tips. Also the name and the level on a nameplate.");
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
-        "Shadow under HUD text, so that it stays readable over the 3D world.");
+        "Shadow under HUD text and nameplate text, so that it stays readable over the 3D world.");
 
     public static readonly ColorKey HudTextDead = new(
         "hud.text.dead",
@@ -507,11 +527,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudFrameBackground = new(
         "hud.frame.background",
-        "Colour of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right.");
+        "Color of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
-        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite.");
+        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate.");
 
     public static readonly ColorKey HudAccentHover = new(
         "hud.accent.hover",
@@ -523,15 +543,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudShadow = new(
         "hud.shadow",
-        "Shadow under the portrait ring and under an invite card.");
+        "Shadow under the portrait ring, under the level circle of a nameplate and under an invite card.");
 
     public static readonly ColorKey HudPortraitBackground = new(
         "hud.portrait.background",
-        "Disc behind a portrait, and the level hexagon.");
+        "Disc behind a portrait, the level hexagon and the level circle of a nameplate.");
 
     public static readonly ColorKey HudPortraitBorder = new(
         "hud.portrait.border",
-        "Border of the portrait disc and of the level hexagon.");
+        "Border of the portrait disc, of the level hexagon and of the level circle of a nameplate.");
 
     public static readonly ColorKey HudPortraitBackgroundDead = new(
         "hud.portrait.background.dead",
@@ -543,11 +563,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudPortraitHalo = new(
         "hud.portrait.halo",
-        "Halo around a portrait. A party leader has the colour hud.accent with the alpha of this colour.");
+        "Halo around a portrait and around the level circle of a nameplate.");
+
+    public static readonly ColorKey HudPortraitHaloLeader = new(
+        "hud.portrait.halo.leader",
+        "Halo around the portrait of a party leader and around the level circle of the team leader on a nameplate.");
 
     public static readonly ColorKey HudBarTrack = new(
         "hud.bar.track",
-        "Empty part of a bar of the HUD.");
+        "Empty part of a bar of the HUD and of a nameplate.");
 
     public static readonly ColorKey HudBarTrackExperience = new(
         "hud.bar.track.experience",
@@ -611,15 +635,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudBarTrail = new(
         "hud.bar.trail",
-        "Part of the health bar that the character has just lost.");
-
-    public static readonly ColorKey HudBarGlow = new(
-        "hud.bar.glow",
-        "Glow under the health bar of the HUD at low health.");
+        "Part of the health bar of the HUD or of a nameplate that the character has just lost.");
 
     public static readonly ColorKey Mana = new(
         "data.mana",
-        "Mana bar of the HUD.");
+        "Mana bar of the HUD and of a nameplate.");
 
     public static readonly ColorKey Experience = new(
         "data.experience",
@@ -699,7 +719,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemCellCountShadowColor = new(
         "item-cell.count.shadow",
-        "Colour of the shadow under the stack count of an item cell.");
+        "Color of the shadow under the stack count of an item cell.");
 
     public static readonly ColorKey ItemCellTintFaded = new(
         "item-cell.tint.faded",
@@ -759,7 +779,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipSocketBonus = new(
         "item-tooltip.socket.bonus",
-        "Bonus of a gem in a socket, in an item tooltip. The gem name uses the colour of the gem.");
+        "Bonus of a gem in a socket, in an item tooltip. The gem name uses the color of the gem.");
 
     public static readonly ColorKey ItemTooltipSocketRing = new(
         "item-tooltip.socket.ring",
@@ -859,7 +879,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FairyGrowthFull = new(
         "data.fairy.growth.full",
-        "Growth bar, background and glow of the fairy in the HUD when growth is full, and the growth row in the tooltip of a fairy.");
+        "Growth bar and background of the fairy in the HUD when growth is full, and the growth row in the tooltip of a fairy.");
 
     public static readonly ColorKey ZoneSafe = new(
         "data.zone.safe",
@@ -899,7 +919,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LoadingTextZone = new(
         "loading.text.zone",
-        "Base colour of the zone type word on the loading screen. The City and Field words use the data.zone colours.");
+        "Base color of the zone type word on the loading screen. The City and Field words use the data.zone colors.");
 
     public static readonly ColorKey ZoneBannerBackground = new(
         "zone-banner.background",
@@ -940,11 +960,6 @@ public static class ThemeRegistry
         "display",
         "The wordmark, the titles of scene steps, for example Security code, and the destination name on the loading screen. A wider face can overflow fixed slots.",
         [FontWeight.Bold, FontWeight.ExtraBold]);
-
-    public static readonly FontKey World = new(
-        "world",
-        "Text over the 3D world, for example the names on nameplates. A wider face can overflow fixed slots.",
-        [FontWeight.Regular]);
 
     public static readonly ShapeKey ToastRadius = new(
         "radius.toast",
@@ -1149,15 +1164,16 @@ public static class ThemeRegistry
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
         SceneTextShadowColor, SceneTextSmallShadowColor,
-        WorldText, WorldTextOutline, WorldTextGuild, WorldBarBackground,
-        HealthHigh, HealthMiddle, HealthLow,
+        WorldTextTeam, WorldTextNpc, WorldBarBorder,
+        HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
         HudPortraitBackground, HudPortraitBorder, HudPortraitBackgroundDead, HudPortraitBorderDead, HudPortraitHalo,
+        HudPortraitHaloLeader,
         HudBarTrack, HudBarTrackExperience, HudBarHighlight, HudFairyOrbInner, HudFairyOrbOuter, HudFairyOrbRing,
         HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteTextPrimary, HudInviteTextSecondary, HudInviteTextTertiary,
         HudInviteDeclineText, HudInviteDeclineBackgroundHover, HudInviteMeterFill, HudInviteMeterBackground,
-        HudBarTrail, HudBarGlow, Mana, Experience,
+        HudBarTrail, Mana, Experience,
         TextTertiary, TextMarkupNpc, TextMarkupPlace, TextMarkupItem, TextMarkupTarget, TextMarkupMuted, TextLink,
         InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
         BagUnlockFormBackground, BagUnlockFormBorder,
@@ -1176,7 +1192,7 @@ public static class ThemeRegistry
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,
         LoadingTextZone, ZoneBannerBackground, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
-        Body, Mono, Caps, Display, World,
+        Body, Mono, Caps, Display,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,
         RaisedShadow, WindowShadow, ModalShadow, DropdownShadow, SelectionMarkShadow,

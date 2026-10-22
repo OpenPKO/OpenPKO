@@ -40,7 +40,7 @@ public static class ThemeSchema
                     ["type"] = "boolean",
                     ["description"] = "An abstract theme is only a base for other themes. A player cannot select it."
                 },
-                ["colors"] = Group(ThemeGroup.Colors, "Colour of each part of the UI.", baseColors),
+                ["colors"] = Group(ThemeGroup.Colors, "Color of each part of the UI.", baseColors),
                 ["fonts"] = Group(ThemeGroup.Fonts, "Font face of each kind of text.", baseColors),
                 ["shapes"] = Group(ThemeGroup.Shapes, "Corner radius, border width and shadow geometry.", baseColors),
                 ["cursors"] = Group(ThemeGroup.Cursors, "Cursor art of each cursor state.", baseColors)

@@ -20,7 +20,7 @@ public class ZoneBannerTests
     private const double FrameSeconds = 1.0 / 60.0;
 
     [TestCase]
-    public void A_loading_zone_line_shows_only_the_type_in_its_zone_colour()
+    public void A_loading_zone_line_shows_only_the_type_in_its_zone_color()
     {
         var line = AddZoneLine(ZoneLineKind.Loading);
 
@@ -53,7 +53,7 @@ public class ZoneBannerTests
     }
 
     [TestCase]
-    public void A_banner_for_a_destination_shows_its_type_its_title_and_lines_in_the_rule_colour()
+    public void A_banner_for_a_destination_shows_its_type_its_title_and_lines_in_the_rule_color()
     {
         var banner = AddBanner();
 

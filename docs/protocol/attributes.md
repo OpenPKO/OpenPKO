@@ -191,7 +191,7 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 1. If the player is not in the world yet (`IsStandingInWorld`, `:370-373`), it drops the event.
 2. It finds the character with `_characterRegistry.Find(worldId)`. `Character.ChangeAttributes` (`Character.cs:103-120`)
    merges the fields that are not null into `State`. `Nameplate.ChangeCharacter` (`Nameplate.cs:58-84`) updates the
-   name text (monster `Lv` or `???`) and the HP label, bar and colour.
+   name text (monster `Lv` or `???`) and the HP label, bar and color.
 3. For the own character: `Hud.ShowPlayer`, then `PlayerFrame.ShowCharacter` (`PlayerFrame.cs:51-95`) shows level, job
    name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs.
 4. If `MoveSpeed` is present: `PredictedMotion.ChangeSpeed` (`PredictedMotion.cs:108`) for the own character,
@@ -234,8 +234,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    boats. `WorldScene` drops them when the boat is not in `_characterRegistry` (`:307-309`).
 6. **Events before world entry are dropped** (`WorldScene.cs:302-305`). The original client also drops packets for
    unknown world ids.
-7. **Nameplate level rule.** The monster "Lv / ???" rule uses the player level from nameplate setup. A player level up
-   does not refresh other nameplates (TODO at `Nameplate.cs:67-68`). The original calls `RefreshLevel`.
+7. **Nameplate level color.** The monster name color uses the player level from nameplate setup. A player level up
+   does not refresh other nameplates (TODO at `Nameplate.cs:171-172`). The original calls `RefreshLevel`.
 8. **Queue order.** The original waits until earlier packets for the same character run (`HMSynchroObj.cpp:54-90`). We
    apply at once. This matters only when we add damage display.
 9. **Combat HP is outside this packet.** HP from normal hits comes in NotiAction SKILL_TAR, which we read as

@@ -38,7 +38,7 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
-        public void The_description_of_each_colour_key_gives_its_base_value_or_states_that_it_is_a_role()
+        public void The_description_of_each_color_key_gives_its_base_value_or_states_that_it_is_a_role()
         {
             var schema = JsonNode.Parse(GenerateSchema())!;
             var baseColors = JsonNode.Parse(File.ReadAllBytes(FindThemePath("base", "theme.json")))!["colors"]!;

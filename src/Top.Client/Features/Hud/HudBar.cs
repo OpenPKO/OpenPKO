@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using System.Globalization;
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Hud;
 
@@ -58,19 +58,18 @@ public partial class HudBar : Control
             return;
         }
 
-        var shape = BuildShape();
+        var track = BuildShape(Size.X);
 
-        DrawUnderTrack(shape);
+        DrawColoredPolygon(track, GetThemeColor(HudBarStyle.TrackName));
 
-        DrawColoredPolygon(shape, GetThemeColor(HudBarStyle.TrackName));
-
-        DrawFill(shape);
+        DrawFill();
 
         var highlightHeight = GetThemeConstant(HudBarStyle.HighlightHeightName);
 
         if (highlightHeight > 0)
         {
-            DrawColoredPolygon(Clip(shape, Vector2.Down, highlightHeight), GetThemeColor(HudBarStyle.HighlightName));
+            DrawColoredPolygon(CapsuleShape.Clip(track, Vector2.Down, highlightHeight),
+                GetThemeColor(HudBarStyle.HighlightName));
         }
     }
 
@@ -85,55 +84,23 @@ public partial class HudBar : Control
     {
     }
 
-    protected virtual void DrawUnderTrack(Vector2[] shape)
+    protected virtual void DrawFill()
     {
+        DrawSpan(Fraction, GetThemeColor(HudBarStyle.FillName));
     }
 
-    protected virtual void DrawFill(Vector2[] shape)
-    {
-        DrawSpan(shape, Fraction, GetThemeColor(HudBarStyle.FillName));
-    }
-
-    protected void DrawSpan(Vector2[] shape, float fraction, Color color)
+    protected void DrawSpan(float fraction, Color color)
     {
         var width = Size.X * fraction;
 
         if (width > 0f)
         {
-            DrawColoredPolygon(Clip(shape, Vector2.Right, width), color);
+            DrawColoredPolygon(BuildShape(width), color);
         }
     }
 
-    private static Vector2[] Clip(Vector2[] polygon, Vector2 normal, float limit)
+    private Vector2[] BuildShape(float width)
     {
-        var clipped = new List<Vector2>(polygon.Length + 1);
-
-        for (var index = 0; index < polygon.Length; index++)
-        {
-            var current = polygon[index];
-            var next = polygon[(index + 1) % polygon.Length];
-            var currentDistance = current.Dot(normal) - limit;
-            var nextDistance = next.Dot(normal) - limit;
-
-            if (currentDistance <= 0f)
-            {
-                clipped.Add(current);
-            }
-
-            if ((currentDistance < 0f && nextDistance > 0f) || (currentDistance > 0f && nextDistance < 0f))
-            {
-                clipped.Add(current.Lerp(next, currentDistance / (currentDistance - nextDistance)));
-            }
-        }
-
-        return clipped.ToArray();
-    }
-
-    private Vector2[] BuildShape()
-    {
-        var size = Size;
-        var bevel = Mathf.Min(GetThemeConstant(HudBarStyle.BevelName), size.X);
-
-        return [Vector2.Zero, new Vector2(size.X, 0f), new Vector2(size.X - bevel, size.Y), new Vector2(0f, size.Y)];
+        return CapsuleShape.Build(new Rect2(0f, 0f, width, Size.Y));
     }
 }

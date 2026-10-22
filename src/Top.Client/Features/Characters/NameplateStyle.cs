@@ -6,11 +6,43 @@ namespace Top.Client.Features.Characters;
 
 public static class NameplateStyle
 {
+    public const int LevelCircleRadius = 11;
+
     public static readonly StringName Text = "NameplateText";
 
     public static readonly StringName GuildText = "GuildNameplateText";
 
-    public static readonly StringName Bar = "NameplateBar";
+    public static readonly StringName TeamGuildText = "TeamGuildNameplateText";
+
+    public static readonly StringName BarGroup = "NameplateBarGroup";
+
+    public static readonly StringName LevelCircle = "NameplateLevelCircle";
+
+    public static readonly StringName LeaderMark = "NameplateLeaderMark";
+
+    public static readonly StringName TeamName = "team";
+
+    public static readonly StringName NpcName = "npc";
+
+    public static readonly StringName LevelHighestName = "level_highest";
+
+    public static readonly StringName LevelHigherName = "level_higher";
+
+    public static readonly StringName LevelHighName = "level_high";
+
+    public static readonly StringName LevelLowName = "level_low";
+
+    public static readonly StringName LevelLowerName = "level_lower";
+
+    public static readonly StringName LevelLowestName = "level_lowest";
+
+    public static readonly StringName AtlasName = "atlas";
+
+    public static readonly StringName TrackName = "track";
+
+    public static readonly StringName TrailName = "trail";
+
+    public static readonly StringName EdgeName = "edge";
 
     public static readonly StringName HighName = "high";
 
@@ -18,34 +50,94 @@ public static class NameplateStyle
 
     public static readonly StringName LowName = "low";
 
-    private const int FontSize = 18;
+    public static readonly StringName ManaName = "mana";
 
-    private const int OutlineSize = 4;
+    public static readonly StringName LevelName = "level";
 
-    private static readonly StringName LabelType = "Label";
+    public static readonly StringName FillName = "fill";
 
-    private static readonly StringName PanelType = "Panel";
+    public static readonly StringName OutlineName = "outline";
+
+    public static readonly StringName JewelName = "jewel";
+
+    public static readonly StringName ShadowName = "shadow";
+
+    private const int NameFontSize = 15;
+
+    private const int GuildFontSize = 9;
+
+    private const int TeamGuildFontSize = 10;
+
+    private const int LevelFontSize = 10;
+
+    private const int GuildGlyphSpacing = 1;
+
+    private const int ShadowOffsetX = 0;
+
+    private const int ShadowOffsetY = 1;
+
+    private const int ShadowOutlineSize = 0;
+
+    private static readonly StringName ControlType = "Control";
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        theme.SetTypeVariation(Text, LabelType);
-        theme.SetColor("font_color", Text, context.Get(ThemeRegistry.WorldText));
-        theme.SetColor("font_outline_color", Text, context.Get(ThemeRegistry.WorldTextOutline));
-        theme.SetConstant("outline_size", Text, OutlineSize);
-        theme.SetFont("font", Text, context.Get(ThemeRegistry.World, FontWeight.Regular));
-        theme.SetFontSize("font_size", Text, FontSize);
+        BuildTexts(theme, context);
+        BuildBars(theme, context);
 
-        theme.SetTypeVariation(GuildText, Text);
-        theme.SetColor("font_color", GuildText, context.Get(ThemeRegistry.WorldTextGuild));
+        theme.SetTypeVariation(LeaderMark, ControlType);
+        theme.SetColor(FillName, LeaderMark, context.Get(ThemeRegistry.HudAccent));
+        theme.SetColor(OutlineName, LeaderMark, context.Get(ThemeRegistry.HudFrameBackground));
+        theme.SetColor(JewelName, LeaderMark, context.Get(ThemeRegistry.HealthLow));
+        theme.SetColor(ShadowName, LeaderMark, context.Get(ThemeRegistry.WorldBarBorder));
+    }
 
-        var bar = StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.WorldBarBackground), StyleBoxFactory.SquareCorner);
+    private static void BuildTexts(Theme theme, ThemeContext context)
+    {
+        LabelStyleFactory.Add(theme, Text, context.Get(ThemeRegistry.HudText),
+            context.Get(ThemeRegistry.Caps, FontWeight.Bold), NameFontSize);
+        theme.SetColor("font_shadow_color", Text, context.Get(ThemeRegistry.HudTextShadow));
+        theme.SetConstant("shadow_offset_x", Text, ShadowOffsetX);
+        theme.SetConstant("shadow_offset_y", Text, ShadowOffsetY);
+        theme.SetConstant("shadow_outline_size", Text, ShadowOutlineSize);
+        theme.SetColor(TeamName, Text, context.Get(ThemeRegistry.WorldTextTeam));
+        theme.SetColor(NpcName, Text, context.Get(ThemeRegistry.WorldTextNpc));
+        theme.SetColor(LevelHighestName, Text, context.Get(ThemeRegistry.LevelHighest));
+        theme.SetColor(LevelHigherName, Text, context.Get(ThemeRegistry.LevelHigher));
+        theme.SetColor(LevelHighName, Text, context.Get(ThemeRegistry.LevelHigh));
+        theme.SetColor(LevelLowName, Text, context.Get(ThemeRegistry.LevelLow));
+        theme.SetColor(LevelLowerName, Text, context.Get(ThemeRegistry.LevelLower));
+        theme.SetColor(LevelLowestName, Text, context.Get(ThemeRegistry.LevelLowest));
 
-        bar.AntiAliasing = false;
+        LabelStyleFactory.AddVariant(theme, GuildText, Text, context.Get(ThemeRegistry.HudAccent),
+            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, GuildGlyphSpacing), GuildFontSize);
+        LabelStyleFactory.AddVariant(theme, TeamGuildText, GuildText,
+            font: context.Get(ThemeRegistry.Body, FontWeight.SemiBold), fontSize: TeamGuildFontSize);
+    }
 
-        theme.SetTypeVariation(Bar, PanelType);
-        theme.SetStylebox("panel", Bar, bar);
-        theme.SetColor(HighName, Bar, context.Get(ThemeRegistry.HealthHigh));
-        theme.SetColor(MiddleName, Bar, context.Get(ThemeRegistry.HealthMiddle));
-        theme.SetColor(LowName, Bar, context.Get(ThemeRegistry.HealthLow));
+    private static void BuildBars(Theme theme, ThemeContext context)
+    {
+        var shadow = context.Get(ThemeRegistry.HudShadow);
+        var disc = context.Get(ThemeRegistry.HudPortraitBackground);
+        var atlas = NameplateAtlas.Create(
+            new NameplateAtlas.LevelCircleColors(shadow, context.Get(ThemeRegistry.HudPortraitHalo),
+                context.Get(ThemeRegistry.HudPortraitBorder), disc),
+            new NameplateAtlas.LevelCircleColors(shadow, context.Get(ThemeRegistry.HudPortraitHaloLeader),
+                context.Get(ThemeRegistry.HudAccent), disc),
+            context.Get(ThemeRegistry.Caps, FontWeight.Bold), LevelFontSize);
+
+        theme.SetTypeVariation(BarGroup, ControlType);
+        theme.SetIcon(AtlasName, BarGroup, atlas);
+        theme.SetColor(TrackName, BarGroup, context.Get(ThemeRegistry.HudBarTrack));
+        theme.SetColor(TrailName, BarGroup, context.Get(ThemeRegistry.HudBarTrail));
+        theme.SetColor(EdgeName, BarGroup, context.Get(ThemeRegistry.WorldBarBorder));
+        theme.SetColor(HighName, BarGroup, context.Get(ThemeRegistry.HealthHigh));
+        theme.SetColor(MiddleName, BarGroup, context.Get(ThemeRegistry.HealthMiddle));
+        theme.SetColor(LowName, BarGroup, context.Get(ThemeRegistry.HealthLow));
+        theme.SetColor(ManaName, BarGroup, context.Get(ThemeRegistry.Mana));
+
+        theme.SetTypeVariation(LevelCircle, ControlType);
+        theme.SetIcon(AtlasName, LevelCircle, atlas);
+        theme.SetColor(LevelName, LevelCircle, context.Get(ThemeRegistry.HudText));
     }
 }

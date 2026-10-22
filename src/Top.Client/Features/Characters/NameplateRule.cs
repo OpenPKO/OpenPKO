@@ -9,7 +9,7 @@ public readonly record struct NameplateRule(
     bool IsShowAllNamesHeld,
     bool IsShowTeamNamesHeld)
 {
-    public bool ShowsName(CharacterState character)
+    public bool ShouldShowName(CharacterState character)
     {
         if (IsShowAllNamesHeld)
         {
@@ -24,7 +24,7 @@ public readonly record struct NameplateRule(
         return IsOwnCharacter(character) || IsTeamMate(character) || IsNpc(character);
     }
 
-    public bool ShowsHealth(CharacterState character)
+    public bool ShouldShowHealth(CharacterState character)
     {
         if (IsShowAllNamesHeld)
         {
@@ -39,15 +39,36 @@ public readonly record struct NameplateRule(
         return IsOwnCharacter(character) || IsTeamMate(character);
     }
 
-    private static bool IsNpc(CharacterState character)
+    // TODO: a PK enemy gets its own relation, with the red name and the red ring on the level circle of the design.
+    public NameplateRelation RelationOf(CharacterState character)
     {
-        return character.ControlType == CharacterControlType.Npc;
+        if (IsOwnCharacter(character))
+        {
+            return NameplateRelation.Own;
+        }
+
+        if (IsTeamMate(character))
+        {
+            return NameplateRelation.Team;
+        }
+
+        return character.ControlType switch
+        {
+            CharacterControlType.Npc => NameplateRelation.Npc,
+            CharacterControlType.Monster => NameplateRelation.Monster,
+            _ => NameplateRelation.Player
+        };
     }
 
     // TODO: sailing compares the community id, because a boat's world id is not its owner's.
-    private static bool IsTeamLeader(CharacterState character)
+    public static bool IsTeamLeader(CharacterState character)
     {
         return character.TeamLeaderId != 0 && character.TeamLeaderId == character.WorldId;
+    }
+
+    private static bool IsNpc(CharacterState character)
+    {
+        return character.ControlType == CharacterControlType.Npc;
     }
 
     private bool IsOwnCharacter(CharacterState character)

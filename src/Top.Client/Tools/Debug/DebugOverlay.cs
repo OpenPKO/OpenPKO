@@ -67,7 +67,7 @@ public partial class DebugOverlay : CanvasLayer
             _crowdFeature,
             new EffectViewerFeature(this),
             new MapOverlayFeature("Cell grid", (grid, _) => new CellGridMeshBuilder(grid)),
-            new MapOverlayFeature("Cell height colour", (grid, _) => new CellHeightMeshBuilder(grid)),
+            new MapOverlayFeature("Cell height color", (grid, _) => new CellHeightMeshBuilder(grid)),
             new MapOverlayFeature("Blocked cells", (grid, walkability) => new BlockedCellMeshBuilder(grid, walkability))
         ];
 

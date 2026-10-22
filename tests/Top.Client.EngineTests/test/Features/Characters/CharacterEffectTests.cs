@@ -11,7 +11,6 @@ using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models.Animations;
-using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Effects;
@@ -488,7 +487,7 @@ public class CharacterEffectTests
         _root.AddChild(nameplates);
 
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
-        nameplates.Setup(camera, new InputGate(), new Localizer("en"));
+        nameplates.Setup(camera, new InputGate());
 
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),

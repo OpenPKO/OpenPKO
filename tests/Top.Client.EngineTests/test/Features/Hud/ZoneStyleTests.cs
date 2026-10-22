@@ -40,7 +40,7 @@ public class ZoneStyleTests
     }
 
     [TestCase]
-    public async Task A_loading_zone_word_takes_its_colour_from_its_zone_key_and_its_size_from_the_zone_word()
+    public async Task A_loading_zone_word_takes_its_color_from_its_zone_key_and_its_size_from_the_zone_word()
     {
         var navy = await BuildNavy();
         var theme = navy.Theme;
@@ -72,7 +72,7 @@ public class ZoneStyleTests
     }
 
     [TestCase]
-    public async Task A_banner_line_is_clear_at_both_ends_and_has_the_rule_colour_in_the_middle()
+    public async Task A_banner_line_is_clear_at_both_ends_and_has_the_rule_color_in_the_middle()
     {
         var navy = await BuildNavy();
         var theme = navy.Theme;
@@ -95,7 +95,7 @@ public class ZoneStyleTests
     }
 
     [TestCase]
-    public async Task The_banner_background_is_clear_at_both_ends_and_has_the_background_colour_in_the_middle()
+    public async Task The_banner_background_is_clear_at_both_ends_and_has_the_background_color_in_the_middle()
     {
         var navy = await BuildNavy();
         var theme = navy.Theme;

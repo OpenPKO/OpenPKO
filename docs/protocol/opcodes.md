@@ -411,7 +411,7 @@ of `prototype/godot`.
 | 521 | `CMD_MC_MESSAGE` | S→C game | Message box text. | sent: `Character.cpp:5505` | reads: `NetIF.cpp:189` | no |
 | 568 | `CMD_MC_POPUP_NOTICE` | S→C game | Pop-up notice text. | sent: `Character.cpp:2035` | reads: `NetIF.cpp:74` | no |
 | 860 | `CMD_MC_BICKER_NOTICE` | S→C game | Notice text. | sent: `Character.cpp:1980` | reads: `NetIF.cpp:126` | [yes](chat.md#screen-notice-860) |
-| 892 | `CMD_MC_COLOUR_NOTICE` | S→C game | Notice text with a colour. | sent: `Character.cpp:1996` | reads: `NetIF.cpp:127` | no |
+| 892 | `CMD_MC_COLOUR_NOTICE` | S→C game | Notice text with a color. | sent: `Character.cpp:1996` | reads: `NetIF.cpp:127` | no |
 | 5414 | `CMD_PC_ERRMSG` | S→C group | Error text from the group server. | sent: `GroupServerAppServ.cpp:159`, `GroupServerAppServ.cpp:333` | reads: `NetIF.cpp:100` | no |
 
 ## Team and volunteer list

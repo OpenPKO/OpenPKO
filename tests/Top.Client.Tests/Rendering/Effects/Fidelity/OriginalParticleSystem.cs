@@ -16,7 +16,7 @@ namespace Top.Client.Tests.Rendering.Effects.Fidelity;
 /// effect. The client always has a map, so the tests compare hit effects only with a map. C# takes the random values of
 /// one expression from left to right. There are seven changes:
 /// <list type="bullet">
-/// <item>A particle takes the size and colour of the first frame when it spawns. The original keeps the values of the
+/// <item>A particle takes the size and color of the first frame when it spawns. The original keeps the values of the
 /// slot until the next step, but it draws the stored matrix of the slot, so that it does not draw them at the new
 /// position.</item>
 /// <item><c>CMPParticle.GetCurFrame</c> keeps the time after the end of a frame.</item>

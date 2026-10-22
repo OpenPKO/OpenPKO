@@ -673,7 +673,7 @@ public class ParticleFidelityTests
             Assert.That(actual[i].Size, Is.EqualTo(expected[i].Size).Within(Tolerance),
                 $"size of particle {i} at step {step}");
             Assert.That(ToVector4(actual[i].Color).DistanceTo(ToVector4(expected[i].Color)), Is.LessThan(Tolerance),
-                $"colour of particle {i} at step {step}: {actual[i].Color} is not {expected[i].Color}");
+                $"color of particle {i} at step {step}: {actual[i].Color} is not {expected[i].Color}");
         }
     }
 

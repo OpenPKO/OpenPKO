@@ -96,7 +96,7 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
-        public async Task A_colour_value_with_a_slash_alpha_makes_the_theme_not_selectable_and_the_error_names_the_key()
+        public async Task A_color_value_with_a_slash_alpha_makes_the_theme_not_selectable_and_the_error_names_the_key()
         {
             var child = Child();
 
@@ -156,7 +156,7 @@ namespace Top.Client.Tests.UI.Theming
         [TestCase("alpha(mix(#ffffff, lighten(#000000, 0), 0.25), 0.4)", "40404066")]
         [TestCase("alpha({accent.normal}, 0.4)", "aabbcc66")]
         [TestCase(" alpha( {accent.normal} ,0.4 ) ", "aabbcc66")]
-        public async Task A_colour_function_gives_the_derived_colour(string expression, string expected)
+        public async Task A_color_function_gives_the_derived_color(string expression, string expected)
         {
             var child = Child();
 
@@ -176,7 +176,7 @@ namespace Top.Client.Tests.UI.Theming
         [TestCase("{accent.normal")]
         [TestCase("#ff00")]
         [TestCase("##ff0000")]
-        public async Task A_colour_value_that_is_not_valid_makes_the_theme_not_selectable(string expression)
+        public async Task A_color_value_that_is_not_valid_makes_the_theme_not_selectable(string expression)
         {
             var child = Child();
 
@@ -191,7 +191,7 @@ namespace Top.Client.Tests.UI.Theming
         }
 
         [Test]
-        public async Task Colour_keys_that_reference_each_other_make_the_theme_not_selectable_and_the_error_names_the_keys()
+        public async Task Color_keys_that_reference_each_other_make_the_theme_not_selectable_and_the_error_names_the_keys()
         {
             var child = Child();
 

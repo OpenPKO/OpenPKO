@@ -1,14 +1,14 @@
 // Body shared by every effect shader variant. EffectMaterial writes the shader_type line, the render_mode line,
 // the base_map uniform and the defines below around it.
 //
-//   EFFECT_ADDITIVE          the variant adds the effect colour times its alpha to the frame
-//   EFFECT_ADDITIVE_COLOR    with EFFECT_ADDITIVE, the effect colour takes the place of the alpha
+//   EFFECT_ADDITIVE          the variant adds the effect color times its alpha to the frame
+//   EFFECT_ADDITIVE_COLOR    with EFFECT_ADDITIVE, the effect color takes the place of the alpha
 //   EFFECT_ADDITIVE_INVERSE  with EFFECT_ADDITIVE, one minus the alpha takes the place of the alpha
-//   EFFECT_SCREEN            the variant blends premultiplied, with the largest colour channel as the alpha
+//   EFFECT_SCREEN            the variant blends premultiplied, with the largest color channel as the alpha
 //   EFFECT_OPAQUE            the variant draws with no blend and writes depth
 //   EFFECT_BILLBOARD         the vertex shader turns the mesh to the camera
 //   EFFECT_SHAPE             the mesh is a Cone or Cylinder that the vertex shader shapes
-//   EFFECT_STRIP             the mesh is a strip, not a MultiMesh, and its vertices carry the UV and colour
+//   EFFECT_STRIP             the mesh is a strip, not a MultiMesh, and its vertices carry the UV and color
 //   EFFECT_ANIMATED          the vertex shader skins the mesh from the clip in bone_frames
 //   EFFECT_UV_ANIMATED       the vertex shader moves the UV by the clip in bone_frames
 //

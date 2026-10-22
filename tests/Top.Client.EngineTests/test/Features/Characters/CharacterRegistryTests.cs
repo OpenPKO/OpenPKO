@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.UI.Localization;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -885,8 +884,7 @@ public class CharacterRegistryTests
 
         AssertThat(stranger.IsVisibleInTree()).IsTrue();
         AssertThat(stranger.NameLabel.IsVisibleInTree()).IsTrue();
-        AssertThat(stranger.HealthBar.IsVisibleInTree()).IsTrue();
-        AssertThat(stranger.HealthLabel.IsVisibleInTree()).IsTrue();
+        AssertThat(stranger.BarGroup.IsVisibleInTree()).IsTrue();
 
         Input.ActionRelease(InputActionName.ShowAllNames);
         await WaitForFrames(2);
@@ -1414,7 +1412,7 @@ public class CharacterRegistryTests
         _characterRoot.AddChild(nameplates);
 
         StartNavy();
-        nameplates.Setup(_camera, new InputGate(), new Localizer("en"));
+        nameplates.Setup(_camera, new InputGate());
 
         var effectRenderer = new EffectRenderer();
 

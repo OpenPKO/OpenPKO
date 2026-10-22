@@ -31,11 +31,9 @@ public class ThemeSwitchTests
 
     private static readonly StringName FontColorName = "font_color";
 
-    private static readonly StringName FontOutlineColorName = "font_outline_color";
+    private static readonly StringName FontShadowColorName = "font_shadow_color";
 
     private static readonly StringName FontName = "font";
-
-    private static readonly StringName PanelName = "panel";
 
     private ActiveTheme _activeTheme = null!;
 
@@ -78,25 +76,43 @@ public class ThemeSwitchTests
     [TestCase]
     public async Task A_switch_changes_what_a_nameplate_shows()
     {
-        var nameplate = AddNameplate();
+        var character = CreateCharacter();
+        var nameplate = AddNameplate(character, character);
         var navy = _activeTheme.Context!;
 
         await WaitForFrame();
 
-        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldText));
-        AssertThat(nameplate.HealthFill.Color).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudText));
+        AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudAccent));
+        AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
 
         await _activeTheme.Select(ContrastId);
         await WaitForFrame();
 
         AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
-        AssertThat(nameplate.NameLabel.GetThemeColor(FontOutlineColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontShadowColorName)).IsEqual(ContrastColor);
         AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
-        AssertThat(((StyleBoxFlat)nameplate.HealthBar.GetThemeStylebox(PanelName)).BgColor).IsEqual(ContrastColor);
-        AssertThat(nameplate.HealthFill.Color).IsEqual(ContrastColor);
-        AssertThat(nameplate.HealthLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.TrackName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(ContrastColor);
         AssertThat(nameplate.NameLabel.GetThemeFont(FontName))
-            .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.World, FontWeight.Regular));
+            .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.Caps, FontWeight.Bold));
+    }
+
+    [TestCase]
+    public async Task A_switch_changes_the_name_color_of_a_team_mate()
+    {
+        var player = CreateCharacter() with { TeamLeaderId = 1 };
+        var nameplate = AddNameplate(player with { WorldId = 2 }, player);
+        var navy = _activeTheme.Context!;
+
+        await WaitForFrame();
+
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldTextTeam));
+
+        await _activeTheme.Select(ContrastId);
+        await WaitForFrame();
+
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
     }
 
     [TestCase]
@@ -182,16 +198,20 @@ public class ThemeSwitchTests
         await Tree.ToSignal(Tree, SceneTree.SignalName.ProcessFrame);
     }
 
-    private Nameplate AddNameplate()
+    private static CharacterState CreateCharacter()
+    {
+        return new CharacterState(1, CharacterControlType.Player, 1, "Tester", System.Numerics.Vector2.Zero, 0, 0, 0,
+            0, "Guild", string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
+    }
+
+    private Nameplate AddNameplate(CharacterState character, CharacterState player)
     {
         var target = AutoFree(new Node3D())!;
         var nameplate = AutoFree(GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn").Instantiate<Nameplate>())!;
-        var character = new CharacterState(1, CharacterControlType.Player, 1, "Tester", System.Numerics.Vector2.Zero, 0,
-            0, 0, 0, "Guild", string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
 
         Tree.Root.AddChild(target);
 
-        nameplate.Setup(new Localizer("en"), target, 0f, character, new NameplateRule(character, false, false));
+        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false));
 
         Tree.Root.AddChild(nameplate);
 

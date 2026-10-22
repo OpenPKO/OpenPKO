@@ -16,7 +16,7 @@ public class ItemRarityColorsTests
     [TestCase(7, "data.rarity.red-orange")]
     [TestCase(8, "data.rarity.red-orange")]
     [TestCase(9, "data.rarity.gold")]
-    public void A_rarity_takes_the_colour_of_its_group(int? rarity, string key)
+    public void A_rarity_takes_the_color_of_its_group(int? rarity, string key)
     {
         Assert.That(ItemRarityColors.KeyOf(rarity).Name, Is.EqualTo(key));
     }

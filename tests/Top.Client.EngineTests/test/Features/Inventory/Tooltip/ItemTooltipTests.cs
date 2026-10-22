@@ -70,7 +70,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_an_item_shows_the_colour_of_its_rarity()
+    public async Task The_name_of_an_item_shows_the_color_of_its_rarity()
     {
         var loaded = await LoadNavy();
         var tooltip = CreateTooltip(loaded);
@@ -82,7 +82,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_a_gem_shows_the_colour_of_the_gem_from_the_data_table()
+    public async Task The_name_of_a_gem_shows_the_color_of_the_gem_from_the_data_table()
     {
         var tooltip = CreateTooltip(await LoadNavy());
 
@@ -93,7 +93,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_a_quest_item_shows_the_quest_item_colour()
+    public async Task The_name_of_a_quest_item_shows_the_quest_item_color()
     {
         var loaded = await LoadNavy();
         var tooltip = CreateTooltip(loaded);
@@ -104,7 +104,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_gem_level_list_takes_the_colour_of_the_name()
+    public async Task The_gem_level_list_takes_the_color_of_the_name()
     {
         var loaded = await LoadNavy();
         var tooltip = CreateTooltip(loaded);
@@ -118,7 +118,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task A_row_shows_the_colour_of_its_kind()
+    public async Task A_row_shows_the_color_of_its_kind()
     {
         var loaded = await LoadNavy();
         var tooltip = CreateTooltip(loaded);
@@ -134,7 +134,7 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task A_socket_shows_the_gem_name_in_the_colour_of_the_gem_from_the_data_table()
+    public async Task A_socket_shows_the_gem_name_in_the_color_of_the_gem_from_the_data_table()
     {
         var tooltip = CreateTooltip(await LoadNavy());
 
