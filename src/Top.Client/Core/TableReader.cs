@@ -151,7 +151,7 @@ public class TableReader(IContentSource contentSource)
         CancellationToken cancellationToken, bool isOptional = false)
         where TEntry : TableEntry where TTable : Table<TEntry>
     {
-        if (_reads.TryGetValue(path, out var known) && !((Task)known).IsFaulted)
+        if (_reads.TryGetValue(path, out var known))
         {
             return ((Task<TTable>)known).WaitAsync(cancellationToken);
         }
@@ -163,16 +163,19 @@ public class TableReader(IContentSource contentSource)
         return reading.WaitAsync(cancellationToken);
     }
 
-    private async Task<TTable> Read<TEntry, TTable>(string path, Func<List<TEntry>, TTable> build, bool isOptional)
+    private Task<TTable> Read<TEntry, TTable>(string path, Func<List<TEntry>, TTable> build, bool isOptional)
         where TEntry : TableEntry where TTable : Table<TEntry>
     {
-        if (isOptional && !contentSource.Exists(path))
+        return Task.Run(async () =>
         {
-            return build([]);
-        }
+            if (isOptional && !contentSource.Exists(path))
+            {
+                return build([]);
+            }
 
-        using var stream = new MemoryStream(await contentSource.Read(path));
+            using var stream = new MemoryStream(await contentSource.Read(path));
 
-        return build(_format.Read<TEntry>(stream));
+            return build(_format.Read<TEntry>(stream));
+        });
     }
 }

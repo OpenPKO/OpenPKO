@@ -47,6 +47,8 @@ public class ModelCacheTests
 
     private const double MaterialStepSeconds = 0.5;
 
+    private const int WarmUpCount = 10;
+
     private static readonly string[] AnimatedParameters = ["opacity", "uv_transform", "uv_offset", BaseMap];
 
     private readonly List<ModelFactory> _factories = [];
@@ -152,6 +154,89 @@ public class ModelCacheTests
 
         AssertThat(textures[0]).IsNotNull();
         AssertThat(textures[1]).IsSame(textures[0]);
+    }
+
+    [TestCase]
+    public async Task Warm_up_saves_the_model_to_the_cache_and_does_not_keep_it()
+    {
+        var rig = (await ReadLance()).Rig;
+        var first = CreateFactory(ContentFolder);
+
+        await first.WarmCacheBaked(HeldItem, rig.SkeletonPath, default);
+        await first.WaitForCacheWrites();
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportBaked(HeldItem, rig.SkeletonPath, ImportLevel.Needed, default);
+
+        AssertThat(first.InstantiateBaked(HeldItem, rig.SkeletonPath)).IsNull();
+        AssertThat(AutoFree(second.InstantiateBaked(HeldItem, rig.SkeletonPath)!)!.SceneFilePath)
+            .StartsWith(_cacheFolder);
+    }
+
+    [TestCase]
+    public async Task Warm_up_of_a_cached_model_writes_nothing()
+    {
+        var first = CreateFactory(ContentFolder);
+
+        await first.Import(HeldItem, ImportLevel.Needed, default);
+        await first.WaitForCacheWrites();
+
+        var textures = Path.Combine(ProjectSettings.GlobalizePath(_cacheFolder), "textures");
+
+        foreach (var texture in Directory.GetFiles(textures))
+        {
+            File.Delete(texture);
+        }
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.WarmCache(HeldItem, default);
+        await second.WaitForCacheWrites();
+
+        AssertThat(Directory.GetFiles(textures)).IsEmpty();
+        AssertThat(second.Instantiate(HeldItem)).IsNull();
+    }
+
+    [TestCase]
+    public async Task Needed_work_goes_before_the_warm_up()
+    {
+        var factory = CreateFactory(ContentFolder);
+        var warmUps = Directory.GetFiles(Path.Combine(ContentFolder, "models", "item"), "*.glb")
+            .Select(file => $"models/item/{Path.GetFileName(file)}")
+            .Where(path => path != HeldItem)
+            .Take(WarmUpCount)
+            .Select(path => factory.WarmCache(path, default))
+            .ToList();
+
+        await factory.Import(HeldItem, ImportLevel.Needed, default);
+
+        AssertThat(warmUps.Count(warmUp => !warmUp.IsCompleted)).IsGreater(0);
+
+        await Task.WhenAll(warmUps);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Needed_request_during_a_warm_up_keeps_the_model(bool isCached)
+    {
+        var rig = (await ReadLance()).Rig;
+
+        if (isCached)
+        {
+            var first = CreateFactory(ContentFolder);
+
+            await first.WarmCacheBaked(HeldItem, rig.SkeletonPath, default);
+            await first.WaitForCacheWrites();
+        }
+
+        var factory = CreateFactory(ContentFolder);
+        var warmUp = factory.WarmCacheBaked(HeldItem, rig.SkeletonPath, default);
+        var needed = factory.ImportBaked(HeldItem, rig.SkeletonPath, ImportLevel.Needed, default);
+
+        await Task.WhenAll(warmUp, needed);
+
+        AssertThat(AutoFree(factory.InstantiateBaked(HeldItem, rig.SkeletonPath)!)).IsNotNull();
     }
 
     [TestCase]

@@ -1,6 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Commands;
@@ -21,11 +25,17 @@ public partial class LoginScreen : Screen
 
     private IServerConnection _connection = null!;
 
+    private ServerContent _content = null!;
+
     private ServerEntry _server = null!;
 
     private Localizer _localizer = null!;
 
     private bool _isAttempting;
+
+    private bool _isLoggedIn;
+
+    private CancellationTokenSource? _attempt;
 
     private Tween? _connectingDelay;
 
@@ -60,9 +70,11 @@ public partial class LoginScreen : Screen
 
     protected override Control NavigationStart => AccountEdit.Text.Length > 0 ? PasswordEdit : AccountEdit;
 
-    public void Setup(IServerConnection connection, ServerEntry server, string accountName, Localizer localizer)
+    public void Setup(IServerConnection connection, ServerContent content, ServerEntry server, string accountName,
+        Localizer localizer)
     {
         _connection = connection;
+        _content = content;
         _server = server;
         _localizer = localizer;
 
@@ -92,6 +104,11 @@ public partial class LoginScreen : Screen
 
         UpdateLogInButton();
         SetupFocus();
+    }
+
+    public override void _ExitTree()
+    {
+        _attempt?.Cancel();
     }
 
     private bool CanLogIn()
@@ -147,16 +164,30 @@ public partial class LoginScreen : Screen
         Close();
     }
 
-    private void CompleteLogin(LoginSucceededEvent accepted)
+    private async void CompleteLogin(LoginSucceededEvent accepted)
     {
-        if (!_isAttempting)
+        if (!_isAttempting || _isLoggedIn || _attempt is not { } attempt)
         {
             return;
         }
 
-        EndAttempt();
+        _isLoggedIn = true;
 
         Log.Info($"logged in to {_server} as {AccountEdit.Text}");
+
+        var cancellationToken = attempt.Token;
+        var started = Stopwatch.GetTimestamp();
+
+        await CharacterSelectScene.LoadFiles(_content, accepted.Characters, cancellationToken);
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        Log.Info($"loaded the select screen files in {Stopwatch.GetElapsedTime(started).TotalSeconds:0.00} s");
+
+        EndAttempt();
 
         Login = accepted;
 
@@ -204,6 +235,7 @@ public partial class LoginScreen : Screen
     private void BeginAttempt()
     {
         _isAttempting = true;
+        _attempt = new CancellationTokenSource();
 
         _connectingDelay = CreateTween();
         _connectingDelay.TweenInterval(ConnectingDelaySeconds);
@@ -213,6 +245,11 @@ public partial class LoginScreen : Screen
     private void EndAttempt()
     {
         _isAttempting = false;
+        _isLoggedIn = false;
+
+        _attempt?.Cancel();
+        _attempt?.Dispose();
+        _attempt = null;
 
         _connectingDelay?.Kill();
 

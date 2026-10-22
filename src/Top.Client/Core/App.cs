@@ -115,7 +115,7 @@ public partial class App : Node
 
         if (IsDebugModeOn())
         {
-            _profileLauncher = new ProfileLauncher(_connection, _session, _router);
+            _profileLauncher = new ProfileLauncher(_connection, _session, Content, _router);
         }
 
         _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice));

@@ -1,20 +1,28 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Characters;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Data;
 using Top.Client.UI.Localization;
+using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Characters.Bodies;
+using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Rigs;
 using Top.Logging;
 
 namespace Top.Client.Features.Lobby.Select;
 
 public partial class CharacterSelectScene : Node
 {
+    private const string EffectModelFolder = "models/effect";
+
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
     private readonly List<CharacterStand> _stands = [];
@@ -58,6 +66,93 @@ public partial class CharacterSelectScene : Node
         _localizer = localizer;
 
         _characters.AddRange(payload.Characters);
+    }
+
+    public static async Task LoadFiles(ServerContent content, IReadOnlyList<CharacterSlot> characters,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await ImportFiles(content, characters, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                Log.Info($"the select screen files did not load before it opens: {exception.Message}");
+            }
+        }
+    }
+
+    private static async Task ImportFiles(ServerContent content, IReadOnlyList<CharacterSlot> characters,
+        CancellationToken cancellationToken)
+    {
+        var tableReader = content.TableReader;
+        var characterRead = tableReader.ReadCharacters(cancellationToken);
+        var rigRead = tableReader.ReadRigs(cancellationToken);
+        var itemRead = tableReader.ReadItems(cancellationToken);
+        var characterTable = await characterRead;
+        var rigTable = await rigRead;
+        var itemTable = await itemRead;
+        var bodies = characters
+            .Select(character => characterTable.TryGetById(character.TypeId, out var entry)
+                ? CharacterBody.ImportFiles(entry, character.Look, content.ModelFactory, rigTable, itemTable,
+                    cancellationToken)
+                : Task.CompletedTask);
+        var defaultBodies = ListPlayerEntries(characterTable).Select(entry =>
+            CharacterBody.ImportFiles(entry, look: null, content.ModelFactory, rigTable, itemTable,
+                cancellationToken));
+
+        await Task.WhenAll(bodies.Concat(defaultBodies));
+    }
+
+    public static async Task WarmModelCache(ServerContent content)
+    {
+        try
+        {
+            var tableReader = content.TableReader;
+            var characterTable = await tableReader.ReadCharacters();
+            var rigTable = await tableReader.ReadRigs();
+            var itemTable = await tableReader.ReadItems();
+            var files = await Task.Run(() => ListWarmUpFiles(content, characterTable, rigTable, itemTable));
+            var factory = content.ModelFactory;
+
+            await Task.WhenAll(files.Parts
+                .Select(part => factory.WarmCacheBaked(part.Path, part.RigPath, CancellationToken.None))
+                .Concat(files.EffectModels.Select(path => factory.WarmCache(path, CancellationToken.None))));
+        }
+        catch (Exception exception)
+        {
+            Log.Warning($"the model cache warm-up stopped: {exception.Message}");
+        }
+    }
+
+    private static WarmUpFiles ListWarmUpFiles(ServerContent content, CharacterTable characterTable,
+        RigTable rigTable, ItemTable itemTable)
+    {
+        var parts = ListPlayerEntries(characterTable)
+            .Select(entry => rigTable.TryGetById(entry.Body.RigId, out var rig) ? rig : null)
+            .OfType<RigEntry>()
+            .SelectMany(rig => itemTable
+                .Select(item => item.ModelPathFor(rig.Id))
+                .OfType<string>()
+                .Where(path => path.Length > 0)
+                .Select(path => new PartFile(path, rig.SkeletonPath)))
+            .DistinctBy(part => part.Path)
+            .ToList();
+        var effectFolder = Path.Combine(content.ContentRoot.Folder, EffectModelFolder);
+        var effectModels = Directory.Exists(effectFolder)
+            ? Directory.EnumerateFiles(effectFolder, "*.glb")
+                .Select(file => $"{EffectModelFolder}/{Path.GetFileName(file)}")
+                .ToList()
+            : [];
+
+        return new WarmUpFiles(parts, effectModels);
+    }
+
+    private static IEnumerable<CharacterEntry> ListPlayerEntries(CharacterTable characterTable)
+    {
+        return characterTable.Where(entry => entry is { StartingStats: not null, Body: PlayerBody });
     }
 
     public override void _Ready()
@@ -339,4 +434,8 @@ public partial class CharacterSelectScene : Node
     {
         _router.LeaveServer();
     }
+
+    private record PartFile(string Path, string RigPath);
+
+    private record WarmUpFiles(List<PartFile> Parts, List<string> EffectModels);
 }

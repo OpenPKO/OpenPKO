@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Godot;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
@@ -90,12 +91,12 @@ public class SceneRouter(
 
     private void SetupMainMenu(MainMenuScene scene, MainMenuPayload payload)
     {
-        scene.Setup(serverStore, session, connection, this, payload, localizer);
+        scene.Setup(serverStore, session, connection, this, content, payload, localizer);
     }
 
-    private void GoTo<TScene>(string path, Action<TScene> setup) where TScene : Node
+    private void GoTo<TScene>(string path, Action<TScene> setup, PackedScene? loaded = null) where TScene : Node
     {
-        if (GD.Load<PackedScene>(path)?.Instantiate() is not TScene scene)
+        if ((loaded ?? GD.Load<PackedScene>(path))?.Instantiate() is not TScene scene)
         {
             Log.Error($"the scene at {path} did not open as a {typeof(TScene).Name}");
 

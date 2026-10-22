@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using Top.Client.Core;
@@ -136,6 +139,35 @@ namespace Top.Client.Tests.Core
 
             Assert.That(await second, Is.SameAs(await first));
             Assert.That(_content.Reads, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void A_table_is_read_off_the_main_thread_and_handed_to_the_caller_on_the_main_thread()
+        {
+            using var mainThread = new MainThread();
+            var callerThreadId = 0;
+
+            mainThread.Run(async () =>
+            {
+                await _reader.ReadCharacters();
+
+                callerThreadId = Environment.CurrentManagedThreadId;
+            });
+
+            Assert.That(_content.ReadThreadIds, Is.Not.Empty);
+            Assert.That(_content.ReadThreadIds, Has.None.EqualTo(mainThread.ThreadId));
+            Assert.That(callerThreadId, Is.EqualTo(mainThread.ThreadId));
+        }
+
+        [Test]
+        public void A_table_that_failed_to_read_fails_again_with_no_new_read()
+        {
+            var content = new CountedContent();
+            var reader = new TableReader(content);
+
+            Assert.ThrowsAsync<KeyNotFoundException>(() => reader.ReadMaps());
+            Assert.ThrowsAsync<KeyNotFoundException>(() => reader.ReadMaps());
+            Assert.That(content.Reads, Has.Count.EqualTo(1));
         }
 
         [Test]
@@ -297,6 +329,8 @@ namespace Top.Client.Tests.Core
 
             public List<string> Reads { get; } = new List<string>();
 
+            public ConcurrentBag<int> ReadThreadIds { get; } = new ConcurrentBag<int>();
+
             public TaskCompletionSource Gate { get; set; }
 
             public void Add(string path, string json)
@@ -307,6 +341,7 @@ namespace Top.Client.Tests.Core
             public async Task<byte[]> Read(string path)
             {
                 Reads.Add(path);
+                ReadThreadIds.Add(Environment.CurrentManagedThreadId);
 
                 if (Gate != null)
                 {
@@ -324,6 +359,63 @@ namespace Top.Client.Tests.Core
             public IEnumerable<string> List(string prefix)
             {
                 return _files.Keys.Where(path => path.StartsWith(prefix));
+            }
+        }
+
+        private class MainThread : SynchronizationContext, IDisposable
+        {
+            private readonly BlockingCollection<Action> _work = new BlockingCollection<Action>();
+
+            private readonly Thread _thread;
+
+            public MainThread()
+            {
+                _thread = new Thread(() =>
+                {
+                    SetSynchronizationContext(this);
+
+                    foreach (var work in _work.GetConsumingEnumerable())
+                    {
+                        work();
+                    }
+                });
+
+                _thread.Start();
+            }
+
+            public int ThreadId => _thread.ManagedThreadId;
+
+            public void Run(Func<Task> work)
+            {
+                var completion = new TaskCompletionSource();
+
+                Post(async _ =>
+                {
+                    try
+                    {
+                        await work();
+
+                        completion.SetResult();
+                    }
+                    catch (Exception exception)
+                    {
+                        completion.SetException(exception);
+                    }
+                }, null);
+
+                completion.Task.GetAwaiter().GetResult();
+            }
+
+            public override void Post(SendOrPostCallback callback, object state)
+            {
+                _work.Add(() => callback(state));
+            }
+
+            public void Dispose()
+            {
+                _work.CompleteAdding();
+                _thread.Join();
+                _work.Dispose();
             }
         }
     }

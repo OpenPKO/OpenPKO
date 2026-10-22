@@ -205,10 +205,11 @@ public class ModelFactoryTests
         using var log = new CaptureLog();
         using var cancellation = new CancellationTokenSource();
         var factory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
-        var started = factory.ImportSceneObject(NodeAnimatedModel, ImportLevel.Preload, cancellation.Token);
-        var missing = factory.ImportSceneObject(MissingModel, ImportLevel.Preload, cancellation.Token);
 
         cancellation.Cancel();
+
+        var started = factory.ImportSceneObject(NodeAnimatedModel, ImportLevel.Preload, cancellation.Token);
+        var missing = factory.ImportSceneObject(MissingModel, ImportLevel.Preload, cancellation.Token);
 
         await Task.WhenAll(started, missing).ContinueWith(_ => { });
 

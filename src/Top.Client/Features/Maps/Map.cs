@@ -12,7 +12,6 @@ using Top.Client.Features.Maps.Water;
 using Top.Client.Rendering.Effects;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.World;
-using Top.Logging;
 
 namespace Top.Client.Features.Maps;
 
@@ -65,8 +64,11 @@ public partial class Map : Node3D
 
         await EnterStage(MapLoadStage.Materials, showStage, cancellationToken);
 
-        var terrainMaterial = await TerrainMaterialReader.Read(source, terrains, cancellationToken);
-        var waterMaterial = await WaterMaterialReader.Read(source, cancellationToken);
+        var terrainRead = Task.Run(() => TerrainMaterialReader.Read(source, terrains, cancellationToken),
+            cancellationToken);
+        var waterRead = Task.Run(() => WaterMaterialReader.Read(source, cancellationToken), cancellationToken);
+        var terrainMaterial = await terrainRead;
+        var waterMaterial = await waterRead;
 
         await EnterStage(MapLoadStage.ModelCache, showStage, cancellationToken);
 
@@ -149,12 +151,7 @@ public partial class Map : Node3D
     public static async Task WarmModelCache(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory,
         CancellationToken cancellationToken)
     {
-        var ids = CollectModelIds(mapGrid);
-        var started = Time.GetTicksUsec();
-
-        await Task.WhenAll(ids.Select(id => sceneObjectFactory.Preload(id, cancellationToken)));
-
-        Log.Info($"warmed the model cache with {ids.Count} models in {(Time.GetTicksUsec() - started) / 1000} ms");
+        await Task.WhenAll(CollectModelIds(mapGrid).Select(id => sceneObjectFactory.Import(id, cancellationToken)));
     }
 
     private void ApplySunlight(MapEntry mapEntry)

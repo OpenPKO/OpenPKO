@@ -161,6 +161,16 @@ public class ModelFactory
         return Import(new ModelKey(contentPath, Autoplay: false, BakedRigPath: rigPath), level, cancellationToken);
     }
 
+    public Task WarmCache(string contentPath, CancellationToken cancellationToken)
+    {
+        return WarmCache(new ModelKey(contentPath, Autoplay: true, BakedRigPath: null), cancellationToken);
+    }
+
+    public Task WarmCacheBaked(string contentPath, string rigPath, CancellationToken cancellationToken)
+    {
+        return WarmCache(new ModelKey(contentPath, Autoplay: false, BakedRigPath: rigPath), cancellationToken);
+    }
+
     public async Task ImportWornPart(RigEntry rigEntry, string contentPath, ImportLevel level,
         CancellationToken cancellationToken)
     {
@@ -360,25 +370,20 @@ public class ModelFactory
         return Path.Combine(_contentFolder, contentPath.Replace('/', Path.DirectorySeparatorChar));
     }
 
-    private bool RequestCacheLoad(string cachePath)
+    private Resource? LoadFromCache(string cachePath)
     {
         _cacheLoadRequests.Wait();
 
-        if (ResourceLoader.LoadThreadedRequest(cachePath) == Error.Ok)
+        try
         {
-            return true;
+            return ResourceLoader.LoadThreadedRequest(cachePath) == Error.Ok
+                ? ResourceLoader.LoadThreadedGet(cachePath)
+                : null;
         }
-
-        _cacheLoadRequests.Release();
-
-        return false;
-    }
-
-    private Resource? TakeCacheLoad(string cachePath)
-    {
-        _cacheLoadRequests.Release();
-
-        return ResourceLoader.LoadThreadedGet(cachePath);
+        finally
+        {
+            _cacheLoadRequests.Release();
+        }
     }
 
     private Node3D? InstantiateModel(ModelKey key)
@@ -386,7 +391,14 @@ public class ModelFactory
         return _models.GetValueOrDefault(key)?.Scene.Instantiate<Node3D>();
     }
 
-    private Task Import(ModelKey key, ImportLevel level, CancellationToken cancellationToken)
+    private Task WarmCache(ModelKey key, CancellationToken cancellationToken)
+    {
+        return _cache == null
+            ? Task.CompletedTask
+            : Import(key, ImportLevel.Preload, cancellationToken, keepsModel: false);
+    }
+
+    private Task Import(ModelKey key, ImportLevel level, CancellationToken cancellationToken, bool keepsModel = true)
     {
         if (_models.ContainsKey(key))
         {
@@ -399,6 +411,7 @@ public class ModelFactory
             _pending[key] = unit;
         }
 
+        unit.KeepsModel |= keepsModel;
         _queue.Add(unit, level, cancellationToken);
 
         return unit.Completion;
@@ -586,20 +599,29 @@ public class ModelFactory
 
         private bool _isCacheRejected;
 
+        private bool _isSkipped;
+
         private Dictionary<ArrayMesh, ImporterMesh> _meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
 
         private IReadOnlyDictionary<Texture2D, Image>? _images;
 
-        public override bool IsLoaded => !_isCacheLoad
-                                         || ResourceLoader.LoadThreadedGetStatus(_cachePath)
-                                         != ResourceLoader.ThreadLoadStatus.InProgress;
+        private Resource? _cacheScene;
+
+        public bool KeepsModel { get; set; }
 
         public override void Generate()
         {
-            if (FindCachePath() is { } cachePath && !_isCacheRejected && ModelCache.Contains(cachePath)
-                && factory.RequestCacheLoad(cachePath))
+            if (!KeepsModel && (FindCachePath() is not { } warmPath || ModelCache.Contains(warmPath)))
+            {
+                _isSkipped = true;
+
+                return;
+            }
+
+            if (FindCachePath() is { } cachePath && !_isCacheRejected && ModelCache.Contains(cachePath))
             {
                 _isCacheLoad = true;
+                _cacheScene = factory.LoadFromCache(cachePath);
 
                 return;
             }
@@ -643,6 +665,19 @@ public class ModelFactory
             if (_isCacheLoad)
             {
                 PackCacheLoad();
+
+                return;
+            }
+
+            if (_isSkipped)
+            {
+                _isSkipped = false;
+                IsGenerated = !KeepsModel;
+
+                if (!KeepsModel)
+                {
+                    factory._pending.Remove(key);
+                }
 
                 return;
             }
@@ -696,6 +731,11 @@ public class ModelFactory
                 _images = null;
             }
 
+            if (!KeepsModel)
+            {
+                return;
+            }
+
             HostMaterialPlayers(packed);
 
             factory._models[key] = new ImportedModel(packed, _skins);
@@ -732,7 +772,11 @@ public class ModelFactory
         {
             _isCacheLoad = false;
 
-            if (factory.TakeCacheLoad(_cachePath!) is PackedScene scene)
+            var loaded = _cacheScene;
+
+            _cacheScene = null;
+
+            if (loaded is PackedScene scene)
             {
                 factory._pending.Remove(key);
                 factory._models[key] = new ImportedModel(scene, ReadSkins(scene));

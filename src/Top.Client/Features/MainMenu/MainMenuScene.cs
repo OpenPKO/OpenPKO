@@ -23,6 +23,8 @@ public partial class MainMenuScene : Node
 
     private SceneRouter _router = null!;
 
+    private ServerContent _content = null!;
+
     private MainMenuPayload _payload = null!;
 
     private Localizer _localizer = null!;
@@ -48,12 +50,13 @@ public partial class MainMenuScene : Node
     [Export] public PackedScene LoginScreen { get; set; } = null!;
 
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
-        SceneRouter router, MainMenuPayload payload, Localizer localizer)
+        SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer)
     {
         _serverStore = serverStore;
         _session = session;
         _connection = connection;
         _router = router;
+        _content = content;
         _payload = payload;
         _localizer = localizer;
     }
@@ -191,7 +194,7 @@ public partial class MainMenuScene : Node
     {
         ShowScreen<Login.LoginScreen>(LoginScreen, showsLogo: true, screen =>
         {
-            screen.Setup(_connection, server, accountName, _localizer);
+            screen.Setup(_connection, _content, server, accountName, _localizer);
 
             screen.Closed += () => LeaveLogin(server);
             screen.LoggedIn += () => CompleteLogin(server, screen);
@@ -211,6 +214,8 @@ public partial class MainMenuScene : Node
         _session.CurrentLogin = login;
 
         _router.GoToCharacterSelect(new CharacterSelectPayload(login.Characters, login.SlotCap, login.HasSecurityCode));
+
+        _ = CharacterSelectScene.WarmModelCache(_content);
     }
 
     private void AskToQuit()

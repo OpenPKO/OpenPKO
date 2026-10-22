@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Top.Client.Core;
+using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.World;
 using Top.Client.Messages;
@@ -14,11 +16,13 @@ using Top.Logging;
 
 namespace Top.Client.Tools.Launch;
 
-public class ProfileLauncher(IServerConnection connection, Session session, SceneRouter router)
+public class ProfileLauncher(IServerConnection connection, Session session, ServerContent content, SceneRouter router)
 {
     private readonly List<IDisposable> _subscriptions = [];
 
     private LoginSucceededEvent? _loginReply;
+
+    private CancellationTokenSource? _launch;
 
     private bool IsLaunching => _subscriptions.Count > 0;
 
@@ -30,6 +34,8 @@ public class ProfileLauncher(IServerConnection connection, Session session, Scen
 
             return;
         }
+
+        _launch = new CancellationTokenSource();
 
         _subscriptions.Add(connection.Subscribe<LoginSucceededEvent>(login => BeginPlay(profile, login)));
         _subscriptions.Add(connection.Subscribe<LoginFailedEvent>(failed =>
@@ -46,8 +52,13 @@ public class ProfileLauncher(IServerConnection connection, Session session, Scen
         connection.Send(new LogInCommand(profile.Account, profile.Password));
     }
 
-    private void BeginPlay(LaunchProfile profile, LoginSucceededEvent login)
+    private async void BeginPlay(LaunchProfile profile, LoginSucceededEvent login)
     {
+        if (_launch is not { } launch)
+        {
+            return;
+        }
+
         var index = login.Characters.ToList().FindIndex(character => character.Name == profile.CharacterName);
 
         if (index < 0)
@@ -60,6 +71,15 @@ public class ProfileLauncher(IServerConnection connection, Session session, Scen
         }
 
         _loginReply = login;
+
+        var cancellationToken = launch.Token;
+
+        await CharacterSelectScene.LoadFiles(content, login.Characters, cancellationToken);
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
 
         connection.Send(new BeginPlayCommand(index));
     }
@@ -99,5 +119,9 @@ public class ProfileLauncher(IServerConnection connection, Session session, Scen
         _subscriptions.Clear();
 
         _loginReply = null;
+
+        _launch?.Cancel();
+        _launch?.Dispose();
+        _launch = null;
     }
 }

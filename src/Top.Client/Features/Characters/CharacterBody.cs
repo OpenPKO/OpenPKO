@@ -217,7 +217,28 @@ public class CharacterBody
     private Stance Stance => SelectStance(GetHeldItemType(LeftHandSlot), GetHeldItemType(RightHandSlot));
 
     public static CharacterBody Load(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
-        RigTable rigTable, ItemTable itemTable, bool holdsItems = true)
+        RigTable rigTable, ItemTable itemTable, bool holdsItems = true, bool usesMainThreadBudget = true)
+    {
+        var body = Create(entry, look, modelFactory, rigTable, itemTable, holdsItems);
+
+        body.ShowWhenLoaded(usesMainThreadBudget);
+
+        return body;
+    }
+
+    public static Task ImportFiles(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
+        RigTable rigTable, ItemTable itemTable, CancellationToken cancellationToken)
+    {
+        var body = Create(entry, look, modelFactory, rigTable, itemTable, holdsItems: true);
+        var imports = Task.WhenAll(body.ImportFiles(look, body._partPaths, cancellationToken));
+
+        body.Root.Free();
+
+        return imports;
+    }
+
+    private static CharacterBody Create(CharacterEntry entry, CharacterLook? look, ModelFactory modelFactory,
+        RigTable rigTable, ItemTable itemTable, bool holdsItems)
     {
         var partPaths = entry.Body switch
         {
@@ -225,12 +246,9 @@ public class CharacterBody
             TowerBody { PartPaths.Count: > 0 } tower => ToSlotList(tower.PartPaths),
             _ => null,
         };
-        var body = new CharacterBody(entry, modelFactory, FindRig(entry, rigTable), itemTable, look, partPaths,
+
+        return new CharacterBody(entry, modelFactory, FindRig(entry, rigTable), itemTable, look, partPaths,
             holdsItems);
-
-        body.ShowWhenLoaded();
-
-        return body;
     }
 
     public static CharacterBody LoadParts(CharacterEntry entry, IReadOnlyList<string?> partPaths,
@@ -373,7 +391,7 @@ public class CharacterBody
         }
     }
 
-    private async void ShowWhenLoaded()
+    private async void ShowWhenLoaded(bool usesMainThreadBudget = true)
     {
         _lookLoading?.Cancel();
         _lookLoading?.Dispose();
@@ -383,10 +401,13 @@ public class CharacterBody
 
         try
         {
-            // A body that is removed in the frame that adds it queues no work.
-            await Task.Yield();
+            if (usesMainThreadBudget)
+            {
+                // A body that is removed in the frame that adds it queues no work.
+                await Task.Yield();
 
-            cancellationToken.ThrowIfCancellationRequested();
+                cancellationToken.ThrowIfCancellationRequested();
+            }
 
             await Task.WhenAll(ImportFiles(_look, _partPaths, cancellationToken));
         }
@@ -399,7 +420,19 @@ public class CharacterBody
             Log.Error($"the files of {_entry.Name} (type {_entry.Id}) broke while loading", exception);
         }
 
-        _modelFactory.RunInMainThreadBudget(Show, cancellationToken);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (!usesMainThreadBudget)
+        {
+            Show();
+        }
+        else
+        {
+            _modelFactory.RunInMainThreadBudget(Show, cancellationToken);
+        }
     }
 
     private IEnumerable<Task> ImportFiles(CharacterLook? look, IReadOnlyList<string?>? partPaths,

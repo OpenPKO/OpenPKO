@@ -15,8 +15,6 @@ internal abstract class ImportUnit
 
     public bool IsGenerated { get; set; }
 
-    public virtual bool IsLoaded => true;
-
     public List<CancellationToken> Tokens { get; } = [];
 
     public bool IsWanted => Tokens.Exists(token => !token.IsCancellationRequested);

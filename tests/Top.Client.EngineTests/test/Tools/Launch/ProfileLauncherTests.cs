@@ -1,9 +1,12 @@
+using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Characters;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
@@ -43,6 +46,8 @@ public class ProfileLauncherTests
 
     private const int SceneChangeFrames = 2;
 
+    private const double LoadSecondsLimit = 120;
+
     private SceneTree _tree = null!;
 
     private Node _runnerScene = null!;
@@ -59,6 +64,8 @@ public class ProfileLauncherTests
         Password = Password,
         CharacterName = CharacterName
     };
+
+    private SceneRouter _router = null!;
 
     private ProfileLauncher _launcher = null!;
 
@@ -80,10 +87,10 @@ public class ProfileLauncherTests
 
         StartNavy();
 
-        var router = new SceneRouter(_tree, serverStore, _session, _connection,
+        _router = new SceneRouter(_tree, serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"));
 
-        _launcher = new ProfileLauncher(_connection, _session, router);
+        _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router);
     }
 
     [AfterTest]
@@ -114,13 +121,44 @@ public class ProfileLauncherTests
     }
 
     [TestCase]
-    public void Login_reply_begins_play_with_index_of_named_character()
+    public async Task Login_reply_begins_play_with_index_of_named_character()
     {
         _launcher.Launch(_profile);
 
         _connection.Publish(CreateLoginReply("Alpha", "Beta", CharacterName));
 
+        await WaitUntil(() => _connection.Sent.OfType<BeginPlayCommand>().Any());
+
         AssertThat(_connection.Sent.OfType<BeginPlayCommand>().Single().CharacterIndex).IsEqual(2);
+    }
+
+    [TestCase]
+    public async Task Login_reply_begins_play_once_the_listed_bodies_are_loaded()
+    {
+        var content = new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
+        var launcher = new ProfileLauncher(_connection, _session, content, _router);
+        var character = CreateLoginReply(CharacterName).Characters.Single();
+
+        launcher.Launch(_profile);
+
+        _connection.Publish(CreateLoginReply(CharacterName));
+
+        await WaitUntil(() => _connection.Sent.OfType<BeginPlayCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<BeginPlayCommand>().Count()).IsEqual(1);
+
+        var characterTable = await content.TableReader.ReadCharacters();
+        var rigTable = await content.TableReader.ReadRigs();
+        var itemTable = await content.TableReader.ReadItems();
+
+        AssertThat(characterTable.TryGetById(character.TypeId, out var entry)).IsTrue();
+
+        var body = CharacterBody.Load(entry!, character.Look, content.ModelFactory, rigTable, itemTable,
+            usesMainThreadBudget: false);
+
+        AssertThat(body.IsShown).IsTrue();
+
+        body.Root.Free();
     }
 
     [TestCase]
@@ -233,6 +271,16 @@ public class ProfileLauncherTests
 
         AssertThat(_tree.CurrentScene).IsInstanceOf<MainMenuScene>();
         AssertThat(_connection.IsOpen).IsFalse();
+    }
+
+    private async Task WaitUntil(Func<bool> isDone)
+    {
+        var deadline = Stopwatch.GetTimestamp() + (long)(LoadSecondsLimit * Stopwatch.Frequency);
+
+        while (!isDone() && Stopwatch.GetTimestamp() < deadline)
+        {
+            await _tree.ToSignal(_tree, SceneTree.SignalName.ProcessFrame);
+        }
     }
 
     private async Task WaitForSceneChange()

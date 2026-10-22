@@ -22,10 +22,10 @@ public class SceneObjectFactory(SceneObjectTable sceneObjectTable, ModelFactory 
         return TryFindModelPath(id, out var modelPath) ? modelFactory.InstantiateSceneObject(modelPath) : null;
     }
 
-    public Task Preload(int id, CancellationToken cancellationToken)
+    public Task Import(int id, CancellationToken cancellationToken)
     {
         return TryFindModelPath(id, out var modelPath)
-            ? modelFactory.ImportSceneObject(modelPath, ImportLevel.Preload, cancellationToken)
+            ? modelFactory.ImportSceneObject(modelPath, ImportLevel.Needed, cancellationToken)
             : Task.CompletedTask;
     }
 
