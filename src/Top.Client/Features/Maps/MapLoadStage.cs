@@ -5,6 +5,5 @@ public enum MapLoadStage
     Tables,
     MapFile,
     Materials,
-    ModelCache,
     TerrainAndWater,
 }

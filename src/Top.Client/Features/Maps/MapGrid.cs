@@ -7,7 +7,7 @@ using Top.Contracts.Assets.Maps;
 
 namespace Top.Client.Features.Maps;
 
-public class MapGrid(MapFile file) : ITerrain
+public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDisposable
 {
     private const byte BlockedBit = 0x80;
     private const byte SignBit = 0x40;
@@ -22,11 +22,15 @@ public class MapGrid(MapFile file) : ITerrain
 
     private static readonly MapPlacement[] NoPlacements = [];
 
+    private readonly MapChunkCache _chunks = new MapChunkCache(file, chunkCacheCapacity);
+
     public int TileCountX => file.Width;
     public int TileCountY => file.Height;
     public int ChunkSize => file.ChunkSize;
     public int ChunkCountX => file.ChunkCountX;
     public int ChunkCountY => file.ChunkCountY;
+    public IReadOnlyList<int> ModelIds => file.ModelIds;
+    public IReadOnlyList<int> EffectIds => file.EffectIds;
 
     public float HeightAt(float x, float y)
     {
@@ -78,27 +82,6 @@ public class MapGrid(MapFile file) : ITerrain
         return MapSpace.ToWorld(mapPoint.X, mapPoint.Y, GroundHeightAt(mapPoint.X, mapPoint.Y));
     }
 
-    public Color ColorAt(int tileX, int tileY)
-    {
-        var tile = TileAt(tileX, tileY);
-
-        return Color.Color8(tile.ColorR, tile.ColorG, tile.ColorB);
-    }
-
-    public MapTileLayer LayerAt(int tileX, int tileY, int layer)
-    {
-        var tile = TileAt(tileX, tileY);
-
-        switch (layer)
-        {
-            case 0: return tile.Layer0;
-            case 1: return tile.Layer1;
-            case 2: return tile.Layer2;
-            case 3: return tile.Layer3;
-            default: throw new ArgumentOutOfRangeException(nameof(layer), layer, null);
-        }
-    }
-
     public ushort RegionAt(int tileX, int tileY)
     {
         return TryGetTile(tileX, tileY, out var tile) ? tile.Region : (ushort)0;
@@ -115,33 +98,19 @@ public class MapGrid(MapFile file) : ITerrain
     }
 
     // TODO: Return PlayerKilling outside a safe zone on a map where the server turns on PK (MapCanPK).
-    public static ZoneRule ToZoneRule(MapTile tile)
-    {
-        return (tile.Region & NotFightRegion) != 0 ? ZoneRule.Safe : ZoneRule.Battle;
-    }
-
     public ZoneRule ZoneRuleAt(int tileX, int tileY)
     {
-        return ToZoneRule(TileAt(tileX, tileY));
+        return (TileAt(tileX, tileY).Region & NotFightRegion) != 0 ? ZoneRule.Safe : ZoneRule.Battle;
     }
 
-    public IEnumerable<MapTile> FindLandTiles()
+    public ZoneRule? FindAreaRule(byte areaId)
     {
-        foreach (var chunk in file.Chunks)
+        return file.AreaRules[areaId] switch
         {
-            if (chunk == null)
-            {
-                continue;
-            }
-
-            foreach (var tile in chunk.Tiles)
-            {
-                if ((tile.Region & LandRegion) != 0)
-                {
-                    yield return tile;
-                }
-            }
-        }
+            AreaRule.Safe => ZoneRule.Safe,
+            AreaRule.Battle => ZoneRule.Battle,
+            _ => null
+        };
     }
 
     public byte IslandAt(int tileX, int tileY)
@@ -151,12 +120,43 @@ public class MapGrid(MapFile file) : ITerrain
 
     public bool HasChunk(int chunkX, int chunkY)
     {
-        return TryGetChunk(chunkX, chunkY, out _);
+        return file.HasChunk(chunkX, chunkY);
+    }
+
+    public MapChunk? FindChunk(int chunkX, int chunkY)
+    {
+        return TryGetChunk(chunkX, chunkY, out var chunk) ? chunk : null;
     }
 
     public IReadOnlyList<MapPlacement> PlacementsAt(int chunkX, int chunkY)
     {
         return TryGetChunk(chunkX, chunkY, out var chunk) ? chunk.Placements : NoPlacements;
+    }
+
+    public Aabb MeasureChunkBounds(int chunkX, int chunkY)
+    {
+        var lowest = Mathf.Min(0f, MapTile.Underwater.Height);
+        var highest = Mathf.Max(0f, MapTile.Underwater.Height);
+
+        for (var y = chunkY; y <= chunkY + 1; y++)
+        {
+            for (var x = chunkX; x <= chunkX + 1; x++)
+            {
+                if (!TryGetChunk(x, y, out var chunk))
+                {
+                    continue;
+                }
+
+                foreach (var tile in chunk.Tiles)
+                {
+                    lowest = Mathf.Min(lowest, tile.Height);
+                    highest = Mathf.Max(highest, tile.Height);
+                }
+            }
+        }
+
+        return new Aabb(MapSpace.ToWorld(chunkX * ChunkSize, chunkY * ChunkSize, lowest),
+            MapSpace.ToWorld(ChunkSize, ChunkSize, highest - lowest));
     }
 
     public float MeasurePlacementHeight(MapPlacement placement)
@@ -166,14 +166,7 @@ public class MapGrid(MapFile file) : ITerrain
 
     private bool TryGetChunk(int chunkX, int chunkY, [NotNullWhen(true)] out MapChunk? chunk)
     {
-        chunk = null;
-
-        if (chunkX < 0 || chunkY < 0 || chunkX >= ChunkCountX || chunkY >= ChunkCountY)
-        {
-            return false;
-        }
-
-        chunk = file.Chunks[chunkX, chunkY];
+        chunk = file.HasChunk(chunkX, chunkY) ? _chunks.Find(chunkX, chunkY) : null;
 
         return chunk != null;
     }
@@ -217,5 +210,10 @@ public class MapGrid(MapFile file) : ITerrain
         tile = chunk.Tiles[((y % ChunkSize) * ChunkSize) + (x % ChunkSize)];
 
         return true;
+    }
+
+    public void Dispose()
+    {
+        file.Dispose();
     }
 }

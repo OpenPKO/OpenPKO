@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using Godot;
 using Top.Client.Rendering.Lights;
 using Top.Contracts.Assets.Maps;
@@ -11,17 +13,9 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
 {
     private const ulong BudgetMicroseconds = 4000;
 
-    private class LoadingChunk
-    {
-        public Node3D Group = null!;
-        public IReadOnlyList<MapPlacement> Placements = null!;
-        public int Next;
-    }
+    private readonly Dictionary<Vector2I, LoadedChunk> _loadedChunks = new Dictionary<Vector2I, LoadedChunk>();
 
-    private readonly Dictionary<Vector2I, LoadingChunk> _loadedChunks =
-        new Dictionary<Vector2I, LoadingChunk>();
-
-    private readonly List<Vector2I> _queue = [];
+    private readonly Queue<ReadyPlacement> _readyPlacements = new Queue<ReadyPlacement>();
 
     private MapGrid _mapGrid = null!;
     private SceneObjectFactory _sceneObjectFactory = null!;
@@ -41,20 +35,26 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
             return;
         }
 
-        var group = new Node3D { Name = $"chunk_{chunk.X}_{chunk.Y}" };
+        var loaded = new LoadedChunk(new Node3D { Name = $"chunk_{chunk.X}_{chunk.Y}" },
+            new CancellationTokenSource());
 
-        AddChild(group);
+        AddChild(loaded.Group);
 
-        _loadedChunks[chunk] = new LoadingChunk { Group = group, Placements = placements };
-        _queue.Add(chunk);
+        _loadedChunks[chunk] = loaded;
+
+        foreach (var sameModel in placements.Where(placement => placement.Kind == PlacementKind.Model)
+                     .GroupBy(placement => placement.Id))
+        {
+            AddWhenImported(loaded, sameModel.Key, sameModel.ToList());
+        }
     }
 
     public void Unload(Vector2I chunk)
     {
-        if (_loadedChunks.Remove(chunk, out var loading))
+        if (_loadedChunks.Remove(chunk, out var loaded))
         {
-            _queue.Remove(chunk);
-            loading.Group.QueueFree();
+            loaded.Cancellation.Cancel();
+            loaded.Group.QueueFree();
         }
     }
 
@@ -62,32 +62,43 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
     {
         var deadline = Time.GetTicksUsec() + BudgetMicroseconds;
 
-        while (_queue.Count > 0 && Time.GetTicksUsec() < deadline)
+        while (_readyPlacements.Count > 0 && Time.GetTicksUsec() < deadline)
         {
-            if (!AddNext(_loadedChunks[_queue[0]]))
+            var ready = _readyPlacements.Dequeue();
+
+            if (!ready.Chunk.Cancellation.IsCancellationRequested)
             {
-                _queue.RemoveAt(0);
+                AddPlacement(ready.Chunk.Group, ready.Placement);
             }
         }
     }
 
-    private bool AddNext(LoadingChunk loading)
+    private async void AddWhenImported(LoadedChunk loaded, int id, List<MapPlacement> placements)
     {
-        while (loading.Next < loading.Placements.Count)
+        try
         {
-            var placement = loading.Placements[loading.Next++];
+            await _sceneObjectFactory.Import(id, loaded.Cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            Log.Error($"the model of scene object {id} broke while loading", exception);
 
-            if (placement.Kind != PlacementKind.Model)
-            {
-                continue;
-            }
-
-            AddPlacement(loading.Group, placement);
-
-            return true;
+            return;
         }
 
-        return false;
+        if (loaded.Cancellation.IsCancellationRequested)
+        {
+            return;
+        }
+
+        foreach (var placement in placements)
+        {
+            _readyPlacements.Enqueue(new ReadyPlacement(loaded, placement));
+        }
     }
 
     private void AddPlacement(Node3D group, MapPlacement placement)
@@ -119,4 +130,8 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
 
         group.AddChild(instance);
     }
+
+    private record LoadedChunk(Node3D Group, CancellationTokenSource Cancellation);
+
+    private record ReadyPlacement(LoadedChunk Chunk, MapPlacement Placement);
 }

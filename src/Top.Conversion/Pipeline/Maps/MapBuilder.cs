@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Top.Legacy.Tables;
 using Top.Legacy.Tables.Records;
 using Top.Logging;
@@ -22,6 +23,9 @@ namespace Top.Conversion.Pipeline.Maps
         private const int IdMask = 0x3FFF;
         private const int Centimeters = 100;
         private const float RadianHundredths = 100f;
+        private const ushort LandRegion = 0x1;
+        private const ushort NotFightRegion = 0x2;
+        private const int NoArea = 0;
 
         /// <summary>
         /// The base layer always covers fully. The earlier record's own value is
@@ -54,8 +58,68 @@ namespace Top.Conversion.Pipeline.Maps
             Array.Copy(chunks, map.Chunks, chunks.Length);
 
             Place(map);
+            ListAreaRules(map);
+            ListIds(map);
 
             return map;
+        }
+
+        private static void ListAreaRules(Converted.MapFile map)
+        {
+            var safeCounts = new int[Converted.MapFile.AreaCount];
+            var battleCounts = new int[Converted.MapFile.AreaCount];
+
+            foreach (var tile in FindKeptTiles(map))
+            {
+                if ((tile.Region & LandRegion) != 0)
+                {
+                    var counts = (tile.Region & NotFightRegion) != 0 ? safeCounts : battleCounts;
+
+                    counts[tile.Island]++;
+                }
+            }
+
+            for (var areaId = NoArea + 1; areaId < Converted.MapFile.AreaCount; areaId++)
+            {
+                if (safeCounts[areaId] + battleCounts[areaId] > 0)
+                {
+                    map.AreaRules[areaId] = safeCounts[areaId] > battleCounts[areaId]
+                        ? Converted.AreaRule.Safe
+                        : Converted.AreaRule.Battle;
+                }
+            }
+        }
+
+        private static void ListIds(Converted.MapFile map)
+        {
+            map.ModelIds.AddRange(FindPlacementIds(map, Converted.PlacementKind.Model));
+            map.EffectIds.AddRange(FindPlacementIds(map, Converted.PlacementKind.Effect));
+            map.TerrainIds.AddRange(FindKeptTiles(map)
+                .SelectMany(tile => new[] { tile.Layer0, tile.Layer1, tile.Layer2, tile.Layer3 })
+                .Where(layer => layer.TerrainId != 0)
+                .Select(layer => (int)layer.TerrainId)
+                .Distinct()
+                .Order());
+        }
+
+        private static IEnumerable<int> FindPlacementIds(Converted.MapFile map, Converted.PlacementKind kind)
+        {
+            return FindKeptChunks(map)
+                .SelectMany(chunk => chunk.Placements)
+                .Where(placement => placement.Kind == kind)
+                .Select(placement => placement.Id)
+                .Distinct()
+                .Order();
+        }
+
+        private static IEnumerable<Converted.MapTile> FindKeptTiles(Converted.MapFile map)
+        {
+            return FindKeptChunks(map).SelectMany(chunk => chunk.Tiles);
+        }
+
+        private static IEnumerable<Converted.MapChunk> FindKeptChunks(Converted.MapFile map)
+        {
+            return map.Chunks.Cast<Converted.MapChunk>().Where(chunk => chunk != null);
         }
 
         private int ChunkCount(int tiles)

@@ -200,6 +200,25 @@ public class ModelFactoryTests
     }
 
     [TestCase]
+    public async Task Removed_scene_object_frees_its_material_animation_player()
+    {
+        var factory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
+        var root = ((SceneTree)Engine.GetMainLoop()).Root;
+        var before = CountMaterialPlayers(root);
+
+        await factory.ImportSceneObject(BakedMaterialModel, ImportLevel.Needed);
+        await WaitForFrames(1);
+
+        AssertThat(CountMaterialPlayers(root) - before).IsEqual(1);
+
+        factory.RemoveSceneObjectsExcept(new HashSet<string>());
+        await WaitForFrames(1);
+
+        AssertThat(CountMaterialPlayers(root)).IsEqual(before);
+        AssertThat(factory.InstantiateSceneObject(BakedMaterialModel)).IsNull();
+    }
+
+    [TestCase]
     public async Task Cancelled_request_does_not_import()
     {
         using var log = new CaptureLog();

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NUnit.Framework;
 using Top.Client.Features.Maps;
@@ -9,18 +10,15 @@ public class ChunkStreamerTests
 {
     private const int ChunkSize = 4;
 
-    private const int MapSize = 16;
+    private const int MapSize = 32;
 
-    private const float StreamingRadius = 1f;
+    private static readonly Vector2 FirstCenter = new Vector2(6f, 6f);
 
-    private static readonly Vector2 FirstCenter = new Vector2(4f, 4f);
+    private static readonly Vector2I[] ChunksAroundFirstCenter = ChunkBlockAround(new Vector2I(1, 1));
 
-    private static readonly Vector2I[] ChunksAroundFirstCenter =
-        [new Vector2I(0, 0), new Vector2I(1, 0), new Vector2I(0, 1), new Vector2I(1, 1)];
+    private static readonly Vector2 SecondCenter = new Vector2(26f, 26f);
 
-    private static readonly Vector2 SecondCenter = new Vector2(14f, 14f);
-
-    private static readonly Vector2I ChunkAroundSecondCenter = new Vector2I(3, 3);
+    private static readonly Vector2I[] ChunksAroundSecondCenter = ChunkBlockAround(new Vector2I(6, 6));
 
     private RecordingChunkLoader _firstLoader;
 
@@ -30,8 +28,29 @@ public class ChunkStreamerTests
     public void CreateStreamer()
     {
         _firstLoader = new RecordingChunkLoader();
-        _streamer = new ChunkStreamer(new MapGrid(new MapFile(MapSize, MapSize, ChunkSize)), StreamingRadius,
-            _firstLoader);
+        _streamer = CreateStreamer(viewRadius: 0f, _firstLoader);
+    }
+
+    [Test]
+    public void A_chunk_one_chunk_size_past_the_view_radius_loads()
+    {
+        var loader = new RecordingChunkLoader();
+
+        CreateStreamer(viewRadius: 2f, loader).SetCenter(FirstCenter);
+
+        Assert.That(loader.Loads, Does.Contain(new Vector2I(3, 1)));
+        Assert.That(loader.Loads, Does.Not.Contain(new Vector2I(4, 1)));
+    }
+
+    [Test]
+    public void Chunks_load_nearest_to_the_center_first()
+    {
+        var loader = new RecordingChunkLoader();
+
+        CreateStreamer(viewRadius: 8f, loader).SetCenter(FirstCenter);
+
+        Assert.That(loader.Loads.Select(chunk => DistanceToCenter(chunk, FirstCenter)), Is.Ordered);
+        Assert.That(loader.Loads[0], Is.EqualTo(new Vector2I(1, 1)));
     }
 
     [Test]
@@ -60,7 +79,7 @@ public class ChunkStreamerTests
         _streamer.SetCenter(SecondCenter);
 
         Assert.That(lateLoader.Unloads, Is.EquivalentTo(ChunksAroundFirstCenter));
-        Assert.That(lateLoader.Loads, Is.EqualTo(new[] { ChunkAroundSecondCenter }));
+        Assert.That(lateLoader.Loads, Is.EquivalentTo(ChunksAroundSecondCenter));
     }
 
     [Test]
@@ -87,5 +106,22 @@ public class ChunkStreamerTests
 
         Assert.That(_firstLoader.Loads, Is.Empty);
         Assert.That(_firstLoader.Unloads, Is.Empty);
+    }
+
+    private static ChunkStreamer CreateStreamer(float viewRadius, RecordingChunkLoader loader)
+    {
+        return new ChunkStreamer(WrittenMap.Read(new MapFile(MapSize, MapSize, ChunkSize)), viewRadius, loader);
+    }
+
+    private static Vector2I[] ChunkBlockAround(Vector2I middle)
+    {
+        return Enumerable.Range(-1, 3)
+            .SelectMany(y => Enumerable.Range(-1, 3).Select(x => middle + new Vector2I(x, y)))
+            .ToArray();
+    }
+
+    private static float DistanceToCenter(Vector2I chunk, Vector2 center)
+    {
+        return ((new Vector2(chunk.X + 0.5f, chunk.Y + 0.5f) * ChunkSize) - center).Length();
     }
 }

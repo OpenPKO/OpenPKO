@@ -3,11 +3,14 @@ using Godot;
 
 namespace Top.Client.Features.Maps;
 
-public class ChunkStreamer(MapGrid mapGrid, float streamingRadius, params IChunkLoader[] chunkLoaders)
+public class ChunkStreamer(MapGrid mapGrid, float viewRadius, params IChunkLoader[] chunkLoaders)
 {
+    private readonly float _loadRadius = viewRadius + mapGrid.ChunkSize;
+
     private readonly HashSet<Vector2I> _loadedChunks = [];
     private readonly HashSet<Vector2I> _chunksInRange = [];
     private readonly List<Vector2I> _chunksToUnload = [];
+    private readonly List<Vector2I> _chunksToLoad = [];
     private readonly List<IChunkLoader> _chunkLoaders = [.. chunkLoaders];
 
     private Vector2 _center;
@@ -43,12 +46,21 @@ public class ChunkStreamer(MapGrid mapGrid, float streamingRadius, params IChunk
             UnloadChunk(chunk);
         }
 
+        _chunksToLoad.Clear();
+
         foreach (var chunk in _chunksInRange)
         {
             if (_loadedChunks.Add(chunk))
             {
-                LoadChunk(chunk);
+                _chunksToLoad.Add(chunk);
             }
+        }
+
+        _chunksToLoad.Sort(CompareDistanceToCenter);
+
+        foreach (var chunk in _chunksToLoad)
+        {
+            LoadChunk(chunk);
         }
     }
 
@@ -102,13 +114,23 @@ public class ChunkStreamer(MapGrid mapGrid, float streamingRadius, params IChunk
         }
     }
 
+    private int CompareDistanceToCenter(Vector2I first, Vector2I second)
+    {
+        return MeasureSquaredDistanceToCenter(first).CompareTo(MeasureSquaredDistanceToCenter(second));
+    }
+
+    private float MeasureSquaredDistanceToCenter(Vector2I chunk)
+    {
+        return ((new Vector2(chunk.X + 0.5f, chunk.Y + 0.5f) * mapGrid.ChunkSize) - _center).LengthSquared();
+    }
+
     private void UpdateChunksInRange(Vector2 center)
     {
         var chunkSize = mapGrid.ChunkSize;
-        var minX = Mathf.Max(0, Mathf.FloorToInt((center.X - streamingRadius) / chunkSize));
-        var maxX = Mathf.Min(mapGrid.ChunkCountX - 1, Mathf.FloorToInt((center.X + streamingRadius) / chunkSize));
-        var minY = Mathf.Max(0, Mathf.FloorToInt((center.Y - streamingRadius) / chunkSize));
-        var maxY = Mathf.Min(mapGrid.ChunkCountY - 1, Mathf.FloorToInt((center.Y + streamingRadius) / chunkSize));
+        var minX = Mathf.Max(0, Mathf.FloorToInt((center.X - _loadRadius) / chunkSize));
+        var maxX = Mathf.Min(mapGrid.ChunkCountX - 1, Mathf.FloorToInt((center.X + _loadRadius) / chunkSize));
+        var minY = Mathf.Max(0, Mathf.FloorToInt((center.Y - _loadRadius) / chunkSize));
+        var maxY = Mathf.Min(mapGrid.ChunkCountY - 1, Mathf.FloorToInt((center.Y + _loadRadius) / chunkSize));
 
         _chunksInRange.Clear();
 
@@ -131,6 +153,6 @@ public class ChunkStreamer(MapGrid mapGrid, float streamingRadius, params IChunk
             Mathf.Clamp(center.X, chunkX * chunkSize, (chunkX + 1) * chunkSize),
             Mathf.Clamp(center.Y, chunkY * chunkSize, (chunkY + 1) * chunkSize));
 
-        return (nearest - center).LengthSquared() <= streamingRadius * streamingRadius;
+        return (nearest - center).LengthSquared() <= _loadRadius * _loadRadius;
     }
 }

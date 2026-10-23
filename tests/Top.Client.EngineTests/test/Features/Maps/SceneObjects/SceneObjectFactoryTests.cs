@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Rendering.Lights;
 using Top.Client.Features.Maps.SceneObjects;
+using Top.Client.Rendering.Models;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Maps.SceneObjects;
@@ -18,6 +20,14 @@ public class SceneObjectFactoryTests
     private const int Lamp09 = 408;
 
     private const int Sound = 480;
+
+    private const int IcicleCastle = 168;
+
+    private const string IcicleCastleModel = "models/scene/bl-bd013.glb";
+
+    private const int CastleWall = 529;
+
+    private const string CastleWallModel = "models/scene/cc-bd007.glb";
 
     [TestCase]
     public async Task A_point_light_scene_object_is_an_omni_light_with_the_color_and_range_of_its_first_key()
@@ -80,5 +90,29 @@ public class SceneObjectFactoryTests
         var factory = new SceneObjectFactory(await content.TableReader.ReadSceneObjects(), content.ModelFactory);
 
         AssertThat(factory.Instantiate(Sound)).IsNull();
+    }
+
+    [TestCase]
+    public async Task Removing_the_old_map_models_keeps_the_new_map_models_other_models_and_placed_objects()
+    {
+        var content = TestContent.ServerContent;
+        var modelFactory = new ModelFactory(content.ContentRoot.Folder);
+        var factory = new SceneObjectFactory(await content.TableReader.ReadSceneObjects(), modelFactory);
+
+        await Task.WhenAll(factory.Import(IcicleCastle, default), factory.Import(CastleWall, default),
+            modelFactory.Import(IcicleCastleModel, ImportLevel.Needed, default));
+
+        var placed = AutoFree(factory.Instantiate(IcicleCastle)!)!;
+
+        factory.RemoveModelsExcept([CastleWall]);
+
+        AssertThat(modelFactory.InstantiateSceneObject(IcicleCastleModel)).IsNull();
+        AssertThat(AutoFree(modelFactory.InstantiateSceneObject(CastleWallModel)!)).IsNotNull();
+        AssertThat(AutoFree(modelFactory.Instantiate(IcicleCastleModel)!)).IsNotNull();
+        var placedMeshes = placed.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>()
+            .ToList();
+
+        AssertThat(placedMeshes).IsNotEmpty();
+        AssertThat(placedMeshes.All(mesh => mesh.Mesh.GetSurfaceCount() > 0)).IsTrue();
     }
 }

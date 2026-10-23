@@ -37,6 +37,26 @@ public class ResourceContentSourceTests
     }
 
     [TestCase]
+    public void Open_gives_a_seekable_stream_of_the_file()
+    {
+        var bytes = File.ReadAllBytes(Godot.ProjectSettings.GlobalizePath("res://UI/Theming/Themes/navy/theme.json"));
+        using var stream = _source.Open("navy/theme.json");
+        var tail = new byte[8];
+
+        stream.Position = stream.Length - tail.Length;
+        stream.ReadExactly(tail);
+
+        AssertThat(stream.Length).IsEqual(bytes.Length);
+        AssertThat(tail).IsEqual(bytes[^tail.Length..]);
+    }
+
+    [TestCase]
+    public void Open_of_a_missing_file_throws()
+    {
+        AssertThrown(() => _source.Open("base/missing.json")).IsInstanceOf<FileNotFoundException>();
+    }
+
+    [TestCase]
     public async Task Read_of_a_missing_file_throws()
     {
         (await AssertThrown(_source.Read("base/missing.json")))!.IsInstanceOf<FileNotFoundException>();

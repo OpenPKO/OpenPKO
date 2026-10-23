@@ -492,7 +492,7 @@ public class CharacterEffectTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(),
-            await new MapReader(source).Read(mapEntry.MapPath), _renderer);
+            new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64), _renderer);
     }
 
     private static async Task WaitFor(Func<bool> condition)

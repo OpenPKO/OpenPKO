@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -349,6 +350,11 @@ namespace Top.Client.Tests.Core
                 }
 
                 return _files[path];
+            }
+
+            public Stream Open(string path)
+            {
+                throw new NotSupportedException();
             }
 
             public bool Exists(string path)

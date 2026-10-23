@@ -44,16 +44,14 @@ namespace Top.Conversion.Tests.Pipeline
             return new MapConverter(_client.Settings(overwrite, chunkSize), tables);
         }
 
-        private Converted.MapFile Read(string name)
+        private Converted.MapFileReader Read(string name)
         {
-            using var stream = File.OpenRead(_client.ConvertedMap(name));
-
-            return Converted.MapFile.Read(stream);
+            return Converted.MapFileReader.Open(new MemoryStream(File.ReadAllBytes(_client.ConvertedMap(name))));
         }
 
-        private static Converted.MapTile TileAt(Converted.MapFile map, int x, int y)
+        private static Converted.MapTile TileAt(Converted.MapFileReader map, int x, int y)
         {
-            var chunk = map.Chunks[x / map.ChunkSize, y / map.ChunkSize];
+            var chunk = map.ReadChunk(x / map.ChunkSize, y / map.ChunkSize);
 
             return chunk.Tiles[((y % map.ChunkSize) * map.ChunkSize) + (x % map.ChunkSize)];
         }
@@ -181,8 +179,8 @@ namespace Top.Conversion.Tests.Pipeline
             Converter().ConvertAll().ToList();
 
             var map = Read("shore");
-            var model = map.Chunks[0, 0].Placements.Single();
-            var effect = map.Chunks[1, 0].Placements.Single();
+            var model = map.ReadChunk(0, 0).Placements.Single();
+            var effect = map.ReadChunk(1, 0).Placements.Single();
 
             Assert.That(model.Kind, Is.EqualTo(Converted.PlacementKind.Model));
             Assert.That(model.Id, Is.EqualTo(501), "catalog ids convert untouched");
@@ -214,7 +212,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Converter().ConvertAll().ToList();
 
-            var placements = Read("town").Chunks[0, 0].Placements;
+            var placements = Read("town").ReadChunk(0, 0).Placements;
 
             Assert.That(placements.Select(placement => placement.Id), Is.EqualTo(new[] { 1, 2, 3 }),
                 "one chunk covers 64 original sections, and its list has no slot limit");
@@ -238,9 +236,9 @@ namespace Top.Conversion.Tests.Pipeline
             Converter().ConvertAll().ToList();
 
             var map = Read("drift");
-            var placement = map.Chunks[1, 1].Placements.Single();
+            var placement = map.ReadChunk(1, 1).Placements.Single();
 
-            Assert.That(map.Chunks[0, 0].Placements, Is.Empty);
+            Assert.That(map.ReadChunk(0, 0).Placements, Is.Empty);
             Assert.That(placement.Id, Is.EqualTo(77));
             Assert.That(placement.X, Is.EqualTo(74.5f));
             Assert.That(placement.Y, Is.EqualTo(74.5f));
@@ -261,8 +259,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             var map = Read("edge");
 
-            Assert.That(map.Chunks[0, 0].Placements, Is.Empty);
-            Assert.That(map.Chunks[1, 0], Is.Null);
+            Assert.That(map.ReadChunk(0, 0).Placements, Is.Empty);
+            Assert.That(map.ReadChunk(1, 0), Is.Null);
             Assert.That(_log.Warnings, Has.Some.Contains("dropped 1"));
         }
 
@@ -279,7 +277,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Converter().ConvertAll().ToList();
 
-            Assert.That(Read("wide").Chunks[0, 0].Placements, Is.Empty);
+            Assert.That(Read("wide").ReadChunk(0, 0).Placements, Is.Empty);
             Assert.That(_log.Warnings, Has.Some.Contains("past the map"));
         }
 
@@ -441,10 +439,10 @@ namespace Top.Conversion.Tests.Pipeline
 
             var map = Read("sparse");
 
-            Assert.That(map.Chunks[0, 0], Is.Not.Null);
-            Assert.That(map.Chunks[1, 0], Is.Null);
-            Assert.That(map.Chunks[0, 1], Is.Null);
-            Assert.That(map.Chunks[1, 1], Is.Null);
+            Assert.That(map.ReadChunk(0, 0), Is.Not.Null);
+            Assert.That(map.ReadChunk(1, 0), Is.Null);
+            Assert.That(map.ReadChunk(0, 1), Is.Null);
+            Assert.That(map.ReadChunk(1, 1), Is.Null);
         }
 
         [Test]
@@ -479,7 +477,7 @@ namespace Top.Conversion.Tests.Pipeline
             var result = Converter().ConvertAll().Single();
 
             Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
-            Assert.That(Read("bare").Chunks[0, 0].Placements, Is.Empty);
+            Assert.That(Read("bare").ReadChunk(0, 0).Placements, Is.Empty);
             Assert.That(_log.Warnings, Has.Some.Contains("bare.obj"));
         }
 
@@ -592,9 +590,90 @@ namespace Top.Conversion.Tests.Pipeline
 
             var map = Read("rebucket");
 
-            Assert.That(map.Chunks[0, 0].Placements, Is.Empty,
+            Assert.That(map.ReadChunk(0, 0).Placements, Is.Empty,
                 "the whole 64-tile section this placement came from no longer shares one chunk");
-            Assert.That(map.Chunks[1, 1].Placements.Select(placement => placement.Id), Is.EqualTo(new[] { 9 }));
+            Assert.That(map.ReadChunk(1, 1).Placements.Select(placement => placement.Id), Is.EqualTo(new[] { 9 }));
+        }
+
+        [Test]
+        public void The_area_rule_of_an_area_is_the_zone_rule_of_most_of_its_land_tiles()
+        {
+            const short battleLand = 0x1;
+            const short notFight = 0x2;
+            const short safeLand = battleLand | notFight;
+            byte[] areas = [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 0];
+            short[] regions =
+            [
+                safeLand, safeLand, safeLand, battleLand, battleLand, battleLand, safeLand, notFight, notFight,
+                notFight, notFight, safeLand,
+            ];
+            var terrain = LegacyMaps.Terrain(LegacyMaps.NewFormat, 64, 64);
+            terrain.Sections[0] = LegacyMaps.Section(index =>
+            {
+                var tile = LegacyMaps.Tile();
+
+                if (index < areas.Length)
+                {
+                    tile.Island = areas[index];
+                    tile.Region = regions[index];
+                }
+
+                return tile;
+            });
+
+            _client.AddMap("isles", terrain);
+
+            Converter().ConvertAll().ToList();
+
+            var rules = Read("isles").AreaRules;
+
+            Assert.That(rules[1], Is.EqualTo(Converted.AreaRule.Safe));
+            Assert.That(rules[2], Is.EqualTo(Converted.AreaRule.Battle), "tiles that are not land do not count");
+            Assert.That(rules[3], Is.EqualTo(Converted.AreaRule.None), "an area with no land tile has no rule");
+            Assert.That(rules[0], Is.EqualTo(Converted.AreaRule.None), "a tile with no area has no area rule");
+        }
+
+        [Test]
+        public void The_id_lists_hold_each_model_effect_and_terrain_id_the_map_keeps_one_time()
+        {
+            var terrain = LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64);
+            terrain.Sections[0] = LegacyMaps.Section(index =>
+            {
+                var tile = LegacyMaps.Tile();
+
+                tile.Texture0 = 1;
+                tile.Texture1 = (byte)(index == 0 ? 2 : 0);
+                tile.Alpha1 = (byte)(index == 0 ? 6 : 0);
+
+                return tile;
+            });
+
+            var objects = LegacyMaps.Objects(128, 64);
+            objects.Sections[0] = new Original.ObjSection
+            {
+                Objects =
+                [
+                    LegacyMaps.Model(501, 100, 100, 0, 0),
+                    LegacyMaps.Model(501, 200, 200, 0, 0),
+                    LegacyMaps.Model(7, 300, 300, 0, 0),
+                    LegacyMaps.Effect(12, 400, 400, 0, 0),
+                ],
+            };
+            objects.Sections[9] = new Original.ObjSection
+            {
+                Objects = [LegacyMaps.Model(900, 100, 100, 0, 0), LegacyMaps.Effect(13, 100, 100, 0, 0)],
+            };
+
+            _client.AddMap("harbor", terrain, objects);
+
+            Converter(terrain: Textures).ConvertAll().ToList();
+
+            var map = Read("harbor");
+
+            Assert.That(map.ModelIds, Is.EqualTo(new[] { 7, 501 }), "the model in open water is dropped");
+            Assert.That(map.EffectIds, Is.EqualTo(new[] { 12 }));
+            Assert.That(map.TerrainIds, Is.EqualTo(new[] { 1, 2, UnderwaterTerrain }),
+                "the kept chunk fills the tiles no section wrote with underwater ground");
         }
     }
 }

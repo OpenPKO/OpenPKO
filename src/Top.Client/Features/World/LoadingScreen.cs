@@ -21,11 +21,10 @@ public partial class LoadingScreen : Panel
 
     private static readonly StageShare[] StageShares =
     [
-        new StageShare(MapLoadStage.Tables, "world.loading.tables", 5),
-        new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 10),
-        new StageShare(MapLoadStage.Materials, "world.loading.materials", 10),
-        new StageShare(MapLoadStage.ModelCache, "world.loading.models", 60),
-        new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 15)
+        new StageShare(MapLoadStage.Tables, "world.loading.tables", 10),
+        new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 20),
+        new StageShare(MapLoadStage.Materials, "world.loading.materials", 30),
+        new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 40)
     ];
 
     private Localizer _localizer = null!;

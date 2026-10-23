@@ -68,6 +68,42 @@ namespace Top.Content.Tests
         }
 
         [Test]
+        public void Open_gives_a_seekable_stream_of_the_bytes_behind_the_path()
+        {
+            var content = Create("maps/garner.map", "maps/darkblue.map");
+
+            using var stream = content.Open("maps/garner.map");
+            var tail = new byte[4];
+            stream.Position = stream.Length - tail.Length;
+            stream.ReadExactly(tail);
+
+            Assert.That(stream.CanSeek, Is.True);
+            Assert.That(stream.Length, Is.EqualTo(Bytes("maps/garner.map").Length));
+            Assert.That(tail, Is.EqualTo(Bytes(".map")));
+        }
+
+        [Test]
+        public void Open_finds_the_file_whatever_case_it_asks_in()
+        {
+            var content = Create("maps/Garner.MAP");
+
+            using var stream = content.Open("maps/garner.map");
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+
+            Assert.That(copy.ToArray(), Is.EqualTo(Bytes("maps/Garner.MAP")));
+        }
+
+        [Test]
+        public void Open_of_a_path_that_is_not_held_throws()
+        {
+            var content = Create("maps/garner.map");
+
+            Assert.That(() => content.Open("maps/nothing.map"), Throws.InstanceOf<FileNotFoundException>());
+            Assert.That(() => content.Open("nowhere/nothing.map"), Throws.InstanceOf<FileNotFoundException>());
+        }
+
+        [Test]
         public void Exists_tells_a_held_path_from_a_missing_one()
         {
             var content = Create("models/scene/my_bd001.glb");

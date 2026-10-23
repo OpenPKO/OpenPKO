@@ -171,6 +171,21 @@ public class ModelFactory
         return WarmCache(new ModelKey(contentPath, Autoplay: false, BakedRigPath: rigPath), cancellationToken);
     }
 
+    public Task WarmCacheSceneObject(string contentPath, CancellationToken cancellationToken)
+    {
+        return WarmCache(ToSceneObjectKey(contentPath), cancellationToken);
+    }
+
+    public void RemoveSceneObjectsExcept(IReadOnlySet<string> contentPaths)
+    {
+        foreach (var key in _models.Keys.Where(key => key.IsSceneObject && !contentPaths.Contains(key.ContentPath))
+                     .ToList())
+        {
+            _models.Remove(key, out var model);
+            model?.MaterialHost?.QueueFree();
+        }
+    }
+
     public async Task ImportWornPart(RigEntry rigEntry, string contentPath, ImportLevel level,
         CancellationToken cancellationToken)
     {
@@ -315,11 +330,11 @@ public class ModelFactory
         return null;
     }
 
-    private static void HostMaterialPlayers(PackedScene scene)
+    private static Node3D? HostMaterialPlayers(PackedScene scene)
     {
         if (ReadRootMeta(scene, MaterialPlayersMeta).As<PackedScene>() is not { } players)
         {
-            return;
+            return null;
         }
 
         var host = scene.Instantiate<Node3D>();
@@ -335,6 +350,8 @@ public class ModelFactory
         holder.Free();
         host.Visible = false;
         ((SceneTree)Engine.GetMainLoop()).Root.CallDeferred(Node.MethodName.AddChild, host);
+
+        return host;
     }
 
     private static IReadOnlyList<Skin> ReadSkins(GltfState state)
@@ -411,7 +428,11 @@ public class ModelFactory
             _pending[key] = unit;
         }
 
-        unit.KeepsModel |= keepsModel;
+        if (keepsModel)
+        {
+            unit.Keep(cancellationToken);
+        }
+
         _queue.Add(unit, level, cancellationToken);
 
         return unit.Completion;
@@ -585,7 +606,7 @@ public class ModelFactory
 
     private record ModelKey(string ContentPath, bool Autoplay, string? BakedRigPath, bool IsSceneObject = false);
 
-    private record ImportedModel(PackedScene Scene, IReadOnlyList<Skin> Skins);
+    private record ImportedModel(PackedScene Scene, IReadOnlyList<Skin> Skins, Node3D? MaterialHost);
 
     private class ModelUnit(ModelFactory factory, ModelKey key) : ImportUnit
     {
@@ -607,7 +628,26 @@ public class ModelFactory
 
         private Resource? _cacheScene;
 
-        public bool KeepsModel { get; set; }
+        private readonly List<CancellationToken> _keepTokens = [];
+
+        public bool KeepsModel
+        {
+            get
+            {
+                lock (_keepTokens)
+                {
+                    return _keepTokens.Exists(token => !token.IsCancellationRequested);
+                }
+            }
+        }
+
+        public void Keep(CancellationToken cancellationToken)
+        {
+            lock (_keepTokens)
+            {
+                _keepTokens.Add(cancellationToken);
+            }
+        }
 
         public override void Generate()
         {
@@ -674,7 +714,7 @@ public class ModelFactory
                 _isSkipped = false;
                 IsGenerated = !KeepsModel;
 
-                if (!KeepsModel)
+                if (IsGenerated)
                 {
                     factory._pending.Remove(key);
                 }
@@ -736,9 +776,7 @@ public class ModelFactory
                 return;
             }
 
-            HostMaterialPlayers(packed);
-
-            factory._models[key] = new ImportedModel(packed, _skins);
+            factory._models[key] = new ImportedModel(packed, _skins, HostMaterialPlayers(packed));
         }
 
         private void AddLoopSources(BakedLoop loop)
@@ -779,13 +817,19 @@ public class ModelFactory
             if (loaded is PackedScene scene)
             {
                 factory._pending.Remove(key);
-                factory._models[key] = new ImportedModel(scene, ReadSkins(scene));
+
+                if (!KeepsModel)
+                {
+                    return;
+                }
 
                 if (key.IsSceneObject)
                 {
                     AnimationClock.Start();
-                    HostMaterialPlayers(scene);
                 }
+
+                factory._models[key] = new ImportedModel(scene, ReadSkins(scene),
+                    key.IsSceneObject ? HostMaterialPlayers(scene) : null);
 
                 return;
             }

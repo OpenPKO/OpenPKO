@@ -48,7 +48,7 @@ public class SceneEffectLoaderTests
         map.Chunks[Chunk.X, Chunk.Y].Placements.Add(Placement);
         map.Chunks[Chunk.X, Chunk.Y].Placements.Add(Placement with { Kind = PlacementKind.Model, X = 12f });
 
-        _loader = new SceneEffectLoader(new MapGrid(map), _renderer);
+        _loader = new SceneEffectLoader(WrittenMap.Read(map), _renderer);
     }
 
     private async Task WaitFor(Func<bool> condition)

@@ -37,7 +37,6 @@ using Top.Client.Rendering.Effects;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Contracts;
-using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -285,7 +284,7 @@ public partial class WorldScene : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (LoadingScreen.Visible || GameMenu.IsLocked)
+        if (LoadingScreen.Visible || GameMenu.IsLocked || !IsStandingInWorld())
         {
             return;
         }
@@ -403,7 +402,7 @@ public partial class WorldScene : Node
         {
             Log.Info($"switching from {Map.Entry.Name} to {entered.MapName} by {entered.EnterType}");
 
-            ShowLoadingScreen(!isSameMap);
+            ShowLoadingScreen(!isSameMap && entered.EnterType == EnterType.Carry);
             ResetWorldState();
 
             if (isSameMap)
@@ -413,7 +412,6 @@ public partial class WorldScene : Node
             else
             {
                 ShowTip();
-                Map.Clear();
 
                 await LoadMap(entered, _cancellationTokenSource.Token);
             }
@@ -520,13 +518,12 @@ public partial class WorldScene : Node
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
     {
-        await Map.Load(lookup => lookup.FindByName(entered.MapName), LoadingScreen.ShowStage,
-            (mapEntry, mapFile) => ShowDestination(mapEntry, mapFile, entered), cancellationToken);
+        await Map.Load(lookup => lookup.FindByName(entered.MapName),
+            LoadingScreen.Visible ? LoadingScreen.ShowStage : null,
+            (mapEntry, mapGrid) => ShowDestination(mapEntry, mapGrid, entered), cancellationToken);
 
         var mapGrid = Map.Grid;
-
-        var areaRules = await Task.Run(() => AreaRuleLookup.Build(mapGrid), cancellationToken);
-        var zoneLookup = CreateDestinationLookup(Map.Entry, mapGrid, areaRules);
+        var zoneLookup = CreateDestinationLookup(Map.Entry, mapGrid);
 
         _destination = zoneLookup.FindAt(ToSpawnPoint(entered));
 
@@ -548,20 +545,15 @@ public partial class WorldScene : Node
         LoadingScreen.Finish();
     }
 
-    private void ShowDestination(MapEntry mapEntry, MapFileReader mapFile, MapEnteredEvent entered)
+    private void ShowDestination(MapEntry mapEntry, MapGrid mapGrid, MapEnteredEvent entered)
     {
-        var spawnPoint = ToSpawnPoint(entered);
-        var spawnChunk = new MapGrid(mapFile.ReadChunkAt((int)Math.Floor(spawnPoint.X),
-            (int)Math.Floor(spawnPoint.Y)));
-
-        LoadingScreen.ShowDestination(CreateDestinationLookup(mapEntry, spawnChunk).FindAt(spawnPoint));
+        LoadingScreen.ShowDestination(CreateDestinationLookup(mapEntry, mapGrid).FindAt(ToSpawnPoint(entered)));
     }
 
-    private DestinationLookup CreateDestinationLookup(MapEntry mapEntry, MapGrid mapGrid,
-        AreaRuleLookup? areaRules = null)
+    private DestinationLookup CreateDestinationLookup(MapEntry mapEntry, MapGrid mapGrid)
     {
         return new DestinationLookup(mapEntry, _areaTable, mapGrid, mapName => _localizer.Text(SeaRegionKey,
-            new Dictionary<string, object> { ["map"] = mapName }), areaRules);
+            new Dictionary<string, object> { ["map"] = mapName }));
     }
 
     private static Vector2 ToSpawnPoint(MapEnteredEvent entered)
@@ -599,6 +591,7 @@ public partial class WorldScene : Node
         _player = player;
 
         Camera.Follow(player, _inputGate, _worldCursorService);
+        Map.CreateMeshesInView(Camera);
 
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
             new CharacterPicker(_characterRegistry, player.State.WorldId),

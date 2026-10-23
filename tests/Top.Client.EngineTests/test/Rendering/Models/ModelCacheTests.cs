@@ -175,6 +175,45 @@ public class ModelCacheTests
     }
 
     [TestCase]
+    public async Task Warm_up_of_a_scene_object_saves_it_to_the_cache_and_does_not_keep_it()
+    {
+        var first = CreateFactory(ContentFolder);
+
+        await first.WarmCacheSceneObject(NodeAnimatedModel, default);
+        await first.WaitForCacheWrites();
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
+
+        AssertThat(first.InstantiateSceneObject(NodeAnimatedModel)).IsNull();
+        AssertThat(AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!.SceneFilePath)
+            .StartsWith(_cacheFolder);
+    }
+
+    [TestCase]
+    public async Task Warm_up_that_joins_a_cancelled_needed_import_does_not_keep_the_model()
+    {
+        using var needed = new System.Threading.CancellationTokenSource();
+        var first = CreateFactory(ContentFolder);
+        var import = first.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed, needed.Token);
+        var warmUp = first.WarmCacheSceneObject(NodeAnimatedModel, default);
+
+        needed.Cancel();
+
+        await Task.WhenAll(import, warmUp);
+        await first.WaitForCacheWrites();
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
+
+        AssertThat(first.InstantiateSceneObject(NodeAnimatedModel)).IsNull();
+        AssertThat(AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!.SceneFilePath)
+            .StartsWith(_cacheFolder);
+    }
+
+    [TestCase]
     public async Task Warm_up_of_a_cached_model_writes_nothing()
     {
         var first = CreateFactory(ContentFolder);

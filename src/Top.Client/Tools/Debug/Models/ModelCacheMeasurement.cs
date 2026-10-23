@@ -111,7 +111,8 @@ public partial class ModelCacheMeasurement : Node
              + ProjectSettings.GetSetting(ModelFactory.CacheLoadRequestsSetting, "default"));
 
         await MeasureLoad($"{MapName} map objects",
-            () => Map.WarmModelCache(mapObjects.Grid, mapObjects.Factory, CancellationToken.None));
+            () => Task.WhenAll(mapObjects.ModelIds.Select(id =>
+                mapObjects.Factory.Import(id, CancellationToken.None))));
         await MeasureLoad("effect models", () => Task.WhenAll(effectModels.Select(path =>
             factory.Import(path, ImportLevel.Preload, CancellationToken.None))));
 
@@ -189,16 +190,16 @@ public partial class ModelCacheMeasurement : Node
         var source = _content.ContentRoot.Source;
         var sceneObjects = await tables.ReadSceneObjects();
         var mapEntry = new MapLookup(await tables.ReadMaps(), source).FindByName(MapName);
-        var mapFile = await new MapReader(source).ReadFile(mapEntry.MapPath);
-        var grid = new MapGrid(await Task.Run(mapFile.ReadAll));
-        var modelPaths = Map.CollectModelIds(grid)
+        using var mapFile = await new MapReader(source).Open(mapEntry.MapPath);
+        var modelPaths = mapFile.ModelIds
             .Select(id => sceneObjects.TryGetById(id, out var entry) ? entry : null)
             .Where(entry => entry is { Kind: SceneObjectKind.Model } && !string.IsNullOrEmpty(entry.ModelPath))
             .Select(entry => entry!.ModelPath)
             .Distinct()
             .ToList();
 
-        return new MapObjects(grid, new SceneObjectFactory(sceneObjects, _content.ModelFactory), modelPaths);
+        return new MapObjects(mapFile.ModelIds, new SceneObjectFactory(sceneObjects, _content.ModelFactory),
+            modelPaths);
     }
 
     private List<string> ListEffectModels()
@@ -290,5 +291,5 @@ public partial class ModelCacheMeasurement : Node
 
     private record PartList(List<RigEntry> Rigs, List<PartFile> Parts);
 
-    private record MapObjects(MapGrid Grid, SceneObjectFactory Factory, List<string> ModelPaths);
+    private record MapObjects(IReadOnlyList<int> ModelIds, SceneObjectFactory Factory, List<string> ModelPaths);
 }

@@ -23,6 +23,13 @@ namespace Top.Content
                 : Task.FromException<byte[]>(new FileNotFoundException("No content at " + path, path));
         }
 
+        public Stream Open(string path)
+        {
+            var file = Resolve(path) ?? throw new FileNotFoundException("No content at " + path, path);
+
+            return File.OpenRead(file);
+        }
+
         public bool Exists(string path)
         {
             return Resolve(path) != null;

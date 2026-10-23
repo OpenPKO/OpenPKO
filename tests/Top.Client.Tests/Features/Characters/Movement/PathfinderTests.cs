@@ -1,7 +1,7 @@
 using Godot;
 using NUnit.Framework;
 using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Maps;
+using Top.Client.Tests.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.Characters;
@@ -32,14 +32,21 @@ namespace Top.Client.Tests.Features.Characters.Movement
                 _mapFile.Chunks[0, 0].Tiles[index].Region = LandRegion;
             }
 
-            _pathfinder = new Pathfinder(new Walkability(new MapGrid(_mapFile), CharacterControlType.Player,
-                MovementTerrain.Land)) { WindowSize = 2 * 2 * MapSize };
+            _pathfinder = null;
+        }
+
+        private Pathfinder Pathfinder => _pathfinder ??= CreatePathfinder(_mapFile, chunkCacheCapacity: 1);
+
+        private static Pathfinder CreatePathfinder(MapFile mapFile, int chunkCacheCapacity)
+        {
+            return new Pathfinder(new Walkability(WrittenMap.Read(mapFile, chunkCacheCapacity),
+                CharacterControlType.Player, MovementTerrain.Land)) { WindowSize = 2 * 2 * MapSize };
         }
 
         [Test]
         public void A_reachable_target_gives_a_path_that_ends_at_the_target()
         {
-            var path = _pathfinder.FindReachablePath(Start, new Vector2(5f, 9f));
+            var path = Pathfinder.FindReachablePath(Start, new Vector2(5f, 9f));
 
             Assert.That(path[0], Is.EqualTo(Start));
             Assert.That(path[^1].DistanceTo(new Vector2(5f, 9f)), Is.LessThan(0.5f));
@@ -50,7 +57,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
         {
             BlockColumn(8);
 
-            Assert.That(_pathfinder.FindReachablePath(Start, new Vector2(12f, 5f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 5f)), Is.EqualTo(new[] { Start }));
         }
 
         [Test]
@@ -58,7 +65,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
         {
             BlockColumn(8);
 
-            Assert.That(_pathfinder.FindPath(Start, new Vector2(12f, 5f)), Has.Length.GreaterThan(1));
+            Assert.That(Pathfinder.FindPath(Start, new Vector2(12f, 5f)), Has.Length.GreaterThan(1));
         }
 
         [Test]
@@ -66,7 +73,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
         {
             BlockTile(6, 6);
 
-            var path = _pathfinder.FindReachablePath(Start, new Vector2(6.5f, 6.5f));
+            var path = Pathfinder.FindReachablePath(Start, new Vector2(6.5f, 6.5f));
 
             Assert.That(path, Has.Length.GreaterThan(1));
             Assert.That(path[^1].DistanceTo(new Vector2(6.5f, 6.5f)), Is.LessThan(1.5f));
@@ -75,9 +82,9 @@ namespace Top.Client.Tests.Features.Characters.Movement
         [Test]
         public void A_reachable_target_out_of_the_window_gives_a_path_that_ends_at_the_target()
         {
-            _pathfinder.WindowSize = 8;
+            Pathfinder.WindowSize = 8;
 
-            var path = _pathfinder.FindReachablePath(Start, new Vector2(12f, 2f));
+            var path = Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f));
 
             Assert.That(path[0], Is.EqualTo(Start));
             Assert.That(path[^1].DistanceTo(new Vector2(12f, 2f)), Is.LessThan(0.5f));
@@ -86,19 +93,45 @@ namespace Top.Client.Tests.Features.Characters.Movement
         [Test]
         public void A_target_out_of_the_window_behind_a_closed_wall_gives_no_path()
         {
-            _pathfinder.WindowSize = 8;
             BlockColumn(8);
+            Pathfinder.WindowSize = 8;
 
-            Assert.That(_pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
         }
 
         [Test]
         public void A_target_farther_than_the_maximum_search_gives_no_path()
         {
-            _pathfinder.WindowSize = 8;
-            _pathfinder.MaximumReachableWindowSize = 16;
+            Pathfinder.WindowSize = 8;
+            Pathfinder.MaximumReachableWindowSize = 16;
 
-            Assert.That(_pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+        }
+
+        [Test]
+        public void A_search_over_more_chunks_than_the_chunk_cache_holds_still_finds_its_path()
+        {
+            var mapFile = new MapFile(MapSize, MapSize, 1);
+
+            for (var chunkY = 0; chunkY < MapSize; chunkY++)
+            {
+                for (var chunkX = 0; chunkX < MapSize; chunkX++)
+                {
+                    mapFile.Chunks[chunkX, chunkY] = new MapChunk(1);
+                    mapFile.Chunks[chunkX, chunkY].Tiles[0].Region = LandRegion;
+
+                    if (chunkX == 8 && chunkY != 12)
+                    {
+                        Block(ref mapFile.Chunks[chunkX, chunkY].Tiles[0]);
+                    }
+                }
+            }
+
+            var path = CreatePathfinder(mapFile, chunkCacheCapacity: 4).FindReachablePath(Start, new Vector2(12f, 5f));
+
+            Assert.That(path[^1].DistanceTo(new Vector2(12f, 5f)), Is.LessThan(0.5f));
+            Assert.That(path, Has.Some.Matches<Vector2>(point => point.Y > 11f),
+                "the path goes through the gap in the wall");
         }
 
         private void BlockColumn(int tileX)
@@ -111,8 +144,11 @@ namespace Top.Client.Tests.Features.Characters.Movement
 
         private void BlockTile(int tileX, int tileY)
         {
-            ref var tile = ref _mapFile.Chunks[0, 0].Tiles[(tileY * MapSize) + tileX];
+            Block(ref _mapFile.Chunks[0, 0].Tiles[(tileY * MapSize) + tileX]);
+        }
 
+        private static void Block(ref MapTile tile)
+        {
             tile.Cell00 = BlockedCell;
             tile.Cell01 = BlockedCell;
             tile.Cell10 = BlockedCell;

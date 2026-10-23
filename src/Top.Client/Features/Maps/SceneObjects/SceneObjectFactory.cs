@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -27,6 +29,21 @@ public class SceneObjectFactory(SceneObjectTable sceneObjectTable, ModelFactory 
         return TryFindModelPath(id, out var modelPath)
             ? modelFactory.ImportSceneObject(modelPath, ImportLevel.Needed, cancellationToken)
             : Task.CompletedTask;
+    }
+
+    public Task WarmModelCache(int id, CancellationToken cancellationToken)
+    {
+        return TryFindModelPath(id, out var modelPath)
+            ? modelFactory.WarmCacheSceneObject(modelPath, cancellationToken)
+            : Task.CompletedTask;
+    }
+
+    public void RemoveModelsExcept(IEnumerable<int> ids)
+    {
+        modelFactory.RemoveSceneObjectsExcept(ids
+            .Select(id => TryFindModelPath(id, out var modelPath) ? modelPath : null)
+            .OfType<string>()
+            .ToHashSet());
     }
 
     private bool TryFindModelPath(int id, [NotNullWhen(true)] out string? modelPath)

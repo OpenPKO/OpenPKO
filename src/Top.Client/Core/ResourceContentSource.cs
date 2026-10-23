@@ -25,6 +25,14 @@ public class ResourceContentSource(string root) : IContentSource
             : Task.FromException<byte[]>(new FileNotFoundException($"No content at {path}", path));
     }
 
+    public Stream Open(string path)
+    {
+        var file = FileAccess.Open(Resolve(path), FileAccess.ModeFlags.Read)
+                   ?? throw new FileNotFoundException($"No content at {path}", path);
+
+        return new FileAccessStream(file);
+    }
+
     public bool Exists(string path)
     {
         var file = Resolve(path);

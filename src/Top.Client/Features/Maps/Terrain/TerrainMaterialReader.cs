@@ -28,13 +28,18 @@ public static class TerrainMaterialReader
         return material;
     }
 
+    public static bool HasTexture(TerrainEntry terrain)
+    {
+        return terrain.Id > 0 && !string.IsNullOrEmpty(terrain.TexturePath);
+    }
+
     private static string[] SelectTexturePaths(TerrainTable terrains)
     {
         var paths = new string[terrains.Select(terrain => terrain.Id).Prepend(0).Max() + 1];
 
         foreach (var terrain in terrains)
         {
-            if (terrain.Id > 0 && !string.IsNullOrEmpty(terrain.TexturePath))
+            if (HasTexture(terrain))
             {
                 paths[terrain.Id] = terrain.TexturePath;
             }

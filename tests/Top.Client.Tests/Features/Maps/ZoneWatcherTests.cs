@@ -86,12 +86,13 @@ namespace Top.Client.Tests.Features.Maps
         }
 
         [Test]
-        public void An_area_shows_its_banner_once_with_the_rule_of_most_of_its_land()
+        public void An_area_shows_its_banner_once_with_its_area_rule()
         {
             SetTile(1, 1, area: 1, LandRegion | NotFightRegion);
             SetTile(2, 1, area: 2, LandRegion | NotFightRegion);
             SetTile(3, 1, area: 2, LandRegion);
-            SetTile(3, 2, area: 2, LandRegion);
+            _mapFile.AreaRules[1] = AreaRule.Safe;
+            _mapFile.AreaRules[2] = AreaRule.Battle;
             var watcher = CreateWatcher(showsAreaNames: true);
 
             watcher.CheckZoneAt(new Vector2(1.5f, 1.5f));
@@ -113,9 +114,9 @@ namespace Top.Client.Tests.Features.Maps
                 new AreaEntry { Id = 1, Name = "Argent City", Kind = AreaKind.City },
                 new AreaEntry { Id = 2, Name = "Andes Forest Haven" }
             ]);
-            var mapGrid = new MapGrid(_mapFile);
+            var mapGrid = WrittenMap.Read(_mapFile);
             var watcher = new ZoneWatcher(map, mapGrid, new DestinationLookup(map, areas, mapGrid,
-                mapName => $"{mapName} Sea Region", AreaRuleLookup.Build(mapGrid)));
+                mapName => $"{mapName} Sea Region"));
 
             watcher.AreaAnnounced += _announced.Add;
             watcher.RuleChanged += _ruleChanges.Add;

@@ -91,6 +91,21 @@ public partial class EffectRenderer : Node3D
         return null;
     }
 
+    public async Task WarmModelCache(int effectId, CancellationToken cancellationToken)
+    {
+        if (await FindEntry(effectId) is not { } entry || await ReadEffect(entry) is not { } effect)
+        {
+            return;
+        }
+
+        await Task.WhenAll(effect.Systems
+            .SelectMany(ListDrawKeys)
+            .Where(key => !key.IsBuiltInMesh && !key.IsStrip && !key.IsDecal)
+            .Select(key => key.Mesh)
+            .Distinct()
+            .Select(contentPath => _models.WarmCache(contentPath, cancellationToken)));
+    }
+
     public async Task<int?> Start(int effectId, Transform3D emitter)
     {
         if (await FindEntry(effectId) is not { } entry || await ReadEffect(entry) is not { } effect)
@@ -405,6 +420,13 @@ public partial class EffectRenderer : Node3D
         }
 
         return effect;
+    }
+
+    private static IEnumerable<DrawKey> ListDrawKeys(ParticleSystemDefinition system)
+    {
+        return system.ModelEffect is { } modelEffect
+            ? modelEffect.SubEffects.SelectMany(subEffect => subEffect.DrawKeys)
+            : [system.DrawKey!.Value];
     }
 
     private async Task<ProjectileDefinition?> ReadProjectile(int projectileId)

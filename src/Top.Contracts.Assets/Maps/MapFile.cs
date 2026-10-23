@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Text;
+using K4os.Compression.LZ4;
 
 namespace Top.Contracts.Assets.Maps
 {
@@ -8,10 +9,16 @@ namespace Top.Contracts.Assets.Maps
     {
         public const int Version = 1;
 
+        public const int AreaCount = 256;
+
         public readonly int Width;
         public readonly int Height;
         public readonly int ChunkSize;
         public readonly MapChunk[,] Chunks;
+        public readonly AreaRule[] AreaRules = new AreaRule[AreaCount];
+        public readonly List<int> ModelIds = new List<int>();
+        public readonly List<int> EffectIds = new List<int>();
+        public readonly List<int> TerrainIds = new List<int>();
 
         public MapFile(int width, int height, int chunkSize)
         {
@@ -26,38 +33,7 @@ namespace Top.Contracts.Assets.Maps
 
         public void Write(Stream stream)
         {
-            using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
-            {
-                writer.Write(Version);
-            }
-
-            using var body = new MemoryStream();
-
-            WriteBody(body);
-
-            body.Position = 0;
-
-            using var deflated = new GZipStream(stream, CompressionLevel.Optimal, leaveOpen: true);
-
-            body.CopyTo(deflated);
-        }
-
-        private void WriteBody(Stream stream)
-        {
-            using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
-
-            writer.Write(Width);
-            writer.Write(Height);
-            writer.Write(ChunkSize);
-
-            var tablePosition = stream.Position;
-
-            for (var i = 0; i < ChunkCountX * ChunkCountY; i++)
-            {
-                writer.Write(0L);
-            }
-
-            var offsets = new long[ChunkCountX * ChunkCountY];
+            var blobs = new byte[ChunkCountX * ChunkCountY][];
 
             for (var chunkY = 0; chunkY < ChunkCountY; chunkY++)
             {
@@ -65,25 +41,70 @@ namespace Top.Contracts.Assets.Maps
                 {
                     var chunk = Chunks[chunkX, chunkY];
 
-                    if (chunk == null)
+                    if (chunk != null)
                     {
-                        continue;
+                        blobs[(chunkY * ChunkCountX) + chunkX] = Compress(chunk);
                     }
-
-                    offsets[chunkY * ChunkCountX + chunkX] = stream.Position;
-                    WriteChunk(writer, chunk);
                 }
             }
 
-            var end = stream.Position;
-            stream.Position = tablePosition;
+            using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
 
-            foreach (var offset in offsets)
+            writer.Write(Version);
+            writer.Write(Width);
+            writer.Write(Height);
+            writer.Write(ChunkSize);
+
+            foreach (var rule in AreaRules)
             {
-                writer.Write(offset);
+                writer.Write((byte)rule);
             }
 
-            stream.Position = end;
+            WriteIds(writer, ModelIds);
+            WriteIds(writer, EffectIds);
+            WriteIds(writer, TerrainIds);
+
+            var offset = (long)(4 * sizeof(int)) + AreaCount
+                         + (sizeof(int) * (3 + ModelIds.Count + EffectIds.Count + TerrainIds.Count))
+                         + (2L * sizeof(uint) * blobs.Length);
+
+            foreach (var blob in blobs)
+            {
+                writer.Write(blob == null ? 0u : checked((uint)offset));
+                writer.Write(blob == null ? 0u : (uint)blob.Length);
+
+                offset += blob?.Length ?? 0;
+            }
+
+            foreach (var blob in blobs)
+            {
+                if (blob != null)
+                {
+                    writer.Write(blob);
+                }
+            }
+        }
+
+        private static void WriteIds(BinaryWriter writer, List<int> ids)
+        {
+            writer.Write(ids.Count);
+
+            foreach (var id in ids)
+            {
+                writer.Write(id);
+            }
+        }
+
+        private static byte[] Compress(MapChunk chunk)
+        {
+            using var body = new MemoryStream();
+
+            using (var writer = new BinaryWriter(body, Encoding.UTF8, leaveOpen: true))
+            {
+                WriteChunk(writer, chunk);
+            }
+
+            return LZ4Pickler.Pickle(body.GetBuffer(), 0, (int)body.Length, LZ4Level.L12_MAX);
         }
 
         private static void WriteChunk(BinaryWriter writer, MapChunk chunk)
@@ -123,11 +144,6 @@ namespace Top.Contracts.Assets.Maps
         {
             writer.Write(layer.TerrainId);
             writer.Write(layer.MaskIndex);
-        }
-
-        public static MapFile Read(Stream stream)
-        {
-            return MapFileReader.Read(stream).ReadAll();
         }
     }
 }

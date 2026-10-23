@@ -15,6 +15,8 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
 
     private readonly List<ImportUnit> _ready = [];
 
+    private readonly List<ImportUnit> _mainThreadWork = [];
+
     private readonly long _mainThreadTicks = (long)(mainThreadMilliseconds * Stopwatch.Frequency / 1000);
 
     private bool _isStarted;
@@ -57,7 +59,7 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
         {
             unit.Tokens.Add(cancellationToken);
             unit.IsGenerated = true;
-            _ready.Add(unit);
+            _mainThreadWork.Add(unit);
         }
     }
 
@@ -183,14 +185,16 @@ internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
     {
         lock (_lock)
         {
-            if (_ready.Count == 0)
+            var ready = _mainThreadWork.Count > 0 ? _mainThreadWork : _ready;
+
+            if (ready.Count == 0)
             {
                 return null;
             }
 
-            var unit = _ready[0];
+            var unit = ready[0];
 
-            _ready.RemoveAt(0);
+            ready.RemoveAt(0);
 
             return unit;
         }

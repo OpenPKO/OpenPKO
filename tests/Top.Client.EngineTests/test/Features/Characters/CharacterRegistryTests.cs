@@ -1422,7 +1422,8 @@ public class CharacterRegistryTests
         return new CharacterRegistry(_characterRoot, nameplates, characterTable ?? await tables.ReadCharacters(),
             modelFactory ?? content.ModelFactory, content.TextureCache, await tables.ReadRigs(), itemTable ?? await tables.ReadItems(),
             await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
-            await tables.ReadShipParts(), await new MapReader(source).Read(mapEntry.MapPath),
+            await tables.ReadShipParts(),
+            new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
             effectRenderer);
     }
 

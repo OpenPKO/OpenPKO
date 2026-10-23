@@ -17,14 +17,16 @@ namespace Top.Client.Tests.Features.Maps
         private const ushort PlayerKillingRegion = 0x4;
 
         private MapFile _mapFile;
-        private DestinationLookup _lookup;
 
         [SetUp]
         public void SetUp()
         {
             _mapFile = new MapFile(ChunkSize, ChunkSize, ChunkSize);
             _mapFile.Chunks[0, 0] = new MapChunk(ChunkSize);
+        }
 
+        private DestinationLookup CreateLookup()
+        {
             var map = new MapEntry { Id = 1, Name = "garner", DisplayName = "Ascaron" };
             var areas = new AreaTable([
                 new AreaEntry { Id = 1, Name = "Argent City", Kind = AreaKind.City },
@@ -32,7 +34,7 @@ namespace Top.Client.Tests.Features.Maps
                 new AreaEntry { Id = 3 }
             ]);
 
-            _lookup = new DestinationLookup(map, areas, new MapGrid(_mapFile), mapName => $"{mapName} Sea Region");
+            return new DestinationLookup(map, areas, WrittenMap.Read(_mapFile), mapName => $"{mapName} Sea Region");
         }
 
         [Test]
@@ -40,7 +42,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 1, LandRegion | NotFightRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination, Is.EqualTo(new Destination("Argent City", ZoneType.City, ZoneRule.Safe)));
         }
@@ -50,7 +52,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 2, LandRegion | PlayerKillingRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination,
                 Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Battle)));
@@ -61,7 +63,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 2, LandRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination, Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Battle)));
         }
@@ -71,7 +73,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 0, LandRegion | NotFightRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination, Is.EqualTo(new Destination("Ascaron Sea Region", null, ZoneRule.Safe)));
         }
@@ -81,7 +83,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 9, LandRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination, Is.EqualTo(new Destination("Ascaron Sea Region", null, ZoneRule.Battle)));
         }
@@ -91,7 +93,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 3, LandRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination,
                 Is.EqualTo(new Destination("Ascaron Sea Region", ZoneType.Field, ZoneRule.Battle)));
@@ -102,7 +104,7 @@ namespace Top.Client.Tests.Features.Maps
         {
             SetTile(1, 2, area: 2, LandRegion | NotFightRegion | PlayerKillingRegion);
 
-            var destination = _lookup.FindAt(new Vector2(1.5f, 2.5f));
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination.ZoneRule, Is.EqualTo(ZoneRule.Safe));
         }
@@ -113,8 +115,19 @@ namespace Top.Client.Tests.Features.Maps
             SetTile(1, 2, area: 1, NotFightRegion);
             SetTile(2, 2, area: 2, PlayerKillingRegion);
 
-            Assert.That(_lookup.FindAt(new Vector2(1.99f, 2f)).Title, Is.EqualTo("Argent City"));
-            Assert.That(_lookup.FindAt(new Vector2(2f, 2f)).Title, Is.EqualTo("Andes Forest Haven"));
+            Assert.That(CreateLookup().FindAt(new Vector2(1.99f, 2f)).Title, Is.EqualTo("Argent City"));
+            Assert.That(CreateLookup().FindAt(new Vector2(2f, 2f)).Title, Is.EqualTo("Andes Forest Haven"));
+        }
+
+        [Test]
+        public void An_area_with_an_area_rule_takes_the_rule_and_not_the_rule_of_the_tile()
+        {
+            SetTile(1, 2, area: 2, LandRegion);
+            _mapFile.AreaRules[2] = AreaRule.Safe;
+
+            var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
+
+            Assert.That(destination, Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Safe)));
         }
 
         private void SetTile(int tileX, int tileY, byte area, int region)

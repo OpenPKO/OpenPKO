@@ -4,8 +4,7 @@ using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Maps;
 
-public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid, Func<string, string> seaRegionTitle,
-    AreaRuleLookup? areaRules = null)
+public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid, Func<string, string> seaRegionTitle)
 {
     private const byte NoArea = 0;
 
@@ -17,7 +16,7 @@ public class DestinationLookup(MapEntry map, AreaTable areas, MapGrid mapGrid, F
         var area = FindArea(areaId);
 
         return new Destination(area?.Name ?? seaRegionTitle(map.DisplayName ?? map.Name), ToZoneType(area),
-            areaRules?.FindByAreaId(areaId) ?? mapGrid.ZoneRuleAt(tileX, tileY));
+            mapGrid.FindAreaRule(areaId) ?? mapGrid.ZoneRuleAt(tileX, tileY));
     }
 
     private static ZoneType? ToZoneType(AreaEntry? area)

@@ -26,6 +26,15 @@ namespace Top.Content
                 : Task.FromException<byte[]>(new FileNotFoundException("No content at " + path, path));
         }
 
+        public Stream Open(string path)
+        {
+            ContentPath.CheckPath(path);
+
+            return _files.TryGetValue(path, out var content)
+                ? new MemoryStream(content, writable: false)
+                : throw new FileNotFoundException("No content at " + path, path);
+        }
+
         public bool Exists(string path)
         {
             ContentPath.CheckPath(path);

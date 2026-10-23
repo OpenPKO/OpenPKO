@@ -147,6 +147,11 @@ public class TableReader(IContentSource contentSource)
             entries => new ProjectileGroupTable(entries), cancellationToken);
     }
 
+    public void RemoveCached(string path)
+    {
+        _reads.Remove(path);
+    }
+
     private Task<TTable> Resolve<TEntry, TTable>(string path, Func<List<TEntry>, TTable> build,
         CancellationToken cancellationToken, bool isOptional = false)
         where TEntry : TableEntry where TTable : Table<TEntry>

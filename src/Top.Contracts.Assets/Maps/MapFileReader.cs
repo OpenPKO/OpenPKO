@@ -1,55 +1,32 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
+using System.Linq;
 using System.Text;
+using K4os.Compression.LZ4;
 
 namespace Top.Contracts.Assets.Maps
 {
-    public class MapFileReader
+    public class MapFileReader : IDisposable
     {
-        private readonly byte[] _body;
+        private const int TileLength = 22;
 
-        private readonly long[] _offsets;
+        private const int PlacementLength = 21;
 
-        private readonly int _width;
+        private const int HeaderBufferSize = 1 << 16;
 
-        private readonly int _height;
+        private readonly Stream _stream;
 
-        private readonly int _chunkSize;
+        private readonly ChunkBlob[] _blobs;
 
-        private MapFileReader(byte[] body)
+        private MapFileReader(Stream stream)
         {
-            _body = body;
+            _stream = stream;
 
-            using var reader = new BinaryReader(new MemoryStream(body), Encoding.UTF8);
+            using var reader = new BinaryReader(new BufferedStream(stream, HeaderBufferSize), Encoding.UTF8,
+                leaveOpen: true);
 
-            _width = reader.ReadInt32();
-            _height = reader.ReadInt32();
-            _chunkSize = reader.ReadInt32();
-
-            if (_width <= 0 || _height <= 0 || _chunkSize <= 0)
-            {
-                throw new InvalidDataException(
-                    $"The map size {_width} x {_height} with chunk size {_chunkSize} is not valid.");
-            }
-
-            var map = CreateMap();
-
-            _offsets = new long[map.ChunkCountX * map.ChunkCountY];
-
-            for (var i = 0; i < _offsets.Length; i++)
-            {
-                _offsets[i] = reader.ReadInt64();
-            }
-        }
-
-        public static MapFileReader Read(Stream stream)
-        {
-            int version;
-
-            using (var header = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true))
-            {
-                version = header.ReadInt32();
-            }
+            var version = reader.ReadInt32();
 
             if (version != MapFile.Version)
             {
@@ -57,69 +34,120 @@ namespace Top.Contracts.Assets.Maps
                     $"Unknown map format version {version}, expected {MapFile.Version}.");
             }
 
-            using var body = new MemoryStream();
+            Width = reader.ReadInt32();
+            Height = reader.ReadInt32();
+            ChunkSize = reader.ReadInt32();
 
-            using (var deflated = new GZipStream(stream, CompressionMode.Decompress, leaveOpen: true))
+            if (Width <= 0 || Height <= 0 || ChunkSize <= 0)
             {
-                deflated.CopyTo(body);
+                throw new InvalidDataException(
+                    $"The map size {Width} x {Height} with chunk size {ChunkSize} is not valid.");
             }
 
-            return new MapFileReader(body.ToArray());
-        }
+            AreaRules = reader.ReadBytes(MapFile.AreaCount).Select(rule => (AreaRule)rule).ToArray();
+            ModelIds = ReadIds(reader);
+            EffectIds = ReadIds(reader);
+            TerrainIds = ReadIds(reader);
 
-        public MapFile ReadChunkAt(int tileX, int tileY)
-        {
-            var map = CreateMap();
-
-            if (tileX < 0 || tileY < 0 || tileX >= _width || tileY >= _height)
+            if ((long)ChunkCountX * ChunkCountY * 2 * sizeof(uint) > stream.Length)
             {
-                return map;
+                throw new InvalidDataException($"The map size {Width} x {Height} is larger than the file.");
             }
 
-            ReadChunkInto(map, tileX / _chunkSize, tileY / _chunkSize);
+            _blobs = new ChunkBlob[ChunkCountX * ChunkCountY];
 
-            return map;
+            for (var i = 0; i < _blobs.Length; i++)
+            {
+                _blobs[i] = new ChunkBlob(reader.ReadUInt32(), reader.ReadUInt32());
+            }
         }
 
-        public MapFile ReadAll()
-        {
-            var map = CreateMap();
+        public int Width { get; }
+        public int Height { get; }
+        public int ChunkSize { get; }
+        public int ChunkCountX => (Width + ChunkSize - 1) / ChunkSize;
+        public int ChunkCountY => (Height + ChunkSize - 1) / ChunkSize;
+        public IReadOnlyList<AreaRule> AreaRules { get; }
+        public IReadOnlyList<int> ModelIds { get; }
+        public IReadOnlyList<int> EffectIds { get; }
+        public IReadOnlyList<int> TerrainIds { get; }
 
-            for (var chunkY = 0; chunkY < map.ChunkCountY; chunkY++)
+        public static MapFileReader Open(Stream stream)
+        {
+            try
             {
-                for (var chunkX = 0; chunkX < map.ChunkCountX; chunkX++)
+                return new MapFileReader(stream);
+            }
+            catch
+            {
+                stream.Dispose();
+
+                throw;
+            }
+        }
+
+        public bool HasChunk(int chunkX, int chunkY)
+        {
+            return chunkX >= 0 && chunkY >= 0 && chunkX < ChunkCountX && chunkY < ChunkCountY
+                   && _blobs[(chunkY * ChunkCountX) + chunkX].Length > 0;
+        }
+
+        public MapChunk ReadChunk(int chunkX, int chunkY)
+        {
+            if (!HasChunk(chunkX, chunkY))
+            {
+                return null;
+            }
+
+            var blob = _blobs[(chunkY * ChunkCountX) + chunkX];
+            var compressed = new byte[blob.Length];
+
+            lock (_stream)
+            {
+                if ((long)blob.Offset + blob.Length > _stream.Length)
                 {
-                    ReadChunkInto(map, chunkX, chunkY);
+                    throw new InvalidDataException(
+                        $"The chunk {chunkX}, {chunkY} ends past the end of the map file.");
                 }
+
+                _stream.Position = blob.Offset;
+                _stream.ReadExactly(compressed);
             }
 
-            return map;
+            return DecodeChunk(LZ4Pickler.Unpickle(compressed), chunkX, chunkY);
         }
 
-        private MapFile CreateMap()
+        public void Dispose()
         {
-            return new MapFile(_width, _height, _chunkSize);
-        }
-
-        private void ReadChunkInto(MapFile map, int chunkX, int chunkY)
-        {
-            var offset = _offsets[chunkY * map.ChunkCountX + chunkX];
-
-            if (offset == 0)
+            lock (_stream)
             {
-                return;
+                _stream.Dispose();
             }
-
-            using var reader = new BinaryReader(new MemoryStream(_body), Encoding.UTF8);
-
-            reader.BaseStream.Position = offset;
-
-            map.Chunks[chunkX, chunkY] = ReadChunk(reader);
         }
 
-        private MapChunk ReadChunk(BinaryReader reader)
+        private static int[] ReadIds(BinaryReader reader)
         {
-            var chunk = new MapChunk(_chunkSize);
+            var count = reader.ReadInt32();
+
+            if (count < 0)
+            {
+                throw new InvalidDataException($"The id list length {count} is not valid.");
+            }
+
+            return Enumerable.Range(0, count).Select(_ => reader.ReadInt32()).ToArray();
+        }
+
+        private MapChunk DecodeChunk(byte[] body, int chunkX, int chunkY)
+        {
+            using var reader = new BinaryReader(new MemoryStream(body), Encoding.UTF8);
+
+            var chunk = new MapChunk(ChunkSize);
+            var tilesLength = TileLength * chunk.Tiles.Length;
+
+            if (body.Length < tilesLength + sizeof(int))
+            {
+                throw new InvalidDataException($"The chunk {chunkX}, {chunkY} is shorter than its tiles.");
+            }
 
             for (var i = 0; i < chunk.Tiles.Length; i++)
             {
@@ -143,6 +171,12 @@ namespace Top.Contracts.Assets.Maps
             }
 
             var placementCount = reader.ReadInt32();
+
+            if (placementCount < 0 || body.Length != tilesLength + sizeof(int) + (PlacementLength * placementCount))
+            {
+                throw new InvalidDataException(
+                    $"The chunk {chunkX}, {chunkY} length does not match its {placementCount} placements.");
+            }
 
             for (var i = 0; i < placementCount; i++)
             {
@@ -168,5 +202,7 @@ namespace Top.Contracts.Assets.Maps
                 MaskIndex = reader.ReadByte(),
             };
         }
+
+        private readonly record struct ChunkBlob(uint Offset, uint Length);
     }
 }
