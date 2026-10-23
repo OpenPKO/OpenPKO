@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Top.Client.Messages.Play.Commands;
+using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.SceneEvents;
 
@@ -71,7 +72,9 @@ public class SceneEventRequest
 
     private SceneEventRequestStep Trigger(SceneEventSpot spot)
     {
-        return new SceneEventRequestStep(new TriggerSceneEventCommand(_playerId, spot.WorldId, spot.Handle,
-            spot.Entry.Id));
+        return spot.Entry.Kind == SceneEventKind.Entity
+            ? new SceneEventRequestStep(EntityTrigger: new TriggerEntityEventCommand(spot.WorldId))
+            : new SceneEventRequestStep(new TriggerSceneEventCommand(_playerId, spot.WorldId, spot.Handle,
+                spot.Entry.Id));
     }
 }

@@ -24,6 +24,12 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string SkillTargetAction = "04";
 
+        private const string ChangeCharacterAction = "11";
+
+        private const string PinnedLaunchChangeHex = "00000014" + "00000005" + "11" + "B0003364";
+
+        private const string PinnedDockChangeHex = "B0003367" + "00000007" + "11" + "00000014";
+
         private const string ScorpionHit = "skill-target-scorpion-hit";
 
         private const string ScorpionKill = "skill-target-scorpion-kill";
@@ -264,6 +270,52 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(notice.ActionType, Is.EqualTo(ItemFailedNotice.Action));
             Assert.That(((ItemFailedNotice)notice).Result, Is.EqualTo(7), "the kitbag is locked");
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_change_character_action_names_the_new_main_character()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + ChangeCharacterAction + "0000002B"));
+
+            var notice = ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(4));
+            Assert.That(notice.ActionType, Is.EqualTo(ChangeCharacterNotice.Action));
+            Assert.That(((ChangeCharacterNotice)notice).MainCharacterId, Is.EqualTo(43));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(PinnedLaunchChangeHex, 0x14u, 0xB0003364u)]
+        [TestCase(PinnedDockChangeHex, 0xB0003367u, 0x14u)]
+        public void A_pinned_change_character_action_names_the_sender_and_the_new_main_character(string hex,
+            uint worldId, uint mainCharacterId)
+        {
+            var packet = new PacketReader(Hex.Bytes(hex));
+
+            var notice = (ChangeCharacterNotice)ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(worldId));
+            Assert.That(notice.MainCharacterId, Is.EqualTo(mainCharacterId));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_change_character_action_writes_back_the_bytes_it_was_read_from()
+        {
+            var bytes = Hex.Bytes(Header + ChangeCharacterAction + "0000002B");
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_change_character_action_with_no_character_throws()
+        {
+            Assert.That(
+                () => ActionNotice.Read(new PacketReader(Hex.Bytes(Header + ChangeCharacterAction + "0000"))),
+                Throws.InstanceOf<InvalidDataException>());
         }
 
         [Test]

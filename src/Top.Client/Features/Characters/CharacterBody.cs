@@ -156,7 +156,7 @@ public class CharacterBody
     private readonly PartLayout? _partLayout;
     private readonly bool _holdsItems;
 
-    private readonly CancellationTokenSource _loading = new CancellationTokenSource();
+    private CancellationTokenSource _loading = new CancellationTokenSource();
 
     private readonly Dictionary<int, Part> _parts = new Dictionary<int, Part>();
 
@@ -182,6 +182,8 @@ public class CharacterBody
 
     private bool _isFight = true;
 
+    private bool _isLoadPending;
+
     private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
         CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
     {
@@ -201,7 +203,8 @@ public class CharacterBody
         }
 
         Root = new BodyRoot { Visible = false };
-        Root.TreeExited += _loading.Cancel;
+        Root.TreeExited += CancelLoading;
+        Root.TreeEntered += ResumeLoading;
     }
 
     public event Action<int, string>? AnimationEvent;
@@ -391,8 +394,27 @@ public class CharacterBody
         }
     }
 
+    private void CancelLoading()
+    {
+        _loading.Cancel();
+    }
+
+    private void ResumeLoading()
+    {
+        if (!_loading.IsCancellationRequested || !_isLoadPending)
+        {
+            return;
+        }
+
+        _loading.Dispose();
+        _loading = new CancellationTokenSource();
+
+        ShowWhenLoaded();
+    }
+
     private async void ShowWhenLoaded(bool usesMainThreadBudget = true)
     {
+        _isLoadPending = true;
         _lookLoading?.Cancel();
         _lookLoading?.Dispose();
         _lookLoading = CancellationTokenSource.CreateLinkedTokenSource(_loading.Token);
@@ -480,6 +502,8 @@ public class CharacterBody
 
     private void Show()
     {
+        _isLoadPending = false;
+
         if (IsShown)
         {
             ShowChangedLook();

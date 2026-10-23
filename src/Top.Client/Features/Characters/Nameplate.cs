@@ -31,11 +31,11 @@ public partial class Nameplate : Control
 
     private StringName? _nameColor;
 
-    private bool? _isTeamLookShown;
+    private bool? _isTeamGuildShown;
 
     private bool _isLeaderShown;
 
-    private float _healthFraction;
+    private float _healthRatio;
 
     private bool _isBodyShown;
 
@@ -54,6 +54,10 @@ public partial class Nameplate : Control
 
     [Export] public NameplateBarGroup BarGroup { get; set; } = null!;
 
+    [Export] public NameplateBoatBar BoatBar { get; set; } = null!;
+
+    [Export] public Label BoatNameLabel { get; set; } = null!;
+
     public bool HasParts { get; private set; }
 
     public bool IsBodyShown
@@ -70,6 +74,8 @@ public partial class Nameplate : Control
     public Vector3 HeadPosition => _target.ToGlobal(_headOffset);
 
     private bool IsTeamLook => _relation is NameplateRelation.Own or NameplateRelation.Team;
+
+    private bool IsBoat => _character.ShipLook != null;
 
     public void Setup(Node3D target, float height, CharacterState character, NameplateRule rule)
     {
@@ -97,14 +103,17 @@ public partial class Nameplate : Control
         var maxMana = Mathf.Max(character.MaxMana, 0);
         var mana = Mathf.Clamp(character.Mana, 0, maxMana);
 
-        _healthFraction = maxHealth > 0 ? (float)health / maxHealth : 0f;
+        _healthRatio = maxHealth > 0 ? (float)health / maxHealth : 0f;
 
-        // TODO: an NPC shows its function on the guild line, when the client has it.
-        NameLabel.Text = character.Name;
+        // TODO: an NPC shows its function after its name, on the name line, when the client has it.
+        NameLabel.Text = IsBoat ? character.OwnerName : character.Name;
+        NameLabel.ThemeTypeVariation = IsBoat ? NameplateStyle.BoatOwnerText : NameplateStyle.Text;
         GuildLabel.Text = character.GuildName;
+        BoatNameLabel.Text = character.Name;
 
         BarGroup.ShowLevel(character.Level);
-        BarGroup.ShowAmounts(_healthFraction, maxMana > 0 ? (float)mana / maxMana : 0f);
+        BarGroup.ShowAmounts(_healthRatio, maxMana > 0 ? (float)mana / maxMana : 0f);
+        BoatBar.Ratio = _healthRatio;
 
         ShowRelation();
     }
@@ -165,12 +174,14 @@ public partial class Nameplate : Control
 
         var isLeader = IsTeamLook && NameplateRule.IsTeamLeader(_character);
 
-        if (IsTeamLook != _isTeamLookShown)
-        {
-            _isTeamLookShown = IsTeamLook;
+        var isTeamGuild = IsTeamLook && !IsBoat;
 
-            GuildLabel.ThemeTypeVariation = IsTeamLook ? NameplateStyle.TeamGuildText : NameplateStyle.GuildText;
-            GuildLabel.Uppercase = !IsTeamLook;
+        if (isTeamGuild != _isTeamGuildShown)
+        {
+            _isTeamGuildShown = isTeamGuild;
+
+            GuildLabel.ThemeTypeVariation = isTeamGuild ? NameplateStyle.TeamGuildText : NameplateStyle.GuildText;
+            GuildLabel.Uppercase = !isTeamGuild;
         }
 
         if (isLeader != _isLeaderShown)
@@ -222,11 +233,13 @@ public partial class Nameplate : Control
     private void Arrange()
     {
         var shouldShowName = _rule.ShouldShowName(_character);
-        var shouldShowBarGroup = _rule.ShouldShowHealth(_character) && _healthFraction > 0f;
+        var shouldShowBarGroup = _rule.ShouldShowHealth(_character) && _healthRatio > 0f;
 
         GuildLine.Visible = shouldShowName && _character.GuildName.Length > 0;
         NameLabel.Visible = shouldShowName;
-        BarGroup.Visible = shouldShowBarGroup;
+        BoatNameLabel.Visible = shouldShowName && IsBoat;
+        BarGroup.Visible = shouldShowBarGroup && !IsBoat;
+        BoatBar.Visible = shouldShowBarGroup && IsBoat;
 
         HasParts = _isBodyShown && (shouldShowName || shouldShowBarGroup);
 

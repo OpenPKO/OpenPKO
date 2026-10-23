@@ -49,7 +49,9 @@ namespace Top.Client.LegacyBridge.Play
                 values.Gold ?? 0,
                 values.MoveSpeed ?? 0f,
                 ToCharacterLook(actor.Look),
-                ToShipLook(actor.Look));
+                ToShipLook(actor.Look),
+                actor.CommunityId,
+                actor.CommunityName);
         }
 
         public static CharacterLook? ToCharacterLook(LookInfo look)

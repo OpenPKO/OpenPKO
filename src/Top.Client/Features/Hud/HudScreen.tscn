@@ -12,8 +12,10 @@
 [ext_resource type="PackedScene" path="res://Features/Quests/QuestCard.tscn" id="10_quest_card"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneBanner.tscn" id="11_zone_banner"]
 [ext_resource type="PackedScene" path="res://Features/Respawn/DeathWindow.tscn" id="12_death_window"]
+[ext_resource type="PackedScene" path="res://Features/Boats/LaunchListWindow.tscn" id="13_launch_list_window"]
+[ext_resource type="PackedScene" path="res://Features/Hud/BoatFrame.tscn" id="14_boat_frame"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "DeathWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "DeathWindow", "LaunchListWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,6 +25,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_screen")
 PlayerFrame = NodePath("PlayerFrame")
+BoatFrame = NodePath("BoatFrame")
 FairyFrame = NodePath("FairyFrame")
 Stack = NodePath("Stack")
 PartyBlock = NodePath("Stack/PartyBlock")
@@ -38,6 +41,7 @@ QuestCards = NodePath("QuestCards")
 QuestCardScene = ExtResource("10_quest_card")
 ZoneBanner = NodePath("ZoneBanner")
 DeathWindow = NodePath("DeathWindow")
+LaunchListWindow = NodePath("LaunchListWindow")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -46,6 +50,21 @@ offset_left = 16.0
 offset_top = 14.0
 offset_right = 462.0
 offset_bottom = 110.0
+
+[node name="BoatFrame" parent="." instance=ExtResource("14_boat_frame")]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = -224.0
+offset_right = 286.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
 
 [node name="FairyFrame" parent="." instance=ExtResource("3_fairy_frame")]
 visible = false
@@ -140,6 +159,9 @@ offset_top = 160.0
 layout_mode = 1
 
 [node name="DeathWindow" parent="." instance=ExtResource("12_death_window")]
+layout_mode = 1
+
+[node name="LaunchListWindow" parent="." instance=ExtResource("13_launch_list_window")]
 layout_mode = 1
 
 [node name="Toast" parent="." instance=ExtResource("7_toast")]

@@ -191,7 +191,17 @@ public partial class Character : Node3D, IFollowedObject
             PlayAction(WaitingAction, PlayMode.Loop);
         }
 
+        PlaySpawnEffect();
         StartEffects();
+    }
+
+    public override void _EnterTree()
+    {
+        if (IsNodeReady())
+        {
+            StartEffects();
+            RefreshLowHpEffect();
+        }
     }
 
     public override void _ExitTree()
@@ -212,6 +222,8 @@ public partial class Character : Node3D, IFollowedObject
         {
             _effectRenderer.Manager.Stop(held);
         }
+
+        ClearEffects();
     }
 
     public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
@@ -370,7 +382,9 @@ public partial class Character : Node3D, IFollowedObject
             return;
         }
 
-        _body.ShowParts(SelectShipParts(look));
+        State = State with { ShipLook = look };
+
+        _body.ShowParts(ShipParts.Select(look, _shipTable, _shipPartTable));
     }
 
     private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f)
@@ -390,14 +404,30 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
-    private async void StartEffects()
+    private void ClearEffects()
+    {
+        _attachedPlayIds.Clear();
+        _runningPlayIds.Clear();
+        _runningEffects.Clear();
+        _itemPlayIds.Clear();
+        _itemPlays = [];
+        _itemChangeCount++;
+        _runChangeCount++;
+        _lowHpEffectId = NoEffect;
+        _lowHpPlayId = null;
+    }
+
+    private void PlaySpawnEffect()
     {
         if (State.LifeState == CharacterLifeState.Spawning && Entry.Effects.SpawnEffectId != NoEffect)
         {
             _ = _effectRenderer.Start(Entry.Effects.SpawnEffectId,
                 new Transform3D(Basis.Identity, _effectRenderer.ToLocal(GlobalPosition)));
         }
+    }
 
+    private async void StartEffects()
+    {
         ShowItemEffects();
 
         foreach (var effectId in Entry.Effects.AttachedEffectIds)
@@ -460,6 +490,13 @@ public partial class Character : Node3D, IFollowedObject
 
             if (id is not { } started)
             {
+                continue;
+            }
+
+            if (!IsInsideTree())
+            {
+                _effectRenderer.Manager.Stop(started);
+
                 continue;
             }
 
@@ -766,41 +803,9 @@ public partial class Character : Node3D, IFollowedObject
     private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
         return IsBoat && State.ShipLook is { } shipLook
-            ? CharacterBody.LoadParts(Entry, SelectShipParts(shipLook), modelFactory, rigTable)
+            ? CharacterBody.LoadParts(Entry, ShipParts.Select(shipLook, _shipTable, _shipPartTable), modelFactory,
+                rigTable)
             : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);
-    }
-
-    private string?[] SelectShipParts(ShipLook look)
-    {
-        var parts = new string?[BoatSlots.Count];
-
-        if (_shipTable.TryGetById(look.ShipId, out var ship))
-        {
-            parts[(int)BoatSlot.Hull] = FindShipPartPath(ship.HullPartId);
-        }
-        else
-        {
-            Log.Warning($"{State.Name} (type {Entry.Id}) is ship {look.ShipId}, which the ship table does not carry");
-        }
-
-        parts[(int)BoatSlot.Bow] = FindShipPartPath(look.BowId);
-
-        if (_shipPartTable.TryGetById(look.EngineId, out var engine))
-        {
-            parts[(int)BoatSlot.Engine] = engine.ModelPath;
-
-            for (var propeller = 0; propeller < Math.Min(engine.PropellerPartIds.Length, BoatSlots.PropellerCount); propeller++)
-            {
-                parts[(int)BoatSlot.Propeller1 + propeller] = FindShipPartPath(engine.PropellerPartIds[propeller]);
-            }
-        }
-
-        return parts;
-    }
-
-    private string? FindShipPartPath(int partId)
-    {
-        return _shipPartTable.TryGetById(partId, out var part) ? part.ModelPath : null;
     }
 
     private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed);

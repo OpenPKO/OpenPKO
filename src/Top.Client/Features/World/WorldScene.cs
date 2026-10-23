@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Boats;
 using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -21,6 +22,9 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
 using Top.Client.Messages;
+using Top.Client.Messages.Boats.Commands;
+using Top.Client.Messages.Boats.Data;
+using Top.Client.Messages.Boats.Events;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
@@ -116,6 +120,12 @@ public partial class WorldScene : Node
 
     private Character? _player;
 
+    private Character? _boat;
+
+    private MainCharacterSwitch? _mainCharacterSwitch;
+
+    private IReadOnlyList<CharacterState> _ownBoats = [];
+
     private PredictedMotion? _predictedMotion;
 
     private Walkability? _walkability;
@@ -193,6 +203,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterAppearedEvent>(AddSeenCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterDisappearedEvent>(RemoveCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(FollowCharacter));
+        _subscriptions.Add(_connection.Subscribe<MainCharacterChangedEvent>(ChangeMainCharacter));
+        _subscriptions.Add(_connection.Subscribe<DockListShownEvent>(ShowDockList));
         _subscriptions.Add(_connection.Subscribe<GroundItemAppearedEvent>(AddGroundItem));
         _subscriptions.Add(_connection.Subscribe<GroundItemDisappearedEvent>(RemoveGroundItem));
         _subscriptions.Add(_connection.Subscribe<ActionFailedEvent>(RecoverFromFailedAction));
@@ -264,6 +276,7 @@ public partial class WorldScene : Node
         Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
+        Hud.LaunchBoatSelected += LaunchBoat;
 
         PlayerDied += ShowDeathPrompt;
 
@@ -313,19 +326,21 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld())
         {
+            var mainCharacter = _predictedMotion.Character;
+
             _predictedMotion.Process(delta);
-            _floatingOrigin.Recentre(_player.Position);
-            _zoneWatcher?.CheckZoneAt(_player.Motion.MapPosition);
+            _floatingOrigin.Recentre(mainCharacter.Position);
+            _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
 
             CloseNpcDialogByDistance();
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
-            RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(_player.Motion.MapPosition),
-                _player.Motion.IsMoving, FindNpcPosition));
-            RunSceneEventRequestStep(_sceneEventRequest.Update(ToContractPoint(_player.Motion.MapPosition),
+            RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
+                mainCharacter.Motion.IsMoving, FindNpcPosition));
+            RunSceneEventRequestStep(_sceneEventRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving, FindSceneEvent));
 
-            Map.SetStreamingCenter(_player.Position);
-            EffectRenderer.Manager.ShowCentre = EffectRenderer.ToLocal(_player.GlobalPosition);
+            Map.SetStreamingCenter(mainCharacter.Position);
+            EffectRenderer.Manager.ShowCentre = EffectRenderer.ToLocal(mainCharacter.GlobalPosition);
         }
     }
 
@@ -473,6 +488,8 @@ public partial class WorldScene : Node
         _predictedMotion = null;
         _walkability = null;
         _player = null;
+        _boat = null;
+        _mainCharacterSwitch = null;
 
         UpdateHudVisibility();
 
@@ -513,7 +530,7 @@ public partial class WorldScene : Node
             _gemTable, jobTable, _characterTable);
 
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
-            _content.ModelFactory, _rigTable, questTable, _localizer);
+            _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _localizer);
     }
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
@@ -558,7 +575,10 @@ public partial class WorldScene : Node
 
     private static Vector2 ToSpawnPoint(MapEnteredEvent entered)
     {
-        return new Vector2(entered.Character.Position.X, entered.Character.Position.Y);
+        var position = entered.Boats.FirstOrDefault(boat => boat.WorldId == entered.MainCharacterId)?.Position
+                       ?? entered.Character.Position;
+
+        return new Vector2(position.X, position.Y);
     }
 
     private void ShowAnnouncedZone(Destination destination)
@@ -579,36 +599,75 @@ public partial class WorldScene : Node
     private Character PlacePlayer(MapEnteredEvent entered)
     {
         _inventory.Load(entered);
+        _ownBoats = entered.Boats;
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
-        Map.SetStreamingCenter(player.Position);
-
-        var walkability = new Walkability(Map.Grid, player.State.ControlType, player.Entry.Movement.Terrain);
-
-        _predictedMotion = new PredictedMotion(player, _connection, new Pathfinder(walkability));
-        _walkability = walkability;
         _player = player;
+        _boat = PlaceLaunchedBoat(entered);
 
-        Camera.Follow(player, _inputGate, _worldCursorService);
+        var mainCharacter = _boat ?? player;
+
+        _mainCharacterSwitch = new MainCharacterSwitch(mainCharacter.State.WorldId);
+
+        Map.SetStreamingCenter(mainCharacter.Position);
+        BindMainCharacter(mainCharacter);
         Map.CreateMeshesInView(Camera);
 
-        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
-            new CharacterPicker(_characterRegistry, player.State.WorldId),
-            new SceneEventPicker(_sceneEventRegistry, player.IsBoat), _worldCursorService);
-
         Hud.SetPlayer(player.State);
+        Hud.SetBoat(_boat?.State);
         RefreshInventory();
         RefreshQuestLog();
 
         UpdateHudVisibility();
         UpdateInputGate();
 
-        Log.Info($"entered {Map.Entry.DisplayName} ({Map.Entry.Name}) at ({entered.Character.Position.X} m, "
-                 + $"{entered.Character.Position.Y} m) facing {entered.Character.Angle} as {entered.Character.Name}, "
-                 + $"standing at {player.Position}");
+        Log.Info($"entered {Map.Entry.DisplayName} ({Map.Entry.Name}) at ({mainCharacter.State.Position.X} m, "
+                 + $"{mainCharacter.State.Position.Y} m) facing {mainCharacter.State.Angle} as "
+                 + $"{mainCharacter.State.Name}, standing at {mainCharacter.Position}, own boats {_ownBoats.Count}");
 
-        return player;
+        return mainCharacter;
+    }
+
+    private Character? PlaceLaunchedBoat(MapEnteredEvent entered)
+    {
+        if (entered.MainCharacterId == entered.Character.WorldId)
+        {
+            return null;
+        }
+
+        if (_ownBoats.FirstOrDefault(ownBoat => ownBoat.WorldId == entered.MainCharacterId) is not { } boat)
+        {
+            Log.Warning($"main character {entered.MainCharacterId} is not the player and not an own boat, "
+                        + $"the player {entered.Character.Name} is the main character");
+
+            return null;
+        }
+
+        _characterRegistry.Detach(entered.Character.WorldId);
+
+        return _characterRegistry.Add(boat, entered.Character);
+    }
+
+    private void BindMainCharacter(Character mainCharacter)
+    {
+        var preMoveTime = _predictedMotion?.PreMoveTime;
+        var walkability = new Walkability(Map.Grid, mainCharacter.State.ControlType,
+            mainCharacter.Entry.Movement.Terrain);
+
+        _predictedMotion = new PredictedMotion(mainCharacter, _connection, new Pathfinder(walkability));
+        _walkability = walkability;
+
+        if (preMoveTime is { } seconds)
+        {
+            _predictedMotion.PreMoveTime = seconds;
+        }
+
+        Camera.Follow(mainCharacter, _inputGate, _worldCursorService);
+
+        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
+            new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId),
+            new SceneEventPicker(_sceneEventRegistry, _boat != null), _worldCursorService);
     }
 
     private static async Task WaitForBody(Character character, CancellationToken cancellationToken)
@@ -639,20 +698,154 @@ public partial class WorldScene : Node
     {
         var worldId = appeared.Character.WorldId;
 
-        if (!IsStandingInWorld() || IsOwnCharacter(worldId))
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (appeared.SeeType == SeeType.Switch)
+        {
+            AddSwitchedCharacter(appeared.Character);
+
+            return;
+        }
+
+        if (IsOwnCharacter(worldId) || IsMainCharacter(worldId))
         {
             return;
         }
 
         _characterRegistry.Remove(worldId);
+        _sceneEventRegistry.Remove(worldId);
         _characterRegistry.Add(appeared.Character, _player.State);
+
+        AddCharacterSceneEvent(appeared);
+    }
+
+    private void AddSwitchedCharacter(CharacterState character)
+    {
+        if (_characterRegistry.Find(character.WorldId) is not { } kept)
+        {
+            _characterRegistry.Add(character, _player!.State);
+        }
+        else if (!kept.IsInsideTree())
+        {
+            _characterRegistry.Reattach(character);
+
+            if (character.ShipLook is { } shipLook)
+            {
+                kept.ChangeShipLook(shipLook);
+            }
+        }
+
+        RunMainCharacterSwitchStep(_mainCharacterSwitch!.Appear(character.WorldId));
+    }
+
+    private void AddCharacterSceneEvent(CharacterAppearedEvent appeared)
+    {
+        if (appeared.SceneEvent is not { } sceneEvent)
+        {
+            return;
+        }
+
+        if (!_sceneEventTable.TryGetById(sceneEvent.Id, out var entry))
+        {
+            Log.Warning($"character {appeared.Character.WorldId} has scene event {sceneEvent.Id}, which the scene "
+                        + "event table does not have, ignored");
+
+            return;
+        }
+
+        _sceneEventRegistry.Add(new SceneEventSpot(appeared.Character.WorldId, 0, appeared.Character.Position, entry),
+            sceneEvent.Name, showsRing: false);
     }
 
     private void RemoveCharacter(CharacterDisappearedEvent disappeared)
     {
-        if (IsStandingInWorld() && !IsOwnCharacter(disappeared.WorldId))
+        var worldId = disappeared.WorldId;
+
+        if (!IsStandingInWorld())
         {
-            _characterRegistry.Remove(disappeared.WorldId);
+            return;
+        }
+
+        if (disappeared.SeeType == SeeType.Switch)
+        {
+            RunMainCharacterSwitchStep(_mainCharacterSwitch!.Disappear(worldId));
+        }
+        else if (!IsOwnCharacter(worldId) && !IsMainCharacter(worldId))
+        {
+            _characterRegistry.Remove(worldId);
+            _sceneEventRegistry.Remove(worldId);
+        }
+    }
+
+    private void ChangeMainCharacter(MainCharacterChangedEvent changed)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var isInWorld = _characterRegistry.Find(changed.MainCharacterId) is { } character && character.IsInsideTree();
+
+        Log.Info($"main character change to {changed.MainCharacterId} from {changed.WorldId}, in the world: "
+                 + $"{isInWorld}");
+
+        RunMainCharacterSwitchStep(_mainCharacterSwitch!.Request(changed.MainCharacterId, isInWorld));
+    }
+
+    private void RunMainCharacterSwitchStep(MainCharacterSwitchStep step)
+    {
+        if (step.BindId is { } bindId && _characterRegistry.Find(bindId) is { } mainCharacter)
+        {
+            SwitchMainCharacter(mainCharacter);
+        }
+
+        if (step.DetachId is { } detachId)
+        {
+            _characterRegistry.Detach(detachId);
+        }
+    }
+
+    private void SwitchMainCharacter(Character mainCharacter)
+    {
+        _boat = mainCharacter == _player ? null : mainCharacter;
+
+        CancelWalkRequests();
+        CloseNpcDialog();
+        Hud.CloseWindows();
+        Hud.SetBoat(_boat?.State);
+        BindMainCharacter(mainCharacter);
+
+        Log.Info($"main character is {mainCharacter.State.Name} ({mainCharacter.State.WorldId}) at "
+                 + $"{mainCharacter.Motion.MapPosition}, on a boat: {_boat != null}");
+    }
+
+    private void ShowDockList(DockListShownEvent shown)
+    {
+        // TODO: Show the trade, bag, repair, salvage, supply and upgrade lists.
+        if (shown.ListType != DockListType.Launch)
+        {
+            Log.Info($"dock list {shown.ListType} of NPC {shown.NpcId} with {shown.Boats.Count} boats ignored");
+
+            return;
+        }
+
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        CloseNpcDialog();
+        Hud.ShowLaunchList(shown.NpcId, LaunchListEntry.Match(shown.Boats, _ownBoats));
+    }
+
+    private void LaunchBoat(uint npcId, int boatIndex)
+    {
+        if (IsStandingInWorld())
+        {
+            _connection.Send(new LaunchBoatCommand(npcId, boatIndex));
         }
     }
 
@@ -673,7 +866,7 @@ public partial class WorldScene : Node
         }
 
         _sceneEventRegistry.Add(new SceneEventSpot(appeared.WorldId, appeared.Handle, appeared.Position, entry),
-            sceneEvent.Name);
+            sceneEvent.Name, showsRing: true);
     }
 
     private void RemoveGroundItem(GroundItemDisappearedEvent disappeared)
@@ -691,7 +884,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        if (IsOwnCharacter(moved.WorldId))
+        if (IsMainCharacter(moved.WorldId))
         {
             _predictedMotion.Correct(moved.Points[^1], moved.MoveState);
         }
@@ -703,7 +896,7 @@ public partial class WorldScene : Node
 
     private void RecoverFromFailedAction(ActionFailedEvent failed)
     {
-        if (IsStandingInWorld() && IsOwnCharacter(failed.WorldId))
+        if (IsStandingInWorld() && IsMainCharacter(failed.WorldId))
         {
             _predictedMotion.RecoverFromFailedAction(failed.Reason);
         }
@@ -740,6 +933,10 @@ public partial class WorldScene : Node
         {
             Hud.SetPlayer(character.State);
         }
+        else if (character == _boat)
+        {
+            Hud.SetBoat(character.State);
+        }
 
         if (attributes.MoveSpeed is { } moveSpeed)
         {
@@ -751,9 +948,9 @@ public partial class WorldScene : Node
 
     private void ChangeSpeed(Character character, float moveSpeed)
     {
-        if (character == _player)
+        if (character == _predictedMotion?.Character)
         {
-            _predictedMotion!.ChangeSpeed(moveSpeed);
+            _predictedMotion.ChangeSpeed(moveSpeed);
         }
         else
         {
@@ -794,9 +991,9 @@ public partial class WorldScene : Node
 
         character.Die();
 
-        if (character == _player)
+        if (character == _predictedMotion?.Character)
         {
-            Log.Info($"main character died: {_player.State.Name} in the hit of {hit.SourceId} on {hit.WorldId} "
+            Log.Info($"main character died: {character.State.Name} in the hit of {hit.SourceId} on {hit.WorldId} "
                      + $"with skill {hit.SkillId}");
             EmitSignal(SignalName.PlayerDied);
         }
@@ -814,7 +1011,7 @@ public partial class WorldScene : Node
         CancelWalkRequests();
         PlayerController.Release();
 
-        _deathPrompt.Die(Map.Entry.Name, _player.IsBoat);
+        _deathPrompt.Die(Map.Entry.Name, _boat != null);
         Hud.ShowDeathPrompt(_deathPrompt);
     }
 
@@ -881,9 +1078,16 @@ public partial class WorldScene : Node
 
     private void ChangeShipLook(ShipLookChangedEvent changed)
     {
-        if (IsStandingInWorld())
+        if (!IsStandingInWorld() || _characterRegistry.Find(changed.WorldId) is not { } character)
         {
-            _characterRegistry.Find(changed.WorldId)?.ChangeShipLook(changed.Look);
+            return;
+        }
+
+        character.ChangeShipLook(changed.Look);
+
+        if (character == _boat)
+        {
+            Hud.SetBoat(character.State);
         }
     }
 
@@ -1059,7 +1263,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        var dropPosition = ToContractPoint(_player.Motion.MapPosition);
+        var dropPosition = ToContractPoint(_predictedMotion.Character.Motion.MapPosition);
 
         if (_inventory.ThrowBagItem(source, count, dropPosition, _itemTable) is { } command)
         {
@@ -1118,8 +1322,8 @@ public partial class WorldScene : Node
         if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
         {
             _sceneEventRequest.Cancel();
-            RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId, ToContractPoint(_player.Motion.MapPosition),
-                ToContractPoint(npc.Motion.MapPosition)));
+            RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
         }
     }
 
@@ -1132,8 +1336,10 @@ public partial class WorldScene : Node
 
         _npcDialogRequest.Cancel();
 
-        RunSceneEventRequestStep(_sceneEventRequest.Start(_player.State.WorldId, spot,
-            ToContractPoint(_player.Motion.MapPosition), _player.IsBoat, _predictedMotion.IsMoving));
+        var mainCharacter = _predictedMotion.Character;
+
+        RunSceneEventRequestStep(_sceneEventRequest.Start(mainCharacter.State.WorldId, spot,
+            ToContractPoint(mainCharacter.Motion.MapPosition), _boat != null, _predictedMotion.IsMoving));
     }
 
     // TODO: Play the trigger effect and sound of the scene event entry, once the client renders effects.
@@ -1147,6 +1353,11 @@ public partial class WorldScene : Node
         if (step.Trigger is { } trigger)
         {
             _connection.Send(trigger);
+        }
+
+        if (step.EntityTrigger is { } entityTrigger)
+        {
+            _connection.Send(entityTrigger);
         }
 
         if (step.WalkTarget is { } walkTarget)
@@ -1285,7 +1496,8 @@ public partial class WorldScene : Node
 
     private void CloseNpcDialogByDistance()
     {
-        if (IsStandingInWorld() && _npcDialog.CloseByDistance(ToContractPoint(_player.Motion.MapPosition),
+        if (IsStandingInWorld() && _npcDialog.CloseByDistance(
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition),
                 FindNpcPosition(_npcDialog.NpcId)))
         {
             Hud.ShowNpcDialog(_npcDialog);
@@ -1354,7 +1566,7 @@ public partial class WorldScene : Node
 
         if (step.FaceTarget is { } faceTarget)
         {
-            _player.Motion.FaceToward(ToMapPoint(faceTarget));
+            _predictedMotion.Character.Motion.FaceToward(ToMapPoint(faceTarget));
         }
 
         if (step.WalkTarget is { } walkTarget)
@@ -1404,6 +1616,11 @@ public partial class WorldScene : Node
         return worldId == _player!.State.WorldId;
     }
 
+    private bool IsMainCharacter(uint worldId)
+    {
+        return worldId == _predictedMotion!.Character.State.WorldId;
+    }
+
     private void StepBack()
     {
         // TODO: the top open window closes first, once the world has more than one window.
@@ -1422,6 +1639,10 @@ public partial class WorldScene : Node
         else if (Hud.IsNpcDialogOpen)
         {
             CloseNpcDialog();
+        }
+        else if (Hud.IsLaunchListOpen)
+        {
+            Hud.CloseLaunchList();
         }
         else if (Hud.IsQuestWindowOpen)
         {

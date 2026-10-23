@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Features.Boats;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -19,6 +20,7 @@ using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
+using Top.Contracts.Tables.Ships;
 
 namespace Top.Client.Features.Hud;
 
@@ -109,7 +111,11 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
 
+    [Signal] public delegate void LaunchBoatSelectedEventHandler(uint npcId, int boatIndex);
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
+
+    [Export] public BoatFrame BoatFrame { get; set; } = null!;
 
     [Export] public FairyFrame FairyFrame { get; set; } = null!;
 
@@ -141,6 +147,8 @@ public partial class HudScreen : Screen
 
     [Export] public DeathWindow DeathWindow { get; set; } = null!;
 
+    [Export] public LaunchListWindow LaunchListWindow { get; set; } = null!;
+
 
     [Export] public Toast Toast { get; set; } = null!;
 
@@ -150,9 +158,11 @@ public partial class HudScreen : Screen
 
     public bool IsQuestWindowOpen => QuestWindow.Visible;
 
+    public bool IsLaunchListOpen => LaunchListWindow.IsOpen;
+
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
-        CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
-        Localizer localizer)
+        CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
+        ShipPartTable shipParts, Localizer localizer)
     {
         _jobTable = jobs;
         _characterTable = characters;
@@ -162,12 +172,14 @@ public partial class HudScreen : Screen
         _localizer = localizer;
 
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
+        BoatFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
+        LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
     }
 
     public override void _Ready()
@@ -209,6 +221,8 @@ public partial class HudScreen : Screen
         QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
+        LaunchListWindow.BoatSelected += (npcId, boatIndex) =>
+            EmitSignal(SignalName.LaunchBoatSelected, npcId, boatIndex);
     }
 
     public void SetPlayer(CharacterState player)
@@ -222,6 +236,16 @@ public partial class HudScreen : Screen
         Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
             ? FairyFrame.Position.Y + FairyFrame.Size.Y + FairyFrameMarginBottom + StackSeparation
             : PlayerFrame.Position.Y + PlayerFrame.Size.Y + StackSeparation);
+    }
+
+    public void SetBoat(CharacterState? boat)
+    {
+        BoatFrame.Visible = boat != null;
+
+        if (boat != null)
+        {
+            BoatFrame.ShowBoat(boat);
+        }
     }
 
     public void ShowParty(IReadOnlyList<PartyRosterMember> members, bool isPlayerLeader)
@@ -286,6 +310,16 @@ public partial class HudScreen : Screen
         DeathWindow.ShowPrompt(prompt);
     }
 
+    public void ShowLaunchList(uint npcId, IReadOnlyList<LaunchListEntry> entries)
+    {
+        LaunchListWindow.Open(npcId, entries);
+    }
+
+    public void CloseLaunchList()
+    {
+        LaunchListWindow.Close();
+    }
+
     public void SetQuestLog(QuestLog log)
     {
         _questLog = log;
@@ -341,6 +375,7 @@ public partial class HudScreen : Screen
 
         CloseInventory();
         CloseQuestWindow();
+        CloseLaunchList();
     }
 
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)

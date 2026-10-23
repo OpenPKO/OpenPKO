@@ -12,9 +12,10 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 |---|---|
 | [session.md](session.md) | ServerPublicKey 943, PrivateKey 355, Ping 515/15, CheckPing 537/17, GroupPing 5022/6022, Login 431/931, Logout 432, DeleteCharacter 436/936, CreateSecondPassword 346/941, ChangeSecondPassword 347/942, BeginPlay 433/933, EndPlay 434/934 |
 | [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
-| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EndAction 7, FailedAction 520, PreMoveTime 536 |
+| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
 | [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
+| [boats.md](boats.md) | BerthList 841, BoatLaunch 341 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
@@ -66,7 +67,7 @@ These are defects or missing behaviour with a visible effect. The files give the
 | # | Finding | File |
 |---|---|---|
 | 1 | Only the first EnterMap is handled. Map switch, teleport, relive and the GM transform send EnterMap again while the player is in the world. No subscriber exists then, and the event is dropped. The client keeps the old map. | [view.md](view.md#entermap-516) |
-| 2 | The client does not track the controlled character. Boat launch and dock do not move control. A login at sea shows the human and no boat. | [view.md](view.md#characterbeginsee-504) |
+| 2 | Launch, dock and a login at sea move the control between the player's character and the own boat. At a login at sea the server sends no BeginSee of the own boat. The boat has a new world id at each login. The client makes the boat from the EnterMap boat list. | [view.md](view.md#entermap-516) |
 | 3 | A LOOK NotiAction with sync type CHANGE has 2 bytes for an unchanged slot, not 8. The server sends it after every hit and skill cast. The original client reads 8 and gets wrong values. Our reader reads 2 (fixed 2026-10-19, pinned on a live capture). | [actions.md](actions.md#look-5) |
 | 4 | Normal combat HP changes come in NotiAction SKILL_TAR. We read it for HP and death, but we drop the source block and the skill states, and show no damage numbers or hit effects. | [actions.md](actions.md#skill_tar-4) |
 | 5 | The group server always refuses a security code change with 534, because of a stray `;` (`GroupServerAppServ.cpp:2058-2060`). | [session.md](session.md#changesecondpassword-347--reply-942) |
@@ -89,3 +90,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 22 | The quest packets have no request id. A quest page (827) shows only in an open dialog of the same NPC. After Accept or Complete the client asks for the first page of the NPC at once, because a quest with more steps sends no quest log packet at the first NPC. A server notice during an option wait ends the wait, also a notice that has no relation to the option. | [quests.md](quests.md#request-talk-301-with-the-mission-sub-command-322) |
 | 23 | Ground items with no scene event (loot, thrown items) are decoded and not shown. Only portals and other scene events show, as a placeholder ring. | [view.md](view.md#itembeginsee-506) |
 | 24 | The GM kill `Hp_Endure_Dmg` only sets HP. The server does not call `SetDie`: no hit comes, the death window does not open (also in the original client), and a die return has no effect until the next log in. Kill the player with a monster to check the death flow. | [respawn.md](respawn.md#gaps) |
+| 25 | A boat that sinks with no hit (no fuel) gets a ScreenNotice and an AttributeSync with HP below 0, and nothing more: no death window opens, also in the original client, and no CHANGE_CHA comes. The server waits for a die return, so the player stays on the sunk boat until the next log in. | [respawn.md](respawn.md#gaps) |

@@ -60,10 +60,9 @@ public readonly record struct NameplateRule(
         };
     }
 
-    // TODO: sailing compares the community id, because a boat's world id is not its owner's.
     public static bool IsTeamLeader(CharacterState character)
     {
-        return character.TeamLeaderId != 0 && character.TeamLeaderId == character.WorldId;
+        return character.TeamLeaderId != 0 && character.TeamLeaderId == character.OwnerId;
     }
 
     private static bool IsNpc(CharacterState character)
@@ -73,7 +72,7 @@ public readonly record struct NameplateRule(
 
     private bool IsOwnCharacter(CharacterState character)
     {
-        return character.WorldId == Player.WorldId;
+        return character.OwnerId == Player.WorldId;
     }
 
     private bool IsTeamMate(CharacterState character)

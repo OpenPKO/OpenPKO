@@ -1,4 +1,5 @@
 using Top.Client.LegacyBridge.Account;
+using Top.Client.LegacyBridge.Boats;
 using Top.Client.LegacyBridge.Chat;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.LegacyBridge.NpcDialog;
@@ -6,6 +7,7 @@ using Top.Client.LegacyBridge.Party;
 using Top.Client.LegacyBridge.Play;
 using Top.Client.LegacyBridge.Quests;
 using Top.Client.Messages.Account.Commands;
+using Top.Client.Messages.Boats.Commands;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.NpcDialog.Commands;
@@ -49,6 +51,9 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.PreMoveTime, PreMoveTimeDecoder.Decode);
             AddDecoder(Opcode.QueryRelive, QueryReliveDecoder.Decode);
             AddEncoder<ChooseRespawnCommand>(Opcode.DieReturn, DieReturnEncoder.Encode);
+            AddEncoder<TriggerEntityEventCommand>(Opcode.EntityEvent, TriggerEntityEventEncoder.Encode);
+            AddDecoder(Opcode.BerthList, BerthListDecoder.Decode);
+            AddEncoder<LaunchBoatCommand>(Opcode.BoatLaunch, LaunchBoatEncoder.Encode);
             AddEncoder<SyncTemporaryBagCommand>(Opcode.TemporaryKitbagSync, SyncTemporaryBagEncoder.Encode);
             AddDecoder(Opcode.TemporaryKitbagSyncReply, TemporaryBagSyncDecoder.Decode);
             AddEncoder<LockBagCommand>(Opcode.KitbagLock, LockBagEncoder.Encode);

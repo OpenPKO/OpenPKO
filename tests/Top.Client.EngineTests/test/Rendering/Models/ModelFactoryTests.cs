@@ -22,6 +22,16 @@ public class ModelFactoryTests
 
     private const string FlipbookModel = "models/scene/cc-bd044.glb";
 
+    private const string LandingSignModel = "models/character/0268.glb";
+
+    private const string UvOffset = "uv_offset";
+
+    private const string UvOffsetNext = "uv_offset_next";
+
+    private const string UvBlend = "uv_blend";
+
+    private const double LegacyFrameSeconds = 1.0 / 30.0;
+
     private const int LanceTypeId = 1;
 
     private const string BoneFrames = "bone_frames";
@@ -91,6 +101,34 @@ public class ModelFactoryTests
         {
             AssertThat(frame.GetImage().HasMipmaps()).IsTrue();
         }
+    }
+
+    [TestCase]
+    public async Task Uv_animation_crossfades_from_the_cell_of_a_frame_to_the_cell_of_the_next_frame()
+    {
+        var animation = (await InstantiateImported(LandingSignModel)).GetNode<AnimationPlayer>("MaterialAnimationPlayer")
+            .GetAnimation("materials");
+
+        var offset = ReadTrack(animation, UvOffset, LegacyFrameSeconds * 4.5).AsVector2();
+        var nextOffset = ReadTrack(animation, UvOffsetNext, LegacyFrameSeconds * 4.5).AsVector2();
+        var blend = ReadTrack(animation, UvBlend, LegacyFrameSeconds * 4.5).AsSingle();
+
+        AssertThat(offset.X).IsEqualApprox(0f, 0.0001f);
+        AssertThat(nextOffset.X).IsEqualApprox(-0.333f, 0.0001f);
+        AssertThat(blend).IsEqualApprox(0.5f, 0.01f);
+    }
+
+    [TestCase]
+    public async Task Uv_animation_blend_starts_at_zero_at_each_frame()
+    {
+        var animation = (await InstantiateImported(LandingSignModel)).GetNode<AnimationPlayer>("MaterialAnimationPlayer")
+            .GetAnimation("materials");
+
+        var offset = ReadTrack(animation, UvOffset, LegacyFrameSeconds * 5).AsVector2();
+        var blend = ReadTrack(animation, UvBlend, LegacyFrameSeconds * 5).AsSingle();
+
+        AssertThat(offset.X).IsEqualApprox(-0.333f, 0.0001f);
+        AssertThat(blend).IsEqualApprox(0f, 0.01f);
     }
 
     [TestCase]
@@ -412,6 +450,14 @@ public class ModelFactoryTests
             .OfType<ShaderMaterial>()
             .SelectMany(material => AnimatedParameters.Select(name => material.GetShaderParameter(name).ToString()))
             .ToList();
+    }
+
+    private static Variant ReadTrack(Animation animation, string parameter, double time)
+    {
+        var track = Enumerable.Range(0, animation.GetTrackCount())
+            .First(index => animation.TrackGetPath(index).ToString().EndsWith($"shader_parameter/{parameter}"));
+
+        return animation.ValueTrackInterpolate(track, time);
     }
 
     private static async Task WaitForFrames(int count)

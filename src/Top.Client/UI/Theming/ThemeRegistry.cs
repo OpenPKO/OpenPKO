@@ -55,7 +55,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey BorderFaint = new(
         "border.faint",
-        "Weakest border step: disabled and read-only borders, and dividers. Not a role: the other border keys follow it.");
+        "Weakest border step: disabled and read-only borders, dividers, and the border of a boat row in the launch list. Not a role: the other border keys follow it.");
 
     public static readonly ColorKey BorderNormal = new(
         "border.normal",
@@ -259,7 +259,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control on a window that has the keyboard focus.");
+        "Ring around the control on a window that has the keyboard focus, and the border of the selected boat in the launch list.");
 
     public static readonly ColorKey RaisedShadowColor = new(
         "raised.shadow",
@@ -445,6 +445,14 @@ public static class ThemeRegistry
         "world.text.npc",
         "Name of an NPC on a nameplate.");
 
+    public static readonly ColorKey WorldTextOutline = new(
+        "world.text.outline",
+        "Outline around the texts of a nameplate, so that they stay readable over a bright ground.");
+
+    public static readonly ColorKey WorldBarBackground = new(
+        "world.bar.background",
+        "Empty part of the durability bar in the nameplate of a boat.");
+
     public static readonly ColorKey WorldBarBorder = new(
         "world.bar.border",
         "Dark edge around the bars of a nameplate, the plate under its health bar and the shadow of the team leader crown.");
@@ -491,7 +499,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
-        "Shadow under HUD text and nameplate text, so that it stays readable over the 3D world.");
+        "Shadow under HUD text, so that it stays readable over the 3D world.");
 
     public static readonly ColorKey HudTextDead = new(
         "hud.text.dead",
@@ -499,7 +507,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudJobText = new(
         "hud.job.text",
-        "Job name under the name of the player.");
+        "Job name under the name of the player, and the boat name in the nameplate of a boat.");
 
     public static readonly ColorKey HudVitalsText = new(
         "hud.vitals.text",
@@ -507,7 +515,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudVitalsTextMaximum = new(
         "hud.vitals.text.maximum",
-        "Maximum health next to the health of the player.");
+        "Maximum health next to the health of the player, and the durability and fuel amounts of the boat at sea.");
 
     public static readonly ColorKey HudLevelText = new(
         "hud.level.text",
@@ -523,11 +531,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudTipKeyText = new(
         "hud.tip.text.key",
-        "Name of the value in a tip, for example HP.");
+        "Name of the value in a tip, for example HP, and of a boat bar at sea, for example Durability.");
 
     public static readonly ColorKey HudFrameBackground = new(
         "hud.frame.background",
-        "Color of the background behind the player frame, a party frame and the fairy frame. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
+        "Color of the background behind the player frame, a party frame, the fairy frame and the boat frame at sea. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
@@ -579,7 +587,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudBarHighlight = new(
         "hud.bar.highlight",
-        "Light line on the top edge of the health bar of the player.");
+        "Light line on the top edge of the health bar of the player and of the durability and fuel bars at sea.");
 
     public static readonly ColorKey HudFairyOrbInner = new(
         "hud.fairy.orb.inner",
@@ -692,6 +700,18 @@ public static class ThemeRegistry
     public static readonly ColorKey BagUnlockFormBorder = new(
         "bag-unlock-form.border",
         "Line under the bag unlock form while the bag is locked.");
+
+    public static readonly ColorKey DeathWindowNoticeBackground = new(
+        "death-window.notice.background",
+        "Background of the notice with the next step in the death window of a sunk boat.");
+
+    public static readonly ColorKey DeathWindowNoticeBorder = new(
+        "death-window.notice.border",
+        "Border of the notice with the next step in the death window of a sunk boat.");
+
+    public static readonly ColorKey LaunchListThumbnailBackground = new(
+        "launch-list.thumbnail.background",
+        "Background of the boat render in a row of the launch list.");
 
     public static readonly ColorKey ItemCellBackground = new(
         "item-cell.background",
@@ -839,7 +859,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey CardBackground = new(
         "card.background",
-        "Background of a card on the HUD, for example a quest card.");
+        "Background of a card on the HUD, for example the quest card, and of a boat row in the launch list.");
 
     public static readonly ColorKey CardBackgroundCompleted = new(
         "card.background.completed",
@@ -1164,7 +1184,7 @@ public static class ThemeRegistry
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
         SceneTextShadowColor, SceneTextSmallShadowColor,
-        WorldTextTeam, WorldTextNpc, WorldBarBorder,
+        WorldTextTeam, WorldTextNpc, WorldTextOutline, WorldBarBackground, WorldBarBorder,
         HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
@@ -1176,7 +1196,8 @@ public static class ThemeRegistry
         HudBarTrail, Mana, Experience,
         TextTertiary, TextMarkupNpc, TextMarkupPlace, TextMarkupItem, TextMarkupTarget, TextMarkupMuted, TextLink,
         InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
-        BagUnlockFormBackground, BagUnlockFormBorder,
+        BagUnlockFormBackground, BagUnlockFormBorder, DeathWindowNoticeBackground, DeathWindowNoticeBorder,
+        LaunchListThumbnailBackground,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconExpired,
         ItemTooltipBackground, ItemTooltipBorder,

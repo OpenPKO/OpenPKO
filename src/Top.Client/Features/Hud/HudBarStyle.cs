@@ -13,6 +13,8 @@ public static class HudBarStyle
 
     public static readonly StringName PartyManaBar = "HudPartyManaBar";
 
+    public static readonly StringName BoatFuelBar = "HudBoatFuelBar";
+
     public static readonly StringName ExperienceLine = "HudExperienceLine";
 
     public static readonly StringName FairyStaminaBar = "HudFairyStaminaBar";
@@ -74,6 +76,10 @@ public static class HudBarStyle
 
         theme.SetTypeVariation(PartyManaBar, ManaBar);
         theme.SetConstant(HoverMarginName, PartyManaBar, None);
+
+        theme.SetTypeVariation(BoatFuelBar, ManaBar);
+        theme.SetColor(HighlightName, BoatFuelBar, context.Get(ThemeRegistry.HudBarHighlight));
+        theme.SetConstant(HighlightHeightName, BoatFuelBar, HealthHighlightHeight);
 
         theme.SetTypeVariation(ExperienceLine, ControlType);
         theme.SetColor(FillName, ExperienceLine, context.Get(ThemeRegistry.Experience));

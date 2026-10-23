@@ -635,7 +635,7 @@ public class ItemTooltipMapperTests
     private static CharacterState BuildWearer(int typeId, int level, int job)
     {
         return new CharacterState(1, CharacterControlType.Player, typeId, "Wearer", Vector2.Zero, 0, 0, 0, 0,
-            string.Empty, string.Empty, 0, level, 100, 100, 20, 20, job, 0, 0, 5, 0, 0f, null, null);
+            string.Empty, string.Empty, 0, level, 100, 100, 20, 20, job, 0, 0, 5, 0, 0f, null, null, 1, "Wearer");
     }
 
     private static CharacterTable Characters(params string[] names)

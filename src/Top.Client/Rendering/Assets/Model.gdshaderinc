@@ -7,7 +7,9 @@
 //   TOP_SRC_ONE      the source color enters the blend unscaled
 //   TOP_SRC_COLOR    the source color enters the blend scaled by itself
 //   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB
-//   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform
+//   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform, and
+//                    uv_transform_next and uv_offset_next the one of the next
+//                    frame. uv_blend fades the texture to the next frame.
 //   TOP_UV_SCROLL    the texture offset loops from (0, 0) to (1, 1) from uv_scroll_start
 //   TOP_SKINNED      the vertex shader skins the mesh from baked clips
 //   TOP_RIGID        the vertex shader moves the mesh with one bind of baked clips
@@ -24,6 +26,14 @@ uniform float alpha_cutoff = 0.5;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 uv_transform = vec4(1.0, 0.0, 0.0, 1.0);
 uniform vec2 uv_offset = vec2(0.0, 0.0);
+
+#ifdef TOP_UV_ANIMATED
+uniform vec4 uv_transform_next = vec4(1.0, 0.0, 0.0, 1.0);
+uniform vec2 uv_offset_next = vec2(0.0, 0.0);
+uniform float uv_blend : hint_range(0.0, 1.0) = 0.0;
+
+varying vec2 next_uv;
+#endif
 
 #ifdef TOP_UV_SCROLL
 #if !defined(TOP_SKINNED) && !defined(TOP_RIGID) && !defined(TOP_LOOPED)
@@ -94,13 +104,21 @@ void vertex() {
 #ifdef TOP_UV_ANIMATED
 	// The legacy transform is [u v 1] * M, written row by row. glTF and Godot
 	// both put the UV origin top left, so it applies to UV as it stands.
+	next_uv = vec2(
+			UV.x * uv_transform_next.x + UV.y * uv_transform_next.z + uv_offset_next.x,
+			UV.x * uv_transform_next.y + UV.y * uv_transform_next.w + uv_offset_next.y);
 	UV = vec2(
 			UV.x * uv_transform.x + UV.y * uv_transform.z + uv_offset.x,
 			UV.x * uv_transform.y + UV.y * uv_transform.w + uv_offset.y);
 #endif
 
 #ifdef TOP_UV_SCROLL
-	UV += vec2(fract((animation_time - uv_scroll_start) / UV_SCROLL_SECONDS));
+	vec2 scroll = vec2(fract((animation_time - uv_scroll_start) / UV_SCROLL_SECONDS));
+
+	UV += scroll;
+#ifdef TOP_UV_ANIMATED
+	next_uv += scroll;
+#endif
 #endif
 }
 
@@ -119,7 +137,11 @@ vec3 shade(vec3 normal, vec3 sun) {
 #endif
 
 void fragment() {
+#ifdef TOP_UV_ANIMATED
+	vec4 base = mix(texture(base_map, UV), texture(base_map, next_uv), uv_blend) * COLOR;
+#else
 	vec4 base = texture(base_map, UV) * COLOR;
+#endif
 
 #ifdef TOP_ALPHA_TEST
 	if (base.a < alpha_cutoff) {

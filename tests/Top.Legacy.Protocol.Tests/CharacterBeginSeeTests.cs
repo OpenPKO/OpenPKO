@@ -95,6 +95,62 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
+        public void A_captured_switch_appear_of_a_launched_boat_carries_the_boat_look_and_reads_to_the_end()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket("boat-switch-begin-see"));
+
+            var appeared = CharacterBeginSee.Read(packet);
+
+            Assert.That(appeared.SeeType, Is.EqualTo(1), "a switch of the own main character");
+            Assert.That(appeared.Actor.WorldId, Is.EqualTo(0xB0003364));
+            Assert.That(appeared.Actor.CharacterId, Is.EqualTo(310));
+            Assert.That(appeared.Actor.Look.IsBoat, Is.True);
+            Assert.That(appeared.Actor.CommunityId, Is.EqualTo(0x14), "the owner is the player of the dock capture");
+            Assert.That(appeared.Actor.CommunityName, Is.Not.Empty.And.Not.EqualTo(appeared.Actor.Name));
+            Assert.That(appeared.Actor.Position, Is.EqualTo(new Point(226000, 282900)));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_captured_switch_appear_of_a_docked_player_places_it_at_the_berth_and_reads_to_the_end()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket("player-switch-begin-see"));
+
+            var appeared = CharacterBeginSee.Read(packet);
+
+            Assert.That(appeared.SeeType, Is.EqualTo(1), "a switch of the own main character");
+            Assert.That(appeared.Actor.WorldId, Is.EqualTo(0x14));
+            Assert.That(appeared.Actor.Position, Is.EqualTo(new Point(223100, 282700)));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_captured_appear_of_a_berth_carries_the_dock_event_with_its_state_in_the_top_bits()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket("berth-begin-see"));
+
+            var appeared = CharacterBeginSee.Read(packet);
+
+            Assert.That(appeared.Actor.Name, Is.EqualTo("Docked"));
+            Assert.That(appeared.Actor.CharacterId, Is.EqualTo(455));
+            Assert.That(appeared.Actor.Event.EventId, Is.EqualTo(0x1002), "event 2 in state 1");
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase("boat-switch-begin-see")]
+        [TestCase("player-switch-begin-see")]
+        [TestCase("berth-begin-see")]
+        public void A_captured_appear_writes_back_the_bytes_the_server_sent(string capture)
+        {
+            var bytes = Fixtures.ReadPacket(capture);
+            var packet = new PacketWriter();
+
+            CharacterBeginSee.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
         public void A_character_that_is_not_a_player_carries_five_attributes_with_the_level_and_the_health_among_them()
         {
             var attributes = Read(PinnedAppearHex).Attributes;

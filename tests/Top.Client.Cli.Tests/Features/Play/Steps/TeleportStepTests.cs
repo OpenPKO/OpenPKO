@@ -93,6 +93,6 @@ public class TeleportStepTests : ScenarioTest
         var entered = CreateEnteredMap("Observer", position);
 
         return new MapEnteredEvent("magicsea", EnterType.Carry, entered.Character, new BagSync(null, []),
-            isBagLocked: false, []);
+            isBagLocked: false, [], [], entered.Character.WorldId);
     }
 }

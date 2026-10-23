@@ -236,7 +236,7 @@ public partial class Crowd : Node
             var race = _races[_random.Next(_races.Length)];
             var state = new CharacterState(FirstWorldId + (uint)index, CharacterControlType.Player, race.Entry.Id,
                 $"Crowd {index}", ToContractPoint(FindWalkablePoint(_center, PickSpawnOffset)), _random.Next(360), 0,
-                0, 0, "", "", 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, MoveSpeed, CreateLook(race, PickItem), null);
+                0, 0, "", "", 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, MoveSpeed, CreateLook(race, PickItem), null, FirstWorldId + (uint)index, $"Crowd {index}");
             var character = _registry.Add(state, _player);
 
             character.BodyShown += () => _shownCount++;

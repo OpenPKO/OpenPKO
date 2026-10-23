@@ -1324,8 +1324,8 @@ public class CharacterInventoryTests
     private static MapEnteredEvent BuildMapEntered(BagSync bag, BagItem?[] equipment, bool isBagLocked = false)
     {
         var player = new CharacterState(PlayerId, CharacterControlType.Player, 1, "T1", Vector2.Zero, 0, 0, 0, 0,
-            string.Empty, string.Empty, 0, 1, 100, 100, 20, 20, 0, 0, 0, 5, 2_500, 0f, null, null);
+            string.Empty, string.Empty, 0, 1, 100, 100, 20, 20, 0, 0, 0, 5, 2_500, 0f, null, null, PlayerId, "T1");
 
-        return new MapEnteredEvent("garner", EnterType.Carry, player, bag, isBagLocked, equipment);
+        return new MapEnteredEvent("garner", EnterType.Carry, player, bag, isBagLocked, equipment, [], player.WorldId);
     }
 }

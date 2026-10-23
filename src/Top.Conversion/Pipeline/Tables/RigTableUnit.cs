@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Top.Contracts.Tables;
+using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Rigs;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
@@ -16,6 +17,13 @@ namespace Top.Conversion.Pipeline.Tables
     /// </summary>
     public class RigTableUnit(ClientTables tables) : ITableUnit
     {
+        // The arrows of the dock (Landing Sign) dart in for 25 frames and drift back for 50. The port plays both
+        // ways in equal times, so the loop has no jerk.
+        private static readonly IReadOnlyDictionary<int, float> TurnTimes = new Dictionary<int, float>
+        {
+            [304] = 25f / AnimationRate.FramesPerSecond,
+        };
+
         public string Name => "rigs";
 
         public string Path => RigTable.Path;
@@ -59,6 +67,11 @@ namespace Top.Conversion.Pipeline.Tables
             };
         }
 
+        private static float? FindTurnTime(int rigId)
+        {
+            return TurnTimes.TryGetValue(rigId, out var turnTime) ? turnTime : null;
+        }
+
         private RigEntry CreateStancelessEntry(int rigId)
         {
             var clipSet = RigClipSet.DecodeWithoutStances(rigId, tables.ActionsFor(rigId) ?? []);
@@ -66,7 +79,9 @@ namespace Top.Conversion.Pipeline.Tables
             return new RigEntry
             {
                 Id = rigId,
-                Clips = clipSet.Clips.Select(clip => new RigClip { Name = clip.Name }).ToArray(),
+                Clips = clipSet.Clips
+                    .Select(clip => new RigClip { Name = clip.Name, TurnTime = FindTurnTime(rigId) })
+                    .ToArray(),
                 Actions = clipSet.Actions
                     .Select(action => new RigAction { Id = action.Id, Clip = action.Clip, Events = action.Events })
                     .ToArray(),

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Top.Contracts.Assets.Models;
+using Top.Contracts.Tables.Rigs;
 using Top.Logging;
 
 namespace Top.Client.Rendering.Models.Animations;
@@ -19,7 +20,7 @@ public static class RigBaker
     private const int RestRowCount = 1;
 
     public static RigFrames Bake(RigSkeleton skeleton, IReadOnlyList<RigSkeleton.Bind> binds,
-        IReadOnlyDictionary<string, Animation> clips)
+        IReadOnlyDictionary<string, Animation> clips, IReadOnlyDictionary<string, RigClip> rigClips)
     {
         var dummies = FindDummyBinds(skeleton, binds);
         var dummyRows = new Dictionary<int, Transform3D[]>();
@@ -52,10 +53,12 @@ public static class RigBaker
         {
             var clip = bakedClips[name];
             var tracks = ReadTracks(animation, skeleton);
+            var rigClip = rigClips.GetValueOrDefault(name);
 
             for (var frame = 0; frame < clip.FrameCount; frame++)
             {
-                var globals = pose.Sample(animation, tracks, ToTime(clip, frame));
+                var time = ToTime(clip, frame);
+                var globals = pose.Sample(animation, tracks, rigClip?.ToSourceTime(time, clip.Length) ?? time);
 
                 bounds = bounds.Merge(MeasureJoints(globals));
 

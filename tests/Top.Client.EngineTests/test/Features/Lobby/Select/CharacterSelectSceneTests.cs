@@ -256,10 +256,10 @@ public class CharacterSelectSceneTests
     {
         var state = new CharacterState(1, CharacterControlType.Player, character.TypeId, character.Name,
             System.Numerics.Vector2.Zero, 0, 0, 0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0,
-            0, 0, 4.8f, null, null);
+            0, 0, 4.8f, null, null, 1, character.Name);
 
         router.GoToWorld(new WorldPayload(new MapEnteredEvent(MapName, EnterType.Edge, state, new BagSync(null, []),
-            isBagLocked: false, [])));
+            isBagLocked: false, [], [], state.WorldId)));
 
         await WaitForFrames(SceneChangeFrames);
 

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="3_confirm_popup"]
 
-[node name="DeathWindow" type="Control" node_paths=PackedStringArray("Center", "Frame", "MessageLabel", "TownButton", "ReviveOfferPopup")]
+[node name="DeathWindow" type="Control" node_paths=PackedStringArray("Center", "Frame", "MessageLabel", "Notice", "NoticeLabel", "TownButton", "ReviveOfferPopup")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,7 +14,9 @@ mouse_filter = 2
 script = ExtResource("1_window")
 Center = NodePath("Center")
 Frame = NodePath("Center/Frame")
-MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Message")
+MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Text/Message")
+Notice = NodePath("Center/Frame/Layout/Body/Layout/Text/Notice")
+NoticeLabel = NodePath("Center/Frame/Layout/Body/Layout/Text/Notice/Label")
 TownButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Town")
 ReviveOfferPopup = NodePath("ReviveOfferPopup")
 
@@ -43,10 +45,25 @@ theme_override_constants/margin_bottom = 20
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout"]
+[node name="Text" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout/Text"]
 custom_minimum_size = Vector2(338, 0)
 layout_mode = 2
 theme_type_variation = &"WindowText"
+autowrap_mode = 3
+
+[node name="Notice" type="PanelContainer" parent="Center/Frame/Layout/Body/Layout/Text"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"DeathWindowNotice"
+
+[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Text/Notice"]
+custom_minimum_size = Vector2(312, 0)
+layout_mode = 2
+theme_type_variation = &"DeathWindowNoticeText"
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]

@@ -260,9 +260,10 @@ public class ProfileLauncherTests
     private static MapEnteredEvent CreateEnteredMap()
     {
         var character = new CharacterState(1, CharacterControlType.Player, 1, CharacterName, System.Numerics.Vector2.Zero, 0, 0, 0,
-            0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
+            0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1, CharacterName);
 
-        return new MapEnteredEvent(MapName, EnterType.Edge, character, new BagSync(null, []), isBagLocked: false, []);
+        return new MapEnteredEvent(MapName, EnterType.Edge, character, new BagSync(null, []), isBagLocked: false, [], [],
+            character.WorldId);
     }
 
     private async Task AssertShowsMainMenu()

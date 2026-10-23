@@ -36,6 +36,8 @@ public class CharacterRegistryTests
 
     private const int SkeletalWarriorTypeId = 268;
 
+    private const int SharpBeakTypeId = 32;
+
     private const int Ship01TypeId = 301;
 
     private const int ShipId = 11;
@@ -139,6 +141,8 @@ public class CharacterRegistryTests
     private Node3D _characterRoot = null!;
 
     private Camera3D _camera = null!;
+
+    private EffectRenderer _effectRenderer = null!;
 
     [BeforeTest]
     public void AddCharacterRoot()
@@ -399,6 +403,96 @@ public class CharacterRegistryTests
         }
 
         AssertThat(log.Warnings.Concat(log.Errors).ToList()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Detached_character_and_its_nameplate_leave_the_tree_and_the_registry_keeps_it()
+    {
+        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
+        var state = CreatePlayerState(LanceTypeId);
+        var character = registry.Add(state, state);
+
+        registry.Detach(state.WorldId);
+
+        AssertThat(character.IsInsideTree()).IsFalse();
+        AssertThat(character.Nameplate.IsInsideTree()).IsFalse();
+        AssertThat(registry.Find(state.WorldId)).IsSame(character);
+
+        await WaitForFrames(2);
+
+        registry.Remove(state.WorldId);
+    }
+
+    [TestCase]
+    public async Task Reattached_character_and_its_nameplate_return_to_the_tree_at_the_new_position()
+    {
+        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
+        var state = CreatePlayerState(LanceTypeId);
+        var character = registry.Add(state, state);
+
+        registry.Detach(state.WorldId);
+
+        var reattached = registry.Reattach(state with { Position = new System.Numerics.Vector2(12f, 7f) });
+
+        AssertThat(reattached).IsSame(character);
+        AssertThat(character.IsInsideTree()).IsTrue();
+        AssertThat(character.Nameplate.IsInsideTree()).IsTrue();
+        AssertThat(character.Motion.MapPosition).IsEqual(new Vector2(12f, 7f));
+
+        await WaitForBody(character);
+    }
+
+    [TestCase]
+    public async Task Reattached_character_starts_its_attached_effect_again_and_a_detached_one_shows_none()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(SharpBeakTypeId) with
+        {
+            ControlType = CharacterControlType.Monster, LifeState = CharacterLifeState.Idle
+        };
+        var character = await AddShown(registry, state, CreatePlayerState(LanceTypeId, StrangerWorldId));
+
+        await WaitForEffectCount(count => count > 0);
+
+        var running = _effectRenderer.Manager.EffectCount;
+
+        registry.Detach(state.WorldId);
+
+        AssertThat(_effectRenderer.Manager.EffectCount).IsEqual(0);
+
+        registry.Reattach(state);
+
+        await WaitForEffectCount(count => count >= running);
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(_effectRenderer.Manager.EffectCount).IsEqual(running);
+        AssertThat(character.IsInsideTree()).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Reattach_of_a_character_the_registry_does_not_keep_returns_null()
+    {
+        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
+
+        AssertThat(registry.Reattach(CreatePlayerState(LanceTypeId, StrangerWorldId))).IsNull();
+    }
+
+    [TestCase]
+    public async Task Removed_detached_character_is_freed_with_its_nameplate()
+    {
+        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
+        var state = CreatePlayerState(LanceTypeId);
+        var character = registry.Add(state, state);
+        var nameplate = character.Nameplate;
+
+        registry.Detach(state.WorldId);
+        registry.RemoveAll();
+
+        await WaitForFrames(2);
+
+        AssertThat(GodotObject.IsInstanceValid(character)).IsFalse();
+        AssertThat(GodotObject.IsInstanceValid(nameplate)).IsFalse();
+        AssertThat(registry.Find(state.WorldId)).IsNull();
     }
 
     [TestCase]
@@ -1002,7 +1096,7 @@ public class CharacterRegistryTests
     {
         return new CharacterState(worldId, CharacterControlType.Player, typeId, "Tester",
             position, 0, 0, teamLeaderId, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0,
-            0, 0, 4.8f, look, shipLook);
+            0, 0, 4.8f, look, shipLook, worldId, "Tester");
     }
 
     private static CharacterLook HoldShortSword()
@@ -1063,6 +1157,16 @@ public class CharacterRegistryTests
         await WaitForBody(character);
 
         return character;
+    }
+
+    private async Task WaitForEffectCount(Func<int, bool> isReached)
+    {
+        var deadline = Stopwatch.GetTimestamp() + (long)(BodySecondsLimit * Stopwatch.Frequency);
+
+        while (!isReached(_effectRenderer.Manager.EffectCount) && Stopwatch.GetTimestamp() < deadline)
+        {
+            await WaitForFrames(1);
+        }
     }
 
     private static async Task<ulong[]> WaitForMeshChange(Character character, ulong[] before)
@@ -1418,6 +1522,7 @@ public class CharacterRegistryTests
 
         effectRenderer.Setup(content.TextureCache, content.ModelFactory, content.EffectLibrary, tables);
         _characterRoot.AddChild(effectRenderer);
+        _effectRenderer = effectRenderer;
 
         return new CharacterRegistry(_characterRoot, nameplates, characterTable ?? await tables.ReadCharacters(),
             modelFactory ?? content.ModelFactory, content.TextureCache, await tables.ReadRigs(), itemTable ?? await tables.ReadItems(),

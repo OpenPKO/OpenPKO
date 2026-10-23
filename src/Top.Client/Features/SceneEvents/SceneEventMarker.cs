@@ -7,9 +7,12 @@ public partial class SceneEventMarker : Node3D
 {
     [Export] public Label3D NameLabel { get; set; } = null!;
 
-    public void Setup(Vector3 groundPoint, string name)
+    [Export] public Node3D Ring { get; set; } = null!;
+
+    public void Setup(Vector3 groundPoint, string name, bool showsRing)
     {
         Position = groundPoint;
+        Ring.Visible = showsRing;
         NameLabel.Text = name;
         NameLabel.Visible = name.Length > 0;
     }

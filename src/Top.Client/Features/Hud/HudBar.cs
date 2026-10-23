@@ -6,27 +6,27 @@ namespace Top.Client.Features.Hud;
 
 public partial class HudBar : Control
 {
-    private float _fraction;
+    private float _ratio;
 
     [Export] public Control? Tip { get; set; }
 
     [Export] public Label? AmountLabel { get; set; }
 
-    public float Fraction
+    public float Ratio
     {
-        get => _fraction;
+        get => _ratio;
         set
         {
             var clamped = Mathf.Clamp(value, 0f, 1f);
 
-            if (clamped == _fraction)
+            if (clamped == _ratio)
             {
                 return;
             }
 
-            _fraction = clamped;
+            _ratio = clamped;
 
-            OnFractionChanged();
+            OnRatioChanged();
             QueueRedraw();
         }
     }
@@ -75,23 +75,23 @@ public partial class HudBar : Control
 
     public void UpdateAmount(int current, int maximum)
     {
-        Fraction = maximum > 0 ? (float)current / maximum : 0f;
+        Ratio = maximum > 0 ? (float)current / maximum : 0f;
 
         AmountLabel?.Text = string.Create(CultureInfo.InvariantCulture, $"{current} / {maximum}");
     }
 
-    protected virtual void OnFractionChanged()
+    protected virtual void OnRatioChanged()
     {
     }
 
     protected virtual void DrawFill()
     {
-        DrawSpan(Fraction, GetThemeColor(HudBarStyle.FillName));
+        DrawSpan(Ratio, GetThemeColor(HudBarStyle.FillName));
     }
 
-    protected void DrawSpan(float fraction, Color color)
+    protected void DrawSpan(float ratio, Color color)
     {
-        var width = Size.X * fraction;
+        var width = Size.X * ratio;
 
         if (width > 0f)
         {

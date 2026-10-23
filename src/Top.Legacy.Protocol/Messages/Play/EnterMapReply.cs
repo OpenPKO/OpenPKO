@@ -99,10 +99,8 @@ namespace Top.Legacy.Protocol.Messages.Play
         // TODO: the world UI's shortcut bar publishes the shortcut bar.
         public IReadOnlyList<ShortcutSlot> Shortcuts { get; }
 
-        // TODO: boats publish the boat loop.
         public IReadOnlyList<Boat> Boats { get; }
 
-        // TODO: boats publish the main-character id.
         public uint MainCharacterId { get; }
 
         public static EnterMapReply Refused(ushort code)

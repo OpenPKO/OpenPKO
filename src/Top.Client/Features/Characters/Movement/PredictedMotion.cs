@@ -59,6 +59,8 @@ public class PredictedMotion
         _motion.MovingTurnScale = movingTurnScale;
     }
 
+    public Character Character => _character;
+
     public float SnapDistance { get; set; } = 20f;
 
     public float MinimumPathLengthGap { get; set; } = 10f;

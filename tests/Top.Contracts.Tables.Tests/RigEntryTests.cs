@@ -62,5 +62,33 @@ namespace Top.Contracts.Tables.Tests
 
             Assert.That(bare.FindClip(1, Stance.Fists), Is.Null);
         }
+
+        [TestCase(0.0, 0.0)]
+        [TestCase(1.25, 0.8)]
+        [TestCase(0.625, 0.4)]
+        [TestCase(1.875, 1.65)]
+        [TestCase(2.5, 2.5)]
+        public void A_clip_with_a_turn_plays_the_way_in_and_the_way_back_in_equal_times(double time, double expected)
+        {
+            var clip = new RigClip { Name = "01_waiting", TurnTime = 0.8f };
+
+            Assert.That(clip.ToSourceTime(time, 2.5), Is.EqualTo(expected).Within(1e-6));
+        }
+
+        [TestCase(0.7)]
+        [TestCase(2.5)]
+        public void A_clip_with_no_turn_keeps_its_time(double time)
+        {
+            Assert.That(new RigClip { Name = "01_waiting" }.ToSourceTime(time, 2.5), Is.EqualTo(time));
+        }
+
+        [TestCase(0f)]
+        [TestCase(2.5f)]
+        public void A_turn_at_an_end_of_the_clip_keeps_its_time(float turnTime)
+        {
+            var clip = new RigClip { Name = "01_waiting", TurnTime = turnTime };
+
+            Assert.That(clip.ToSourceTime(0.7, 2.5), Is.EqualTo(0.7));
+        }
     }
 }

@@ -15,6 +15,7 @@ namespace Top.Legacy.Protocol.Messages.Play
                 [KitbagNotice.Action] = KitbagNotice.ReadBody,
                 [ItemFailedNotice.Action] = ItemFailedNotice.ReadBody,
                 [TemporaryKitbagNotice.Action] = TemporaryKitbagNotice.ReadBody,
+                [ChangeCharacterNotice.Action] = ChangeCharacterNotice.ReadBody,
             };
 
         protected ActionNotice(uint worldId, uint packetId)

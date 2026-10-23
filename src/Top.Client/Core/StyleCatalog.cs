@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Top.Client.Features.Boats;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -14,6 +15,7 @@ using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Respawn;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -74,6 +76,8 @@ public static class StyleCatalog
         NameplateStyle.Build,
         InventoryWindowStyle.Build,
         BagUnlockFormStyle.Build,
+        DeathWindowStyle.Build,
+        LaunchListStyle.Build,
         ItemCellStyle.Build,
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,

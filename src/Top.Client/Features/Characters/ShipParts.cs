@@ -1,0 +1,43 @@
+using System;
+using Top.Client.Messages.Play.Data;
+using Top.Contracts.Tables.Characters.Bodies;
+using Top.Contracts.Tables.Ships;
+using Top.Logging;
+
+namespace Top.Client.Features.Characters;
+
+public static class ShipParts
+{
+    public static string?[] Select(ShipLook look, ShipTable shipTable, ShipPartTable shipPartTable)
+    {
+        var parts = new string?[BoatSlots.Count];
+
+        if (shipTable.TryGetById(look.ShipId, out var ship))
+        {
+            parts[(int)BoatSlot.Hull] = FindPath(ship.HullPartId, shipPartTable);
+        }
+        else
+        {
+            Log.Warning($"ship {look.ShipId} is not in the ship table, the boat shows no hull");
+        }
+
+        parts[(int)BoatSlot.Bow] = FindPath(look.BowId, shipPartTable);
+
+        if (shipPartTable.TryGetById(look.EngineId, out var engine))
+        {
+            parts[(int)BoatSlot.Engine] = engine.ModelPath;
+
+            for (var propeller = 0; propeller < Math.Min(engine.PropellerPartIds.Length, BoatSlots.PropellerCount); propeller++)
+            {
+                parts[(int)BoatSlot.Propeller1 + propeller] = FindPath(engine.PropellerPartIds[propeller], shipPartTable);
+            }
+        }
+
+        return parts;
+    }
+
+    private static string? FindPath(int partId, ShipPartTable shipPartTable)
+    {
+        return shipPartTable.TryGetById(partId, out var part) ? part.ModelPath : null;
+    }
+}

@@ -17,11 +17,9 @@ show as unreadable text. The code reads clearly.
    Before each of these, the server sends EndSee for every visible character, and we remove them. After the dropped
    EnterMap, BeginSee packets add characters at positions on the new map, but the client still shows the old map. Our
    own character stays at its old position.
-2. **The client does not track which character the player controls.** The last field of EnterMap (the controlled
-   character id), the `Boats` list and SeeType Switch are all dropped.
-   - Boat launch: the boat is added as an "other" character. The human stays and stays under control.
-   - Dock: the boat is removed.
-   - Login at sea: the human is placed, and the boat is never shown.
+2. **The controlled character.** The last field of EnterMap, the `Boats` list, SeeType Switch and
+   [CHANGE_CHA](actions.md#change_cha-17) move the control between the player's character and the own boat. A login at
+   sea makes the boat from the `Boats` list, because the server sends no BeginSee of it.
 3. **Kitbag readers find boat items with a fixed id list `{ 3988 }`** (`KitbagSlot.cs:9`). The server uses item type
    43 (`CharacterPacket.cpp:216`). Today 3988 "Vessel Deed" is the only type-43 item in
    `server/GameServer/resource/ItemInfo.txt`. Any other type-43 item makes the rest of the packet read
@@ -100,7 +98,8 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 - **Refused:** `BeginPlayFailedEvent`. Only `CharacterSelectScreen` subscribes (`CharacterSelectScreen.cs:168`, handler
   `:513`). This never runs with this gate.
 - **Success:** `MapEnteredEvent(MapName, (EnterType)EnterType, CharacterStateMapper.ToCharacterState(Actor, Attributes),
-  Bag, IsBagLocked, Equipment)`. `IsBagLocked` is `IsKitbagLocked`, the start state of the Inventory lock (see
+  Bag, IsBagLocked, Equipment, Boats, MainCharacterId)`. `Boats` is `ToCharacterState(boat.Actor, boat.Attributes)` for
+  each boat. `IsBagLocked` is `IsKitbagLocked`, the start state of the Inventory lock (see
   [KitbagLock](items.md#kitbaglock-31--kitbagunlock-32--lock-state-553)). `Bag` is `BagSyncMapper.ToBagSync(Kitbag)` (see
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30)). `Equipment` is
   `EquipmentMapper.ToEquipment(Actor.Look)`: the 34 look links as `BagItem`s, with the 9999 and 9998 link markers as
@@ -109,10 +108,11 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
   1. The only subscriber is `CharacterSelectScreen.CompleteBeginPlay` (`:167`, `:499-511`). It pauses the drain,
      stores `EnteredMap` and emits `MapEntered`.
   2. `CharacterSelectScene.GoToWorld` (`CharacterSelectScene.cs:216-224`) calls `router.GoToWorld(new WorldPayload(entered))`.
-  3. `WorldScene.EnterMap` (`WorldScene.cs:156-186`) shows the loading screen only for Carry. `LoadMap` (`:188-239`)
-     loads the map by name, places the player at `Character.Position`, and sets up the HUD, camera and movement. Then
-     it resumes the drain.
-- **Every later EnterMap** gives a `MapEnteredEvent` with no subscriber, and it is dropped.
+  3. `WorldScene.EnterMap` shows the loading screen only for Carry. `LoadMap` loads the map by name, and
+     `PlacePlayer` adds the player's character, keeps the own boats as data, and binds the movement, the camera and the pickers to
+     the main character (`MainCharacterId`). Then it resumes the drain.
+- **Every later EnterMap** goes to `WorldScene.SwitchMap`: it resets the world, then calls `PlacePlayer` on the same map
+  or loads the new map first. After a sunk boat the map entry names the player's character, so the control goes back to it.
 
 `CharacterStateMapper` (`CharacterStateMapper.cs:25-49`) keeps:
 
@@ -123,22 +123,27 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 ### Gaps
 
-- Every EnterMap after the first is dropped. After it, the map and the player position in our client do not match the
-  server.
+- A map switch while on a boat (sea-map edge) is not handled for the boat.
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
-  DefaultSkillId, SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, **Boats**,
-  **MainCharacterId**.
+  DefaultSkillId, SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, and of each boat the
+  attribute type, the cargo kitbag, the server time and the skill states.
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
   (sent at `Character.cpp:7613` and `CharTrade.cpp:2117, 2122`; read at `NetIF.cpp:139`) and from the item-mall buy
   reply (`PacketCmd_SC.cpp:2754`).
 - The kitbag sync type is always INIT here and is dropped. The kitbag gaps are under
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30).
-- The mapper drops all attributes except the 11 it maps. It also drops these actor fields: CommunityId and
-  CommunityName (really the main character id and name), GmLevel, Handle, Motto, Icon, StallName, Radius, IsPlayer,
-  Side, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body, Cannon and Equipment.
-- **Login at sea:** the controlled character is the boat in `Boats` that matches `MainCharacterId`. We create the
-  human from `Actor`, and the boat is never created.
+- The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
+  and `OwnerName`.
+- The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Handle, Motto,
+  Icon, StallName, Radius, IsPlayer, Side, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body,
+  Cannon and Equipment.
+- **Login at sea:** `WorldScene.PlaceLaunchedBoat` makes the player's character from `Actor` and takes it out of the
+  tree. Then it makes the boat in `Boats` that matches `MainCharacterId`, and the movement and the camera bind to the
+  boat. The loading screen and the zone use the boat position.
+  - The server sends no BeginSee of the own boat at a login at sea. The boat has a new world id at each login.
+  - A main character id that is not the player and not an own boat logs a warning. Then the player's character is
+    bound.
 - The fixed boat item id list, and the `WriteBoat` count bug under [Boat](#boat).
 
 ---
@@ -190,26 +195,37 @@ The server sends it only to the character that the player controls (`Character.c
 
 ### Our handling
 
-`CharacterBeginSeeDecoder` (`Play/CharacterBeginSeeDecoder.cs:19-23`) returns
-`CharacterAppearedEvent(ToCharacterState(Actor, Attributes), (SeeType)SeeType)`.
+`CharacterBeginSeeDecoder` (`Play/CharacterBeginSeeDecoder.cs`) returns
+`CharacterAppearedEvent(ToCharacterState(Actor, Attributes), (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
 
-The subscriber is `WorldScene.AddSeenCharacter` (`WorldScene.cs:84, 246-257`):
+The subscriber is `WorldScene.AddSeenCharacter`:
 
-- It ignores the event if the world is not ready, or if the id is our own.
-- Otherwise it calls `CharacterRegistry.Remove(worldId)`, then `Add(state, player)`. `Add` builds a model with a
-  nameplate and a `FollowedMotion` (`CharacterRegistry.cs:31-50`).
+- It ignores the event if the world is not ready.
+- **Switch:** `AddSwitchedCharacter`. A character that the registry keeps out of the tree goes back into it at the new
+  position (`CharacterRegistry.Reattach`). A character that the registry does not have (the boat at a launch) is made
+  from the new actor data and kept as own boat data. Then `MainCharacterSwitch.Appear` completes a change notice that
+  waits for this id.
+- **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
+  `Add(state, player)`, which builds a model with a nameplate and a `FollowedMotion`. A scene event on the character
+  (a dock) adds a scene event spot (see [EntityEvent (345)](actions.md#entityevent-345)).
+- The nameplate of a boat shows the guild, the owner name in the relation color, a durability bar and the boat name.
+  The owner name is `CharacterState.OwnerName`.
 - Events that arrive while the map loads wait in the queue: `PauseDrain` at `CharacterSelectScreen.cs:506`,
-  `ResumeDrain` at `WorldScene.cs:184`.
-- New and Switch get the same handling. Nothing reads `SeeType`.
+  `ResumeDrain` in `WorldScene.EnterMap`.
+
+Server bytes of a switch BeginSee of a launched boat and of a docked player's character are pinned in
+`tests/fixtures/packets/boat-switch-begin-see.hex` and `player-switch-begin-see.hex`, and of a dock in
+`berth-begin-see.hex`.
 
 ### Gaps
 
-- **SeeType is not used.** The original client uses Switch to show again the player's own known character
+- A switch BeginSee of a kept character moves it to the new position, and a boat also takes the new ship look. Its
+  other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
-  - Boat launch: we add the boat as a second character with `FollowedMotion`. Our human stays under control.
-  - Dock: the Switch BeginSee has our own id, and we ignore it.
+- A sea login sends no BeginSee of the own boat. The client makes it from EnterMap.
 - Read and dropped (each has a TODO): NpcShow, PoseState, Lean, Seat, AttributeType, ServerTime, SkillStates.
-- The same actor fields and attributes are dropped as in EnterMap. A monster sends no Mana, MaxMana or Job, so the
+- The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
+  event. A monster sends no Mana, MaxMana or Job, so the
   mapper sets them to 0. ASPD is dropped.
 
 ---
@@ -250,16 +266,20 @@ The same control and `CanSeen` rules apply (`EyeshotCell.cpp:103-114`).
 `CharacterEndSeeDecoder` (`Play/CharacterEndSeeDecoder.cs:19-21`) returns
 `CharacterDisappearedEvent(WorldId, (SeeType)SeeType)`.
 
-The subscriber is `WorldScene.RemoveCharacter` (`WorldScene.cs:85, 259-265`). If the world is ready and the id is not
-our own, it calls `CharacterRegistry.Remove` (`CharacterRegistry.cs:65-76`), which frees the node and its
-`FollowedMotion`. SeeType is not read.
+The subscriber is `WorldScene.RemoveCharacter`. If the world is not ready, it ignores the event.
+
+- **Switch:** `MainCharacterSwitch.Disappear`. The registry takes the node and its nameplate out of the tree and keeps
+  them (`CharacterRegistry.Detach`): no render, no `_Process`, and updates for its world id still change its state. A
+  switch EndSee of the bound character waits until the change notice binds the other character.
+- **New:** if the id is not the player's character and not the main character, `CharacterRegistry.Remove` frees the node and its
+  `FollowedMotion`, and the scene event spot of the character goes.
+- A body that leaves the tree while it loads loads again when it comes back (`CharacterBody.ResumeLoading`).
+- A character stops its effects (attached, item, refine and low HP) when it leaves the tree, and starts them again
+  when it comes back (`Character._EnterTree`). So the player's effects do not show at sea and come back at the dock.
 
 ### Gaps
 
-- **Switch is treated as destroy.** The original client only hides the character (`NetProtocol.cpp:677-689`).
-  - Dock: our own boat is freed. This is correct on screen, but control does not go back to the human.
-  - Launch: the Switch EndSee for our own human is ignored. The human stays on screen and stays in control.
-- Before a map switch or relive we remove every character. The EnterMap after it is dropped (see EnterMap).
+- A kept boat stays in the registry until the next map entry. A launch of a different boat makes a new node.
 - The original client also closes an open booth and clears the target frame when the target leaves view
   (`PacketCmd_SC.cpp:606-620`). We have no booth or target UI yet. New UI must handle this.
 - No field is skipped.

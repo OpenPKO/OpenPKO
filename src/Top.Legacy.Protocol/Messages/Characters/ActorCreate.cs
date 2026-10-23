@@ -56,10 +56,10 @@ namespace Top.Legacy.Protocol.Messages.Characters
 
         public uint WorldId { get; }
 
-        // TODO: boats and pets publish the community id.
+        // TODO: pets publish the community id.
         public uint CommunityId { get; }
 
-        // TODO: boats and pets publish the community name.
+        // TODO: pets publish the community name.
         public string CommunityName { get; }
 
         // TODO: the chat publishes the GM level.

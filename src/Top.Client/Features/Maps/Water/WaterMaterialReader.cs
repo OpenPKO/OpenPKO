@@ -22,7 +22,11 @@ public static class WaterMaterialReader
 
         var frames = await new TextureArrayReader(new TextureReader(contentSource))
             .Read(paths, cancellationToken);
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
+        var material = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>(ShaderPath),
+            RenderPriority = (int)Material.RenderPriorityMin,
+        };
 
         material.SetShaderParameter("frames", frames);
         material.SetShaderParameter("frame_count", MapTexturePaths.WaterFrameCount);

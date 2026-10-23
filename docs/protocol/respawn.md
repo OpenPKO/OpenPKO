@@ -90,7 +90,9 @@ server sent EnterMap 516 with enter type Edge at (2232, 2787) in Argent.
 `DeathPrompt.Die` opens the window when `WorldScene` emits `PlayerDied`. The original client opens `frmRelive` at the
 start of the ready-to-die state (`STReadyDie.cpp:37`, `CStartMgr::MainChaDied`, `UIStartForm.cpp:1030-1083`):
 
-- The text is `StringSet` 761 on a boat and 762 on land (keys `death-window.boat` and `death-window.land`).
+- The text is `StringSet` 762 on land (key `death-window.land`), with the title "Revive".
+- On a boat the title is "Ship sunk" (`death-window.boat-title`). The text is `StringSet` 761 in two parts: what
+  happens now (`death-window.boat`) and the next step in a warning notice (`death-window.boat-notice`).
 - On land, the window does not open on the maps `teampk`, `starena1`, `starena2` and `starena3` (compared with no
   case). On a boat it always opens.
 - At death the client also closes the NPC dialog, cancels walk requests and releases `PlayerController`, so a click
@@ -106,7 +108,15 @@ start of the ready-to-die state (`STReadyDie.cpp:37`, `CStartMgr::MainChaDied`, 
 - The MAP offer and the answers MAP and NOMAP have no live check. The server needs a map script
   `check_repatriate_<map>` (with `get_repatriate_hint_<map>` and `get_repatriate_city_<map>`) to send the offer, and
   the shipped scripts have none.
-- A death on a boat shows the boat text, but the respawn needs the boat map switch (#168).
+- A boat that sinks with no hit gets no death window. A boat with no fuel (`Resume`,
+  `calculate/AttrCalculate.lua:1785-1820`) loses 2.5 % of its maximum HP each 5 s. At HP below 0 the server sends a
+  ScreenNotice 860 `"Boat <name> destroyed and sunk, ..."` and an AttributeSync 509 for the boat with HP below 0, and
+  nothing more: no hit, no CHANGE_CHA, no QueryRelive and no EnterMap (`CharacterRun.cpp:308-318`, `SetDie`, then
+  `BoatDie`). The server waits for a die return. The player stays on the sunk boat until the next log in, where the
+  server puts the player's character in town. The original client does the same, because it opens `frmRelive` only from a hit
+  (`HMAttack.cpp:114-131`). See finding 25 in [README.md](README.md#most-important-findings).
+- A death in a hit on a boat: the client opens the window with the boat text when the hit kills the main character,
+  and the town respawn after it is a map entry that names the player's character.
 - The client does not open the death window for a character that enters the world already dead.
 - The respawn is cleared only on the map entry (`WorldScene.SwitchMap`). The server sends the own character no
   BeginSee 504 with exist state NATALITY for CITY and ORIGIN: both come as EnterMap 516 (live check). A server that

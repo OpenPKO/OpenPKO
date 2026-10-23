@@ -451,7 +451,7 @@ public class CharacterEffectTests
         int health = 100, CharacterLook? look = null)
     {
         return new CharacterState(worldId, CharacterControlType.Monster, typeId, "Monster", default, 0, lifeState, 0,
-            0, string.Empty, string.Empty, 0, 1, health, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, null);
+            0, string.Empty, string.Empty, 0, 1, health, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, null, worldId, "Monster");
     }
 
     private static CharacterLook CreateLook(int rightHandForge)

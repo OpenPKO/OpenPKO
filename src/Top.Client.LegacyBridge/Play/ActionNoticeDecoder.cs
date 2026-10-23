@@ -28,6 +28,7 @@ namespace Top.Client.LegacyBridge.Play
                 KitbagNotice notice => new BagChangedEvent(notice.WorldId, BagSyncMapper.ToBagSync(notice.Kitbag)),
                 TemporaryKitbagNotice notice => new TemporaryBagChangedEvent(BagSyncMapper.ToBagSync(notice.Kitbag)),
                 ItemFailedNotice notice => new ItemActionFailedEvent(ItemActionFailureMapper.ToFailure(notice.Result)),
+                ChangeCharacterNotice notice => new MainCharacterChangedEvent(notice.WorldId, notice.MainCharacterId),
                 _ => null,
             };
         }

@@ -14,6 +14,8 @@ public static class MaterialTracks
 
     private const string AnimationName = "materials";
 
+    private const float BlendEndMargin = 0.0001f;
+
     public static void AddPlayers(Node root, Godot.Collections.Array<Material> materials,
         IReadOnlyList<MaterialExtras?> extras, Func<int, Texture2D?> resolveTexture)
     {
@@ -97,30 +99,32 @@ public static class MaterialTracks
         var rate = ResolveRate(uv.FramesPerSecond);
         var length = frames.Length / rate;
         var animation = ResolveAnimation(animations, length);
-        var transforms = AddTrack(animation, $"{path}:shader_parameter/uv_transform");
-        var offsets = AddTrack(animation, $"{path}:{UvOffsetProperty}");
-        var transform = new Vector4(1f, 0f, 0f, 1f);
-        var offset = Vector2.Zero;
+        var transforms = AddDiscreteTrack(animation, $"{path}:shader_parameter/uv_transform");
+        var offsets = AddDiscreteTrack(animation, $"{path}:{UvOffsetProperty}");
+        var nextTransforms = AddDiscreteTrack(animation, $"{path}:shader_parameter/uv_transform_next");
+        var nextOffsets = AddDiscreteTrack(animation, $"{path}:shader_parameter/uv_offset_next");
+        var blends = AddTrack(animation, $"{path}:shader_parameter/uv_blend");
 
         for (var i = 0; i < frames.Length; i++)
         {
-            if (frames[i] is { Length: >= 6 } frame)
-            {
-                transform = new Vector4(frame[0], frame[1], frame[2], frame[3]);
-                offset = new Vector2(frame[4], frame[5]);
-            }
-            else
-            {
-                transform = new Vector4(1f, 0f, 0f, 1f);
-                offset = Vector2.Zero;
-            }
+            var time = i / rate;
+            var frame = ReadUvFrame(frames[i]);
+            var next = ReadUvFrame(frames[(i + 1) % frames.Length]);
 
-            animation.TrackInsertKey(transforms, i / rate, transform);
-            animation.TrackInsertKey(offsets, i / rate, offset);
+            animation.TrackInsertKey(transforms, time, frame.Transform);
+            animation.TrackInsertKey(offsets, time, frame.Offset);
+            animation.TrackInsertKey(nextTransforms, time, next.Transform);
+            animation.TrackInsertKey(nextOffsets, time, next.Offset);
+            animation.TrackInsertKey(blends, time, 0f);
+            animation.TrackInsertKey(blends, ((i + 1) / rate) - BlendEndMargin, 1f);
         }
+    }
 
-        animation.TrackInsertKey(transforms, length, transform);
-        animation.TrackInsertKey(offsets, length, offset);
+    private static UvFrame ReadUvFrame(float[]? frame)
+    {
+        return frame is { Length: >= 6 }
+            ? new UvFrame(new Vector4(frame[0], frame[1], frame[2], frame[3]), new Vector2(frame[4], frame[5]))
+            : new UvFrame(new Vector4(1f, 0f, 0f, 1f), Vector2.Zero);
     }
 
     private static void AddOpacityTrack(Dictionary<int, Animation> animations, string path,
@@ -213,6 +217,15 @@ public static class MaterialTracks
         return animation;
     }
 
+    private static int AddDiscreteTrack(Animation animation, string path)
+    {
+        var track = AddTrack(animation, path);
+
+        animation.ValueTrackSetUpdateMode(track, Animation.UpdateMode.Discrete);
+
+        return track;
+    }
+
     private static int AddTrack(Animation animation, string path)
     {
         var track = animation.AddTrack(Animation.TrackType.Value);
@@ -239,4 +252,6 @@ public static class MaterialTracks
             }
         }
     }
+
+    private record UvFrame(Vector4 Transform, Vector2 Offset);
 }

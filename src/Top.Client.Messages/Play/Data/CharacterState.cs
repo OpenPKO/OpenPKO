@@ -10,7 +10,7 @@ namespace Top.Client.Messages.Play.Data
             string guildMotto,
             int guildPermission, int level, int health, int maxHealth, int mana, int maxMana, int job,
             long experience, long levelThreshold, long nextLevelThreshold, long gold, float moveSpeed,
-            CharacterLook? look, ShipLook? shipLook)
+            CharacterLook? look, ShipLook? shipLook, uint ownerId, string ownerName)
         {
             WorldId = worldId;
             ControlType = controlType;
@@ -37,6 +37,8 @@ namespace Top.Client.Messages.Play.Data
             MoveSpeed = moveSpeed;
             Look = look;
             ShipLook = shipLook;
+            OwnerId = ownerId;
+            OwnerName = ownerName ?? throw new ArgumentNullException(nameof(ownerName));
         }
 
         public uint WorldId { get; init; }
@@ -88,6 +90,10 @@ namespace Top.Client.Messages.Play.Data
         public CharacterLook? Look { get; init; }
 
         public ShipLook? ShipLook { get; init; }
+
+        public uint OwnerId { get; init; }
+
+        public string OwnerName { get; init; }
 
         public bool IsDead => LifeState is CharacterLifeState.Dying or CharacterLifeState.Reviving
             or CharacterLifeState.Dead;

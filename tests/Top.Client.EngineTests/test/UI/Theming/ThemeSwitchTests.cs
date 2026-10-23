@@ -31,7 +31,7 @@ public class ThemeSwitchTests
 
     private static readonly StringName FontColorName = "font_color";
 
-    private static readonly StringName FontShadowColorName = "font_shadow_color";
+    private static readonly StringName FontOutlineColorName = "font_outline_color";
 
     private static readonly StringName FontName = "font";
 
@@ -90,7 +90,7 @@ public class ThemeSwitchTests
         await WaitForFrame();
 
         AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
-        AssertThat(nameplate.NameLabel.GetThemeColor(FontShadowColorName)).IsEqual(ContrastColor);
+        AssertThat(nameplate.NameLabel.GetThemeColor(FontOutlineColorName)).IsEqual(ContrastColor);
         AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.TrackName)).IsEqual(ContrastColor);
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(ContrastColor);
@@ -102,7 +102,7 @@ public class ThemeSwitchTests
     public async Task A_switch_changes_the_name_color_of_a_team_mate()
     {
         var player = CreateCharacter() with { TeamLeaderId = 1 };
-        var nameplate = AddNameplate(player with { WorldId = 2 }, player);
+        var nameplate = AddNameplate(player with { WorldId = 2, OwnerId = 2 }, player);
         var navy = _activeTheme.Context!;
 
         await WaitForFrame();
@@ -201,7 +201,7 @@ public class ThemeSwitchTests
     private static CharacterState CreateCharacter()
     {
         return new CharacterState(1, CharacterControlType.Player, 1, "Tester", System.Numerics.Vector2.Zero, 0, 0, 0,
-            0, "Guild", string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
+            0, "Guild", string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1, "Tester");
     }
 
     private Nameplate AddNameplate(CharacterState character, CharacterState player)

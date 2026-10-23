@@ -3,6 +3,7 @@ render_mode blend_premul_alpha;
 
 uniform float saturation : hint_range(0.0, 1.0) = 1.0;
 uniform float brightness : hint_range(0.0, 1.0) = 1.0;
+uniform bool is_round = true;
 
 void fragment() {
 	vec4 color = texture(TEXTURE, UV);
@@ -12,5 +13,5 @@ void fragment() {
 
 	color.rgb = mix(vec3(grey), color.rgb, saturation) * brightness;
 
-	COLOR = color * (1.0 - smoothstep(0.5 - edge, 0.5, from_centre));
+	COLOR = is_round ? color * (1.0 - smoothstep(0.5 - edge, 0.5, from_centre)) : color;
 }

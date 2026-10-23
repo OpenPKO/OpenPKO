@@ -4,9 +4,9 @@ namespace Top.Client.Features.Hud;
 
 public partial class HealthBar : HudBar
 {
-    private const float HighTierFraction = 0.5f;
+    private const float HighTierRatio = 0.5f;
 
-    private const float LowTierFraction = 0.25f;
+    private const float LowTierRatio = 0.25f;
 
     private const double TrailHoldSeconds = 0.5;
 
@@ -16,33 +16,33 @@ public partial class HealthBar : HudBar
 
     private Tween? _trailFollow;
 
-    protected override void OnFractionChanged()
+    protected override void OnRatioChanged()
     {
         _trailFollow?.Kill();
         _trailFollow = null;
 
-        if (Fraction >= _trail || !IsInsideTree())
+        if (Ratio >= _trail || !IsInsideTree())
         {
-            _trail = Fraction;
+            _trail = Ratio;
 
             return;
         }
 
         _trailFollow = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         _trailFollow.TweenInterval(TrailHoldSeconds);
-        _trailFollow.TweenMethod(Callable.From<float>(MoveTrail), _trail, Fraction, TrailFollowSeconds);
+        _trailFollow.TweenMethod(Callable.From<float>(MoveTrail), _trail, Ratio, TrailFollowSeconds);
     }
 
     protected override void DrawFill()
     {
         DrawSpan(_trail, GetThemeColor(HudBarStyle.TrailName));
-        DrawSpan(Fraction, GetThemeColor(SelectTierColor()));
+        DrawSpan(Ratio, GetThemeColor(SelectTierColor()));
     }
 
     private StringName SelectTierColor()
     {
-        return Fraction > HighTierFraction ? HudBarStyle.HighName
-            : Fraction > LowTierFraction ? HudBarStyle.MiddleName
+        return Ratio > HighTierRatio ? HudBarStyle.HighName
+            : Ratio > LowTierRatio ? HudBarStyle.MiddleName
             : HudBarStyle.LowName;
     }
 

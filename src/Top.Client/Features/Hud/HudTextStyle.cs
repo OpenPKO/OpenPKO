@@ -30,6 +30,12 @@ public static class HudTextStyle
 
     public static readonly StringName PartyDead = "HudPartyDead";
 
+    public static readonly StringName BoatName = "HudBoatName";
+
+    public static readonly StringName BoatVitals = "HudBoatVitals";
+
+    public static readonly StringName BoatVitalsKey = "HudBoatVitalsKey";
+
     public static readonly StringName ExperienceLabel = "HudExperienceLabel";
 
     public static readonly StringName Level = "HudLevel";
@@ -59,6 +65,10 @@ public static class HudTextStyle
     private const int PlayerDeadGlyphSpacing = 2;
 
     private const int PartyDeadGlyphSpacing = 1;
+
+    private const int BoatVitalsKeyFontSize = 13;
+
+    private const int BoatVitalsKeyGlyphSpacing = 1;
 
     private static readonly StringName LabelType = "Label";
 
@@ -106,6 +116,12 @@ public static class HudTextStyle
             SmallFontSize);
         LabelStyleFactory.AddVariant(theme, PartyDead, World, low,
             context.Get(ThemeRegistry.Mono, FontWeight.Bold, PartyDeadGlyphSpacing), SmallFontSize);
+
+        LabelStyleFactory.AddVariant(theme, BoatName, World, font: capsBold, fontSize: PartyNameFontSize);
+        LabelStyleFactory.AddVariant(theme, BoatVitals, World, context.Get(ThemeRegistry.HudVitalsTextMaximum),
+            monoMedium, PlayerJobFontSize);
+        LabelStyleFactory.AddVariant(theme, BoatVitalsKey, World, context.Get(ThemeRegistry.HudTipKeyText),
+            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, BoatVitalsKeyGlyphSpacing), BoatVitalsKeyFontSize);
 
         LabelStyleFactory.AddVariant(theme, ExperienceLabel, World, context.Get(ThemeRegistry.Experience),
             context.Get(ThemeRegistry.Mono, FontWeight.Bold), SmallFontSize);

@@ -13,7 +13,13 @@ public class SceneEventRequestTests
 
     private const int PortalHandle = 0x03000000;
 
+    private const uint BoatId = 0xB00028D0;
+
+    private const uint DockId = 0xB00028D1;
+
     private static readonly Vector2 PortalPosition = new(1786.14f, 2646.96f);
+
+    private static readonly Vector2 DockPosition = new(2250.65f, 2819.84f);
 
     private static readonly SceneEventEntry PortalEvent = new()
     {
@@ -38,7 +44,15 @@ public class SceneEventRequestTests
         Id = 3, Kind = SceneEventKind.Entity, Trigger = SceneEventTrigger.Click, UsableBy = SceneEventUser.Any
     };
 
+    private static readonly SceneEventEntry DockEvent = new()
+    {
+        Id = 2, Kind = SceneEventKind.Entity, Trigger = SceneEventTrigger.Click,
+        TriggerRadius = 2f, UsableBy = SceneEventUser.Boat
+    };
+
     private static readonly SceneEventSpot Portal = new(PortalId, PortalHandle, PortalPosition, PortalEvent);
+
+    private static readonly SceneEventSpot Dock = new(DockId, 0, DockPosition, DockEvent);
 
     private SceneEventRequest _request;
 
@@ -189,12 +203,43 @@ public class SceneEventRequestTests
     }
 
     [Test]
-    public void Start_for_an_entity_event_does_nothing()
+    public void Start_for_a_dock_within_2_meters_on_a_boat_triggers_the_entity_event_of_the_dock()
+    {
+        var step = _request.Start(BoatId, Dock, DockPosition + new Vector2(1.5f, 0f), isOnBoat: true,
+            isPlayerMoving: false);
+
+        Assert.That(step.Trigger, Is.Null);
+        Assert.That(step.WalkTarget, Is.Null);
+        Assert.That(step.EntityTrigger?.EntityId, Is.EqualTo(DockId));
+    }
+
+    [Test]
+    public void Start_for_a_dock_on_foot_does_nothing()
+    {
+        var step = _request.Start(PlayerId, Dock, DockPosition, isOnBoat: false, isPlayerMoving: false);
+
+        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+    }
+
+    [Test]
+    public void Update_after_the_walk_to_a_dock_ends_within_2_meters_triggers_the_entity_event()
+    {
+        _request.Start(BoatId, Dock, DockPosition + new Vector2(0f, 10f), isOnBoat: true, isPlayerMoving: false);
+
+        var step = _request.Update(DockPosition + new Vector2(0f, 1f), false,
+            worldId => worldId == DockId ? Dock : null);
+
+        Assert.That(step.EntityTrigger?.EntityId, Is.EqualTo(DockId));
+    }
+
+    [Test]
+    public void Start_for_a_survey_entity_event_on_foot_triggers_the_entity_event()
     {
         var step = _request.Start(PlayerId, Portal with { Entry = SurveyEvent }, PortalPosition, isOnBoat: false,
             isPlayerMoving: false);
 
-        Assert.That(step, Is.EqualTo(SceneEventRequestStep.None));
+        Assert.That(step.Trigger, Is.Null);
+        Assert.That(step.EntityTrigger?.EntityId, Is.EqualTo(PortalId));
     }
 
     private void WalkToPortal()

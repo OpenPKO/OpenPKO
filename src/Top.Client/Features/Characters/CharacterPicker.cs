@@ -3,7 +3,7 @@ using Top.Client.Features.World;
 
 namespace Top.Client.Features.Characters;
 
-public class CharacterPicker(CharacterRegistry characterRegistry, uint playerId, float reach = 200f,
+public class CharacterPicker(CharacterRegistry characterRegistry, uint mainCharacterId, float reach = 200f,
     float minimumRadius = 0.4f)
 {
     public Character? Pick(Camera3D camera, Vector2 onViewport)
@@ -13,7 +13,7 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint playerId,
 
     private Aabb? MeasureBounds(Character character)
     {
-        if (character.State.WorldId == playerId || !character.IsBodyShown)
+        if (character.State.WorldId == mainCharacterId || !character.IsBodyShown || !character.IsInsideTree())
         {
             return null;
         }

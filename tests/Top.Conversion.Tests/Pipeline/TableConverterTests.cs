@@ -464,6 +464,8 @@ namespace Top.Conversion.Tests.Pipeline
 
         private record EmittedQuest(int Id, string Name, QuestKind Kind);
 
+        private record EmittedShip(int Id, string Name, int HullPartId);
+
         private List<QuestEntry> EmittedQuests()
         {
             using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "quests.json"));
@@ -1175,12 +1177,14 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void Every_ship_emits_its_hull()
+        public void Every_ship_emits_its_name_and_its_hull()
         {
             Run(MachineConverter(), "ships");
 
-            Assert.That(EmittedShips().Select(entry => (entry.Id, entry.HullPartId)), Is.EqualTo(new[] { (11, 1), (12, 2) }));
-            Assert.That(EmittedJson("ships.json")[0].ToString(Formatting.None), Is.EqualTo("{\"id\":11,\"hullPartId\":1}"));
+            Assert.That(EmittedShips().Select(entry => new EmittedShip(entry.Id, entry.Name, entry.HullPartId)),
+                Is.EqualTo(new[] { new EmittedShip(11, "Phantom Galley", 1), new EmittedShip(12, "Silver Dolphin", 2) }));
+            Assert.That(EmittedJson("ships.json")[0].ToString(Formatting.None),
+                Is.EqualTo("{\"id\":11,\"name\":\"Phantom Galley\",\"hullPartId\":1}"));
         }
 
         [Test]
@@ -1844,6 +1848,24 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entries[4].SkeletonPath, Is.EqualTo("rigs/0003.glb"), "a player rig has the skeleton of its model");
             Assert.That(entries[9].SkeletonPath, Is.Null, "a monster has no skeleton file of its own");
             Assert.That(entries[401].SkeletonPath, Is.Null);
+        }
+
+        [Test]
+        public void The_dock_arrow_clip_turns_at_its_inner_point_and_other_clips_have_no_turn()
+        {
+            var dock = new CharacterInfoRecord
+            {
+                Id = 455, Name = "Landing Sign", ModalType = CharacterModalType.Other, Model = 268, ActionId = 304,
+            };
+            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], dock]),
+                null, null, ReadActions(ActionRows + "\n304\n\\t1\\t0\\t75\n"));
+
+            Run(new TableConverter(_client.Settings(), tables), "rigs");
+
+            var rigs = EmittedRigs().ToDictionary(entry => entry.Id);
+
+            Assert.That(rigs[304].Clips.Single().TurnTime, Is.EqualTo(25f / 30f).Within(1e-6f), "frame 25 of 30 per second");
+            Assert.That(rigs[9].Clips.Select(clip => clip.TurnTime), Is.All.Null);
         }
 
         [Test]

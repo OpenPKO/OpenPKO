@@ -6,8 +6,9 @@ using Top.Contracts.Tables.Ships;
 namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
-    /// Maps shipinfo rows to ship entries: the hull a ship shows. What a ship
-    /// can be fitted with and what it can do stays with the server.
+    /// Maps shipinfo rows to ship entries: the name of the ship type and the
+    /// hull a ship shows. What a ship can be fitted with and what it can do
+    /// stays with the server.
     /// </summary>
     public class ShipTableUnit(ClientTables tables) : ITableUnit
     {
@@ -17,7 +18,7 @@ namespace Top.Conversion.Pipeline.Tables
 
         public IEnumerable<TableEntry> Entries()
         {
-            return tables.Ships?.Select(ship => new ShipEntry { Id = ship.Id, HullPartId = ship.HullId });
+            return tables.Ships?.Select(ship => new ShipEntry { Id = ship.Id, Name = ship.Name, HullPartId = ship.HullId });
         }
     }
 }

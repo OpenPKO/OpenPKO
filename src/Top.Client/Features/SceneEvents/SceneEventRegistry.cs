@@ -11,14 +11,14 @@ public class SceneEventRegistry(Node3D markerRoot, PackedScene markerScene, MapG
 
     public IEnumerable<PlacedSceneEvent> PlacedEvents => _placedEvents.Values;
 
-    public void Add(SceneEventSpot spot, string name)
+    public void Add(SceneEventSpot spot, string name, bool showsRing)
     {
         Remove(spot.WorldId);
 
         var marker = markerScene.Instantiate<SceneEventMarker>();
 
         markerRoot.AddChild(marker);
-        marker.Setup(mapGrid.GroundPointAt(new Vector2(spot.Position.X, spot.Position.Y)), name);
+        marker.Setup(mapGrid.GroundPointAt(new Vector2(spot.Position.X, spot.Position.Y)), name, showsRing);
 
         _placedEvents[spot.WorldId] = new PlacedSceneEvent(spot, marker);
     }

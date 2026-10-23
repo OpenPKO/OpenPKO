@@ -7,11 +7,15 @@ namespace Top.Client.Features.Respawn;
 
 public partial class DeathWindow : Control
 {
-    private const string TitleKey = "death-window.title";
+    private const string LandTitleKey = "death-window.title";
+
+    private const string BoatTitleKey = "death-window.boat-title";
 
     private const string LandTextKey = "death-window.land";
 
     private const string BoatTextKey = "death-window.boat";
+
+    private const string BoatNoticeKey = "death-window.boat-notice";
 
     private const string LandButtonKey = "death-window.revive-in-town";
 
@@ -35,6 +39,10 @@ public partial class DeathWindow : Control
 
     [Export] public Label MessageLabel { get; set; } = null!;
 
+    [Export] public Control Notice { get; set; } = null!;
+
+    [Export] public Label NoticeLabel { get; set; } = null!;
+
     [Export] public Button TownButton { get; set; } = null!;
 
     [Export] public ConfirmPopup ReviveOfferPopup { get; set; } = null!;
@@ -43,7 +51,7 @@ public partial class DeathWindow : Control
     {
         _localizer = localizer;
 
-        localizer.Bind(Frame.TitleLabel, Label.PropertyName.Text, TitleKey);
+        localizer.Bind(NoticeLabel, Label.PropertyName.Text, BoatNoticeKey);
     }
 
     public override void _Ready()
@@ -68,9 +76,11 @@ public partial class DeathWindow : Control
             return;
         }
 
+        _localizer.Bind(Frame.TitleLabel, Label.PropertyName.Text, prompt.IsOnBoat ? BoatTitleKey : LandTitleKey);
         _localizer.Bind(MessageLabel, Label.PropertyName.Text, prompt.IsOnBoat ? BoatTextKey : LandTextKey);
         _localizer.Bind(TownButton, Button.PropertyName.Text, prompt.IsOnBoat ? BoatButtonKey : LandButtonKey);
 
+        Notice.Visible = prompt.IsOnBoat;
         TownButton.Disabled = prompt.IsTownRespawnSent;
     }
 

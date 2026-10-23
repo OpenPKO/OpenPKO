@@ -82,31 +82,61 @@ public class CharacterRegistry(
         }
     }
 
-    public void Remove(uint worldId)
+    public void Detach(uint worldId)
     {
-        _followedMotions.Remove(worldId);
-
-        if (!_characters.Remove(worldId, out var character))
+        if (!_characters.TryGetValue(worldId, out var character) || !character.IsInsideTree())
         {
             return;
         }
 
+        character.Motion.Stop();
+
         nameplates.Remove(character.Nameplate);
         characterRoot.RemoveChild(character);
-        character.QueueFree();
+    }
+
+    public Character? Reattach(CharacterState state)
+    {
+        if (!_characters.TryGetValue(state.WorldId, out var character) || character.IsInsideTree())
+        {
+            return null;
+        }
+
+        characterRoot.AddChild(character);
+        nameplates.Add(character.Nameplate);
+
+        character.Motion.SnapTo(new Vector2(state.Position.X, state.Position.Y));
+
+        return character;
+    }
+
+    public void Remove(uint worldId)
+    {
+        _followedMotions.Remove(worldId);
+
+        if (_characters.Remove(worldId, out var character))
+        {
+            Free(character);
+        }
     }
 
     public void RemoveAll()
     {
         foreach (var character in _characters.Values)
         {
-            nameplates.Remove(character.Nameplate);
-            characterRoot.RemoveChild(character);
-            character.QueueFree();
+            Free(character);
         }
 
         _characters.Clear();
         _followedMotions.Clear();
+    }
+
+    private void Free(Character character)
+    {
+        nameplates.Remove(character.Nameplate);
+        character.Nameplate.QueueFree();
+        character.GetParent()?.RemoveChild(character);
+        character.QueueFree();
     }
 
     private CharacterEntry FindEntry(CharacterState state)

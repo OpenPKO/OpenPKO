@@ -20,7 +20,8 @@ namespace Top.Client.LegacyBridge.Play
 
             return new CharacterAppearedEvent(
                 CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes),
-                (SeeType)appeared.SeeType);
+                (SeeType)appeared.SeeType,
+                SceneEventMapper.ToSceneEvent(appeared.Actor.Event));
         }
     }
 }

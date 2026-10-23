@@ -19,9 +19,9 @@ public partial class NameplateBarGroup : Control
 
     private const float EdgeWidth = 1f;
 
-    private const float HighTierFraction = 0.5f;
+    private const float HighTierRatio = 0.5f;
 
-    private const float LowTierFraction = 0.25f;
+    private const float LowTierRatio = 0.25f;
 
     private const double TrailHoldSeconds = 0.5;
 
@@ -175,14 +175,14 @@ public partial class NameplateBarGroup : Control
         }
     }
 
-    private static float MeasureFill(float fraction, float width, bool startsUnderRing)
+    private static float MeasureFill(float ratio, float width, bool startsUnderRing)
     {
-        if (fraction <= 0f)
+        if (ratio <= 0f)
         {
             return 0f;
         }
 
-        return Mathf.Round(startsUnderRing ? FillStart + ((width - FillStart) * fraction) : width * fraction);
+        return Mathf.Round(startsUnderRing ? FillStart + ((width - FillStart) * ratio) : width * ratio);
     }
 
     private static void DrawCapsule(Rid item, Rid atlas, Rect2 rect, NameplateAtlas.AtlasCapsule capsule,
@@ -271,9 +271,9 @@ public partial class NameplateBarGroup : Control
         DrawSquareSpan(item, plate, _health, SelectTierColor());
     }
 
-    private void DrawRoundSpan(Rid item, Bar bar, float fraction, Color color)
+    private void DrawRoundSpan(Rid item, Bar bar, float ratio, Color color)
     {
-        var width = MeasureFill(fraction, bar.Area.Size.X, true);
+        var width = MeasureFill(ratio, bar.Area.Size.X, true);
 
         if (width > 0f)
         {
@@ -281,9 +281,9 @@ public partial class NameplateBarGroup : Control
         }
     }
 
-    private void DrawSquareSpan(Rid item, Bar plate, float fraction, Color color)
+    private void DrawSquareSpan(Rid item, Bar plate, float ratio, Color color)
     {
-        var width = MeasureFill(fraction, plate.Area.Size.X, HasLevelCircle);
+        var width = MeasureFill(ratio, plate.Area.Size.X, HasLevelCircle);
 
         if (width <= 0f)
         {
@@ -309,8 +309,8 @@ public partial class NameplateBarGroup : Control
             return _colors.Low;
         }
 
-        return _health > HighTierFraction ? _colors.High
-            : _health > LowTierFraction ? _colors.Middle
+        return _health > HighTierRatio ? _colors.High
+            : _health > LowTierRatio ? _colors.Middle
             : _colors.Low;
     }
 

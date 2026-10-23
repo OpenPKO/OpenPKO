@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 using Top.Client.Features.Characters.Portrait;
@@ -82,7 +81,8 @@ public partial class PlayerFrame : Control
         HealthBar.UpdateAmount(health, maxHealth);
         ManaBar.UpdateAmount(isDead ? 0 : mana, maxMana);
 
-        ShowExperience(character.Experience, character.LevelThreshold, character.NextLevelThreshold);
+        ExperienceText.Show(ExperienceLine, ExperienceLabel, _localizer, character.Experience, character.LevelThreshold,
+            character.NextLevelThreshold);
     }
 
     public void ShowLeader(bool isLeader)
@@ -94,25 +94,5 @@ public partial class PlayerFrame : Control
     private void ShowRing()
     {
         Ring.State = _isDead ? PortraitRingState.Dead : _isLeader ? PortraitRingState.Leader : PortraitRingState.Normal;
-    }
-
-    private void ShowExperience(long experience, long levelThreshold, long nextLevelThreshold)
-    {
-        var span = nextLevelThreshold - levelThreshold;
-
-        if (span <= 0)
-        {
-            ExperienceLine.Fraction = 1f;
-            _localizer.Bind(ExperienceLabel, Label.PropertyName.Text, "hud.experience.maximum");
-
-            return;
-        }
-
-        var fraction = Math.Clamp((double)(experience - levelThreshold) / span, 0.0, 1.0);
-        var percent = Math.Floor(fraction * 10000.0) / 100.0;
-
-        ExperienceLine.Fraction = (float)fraction;
-        _localizer.Bind(ExperienceLabel, Label.PropertyName.Text, "hud.experience.percent",
-            () => new Dictionary<string, object> { ["percent"] = percent });
     }
 }

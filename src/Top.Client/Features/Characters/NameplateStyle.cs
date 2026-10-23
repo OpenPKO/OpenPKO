@@ -14,6 +14,12 @@ public static class NameplateStyle
 
     public static readonly StringName TeamGuildText = "TeamGuildNameplateText";
 
+    public static readonly StringName BoatText = "BoatNameplateText";
+
+    public static readonly StringName BoatOwnerText = "BoatOwnerNameplateText";
+
+    public static readonly StringName BoatBar = "NameplateBoatBar";
+
     public static readonly StringName BarGroup = "NameplateBarGroup";
 
     public static readonly StringName LevelCircle = "NameplateLevelCircle";
@@ -70,13 +76,15 @@ public static class NameplateStyle
 
     private const int LevelFontSize = 10;
 
+    private const int BoatFontSize = 9;
+
+    private const int BoatOwnerFontSize = 14;
+
     private const int GuildGlyphSpacing = 1;
 
-    private const int ShadowOffsetX = 0;
+    private const int BoatGlyphSpacing = 2;
 
-    private const int ShadowOffsetY = 1;
-
-    private const int ShadowOutlineSize = 0;
+    private const int OutlineSize = 3;
 
     private static readonly StringName ControlType = "Control";
 
@@ -96,10 +104,8 @@ public static class NameplateStyle
     {
         LabelStyleFactory.Add(theme, Text, context.Get(ThemeRegistry.HudText),
             context.Get(ThemeRegistry.Caps, FontWeight.Bold), NameFontSize);
-        theme.SetColor("font_shadow_color", Text, context.Get(ThemeRegistry.HudTextShadow));
-        theme.SetConstant("shadow_offset_x", Text, ShadowOffsetX);
-        theme.SetConstant("shadow_offset_y", Text, ShadowOffsetY);
-        theme.SetConstant("shadow_outline_size", Text, ShadowOutlineSize);
+        theme.SetColor("font_outline_color", Text, context.Get(ThemeRegistry.WorldTextOutline));
+        theme.SetConstant("outline_size", Text, OutlineSize);
         theme.SetColor(TeamName, Text, context.Get(ThemeRegistry.WorldTextTeam));
         theme.SetColor(NpcName, Text, context.Get(ThemeRegistry.WorldTextNpc));
         theme.SetColor(LevelHighestName, Text, context.Get(ThemeRegistry.LevelHighest));
@@ -113,6 +119,9 @@ public static class NameplateStyle
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, GuildGlyphSpacing), GuildFontSize);
         LabelStyleFactory.AddVariant(theme, TeamGuildText, GuildText,
             font: context.Get(ThemeRegistry.Body, FontWeight.SemiBold), fontSize: TeamGuildFontSize);
+        LabelStyleFactory.AddVariant(theme, BoatOwnerText, Text, fontSize: BoatOwnerFontSize);
+        LabelStyleFactory.AddVariant(theme, BoatText, Text, context.Get(ThemeRegistry.HudJobText),
+            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, BoatGlyphSpacing), BoatFontSize);
     }
 
     private static void BuildBars(Theme theme, ThemeContext context)
@@ -135,6 +144,13 @@ public static class NameplateStyle
         theme.SetColor(MiddleName, BarGroup, context.Get(ThemeRegistry.HealthMiddle));
         theme.SetColor(LowName, BarGroup, context.Get(ThemeRegistry.HealthLow));
         theme.SetColor(ManaName, BarGroup, context.Get(ThemeRegistry.Mana));
+
+        theme.SetTypeVariation(BoatBar, ControlType);
+        theme.SetColor(TrackName, BoatBar, context.Get(ThemeRegistry.WorldBarBackground));
+        theme.SetColor(EdgeName, BoatBar, context.Get(ThemeRegistry.WorldBarBorder));
+        theme.SetColor(HighName, BoatBar, context.Get(ThemeRegistry.HealthHigh));
+        theme.SetColor(MiddleName, BoatBar, context.Get(ThemeRegistry.HealthMiddle));
+        theme.SetColor(LowName, BoatBar, context.Get(ThemeRegistry.HealthLow));
 
         theme.SetTypeVariation(LevelCircle, ControlType);
         theme.SetIcon(AtlasName, LevelCircle, atlas);

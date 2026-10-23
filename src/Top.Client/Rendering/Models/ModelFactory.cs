@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -898,7 +899,8 @@ public class ModelFactory
             var clips = factory.ImportClips(rigEntry, key.RigPath, rigAnimations);
             var parsed = Stopwatch.GetTimestamp();
 
-            _frames = RigBaker.Bake(skeleton, binds, clips);
+            _frames = RigBaker.Bake(skeleton, binds, clips,
+                (rigEntry.Clips ?? []).ToDictionary(clip => clip.Name));
             _clipCount = clips.Count;
             _parseTime = Stopwatch.GetElapsedTime(started, parsed);
             _sampleTime = Stopwatch.GetElapsedTime(parsed);
@@ -921,7 +923,8 @@ public class ModelFactory
 
         private string Describe()
         {
-            var clips = (rigEntry.Clips ?? []).Select(clip => $"{clip.Name}={clip.Animation}@{clip.FilePath}");
+            var clips = (rigEntry.Clips ?? []).Select(clip =>
+                $"{clip.Name}={clip.Animation}@{clip.FilePath}~{clip.TurnTime?.ToString(CultureInfo.InvariantCulture)}");
             var bindPoses = Enumerable.Range(0, bindSkin.GetBindCount())
                 .Select(bind => $"{bindSkin.GetBindName(bind)}={bindSkin.GetBindPose(bind)}");
 

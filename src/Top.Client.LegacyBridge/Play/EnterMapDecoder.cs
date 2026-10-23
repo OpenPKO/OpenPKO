@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.Messages;
 using Top.Client.Messages.Play.Data;
@@ -27,7 +28,9 @@ namespace Top.Client.LegacyBridge.Play
             return new MapEnteredEvent(reply.SwitchMap.MapName, (EnterType)reply.SwitchMap.EnterType,
                 CharacterStateMapper.ToCharacterState(reply.Actor, reply.Attributes),
                 BagSyncMapper.ToBagSync(reply.Kitbag), reply.IsKitbagLocked,
-                EquipmentMapper.ToEquipment(reply.Actor.Look));
+                EquipmentMapper.ToEquipment(reply.Actor.Look),
+                reply.Boats.Select(boat => CharacterStateMapper.ToCharacterState(boat.Actor, boat.Attributes)).ToArray(),
+                reply.MainCharacterId);
         }
     }
 }

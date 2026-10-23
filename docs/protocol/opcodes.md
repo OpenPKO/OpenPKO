@@ -34,19 +34,19 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 22 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 34 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 24 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 35 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **66** | **51** |
+| **All** | **383** | **386** | **69** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
 | Feature group | Opcodes | Implemented | No sender or handler |
 |---|---|---|---|
 | [Session](#session) | 35 | 21 | 2 |
-| [Map and view](#map-and-view) | 14 | 5 | 2 |
+| [Map and view](#map-and-view) | 14 | 6 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 0 | 0 |
 | [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 1 | 2 |
@@ -57,7 +57,7 @@ of `prototype/godot`.
 | [Player trade](#player-trade) | 17 | 0 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
 | [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 16 | 5 |
-| [Boat](#boat) | 18 | 0 | 3 |
+| [Boat](#boat) | 18 | 2 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 0 | 2 |
@@ -130,7 +130,7 @@ of `prototype/godot`.
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
 | 18 | `CMD_CM_MAP_MASK` | C→S game | Ask for the explored-area mask of a map. | handled: `CharacterPrl.cpp:849` | sends: `PacketCmd_CS.cpp:316` | no |
-| 345 | `CMD_CM_ENTITY_EVENT` | C→S game | Use a map event entity, for example a resource or a trigger. | handled: `CharacterPrl.cpp:612` | sends: `PacketCmd_CS.cpp:696` | no |
+| 345 | `CMD_CM_ENTITY_EVENT` | C→S game | Use a map event entity, for example a resource or a trigger. | handled: `CharacterPrl.cpp:612` | sends: `PacketCmd_CS.cpp:696` | [yes](actions.md#entityevent-345) |
 | 504 | `CMD_MC_CHABEGINSEE` | S→C game | A character comes into view. | sent: `Character.cpp:516` | reads: `NetIF.cpp:64` | [yes](view.md#characterbeginsee-504) |
 | 505 | `CMD_MC_CHAENDSEE` | S→C game | A character goes out of view. | sent: `Character.cpp:600` | reads: `NetIF.cpp:65` | [yes](view.md#characterendsee-505) |
 | 506 | `CMD_MC_ITEMBEGINSEE` | S→C game | An item on the ground comes into view. | sent: `Item.cpp:51` | reads: `NetIF.cpp:75` | [yes](view.md#itembeginsee-506) |
@@ -353,16 +353,16 @@ of `prototype/godot`.
 | 338 | `CMD_CM_CREATE_BOAT` | C→S game | Build a new boat at the shipyard. | handled: `CharacterPrl.cpp:535` | sends: `PacketCmd_CS.cpp:616` | no |
 | 339 | `CMD_CM_UPDATEBOAT_PART` | C→S game | Change a part of the boat under construction. | handled: `CharacterPrl.cpp:540` | sends: `PacketCmd_CS.cpp:668` | no |
 | 340 | `CMD_CM_BOAT_CANCEL` | C→S game | Cancel the boat construction. | handled: `CharacterPrl.cpp:558` | sends: `PacketCmd_CS.cpp:680` | no |
-| 341 | `CMD_CM_BOAT_LUANCH` | C→S game | Launch a boat from the harbour. | handled: `CharacterPrl.cpp:563` | sends: `PacketCmd_CS.cpp:648` | no |
+| 341 | `CMD_CM_BOAT_LUANCH` | C→S game | Launch a boat from the harbor. | handled: `CharacterPrl.cpp:563` | sends: `PacketCmd_CS.cpp:648` | [yes](boats.md#boatlaunch-341) |
 | 342 | `CMD_CM_BOAT_BAGSEL` | C→S game | Select a boat whose hold receives goods. | handled: `CharacterPrl.cpp:598` | sends: `PacketCmd_CS.cpp:658` | no |
-| 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a boat in a berth list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | no |
+| 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a boat in a dock list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | no |
 | 344 | `CMD_CM_BOAT_GETINFO` | C→S game | Ask for the attributes of a boat. | handled: `CharacterPrl.cpp:545` | sends: `PacketCmd_CS.cpp:688` | no |
 | 532 | `CMD_MC_ADD_ITEM_CHA` | S→C game | Add a boat to the own boat list. | sent: `Character.cpp:5442` | reads: `NetIF.cpp:66` | no |
 | 533 | `CMD_MC_DEL_ITEM_CHA` | S→C game | Remove a boat from the own boat list. | sent: `Character.cpp:5452` | reads: `NetIF.cpp:67` | no |
 | 838 | `CMD_MC_CREATEBOAT` | S→C game | Boat construction started, with its attributes. | sent: `CharBoat.cpp:503` | reads: `NetIF.cpp:120` | no |
 | 839 | `CMD_MC_UPDATEBOAT` | S→C game | Attributes of the boat under construction changed. | sent: `CharBoat.cpp:676` | reads: `NetIF.cpp:121` | no |
 | 840 | `CMD_MC_UPDATEBOAT_PART` | S→C unknown | A part of the boat under construction changed. | no sender found | reads: `NetIF.cpp:122` | no |
-| 841 | `CMD_MC_BERTH_LIST` | S→C game | List of boats in a berth, for launch or other actions. | sent: `Character.cpp:6280`, `Character.cpp:6364` | reads: `NetIF.cpp:123` | no |
+| 841 | `CMD_MC_BERTH_LIST` | S→C game | List of boats in a dock, for launch or other actions. | sent: `Character.cpp:6280`, `Character.cpp:6364` | reads: `NetIF.cpp:123` | [yes](boats.md#berthlist-841) |
 | 842 | `CMD_MC_BOAT_LIST` | S→C unknown | All boats of the character. | no sender found | does not read | no |
 | 843 | `CMD_MC_BOAT_ADD` | S→C game | Add a boat. | sent: `Character.cpp:6300` | does not read | no |
 | 844 | `CMD_MC_BOAT_CLEAR` | S→C game | Remove a boat. | sent: `Character.cpp:6310` | does not read | no |

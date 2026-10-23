@@ -169,6 +169,44 @@ The return of a dead player to life, at a place the player or the server selects
 town of the map. The server applies it when the wither time ends, as a map entry.
 _Avoid_: relive (only the legacy name of the packets)
 
+## Boats
+
+**Own boat**:
+A boat that belongs to the player's character. The server sends the own boats in the map entry. The client keeps
+them as data and makes a node for one only when it is in the world.
+_Avoid_: ship (outside the ship part table and the ship look), vessel
+
+**Dock**:
+A harbor place where own boats stay, with a number. A boat stays at the dock where it docked last. On the map, a dock
+is a character with the dock scene event, named "Docked". As a verb, to dock is to bring the boat to a dock: the
+player clicks the dock from the boat, the character comes back on land at the dock, the boat leaves the world and
+stays at that dock, and the character becomes the main character again. The legacy protocol layer keeps the legacy
+name berth (`CMD_MC_BERTH_LIST`, `BerthList`). The client and the client messages use dock.
+_Avoid_: berth (outside the legacy protocol layer), harbor slot, land (for the action)
+
+**Launch**:
+The player takes an own boat from a dock to the sea through the harbor NPC. The boat comes into the world, the
+character leaves it, and the boat becomes the main character.
+_Avoid_: set sail (only the text of the NPC option), luanch (only the legacy name)
+
+**Main character**:
+The character that the movement, the camera and the pickers are bound to: the player's character on land, the own
+boat at sea. The server names it in the map entry and in the change notice.
+_Avoid_: controlled character, focus character (only the legacy names)
+
+**Owner**:
+The player's character that a character belongs to. The owner of a boat is the character that has the boat. A
+player's character is its own owner. The server sends the owner id and name in each appear packet.
+_Avoid_: community (only the legacy name), master
+
+**Durability**:
+The HP of a boat.
+_Avoid_: sailors (only the text of the legacy sail form)
+
+**Fuel**:
+The SP of a boat.
+_Avoid_: cannon (only the text of the legacy sail form), supply (for the value)
+
 ## NPC dialogs
 
 **NPC dialog**:

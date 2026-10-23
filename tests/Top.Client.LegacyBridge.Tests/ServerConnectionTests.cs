@@ -8,6 +8,9 @@ using Top.Client.Messages;
 using Top.Client.Messages.Events;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Events;
+using Top.Client.Messages.Boats.Commands;
+using Top.Client.Messages.Boats.Data;
+using Top.Client.Messages.Boats.Events;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
@@ -30,6 +33,7 @@ using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Crypto;
 using Top.Legacy.Protocol.Messages.Characters;
 using Top.Legacy.Protocol.Messages.Account;
+using Top.Legacy.Protocol.Messages.Boats;
 using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
@@ -48,6 +52,8 @@ namespace Top.Client.LegacyBridge.Tests
         private const string Account = "blackbeard";
         private const string Password = "parrot123";
         private const int WrongPassword = 1002;
+        private const int FullWidthColon = 0xFF1A;
+        private const int FullWidthColonLowByte = 0x1A;
         private const int UnknownFailure = 1400;
         private const ushort InvalidCharacter = 524;
         private const ushort EnterFailed = 8;
@@ -61,6 +67,8 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte EnteredAtEdge = 0;
         private const byte EnteredByCarry = 1;
         private const uint CrabWorldId = 0xB00028CA;
+        private const uint BoatWorldId = 0xB00028D0;
+        private const uint DockWorldId = 0xB00028D1;
         private const byte SkillAction = 2;
         private const int RightHandLink = 9;
         private const int FairyLink = 16;
@@ -1942,6 +1950,196 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void An_enter_map_reply_reports_the_own_boats_and_the_main_character()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet =>
+                BuildEnterMapReply(boats: new[] { BuildBoat() }, mainCharacterId: BoatWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            var entered = TakeSingle<MapEnteredEvent>();
+            Assert.That(entered.MainCharacterId, Is.EqualTo(BoatWorldId));
+            var boat = entered.Boats.Single();
+            Assert.That(boat.WorldId, Is.EqualTo(BoatWorldId));
+            Assert.That(boat.TypeId, Is.EqualTo(302));
+            Assert.That(boat.Name, Is.EqualTo("Swordfish"));
+            Assert.That(boat.Position, Is.EqualTo(new Vector2(2260f, 2829f)));
+            Assert.That(boat.Health, Is.EqualTo(900));
+            Assert.That(boat.ShipLook!.ShipId, Is.EqualTo(1));
+            Assert.That(boat.ShipLook.EngineId, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void An_enter_map_reply_on_land_names_the_character_as_the_main_character_and_has_no_boats()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply().Write(packet)));
+
+            _connection.Drain();
+
+            var entered = TakeSingle<MapEnteredEvent>();
+            Assert.That(entered.MainCharacterId, Is.EqualTo(entered.Character.WorldId));
+            Assert.That(entered.Boats, Is.Empty);
+        }
+
+        [Test]
+        public void An_appear_packet_of_a_dock_reports_its_scene_event_without_the_state_bits()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee(
+                entityEvent: new EntityEvent(1, 1, 0x1002, "Docked")).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().SceneEvent, Is.EqualTo(new SceneEvent(2, "Docked")));
+        }
+
+        [Test]
+        public void A_captured_appear_packet_of_a_dock_reports_the_dock_scene_event()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                new PacketReader(Fixtures.ReadPacket("berth-begin-see")));
+
+            _connection.Drain();
+
+            var appeared = TakeSingle<CharacterAppearedEvent>();
+            Assert.That(appeared.SceneEvent?.Id, Is.EqualTo(2));
+            Assert.That(appeared.Character.Position, Is.EqualTo(new Vector2(2250.65f, 2819.84f)));
+        }
+
+        [Test]
+        public void A_captured_switch_appear_packet_of_a_launched_boat_reports_a_switch_with_the_ship_look()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                new PacketReader(Fixtures.ReadPacket("boat-switch-begin-see")));
+
+            _connection.Drain();
+
+            var appeared = TakeSingle<CharacterAppearedEvent>();
+            Assert.That(appeared.SeeType, Is.EqualTo(SeeType.Switch));
+            Assert.That(appeared.Character.TypeId, Is.EqualTo(310));
+            Assert.That(appeared.Character.ShipLook, Is.Not.Null);
+            Assert.That(appeared.SceneEvent, Is.Null);
+        }
+
+        [Test]
+        public void An_appear_packet_of_a_character_with_event_id_zero_reports_no_scene_event()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().SceneEvent, Is.Null);
+        }
+
+        [Test]
+        public void A_change_character_action_reports_the_new_main_character()
+        {
+            Subscribe<MainCharacterChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new ChangeCharacterNotice(PinnedWorldId, 42, BoatWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<MainCharacterChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(PinnedWorldId));
+            Assert.That(changed.MainCharacterId, Is.EqualTo(BoatWorldId));
+        }
+
+        [TestCase(BerthList.LaunchList, DockListType.Launch)]
+        [TestCase(BerthList.TradeList, DockListType.Trade)]
+        [TestCase(BerthList.UpgradeList, DockListType.Upgrade)]
+        public void A_dock_list_reports_the_npc_the_list_type_and_the_boat_names(byte listType,
+            DockListType expected)
+        {
+            Subscribe<DockListShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BerthList,
+                Pack(packet => new BerthList(NpcWorldId, listType, new[] { "Swordfish" }).Write(packet)));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<DockListShownEvent>();
+            Assert.That(shown.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(shown.ListType, Is.EqualTo(expected));
+            Assert.That(shown.Boats.Select(boat => boat.Name), Is.EqualTo(new[] { "Swordfish" }));
+            Assert.That(shown.Boats.Single().State, Is.Null);
+        }
+
+        [TestCase(FullWidthColon, "Good", DockBoatState.Ready)]
+        [TestCase(FullWidthColon, "Worst", DockBoatState.Damaged)]
+        [TestCase(FullWidthColon, "Bad", DockBoatState.LowFuel)]
+        [TestCase(FullWidthColon, "Sunken", DockBoatState.Sunk)]
+        [TestCase(FullWidthColonLowByte, "Good", DockBoatState.Ready)]
+        public void A_launch_list_name_splits_into_the_boat_name_and_the_state_of_its_tag(int separator, string word,
+            DockBoatState expected)
+        {
+            var text = $"Swordfish  [Status{(char)separator}{word}]";
+
+            Subscribe<DockListShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BerthList,
+                Pack(packet => new BerthList(NpcWorldId, BerthList.LaunchList, new[] { text }).Write(packet)));
+
+            _connection.Drain();
+
+            var boat = TakeSingle<DockListShownEvent>().Boats.Single();
+            Assert.That(boat.Name, Is.EqualTo("Swordfish"));
+            Assert.That(boat.State, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void A_launch_list_name_with_an_unknown_tag_keeps_its_whole_text_and_has_no_state()
+        {
+            Subscribe<DockListShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BerthList,
+                Pack(packet => new BerthList(NpcWorldId, BerthList.LaunchList, new[] { "Swordfish  [Etat: Bon]" })
+                    .Write(packet)));
+
+            _connection.Drain();
+
+            var boat = TakeSingle<DockListShownEvent>().Boats.Single();
+            Assert.That(boat.Name, Is.EqualTo("Swordfish  [Etat: Bon]"));
+            Assert.That(boat.State, Is.Null);
+        }
+
+        [Test]
+        public void A_boat_launch_is_sent_as_the_npc_id_and_the_boat_index()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new LaunchBoatCommand(NpcWorldId, 1));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatLaunch));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 1 }));
+        }
+
+        [Test]
+        public void An_entity_event_trigger_is_sent_as_the_entity_id()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new TriggerEntityEventCommand(DockWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.EntityEvent));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0xB0, 0x00, 0x28, 0xD1 }));
+        }
+
+        [Test]
         public void A_query_relive_reports_a_revive_offer_with_the_server_text_and_the_offered_respawn()
         {
             Subscribe<ReviveOfferedEvent>();
@@ -3401,7 +3599,8 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
-            KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner")
+            KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] boats = null,
+            uint mainCharacterId = 1)
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
                 "Crew", "Yarr", 2, string.Empty, 1, new Point(190261, 284880), 40, 359, 9, true, 0,
@@ -3418,16 +3617,34 @@ namespace Top.Client.LegacyBridge.Tests
 
             return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
                 actor, 28, 0, Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
-                new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, Array.Empty<Boat>(), 1);
+                new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, boats ?? Array.Empty<Boat>(),
+                mainCharacterId);
+        }
+
+        private static Boat BuildBoat()
+        {
+            var actor = new ActorCreate(302, BoatWorldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
+                0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(226000, 282900), 400, 180, 0, true, 0,
+                new EntityEvent(1, 1, 0, string.Empty),
+                LookInfo.OfBoat(0, 302, new BoatLook(0, 1, 2, 0, 3, 0, 0)), 0,
+                Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());
+            var attributes = new[]
+            {
+                new CharacterAttribute(CharacterAttribute.Health, 900),
+                new CharacterAttribute(CharacterAttribute.MaxHealth, 1000)
+            };
+
+            return new Boat(actor, 0, attributes, new KitbagSync(KitbagInit, 0, Array.Empty<KitbagSlot>()), 0,
+                Array.Empty<SkillState>());
         }
 
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
-            CharacterAttribute[] attributes = null)
+            CharacterAttribute[] attributes = null, EntityEvent entityEvent = null)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, 0, 67108867, 5, "Crab",
                 string.Empty, 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(219220, 276700), 40, 90,
-                0, false, 0, new EntityEvent(0, 1, 0, string.Empty),
+                0, false, 0, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
                 look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), 0,
                 Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());
             attributes ??= new[]

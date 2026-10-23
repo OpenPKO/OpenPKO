@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="2_leader_mark"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateBarGroup.cs" id="3_bar_group"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLevelCircle.cs" id="4_level_circle"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateBoatBar.cs" id="5_boat_bar"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "BoatBar", "BoatNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
@@ -16,6 +17,8 @@ LeaderMark = NodePath("Lines/GuildLine/LeaderMark")
 GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
 NameLabel = NodePath("Lines/NameLabel")
 BarGroup = NodePath("Lines/BarGroup")
+BoatBar = NodePath("Lines/BoatBar")
+BoatNameLabel = NodePath("Lines/BoatNameLabel")
 
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -88,3 +91,19 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"NameplateLevelCircle"
 script = ExtResource("4_level_circle")
+
+[node name="BoatBar" type="Control" parent="Lines"]
+visible = false
+custom_minimum_size = Vector2(98, 6)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"NameplateBoatBar"
+script = ExtResource("5_boat_bar")
+
+[node name="BoatNameLabel" type="Label" parent="Lines"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"BoatNameplateText"
+horizontal_alignment = 1
+uppercase = true

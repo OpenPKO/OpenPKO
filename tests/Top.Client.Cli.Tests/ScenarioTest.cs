@@ -58,17 +58,18 @@ public abstract class ScenarioTest
     protected static MapEnteredEvent CreateEnteredMap(string name, Vector2 position)
     {
         return new MapEnteredEvent("garner", EnterType.Edge, CreateCharacter(PlayerId, name, position),
-            new BagSync(null, []), isBagLocked: false, []);
+            new BagSync(null, []), isBagLocked: false, [], [], PlayerId);
     }
 
     protected static CharacterAppearedEvent Appear(uint worldId, string name)
     {
-        return new CharacterAppearedEvent(CreateCharacter(worldId, name, new Vector2(2134f, 2786f)), SeeType.New);
+        return new CharacterAppearedEvent(CreateCharacter(worldId, name, new Vector2(2134f, 2786f)), SeeType.New,
+            null);
     }
 
     private static CharacterState CreateCharacter(uint worldId, string name, Vector2 position)
     {
         return new CharacterState(worldId, CharacterControlType.Player, 1, name, position, 0, 0, 0, 0, string.Empty,
-            string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null);
+            string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, worldId, name);
     }
 }

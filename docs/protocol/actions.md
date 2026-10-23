@@ -47,7 +47,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 14 | ITEM_INFO | C→S. The original client has an empty S→C case (`PacketCmd_SC.cpp:1094`) | no writer found | – |
 | 15 | ITEM_FAILED | S→C | yes | **yes** |
 | 16 | LEAN | C→S, S→C relay | yes | no |
-| 17 | CHANGE_CHA | S→C | yes | no |
+| 17 | [CHANGE_CHA](#change_cha-17) | S→C | yes | **yes** |
 | 18 | [EVENT](#event-18) | C→S | no | – |
 | 19 | FACE | C→S, S→C relay | yes | no |
 | 20 | STOP_STATE | C→S | no | – |
@@ -524,15 +524,49 @@ that is not 0 is sent only in BeginSee (`Character.cpp:558`).
 
 ### CHANGE_CHA (17)
 
-**Payload:** `i32 newControlledWorldId`. Server: `FightAble.cpp:1745-1759`. Original client:
-`PacketCmd_SC.cpp:1113-1119`.
+**Payload:** `u32 mainCharacterId`, the new controlled character. Reader: `ChangeCharacterNotice`
+(`src/Top.Legacy.Protocol/Messages/Play/ChangeCharacterNotice.cs`). Server: `CFightAble::NotiChangeMainCha`
+(`FightAble.cpp:1745-1759`). Original client: `PacketCmd_SC.cpp:1113-1119`, then `CBoatMgr::ChangeMainCha`
+(`UIBoatForm.cpp:190-213`).
 
-**To:** self.
+**To:** self. The worldId of the NotiAction is the old controlled character.
 
-**Situations:** board a boat, `SkillInBoat` (`FightAble.cpp:1645`); leave a boat, `SkillOutBoat` (`FightAble.cpp:1709`).
+**Situations:**
 
-**Our client:** not read, dropped. This is one of the packets that tells the client which character it controls. See
-[view.md](view.md#characterbeginsee-504).
+| Situation | Function | worldId | mainCharacterId |
+|---|---|---|---|
+| Launch | `SkillInBoat` (`FightAble.cpp:1645`), from `BoatEnterMap` | the player's character | the boat |
+| Dock | `SkillOutBoat` (`FightAble.cpp:1709`), from `BoatBerth` | the boat | the player's character |
+
+- A login at sea runs `SkillInBoat` before the character is on a map (`CharacterCmd.cpp:60-75`), so no CHANGE_CHA comes.
+  The last field of [EnterMap](view.md#entermap-516) names the boat.
+- A sunk boat sends no CHANGE_CHA: `BackToCity` calls `SetToMainCha` with no packet (`Character.cpp:1951-1963`), and
+  the map entry after it names the player's character.
+
+**Our client:**
+
+- `ActionNoticeDecoder` makes `MainCharacterChangedEvent(worldId, mainCharacterId)`.
+- `WorldScene.ChangeMainCharacter` gives the id to `MainCharacterSwitch`
+  (`src/Top.Client/Features/Boats/MainCharacterSwitch.cs`). It also tells whether the character is in the registry and
+  in the tree.
+- When the character is there, the client binds the movement, the camera, the pickers and the walkability to it. The
+  walkability is sea for a boat and land for the player. The client also sets the boat field and cancels the NPC and
+  scene event walks.
+- A launch and a dock close the NPC dialog and all world windows: the inventory, the quest window and the launch list
+  (`HudScreen.CloseWindows`). The chat, the game menu and the HUD stay.
+- At sea the HUD shows the boat bars over the bottom centre (`BoatFrame`): the boat portrait and level, durability
+  (boat HP) to the left, fuel (boat SP) to the right, the boat name and the boat experience. This replaces the sail
+  form of the original client. The player frame stays at the top left.
+- When the character is not there, the switch keeps the id. The next switch BeginSee of that id completes the change.
+- A switch EndSee of the bound character waits until the change. Then the node goes out of the tree.
+- The server sends the notice of a launch after the switch BeginSee of the boat and before the switch EndSee of the
+  player's character. It sends the notice of a dock after the switch BeginSee of the player's character and before
+  the switch EndSee of the boat. `ActionNoticeTests` pins a launch notice and a dock notice that the server sent.
+
+**Gaps:**
+
+- A click on the boat portrait does not open the ship info window. The port has no ship info window.
+- The boat experience line shows only when the boat state has level thresholds.
 
 ### FACE (19) and SKILL_POSE (21)
 
@@ -1051,8 +1085,7 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
   goes to a place on the same map (`WorldScene.SwitchMap`, user decision, 2026-10-18).
 - The trigger effect and sound of the row (399, 147) do not play. The client renders no effects.
 - Arouse type distance is not implemented. No row of `objevent.txt` uses it.
-- ENTITY type events (`CMD_CM_ENTITY_EVENT` 345) and scene events on characters (the EntityEvent of
-  [ActorCreate](view.md#actorcreate)) are not handled.
+- Entity type events and scene events on characters are in [EntityEvent (345)](#entityevent-345).
 - The original blocks a second click on the same event for `DELAY_TIME` (`MouseDown.cpp:653-657`). We have no delay.
 - The hover cursor was not checked live.
 
@@ -1128,6 +1161,48 @@ Captured on 2026-09-29 from the local stack as `T1`, pinned in `ServerConnection
 - **Server defect:** every push failure after the pop is reported as KBFULL. A trade or stall lock of the bag
   (`CKitbag::Push` fails with its own LOCK error) reads as "bag full". `Cmd_DragItem` also ignores the result of
   `Pop`: a srcNum larger than the stack pushes an empty grid. Our client always sends the stack it shows.
+
+## EntityEvent (345)
+
+`CMD_CM_ROLEBASE + 45` (`NetCommand.h:244`). Client to server. Writer: `EntityEventRequest`
+(`src/Top.Legacy.Protocol/Messages/Play/EntityEventRequest.cs`), encoder `TriggerEntityEventEncoder`
+(`src/Top.Client.LegacyBridge/Play/TriggerEntityEventEncoder.cs`) for `TriggerEntityEventCommand`. Original client:
+`CS_EntityEvent` (`PacketCmd_CS.cpp:691-703`), from `CEvent::ExecEvent` for an ENTITY type event (`Event.cpp:71-73`).
+
+**Payload:** `u32 entityId`, the world id of the event entity character.
+
+**Original client.** An event entity is a character with an [EntityEvent](view.md#entityevent): a dock (row 2 of
+`objevent.txt`, "Docked", for boats only), a survey event (row 3) or a resource. A click walks to it, and
+`CEventState::_Start` sends when the character is within 200 cm (`STNpcTalk.cpp:114-129`).
+
+**Server:** `CharacterPrl.cpp:612-624`. No reply when the entity is not within 10 m of the controlled character
+(`SubMap::FindCharacter`, `SubMap.cpp:959-972`) or is not an event entity. Else `CEventEntity::MsgProc` runs. For a
+dock, `CBerthEntity::MsgProc` (`EventEntity.cpp:240-245`) calls `CCharacter::BoatBerth` (`Character.cpp:5676-5705`):
+`SkillOutBoat` puts the player's character on land at the dock position (`FightAble.cpp:1669-1728`) and `SkillPushBoat` takes the
+boat off the map. The client gets, in this order: EndSee 505 for the characters that leave view, a switch BeginSee
+504 of the player's character, a CHANGE_CHA NotiAction with its id, the skill bag 510, a PK_CTRL NotiAction and a switch
+EndSee 505 of the boat.
+
+**Our client:**
+
+- `CharacterBeginSeeDecoder` maps the EntityEvent of the actor to `CharacterAppearedEvent.SceneEvent`, with the state
+  bits taken off (`SceneEventMapper`). `WorldScene.AddCharacterSceneEvent` adds a scene event spot at the character
+  position. The spot goes when the character goes.
+- The spot of a character shows no ring. The character model is the visual: the dock is character 455 "Landing
+  Sign", a flat ring of moving arrows on the water (`0268.glb`). The water draws first of the transparent objects
+  (`WaterMaterialReader`, lowest render priority), so the arrows show over it.
+- The arrow clip (action set 304) darts in for 25 frames and drifts back for 50, and the original plays it so. The port
+  plays the way in and the way back in equal times (1.25 s each), so the loop has no jerk: `RigTableUnit` gives the
+  clip a `turnTime` of frame 25, and `RigBaker` maps the clip time through `RigClip.ToSourceTime`.
+- `SceneEventSpot.IsClickableBy` takes ACTION and ENTITY rows with trigger click. `SceneEventRequest` sends
+  `TriggerEntityEventCommand(spot.WorldId)` for an ENTITY row, in the same walk and reach flow as a portal (2 m).
+
+**Gaps:**
+
+- The survey event (row 3) also sends 345 now. Its server reaction is not documented here.
+- The bridge drops the entityId and the entityType of the EntityEvent block, and the event state in the top 4 bits of
+  eventId. A dock is always in state 1 (`ENTITY_ENABLE`, `EventEntity.cpp:247-250`).
+- The trigger effect and sound of the row do not play.
 
 ## EndAction (7)
 

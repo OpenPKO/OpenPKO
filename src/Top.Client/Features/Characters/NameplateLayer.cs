@@ -63,12 +63,22 @@ public partial class NameplateLayer : CanvasLayer
         return nameplate;
     }
 
+    public void Add(Nameplate nameplate)
+    {
+        AddChild(nameplate);
+        _nameplates.Add(nameplate);
+
+        nameplate.ChangeRule(Rule);
+    }
+
     public void Remove(Nameplate nameplate)
     {
-        _nameplates.Remove(nameplate);
+        if (!_nameplates.Remove(nameplate))
+        {
+            return;
+        }
 
         RemoveChild(nameplate);
-        nameplate.QueueFree();
     }
 
     public void ChangePlayer(CharacterState player)
