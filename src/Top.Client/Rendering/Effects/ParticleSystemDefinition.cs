@@ -50,6 +50,8 @@ public record ParticleSystemDefinition
 
     public bool HasModelDirection { get; init; }
 
+    public bool BindsAtSpawn { get; init; }
+
     public SpawnKind SpawnKind { get; init; }
 
     public float SpawnInterval { get; init; }

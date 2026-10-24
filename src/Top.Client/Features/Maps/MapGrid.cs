@@ -201,13 +201,14 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
     {
         tile = default;
 
-        if (x < 0 || y < 0 || x >= TileCountX || y >= TileCountY
-            || !TryGetChunk(x / ChunkSize, y / ChunkSize, out var chunk))
+        if (x < 0 || y < 0 || x >= TileCountX || y >= TileCountY)
         {
             return false;
         }
 
-        tile = chunk.Tiles[((y % ChunkSize) * ChunkSize) + (x % ChunkSize)];
+        tile = TryGetChunk(x / ChunkSize, y / ChunkSize, out var chunk)
+            ? chunk.Tiles[((y % ChunkSize) * ChunkSize) + (x % ChunkSize)]
+            : MapTile.Underwater;
 
         return true;
     }

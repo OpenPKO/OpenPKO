@@ -12,5 +12,15 @@ namespace Top.Contracts.Tables.Characters.Bodies
         {
             return slot == (int)BoatSlot.Hull ? null : (int)BoatSlot.Hull;
         }
+
+        public static int DummySlotOf(uint dummyId)
+        {
+            return dummyId switch
+            {
+                0 or 1 => (int)BoatSlot.Bow,
+                4 or 5 or 6 => (int)BoatSlot.Engine,
+                _ => (int)BoatSlot.Hull
+            };
+        }
     }
 }

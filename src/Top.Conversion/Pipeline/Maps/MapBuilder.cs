@@ -14,13 +14,14 @@ namespace Top.Conversion.Pipeline.Maps
     /// Both tile record versions convert, in meters and degrees.
     /// </summary>
     public class MapBuilder(Original.MapFile terrain, Original.ObjFile objects, Table<TerrainInfoRecord> terrains,
-        int chunkSize = MapBuilder.DefaultChunkSize)
+        int chunkSize = MapBuilder.DefaultChunkSize, SwitchEdges switchEdges = SwitchEdges.None)
     {
         public const int DefaultChunkSize = 16;
 
         private const int ModelKind = 0;
         private const int EffectKind = 1;
         private const int IdMask = 0x3FFF;
+        private const int WhirlpoolId = 6;
         private const int Centimeters = 100;
         private const float RadianHundredths = 100f;
         private const ushort LandRegion = 0x1;
@@ -36,7 +37,6 @@ namespace Top.Conversion.Pipeline.Maps
         private readonly HashSet<byte> _reported = [];
 
         private int _offMap;
-        private int _openWater;
         private int _unknownKind;
 
         public Converted.MapFile Build()
@@ -49,7 +49,10 @@ namespace Top.Conversion.Pipeline.Maps
             {
                 for (var chunkX = 0; chunkX < countX; chunkX++)
                 {
-                    chunks[chunkX, chunkY] = Chunk(chunkX * chunkSize, chunkY * chunkSize);
+                    var originX = chunkX * chunkSize;
+                    var originY = chunkY * chunkSize;
+
+                    chunks[chunkX, chunkY] = HasTerrain(originX, originY) ? Chunk(originX, originY) : null;
                 }
             }
 
@@ -148,11 +151,6 @@ namespace Top.Conversion.Pipeline.Maps
 
         private Converted.MapChunk Chunk(int originX, int originY)
         {
-            if (!HasTerrain(originX, originY))
-            {
-                return null;
-            }
-
             var chunk = new Converted.MapChunk(chunkSize);
 
             for (var y = 0; y < chunkSize; y++)
@@ -261,6 +259,9 @@ namespace Top.Conversion.Pipeline.Maps
         /// <summary>
         /// Object positions are relative to their section, so the section corner
         /// is added back (CSceneObjFile::ReadSectionObjInfo, SceneObjFile.cpp).
+        /// The object file keeps its own sections, so an object such as a whirlpool
+        /// on the map edge can stand where no terrain section was written. Such an
+        /// object gets a chunk of underwater tiles.
         /// </summary>
         private void Place(Converted.MapFile map)
         {
@@ -296,11 +297,24 @@ namespace Top.Conversion.Pipeline.Maps
             {
                 Log.Warning($"dropped {_offMap} placements standing past the map edge");
             }
+        }
 
-            if (_openWater > 0)
+        /// <summary>
+        /// The original puts the edge whirlpools past the line where the server
+        /// switches the map, out of a boat's view. On that line they show the player
+        /// where the boat goes to the next map.
+        /// </summary>
+        private float MoveOntoSwitchLine(float x)
+        {
+            var westLine = SeaMapSwitch.SwitchDistance;
+            var eastLine = terrain.Width - SeaMapSwitch.SwitchDistance;
+
+            if (switchEdges.HasFlag(SwitchEdges.West) && x < westLine)
             {
-                Log.Warning($"dropped {_openWater} placements standing where no section wrote terrain");
+                return westLine;
             }
+
+            return switchEdges.HasFlag(SwitchEdges.East) && x > eastLine ? eastLine : x;
         }
 
         private void Place(Converted.MapFile map, Original.SceneObject placed, int originX, int originY)
@@ -314,8 +328,15 @@ namespace Top.Conversion.Pipeline.Maps
                 return;
             }
 
+            var id = placed.TypeId & IdMask;
             var x = (placed.X + originX) / (float)Centimeters;
             var y = (placed.Y + originY) / (float)Centimeters;
+
+            if (kind == ModelKind && id == WhirlpoolId)
+            {
+                x = MoveOntoSwitchLine(x);
+            }
+
             var chunkX = (int)Math.Floor(x / chunkSize);
             var chunkY = (int)Math.Floor(y / chunkSize);
 
@@ -326,17 +347,11 @@ namespace Top.Conversion.Pipeline.Maps
                 return;
             }
 
-            if (map.Chunks[chunkX, chunkY] == null)
-            {
-                _openWater++;
-
-                return;
-            }
-
+            map.Chunks[chunkX, chunkY] ??= Chunk(chunkX * chunkSize, chunkY * chunkSize);
             map.Chunks[chunkX, chunkY].Placements.Add(new Converted.MapPlacement
             {
                 Kind = kind == ModelKind ? Converted.PlacementKind.Model : Converted.PlacementKind.Effect,
-                Id = placed.TypeId & IdMask,
+                Id = id,
                 X = x,
                 Y = y,
                 HeightOffset = placed.HeightOff / (float)Centimeters,

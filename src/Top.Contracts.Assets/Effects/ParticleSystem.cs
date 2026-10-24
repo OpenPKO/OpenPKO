@@ -37,6 +37,9 @@ namespace Top.Contracts.Assets.Effects
         [JsonProperty("hasModelDirection", DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool HasModelDirection;
 
+        [JsonProperty("bindsAtSpawn", DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool BindsAtSpawn;
+
         [JsonProperty("offset", Required = Required.Always)]
         public Float3 Offset;
 

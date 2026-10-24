@@ -103,7 +103,7 @@ public class EffectManager : IDisposable
         var playback = new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch, scale, alpha,
             stripsLoop)
         {
-            IsBound = follow == FollowMode.Bind,
+            IsBound = follow == FollowMode.Bind || (follow == FollowMode.Follow && followed.BindsFollowingEffects),
             Direction = direction is { } turned ? GlobalToLocal.Basis * turned.Orthonormalized() : Basis.Identity,
         };
 
@@ -336,11 +336,10 @@ public class EffectManager : IDisposable
             projectile.TargetPosition = GlobalToLocal * target.Body.Origin;
         }
 
-        if (live is { Followed: { } followed, Follow: not FollowMode.None }
-            && FindEmitter(followed.Body, live.DummyIndex != NoDummy ? followed.Dummies[live.DummyIndex] : null,
-                live.Follow) is { } emitter)
+        if (live is { Followed: { } followed, Follow: not FollowMode.None })
         {
-            live.Emitter = emitter;
+            live.Emitter = FindEmitter(followed.Body,
+                live.DummyIndex != NoDummy ? followed.Dummies[live.DummyIndex] : null, live.Follow);
         }
 
         if (live is
@@ -395,14 +394,14 @@ public class EffectManager : IDisposable
         var body = followed.GetBodyTransform();
         var dummy = follow == FollowMode.Bind ? followed.GetDummyTransform(dummyId) : null;
 
-        return FindEmitter(body, dummy, follow) ?? FindBodyPosition(body);
+        return FindEmitter(body, dummy, follow);
     }
 
-    private Transform3D? FindEmitter(in Transform3D body, in Transform3D? dummy, FollowMode follow)
+    private Transform3D FindEmitter(in Transform3D body, in Transform3D? dummy, FollowMode follow)
     {
         return follow switch
         {
-            FollowMode.Bind => dummy is { } bound ? GlobalToLocal * bound : null,
+            FollowMode.Bind => dummy is { } bound ? GlobalToLocal * bound : FindBodyPosition(body),
             FollowMode.Follow => GlobalToLocal * new Transform3D(body.Basis.Orthonormalized(), body.Origin),
             _ => FindBodyPosition(body),
         };

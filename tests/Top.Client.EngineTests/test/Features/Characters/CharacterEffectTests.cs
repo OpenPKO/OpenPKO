@@ -32,6 +32,12 @@ public class CharacterEffectTests
 
     private const int LanceTypeId = 1;
 
+    private const int Ship01TypeId = 301;
+
+    private const int SwordfishShipId = 6;
+
+    private const uint ShipDamageDummy = 4;
+
     private const int SerpentineSwordId = 4;
 
     private const uint RefineGlowDummy = 2;
@@ -122,6 +128,24 @@ public class CharacterEffectTests
         AssertDrawnAt(follow == FollowMode.Bind
             ? naiad.GetDummyTransform(NaiadEffectDummy)!.Value.Origin
             : naiad.GetBodyTransform().Origin);
+    }
+
+    [TestCase]
+    public async Task A_boat_effect_on_a_dummy_of_its_hull_moves_with_the_boat()
+    {
+        var boat = await AddShown(CreateState(CharacterLifeState.Idle, Ship01TypeId,
+            shipLook: new ShipLook(SwordfishShipId, 0, 0)));
+        var entry = await _renderer.FindEntry(NaiadEffectId);
+
+        AssertThat(boat.GetDummyTransform(ShipDamageDummy)).IsNotNull();
+
+        _renderer.Manager.Stop(boat);
+        await _renderer.Start(entry!, boat, FollowMode.Bind, ShipDamageDummy, loops: true);
+        boat.Motion.SnapTo(MovedPosition);
+
+        await WaitForFrames(3);
+
+        AssertDrawnAt(boat.GetDummyTransform(ShipDamageDummy)!.Value.Origin);
     }
 
     [TestCase]
@@ -448,10 +472,11 @@ public class CharacterEffectTests
     }
 
     private static CharacterState CreateState(CharacterLifeState lifeState, int typeId = NaiadTypeId, uint worldId = 1,
-        int health = 100, CharacterLook? look = null)
+        int health = 100, CharacterLook? look = null, ShipLook? shipLook = null)
     {
         return new CharacterState(worldId, CharacterControlType.Monster, typeId, "Monster", default, 0, lifeState, 0,
-            0, string.Empty, string.Empty, 0, 1, health, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, null, worldId, "Monster");
+            0, string.Empty, string.Empty, 0, 1, health, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, shipLook, worldId,
+            "Monster");
     }
 
     private static CharacterLook CreateLook(int rightHandForge)

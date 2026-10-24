@@ -576,6 +576,21 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That((bool?)ConvertOne(source)["bindsToDummy"] ?? false, Is.EqualTo(bindsToDummy));
         }
 
+        [TestCase(0, true)]
+        [TestCase(1, false)]
+        public void A_ripple_that_is_no_billboard_binds_at_spawn(byte billboard, bool bindsAtSpawn)
+        {
+            var source = Model("RectPlane");
+            source.Type = ParticleSystemType.Ripple;
+            source.TextureName = Texture;
+            source.Billboard = billboard;
+
+            var system = ConvertOne(source);
+
+            Assert.That((bool?)system["bindsAtSpawn"] ?? false, Is.EqualTo(bindsAtSpawn));
+            Assert.That(system["bindsToDummy"], Is.Null);
+        }
+
         [Test]
         public void A_model_with_a_mesh_does_not_bind_to_the_dummy()
         {

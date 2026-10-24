@@ -25,6 +25,9 @@ public class FollowModeTests
     private static readonly DrawKey Spark = new DrawKey(BuiltInMesh.RectPlane, "textures/effect/spark.png",
         BlendClass.Additive, Billboard: true, BaseMaterial3D.TextureFilterEnum.Linear);
 
+    private static readonly DrawKey Ripple = new DrawKey(BuiltInMesh.RectPlane, "textures/effect/ripple2.png",
+        BlendClass.Additive, Billboard: false, BaseMaterial3D.TextureFilterEnum.Linear);
+
     private static readonly Transform3D Tip = new Transform3D(Basis.Identity, new Vector3(1, 3, 3));
 
     private static readonly Vector3 Offset = new Vector3(0, 0.5f, 0);
@@ -61,6 +64,8 @@ public class FollowModeTests
 
         public int DummyReadCount;
 
+        public bool BindsFollowingEffects { get; init; }
+
         public Transform3D GetBodyTransform()
         {
             return Body;
@@ -88,6 +93,23 @@ public class FollowModeTests
                 OriginKind = OriginKind.Segment,
                 MotionKind = MotionKind.None,
                 Life = 10,
+            }
+        ]);
+    }
+
+    private static ParticleEffectDefinition Rippling()
+    {
+        return new ParticleEffectDefinition([
+            new ParticleSystemDefinition(Ripple, [new ParticleKey(ParticleSize, Colors.White, Vector3.Zero)])
+            {
+                ParticleCount = 2,
+                SpawnKind = SpawnKind.Continuous,
+                SpawnInterval = 0.25f,
+                SpawnAtStart = true,
+                OriginKind = OriginKind.BoxCenter,
+                MotionKind = MotionKind.Linear,
+                Life = 10,
+                BindsAtSpawn = true,
             }
         ]);
     }
@@ -225,6 +247,47 @@ public class FollowModeTests
         _manager.Step(0.1f);
 
         AssertNear(Instances().Single().Origin, Hand.Origin + Offset);
+    }
+
+    [Test]
+    public void An_effect_on_a_dummy_that_the_body_does_not_have_moves_with_the_body_position()
+    {
+        _character.Dummies.Clear();
+
+        Start(FollowMode.Bind);
+        _character.Body = _character.Body.Translated(new Vector3(0, 0, 5));
+        _manager.Step(0.1f);
+
+        AssertNear(Instances().Single().Origin, _character.Body.Origin + Offset);
+    }
+
+    [Test]
+    public void A_ripple_that_binds_at_spawn_keeps_the_rotation_that_its_bound_emitter_had_at_its_spawn()
+    {
+        var turned = new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Hand.Origin);
+
+        _manager.Start(Rippling(), _character, FollowMode.Bind, HandDummy, loops: true);
+        _manager.Step(0.1f);
+        _character.Dummies[HandDummy] = turned;
+        _manager.Step(0.1f);
+
+        var instances = Instances();
+
+        Assert.That(instances, Has.Count.EqualTo(2));
+        AssertBasis(instances[0], Hand.Basis.Scaled(Vector3.One * ParticleSize));
+        AssertBasis(instances[1], turned.Basis.Scaled(Vector3.One * ParticleSize));
+    }
+
+    [Test]
+    public void A_following_effect_on_an_object_that_binds_its_following_effects_turns_with_the_body()
+    {
+        var boat = new FakeCharacter { Body = _character.Body, BindsFollowingEffects = true };
+
+        _manager.Start(Glowing(), boat, FollowMode.Follow, HandDummy, loops: true);
+        _manager.Step(0.1f);
+
+        AssertNear(Instances().Single().Origin, boat.Body.Origin + Offset);
+        AssertBasis(Instances().Single(), boat.Body.Basis.Scaled(Vector3.One * ParticleSize));
     }
 
     [Test]

@@ -24,6 +24,21 @@ public class MapGridTests
             new Vector3(4f, 9f - MapTile.Underwater.Height, 4f))));
     }
 
+    [Test]
+    public void Tile_of_a_chunk_that_the_map_file_does_not_have_is_open_sea()
+    {
+        var map = new MapFile(2 * ChunkSize, ChunkSize, ChunkSize);
+
+        map.Chunks[0, 0] = ChunkWithHeight(5f);
+
+        var grid = WrittenMap.Read(map);
+        var cell = ChunkSize * MapGrid.CellsPerTile;
+
+        Assert.That(grid.IsBlocked(cell, 0), Is.False);
+        Assert.That(grid.RegionAt(ChunkSize, 0), Is.Zero);
+        Assert.That(grid.IsBlocked(2 * cell, 0), Is.True, "a cell outside the map");
+    }
+
     private static MapChunk ChunkWithHeight(float height)
     {
         var chunk = new MapChunk(ChunkSize);

@@ -162,6 +162,8 @@ public class CharacterBody
 
     private readonly Dictionary<int, RigidPart> _rigidParts = new Dictionary<int, RigidPart>();
 
+    private IReadOnlyDictionary<uint, Transform3D> _rigidDummies = new Dictionary<uint, Transform3D>();
+
     private readonly Dictionary<int, HeldItem> _heldItems = new Dictionary<int, HeldItem>();
 
     private readonly HeldPose?[] _heldPoses = new HeldPose?[RightHandSlot + 1];
@@ -197,9 +199,10 @@ public class CharacterBody
 
         if (partPaths != null)
         {
+            // TODO: Read the dummies of a tower from its parts, as CCharacterModel::GetObjDummyRunTimeMatrix does.
             _partLayout = entry.Body.Kind == CharacterKind.Boat
-                ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf)
-                : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf);
+                ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf, dummyId => BoatSlots.DummySlotOf(dummyId))
+                : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf, _ => null);
         }
 
         Root = new BodyRoot { Visible = false };
@@ -319,11 +322,14 @@ public class CharacterBody
         }
     }
 
-    public IEnumerable<uint> DummyIds => _playback?.DummyIds ?? [];
+    public IEnumerable<uint> DummyIds => (_playback?.DummyIds ?? []).Concat(_rigidDummies.Keys);
 
     public Transform3D? GetDummyTransform(uint dummyId)
     {
-        return _playback?.GetDummyTransform(dummyId) is { } dummy ? Root.CachedGlobalTransform * dummy : null;
+        var dummy = _playback?.GetDummyTransform(dummyId)
+                    ?? (_rigidDummies.TryGetValue(dummyId, out var rigid) ? rigid : null);
+
+        return dummy is { } found ? Root.CachedGlobalTransform * found : null;
     }
 
     public Transform3D? GetItemDummyTransform(int slot, uint itemDummyId)
@@ -381,6 +387,7 @@ public class CharacterBody
         }
 
         PlaceRigidParts(layout);
+        MeasureRigidDummies(layout);
         DriveWith(_rigidParts.TryGetValue(layout.DrivingSlot, out var driving) ? driving.Player : null);
 
         foreach (var part in takenOff)
@@ -637,6 +644,7 @@ public class CharacterBody
         Root.Playback = null;
         _parts.Clear();
         _rigidParts.Clear();
+        _rigidDummies = new Dictionary<uint, Transform3D>();
         _heldItems.Clear();
 
         foreach (var child in Root.GetChildren())
@@ -1250,8 +1258,35 @@ public class CharacterBody
 
         var node = root.GetChildren().OfType<Node3D>().FirstOrDefault(child => Naming.IsGeometry(child.Name)) ?? root;
         var player = root.GetNodeOrNull<AnimationPlayer>(TopAnimationExtension.AnimationPlayerName);
+        var dummies = new Dictionary<uint, Node3D>();
 
-        return new RigidPart(modelPath, root, node, player);
+        foreach (var dummy in root.FindChildren(DummyPattern, owned: false).OfType<Node3D>())
+        {
+            if (Naming.TryParseDummy(dummy.Name, out var dummyId))
+            {
+                dummies[dummyId] = dummy;
+            }
+        }
+
+        return new RigidPart(modelPath, root, node, player, dummies);
+    }
+
+    private void MeasureRigidDummies(PartLayout layout)
+    {
+        var measured = new Dictionary<uint, Transform3D>();
+
+        foreach (var dummyId in _rigidParts.Values.SelectMany(part => part.Dummies.Keys).Distinct())
+        {
+            if (layout.DummySlotOf(dummyId) is { } slot
+                && (_rigidParts.GetValueOrDefault(slot) ?? _rigidParts.GetValueOrDefault(layout.DrivingSlot))
+                is { } part
+                && part.Dummies.TryGetValue(dummyId, out var dummy))
+            {
+                measured[dummyId] = MeasureRelative(dummy, Root);
+            }
+        }
+
+        _rigidDummies = measured;
     }
 
     private void PlaceRigidParts(PartLayout layout)
@@ -1311,7 +1346,8 @@ public class CharacterBody
         Transform3D FromDummy,
         IReadOnlyDictionary<uint, Transform3D> EffectDummies);
 
-    private record PartLayout(int DrivingSlot, Func<int, int?> ParentSlotOf);
+    private record PartLayout(int DrivingSlot, Func<int, int?> ParentSlotOf, Func<uint, int?> DummySlotOf);
 
-    private record RigidPart(string ModelPath, Node3D Root, Node3D Node, AnimationPlayer? Player);
+    private record RigidPart(string ModelPath, Node3D Root, Node3D Node, AnimationPlayer? Player,
+        IReadOnlyDictionary<uint, Node3D> Dummies);
 }

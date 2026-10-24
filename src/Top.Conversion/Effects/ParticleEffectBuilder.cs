@@ -454,6 +454,8 @@ namespace Top.Conversion.Effects
                     break;
                 case ParticleSystemType.Ripple:
                     system.Spawn.SpawnAtStart = true;
+                    // The original gives a ripple mesh the bone of its effect when it spawns, and keeps it.
+                    system.BindsAtSpawn = system.Mesh != null && !system.Billboard;
                     break;
                 case ParticleSystemType.Shrink:
                     system.StopBehavior = StopBehavior.StopEmitting;

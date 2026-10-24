@@ -196,9 +196,12 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs.
 4. If `MoveSpeed` is present: `PredictedMotion.ChangeSpeed` (`PredictedMotion.cs:108`) for the own character,
    `CharacterMotion.ChangeSpeed` (`CharacterMotion.cs:117`) for others.
+5. If the type is not `Initial` and the character is alive with HP ≤ 0, `WorldScene.KillCharacter` makes it die. For
+   the main character it also emits `PlayerDied`, which opens the death window. This is the original `ChaDied` call
+   (`HMAttack.cpp:500-503`).
 
-**The sync type is ignored.** No code in `src/Top.Client` reads `Reason`. Only tests read it
-(`ServerConnectionTests.cs:1073, 1087, 1127-1139`).
+**The sync type is read only for a death.** `WorldScene.ChangeAttributes` reads `Reason` only to skip a death on an
+`Initial` sync (step 5).
 
 **The original client handles types differently** (`HMAttack.cpp:399-603`):
 
@@ -226,8 +229,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    Credit and FAME syncs, and AP or TP after level up or reassign make no event. The
    TODO at `ChangedAttributesMapper.cs:67` records this.
 2. **ASPD (42) is ignored**, but BeginSee sends it for every monster.
-3. **The sync type is ignored.** None of the original behaviours in the table above exist: no floating numbers for
-   SKILL_STATE HP changes, no death on HP ≤ 0, no level-up effect or text, no EXP message, no potion effect, no camera
+3. **The sync type is read only for a death.** Of the original behaviours in the table above, only the death on
+   HP ≤ 0 exists: no floating numbers for SKILL_STATE HP changes, no level-up effect or text, no EXP message, no potion effect, no camera
    speed update, no team job update.
 4. **No death from HP ≤ 0.** `DeathAction` is loaded (`Character.cs:23, 75`), but attribute changes never start it.
 5. **Boat world ids.** `SyncBoatAttr` sends the attributes of each boat with the boat's world id, also for docked

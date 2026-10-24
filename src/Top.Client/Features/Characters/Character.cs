@@ -272,6 +272,8 @@ public partial class Character : Node3D, IFollowedObject
 
     public IEnumerable<uint> DummyIds => _body.DummyIds;
 
+    public bool BindsFollowingEffects => IsBoat;
+
     public Transform3D GetBodyTransform()
     {
         return _body.Root.CachedGlobalTransform;

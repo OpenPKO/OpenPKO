@@ -435,6 +435,11 @@ public class EffectLibrary(IContentSource contentSource)
             return "it has a model direction but shows no model effect, is a billboard or binds to the dummy";
         }
 
+        if (system.BindsAtSpawn && (system.ModelEffect != null || system.Billboard || system.AlignToVelocity))
+        {
+            return "it binds at spawn but shows a model effect, is a billboard or aligns to its velocity";
+        }
+
         if (system.Origin.Kind == OriginKind.Segment && system.Spawn.Kind != SpawnKind.Continuous)
         {
             return "a segment origin has no continuous spawn";
@@ -655,6 +660,7 @@ public class EffectLibrary(IContentSource contentSource)
             AlignToVelocity = system.AlignToVelocity,
             BindsToDummy = system.BindsToDummy,
             HasModelDirection = system.HasModelDirection,
+            BindsAtSpawn = system.BindsAtSpawn,
             SpawnKind = system.Spawn.Kind,
             SpawnInterval = system.Spawn.Interval,
             SpawnDuration = system.Spawn.Duration,

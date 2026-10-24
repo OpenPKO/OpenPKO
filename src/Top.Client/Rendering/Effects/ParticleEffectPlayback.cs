@@ -55,10 +55,11 @@ public class ParticleEffectPlayback : EffectPlayback
         }
 
         var isPlaying = isStripPlaying;
+        Basis? dummyBasis = IsBound ? emitter.Basis : null;
 
         foreach (var system in _systems)
         {
-            isPlaying |= system.Update(delta, emitter.Origin, random, terrain, Segment);
+            isPlaying |= system.Update(delta, emitter.Origin, dummyBasis, random, terrain, Segment);
         }
 
         if (!isPlaying)
@@ -67,8 +68,6 @@ public class ParticleEffectPlayback : EffectPlayback
         }
 
         isPlaying = isStripPlaying;
-
-        Basis? dummyBasis = IsBound ? emitter.Basis : null;
 
         foreach (var system in _systems)
         {

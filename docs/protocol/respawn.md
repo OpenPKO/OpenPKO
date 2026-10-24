@@ -101,20 +101,21 @@ start of the ready-to-die state (`STReadyDie.cpp:37`, `CStartMgr::MainChaDied`, 
 ## Gaps
 
 - The original client closes the trade windows and the ship window at death. The port has neither window yet.
-- The original client opens the death window only from a hit with the die state. The GM kill
-  `&lua_all Hp_Endure_Dmg(GetPlayerByName("<name>"), 10000000)` only sets HP: the server does not call `SetDie`, so the
-  player does not wither, no hit comes and no window opens, in the original client too. A die return then has no
-  effect. The player respawns at the next log in. See finding 24 in [README.md](README.md#most-important-findings).
+- The GM kill `&lua_all Hp_Endure_Dmg(GetPlayerByName("<name>"), 10000000)` only sets HP: the server does not call
+  `SetDie`, so the player does not wither and no hit comes. If an AttributeSync with HP 0 follows, the client opens
+  the death window, as the original does (`HMAttack.cpp:500-503`), but a die return has no effect. The player respawns
+  at the next log in. This has no live check with the sync rule. See finding 24 in
+  [README.md](README.md#most-important-findings).
 - The MAP offer and the answers MAP and NOMAP have no live check. The server needs a map script
   `check_repatriate_<map>` (with `get_repatriate_hint_<map>` and `get_repatriate_city_<map>`) to send the offer, and
   the shipped scripts have none.
-- A boat that sinks with no hit gets no death window. A boat with no fuel (`Resume`,
+- A boat that sinks with no hit has no live check of the death window. A boat with no fuel (`Resume`,
   `calculate/AttrCalculate.lua:1785-1820`) loses 2.5 % of its maximum HP each 5 s. At HP below 0 the server sends a
-  ScreenNotice 860 `"Boat <name> destroyed and sunk, ..."` and an AttributeSync 509 for the boat with HP below 0, and
-  nothing more: no hit, no CHANGE_CHA, no QueryRelive and no EnterMap (`CharacterRun.cpp:308-318`, `SetDie`, then
-  `BoatDie`). The server waits for a die return. The player stays on the sunk boat until the next log in, where the
-  server puts the player's character in town. The original client does the same, because it opens `frmRelive` only from a hit
-  (`HMAttack.cpp:114-131`). See finding 25 in [README.md](README.md#most-important-findings).
+  ScreenNotice 860 `"Boat <name> destroyed and sunk, ..."` and an AttributeSync 509 (type AUTO_RESUME) for the boat
+  with HP below 0, and nothing more: no hit, no CHANGE_CHA, no QueryRelive and no EnterMap (`CharacterRun.cpp:308-318`,
+  `SetDie`, then `BoatDie`). The server waits for a die return. The original client runs `ChaDied` for an AttributeSync
+  that is not INIT with HP ≤ 0 (`HMAttack.cpp:500-503`), so it opens `frmRelive`. `WorldScene.ChangeAttributes` does
+  the same. See finding 25 in [README.md](README.md#most-important-findings).
 - A death in a hit on a boat: the client opens the window with the boat text when the hit kills the main character,
   and the town respawn after it is a map entry that names the player's character.
 - The client does not open the death window for a character that enters the world already dead.

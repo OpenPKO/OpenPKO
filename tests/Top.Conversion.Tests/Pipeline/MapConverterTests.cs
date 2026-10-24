@@ -31,6 +31,8 @@ namespace Top.Conversion.Tests.Pipeline
 
         private const int UnderwaterTerrain = 22;
 
+        private const int Whirlpool = 6;
+
         private static TerrainInfoRecord Terrain(int id, string fileName)
         {
             return new TerrainInfoRecord { Id = id, Name = fileName };
@@ -245,7 +247,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_placement_where_no_section_wrote_terrain_is_dropped_and_reported()
+        public void A_placement_where_no_section_wrote_terrain_lands_in_an_open_sea_chunk()
         {
             var terrain = LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64);
             terrain.Sections[0] = LegacyMaps.Section();
@@ -258,10 +260,54 @@ namespace Top.Conversion.Tests.Pipeline
             Converter().ConvertAll().ToList();
 
             var map = Read("edge");
+            var openSea = map.ReadChunk(1, 0);
 
             Assert.That(map.ReadChunk(0, 0).Placements, Is.Empty);
-            Assert.That(map.ReadChunk(1, 0), Is.Null);
-            Assert.That(_log.Warnings, Has.Some.Contains("dropped 1"));
+            Assert.That(openSea.Placements.Single().Id, Is.EqualTo(77));
+            Assert.That(openSea.Tiles, Is.All.EqualTo(Converted.MapTile.Underwater));
+            Assert.That(map.ModelIds, Is.EqualTo(new[] { 77 }));
+            Assert.That(_log.Warnings, Has.None.Contains("dropped"));
+        }
+
+        [Test]
+        public void A_whirlpool_past_the_line_where_the_server_switches_a_boat_to_the_next_map_moves_onto_that_line()
+        {
+            var objects = LegacyMaps.Objects(128, 64);
+            objects.Sections[0] = new Original.ObjSection
+            {
+                Objects = [LegacyMaps.Model(Whirlpool, 100, 400, 0, 0), LegacyMaps.Model(77, 100, 100, 0, 0)],
+            };
+            objects.Sections[15] = new Original.ObjSection { Objects = [LegacyMaps.Model(Whirlpool, 50, 400, 0, 0)] };
+
+            _client.AddMap("magicsea", LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64), objects);
+
+            Converter().ConvertAll().ToList();
+
+            var map = Read("magicsea");
+            var placements = map.ReadChunk(0, 0).Placements.Concat(map.ReadChunk(1, 0).Placements).ToList();
+
+            Assert.That(placements.Where(placement => placement.Id == Whirlpool).Select(placement => placement.X),
+                Is.EquivalentTo(new[] { 50f, 78f }), "the server switches 50 m before the west and the east edge");
+            Assert.That(placements.Single(placement => placement.Id == 77).X, Is.EqualTo(1f),
+                "only the whirlpools mark the switch");
+        }
+
+        [Test]
+        public void A_whirlpool_on_an_edge_where_the_server_does_not_switch_maps_stays_in_place()
+        {
+            var objects = LegacyMaps.Objects(128, 64);
+            objects.Sections[0] = new Original.ObjSection { Objects = [LegacyMaps.Model(Whirlpool, 100, 400, 0, 0)] };
+            objects.Sections[15] = new Original.ObjSection { Objects = [LegacyMaps.Model(Whirlpool, 50, 400, 0, 0)] };
+
+            _client.AddMap("garner", LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64), objects);
+            _client.AddMap("lonetower", LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64), objects);
+
+            Converter().ConvertAll().ToList();
+
+            Assert.That(Read("garner").ReadChunk(0, 0).Placements.Single().X, Is.EqualTo(1f),
+                "garner switches on its east edge only");
+            Assert.That(Read("lonetower").ReadChunk(0, 0).Placements.Single().X, Is.EqualTo(1f));
+            Assert.That(Read("lonetower").ReadChunk(1, 0).Placements.Single().X, Is.EqualTo(120.5f));
         }
 
         [Test]
@@ -670,8 +716,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             var map = Read("harbor");
 
-            Assert.That(map.ModelIds, Is.EqualTo(new[] { 7, 501 }), "the model in open water is dropped");
-            Assert.That(map.EffectIds, Is.EqualTo(new[] { 12 }));
+            Assert.That(map.ModelIds, Is.EqualTo(new[] { 7, 501, 900 }));
+            Assert.That(map.EffectIds, Is.EqualTo(new[] { 12, 13 }));
             Assert.That(map.TerrainIds, Is.EqualTo(new[] { 1, 2, UnderwaterTerrain }),
                 "the kept chunk fills the tiles no section wrote with underwater ground");
         }

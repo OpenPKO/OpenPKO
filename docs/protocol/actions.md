@@ -214,7 +214,8 @@ through `g_CTimeSkillMgr`.
   (`STReadyDie.cpp:63-95`). While dead, `Character.PlayAction` plays nothing, `CharacterMotion.Walk` and `Append` take
   no path, so a stop or a run does not stand the body up, and `PredictedMotion` does not start a move for the player
   (`PredictedMotion.CanMove`, `PredictedMotion.cs:82`).
-- For the player, `ApplyHitResult` logs `main character died` and emits the `WorldScene.PlayerDied` signal. This is the
+- For the player, `ApplyHitResult` (and `ChangeAttributes` for a sync with HP ≤ 0, see
+  [attributes.md](attributes.md)) logs `main character died` and emits the `WorldScene.PlayerDied` signal. This is the
   `CStartMgr::MainChaDied` call (`STReadyDie.cpp:37`). `WorldScene.ShowDeathPrompt` opens the death window on it
   (see [respawn.md](respawn.md#the-death-window)).
 - A character that comes into view with life state `Dying`, `Reviving` or `Dead` (server WITHERING 5, RESUMEING 6 or DIE
@@ -552,6 +553,10 @@ that is not 0 is sent only in BeginSee (`Character.cpp:558`).
 - When the character is there, the client binds the movement, the camera, the pickers and the walkability to it. The
   walkability is sea for a boat and land for the player. The client also sets the boat field and cancels the NPC and
   scene event walks.
+- A map file has no chunk where the original map has no terrain section, as in open sea. `MapGrid` reads each tile of
+  such a chunk as `MapTile.Underwater`: region 0 and no blocked cell, so a boat can sail there. The original also reads
+  a section with no block data as its default block, with region 0 and no blocked cell (`ZRBlock::GetBlock`,
+  `ZRBlock.cpp:200-220`). A cell outside the map is blocked.
 - A launch and a dock close the NPC dialog and all world windows: the inventory, the quest window and the launch list
   (`HudScreen.CloseWindows`). The chat, the game menu and the HUD stay.
 - At sea the HUD shows the boat bars over the bottom centre (`BoatFrame`): the boat portrait and level, durability
@@ -1063,6 +1068,16 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 - Dynamic map entry (`Character.cpp:4803-4835`): a system notice when the copy is closed or full; Lua
   `check_can_enter_<map>` can refuse with its own notice (Dark Swamp: level 40-55); else Lua `begin_enter_<map>`,
   which calls `MoveCity` and so `SwitchMap`.
+- Map-edge exits are for boats only. `CCharacter::AfterStepMove` (`Character.cpp:1552-1618`) switches a boat that
+  comes within 50 m of the east or west map edge: garner to magicsea, magicsea to darkblue or garner, darkblue to
+  magicsea. The target position is 60 m inside the other edge, with the same Y. The client sends nothing for it: it
+  gets EnterMap with enter type Edge and the boat as the main character, which [EnterMap](view.md#entermap-516)
+  handles.
+- Our client: the original puts a row of whirlpools (scene object 6) on every edge of these maps, 6-50 m past the
+  switch line and out of a boat's view. On the four switch edges, the map converter moves each whirlpool past the line
+  onto it (`SeaMapSwitch`), so the player sees where the boat goes to the next map. The rows on the other edges stay.
+- The original shows no loading screen for an Edge switch while the world is open: only Carry calls `Loading`
+  (`NetProtocol.cpp:1284-1292`). `WorldScene.SwitchMap` also shows it only for a Carry switch to another map.
 
 **Checked** on the test server:
 
@@ -1075,14 +1090,6 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 
 **Gaps:**
 
-- Map-edge exits are for boats only. `CCharacter::AfterStepMove` (`Character.cpp:1552-1618`) switches a boat that
-  comes within 50 m of the east or west map edge: garner to magicsea, magicsea to darkblue or garner, darkblue to
-  magicsea. The target position is 60 m inside the other edge. The client sends nothing for it: it gets EnterMap
-  with enter type Edge, which [EnterMap](view.md#entermap-516) handles. It was not checked live, because the client
-  cannot control a boat yet.
-- The original shows no loading screen for an Edge switch while the world is open: only Carry calls `Loading`
-  (`NetProtocol.cpp:1284-1292`). We show the loading screen when a portal goes to another map, and never when it
-  goes to a place on the same map (`WorldScene.SwitchMap`, user decision, 2026-10-18).
 - The trigger effect and sound of the row (399, 147) do not play. The client renders no effects.
 - Arouse type distance is not implemented. No row of `objevent.txt` uses it.
 - Entity type events and scene events on characters are in [EntityEvent (345)](#entityevent-345).

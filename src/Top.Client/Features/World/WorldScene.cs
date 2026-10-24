@@ -912,9 +912,16 @@ public partial class WorldScene : Node
 
     private void ChangeAttributes(CharacterAttributesChangedEvent changed)
     {
-        if (IsStandingInWorld())
+        if (!IsStandingInWorld())
         {
-            ChangeCharacterAttributes(changed.WorldId, changed.Attributes);
+            return;
+        }
+
+        var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes);
+
+        if (changed.Reason != AttributeChangeReason.Initial && character is { IsDead: false, State.Health: <= 0 })
+        {
+            KillCharacter(character, $"an attribute sync of {changed.Reason} with health {character.State.Health}");
         }
     }
 
@@ -982,19 +989,21 @@ public partial class WorldScene : Node
             RefreshParty();
         }
 
-        // TODO: The GM kill Hp_Endure_Dmg sets the HP to 0 with no die hit, so the player does not die here (finding 24
+        // TODO: The GM kill Hp_Endure_Dmg sets the HP to 0 with no SetDie, so a die return has no effect (finding 24
         // in docs/protocol/README.md). Add a GM kill on the server that calls SetDie, then check the death window live.
-        if (!result.IsDead || character is not { IsDead: false })
+        if (result.IsDead && character is { IsDead: false })
         {
-            return;
+            KillCharacter(character, $"the hit of {hit.SourceId} on {hit.WorldId} with skill {hit.SkillId}");
         }
+    }
 
+    private void KillCharacter(Character character, string cause)
+    {
         character.Die();
 
         if (character == _predictedMotion?.Character)
         {
-            Log.Info($"main character died: {character.State.Name} in the hit of {hit.SourceId} on {hit.WorldId} "
-                     + $"with skill {hit.SkillId}");
+            Log.Info($"main character died: {character.State.Name} in {cause}");
             EmitSignal(SignalName.PlayerDied);
         }
     }

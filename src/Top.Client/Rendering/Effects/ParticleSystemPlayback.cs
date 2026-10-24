@@ -70,6 +70,8 @@ public class ParticleSystemPlayback
 
     private bool _isStopped;
 
+    private Basis? _dummyBasis;
+
     public ParticleSystemPlayback(ParticleSystemDefinition system, bool loops, Vector3 emitterPosition,
         IRandomSource random, Func<DrawKey, EffectBatch> findBatch, List<HitEffectEvent> hits,
         List<EffectDecal> decals, float longestPlayTime)
@@ -140,8 +142,8 @@ public class ParticleSystemPlayback
 
     private bool IsDecal => _system.DrawKey is { IsDecal: true };
 
-    public bool Update(float delta, Vector3 emitterPosition, IRandomSource random, ITerrain? terrain,
-        EmitterSegment? segment)
+    public bool Update(float delta, Vector3 emitterPosition, Basis? dummyBasis, IRandomSource random,
+        ITerrain? terrain, EmitterSegment? segment)
     {
         if (!_isPlaying)
         {
@@ -157,6 +159,7 @@ public class ParticleSystemPlayback
 
         _terrain = terrain;
         _segment = segment;
+        _dummyBasis = dummyBasis;
 
         if (!IsDelayed && AdvancePath(delta) && _system.EndKind == EndKind.PathEnd && !_isStopped)
         {
@@ -597,6 +600,7 @@ public class ParticleSystemPlayback
         particle.Size = _keys[0].Size;
         particle.Color = _keys[0].Color;
         particle.Angle = _keys[0].Angle;
+        particle.SpawnBasis = _system.BindsAtSpawn ? _dummyBasis : null;
     }
 
     private Vector3 NextVelocity(IRandomSource random)
@@ -757,6 +761,7 @@ public class ParticleSystemPlayback
     private Basis BasisOf(in Particle particle, in Basis billboardRotation, in Basis? dummyBasis)
     {
         var rotation = _system.BindsToDummy && dummyBasis is { } dummy ? dummy
+            : particle.SpawnBasis is { } spawn ? spawn
             : _system.AlignToVelocity ? AlignToVelocity(particle.Velocity)
             : _system.Billboard ? billboardRotation
             : Basis.FromEuler(particle.Angle, EulerOrder.Zxy);
@@ -793,6 +798,7 @@ public class ParticleSystemPlayback
         public float Size;
         public Color Color;
         public Vector3 Angle;
+        public Basis? SpawnBasis;
     }
 
     private enum KeyChange

@@ -5,18 +5,9 @@ show as unreadable text. The code reads clearly.
 
 ## Summary
 
-1. **Only the first EnterMap is handled.** `WorldScene` does not subscribe to `MapEnteredEvent`, and the
-   character-select screen is gone after the scene change. The event is dropped (`ServerConnection.cs:183`). These
-   situations do not work while the player is in the world:
-   - map switch (portals, a boat that sails past a sea-map edge)
-   - teleports (GM, NPC scripts, script `MoveCity`)
-   - relive in town or relive at the same place
-   - a map copy that closes
-   - GM level change and transform (sent as CARRY)
-
-   Before each of these, the server sends EndSee for every visible character, and we remove them. After the dropped
-   EnterMap, BeginSee packets add characters at positions on the new map, but the client still shows the old map. Our
-   own character stays at its old position.
+1. **The client handles every EnterMap.** The first one comes to the character-select screen. Each later one goes to
+   `WorldScene.SwitchMap`: map switches (portals, a boat that sails past a sea-map edge), teleports, relives, a map copy
+   that closes, and the GM level change and transform. A switch on a boat makes the boat the main character again.
 2. **The controlled character.** The last field of EnterMap, the `Boats` list, SeeType Switch and
    [CHANGE_CHA](actions.md#change_cha-17) move the control between the player's character and the own boat. A login at
    sea makes the boat from the `Boats` list, because the server sends no BeginSee of it.
@@ -113,6 +104,10 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
      the main character (`MainCharacterId`). Then it resumes the drain.
 - **Every later EnterMap** goes to `WorldScene.SwitchMap`: it resets the world, then calls `PlacePlayer` on the same map
   or loads the new map first. After a sunk boat the map entry names the player's character, so the control goes back to it.
+- **A switch on a boat** (sea-map edge, sea portal, GM `move`, Lua `MoveTo` / `MoveCity`) is a normal EnterMap with
+  enter type Edge. `MainCharacterId` is the boat, and `PlacePlayer` binds it as at a login at sea. A switch to a
+  different map gives the player and all boats new world ids. `ResetWorldState` removes all old characters, so only the
+  ids of the new EnterMap stay. The boat stands at the packet position and does not move.
 
 `CharacterStateMapper` (`CharacterStateMapper.cs:25-49`) keeps:
 
@@ -123,7 +118,6 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 ### Gaps
 
-- A map switch while on a boat (sea-map edge) is not handled for the boat.
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
   DefaultSkillId, SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, and of each boat the
   attribute type, the cargo kitbag, the server time and the skill states.
