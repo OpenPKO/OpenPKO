@@ -70,9 +70,35 @@ namespace Top.Conversion.Tests.Pipeline
 
         private static readonly NpcListRecord[] NpcRows =
         [
-            new NpcListRecord { Id = 1, Name = "Argent Teleporter - Jovial", Area = "Argent City", MapName = "Ascaron" },
-            new NpcListRecord { Id = 2, Name = "Senna", Area = "Argent City", MapName = "Ascaron" },
-            new NpcListRecord { Id = 3, Name = "Granny Dong", Area = "Icicle Haven", MapName = "Magical Ocean" },
+            new NpcListRecord
+            {
+                Id = 1, Name = "Argent Teleporter - Jovial", Area = "Argent City", X = 2187, Y = 2776, MapName = "Ascaron"
+            },
+            new NpcListRecord { Id = 2, Name = "Senna", Area = "Argent City", X = 2213, Y = 2785, MapName = "Ascaron" },
+            new NpcListRecord
+            {
+                Id = 3, Name = "Granny Dong", Area = "Icicle Haven", X = 1310, Y = 507, MapName = "Magical Ocean"
+            },
+        ];
+
+        private static readonly MonsterInfoRecord[] SpawnAreaRows =
+        [
+            new MonsterInfoRecord
+            {
+                Id = 1, Name = "1", StartX = 2150, StartY = 2528, EndX = 2290, EndY = 2676, MonsterIds = [185, 75],
+                MapName = "garner"
+            },
+            new MonsterInfoRecord
+            {
+                Id = 5, Name = "5", StartX = 2027, StartY = 2528, EndX = 2087, EndY = 2600, MonsterIds = [119, 0, 7],
+                MapName = "garner"
+            },
+        ];
+
+        private static readonly MonsterListRecord[] MonsterListRows =
+        [
+            new MonsterListRecord { Id = 1, Name = "Mystic Shrub", Level = 1, X = 2092, Y = 2654, MapName = "Ascaron" },
+            new MonsterListRecord { Id = 6, Name = "Mini Bee", Level = 5, X = 2077, Y = 2772, MapName = "Ascaron" },
         ];
 
         private static readonly ObjectEventRecord[] SceneEventRows =
@@ -258,7 +284,9 @@ namespace Top.Conversion.Tests.Pipeline
                 refineEffects: new Top.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([]),
                 projectiles: new Top.Legacy.Tables.Table<MagicSingleInfoRecord>([]),
                 projectileGroups: new Top.Legacy.Tables.Table<MagicGroupInfoRecord>([]),
-                lightAnimations: LightAnimations());
+                lightAnimations: LightAnimations(),
+                spawnAreas: new Top.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
+                monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -453,7 +481,25 @@ namespace Top.Conversion.Tests.Pipeline
             return new TableFormat().Read<AreaEntry>(stream);
         }
 
-        private record EmittedNpc(int Id, string Name, string MapName);
+        private record EmittedNpc(int Id, string Name, float X, float Y, string MapName);
+
+        private record EmittedSpawnArea(int Id, Float2 Start, Float2 End, string MonsterIds, string MapName);
+
+        private List<SpawnAreaEntry> EmittedSpawnAreas()
+        {
+            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "spawn-areas.json"));
+
+            return new TableFormat().Read<SpawnAreaEntry>(stream);
+        }
+
+        private record EmittedMonster(int Id, string Name, int Level, Float2 Position, string MapName);
+
+        private List<MonsterListEntry> EmittedMonsterList()
+        {
+            using var stream = File.OpenRead(Path.Combine(_client.OutputRoot, "tables", "monster-list.json"));
+
+            return new TableFormat().Read<MonsterListEntry>(stream);
+        }
 
         private List<NpcEntry> EmittedNpcs()
         {
@@ -753,18 +799,52 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void Every_npc_list_row_emits_the_npc_name_and_the_name_of_its_map()
+        public void Every_npc_list_row_emits_the_npc_name_position_and_the_name_of_its_map()
         {
             Run(Converter(rows: Row(42, "Stone01.lgo")), "npcs");
 
             var entries = EmittedNpcs();
 
-            Assert.That(entries.Select(entry => new EmittedNpc(entry.Id, entry.Name, entry.MapName)), Is.EqualTo(new[]
-            {
-                new EmittedNpc(1, "Argent Teleporter - Jovial", "Ascaron"),
-                new EmittedNpc(2, "Senna", "Ascaron"),
-                new EmittedNpc(3, "Granny Dong", "Magical Ocean"),
-            }));
+            Assert.That(entries.Select(entry =>
+                    new EmittedNpc(entry.Id, entry.Name, entry.Position.X, entry.Position.Y, entry.MapName)),
+                Is.EqualTo(new[]
+                {
+                    new EmittedNpc(1, "Argent Teleporter - Jovial", 2187f, 2776f, "Ascaron"),
+                    new EmittedNpc(2, "Senna", 2213f, 2785f, "Ascaron"),
+                    new EmittedNpc(3, "Granny Dong", 1310f, 507f, "Magical Ocean"),
+                }));
+        }
+
+        [Test]
+        public void Every_monster_info_row_emits_the_spawn_area_corners_monster_ids_and_map()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "spawn-areas");
+
+            var entries = EmittedSpawnAreas();
+
+            Assert.That(entries.Select(entry => new EmittedSpawnArea(entry.Id, entry.Start, entry.End,
+                    string.Join(",", entry.MonsterIds), entry.MapName)),
+                Is.EqualTo(new[]
+                {
+                    new EmittedSpawnArea(1, new Float2(2150f, 2528f), new Float2(2290f, 2676f), "185,75", "garner"),
+                    new EmittedSpawnArea(5, new Float2(2027f, 2528f), new Float2(2087f, 2600f), "119", "garner"),
+                }), "the monster list ends at the first id 0");
+        }
+
+        [Test]
+        public void Every_monster_list_row_emits_the_monster_name_level_position_and_map()
+        {
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "monster-list");
+
+            var entries = EmittedMonsterList();
+
+            Assert.That(entries.Select(entry => new EmittedMonster(entry.Id, entry.Name, entry.Level,
+                    entry.Position, entry.MapName)),
+                Is.EqualTo(new[]
+                {
+                    new EmittedMonster(1, "Mystic Shrub", 1, new Float2(2092f, 2654f), "Ascaron"),
+                    new EmittedMonster(6, "Mini Bee", 5, new Float2(2077f, 2772f), "Ascaron"),
+                }));
         }
 
         [Test]
@@ -2220,9 +2300,9 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "scene-objects", "terrains", "maps", "areas", "npcs", "quests", "tips", "scene-events", "characters", "jobs",
-                "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts", "effects",
-                "refine-effects", "projectiles", "projectile-groups",
+                "scene-objects", "terrains", "maps", "areas", "npcs", "spawn-areas", "monster-list", "quests", "tips", "scene-events",
+                "characters", "jobs", "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
+                "effects", "refine-effects", "projectiles", "projectile-groups",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));

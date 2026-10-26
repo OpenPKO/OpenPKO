@@ -218,12 +218,13 @@ namespace Top.Client.Tests.UI.Cursors
         }
 
         [Test]
-        public void The_game_owns_twenty_keys_with_no_fallback_now()
+        public void The_game_owns_twenty_three_keys_with_no_fallback_now()
         {
             Assert.That(CursorKey.All.Select(key => key.Name), Is.EqualTo(new[]
             {
                 "normal", "active", "click", "drag", "vertical", "wait", "forbid", "attack", "skill", "land",
-                "board", "pick", "camera", "chat", "player", "hide", "search", "block", "repair", "feed"
+                "board", "pick", "camera", "chat", "player", "hide", "search", "block", "repair", "feed",
+                "horizontal", "forward-diagonal", "backward-diagonal"
             }));
             Assert.That(CursorKey.All.Select(key => key.Fallback), Is.All.Null);
         }

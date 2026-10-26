@@ -19,7 +19,10 @@ namespace Top.Client.LegacyBridge.Play
             var appeared = CharacterBeginSee.Read(packet);
 
             return new CharacterAppearedEvent(
-                CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes),
+                CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes) with
+                {
+                    NpcType = appeared.NpcShow.NpcType
+                },
                 (SeeType)appeared.SeeType,
                 SceneEventMapper.ToSceneEvent(appeared.Actor.Event));
         }

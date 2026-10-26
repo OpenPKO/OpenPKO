@@ -9,5 +9,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
+    <ProjectReference Include="..\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
   </ItemGroup>
 </Project>

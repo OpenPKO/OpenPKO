@@ -18,9 +18,9 @@ public static class CursorKeyResolver
             [Input.CursorShape.CanDrop] = CursorKey.Drag,
             [Input.CursorShape.Move] = CursorKey.Drag,
             [Input.CursorShape.Vsize] = CursorKey.Vertical,
-            [Input.CursorShape.Hsize] = CursorKey.Drag,
-            [Input.CursorShape.Bdiagsize] = CursorKey.Drag,
-            [Input.CursorShape.Fdiagsize] = CursorKey.Drag,
+            [Input.CursorShape.Hsize] = CursorKey.Horizontal,
+            [Input.CursorShape.Bdiagsize] = CursorKey.BackwardDiagonal,
+            [Input.CursorShape.Fdiagsize] = CursorKey.ForwardDiagonal,
             [Input.CursorShape.Forbidden] = CursorKey.Forbid
         };
 

@@ -20,7 +20,8 @@ public class SceneRouter(
     IServerConnection connection,
     ServerContent content,
     WorldCursorService worldCursorService,
-    Localizer localizer)
+    Localizer localizer,
+    ClientSettings settings)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
@@ -62,7 +63,8 @@ public class SceneRouter(
     public void GoToWorld(WorldPayload payload)
     {
         GoTo<WorldScene>(WorldScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer));
+            scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer,
+                settings));
     }
 
     public void LeaveServer()

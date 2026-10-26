@@ -28,12 +28,14 @@ public static class NameplateAtlas
 
     public static readonly Vector2 LevelCircleSize = new(2 * LevelCircleExtent, (2 * LevelCircleExtent) + ShadowOffset);
 
-    public static readonly Rect2 LevelCircle = new(MonsterPlateInside.Region.End.X + Gap, 0f,
+    public static readonly Rect2 LevelCircle = new(MonsterPlateInside.Region.End.X + Padding + Gap, 0f,
         LevelCircleSize * LevelCircleScale);
 
     public static readonly Rect2 LeaderLevelCircle = new(LevelCircle.End.X + Gap, 0f, LevelCircleSize * LevelCircleScale);
 
     private const string LevelDigits = "0123456789";
+
+    private const int Padding = 1;
 
     private const int Gap = 1;
 
@@ -249,22 +251,36 @@ public static class NameplateAtlas
 
     public record AtlasCapsule(Rect2 Region, int Margin, bool IsRing)
     {
+        public Rect2 PaddedRegion => Region.Grow(Padding);
+
+        public int PaddedMargin => Margin + Padding;
+
+        public static Rect2 Pad(Rect2 rect)
+        {
+            return rect.Grow(Padding);
+        }
+
+        public static Rect2 PadLeft(Rect2 rect)
+        {
+            return rect.GrowIndividual(Padding, Padding, 0f, Padding);
+        }
+
         public static AtlasCapsule Filled(AtlasCapsule previous, int height)
         {
-            return Filled((int)previous.Region.End.X + Gap, height);
+            return Filled((int)previous.Region.End.X + Padding + Gap, height);
         }
 
         public static AtlasCapsule Filled(int x, int height)
         {
-            return new AtlasCapsule(new Rect2(x, 0f, height + 2, height), (height + 1) / 2, false);
+            return new AtlasCapsule(new Rect2(x + Padding, Padding, height + 2, height), (height + 1) / 2, false);
         }
 
         public static AtlasCapsule Ring(AtlasCapsule previous, int innerHeight)
         {
             var height = innerHeight + 2;
 
-            return new AtlasCapsule(new Rect2(previous.Region.End.X + Gap, 0f, height + 2, height), (height + 1) / 2,
-                true);
+            return new AtlasCapsule(new Rect2(previous.Region.End.X + (2 * Padding) + Gap, Padding, height + 2, height),
+                (height + 1) / 2, true);
         }
     }
 }

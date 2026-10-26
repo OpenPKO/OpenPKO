@@ -10,7 +10,7 @@ namespace Top.Legacy.Tables.Readers
             {
                 Id = row.NextInt(),
                 Name = row.NextString(),
-                Area = row.NextString()
+                Level = row.NextInt()
             };
 
             int[] position = row.NextIntList();

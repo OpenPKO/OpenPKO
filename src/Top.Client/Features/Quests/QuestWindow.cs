@@ -37,6 +37,9 @@ public partial class QuestWindow : WindowFrame
     [Signal]
     public delegate void AbandonConfirmedEventHandler(int questId);
 
+    [Signal]
+    public delegate void LinkClickedEventHandler(int partIndex);
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Container Groups { get; set; } = null!;
@@ -59,6 +62,7 @@ public partial class QuestWindow : WindowFrame
 
         CloseButton.Pressed += () => EmitSignal(SignalName.CloseRequested);
         AbandonButton.Pressed += ConfirmAbandon;
+        QuestDetails.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
         ConfirmPopup.Confirmed += () =>
         {
             if (_selectedQuestId is { } questId)

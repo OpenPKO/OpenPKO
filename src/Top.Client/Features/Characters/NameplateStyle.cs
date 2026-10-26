@@ -44,6 +44,20 @@ public static class NameplateStyle
 
     public static readonly StringName AtlasName = "atlas";
 
+    public static StringName? FindLevelColorName(LevelColor color)
+    {
+        return color switch
+        {
+            LevelColor.Highest => LevelHighestName,
+            LevelColor.Higher => LevelHigherName,
+            LevelColor.High => LevelHighName,
+            LevelColor.Low => LevelLowName,
+            LevelColor.Lower => LevelLowerName,
+            LevelColor.Lowest => LevelLowestName,
+            _ => null
+        };
+    }
+
     public static readonly StringName TrackName = "track";
 
     public static readonly StringName TrailName = "trail";

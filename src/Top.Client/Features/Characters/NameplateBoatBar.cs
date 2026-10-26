@@ -40,15 +40,22 @@ public partial class NameplateBoatBar : Control
             return;
         }
 
-        DrawColoredPolygon(CapsuleShape.Build(new Rect2(Vector2.Zero, Size)),
-            GetThemeColor(NameplateStyle.EdgeName));
-        DrawColoredPolygon(CapsuleShape.Build(track), GetThemeColor(NameplateStyle.TrackName));
+        DrawCapsule(new Rect2(Vector2.Zero, Size), GetThemeColor(NameplateStyle.EdgeName));
+        DrawCapsule(track, GetThemeColor(NameplateStyle.TrackName));
 
         if (_ratio > 0f)
         {
-            DrawColoredPolygon(CapsuleShape.Build(track with { Size = track.Size with { X = track.Size.X * _ratio } }),
+            DrawCapsule(track with { Size = track.Size with { X = track.Size.X * _ratio } },
                 GetThemeColor(SelectTierColor()));
         }
+    }
+
+    private void DrawCapsule(Rect2 area, Color color)
+    {
+        var shape = CapsuleShape.Build(area);
+
+        DrawColoredPolygon(shape, color);
+        DrawPolyline([..shape, shape[0]], color, 1f, true);
     }
 
     private StringName SelectTierColor()

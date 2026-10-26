@@ -95,6 +95,10 @@ namespace Top.Client.Messages.Play.Data
 
         public string OwnerName { get; init; }
 
+        public int NpcType { get; init; }
+
+        public int Side { get; init; }
+
         public bool IsDead => LifeState is CharacterLifeState.Dying or CharacterLifeState.Reviving
             or CharacterLifeState.Dead;
     }

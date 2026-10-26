@@ -62,7 +62,14 @@ public class Pathfinder(Walkability walkability)
         return Smooth(start, TraceCells(reachedIndex));
     }
 
-    public Vector2[] FindReachablePath(Vector2 start, Vector2 target)
+    public static bool IsNear(Vector2 point, Vector2 target)
+    {
+        var offset = ToCell(target) - ToCell(point);
+
+        return MeasureSquaredDistance(offset.X, offset.Y) <= ReachTolerance * ReachTolerance;
+    }
+
+    public Rect2I? MeasureReachableWindow(Vector2 start, Vector2 target)
     {
         var startCell = ToCell(start);
         var targetCell = ToCell(target);
@@ -71,10 +78,21 @@ public class Pathfinder(Walkability walkability)
 
         if (windowSize > MaximumReachableWindowSize)
         {
+            return null;
+        }
+
+        return new Rect2I(((startCell + targetCell) / 2) - (Vector2I.One * (windowSize / 2)), windowSize,
+            windowSize);
+    }
+
+    public Vector2[] FindReachablePath(Vector2 start, Vector2 target)
+    {
+        if (MeasureReachableWindow(start, target) is not { } window)
+        {
             return [start];
         }
 
-        OpenWindow(start, (startCell + targetCell) / 2, windowSize);
+        OpenWindow(start, window);
 
         var localTarget = ToLocalCell(target);
 
@@ -94,9 +112,14 @@ public class Pathfinder(Walkability walkability)
         return ClipStraightLine(start, target);
     }
 
-    private static Vector2I ToCell(Vector2 mapPoint)
+    public static Vector2I ToCell(Vector2 mapPoint)
     {
         return new Vector2I(Mathf.FloorToInt(mapPoint.X / CellSize), Mathf.FloorToInt(mapPoint.Y / CellSize));
+    }
+
+    public static Vector2 ToCenter(Vector2I cell)
+    {
+        return (new Vector2(cell.X, cell.Y) + (Vector2.One * 0.5f)) * CellSize;
     }
 
     private static int MeasureSquaredDistance(int offsetX, int offsetY)
@@ -129,13 +152,13 @@ public class Pathfinder(Walkability walkability)
 
     private void OpenWindow(Vector2 start)
     {
-        OpenWindow(start, ToCell(start), WindowSize);
+        OpenWindow(start, new Rect2I(ToCell(start) - (Vector2I.One * (WindowSize / 2)), WindowSize, WindowSize));
     }
 
-    private void OpenWindow(Vector2 start, Vector2I centerCell, int windowSize)
+    private void OpenWindow(Vector2 start, Rect2I window)
     {
-        _windowSize = windowSize;
-        _windowOrigin = centerCell - (Vector2I.One * (_windowSize / 2));
+        _windowSize = window.Size.X;
+        _windowOrigin = window.Position;
 
         PrepareBuffers();
 
@@ -282,7 +305,7 @@ public class Pathfinder(Walkability walkability)
     {
         var lastOpenCell = TraceLine(start, target);
 
-        return lastOpenCell == ToLocalCell(start) ? [start] : [start, ToCenter(lastOpenCell)];
+        return lastOpenCell == ToLocalCell(start) ? [start] : [start, ToCenter(_windowOrigin + lastOpenCell)];
     }
 
     private bool HasLineOfSight(Vector2 from, Vector2 to)
@@ -383,13 +406,6 @@ public class Pathfinder(Walkability walkability)
 
     private Vector2 ToCenter(int index)
     {
-        return ToCenter(ToLocalCell(index));
-    }
-
-    private Vector2 ToCenter(Vector2I localCell)
-    {
-        var cell = _windowOrigin + localCell;
-
-        return (new Vector2(cell.X, cell.Y) + (Vector2.One * 0.5f)) * CellSize;
+        return ToCenter(_windowOrigin + ToLocalCell(index));
     }
 }

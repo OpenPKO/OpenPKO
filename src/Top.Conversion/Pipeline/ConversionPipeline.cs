@@ -30,6 +30,7 @@ namespace Top.Conversion.Pipeline
             Characters = new CharacterConverter(settings, tables, Rigs, Items, Models, translucency);
             Tables = new TableConverter(settings, tables);
             Maps = new MapConverter(settings, tables);
+            MapImages = new MapImageConverter(settings);
             Cursors = new CursorConverter(settings);
             Effects = new EffectConverter(settings, Models);
         }
@@ -52,6 +53,8 @@ namespace Top.Conversion.Pipeline
 
         public MapConverter Maps { get; }
 
+        public MapImageConverter MapImages { get; }
+
         public CursorConverter Cursors { get; }
 
         public EffectConverter Effects { get; }
@@ -66,6 +69,7 @@ namespace Top.Conversion.Pipeline
                 ContentKind.Scene => SceneObjects.ConvertAll(progress, cancellation),
                 ContentKind.Table => Tables.ConvertAll(progress, cancellation),
                 ContentKind.Map => Maps.ConvertAll(progress, cancellation),
+                ContentKind.MapImage => MapImages.ConvertAll(progress, cancellation),
                 ContentKind.Cursor => Cursors.ConvertAll(progress, cancellation),
                 ContentKind.Effect => Effects.ConvertAll(progress, cancellation),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)

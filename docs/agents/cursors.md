@@ -30,8 +30,11 @@ replaces the art of the default Godot shape while no UI control is under the mou
 | `normal` | `normal.ani` | Default state (`UIRender.cpp:1328`, `NetProtocol.cpp:337`) | Shapes Arrow, Cross, Help | connected |
 | `active` | `mouseon.ani` | Link or button hover (`UIMemo.cpp:1548`); chair or wall in the world (`WorldScene.cpp:1032`, `WorldScene.cpp:1037`) | Shape PointingHand. `WorldCursor.Active` is for the chair and the wall | connected (UI), not connected (world) |
 | `click` | `mouseclick.ani` | Mission text in a memo (`UIMemo.cpp:455`, `UIMemo.cpp:467`, `UIMemo.cpp:1579`) | No Godot shape. Use `Input.SetCustomMouseCursor` only if a feature needs it | not connected |
-| `drag` | `drag.ani` | Drag in progress (`UIGuiData.cpp:230`); the legacy client also uses it for resize (`UIRender.cpp:1331`) | Shapes Drag, CanDrop, Move, HSize, BDiagSize, FDiagSize | connected |
+| `drag` | `drag.ani` | Drag in progress (`UIGuiData.cpp:230`); the legacy client also uses it for resize (`UIRender.cpp:1331`) | Shapes Drag, CanDrop, Move | connected |
 | `vertical` | `vertical.ani` | Vertical drag handle (`UICozeForm.cpp:849`, `UICozeForm.cpp:857`); the legacy client loads the drag art here | Shape VSize | connected |
+| `horizontal` | `vertical.ani`, turned by 90 degrees in the converter | None. The legacy client uses the drag art for resize (`UIRender.cpp:1331`) | Shape HSize. The right edge of the big map | connected |
+| `forward-diagonal` | `vertical.ani`, turned by 45 degrees in the converter | None. The legacy client uses the drag art for resize (`UIRender.cpp:1331`) | Shape FDiagSize. The lower right corner of the big map | connected |
+| `backward-diagonal` | `vertical.ani`, turned by -45 degrees in the converter | None. The legacy client uses the drag art for resize (`UIRender.cpp:1331`) | Shape BDiagSize | connected |
 | `wait` | `wait.ani` | Wait for the server (`GameAppInterface.cpp:1074`, `UIItemCommand.cpp:1802`, `UIDoublePwdForm.cpp:395`) | Shapes Busy, Wait. `WaitPopup` sets the default shape to Busy | connected |
 | `forbid` | `forbid.ani` | Scene event or item that the character cannot use (`WorldScene.cpp:955`, `WorldScene.cpp:989`) | Shape Forbidden (UI). `WorldCursor.Forbid`, shown by `PlayerController` over a scene event that the player cannot use | connected |
 | `attack` | `attack.ani` | Mouse on a character that can be attacked (`WorldScene.cpp:973`, `WorldScene.cpp:1000`) | `WorldCursor.Attack` | not connected |

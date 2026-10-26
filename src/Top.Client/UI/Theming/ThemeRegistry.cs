@@ -39,11 +39,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey OverlayInk = new(
         "overlay.ink",
-        "Color of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this color in different alphas.");
+        "Color of text and lines over the 3D world and on scenes. The scene, HUD and loading text steps are this color in different alphas. Also the ring of the map button of the minimap, and the ring and the sign of the zoom and layers buttons of the big map.");
 
     public static readonly ColorKey OverlayShade = new(
         "overlay.shade",
-        "Dark color of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this color in different alphas.");
+        "Dark color of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this color in different alphas. Also the disc of a pressed zoom or layers button of the big map.");
 
     public static readonly ColorKey OverlayAccent = new(
         "overlay.accent",
@@ -303,7 +303,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneTextDisabled = new(
         "scene.text.disabled",
-        "Text of a disabled button on a scene, for example a disabled scene action or menu item.");
+        "Text of a disabled button on a scene, for example a disabled scene action or menu item. Also the text and the ring of a disabled zoom or layers button of the big map.");
 
     public static readonly ColorKey SceneFieldTextReadOnly = new(
         "scene.field.text.read-only",
@@ -347,7 +347,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneRowBackground = new(
         "scene.row.background",
-        "Background of a list row on a scene, for example a server row.");
+        "Background of a list row on a scene, for example a server row. Also the plates of the clock, the coordinates and the area name on the minimap, and the plate of the cursor coordinates on the big map.");
 
     public static readonly ColorKey SceneRowBackgroundSelected = new(
         "scene.row.background.selected",
@@ -471,27 +471,27 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LevelHighest = new(
         "data.level.highest",
-        "Name of a monster on a nameplate at 7 or more levels over the player.");
+        "Name of a monster on a nameplate at 7 or more levels over the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey LevelHigher = new(
         "data.level.higher",
-        "Name of a monster on a nameplate at 5 or 6 levels over the player.");
+        "Name of a monster on a nameplate at 5 or 6 levels over the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey LevelHigh = new(
         "data.level.high",
-        "Name of a monster on a nameplate at 3 or 4 levels over the player.");
+        "Name of a monster on a nameplate at 3 or 4 levels over the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey LevelLow = new(
         "data.level.low",
-        "Name of a monster on a nameplate at 3 or 4 levels under the player.");
+        "Name of a monster on a nameplate at 3 or 4 levels under the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey LevelLower = new(
         "data.level.lower",
-        "Name of a monster on a nameplate at 5 or 6 levels under the player.");
+        "Name of a monster on a nameplate at 5 or 6 levels under the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey LevelLowest = new(
         "data.level.lowest",
-        "Name of a monster on a nameplate at 7 or more levels under the player.");
+        "Name of a monster on a nameplate at 7 or more levels under the player. Also a monster level in the monster list and the spawn area of the big map, by the same level difference.");
 
     public static readonly ColorKey HudText = new(
         "hud.text",
@@ -539,7 +539,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
-        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate.");
+        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list.");
 
     public static readonly ColorKey HudAccentHover = new(
         "hud.accent.hover",
@@ -547,15 +547,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudAccentText = new(
         "hud.accent.text",
-        "Text on the accept button of an invite.");
+        "Text on the accept button of an invite, and the check mark of a checked box of the layer list of the big map.");
 
     public static readonly ColorKey HudShadow = new(
         "hud.shadow",
-        "Shadow under the portrait ring, under the level circle of a nameplate and under an invite card.");
+        "Shadow under the portrait ring, the level circle of a nameplate, an invite card, the map button of the minimap and the zoom and layers buttons of the big map.");
 
     public static readonly ColorKey HudPortraitBackground = new(
         "hud.portrait.background",
-        "Disc behind a portrait, the level hexagon and the level circle of a nameplate.");
+        "Disc behind a portrait, the level hexagon and the level circle of a nameplate, the north mark and the map button of the minimap, and the zoom and layers buttons of the big map.");
 
     public static readonly ColorKey HudPortraitBorder = new(
         "hud.portrait.border",
@@ -751,15 +751,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipBackground = new(
         "item-tooltip.background",
-        "Background of an item tooltip.");
+        "Background of an item tooltip and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipBorder = new(
         "item-tooltip.border",
-        "Border of an item tooltip.");
+        "Border of an item tooltip and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextPrimary = new(
         "item-tooltip.text.primary",
-        "Main text in an item tooltip, for example a stat row and the level chip.");
+        "Main text in an item tooltip, for example a stat row and the level chip. Also the text of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextSecondary = new(
         "item-tooltip.text.secondary",
@@ -771,7 +771,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipTextLabel = new(
         "item-tooltip.text.label",
-        "Keys in the footer of an item tooltip, for example Trade value.");
+        "Keys in the footer of an item tooltip, for example Trade value. Also the heading of the monster list in the tip of the big map, and the heading and an unchecked box of the layer list.");
 
     public static readonly ColorKey ItemTooltipTextBonus = new(
         "item-tooltip.text.bonus",
@@ -945,6 +945,70 @@ public static class ThemeRegistry
         "zone-banner.background",
         "Background of the zone banner, the band with the zone name that shows after a map loads. The band fades out at both ends.");
 
+    public static readonly ColorKey MinimapHalo = new(
+        "minimap.halo",
+        "Light line around the white ring of the minimap.");
+
+    public static readonly ColorKey MapWater = new(
+        "map.water",
+        "Color of the minimap and the big map where they have no image, for example a map that has no baked images.");
+
+    public static readonly ColorKey MapMarkerPlayer = new(
+        "map-marker.player",
+        "Arrow of the player on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerOutline = new(
+        "map-marker.outline",
+        "Dark ring around the dots, the walk target and its center dot on the minimap and the big map, and the outline of the area names on the big map.");
+
+    public static readonly ColorKey MapMarkerParty = new(
+        "map-marker.party",
+        "Dot of a party member on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerOtherPlayer = new(
+        "map-marker.other-player",
+        "Dot of a player or a player ship on the minimap and the big map, when the player is not in the party.");
+
+    public static readonly ColorKey MapMarkerMonster = new(
+        "map-marker.monster",
+        "Dot of a monster on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerPet = new(
+        "map-marker.pet",
+        "Dot of a pet on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerResource = new(
+        "map-marker.resource",
+        "Dot of a resource on the minimap and the big map, for example a tree, a mine or a fish school.");
+
+    public static readonly ColorKey MapMarkerSideSame = new(
+        "map-marker.side.same",
+        "Dot of a player of the same side in a side fight, on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerSideEnemy = new(
+        "map-marker.side.enemy",
+        "Dot of a player of the other side in a side fight, on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerWalkTarget = new(
+        "map-marker.walk-target",
+        "Ring at the target of the walk on the minimap and the big map, and the light ring around the dot of a party member.");
+
+    public static readonly ColorKey MapMarkerQuest = new(
+        "map-marker.quest",
+        "Diamond at a place of a quest on the minimap and the big map.");
+
+    public static readonly ColorKey MapMarkerNpcBackground = new(
+        "map-marker.npc.background",
+        "Disc of the icon of an NPC that the client does not have, on the big map.");
+
+    public static readonly ColorKey MapMarkerNpcRing = new(
+        "map-marker.npc.ring",
+        "Ring around the disc of the icon of an NPC that the client does not have, on the big map.");
+
+    public static readonly ColorKey MapMarkerNpcGeneric = new(
+        "map-marker.npc.generic",
+        "Dot in the centre of the icon of an NPC that the client does not have, on the big map.");
+
     public static readonly ColorKey ToastBackground = new(
         "toast.background",
         "Background of a toast, the short message at the top of the screen.");
@@ -1003,7 +1067,7 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey ItemTooltipRadius = new(
         "radius.item-tooltip",
-        "Corner radius of item tooltips, in pixels.");
+        "Corner radius of item tooltips and of the tip and the layer list of the big map, in pixels.");
 
     public static readonly ShapeKey ItemTooltipChipRadius = new(
         "radius.item-tooltip.chip",
@@ -1056,11 +1120,23 @@ public static class ThemeRegistry
 
     public static readonly CursorStateKey CursorDrag = new(
         "drag",
-        "Drag in progress, also the resize handles.");
+        "Drag in progress, also a window that moves with the pointer.");
 
     public static readonly CursorStateKey CursorVertical = new(
         "vertical",
         "Vertical drag handle.");
+
+    public static readonly CursorStateKey CursorHorizontal = new(
+        "horizontal",
+        "Horizontal resize handle, for example the right edge of the big map. The converter turns the vertical cursor by 90 degrees.");
+
+    public static readonly CursorStateKey CursorForwardDiagonal = new(
+        "forward-diagonal",
+        "Resize handle from the top left to the bottom right, for example the lower right corner of the big map. The converter turns the vertical cursor by 45 degrees.");
+
+    public static readonly CursorStateKey CursorBackwardDiagonal = new(
+        "backward-diagonal",
+        "Resize handle from the bottom left to the top right. The converter turns the vertical cursor by -45 degrees.");
 
     public static readonly CursorStateKey CursorWait = new(
         "wait",
@@ -1212,7 +1288,10 @@ public static class ThemeRegistry
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,
-        LoadingTextZone, ZoneBannerBackground, ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
+        LoadingTextZone, ZoneBannerBackground, MinimapHalo, MapWater, MapMarkerPlayer, MapMarkerOutline,
+        MapMarkerParty, MapMarkerOtherPlayer, MapMarkerMonster, MapMarkerPet, MapMarkerResource, MapMarkerSideSame,
+        MapMarkerSideEnemy, MapMarkerWalkTarget, MapMarkerQuest, MapMarkerNpcBackground, MapMarkerNpcRing, MapMarkerNpcGeneric,
+        ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
         Body, Mono, Caps, Display,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,
@@ -1221,7 +1300,8 @@ public static class ThemeRegistry
         SceneTextSmallShadow, ItemCellCountShadow,
         CursorNormal, CursorActive, CursorClick, CursorDrag, CursorVertical, CursorWait, CursorForbid,
         CursorAttack, CursorSkill, CursorLand, CursorBoard, CursorPick, CursorCamera, CursorChat, CursorPlayer,
-        CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed
+        CursorHide, CursorSearch, CursorBlock, CursorRepair, CursorFeed, CursorHorizontal, CursorForwardDiagonal,
+        CursorBackwardDiagonal
     ];
 
     public static readonly IReadOnlyDictionary<string, ThemeKey> ByName = All.ToDictionary(key => key.Name);

@@ -45,6 +45,8 @@ public partial class CharacterMotion : Node
 
     public float Speed { get; private set; }
 
+    public float Yaw => _yaw;
+
     public float Rate { get; set; } = 1f;
 
     public IReadOnlyCollection<Vector2> RemainingPoints => _points;

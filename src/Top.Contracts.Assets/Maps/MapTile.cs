@@ -1,8 +1,18 @@
+using Top.Contracts.Tables.Characters;
+
 namespace Top.Contracts.Assets.Maps
 {
     public struct MapTile
     {
         public const byte UnderwaterTerrain = 22;
+
+        public const int CellsPerTile = 2;
+
+        public const byte BlockedBit = 0x80;
+
+        public const ushort LandRegion = 0x1;
+
+        public const ushort BridgeRegion = 0x8;
 
         public static readonly MapTile Underwater = new MapTile
         {
@@ -31,5 +41,28 @@ namespace Top.Contracts.Assets.Maps
         public byte Cell10;
         public byte Cell01;
         public byte Cell11;
+
+        public readonly byte CellAt(int cellX, int cellY)
+        {
+            return cellX % CellsPerTile == 0
+                ? (cellY % CellsPerTile == 0 ? Cell00 : Cell01)
+                : (cellY % CellsPerTile == 0 ? Cell10 : Cell11);
+        }
+
+        public readonly bool IsWalkable(int cellX, int cellY, MovementTerrain terrain)
+        {
+            return (CellAt(cellX, cellY) & BlockedBit) == 0 && IsTerrainAllowed(terrain);
+        }
+
+        private readonly bool IsTerrainAllowed(MovementTerrain terrain)
+        {
+            return terrain switch
+            {
+                MovementTerrain.Any => true,
+                MovementTerrain.Land => (Region & (LandRegion | BridgeRegion)) != 0,
+                MovementTerrain.Sea => (Region & LandRegion) == 0,
+                _ => false
+            };
+        }
     }
 }

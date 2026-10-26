@@ -1,9 +1,13 @@
 using System.Linq;
+using System.Numerics;
 using NUnit.Framework;
+using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Quests;
+using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
+using Top.Contracts.Tables.World;
 
 namespace Top.Client.Tests.Features.Quests;
 
@@ -18,6 +22,20 @@ public class QuestLogTests
     private const int Mushroom = 1847;
 
     private const int GreedyShroom = 103;
+
+    private const uint AnneId = 42;
+
+    private const string Ascaron = "Ascaron";
+
+    private const int NoArea = 0;
+
+    private static readonly LinkPlaceLookup Places = new(
+        new MapTable([
+            new MapEntry { Id = 1, Name = "garner", DisplayName = "Ascaron" },
+            new MapEntry { Id = 2, Name = "magicsea", DisplayName = "Magical Ocean" }
+        ]),
+        new NpcTable([new NpcEntry { Id = 1, Name = "Senna", MapName = "Ascaron" }]),
+        new AreaTable([]));
 
     private QuestLog _log;
 
@@ -234,6 +252,41 @@ public class QuestLogTests
             Is.Empty);
     }
 
+    [Test]
+    public void A_quest_log_link_gives_the_same_walk_target_as_the_same_npc_dialog_link()
+    {
+        var dialog = new NpcDialog();
+
+        dialog.ShowPage(new NpcDialogPageShownEvent(AnneId, 0, "Anne: See <jSenna(2223, 2785)>.", [], []),
+            "Nurse - Anne");
+
+        var questLog = QuestLogWithText("See <jSenna(2223, 2785)>.");
+
+        Assert.That(dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places).WalkTarget,
+            Is.EqualTo(new Vector2(2223f, 2785f)));
+        Assert.That(questLog.FollowLink(1)?.Point, Is.EqualTo(new Vector2(2223f, 2785f)));
+        Assert.That(Places.IsOnMap(questLog.FollowLink(1)!, Ascaron, FindAreaIdAt), Is.True);
+    }
+
+    [Test]
+    public void A_quest_log_link_whose_place_is_another_map_gives_a_place_on_another_map()
+    {
+        var questLog = QuestLogWithText("Go to <jMagical Ocean(1350, 550)>.");
+
+        Assert.That(questLog.FollowLink(1)?.Point, Is.EqualTo(new Vector2(1350f, 550f)));
+        Assert.That(Places.IsOnMap(questLog.FollowLink(1)!, Ascaron, FindAreaIdAt), Is.False);
+    }
+
+    [Test]
+    public void A_quest_log_click_on_a_part_that_is_not_a_link_gives_no_place()
+    {
+        var questLog = QuestLogWithText("Go to <jMagical Ocean(1350, 550)>.");
+
+        Assert.That(questLog.FollowLink(0), Is.Null);
+        Assert.That(questLog.FollowLink(9), Is.Null);
+        Assert.That(new QuestLog().FollowLink(1), Is.Null);
+    }
+
     private static QuestLogListedEvent Listed(params QuestLogEntry[] entries)
     {
         return new QuestLogListedEvent(entries);
@@ -254,5 +307,21 @@ public class QuestLogTests
     private static QuestDetails Details(params QuestObjective[] objectives)
     {
         return new QuestDetails(objectives, QuestRewardMode.All, [], "Ditto: Bring me leaves.");
+    }
+
+    private static QuestLog QuestLogWithText(string text)
+    {
+        var questLog = new QuestLog();
+
+        questLog.Add(new QuestLogAddedEvent(7, QuestLogState.InProgress));
+        questLog.SetDetails(new QuestDetailsShownEvent(7, "Leaves",
+            new QuestDetails([], QuestRewardMode.All, [], text)));
+
+        return questLog;
+    }
+
+    private static int FindAreaIdAt(Vector2 point)
+    {
+        return NoArea;
     }
 }

@@ -1,6 +1,8 @@
+using System;
 using System.IO;
 using NUnit.Framework;
 using Top.Client.Core;
+using Top.Client.Features.Maps.Views;
 using Top.Client.UI.Theming;
 
 namespace Top.Client.Tests.Core
@@ -38,6 +40,20 @@ namespace Top.Client.Tests.Core
             new ClientSettings(_path).ChangeTheme(ChosenTheme);
 
             Assert.That(new ClientSettings(_path).ThemeId, Is.EqualTo(ChosenTheme));
+        }
+
+        [Test]
+        public void Map_layers_are_read_again_after_a_restart()
+        {
+            Assert.That(new ClientSettings(_path).MapLayers, Is.EquivalentTo(Enum.GetValues<MapLayer>()));
+
+            var settings = new ClientSettings(_path);
+            settings.RemoveMapLayer(MapLayer.FarNpcs);
+            settings.RemoveMapLayer(MapLayer.MonsterAreas);
+            settings.AddMapLayer(MapLayer.FarNpcs);
+
+            Assert.That(new ClientSettings(_path).MapLayers,
+                Is.EquivalentTo(new[] { MapLayer.AreaNames, MapLayer.FarNpcs }));
         }
 
         [Test]

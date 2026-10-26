@@ -107,7 +107,7 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _localizer);
+            Content, _worldCursorService, _localizer, _settings);
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 

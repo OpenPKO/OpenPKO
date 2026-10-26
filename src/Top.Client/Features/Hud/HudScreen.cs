@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.Boats;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Maps;
+using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
@@ -16,11 +18,13 @@ using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
+using Top.Content;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Hud;
 
@@ -107,11 +111,15 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void QuestAbandonConfirmedEventHandler(int questId);
 
+    [Signal] public delegate void QuestLinkClickedEventHandler(int partIndex);
+
     [Signal] public delegate void TownRespawnRequestedEventHandler();
 
     [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
 
     [Signal] public delegate void LaunchBoatSelectedEventHandler(uint npcId, int boatIndex);
+
+    [Signal] public delegate void MapClickedEventHandler(Vector2 mapPoint);
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
@@ -145,6 +153,12 @@ public partial class HudScreen : Screen
 
     [Export] public ZoneBanner ZoneBanner { get; set; } = null!;
 
+    [Export] public Minimap Minimap { get; set; } = null!;
+
+    [Export] public MapWindow MapWindow { get; set; } = null!;
+
+    [Export] public NpcListWindow NpcListWindow { get; set; } = null!;
+
     [Export] public DeathWindow DeathWindow { get; set; } = null!;
 
     [Export] public LaunchListWindow LaunchListWindow { get; set; } = null!;
@@ -160,9 +174,13 @@ public partial class HudScreen : Screen
 
     public bool IsLaunchListOpen => LaunchListWindow.IsOpen;
 
+    public bool IsMapOpen => MapWindow.Visible;
+
+    public bool IsNpcListOpen => NpcListWindow.Visible;
+
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
-        ShipPartTable shipParts, Localizer localizer)
+        ShipPartTable shipParts, Localizer localizer, ClientSettings settings)
     {
         _jobTable = jobs;
         _characterTable = characters;
@@ -177,6 +195,8 @@ public partial class HudScreen : Screen
         InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
+        MapWindow.Setup(localizer, settings);
+        NpcListWindow.Setup(localizer);
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
         LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
@@ -218,11 +238,17 @@ public partial class HudScreen : Screen
         QuestWindow.CloseRequested += CloseQuestWindow;
         QuestWindow.QuestSelected += questId => EmitSignal(SignalName.QuestSelected, questId);
         QuestWindow.AbandonConfirmed += questId => EmitSignal(SignalName.QuestAbandonConfirmed, questId);
+        QuestWindow.LinkClicked += partIndex => EmitSignal(SignalName.QuestLinkClicked, partIndex);
         QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
         LaunchListWindow.BoatSelected += (npcId, boatIndex) =>
             EmitSignal(SignalName.LaunchBoatSelected, npcId, boatIndex);
+        Minimap.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
+        MapWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
+        MapWindow.CloseRequested += CloseMap;
+        NpcListWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
+        NpcListWindow.CloseRequested += CloseNpcList;
     }
 
     public void SetPlayer(CharacterState player)
@@ -305,6 +331,57 @@ public partial class HudScreen : Screen
         ZoneBanner.Hide();
     }
 
+    public void ChangeMap(MapImages images, IContentSource source, Vector2I mapSize, DestinationLookup destinations,
+        string mapName)
+    {
+        Minimap.ChangeMap(images, source, mapSize, destinations);
+        MapWindow.ChangeMap(images, source, mapSize, mapName);
+    }
+
+    public void SetMapPlaces(IReadOnlyList<MapAreaLabel> areaLabels, IReadOnlyList<NpcEntry> npcs,
+        IReadOnlyList<MapSpawnArea> spawnAreas)
+    {
+        MapWindow.SetPlaces(areaLabels, npcs, spawnAreas);
+    }
+
+    public void SetNpcListPlaces(string mapName, IReadOnlyList<MapListRow> npcs, IReadOnlyList<MapListRow> monsters)
+    {
+        NpcListWindow.SetPlaces(mapName, npcs, monsters);
+    }
+
+    public void SetQuestPoints(IReadOnlyList<Vector2> questPoints)
+    {
+        Minimap.SetQuestPoints(questPoints);
+        MapWindow.SetQuestPoints(questPoints);
+    }
+
+    public void UpdateMapPlayer(MapPlayer player, IEnumerable<MapCharacter> characters, Vector2? walkTarget)
+    {
+        Minimap.UpdatePlayer(player, characters, walkTarget);
+        MapWindow.UpdatePlayer(player, characters, walkTarget);
+        NpcListWindow.SetPlayerLevel(player.Level);
+    }
+
+    public void ToggleMap()
+    {
+        MapWindow.Visible = !MapWindow.Visible;
+    }
+
+    public void CloseMap()
+    {
+        MapWindow.Hide();
+    }
+
+    public void ToggleNpcList()
+    {
+        NpcListWindow.Visible = !NpcListWindow.Visible;
+    }
+
+    public void CloseNpcList()
+    {
+        NpcListWindow.Hide();
+    }
+
     public void ShowDeathPrompt(DeathPrompt prompt)
     {
         DeathWindow.ShowPrompt(prompt);
@@ -376,6 +453,8 @@ public partial class HudScreen : Screen
         CloseInventory();
         CloseQuestWindow();
         CloseLaunchList();
+        CloseMap();
+        CloseNpcList();
     }
 
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)

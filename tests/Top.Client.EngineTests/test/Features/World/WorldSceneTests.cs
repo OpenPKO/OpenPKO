@@ -241,7 +241,8 @@ public class WorldSceneTests
         };
         var router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
-            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"));
+            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
         router.GoToWorld(new WorldPayload(entered));
 

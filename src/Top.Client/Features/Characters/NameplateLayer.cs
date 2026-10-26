@@ -155,6 +155,6 @@ public partial class NameplateLayer : CanvasLayer
             return;
         }
 
-        nameplate.MoveTo(_camera.UnprojectPosition(head).Round(), ToZIndex(depth));
+        nameplate.MoveTo(_camera.UnprojectPosition(head), ToZIndex(depth));
     }
 }

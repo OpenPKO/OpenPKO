@@ -18,6 +18,7 @@ Do not change the reference code.
 | Checking client behaviour in the engine, the editor or live     | `docs/agents/testing.md`         |
 | Adding world hover, click interactions, NPC actions or UI drag  | `docs/agents/cursors.md`         |
 | Adding or renaming a UI component, style variation or theme key | `docs/agents/ui-standards.md`    |
+| Changing the converter or the converted content                 | `docs/agents/content.md`         |
 
 ## Communication
 

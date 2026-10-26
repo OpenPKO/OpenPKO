@@ -88,7 +88,8 @@ public class ProfileLauncherTests
         StartNavy();
 
         _router = new SceneRouter(_tree, serverStore, _session, _connection,
-            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"));
+            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
         _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router);
     }

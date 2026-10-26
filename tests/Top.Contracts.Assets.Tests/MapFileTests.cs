@@ -2,11 +2,20 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using Top.Contracts.Assets.Maps;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Contracts.Assets.Tests
 {
     public class MapFileTests
     {
+        private const int GraphChunkSize = 4;
+
+        private const int GraphChunkCells = MapTile.CellsPerTile * GraphChunkSize;
+
+        private const ushort LandRegion = 0x1;
+
+        private const byte BlockedCell = 0x80;
+
         private static MapFileReader Read(MapFile map)
         {
             var stream = new MemoryStream();
@@ -34,8 +43,8 @@ namespace Top.Contracts.Assets.Tests
                     Region = (ushort)(1 << i % 15),
                     Island = (byte)(i % 201),
                     Cell00 = (byte)(0x80 | i % 64),
-                    Cell10 = (byte)(0x40 | i % 64),
-                    Cell01 = (byte)(i % 64),
+                    Cell10 = (byte)(0xC0 | i % 32),
+                    Cell01 = (byte)(0x80 | i % 32),
                     Cell11 = (byte)(0xC0 | i % 64),
                 };
             }
@@ -60,6 +69,37 @@ namespace Top.Contracts.Assets.Tests
             });
 
             return chunk;
+        }
+
+        private static MapChunk LandChunk()
+        {
+            var chunk = new MapChunk(GraphChunkSize);
+
+            for (var i = 0; i < chunk.Tiles.Length; i++)
+            {
+                chunk.Tiles[i].Region = LandRegion;
+            }
+
+            return chunk;
+        }
+
+        private static void BlockCellRow(MapChunk chunk, int cellRow)
+        {
+            for (var tileX = 0; tileX < GraphChunkSize; tileX++)
+            {
+                ref var tile = ref chunk.Tiles[((cellRow / MapTile.CellsPerTile) * GraphChunkSize) + tileX];
+
+                if (cellRow % MapTile.CellsPerTile == 0)
+                {
+                    tile.Cell00 = BlockedCell;
+                    tile.Cell10 = BlockedCell;
+                }
+                else
+                {
+                    tile.Cell01 = BlockedCell;
+                    tile.Cell11 = BlockedCell;
+                }
+            }
         }
 
         [Test]
@@ -193,6 +233,31 @@ namespace Top.Contracts.Assets.Tests
         }
 
         [Test]
+        public void The_area_label_points_round_trip()
+        {
+            var map = new MapFile(896, 880, 64);
+            map.AreaRules[1] = AreaRule.Safe;
+            map.AreaLabels.AddRange([new AreaLabel(1, 120, 340), new AreaLabel(255, 895, 0)]);
+            map.ModelIds.AddRange([3, 501]);
+            map.Chunks[1, 0] = FullyPopulatedChunk(64);
+
+            using var read = Read(map);
+
+            Assert.That(read.AreaLabels, Is.EqualTo(map.AreaLabels));
+            Assert.That(read.AreaRules, Is.EqualTo(map.AreaRules));
+            Assert.That(read.ModelIds, Is.EqualTo(new[] { 3, 501 }));
+            Assert.That(read.ReadChunk(1, 0).Tiles, Is.EqualTo(map.Chunks[1, 0].Tiles));
+        }
+
+        [Test]
+        public void A_map_with_no_label_points_reads_as_a_map_with_no_labels()
+        {
+            using var read = Read(new MapFile(64, 64, 64));
+
+            Assert.That(read.AreaLabels, Is.Empty);
+        }
+
+        [Test]
         public void An_area_has_no_rule_until_one_is_set()
         {
             using var read = Read(new MapFile(64, 64, 64));
@@ -227,6 +292,90 @@ namespace Top.Contracts.Assets.Tests
             Assert.That(alike * 20, Is.LessThan(distinct),
                 "each chunk is compressed, so the ground a chunk pads itself with where nothing was " +
                 "authored costs next to nothing");
+        }
+
+        [Test]
+        public void A_chunk_that_a_wall_cuts_in_two_has_two_land_nodes_joined_only_to_the_nodes_they_touch()
+        {
+            var map = new MapFile(2 * GraphChunkSize, 2 * GraphChunkSize, GraphChunkSize);
+            map.Chunks[0, 0] = LandChunk();
+            map.Chunks[1, 0] = LandChunk();
+            map.Chunks[0, 1] = LandChunk();
+            BlockCellRow(map.Chunks[0, 0], 3);
+
+            using var read = Read(map);
+            var land = read.ReadNavigationGraph(MovementTerrain.Land);
+
+            Assert.That(land.NodeCounts, Is.EqualTo(new byte[] { 2, 1, 1, 0 }));
+            Assert.That(land.Centers, Is.EqualTo(new[]
+            {
+                new MapCell(3, 1), new MapCell(3, 5), new MapCell(11, 3), new MapCell(3, 11)
+            }));
+            Assert.That(land.Edges, Is.EquivalentTo(new[]
+            {
+                new NavigationEdge(0, 2, new MapCell(GraphChunkCells - 1, 1)),
+                new NavigationEdge(1, 2, new MapCell(GraphChunkCells - 1, 5)),
+                new NavigationEdge(1, 3, new MapCell(3, GraphChunkCells - 1)),
+            }));
+        }
+
+        [Test]
+        public void An_empty_chunk_has_one_sea_node_and_no_land_node()
+        {
+            var map = new MapFile(2 * GraphChunkSize, 2 * GraphChunkSize, GraphChunkSize);
+            map.Chunks[0, 0] = LandChunk();
+
+            using var read = Read(map);
+            var land = read.ReadNavigationGraph(MovementTerrain.Land);
+            var sea = read.ReadNavigationGraph(MovementTerrain.Sea);
+
+            Assert.That(land.NodeCounts, Is.EqualTo(new byte[] { 1, 0, 0, 0 }));
+            Assert.That(land.Edges, Is.Empty);
+            Assert.That(sea.NodeCounts, Is.EqualTo(new byte[] { 0, 1, 1, 1 }));
+            Assert.That(sea.Centers, Is.EqualTo(new[] { new MapCell(11, 3), new MapCell(3, 11), new MapCell(11, 11) }));
+            Assert.That(sea.Edges, Is.EquivalentTo(new[]
+            {
+                new NavigationEdge(0, 2, new MapCell(11, GraphChunkCells - 1)),
+                new NavigationEdge(1, 2, new MapCell(GraphChunkCells - 1, 11)),
+            }));
+        }
+
+        [Test]
+        public void Cells_past_the_map_edge_belong_to_no_node()
+        {
+            var map = new MapFile(GraphChunkSize + 1, GraphChunkSize, GraphChunkSize);
+
+            using var read = Read(map);
+            var sea = read.ReadNavigationGraph(MovementTerrain.Sea);
+
+            Assert.That(sea.Centers, Is.EqualTo(new[] { new MapCell(3, 3), new MapCell(GraphChunkCells, 3) }));
+            Assert.That(sea.Edges, Is.EqualTo(new[] { new NavigationEdge(0, 1, new MapCell(GraphChunkCells - 1, 3)) }));
+        }
+
+        [Test]
+        public void A_map_file_with_no_graph_reads_as_a_map_with_no_graph()
+        {
+            const int graphFieldPosition = (4 * sizeof(int)) + MapFile.AreaCount + (4 * sizeof(int))
+                                           + (2 * sizeof(uint));
+
+            using var stream = new MemoryStream();
+            new MapFile(64, 64, 64).Write(stream);
+            stream.Position = graphFieldPosition;
+            stream.Write(new byte[2 * sizeof(uint)]);
+            stream.Position = 0;
+
+            using var read = MapFileReader.Open(stream);
+
+            Assert.That(read.ReadNavigationGraph(MovementTerrain.Land), Is.Null);
+            Assert.That(read.ReadNavigationGraph(MovementTerrain.Sea), Is.Null);
+        }
+
+        [Test]
+        public void A_map_file_has_no_graph_for_a_terrain_other_than_land_or_sea()
+        {
+            using var read = Read(new MapFile(64, 64, 64));
+
+            Assert.That(read.ReadNavigationGraph(MovementTerrain.Any), Is.Null);
         }
 
         [Test]
@@ -266,7 +415,7 @@ namespace Top.Contracts.Assets.Tests
 
             var stream = new MemoryStream();
             map.Write(stream);
-            stream.SetLength(stream.Length - 1);
+            stream.SetLength(stream.Length / 2);
             stream.Position = 0;
 
             using var read = MapFileReader.Open(stream);

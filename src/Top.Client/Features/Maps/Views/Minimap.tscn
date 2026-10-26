@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Maps/Views/Minimap.cs" id="1_script"]
+[ext_resource type="Script" path="res://Features/Maps/Views/MapMarkerLayer.cs" id="2_markers"]
+[ext_resource type="Texture2D" path="res://Features/Maps/Views/Assets/MapMarkerRoles.png" id="3_roles"]
+
+[node name="Minimap" type="Control" node_paths=PackedStringArray("Map", "Images", "Markers", "Clock", "Coordinates", "Place", "North", "NorthText")]
+custom_minimum_size = Vector2(213, 249)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 213.0
+offset_bottom = 249.0
+mouse_filter = 2
+script = ExtResource("1_script")
+Map = NodePath("Map")
+Images = NodePath("Map/Images")
+Markers = NodePath("Map/Markers")
+Clock = NodePath("Clock/Text")
+Coordinates = NodePath("Coordinates/Text")
+Place = NodePath("Place/Text")
+North = NodePath("North")
+NorthText = NodePath("North/Text")
+
+[node name="Ring" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 11.0
+offset_right = 208.0
+offset_bottom = 211.0
+mouse_filter = 2
+theme_type_variation = &"MinimapRing"
+
+[node name="Map" type="Panel" parent="."]
+clip_children = 2
+texture_filter = 4
+layout_mode = 0
+offset_left = 8.0
+offset_top = 11.0
+offset_right = 208.0
+offset_bottom = 211.0
+theme_type_variation = &"MinimapMap"
+
+[node name="Images" type="Control" parent="Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Markers" type="Control" parent="Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MapMarkerLayer"
+script = ExtResource("2_markers")
+RoleTiles = ExtResource("3_roles")
+
+[node name="Clock" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -9.0
+offset_top = 15.0
+offset_right = -9.0
+offset_bottom = 15.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"MinimapPlate"
+
+[node name="Text" type="Label" parent="Clock"]
+layout_mode = 2
+theme_type_variation = &"MinimapPlateText"
+text = "00:00"
+
+[node name="Coordinates" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -9.0
+offset_top = 207.0
+offset_right = -9.0
+offset_bottom = 207.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MinimapPlate"
+
+[node name="Text" type="Label" parent="Coordinates"]
+layout_mode = 2
+theme_type_variation = &"MinimapPlateText"
+text = "0, 0"
+
+[node name="North" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 97.0
+offset_right = 119.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"MinimapNorth"
+
+[node name="Text" type="Label" parent="North"]
+layout_mode = 0
+theme_type_variation = &"MinimapNorthText"
+text = "N"
+metadata/text_key = "minimap.north"
+
+[node name="Place" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -5.0
+offset_top = 221.0
+offset_right = -5.0
+offset_bottom = 221.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"MinimapPlace"
+
+[node name="Text" type="Label" parent="Place"]
+layout_mode = 2
+theme_type_variation = &"MinimapPlaceText"

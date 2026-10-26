@@ -12,4 +12,7 @@
     <ProjectReference Include="..\Top.Conversion.Gltf\Top.Conversion.Gltf.csproj" />
     <ProjectReference Include="..\Top.Legacy.Tables\Top.Legacy.Tables.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" />
+  </ItemGroup>
 </Project>

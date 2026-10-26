@@ -2,6 +2,7 @@ using Godot;
 using NUnit.Framework;
 using Top.Client.Features.Maps;
 using Top.Contracts.Assets.Maps;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Client.Tests.Features.Maps;
 
@@ -32,11 +33,12 @@ public class MapGridTests
         map.Chunks[0, 0] = ChunkWithHeight(5f);
 
         var grid = WrittenMap.Read(map);
-        var cell = ChunkSize * MapGrid.CellsPerTile;
+        var cell = ChunkSize * MapTile.CellsPerTile;
 
-        Assert.That(grid.IsBlocked(cell, 0), Is.False);
+        Assert.That(grid.IsWalkable(cell, 0, MovementTerrain.Sea), Is.True);
+        Assert.That(grid.IsWalkable(cell, 0, MovementTerrain.Land), Is.False);
         Assert.That(grid.RegionAt(ChunkSize, 0), Is.Zero);
-        Assert.That(grid.IsBlocked(2 * cell, 0), Is.True, "a cell outside the map");
+        Assert.That(grid.IsWalkable(2 * cell, 0, MovementTerrain.Sea), Is.False, "a cell outside the map");
     }
 
     private static MapChunk ChunkWithHeight(float height)

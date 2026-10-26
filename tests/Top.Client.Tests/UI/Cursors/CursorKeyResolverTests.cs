@@ -16,9 +16,9 @@ namespace Top.Client.Tests.UI.Cursors
         [TestCase(Input.CursorShape.CanDrop, "drag")]
         [TestCase(Input.CursorShape.Move, "drag")]
         [TestCase(Input.CursorShape.Vsize, "vertical")]
-        [TestCase(Input.CursorShape.Hsize, "drag")]
-        [TestCase(Input.CursorShape.Bdiagsize, "drag")]
-        [TestCase(Input.CursorShape.Fdiagsize, "drag")]
+        [TestCase(Input.CursorShape.Hsize, "horizontal")]
+        [TestCase(Input.CursorShape.Bdiagsize, "backward-diagonal")]
+        [TestCase(Input.CursorShape.Fdiagsize, "forward-diagonal")]
         [TestCase(Input.CursorShape.Forbidden, "forbid")]
         public void A_shape_in_the_map_gives_its_key(Input.CursorShape shape, string expectedKey)
         {

@@ -1475,6 +1475,21 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void An_appear_packet_reports_the_npc_type_and_the_side()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(npcType: 7, side: 2).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.NpcType, Is.EqualTo(7));
+            Assert.That(character.Side, Is.EqualTo(2));
+        }
+
+        [Test]
         public void An_appear_packet_reports_the_move_speed_in_meters_per_second()
         {
             Subscribe<CharacterAppearedEvent>();
@@ -3639,12 +3654,12 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
-            CharacterAttribute[] attributes = null, EntityEvent entityEvent = null)
+            CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, 0, 67108867, 5, "Crab",
                 string.Empty, 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(219220, 276700), 40, 90,
-                0, false, 0, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
+                0, false, side, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
                 look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), 0,
                 Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());
             attributes ??= new[]
@@ -3655,7 +3670,7 @@ namespace Top.Client.LegacyBridge.Tests
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 350)
             };
 
-            return new CharacterBeginSee(SeenNew, actor, new NpcShow(0, 0), 0, null, null, 0, attributes, 0,
+            return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), 0, null, null, 0, attributes, 0,
                 Array.Empty<SkillState>());
         }
 

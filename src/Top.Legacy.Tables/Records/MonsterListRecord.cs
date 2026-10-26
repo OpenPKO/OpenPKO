@@ -2,7 +2,7 @@ namespace Top.Legacy.Tables.Records
 {
     public class MonsterListRecord : TableRecord
     {
-        public string Area;
+        public int Level;
         public int X;
         public int Y;
         public string MapName;

@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Maps;
+using Top.Contracts.Assets.Maps;
 using Array = Godot.Collections.Array;
 
 namespace Top.Client.Tools.Debug.MapOverlays;
 
 public abstract class ChunkMeshBuilder(MapGrid grid)
 {
-    private const float CellSize = 1f / MapGrid.CellsPerTile;
+    private const float CellSize = 1f / MapTile.CellsPerTile;
 
     protected MapGrid Grid => grid;
 
@@ -42,7 +43,7 @@ public abstract class ChunkMeshBuilder(MapGrid grid)
             Math.Min(firstTile.X + grid.ChunkSize, grid.TileCountX),
             Math.Min(firstTile.Y + grid.ChunkSize, grid.TileCountY));
 
-        return new Rect2I(firstTile * MapGrid.CellsPerTile, (tileEnd - firstTile) * MapGrid.CellsPerTile);
+        return new Rect2I(firstTile * MapTile.CellsPerTile, (tileEnd - firstTile) * MapTile.CellsPerTile);
     }
 
     protected Vector3 MeasureCornerPoint(Vector2I chunk, int cornerX, int cornerY, float lift)

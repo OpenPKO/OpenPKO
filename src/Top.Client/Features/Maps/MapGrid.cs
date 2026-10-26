@@ -4,19 +4,16 @@ using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.Rendering.Effects;
 using Top.Contracts.Assets.Maps;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Client.Features.Maps;
 
 public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDisposable
 {
-    private const byte BlockedBit = 0x80;
     private const byte SignBit = 0x40;
     private const byte LevelMask = 0x3F;
     private const float LevelStep = 0.05f;
-    private const ushort LandRegion = 0x1;
     private const ushort NotFightRegion = 0x2;
-
-    public const int CellsPerTile = 2;
 
     public const float MaximumCellHeight = LevelMask * LevelStep;
 
@@ -24,11 +21,16 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
 
     private readonly MapChunkCache _chunks = new MapChunkCache(file, chunkCacheCapacity);
 
+    private readonly Dictionary<MovementTerrain, NavigationGraph?> _navigationGraphs = [];
+
+    private byte[]? _nodes;
+
     public int TileCountX => file.Width;
     public int TileCountY => file.Height;
     public int ChunkSize => file.ChunkSize;
     public int ChunkCountX => file.ChunkCountX;
     public int ChunkCountY => file.ChunkCountY;
+    public IReadOnlyList<AreaLabel> AreaLabels => file.AreaLabels;
     public IReadOnlyList<int> ModelIds => file.ModelIds;
     public IReadOnlyList<int> EffectIds => file.EffectIds;
 
@@ -55,9 +57,11 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
         return h11 + ((1f - fx) * (h01 - h11)) + ((1f - fy) * (h10 - h11));
     }
 
-    public bool IsBlocked(int cellX, int cellY)
+    public bool IsWalkable(int cellX, int cellY, MovementTerrain terrain)
     {
-        return !TryGetCell(cellX, cellY, out var cell) || (cell & BlockedBit) != 0;
+        return cellX >= 0 && cellY >= 0
+               && TryGetTile(cellX / MapTile.CellsPerTile, cellY / MapTile.CellsPerTile, out var tile)
+               && tile.IsWalkable(cellX, cellY, terrain);
     }
 
     public float CellHeightAt(int cellX, int cellY)
@@ -74,7 +78,7 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
 
     public float GroundHeightAt(float mapX, float mapY)
     {
-        return CellHeightAt((int)(mapX * CellsPerTile), (int)(mapY * CellsPerTile));
+        return CellHeightAt((int)(mapX * MapTile.CellsPerTile), (int)(mapY * MapTile.CellsPerTile));
     }
 
     public Vector3 GroundPointAt(Vector2 mapPoint)
@@ -89,7 +93,7 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
 
     public bool IsLandAt(int tileX, int tileY)
     {
-        return (RegionAt(tileX, tileY) & LandRegion) != 0;
+        return (RegionAt(tileX, tileY) & MapTile.LandRegion) != 0;
     }
 
     public bool IsSafeAreaAt(int tileX, int tileY)
@@ -126,6 +130,39 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
     public MapChunk? FindChunk(int chunkX, int chunkY)
     {
         return TryGetChunk(chunkX, chunkY, out var chunk) ? chunk : null;
+    }
+
+    public NavigationGraph? FindNavigationGraph(MovementTerrain terrain)
+    {
+        if (!_navigationGraphs.TryGetValue(terrain, out var graph))
+        {
+            graph = file.ReadNavigationGraph(terrain);
+            _navigationGraphs[terrain] = graph;
+        }
+
+        return graph;
+    }
+
+    public int? FindNavigationNode(Vector2I cell, MovementTerrain terrain)
+    {
+        if (FindNavigationGraph(terrain) is not { } graph || !IsWalkable(cell.X, cell.Y, terrain))
+        {
+            return null;
+        }
+
+        var cellsAcross = ChunkSize * MapTile.CellsPerTile;
+        var chunk = cell / cellsAcross;
+
+        _nodes ??= new byte[cellsAcross * cellsAcross];
+
+        NavigationGraphBuilder.LabelNodes(FindChunk(chunk.X, chunk.Y), chunk.X, chunk.Y, ChunkSize, TileCountX,
+            TileCountY, terrain, _nodes);
+
+        var node = _nodes[((cell.Y % cellsAcross) * cellsAcross) + (cell.X % cellsAcross)];
+
+        return node == NavigationGraphBuilder.NoNode
+            ? null
+            : graph.FindFirstNode((chunk.Y * ChunkCountX) + chunk.X) + node;
     }
 
     public IReadOnlyList<MapPlacement> PlacementsAt(int chunkX, int chunkY)
@@ -175,14 +212,12 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
     {
         cell = 0;
 
-        if (cellX < 0 || cellY < 0 || !TryGetTile(cellX / 2, cellY / 2, out var tile))
+        if (cellX < 0 || cellY < 0 || !TryGetTile(cellX / MapTile.CellsPerTile, cellY / MapTile.CellsPerTile, out var tile))
         {
             return false;
         }
 
-        cell = cellX % 2 == 0
-            ? (cellY % 2 == 0 ? tile.Cell00 : tile.Cell01)
-            : (cellY % 2 == 0 ? tile.Cell10 : tile.Cell11);
+        cell = tile.CellAt(cellX, cellY);
 
         return true;
     }

@@ -16,6 +16,7 @@ using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Maps;
+using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
@@ -58,9 +59,15 @@ public partial class WorldScene : Node
 
     private static readonly StringName QuestLogAction = "quest_log";
 
+    private static readonly StringName MapAction = "map";
+
+    private static readonly StringName NpcListAction = "npc_list";
+
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
     private readonly List<IDisposable> _subscriptions = [];
+
+    private readonly List<MapCharacter> _mapCharacters = [];
 
     private readonly InputGate _inputGate = new InputGate();
 
@@ -96,6 +103,12 @@ public partial class WorldScene : Node
 
     private AreaTable _areaTable = null!;
 
+    private NpcTable _npcTable = null!;
+
+    private SpawnAreaTable _spawnAreaTable = null!;
+
+    private MonsterListTable _monsterListTable = null!;
+
     private SceneEventTable _sceneEventTable = null!;
 
     private Session _session = null!;
@@ -112,6 +125,8 @@ public partial class WorldScene : Node
 
     private Localizer _localizer = null!;
 
+    private ClientSettings _settings = null!;
+
     private FloatingOrigin _floatingOrigin = null!;
 
     private CharacterRegistry _characterRegistry = null!;
@@ -127,6 +142,8 @@ public partial class WorldScene : Node
     private IReadOnlyList<CharacterState> _ownBoats = [];
 
     private PredictedMotion? _predictedMotion;
+
+    private Navigator? _navigator;
 
     private Walkability? _walkability;
 
@@ -178,7 +195,8 @@ public partial class WorldScene : Node
     public EffectLibrary EffectLibrary => _content.EffectLibrary;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
-        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer)
+        SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer,
+        ClientSettings settings)
     {
         _session = session;
         _connection = connection;
@@ -187,6 +205,7 @@ public partial class WorldScene : Node
         _payload = payload;
         _worldCursorService = worldCursorService;
         _localizer = localizer;
+        _settings = settings;
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
 
@@ -274,9 +293,11 @@ public partial class WorldScene : Node
         Hud.NpcDialogQuestPageConfirmed += () => RunNpcDialogStep(_npcDialog.ConfirmQuestPage());
         Hud.QuestSelected += SelectQuest;
         Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
+        Hud.QuestLinkClicked += FollowQuestLink;
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
         Hud.LaunchBoatSelected += LaunchBoat;
+        Hud.MapClicked += WalkToMapPoint;
 
         PlayerDied += ShowDeathPrompt;
 
@@ -320,6 +341,18 @@ public partial class WorldScene : Node
 
             Hud.ToggleQuestWindow();
         }
+        else if (inputEvent.IsActionPressed(MapAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            Hud.ToggleMap();
+        }
+        else if (inputEvent.IsActionPressed(NpcListAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            Hud.ToggleNpcList();
+        }
     }
 
     public override void _Process(double delta)
@@ -329,8 +362,13 @@ public partial class WorldScene : Node
             var mainCharacter = _predictedMotion.Character;
 
             _predictedMotion.Process(delta);
+            UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
             _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
+
+            Hud.UpdateMapPlayer(new MapPlayer(mainCharacter.Motion.MapPosition, mainCharacter.Motion.Yaw,
+                    _player.State.TeamLeaderId, _player.State.Side, _player.State.Level), FindMapCharacters(mainCharacter),
+                _navigator.Target ?? _predictedMotion.WalkTarget);
 
             CloseNpcDialogByDistance();
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
@@ -486,6 +524,7 @@ public partial class WorldScene : Node
         Camera.Unfollow();
 
         _predictedMotion = null;
+        _navigator = null;
         _walkability = null;
         _player = null;
         _boat = null;
@@ -521,8 +560,10 @@ public partial class WorldScene : Node
         _areaTable = await tableReader.ReadAreas(cancellationToken);
         _sceneEventTable = await tableReader.ReadSceneEvents(cancellationToken);
         var questTable = await tableReader.ReadQuests(cancellationToken);
-        _linkPlaces = new LinkPlaceLookup(await tableReader.ReadMaps(cancellationToken),
-            await tableReader.ReadNpcs(cancellationToken), _areaTable);
+        _npcTable = await tableReader.ReadNpcs(cancellationToken);
+        _spawnAreaTable = await tableReader.ReadSpawnAreas(cancellationToken);
+        _monsterListTable = await tableReader.ReadMonsterList(cancellationToken);
+        _linkPlaces = new LinkPlaceLookup(await tableReader.ReadMaps(cancellationToken), _npcTable, _areaTable);
 
         var jobTable = await tableReader.ReadJobs(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await tableReader.ReadItemTypes(cancellationToken),
@@ -530,7 +571,8 @@ public partial class WorldScene : Node
             _gemTable, jobTable, _characterTable);
 
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
-            _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _localizer);
+            _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _localizer,
+            _settings);
     }
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
@@ -542,11 +584,25 @@ public partial class WorldScene : Node
         var mapGrid = Map.Grid;
         var zoneLookup = CreateDestinationLookup(Map.Entry, mapGrid);
 
-        _destination = zoneLookup.FindAt(ToSpawnPoint(entered));
+        var spawnPoint = ToSpawnPoint(entered);
 
-        // TODO: Pop the Minimap badge and add the chat line on RuleChanged.
+        _destination = zoneLookup.FindAt(spawnPoint);
+
+        // TODO: Add the chat line on RuleChanged, once the client has a chat.
         _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
         _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
+
+        var source = _content.ContentRoot.Source;
+        var mapEntry = Map.Entry;
+        var mapSize = new Vector2I(mapGrid.TileCountX, mapGrid.TileCountY);
+        var images = await Task.Run(() => MapImages.Open(source, mapEntry, mapSize), cancellationToken);
+
+        Hud.ChangeMap(images, source, mapSize, zoneLookup, mapEntry.DisplayName ?? mapEntry.Name);
+        Hud.SetMapPlaces(MapAreaLabel.List(mapGrid, _areaTable),
+            _npcTable.Where(npc => npc.MapName == mapEntry.DisplayName).ToList(),
+            MapSpawnArea.List(_spawnAreaTable, _characterTable, mapEntry.Name));
+        Hud.SetNpcListPlaces(mapEntry.DisplayName ?? mapEntry.Name, MapListRow.ListNpcs(_npcTable, mapEntry.DisplayName),
+            MapListRow.ListMonsters(_monsterListTable, mapEntry.DisplayName));
 
         Nameplates.Setup(Camera, _inputGate);
 
@@ -655,7 +711,10 @@ public partial class WorldScene : Node
         var walkability = new Walkability(Map.Grid, mainCharacter.State.ControlType,
             mainCharacter.Entry.Movement.Terrain);
 
-        _predictedMotion = new PredictedMotion(mainCharacter, _connection, new Pathfinder(walkability));
+        var pathfinder = new Pathfinder(walkability);
+
+        _predictedMotion = new PredictedMotion(mainCharacter, _connection, pathfinder);
+        _navigator = new Navigator(Map.Grid, mainCharacter.Entry.Movement.Terrain, pathfinder);
         _walkability = walkability;
 
         if (preMoveTime is { } seconds)
@@ -1330,6 +1389,7 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
         {
+            StopNavigator();
             _sceneEventRequest.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
                 ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
@@ -1343,6 +1403,7 @@ public partial class WorldScene : Node
             return;
         }
 
+        StopNavigator();
         _npcDialogRequest.Cancel();
 
         var mainCharacter = _predictedMotion.Character;
@@ -1375,8 +1436,35 @@ public partial class WorldScene : Node
         }
     }
 
+    private void WalkToMapPoint(Vector2 mapPoint)
+    {
+        if (!IsStandingInWorld() || _inputGate.IsBlocked)
+        {
+            return;
+        }
+
+        StartNavigator(mapPoint);
+    }
+
+    private IReadOnlyList<MapCharacter> FindMapCharacters(Character mainCharacter)
+    {
+        _mapCharacters.Clear();
+
+        foreach (var character in _characterRegistry.Characters)
+        {
+            if (character != mainCharacter && character != _player && character.IsInsideTree())
+            {
+                _mapCharacters.Add(new MapCharacter(character.State, character.Motion.MapPosition,
+                    _sceneEventRegistry.TryGetById(character.State.WorldId, out _)));
+            }
+        }
+
+        return _mapCharacters;
+    }
+
     private void CancelWalkRequests()
     {
+        StopNavigator();
         _npcDialogRequest.Cancel();
         _sceneEventRequest.Cancel();
     }
@@ -1488,6 +1576,9 @@ public partial class WorldScene : Node
         if (IsStandingInWorld())
         {
             Hud.SetQuestLog(_questLog);
+            Hud.SetQuestPoints(_linkPlaces.ListQuestPoints(_questLog.Quests, Map.Entry.DisplayName, FindAreaIdAt)
+                .Select(ToMapPoint)
+                .ToList());
         }
     }
 
@@ -1554,11 +1645,96 @@ public partial class WorldScene : Node
             Hud.ConfirmNpcDialogAddress(address);
         }
 
+        if (step.IsTargetOnOtherMap)
+        {
+            ShowTargetOnOtherMap();
+        }
+
         if (step.WalkTarget is { } walkTarget)
         {
-            _npcDialogRequest.Cancel();
-            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+            StartNavigator(ToMapPoint(walkTarget));
         }
+    }
+
+    private void FollowQuestLink(int partIndex)
+    {
+        if (!IsStandingInWorld() || _questLog.FollowLink(partIndex) is not { Point: { } point } link)
+        {
+            return;
+        }
+
+        if (_linkPlaces.IsOnMap(link, Map.Entry.DisplayName, FindAreaIdAt))
+        {
+            StartNavigator(ToMapPoint(point));
+        }
+        else
+        {
+            ShowTargetOnOtherMap();
+        }
+    }
+
+    private void ShowTargetOnOtherMap()
+    {
+        StopWalk();
+        Log.Info($"the navigator did not start, because the link target is not on {Map.Entry.DisplayName}");
+        Hud.ShowNotice(_localizer.Text("navigation.target-on-other-map"));
+    }
+
+    private void StartNavigator(Vector2 target)
+    {
+        StopWalk();
+
+        var position = _predictedMotion!.Character.Motion.MapPosition;
+
+        if (!_navigator!.TryStart(position, target))
+        {
+            Log.Info($"the navigator found no route from {position} to {target} on {Map.Entry.DisplayName}");
+            Hud.ShowNotice(_localizer.Text("navigation.no-route"));
+
+            return;
+        }
+
+        PlayerController.ClickMarker.PinAt(Map.Grid.GroundPointAt(_navigator.Target!.Value));
+    }
+
+    private void UpdateNavigator(Vector2 position, double delta)
+    {
+        var isNavigating = _navigator!.Target != null;
+        var step = _navigator.Update(position, _predictedMotion!.IsMoving, TimeSpan.FromSeconds(delta));
+
+        if (step.Waypoint is { } waypoint)
+        {
+            _predictedMotion!.MoveToReachable(waypoint);
+        }
+
+        if (step.IsStuck)
+        {
+            Log.Info($"the navigator stopped, because {_predictedMotion!.Character.State.Name} did not move at "
+                     + $"{position}");
+            Hud.ShowNotice(_localizer.Text("navigation.stuck"));
+        }
+
+        if (isNavigating && _navigator.Target == null)
+        {
+            PlayerController.ClickMarker.Hide();
+        }
+    }
+
+    private void StopWalk()
+    {
+        CancelWalkRequests();
+        _predictedMotion!.Stop();
+    }
+
+    private void StopNavigator()
+    {
+        if (_navigator?.Target == null)
+        {
+            return;
+        }
+
+        _navigator.Stop();
+        PlayerController.ClickMarker.Hide();
     }
 
     private void RunNpcDialogRequestStep(NpcDialogRequestStep step)
@@ -1609,10 +1785,10 @@ public partial class WorldScene : Node
         return new Vector2(contractPoint.X, contractPoint.Y);
     }
 
-    [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion))]
+    [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion), nameof(_navigator))]
     private bool IsStandingInWorld()
     {
-        return _player != null && _predictedMotion != null;
+        return _player != null && _predictedMotion != null && _navigator != null;
     }
 
     private void UpdateHudVisibility()
@@ -1648,6 +1824,14 @@ public partial class WorldScene : Node
         else if (Hud.IsNpcDialogOpen)
         {
             CloseNpcDialog();
+        }
+        else if (Hud.IsMapOpen)
+        {
+            Hud.CloseMap();
+        }
+        else if (Hud.IsNpcListOpen)
+        {
+            Hud.CloseNpcList();
         }
         else if (Hud.IsLaunchListOpen)
         {

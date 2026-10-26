@@ -128,6 +128,7 @@ public partial class Nameplate : Control
     public void MoveTo(Vector2 point, int zIndex)
     {
         Position = point;
+        RenderingServer.CanvasItemSetTransform(GetCanvasItem(), new Transform2D(0f, point));
 
         if (zIndex != _zIndex)
         {
@@ -143,17 +144,17 @@ public partial class Nameplate : Control
         ShowOnScreen(false);
     }
 
-    private static StringName? SelectLevelColor(int difference)
+    public static LevelColor SelectLevelColor(int difference)
     {
         return difference switch
         {
-            >= HighestLevelDifference => NameplateStyle.LevelHighestName,
-            >= HigherLevelDifference => NameplateStyle.LevelHigherName,
-            >= HighLevelDifference => NameplateStyle.LevelHighName,
-            >= EvenLevelDifference => null,
-            >= LowLevelDifference => NameplateStyle.LevelLowName,
-            >= LowerLevelDifference => NameplateStyle.LevelLowerName,
-            _ => NameplateStyle.LevelLowestName
+            >= HighestLevelDifference => LevelColor.Highest,
+            >= HigherLevelDifference => LevelColor.Higher,
+            >= HighLevelDifference => LevelColor.High,
+            >= EvenLevelDifference => LevelColor.Even,
+            >= LowLevelDifference => LevelColor.Low,
+            >= LowerLevelDifference => LevelColor.Lower,
+            _ => LevelColor.Lowest
         };
     }
 
@@ -204,7 +205,8 @@ public partial class Nameplate : Control
         {
             NameplateRelation.Team => NameplateStyle.TeamName,
             NameplateRelation.Npc => NameplateStyle.NpcName,
-            NameplateRelation.Monster => SelectLevelColor(_character.Level - _rule.Player.Level),
+            NameplateRelation.Monster =>
+                NameplateStyle.FindLevelColorName(SelectLevelColor(_character.Level - _rule.Player.Level)),
             _ => null
         };
     }

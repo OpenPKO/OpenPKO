@@ -680,6 +680,46 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void The_label_point_of_an_area_is_the_centre_of_the_land_tiles_of_its_largest_connected_part()
+        {
+            const short land = 0x1;
+            var terrain = LegacyMaps.Terrain(LegacyMaps.NewFormat, 64, 64);
+            terrain.Sections[0] = LegacyMaps.Section(index =>
+            {
+                var tile = LegacyMaps.Tile();
+                var x = index % LegacyMaps.SectionSize;
+                var y = index / LegacyMaps.SectionSize;
+
+                if ((x <= 2 && y <= 2) || (x is >= 5 and <= 6 && y >= 5))
+                {
+                    tile.Island = 1;
+                    tile.Region = land;
+                }
+                else if (x == 4 && y == 0)
+                {
+                    tile.Island = 2;
+                    tile.Region = land;
+                }
+                else if (x == 7)
+                {
+                    tile.Island = 3;
+                }
+
+                return tile;
+            });
+
+            _client.AddMap("isles", terrain);
+
+            Converter().ConvertAll().ToList();
+
+            Assert.That(Read("isles").AreaLabels, Is.EqualTo(new[]
+            {
+                new Converted.AreaLabel(1, 1, 1),
+                new Converted.AreaLabel(2, 4, 0),
+            }), "the small part of area 1 gets no label, and area 3 has no land tile");
+        }
+
+        [Test]
         public void The_id_lists_hold_each_model_effect_and_terrain_id_the_map_keeps_one_time()
         {
             var terrain = LegacyMaps.Terrain(LegacyMaps.NewFormat, 128, 64);

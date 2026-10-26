@@ -1,0 +1,269 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Maps/Views/MapWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="Script" path="res://Features/Maps/Views/MapMarkerLayer.cs" id="3_markers"]
+[ext_resource type="Texture2D" path="res://Features/Maps/Views/Assets/MapMarkerRoles.png" id="4_roles"]
+[ext_resource type="Script" path="res://Features/Maps/Views/MapAreaLabelLayer.cs" id="5_labels"]
+
+[node name="MapWindow" node_paths=PackedStringArray("CloseButton", "Map", "Images", "Markers", "AreaLabels", "Tip", "TipTitle", "TipText", "TipHeading", "TipMonsters", "Coordinates", "CoordinatesText", "ZoomOutButton", "ZoomInButton", "LayersButton", "Layers", "AreaNamesCheckBox", "FarNpcsCheckBox", "MonsterAreasCheckBox", "RightEdge", "BottomEdge", "Corner") instance=ExtResource("2_frame")]
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Map = NodePath("Layout/Body/Map")
+Images = NodePath("Layout/Body/Map/Images")
+Markers = NodePath("Layout/Body/Map/Markers")
+AreaLabels = NodePath("Layout/Body/Map/AreaLabels")
+Tip = NodePath("Layout/Body/Map/Tip")
+TipTitle = NodePath("Layout/Body/Map/Tip/Rows/Title")
+TipText = NodePath("Layout/Body/Map/Tip/Rows/Text")
+TipHeading = NodePath("Layout/Body/Map/Tip/Rows/Heading")
+TipMonsters = NodePath("Layout/Body/Map/Tip/Rows/Monsters")
+Coordinates = NodePath("Layout/Body/Map/Coordinates")
+CoordinatesText = NodePath("Layout/Body/Map/Coordinates/Text")
+ZoomOutButton = NodePath("Layout/Body/Map/Zoom/Out")
+ZoomInButton = NodePath("Layout/Body/Map/Zoom/In")
+LayersButton = NodePath("Layout/Body/Map/LayersButton")
+Layers = NodePath("Layout/Body/Map/Layers")
+AreaNamesCheckBox = NodePath("Layout/Body/Map/Layers/Rows/AreaNames")
+FarNpcsCheckBox = NodePath("Layout/Body/Map/Layers/Rows/FarNpcs")
+MonsterAreasCheckBox = NodePath("Layout/Body/Map/Layers/Rows/MonsterAreas")
+RightEdge = NodePath("Layout/Body/Map/RightEdge")
+BottomEdge = NodePath("Layout/Body/Map/BottomEdge")
+Corner = NodePath("Layout/Body/Map/Corner")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Map"
+metadata/text_key = "big-map.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Map" type="Panel" parent="Layout/Body"]
+clip_children = 2
+texture_filter = 4
+custom_minimum_size = Vector2(960, 660)
+layout_mode = 2
+theme_type_variation = &"MapWindowMap"
+
+[node name="Images" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Markers" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MapMarkerLayer"
+script = ExtResource("3_markers")
+RoleTiles = ExtResource("4_roles")
+
+[node name="AreaLabels" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MapWindowAreaLabels"
+script = ExtResource("5_labels")
+
+[node name="Tip" type="PanelContainer" parent="Layout/Body/Map"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"MapWindowTip"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Map/Tip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Layout/Body/Map/Tip/Rows"]
+layout_mode = 2
+theme_type_variation = &"MapWindowTipTitle"
+
+[node name="Text" type="Label" parent="Layout/Body/Map/Tip/Rows"]
+layout_mode = 2
+theme_type_variation = &"MapWindowTipText"
+
+[node name="Heading" type="Label" parent="Layout/Body/Map/Tip/Rows"]
+layout_mode = 2
+theme_type_variation = &"MapWindowTipHeading"
+text = "Monsters"
+metadata/text_key = "big-map.monsters"
+
+[node name="Monsters" type="VBoxContainer" parent="Layout/Body/Map/Tip/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Coordinates" type="PanelContainer" parent="Layout/Body/Map"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MapWindowPlate"
+
+[node name="Text" type="Label" parent="Layout/Body/Map/Coordinates"]
+layout_mode = 2
+theme_type_variation = &"MapWindowPlateText"
+text = "0, 0"
+
+[node name="Zoom" type="HBoxContainer" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Out" type="Button" parent="Layout/Body/Map/Zoom"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MapWindowZoomButton"
+text = "−"
+metadata/tooltip_key = "big-map.zoom-out"
+
+[node name="In" type="Button" parent="Layout/Body/Map/Zoom"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MapWindowZoomButton"
+text = "+"
+metadata/tooltip_key = "big-map.zoom-in"
+
+[node name="LayersButton" type="Button" parent="Layout/Body/Map"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -38.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 38.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"MapWindowLayersButton"
+icon_alignment = 1
+metadata/tooltip_key = "big-map.layers"
+
+[node name="Layers" type="PanelContainer" parent="Layout/Body/Map"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 50.0
+offset_right = -14.0
+offset_bottom = 50.0
+grow_horizontal = 0
+theme_type_variation = &"MapWindowLayers"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Map/Layers"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Heading" type="Label" parent="Layout/Body/Map/Layers/Rows"]
+layout_mode = 2
+theme_type_variation = &"MapWindowLayersHeading"
+text = "Show on map"
+metadata/text_key = "big-map.layers-heading"
+
+[node name="AreaNames" type="CheckBox" parent="Layout/Body/Map/Layers/Rows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MapWindowLayerCheckBox"
+text = "Area names"
+metadata/text_key = "big-map.area-names"
+
+[node name="FarNpcs" type="CheckBox" parent="Layout/Body/Map/Layers/Rows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MapWindowLayerCheckBox"
+text = "Far NPCs"
+metadata/text_key = "big-map.all-npcs"
+
+[node name="MonsterAreas" type="CheckBox" parent="Layout/Body/Map/Layers/Rows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"MapWindowLayerCheckBox"
+text = "Monster areas"
+metadata/text_key = "big-map.monster-areas"
+
+[node name="RightEdge" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_default_cursor_shape = 10
+
+[node name="BottomEdge" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_default_cursor_shape = 9
+
+[node name="Corner" type="Control" parent="Layout/Body/Map"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_default_cursor_shape = 12

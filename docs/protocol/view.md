@@ -130,8 +130,8 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
 - The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Handle, Motto,
-  Icon, StallName, Radius, IsPlayer, Side, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body,
-  Cannon and Equipment.
+  Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body,
+  Cannon and Equipment. Side goes to `CharacterState.Side`.
 - **Login at sea:** `WorldScene.PlaceLaunchedBoat` makes the player's character from `Actor` and takes it out of the
   tree. Then it makes the boat in `Boats` that matches `MainCharacterId`, and the movement and the camera bind to the
   boat. The loading screen and the zone use the boat position.
@@ -190,7 +190,8 @@ The server sends it only to the character that the player controls (`Character.c
 ### Our handling
 
 `CharacterBeginSeeDecoder` (`Play/CharacterBeginSeeDecoder.cs`) returns
-`CharacterAppearedEvent(ToCharacterState(Actor, Attributes), (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
+`CharacterAppearedEvent(ToCharacterState(Actor, Attributes) with { NpcType = NpcShow.NpcType }, (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
+`Actor.Side` goes to `CharacterState.Side`.
 
 The subscriber is `WorldScene.AddSeenCharacter`:
 
@@ -202,6 +203,8 @@ The subscriber is `WorldScene.AddSeenCharacter`:
 - **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
   `Add(state, player)`, which builds a model with a nameplate and a `FollowedMotion`. A scene event on the character
   (a dock) adds a scene event spot (see [EntityEvent (345)](actions.md#entityevent-345)).
+- The minimap reads `NpcType` for the role tile of an NPC (type 0 and types above 15 show tile 10) and `Side` for
+  the side colours of players in a side fight (`MapViewModel.PlaceMarkers`).
 - The nameplate of a boat shows the guild, the owner name in the relation color, a durability bar and the boat name.
   The owner name is `CharacterState.OwnerName`.
 - Events that arrive while the map loads wait in the queue: `PauseDrain` at `CharacterSelectScreen.cs:506`,
@@ -217,7 +220,8 @@ Server bytes of a switch BeginSee of a launched boat and of a docked player's ch
   other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
 - A sea login sends no BeginSee of the own boat. The client makes it from EnterMap.
-- Read and dropped (each has a TODO): NpcShow, PoseState, Lean, Seat, AttributeType, ServerTime, SkillStates.
+- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), PoseState, Lean, Seat, AttributeType,
+  ServerTime, SkillStates.
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
   event. A monster sends no Mana, MaxMana or Job, so the
   mapper sets them to 0. ASPD is dropped.

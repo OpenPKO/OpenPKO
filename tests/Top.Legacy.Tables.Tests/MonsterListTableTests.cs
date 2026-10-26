@@ -15,7 +15,7 @@ namespace Top.Legacy.Tables.Tests
             var record = table[1];
 
             Assert.That(record.Name, Is.EqualTo("Mystic Shrub"));
-            Assert.That(record.Area, Is.EqualTo("1"));
+            Assert.That(record.Level, Is.EqualTo(1));
             Assert.That(record.X, Is.EqualTo(2092));
             Assert.That(record.Y, Is.EqualTo(2654));
             Assert.That(record.MapName, Is.EqualTo("Ascaron"));

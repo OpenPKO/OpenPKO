@@ -210,7 +210,8 @@ public class CharacterSelectSceneTests
     private SceneRouter CreateRouter(ServerContent content)
     {
         return new SceneRouter(_tree, _serverStore, _session, _connection, content,
-            new WorldCursorService(new CursorSkin()), new Localizer("en"));
+            new WorldCursorService(new CursorSkin()), new Localizer("en"),
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
     }
 
     private static CharacterSlot CreateSlot(int typeId)

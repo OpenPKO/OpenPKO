@@ -45,6 +45,8 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<GemHintScript> _gemHints;
         private readonly Lazy<Table<MusicInfoRecord>> _music;
         private readonly Lazy<Table<NpcListRecord>> _npcs;
+        private readonly Lazy<Table<MonsterInfoRecord>> _spawnAreas;
+        private readonly Lazy<Table<MonsterListRecord>> _monsterList;
         private readonly Lazy<MissionInfoScript> _questNames;
         private readonly Lazy<Table<ObjectEventRecord>> _sceneEvents;
         private readonly Lazy<Table<SceneEffectInfoRecord>> _effects;
@@ -75,6 +77,8 @@ namespace Top.Conversion.Pipeline
             _gemHints = Deferred(() => Read(settings.Source.GemHints, GemHintScript.Read));
             _music = Deferred(() => ReadTable<MusicInfoRecord>(settings.Source.Table("musicinfo.txt")));
             _npcs = Deferred(() => ReadTable<NpcListRecord>(settings.Source.Table("npclist.txt")));
+            _spawnAreas = Deferred(() => ReadTable<MonsterInfoRecord>(settings.Source.Table("monsterinfo.txt")));
+            _monsterList = Deferred(() => ReadTable<MonsterListRecord>(settings.Source.Table("monsterlist.txt")));
             _questNames = Deferred(() => Read(settings.Source.QuestNames, MissionInfoScript.Read));
             _sceneEvents = Deferred(() => ReadTable<ObjectEventRecord>(settings.Source.Table("objevent.txt")));
             _effects = Deferred(() => ReadTable<SceneEffectInfoRecord>(settings.Source.Table("sceneffectinfo.txt")));
@@ -103,7 +107,8 @@ namespace Top.Conversion.Pipeline
             Table<SceneEffectInfoRecord> effects = null, Table<ItemRefineInfoRecord> refines = null,
             Table<ItemRefineEffectInfoRecord> refineEffects = null, ItemLitTable itemLights = null,
             Table<MagicSingleInfoRecord> projectiles = null, Table<MagicGroupInfoRecord> projectileGroups = null,
-            Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null)
+            Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null,
+            Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -121,6 +126,8 @@ namespace Top.Conversion.Pipeline
             _gemHints = Ready(gemHints);
             _music = Ready(music);
             _npcs = Ready(npcs);
+            _spawnAreas = Ready(spawnAreas);
+            _monsterList = Ready(monsterList);
             _questNames = Ready(quests);
             _sceneEvents = Ready(sceneEvents);
             _effects = Ready(effects);
@@ -164,6 +171,10 @@ namespace Top.Conversion.Pipeline
 
         public Table<MusicInfoRecord> Music => _music.Value;
         public Table<NpcListRecord> Npcs => _npcs.Value;
+
+        public Table<MonsterInfoRecord> SpawnAreas => _spawnAreas.Value;
+
+        public Table<MonsterListRecord> MonsterList => _monsterList.Value;
 
         public MissionInfoScript QuestNames => _questNames.Value;
 

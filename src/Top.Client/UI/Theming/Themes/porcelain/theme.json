@@ -25,6 +25,7 @@
 	"ink": "#142536",
 	"item-cell.border": "{border.normal}",
 	"item-cell.slot-icon": "alpha({ink}, 0.26)",
+	"map-marker.player": "#dc5646",
 	"modal.shadow": "alpha({shadow}, 0.2)",
 	"raised.shadow": "alpha({shadow}, 0.08)",
 	"scrim": "alpha({shadow}, 0.45)",

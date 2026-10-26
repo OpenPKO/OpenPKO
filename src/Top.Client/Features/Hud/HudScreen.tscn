@@ -14,8 +14,11 @@
 [ext_resource type="PackedScene" path="res://Features/Respawn/DeathWindow.tscn" id="12_death_window"]
 [ext_resource type="PackedScene" path="res://Features/Boats/LaunchListWindow.tscn" id="13_launch_list_window"]
 [ext_resource type="PackedScene" path="res://Features/Hud/BoatFrame.tscn" id="14_boat_frame"]
+[ext_resource type="PackedScene" path="res://Features/Maps/Views/Minimap.tscn" id="15_minimap"]
+[ext_resource type="PackedScene" path="res://Features/Maps/Views/MapWindow.tscn" id="16_map_window"]
+[ext_resource type="PackedScene" path="res://Features/Maps/Views/NpcListWindow.tscn" id="17_npc_list_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "DeathWindow", "LaunchListWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "DeathWindow", "LaunchListWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,6 +43,9 @@ QuestLogButton = NodePath("QuestLogButton")
 QuestCards = NodePath("QuestCards")
 QuestCardScene = ExtResource("10_quest_card")
 ZoneBanner = NodePath("ZoneBanner")
+Minimap = NodePath("Minimap")
+MapWindow = NodePath("MapWindow")
+NpcListWindow = NodePath("NpcListWindow")
 DeathWindow = NodePath("DeathWindow")
 LaunchListWindow = NodePath("LaunchListWindow")
 Toast = NodePath("Toast")
@@ -110,6 +116,17 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
+[node name="Minimap" parent="." instance=ExtResource("15_minimap")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -236.0
+offset_top = 17.0
+offset_right = -23.0
+offset_bottom = 266.0
+grow_horizontal = 0
+
 [node name="QuestLogButton" type="Button" parent="."]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 1
@@ -117,9 +134,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -44.0
-offset_top = 206.0
+offset_top = 259.0
 offset_right = -16.0
-offset_bottom = 234.0
+offset_bottom = 287.0
 grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"IconButton"
@@ -132,9 +149,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -296.0
-offset_top = 240.0
+offset_top = 293.0
 offset_right = -16.0
-offset_bottom = 240.0
+offset_bottom = 293.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 6
@@ -153,6 +170,18 @@ layout_mode = 0
 visible = false
 layout_mode = 0
 offset_left = 320.0
+offset_top = 160.0
+
+[node name="MapWindow" parent="." instance=ExtResource("16_map_window")]
+visible = false
+layout_mode = 0
+offset_left = 479.0
+offset_top = 189.0
+
+[node name="NpcListWindow" parent="." instance=ExtResource("17_npc_list_window")]
+visible = false
+layout_mode = 0
+offset_left = 240.0
 offset_top = 160.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]

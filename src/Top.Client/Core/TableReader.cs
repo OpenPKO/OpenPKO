@@ -51,6 +51,18 @@ public class TableReader(IContentSource contentSource)
             entries => new NpcTable(entries), cancellationToken, isOptional: true);
     }
 
+    public Task<MonsterListTable> ReadMonsterList(CancellationToken cancellationToken = default)
+    {
+        return Resolve<MonsterListEntry, MonsterListTable>(MonsterListTable.Path,
+            entries => new MonsterListTable(entries), cancellationToken, isOptional: true);
+    }
+
+    public Task<SpawnAreaTable> ReadSpawnAreas(CancellationToken cancellationToken = default)
+    {
+        return Resolve<SpawnAreaEntry, SpawnAreaTable>(SpawnAreaTable.Path,
+            entries => new SpawnAreaTable(entries), cancellationToken, isOptional: true);
+    }
+
     public Task<QuestTable> ReadQuests(CancellationToken cancellationToken = default)
     {
         return Resolve<QuestEntry, QuestTable>(QuestTable.Path,

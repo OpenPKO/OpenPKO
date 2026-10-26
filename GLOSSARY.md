@@ -169,6 +169,31 @@ The return of a dead player to life, at a place the player or the server selects
 town of the map. The server applies it when the wither time ends, as a map entry.
 _Avoid_: relive (only the legacy name of the packets)
 
+**Navigation node**:
+A connected group of walkable cells in one chunk, for one movement terrain: land or sea. The navigation nodes of a
+chunk are numbered in the row order of their first cell. An empty chunk is one sea navigation node.
+_Avoid_: region, island, area
+
+**Navigation graph**:
+The graph of all navigation nodes of a map for one movement terrain. An edge joins two navigation nodes of adjacent
+chunks that touch across the chunk border. Each map file holds a land graph and a sea graph.
+_Avoid_: navmesh, route graph
+
+**Navigator**:
+The client part that walks the player to a far target on the same map, in legs. A path on the navigation graph gives
+the chunks that the route goes through. The pathfinder searches each leg in its window.
+_Avoid_: auto walk, auto path, route
+
+**Leg**:
+The walk of the navigator from one waypoint to the next. The first leg starts at the player position. The pathfinder
+searches each leg as a reachable move.
+_Avoid_: hop, segment
+
+**Waypoint**:
+The target of one leg of the navigator: a crossing cell between two navigation nodes on the route, or the final
+target.
+_Avoid_: hop
+
 ## Boats
 
 **Own boat**:

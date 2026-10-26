@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Maps/Views/NpcListRow.cs" id="1_row"]
+[ext_resource type="Script" path="res://Features/Maps/Views/MapMarkerLayer.cs" id="2_markers"]
+[ext_resource type="Texture2D" path="res://Features/Maps/Views/Assets/MapMarkerRoles.png" id="3_roles"]
+
+[node name="NpcListRow" type="Button" node_paths=PackedStringArray("Marker", "LevelLabel", "TitleLabel", "DetailLabel", "CoordinatesLabel")]
+custom_minimum_size = Vector2(0, 36)
+focus_mode = 0
+theme_type_variation = &"NpcListRow"
+script = ExtResource("1_row")
+Marker = NodePath("Layout/Marker")
+LevelLabel = NodePath("Layout/Level")
+TitleLabel = NodePath("Layout/Title")
+DetailLabel = NodePath("Layout/Detail")
+CoordinatesLabel = NodePath("Layout/Coordinates")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Marker" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"MapMarkerLayer"
+script = ExtResource("2_markers")
+RoleTiles = ExtResource("3_roles")
+
+[node name="Level" type="Label" parent="Layout"]
+visible = false
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_type_variation = &"NpcListRowLevel"
+text = "Lv 5"
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NpcListRowTitle"
+text = "Goldie"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Detail" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"NpcListRowDetail"
+text = "Blacksmith"
+vertical_alignment = 1
+uppercase = true
+
+[node name="Coordinates" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"NpcListRowCoordinates"
+text = "2193, 2706"
+vertical_alignment = 1

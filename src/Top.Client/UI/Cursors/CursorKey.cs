@@ -14,6 +14,12 @@ public class CursorKey(string name, CursorKey? fallback = null)
 
     public static readonly CursorKey Vertical = new("vertical");
 
+    public static readonly CursorKey Horizontal = new("horizontal");
+
+    public static readonly CursorKey ForwardDiagonal = new("forward-diagonal");
+
+    public static readonly CursorKey BackwardDiagonal = new("backward-diagonal");
+
     public static readonly CursorKey Wait = new("wait");
 
     public static readonly CursorKey Forbid = new("forbid");
@@ -47,7 +53,8 @@ public class CursorKey(string name, CursorKey? fallback = null)
     public static readonly IReadOnlyList<CursorKey> All =
     [
         Normal, Active, Click, Drag, Vertical, Wait, Forbid, Attack, Skill, Land,
-        Board, Pick, Camera, Chat, Player, Hide, Search, Block, Repair, Feed
+        Board, Pick, Camera, Chat, Player, Hide, Search, Block, Repair, Feed, Horizontal, ForwardDiagonal,
+        BackwardDiagonal
     ];
 
     public string Name { get; } = name;

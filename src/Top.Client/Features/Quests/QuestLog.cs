@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Top.Client.Features.NpcDialogs;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
@@ -96,6 +97,20 @@ public class QuestLog
         SelectedQuestId = questId;
 
         return new SyncQuestDetailsCommand(questId);
+    }
+
+    public MarkupPart? FollowLink(int partIndex)
+    {
+        if (SelectedQuestId is not { } questId || Find(questId)?.Details is not { } details)
+        {
+            return null;
+        }
+
+        var parts = NpcDialog.ParseServerText(details.Text);
+
+        return partIndex >= 0 && partIndex < parts.Count && LinkPlaceLookup.IsPlaceLink(parts[partIndex])
+            ? parts[partIndex]
+            : null;
     }
 
     public IReadOnlyList<QuestProgress> ApplyProgress(QuestProgressChangedEvent progress)

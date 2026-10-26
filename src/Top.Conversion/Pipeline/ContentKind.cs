@@ -24,11 +24,13 @@ namespace Top.Conversion.Pipeline
 
         public const string Map = "map";
 
+        public const string MapImage = "mapimage";
+
         public const string Cursor = "cursor";
 
         public const string Effect = "effect";
 
-        public static readonly IReadOnlyList<string> Defaults = [Character, Item, Scene, Table, Map, Effect];
+        public static readonly IReadOnlyList<string> Defaults = [Character, Item, Scene, Table, Map, MapImage, Effect];
 
         public static readonly IReadOnlyList<string> All = [..Defaults, Cursor];
     }

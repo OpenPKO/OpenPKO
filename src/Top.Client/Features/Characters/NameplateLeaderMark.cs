@@ -23,11 +23,16 @@ public partial class NameplateLeaderMark : Control
 
     private static readonly Vector2[] CrownOutline = [..Crown, Crown[0]];
 
+    private static readonly Vector2[] CrownShadowOutline = [..CrownShadow, CrownShadow[0]];
+
     public override void _Draw()
     {
-        DrawColoredPolygon(CrownShadow, GetThemeColor(NameplateStyle.ShadowName));
+        var shadow = GetThemeColor(NameplateStyle.ShadowName);
+
+        DrawColoredPolygon(CrownShadow, shadow);
+        DrawPolyline(CrownShadowOutline, shadow, 1f, true);
         DrawColoredPolygon(Crown, GetThemeColor(NameplateStyle.FillName));
-        DrawPolyline(CrownOutline, GetThemeColor(NameplateStyle.OutlineName), OutlineWidth);
-        DrawCircle(JewelCentre, JewelRadius, GetThemeColor(NameplateStyle.JewelName));
+        DrawPolyline(CrownOutline, GetThemeColor(NameplateStyle.OutlineName), OutlineWidth, true);
+        DrawCircle(JewelCentre, JewelRadius, GetThemeColor(NameplateStyle.JewelName), antialiased: true);
     }
 }

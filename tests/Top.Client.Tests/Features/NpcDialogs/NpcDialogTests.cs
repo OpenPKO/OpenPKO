@@ -801,19 +801,21 @@ public class NpcDialogTests
     }
 
     [Test]
-    public void A_link_whose_place_is_another_map_does_nothing()
+    public void A_link_whose_place_is_another_map_gives_a_target_on_another_map()
     {
         _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jMagical Ocean(1350, 550)>."), "Nurse - Anne");
 
-        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
+            Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
     }
 
     [Test]
-    public void A_link_whose_place_is_an_npc_on_another_map_does_nothing()
+    public void A_link_whose_place_is_an_npc_on_another_map_gives_a_target_on_another_map()
     {
         _dialog.ShowPage(Page(AnneId, 0, "Anne: See <jGranny Dong(795,363)>."), "Nurse - Anne");
 
-        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
+            Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
     }
 
     [Test]
@@ -841,11 +843,12 @@ public class NpcDialogTests
     }
 
     [Test]
-    public void A_link_whose_place_is_an_area_that_is_not_at_its_point_does_nothing()
+    public void A_link_whose_place_is_an_area_that_is_not_at_its_point_gives_a_target_on_another_map()
     {
         _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jShaitan City(862, 3500)>."), "Nurse - Anne");
 
-        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+        Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
+            Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
     }
 
     [Test]

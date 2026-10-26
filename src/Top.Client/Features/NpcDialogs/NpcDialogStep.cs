@@ -9,7 +9,8 @@ public record NpcDialogStep(
     OpenNpcDialogCommand? PageRequest = null,
     string? AddressToConfirm = null,
     bool IsDialogChanged = false,
-    Vector2? WalkTarget = null)
+    Vector2? WalkTarget = null,
+    bool IsTargetOnOtherMap = false)
 {
     public static readonly NpcDialogStep None = new();
 }

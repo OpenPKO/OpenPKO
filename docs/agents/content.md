@@ -1,0 +1,27 @@
+# Converted content
+
+The client reads `artifacts/content`. A conversion into a different folder does not change what the client shows.
+
+## After a converter change
+
+Convert the changed kind into `artifacts/content` again:
+
+```sh
+dotnet run --project src/Top.Conversion.Cli -c Release -- --kinds <kind>
+```
+
+## Map images
+
+The minimap and the big map read the images in `maps/<name>/`, next to each map file. The `mapimage` kind bakes them
+on the CPU from the converted map, the tables and the scene models. Bake them again after a conversion of the `map`,
+`table` or `scene` kind:
+
+
+```sh
+dotnet run --project src/Top.Conversion.Cli -c Release -- --kinds mapimage
+```
+
+
+The bake is a second renderer of the terrain, water and model shaders. Each change to `Terrain.gdshader`,
+`Water.gdshader`, `Model.gdshaderinc` or the values that the client gives them must also go into
+`src/Top.Conversion/Pipeline/Maps/MapImageRenderer.cs`. Then bake again with `--kinds mapimage`.

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Maps;
+using Top.Contracts.Assets.Maps;
 
 namespace Top.Client.Tools.Debug.MapOverlays;
 
@@ -48,7 +49,7 @@ public class CellGridMeshBuilder(MapGrid grid) : ChunkMeshBuilder(grid)
 
     private static Color PickLineColor(int lineCorner)
     {
-        return lineCorner % MapGrid.CellsPerTile == 0 ? TileEdgeColor : CellEdgeColor;
+        return lineCorner % MapTile.CellsPerTile == 0 ? TileEdgeColor : CellEdgeColor;
     }
 
     private void AddEdge(Vector2I chunk, Vector2I from, Vector2I to, Color color)

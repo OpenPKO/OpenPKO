@@ -62,9 +62,106 @@ namespace Top.Conversion.Pipeline.Maps
 
             Place(map);
             ListAreaRules(map);
+            ListAreaLabels(map);
             ListIds(map);
 
             return map;
+        }
+
+        private static void ListAreaLabels(Converted.MapFile map)
+        {
+            var landAreaIds = FindLandAreaIds(map);
+            var largestParts = new AreaPart[Converted.MapFile.AreaCount];
+            var pending = new Stack<int>();
+
+            for (var start = 0; start < landAreaIds.Length; start++)
+            {
+                var areaId = landAreaIds[start];
+
+                if (areaId == NoArea)
+                {
+                    continue;
+                }
+
+                var part = new AreaPart(0, 0, 0);
+
+                landAreaIds[start] = NoArea;
+                pending.Push(start);
+
+                while (pending.TryPop(out var index))
+                {
+                    var x = index % map.Width;
+                    var y = index / map.Width;
+
+                    part = new AreaPart(part.Count + 1, part.SumX + x, part.SumY + y);
+
+                    PushSameArea(landAreaIds, pending, areaId, x > 0, index - 1);
+                    PushSameArea(landAreaIds, pending, areaId, x < map.Width - 1, index + 1);
+                    PushSameArea(landAreaIds, pending, areaId, y > 0, index - map.Width);
+                    PushSameArea(landAreaIds, pending, areaId, y < map.Height - 1, index + map.Width);
+                }
+
+                if (part.Count > largestParts[areaId].Count)
+                {
+                    largestParts[areaId] = part;
+                }
+            }
+
+            for (var areaId = NoArea + 1; areaId < Converted.MapFile.AreaCount; areaId++)
+            {
+                var part = largestParts[areaId];
+
+                if (part.Count > 0)
+                {
+                    map.AreaLabels.Add(new Converted.AreaLabel((byte)areaId, (ushort)(part.SumX / part.Count),
+                        (ushort)(part.SumY / part.Count)));
+                }
+            }
+        }
+
+        private static byte[] FindLandAreaIds(Converted.MapFile map)
+        {
+            var areaIds = new byte[map.Width * map.Height];
+
+            for (var chunkY = 0; chunkY < map.ChunkCountY; chunkY++)
+            {
+                for (var chunkX = 0; chunkX < map.ChunkCountX; chunkX++)
+                {
+                    var chunk = map.Chunks[chunkX, chunkY];
+
+                    if (chunk == null)
+                    {
+                        continue;
+                    }
+
+                    for (var tileY = 0; tileY < map.ChunkSize; tileY++)
+                    {
+                        for (var tileX = 0; tileX < map.ChunkSize; tileX++)
+                        {
+                            var x = (chunkX * map.ChunkSize) + tileX;
+                            var y = (chunkY * map.ChunkSize) + tileY;
+                            var tile = chunk.Tiles[(tileY * map.ChunkSize) + tileX];
+
+                            if (x < map.Width && y < map.Height && (tile.Region & LandRegion) != 0)
+                            {
+                                areaIds[(y * map.Width) + x] = tile.Island;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return areaIds;
+        }
+
+        private static void PushSameArea(byte[] landAreaIds, Stack<int> pending, byte areaId, bool isOnMap,
+            int index)
+        {
+            if (isOnMap && landAreaIds[index] == areaId)
+            {
+                landAreaIds[index] = NoArea;
+                pending.Push(index);
+            }
         }
 
         private static void ListAreaRules(Converted.MapFile map)
@@ -360,5 +457,7 @@ namespace Top.Conversion.Pipeline.Maps
                     : (placed.YawAngle / RadianHundredths) * (180f / MathF.PI),
             });
         }
+
+        private readonly record struct AreaPart(int Count, long SumX, long SumY);
     }
 }

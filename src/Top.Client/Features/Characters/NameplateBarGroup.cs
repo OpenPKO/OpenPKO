@@ -188,9 +188,10 @@ public partial class NameplateBarGroup : Control
     private static void DrawCapsule(Rid item, Rid atlas, Rect2 rect, NameplateAtlas.AtlasCapsule capsule,
         Color color)
     {
-        var margin = new Vector2(capsule.Margin, 0f);
+        var margin = new Vector2(capsule.PaddedMargin, 0f);
 
-        RenderingServer.CanvasItemAddNinePatch(item, rect, capsule.Region, atlas, margin, margin,
+        RenderingServer.CanvasItemAddNinePatch(item, NameplateAtlas.AtlasCapsule.Pad(rect), capsule.PaddedRegion,
+            atlas, margin, margin,
             RenderingServer.NinePatchAxisMode.Stretch, RenderingServer.NinePatchAxisMode.Stretch, true, color);
     }
 
@@ -198,17 +199,19 @@ public partial class NameplateBarGroup : Control
         Color color)
     {
         var region = capsule.Region;
+        var paddedRect = NameplateAtlas.AtlasCapsule.PadLeft(rect);
 
         if (rect.Size.X <= capsule.Margin)
         {
-            RenderingServer.CanvasItemAddTextureRectRegion(item, rect, atlas, new Rect2(region.Position, rect.Size),
-                color);
+            RenderingServer.CanvasItemAddTextureRectRegion(item, paddedRect, atlas,
+                NameplateAtlas.AtlasCapsule.PadLeft(new Rect2(region.Position, rect.Size)), color);
 
             return;
         }
 
-        RenderingServer.CanvasItemAddNinePatch(item, rect, new Rect2(region.Position, capsule.Margin + 1,
-                region.Size.Y), atlas, new Vector2(capsule.Margin, 0f), Vector2.Zero,
+        RenderingServer.CanvasItemAddNinePatch(item, paddedRect,
+            NameplateAtlas.AtlasCapsule.PadLeft(new Rect2(region.Position, capsule.Margin + 1, region.Size.Y)), atlas,
+            new Vector2(capsule.PaddedMargin, 0f), Vector2.Zero,
             RenderingServer.NinePatchAxisMode.Stretch, RenderingServer.NinePatchAxisMode.Stretch, true, color);
     }
 

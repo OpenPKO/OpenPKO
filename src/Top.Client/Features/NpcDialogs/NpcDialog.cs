@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
+using Top.Client.Features.Characters;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Data;
 using Top.Client.Messages.NpcDialog.Events;
@@ -14,8 +15,6 @@ public partial class NpcDialog
 {
     private const float DialogRange = 3f;
 
-    private const string RoleSeparator = " - ";
-
     private const char NamePrefixEnd = ':';
 
     private const int MaximumOptionCount = 8;
@@ -23,10 +22,6 @@ public partial class NpcDialog
     private const char LinkOptionStart = '@';
 
     private const string LinkAddressStart = "http";
-
-    private const char LinkPointStart = '(';
-
-    private const float MaximumLinkCoordinate = 4096f;
 
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(3);
 
@@ -93,10 +88,10 @@ public partial class NpcDialog
 
     public void ShowPage(NpcDialogPageShownEvent shown, string npcFullName)
     {
-        var separator = npcFullName.IndexOf(RoleSeparator, StringComparison.Ordinal);
+        var name = NpcFullName.Parse(npcFullName);
 
-        NpcRole = separator < 0 ? string.Empty : npcFullName[..separator];
-        NpcName = separator < 0 ? npcFullName : npcFullName[(separator + RoleSeparator.Length)..];
+        NpcRole = name.Role;
+        NpcName = name.Name;
         NpcId = shown.NpcId;
         _npcFullName = npcFullName;
         Text = CleanText(shown.Text);
@@ -255,18 +250,16 @@ public partial class NpcDialog
     {
         var parts = QuestPage?.TextParts ?? TextParts;
 
-        if (!IsOpen || partIndex < 0 || partIndex >= parts.Count
-            || parts[partIndex] is not { Kind: MarkupPartKind.Link, Point: { } point } link
-            || point.X > MaximumLinkCoordinate || point.Y > MaximumLinkCoordinate)
+        if (!IsOpen || partIndex < 0 || partIndex >= parts.Count || !LinkPlaceLookup.IsPlaceLink(parts[partIndex]))
         {
             return NpcDialogStep.None;
         }
 
-        var place = link.Text[..link.Text.LastIndexOf(LinkPointStart)].Trim();
+        var part = parts[partIndex];
 
-        return places.IsOnMap(place, point, currentMapName, findAreaIdAt)
-            ? new NpcDialogStep(WalkTarget: point)
-            : NpcDialogStep.None;
+        return places.IsOnMap(part, currentMapName, findAreaIdAt)
+            ? new NpcDialogStep(WalkTarget: part.Point)
+            : new NpcDialogStep(IsTargetOnOtherMap: true);
     }
 
     public void MoveFocus(int step)

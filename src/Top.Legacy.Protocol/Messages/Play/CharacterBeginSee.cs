@@ -40,7 +40,7 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public ActorCreate Actor { get; }
 
-        // TODO: missions publish the NPC show pair.
+        // TODO: missions publish the NPC mission state of the NPC show pair.
         public NpcShow NpcShow { get; }
 
         // TODO: animation publishes the pose block.

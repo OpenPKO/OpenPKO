@@ -39,28 +39,31 @@ namespace Top.Conversion.Pipeline
 
         private const double MillisecondsPerJiffy = 1000.0 / 60;
 
-        private static readonly IReadOnlyList<(string File, string Key)> Units =
+        private static readonly IReadOnlyList<CursorUnit> Units =
         [
-            ("normal", "normal"),
-            ("mouseon", "active"),
-            ("mouseclick", "click"),
-            ("drag", "drag"),
-            ("vertical", "vertical"),
-            ("wait", "wait"),
-            ("forbid", "forbid"),
-            ("attack", "attack"),
-            ("skill", "skill"),
-            ("land", "land"),
-            ("sail", "board"),
-            ("pick", "pick"),
-            ("camera", "camera"),
-            ("chat", "chat"),
-            ("mouseright", "player"),
-            ("hide", "hide"),
-            ("search", "search"),
-            ("block", "block"),
-            ("repair", "repair"),
-            ("feed", "feed")
+            new("normal", "normal"),
+            new("mouseon", "active"),
+            new("mouseclick", "click"),
+            new("drag", "drag"),
+            new("vertical", "vertical"),
+            new("wait", "wait"),
+            new("forbid", "forbid"),
+            new("attack", "attack"),
+            new("skill", "skill"),
+            new("land", "land"),
+            new("sail", "board"),
+            new("pick", "pick"),
+            new("camera", "camera"),
+            new("chat", "chat"),
+            new("mouseright", "player"),
+            new("hide", "hide"),
+            new("search", "search"),
+            new("block", "block"),
+            new("repair", "repair"),
+            new("feed", "feed"),
+            new("vertical", "horizontal", 90),
+            new("vertical", "forward-diagonal", 45),
+            new("vertical", "backward-diagonal", -45)
         ];
 
         public IEnumerable<CursorResult> ConvertAll(IProgress<ConversionProgress> progress = null,
@@ -70,7 +73,7 @@ namespace Top.Conversion.Pipeline
 
             foreach (var result in Batch.Run(Units,
                          unit => $"cursor {unit.File}",
-                         unit => Convert(unit.File, unit.Key, entries),
+                         unit => Convert(unit, entries),
                          unit => new CursorResult(unit.Key, ConversionOutcome.Failed),
                          progress, cancellation))
             {
@@ -83,8 +86,9 @@ namespace Top.Conversion.Pipeline
             }
         }
 
-        private CursorResult Convert(string file, string key, List<(string Key, JObject Entry)> entries)
+        private CursorResult Convert(CursorUnit unit, List<(string Key, JObject Entry)> entries)
         {
+            var (file, key, rotation) = unit;
             var source = Path.Combine(settings.Source.Cursors, file + Extension);
 
             if (!File.Exists(source))
@@ -111,6 +115,11 @@ namespace Top.Conversion.Pipeline
 
             var contentPath = OutputPaths.CursorContentPath(key);
             var (unique, steps) = FindUniqueFrames(cursor);
+
+            if (rotation != 0)
+            {
+                unique = CursorRotation.Rotate(unique, rotation);
+            }
 
             entries.Add((key, CreateEntry(contentPath, unique, steps, cursor.StepDurations)));
 
@@ -285,5 +294,7 @@ namespace Top.Conversion.Pipeline
 
             return lineStart + reader.LinePosition;
         }
+
+        private record CursorUnit(string File, string Key, int Rotation = 0);
     }
 }

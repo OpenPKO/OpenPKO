@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using K4os.Compression.LZ4;
+using Top.Contracts.Tables.Characters;
 
 namespace Top.Contracts.Assets.Maps
 {
@@ -15,9 +16,15 @@ namespace Top.Contracts.Assets.Maps
 
         private const int HeaderBufferSize = 1 << 16;
 
+        private const int CellLength = 2 * sizeof(ushort);
+
+        private const int EdgeLength = (2 * sizeof(int)) + CellLength;
+
         private readonly Stream _stream;
 
-        private readonly ChunkBlob[] _blobs;
+        private readonly Blob[] _blobs;
+
+        private readonly Blob _graphBlob;
 
         private MapFileReader(Stream stream)
         {
@@ -45,6 +52,7 @@ namespace Top.Contracts.Assets.Maps
             }
 
             AreaRules = reader.ReadBytes(MapFile.AreaCount).Select(rule => (AreaRule)rule).ToArray();
+            AreaLabels = ReadAreaLabels(reader);
             ModelIds = ReadIds(reader);
             EffectIds = ReadIds(reader);
             TerrainIds = ReadIds(reader);
@@ -54,12 +62,14 @@ namespace Top.Contracts.Assets.Maps
                 throw new InvalidDataException($"The map size {Width} x {Height} is larger than the file.");
             }
 
-            _blobs = new ChunkBlob[ChunkCountX * ChunkCountY];
+            _blobs = new Blob[ChunkCountX * ChunkCountY];
 
             for (var i = 0; i < _blobs.Length; i++)
             {
-                _blobs[i] = new ChunkBlob(reader.ReadUInt32(), reader.ReadUInt32());
+                _blobs[i] = new Blob(reader.ReadUInt32(), reader.ReadUInt32());
             }
+
+            _graphBlob = new Blob(reader.ReadUInt32(), reader.ReadUInt32());
         }
 
         public int Width { get; }
@@ -68,6 +78,7 @@ namespace Top.Contracts.Assets.Maps
         public int ChunkCountX => (Width + ChunkSize - 1) / ChunkSize;
         public int ChunkCountY => (Height + ChunkSize - 1) / ChunkSize;
         public IReadOnlyList<AreaRule> AreaRules { get; }
+        public IReadOnlyList<AreaLabel> AreaLabels { get; }
         public IReadOnlyList<int> ModelIds { get; }
         public IReadOnlyList<int> EffectIds { get; }
         public IReadOnlyList<int> TerrainIds { get; }
@@ -99,22 +110,25 @@ namespace Top.Contracts.Assets.Maps
                 return null;
             }
 
-            var blob = _blobs[(chunkY * ChunkCountX) + chunkX];
-            var compressed = new byte[blob.Length];
+            var body = ReadBlob(_blobs[(chunkY * ChunkCountX) + chunkX], $"The chunk {chunkX}, {chunkY}");
 
-            lock (_stream)
+            return DecodeChunk(body, chunkX, chunkY);
+        }
+
+        public NavigationGraph ReadNavigationGraph(MovementTerrain terrain)
+        {
+            if (terrain is not (MovementTerrain.Land or MovementTerrain.Sea) || _graphBlob.Length == 0)
             {
-                if ((long)blob.Offset + blob.Length > _stream.Length)
-                {
-                    throw new InvalidDataException(
-                        $"The chunk {chunkX}, {chunkY} ends past the end of the map file.");
-                }
-
-                _stream.Position = blob.Offset;
-                _stream.ReadExactly(compressed);
+                return null;
             }
 
-            return DecodeChunk(LZ4Pickler.Unpickle(compressed), chunkX, chunkY);
+            var body = ReadBlob(_graphBlob, "The navigation graph");
+
+            using var reader = new BinaryReader(new MemoryStream(body), Encoding.UTF8);
+
+            var land = DecodeGraph(reader);
+
+            return terrain == MovementTerrain.Land ? land : DecodeGraph(reader);
         }
 
         public void Dispose()
@@ -123,6 +137,91 @@ namespace Top.Contracts.Assets.Maps
             {
                 _stream.Dispose();
             }
+        }
+
+        private byte[] ReadBlob(Blob blob, string name)
+        {
+            var compressed = new byte[blob.Length];
+
+            lock (_stream)
+            {
+                if ((long)blob.Offset + blob.Length > _stream.Length)
+                {
+                    throw new InvalidDataException($"{name} ends past the end of the map file.");
+                }
+
+                _stream.Position = blob.Offset;
+                _stream.ReadExactly(compressed);
+            }
+
+            return LZ4Pickler.Unpickle(compressed);
+        }
+
+        private NavigationGraph DecodeGraph(BinaryReader reader)
+        {
+            var counts = ReadNodeCounts(reader, ChunkCountX * ChunkCountY);
+            var nodeCount = counts.Sum(count => count);
+
+            if (Remaining(reader) < ((long)CellLength * nodeCount) + sizeof(int))
+            {
+                throw new InvalidDataException("The navigation graph is shorter than its nodes.");
+            }
+
+            var centers = Enumerable.Range(0, nodeCount).Select(_ => ReadCell(reader)).ToArray();
+            var edgeCount = reader.ReadInt32();
+
+            if (edgeCount < 0 || Remaining(reader) < (long)EdgeLength * edgeCount)
+            {
+                throw new InvalidDataException($"The navigation graph is shorter than its {edgeCount} edges.");
+            }
+
+            var edges = Enumerable.Range(0, edgeCount)
+                .Select(_ => new NavigationEdge(reader.ReadInt32(), reader.ReadInt32(), ReadCell(reader)))
+                .ToArray();
+
+            if (edges.Any(edge => edge.First < 0 || edge.Second < 0 || edge.First >= nodeCount
+                                  || edge.Second >= nodeCount))
+            {
+                throw new InvalidDataException("A navigation graph edge joins a node that does not exist.");
+            }
+
+            return new NavigationGraph(counts, centers, edges);
+        }
+
+        private static byte[] ReadNodeCounts(BinaryReader reader, int length)
+        {
+            var bytes = reader.ReadBytes(length);
+
+            if (bytes.Length != length)
+            {
+                throw new InvalidDataException("The navigation graph is shorter than its chunk counts.");
+            }
+
+            return bytes;
+        }
+
+        private static long Remaining(BinaryReader reader)
+        {
+            return reader.BaseStream.Length - reader.BaseStream.Position;
+        }
+
+        private static MapCell ReadCell(BinaryReader reader)
+        {
+            return new MapCell(reader.ReadUInt16(), reader.ReadUInt16());
+        }
+
+        private static AreaLabel[] ReadAreaLabels(BinaryReader reader)
+        {
+            var count = reader.ReadInt32();
+
+            if (count < 0 || count > MapFile.AreaCount)
+            {
+                throw new InvalidDataException($"The area label count {count} is not valid.");
+            }
+
+            return Enumerable.Range(0, count)
+                .Select(_ => new AreaLabel(reader.ReadByte(), reader.ReadUInt16(), reader.ReadUInt16()))
+                .ToArray();
         }
 
         private static int[] ReadIds(BinaryReader reader)
@@ -203,6 +302,6 @@ namespace Top.Contracts.Assets.Maps
             };
         }
 
-        private readonly record struct ChunkBlob(uint Offset, uint Length);
+        private readonly record struct Blob(uint Offset, uint Length);
     }
 }

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using Godot;
+using Top.Client.Features.Maps.Views;
 using Top.Client.UI.Theming;
 using Top.Logging;
 
@@ -10,6 +12,8 @@ namespace Top.Client.Core;
 public class ClientSettings
 {
     private readonly string _path;
+
+    private readonly HashSet<MapLayer> _mapLayers = [.. Enum.GetValues<MapLayer>()];
 
     private string? _savedLanguageId;
 
@@ -23,6 +27,8 @@ public class ClientSettings
     public string ThemeId { get; private set; } = ThemeLibrary.NavyId;
 
     public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
+
+    public IReadOnlySet<MapLayer> MapLayers => _mapLayers;
 
     public void ChangeTheme(string id)
     {
@@ -38,11 +44,25 @@ public class ClientSettings
         Save();
     }
 
+    public void AddMapLayer(MapLayer layer)
+    {
+        _mapLayers.Add(layer);
+
+        Save();
+    }
+
+    public void RemoveMapLayer(MapLayer layer)
+    {
+        _mapLayers.Remove(layer);
+
+        Save();
+    }
+
     private void Save()
     {
         try
         {
-            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId));
+            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers]));
         }
         catch (IOException exception)
         {
@@ -70,6 +90,12 @@ public class ClientSettings
             {
                 _savedLanguageId = languageId;
             }
+
+            if (saved?.MapLayers is { } mapLayers)
+            {
+                _mapLayers.Clear();
+                _mapLayers.UnionWith(mapLayers);
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -77,5 +103,5 @@ public class ClientSettings
         }
     }
 
-    private record SavedSettings(string? ThemeId, string? LanguageId);
+    private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers);
 }

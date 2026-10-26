@@ -145,6 +145,25 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void The_vertical_cursor_also_gives_the_horizontal_and_diagonal_cursors_with_its_timing()
+        {
+            AddCursor("vertical.ani", AnimatedCursorBytes.WriteTimed(
+                [new AnimatedCursorFrame(Red), new AnimatedCursorFrame(Green)], steps: [0, 1], rates: [20, 20]));
+
+            Convert();
+
+            var cursors = ReadCursors();
+
+            foreach (var key in new[] { "horizontal", "forward-diagonal", "backward-diagonal" })
+            {
+                Assert.That(cursors[key]!["steps"], Is.EqualTo(cursors["vertical"]!["steps"]), key);
+                Assert.That(cursors[key]!["ms"], Is.EqualTo(cursors["vertical"]!["ms"]), key);
+                Assert.That(cursors[key]!["hotspot"]!.ToObject<int[]>(), Is.EqualTo(new[] { 2, 2 }), key);
+                Assert.That(PngPixels.Read(StripPath(key)).Width, Is.EqualTo(AnimatedCursorBytes.FrameSize * 2), key);
+            }
+        }
+
+        [Test]
         public void Steps_with_one_duration_get_one_value()
         {
             AddCursor("search.ani", AnimatedCursorBytes.WriteTimed(

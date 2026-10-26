@@ -81,6 +81,8 @@ public class PredictedMotion
 
     public float LeadTime { get; set; } = 1f;
 
+    public Vector2? WalkTarget => IsMoving ? _target : null;
+
     private bool CanMove => _motion.Speed > 0f && !_character.IsDead;
 
     public void MoveTo(Vector2 target)

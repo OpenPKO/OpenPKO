@@ -27,15 +27,20 @@ public partial class ClickMarker : Decal
 
     public void ShowAt(Vector3 position)
     {
+        PinAt(position);
+
+        _fade = CreateTween();
+        _fade.TweenMethod(Callable.From<float>(ChangeOpacity), 1f, 0f, FadeDuration);
+        _fade.TweenCallback(Callable.From(Hide));
+    }
+
+    public void PinAt(Vector3 position)
+    {
         _fade?.Kill();
 
         Position = position;
         ChangeOpacity(1f);
         Show();
-
-        _fade = CreateTween();
-        _fade.TweenMethod(Callable.From<float>(ChangeOpacity), 1f, 0f, FadeDuration);
-        _fade.TweenCallback(Callable.From(Hide));
     }
 
     private void ChangeOpacity(float opacity)
