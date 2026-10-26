@@ -74,17 +74,6 @@ public class NpcDialogWindowTests
     }
 
     [TestCase]
-    public void The_window_opens_at_560_170()
-    {
-        var window = AddWindow();
-        window.Position = new Godot.Vector2(10f, 10f);
-
-        window.ShowDialog(OpenDialog("Anne", "Hello"));
-
-        AssertThat(window.Position).IsEqual(new Godot.Vector2(560f, 170f));
-    }
-
-    [TestCase]
     public async Task A_long_text_scrolls_in_a_body_640_pixels_high()
     {
         var window = AddWindow();

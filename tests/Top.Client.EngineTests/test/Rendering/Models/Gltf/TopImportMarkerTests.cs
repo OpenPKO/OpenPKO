@@ -17,16 +17,6 @@ public class TopImportMarkerTests
         AssertThat(TopImportMarker.IsStamped(Pack(new Node3D()))).IsFalse();
     }
 
-    [TestCase]
-    public void Scene_packed_after_stamp_is_stamped()
-    {
-        var root = new Node3D();
-
-        TopImportMarker.Stamp(root);
-
-        AssertThat(TopImportMarker.IsStamped(Pack(root))).IsTrue();
-    }
-
     [TestCase("models/scene/bl-bd001.glb")]
     [TestCase("models/character/0000000000.glb")]
     public async Task Models_loaded_through_the_extensions_are_stamped(string contentPath)

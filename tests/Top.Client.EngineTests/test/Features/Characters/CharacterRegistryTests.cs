@@ -78,7 +78,9 @@ public class CharacterRegistryTests
 
     private const int PoseFrames = 5;
 
-    private const double PoseSeconds = 0.45;
+    private const double PoseSeconds = 0.15;
+
+    private const double StanceSettleSeconds = 0.45;
 
     private const int ReferencePoseFrames = 2;
 
@@ -132,8 +134,6 @@ public class CharacterRegistryTests
 
     private const int FramesAfterRemoval = 10;
 
-    private const double RemovalSettleSeconds = 3;
-
     private const double BodySecondsLimit = 60;
 
     private static readonly Vector3 CameraOffset = new Vector3(0f, 2f, 10f);
@@ -159,30 +159,19 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Character_exists_at_once_and_the_registry_finds_it()
-    {
-        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
-        var state = CreatePlayerState(LanceTypeId, look: HoldShortSword());
-
-        var character = registry.Add(state, state);
-
-        AssertThat(character.IsBodyShown).IsFalse();
-        AssertThat(registry.Find(state.WorldId)).IsSame(character);
-        AssertThat(character.State).IsSame(state);
-        AssertThat(character.Motion).IsNotNull();
-        AssertThat(character.Nameplate).IsNotNull();
-
-        await WaitForBody(character);
-    }
-
-    [TestCase]
-    public async Task Body_and_nameplate_show_in_the_same_frame()
+    public async Task Character_exists_at_once_and_its_body_and_nameplate_show_in_the_same_frame()
     {
         var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
         var state = CreatePlayerState(LanceTypeId, look: HoldShortSword());
         var character = registry.Add(state, state);
         var body = character.GetNode<Node3D>(BodyName);
         var deadline = Stopwatch.GetTimestamp() + (long)(BodySecondsLimit * Stopwatch.Frequency);
+
+        AssertThat(character.IsBodyShown).IsFalse();
+        AssertThat(registry.Find(state.WorldId)).IsSame(character);
+        AssertThat(character.State).IsSame(state);
+        AssertThat(character.Motion).IsNotNull();
+        AssertThat(character.Nameplate).IsNotNull();
 
         _camera.GlobalPosition = character.GlobalPosition + CameraOffset;
         _camera.GlobalRotation = Vector3.Zero;
@@ -223,25 +212,6 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Old_look_stays_whole_until_the_new_look_shows_in_one_frame()
-    {
-        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
-        var player = CreatePlayerState(LanceTypeId, PlayerWorldId);
-        var look = await CreateWornAndHeldLook();
-        var character = await AddShown(registry, player, player);
-        var before = ReadMeshes(character);
-
-        character.ChangeLook(look);
-
-        AssertThat(ReadMeshes(character)).IsEqual(before);
-
-        var changed = await WaitForMeshChange(character, before);
-        var fresh = await AddShown(registry, CreatePlayerState(LanceTypeId, StrangerWorldId, look: look), player);
-
-        AssertThat(changed).IsEqual(ReadMeshes(fresh));
-    }
-
-    [TestCase]
     public async Task Second_of_two_quick_look_changes_is_the_only_one_that_shows()
     {
         var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
@@ -252,6 +222,8 @@ public class CharacterRegistryTests
         var before = ReadMeshes(character);
 
         character.ChangeLook(first);
+
+        AssertThat(ReadMeshes(character)).IsEqual(before);
 
         await WaitForFrames(1);
 
@@ -316,7 +288,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Dying_character_plays_the_die_pose_then_falls_down_and_plays_no_later_action()
+    public async Task Dying_character_plays_the_die_pose_then_falls_down_and_plays_no_later_action_or_fall_again()
     {
         var registry = await CreateRegistry();
         var player = CreatePlayerState(LanceTypeId);
@@ -330,6 +302,13 @@ public class CharacterRegistryTests
 
         AssertThat(character.IsDead).IsTrue();
         AssertThat(ReadBegunActions(fired)).ContainsExactly(DieAction, FallDownAction);
+
+        fired.Clear();
+        character.ChangeLook(HoldShortSword());
+        await WaitForMeshChange(character, ReadMeshes(character));
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(ReadBegunActions(fired)).IsEmpty();
     }
 
     [TestCase]
@@ -346,24 +325,6 @@ public class CharacterRegistryTests
 
         AssertThat(character.IsDead).IsTrue();
         AssertThat(ReadBegunActions(fired)).ContainsExactly(FallDownAction);
-    }
-
-    [TestCase]
-    public async Task Look_change_of_a_fallen_character_does_not_play_the_fall_again()
-    {
-        var registry = await CreateRegistry();
-        var player = CreatePlayerState(LanceTypeId);
-        var character = await AddShown(registry, player, player);
-        var fired = RecordEvents(character);
-
-        character.Die();
-        await WaitForEnds(fired, FallDownAction, 1);
-        fired.Clear();
-        character.ChangeLook(HoldShortSword());
-        await WaitForMeshChange(character, ReadMeshes(character));
-        await WaitForFrames(HoldFrames);
-
-        AssertThat(ReadBegunActions(fired)).IsEmpty();
     }
 
     [TestCase]
@@ -395,18 +356,14 @@ public class CharacterRegistryTests
 
         registry.Remove(state.WorldId);
 
-        var deadline = Stopwatch.GetTimestamp() + (long)(RemovalSettleSeconds * Stopwatch.Frequency);
-
-        while (Stopwatch.GetTimestamp() < deadline)
-        {
-            await WaitForFrames(1);
-        }
+        await AddShown(registry, CreatePlayerState(LanceTypeId, StrangerWorldId, look: HoldShortSword()), state);
+        await WaitForFrames(HoldFrames);
 
         AssertThat(log.Warnings.Concat(log.Errors).ToList()).IsEmpty();
     }
 
     [TestCase]
-    public async Task Detached_character_and_its_nameplate_leave_the_tree_and_the_registry_keeps_it()
+    public async Task Detached_character_and_its_nameplate_leave_the_tree_and_return_at_the_new_position_on_reattach()
     {
         var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
         var state = CreatePlayerState(LanceTypeId);
@@ -418,28 +375,12 @@ public class CharacterRegistryTests
         AssertThat(character.Nameplate.IsInsideTree()).IsFalse();
         AssertThat(registry.Find(state.WorldId)).IsSame(character);
 
-        await WaitForFrames(2);
-
-        registry.Remove(state.WorldId);
-    }
-
-    [TestCase]
-    public async Task Reattached_character_and_its_nameplate_return_to_the_tree_at_the_new_position()
-    {
-        var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
-        var state = CreatePlayerState(LanceTypeId);
-        var character = registry.Add(state, state);
-
-        registry.Detach(state.WorldId);
-
         var reattached = registry.Reattach(state with { Position = new System.Numerics.Vector2(12f, 7f) });
 
         AssertThat(reattached).IsSame(character);
         AssertThat(character.IsInsideTree()).IsTrue();
         AssertThat(character.Nameplate.IsInsideTree()).IsTrue();
         AssertThat(character.Motion.MapPosition).IsEqual(new Vector2(12f, 7f));
-
-        await WaitForBody(character);
     }
 
     [TestCase]
@@ -509,17 +450,27 @@ public class CharacterRegistryTests
 
     [TestCase(LanceTypeId)]
     [TestCase(WeirdMonsterTypeId)]
-    public async Task Baked_character_has_no_skeleton_animation_player_or_dummy_nodes(int typeId)
+    public async Task Baked_character_has_no_skeleton_animation_player_dummy_nodes_or_ambient_tint_parameter(int typeId)
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(typeId, look: HoldShortSword());
 
-        var body = (await AddShown(registry, state, state)).GetNode(BodyName);
+        var character = await AddShown(registry, state, state);
+        var body = character.GetNode(BodyName);
 
         AssertThat(body.FindChildren("*", nameof(Skeleton3D), owned: false)).IsEmpty();
         AssertThat(body.FindChildren(TopAnimationExtension.AnimationPlayerName, owned: false)).IsEmpty();
         AssertThat(body.FindChildren(DummyPattern, owned: false)).IsEmpty();
         AssertThat(body.FindChildren("*", nameof(MeshInstance3D), owned: false)).IsNotEmpty();
+
+        foreach (var mesh in character.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
+        {
+            var instanceParameters = mesh.GetPropertyList()
+                .Select(property => property["name"].AsString())
+                .ToList();
+
+            AssertThat(instanceParameters).NotContains(AmbientTintParameter);
+        }
     }
 
     [TestCase(LanceTypeId, Run2Action)]
@@ -574,7 +525,7 @@ public class CharacterRegistryTests
 
             Directory.Delete(Path.Combine(folder, ClipFolder), recursive: true);
 
-            await WaitForClock(start + fistsLength + PoseSeconds);
+            await WaitForClock(start + fistsLength + StanceSettleSeconds);
 
             using var log = new CaptureLog();
             var before = ReadMeshes(character);
@@ -624,8 +575,12 @@ public class CharacterRegistryTests
 
         var longestStep = await WaitForEnds(fired, action, 2);
         var endTime = AnimationClock.Now;
+        var held = onScreen.GetDummyTransform(RightHandSlot);
 
         await WaitForFrames(HoldFrames);
+
+        AssertThat(onScreen.GetDummyTransform(RightHandSlot)?.IsEqualApprox(held!.Value) ?? held == null)
+            .OverrideFailureMessage("an action that plays one time holds its last frame").IsTrue();
 
         var row = (await FindRig(onScreen)).FindAction(action, Stance.Fists);
         var length = (await LoadClip(onScreen, Stance.Fists, action)).Length;
@@ -662,30 +617,6 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Action_that_plays_one_time_holds_its_last_frame()
-    {
-        var registry = await CreateRegistry();
-        var state = CreatePlayerState(LanceTypeId);
-        var character = await AddShown(registry, state, state);
-        var fired = new List<FiredEvent>();
-
-        character.AnimationEvent += (action, name) =>
-            fired.Add(new FiredEvent(character, action, name, AnimationClock.Now));
-
-        await WaitForFrames(1);
-
-        character.PlayAction(Run2Action, PlayMode.Once);
-
-        await WaitForEnds(fired, Run2Action, 1);
-
-        var held = character.GetDummyTransform(RightHandSlot)!.Value;
-
-        await WaitForFrames(HoldFrames);
-
-        AssertThat(character.GetDummyTransform(RightHandSlot)!.Value.IsEqualApprox(held)).IsTrue();
-    }
-
-    [TestCase]
     public async Task Loop_action_fires_end_and_begin_at_the_end_of_each_cycle()
     {
         var registry = await CreateRegistry();
@@ -711,29 +642,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Speed_change_continues_the_clip_from_its_current_point()
-    {
-        var registry = await CreateRegistry();
-        var state = CreatePlayerState(LanceTypeId);
-        var character = await AddShown(registry, state, state);
-
-        await WaitForFrames(1);
-
-        var start = AnimationClock.Now;
-
-        character.PlayAction(Run2Action, PlayMode.Loop);
-
-        await WaitForClock(start + PoseSeconds);
-
-        var before = character.GetDummyTransform(RightHandSlot)!.Value;
-
-        character.PlayAction(Run2Action, PlayMode.Loop, speed: 2f);
-
-        AssertThat(IsClose(character.GetDummyTransform(RightHandSlot)!.Value, before, BakeTolerance)).IsTrue();
-    }
-
-    [TestCase]
-    public async Task Held_item_follows_its_hand_dummy()
+    public async Task Held_item_follows_its_hand_dummy_and_a_speed_change_continues_the_clip_from_its_current_point()
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(LanceTypeId, look: HoldShortSword());
@@ -770,6 +679,12 @@ public class CharacterRegistryTests
             AssertThat(IsClose(posed, expected, HeldItemTolerance)).OverrideFailureMessage(
                 $"{mesh.Name} is posed at {posed}, the hand dummy holds it at {expected}").IsTrue();
         }
+
+        var before = character.GetDummyTransform(RightHandSlot)!.Value;
+
+        character.PlayAction(Run2Action, PlayMode.Loop, speed: 2f);
+
+        AssertThat(IsClose(character.GetDummyTransform(RightHandSlot)!.Value, before, BakeTolerance)).IsTrue();
     }
 
     [TestCase]
@@ -783,7 +698,10 @@ public class CharacterRegistryTests
 
         var before = ReadOpacities(character);
 
-        await WaitForClock(AnimationClock.Now + PoseSeconds);
+        for (var frame = 0; frame < ClipFrameLimit && ReadOpacities(character).SequenceEqual(before); frame++)
+        {
+            await WaitForFrames(1);
+        }
 
         AssertThat(before).IsNotEmpty();
         AssertThat(ReadOpacities(character).SequenceEqual(before)).OverrideFailureMessage(
@@ -875,8 +793,9 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Remove_all_takes_every_character_out_of_the_registry_and_the_scene()
+    public async Task Remove_all_takes_every_character_out_of_the_registry_and_the_scene_and_every_nameplate_off_its_layer()
     {
+        using var log = new CaptureLog();
         var registry = await CreateRegistry();
         var player = CreatePlayerState(LanceTypeId);
         var monster = CreatePlayerState(WeirdMonsterTypeId) with
@@ -892,23 +811,6 @@ public class CharacterRegistryTests
         AssertThat(registry.Characters.Any()).IsFalse();
         AssertThat(registry.Find(monster.WorldId)).IsNull();
         AssertThat(_characterRoot.GetChildren().OfType<Character>().Any()).IsFalse();
-    }
-
-    [TestCase]
-    public async Task Remove_all_takes_every_nameplate_off_the_nameplate_layer()
-    {
-        using var log = new CaptureLog();
-        var registry = await CreateRegistry();
-        var player = CreatePlayerState(LanceTypeId);
-        var monster = CreatePlayerState(WeirdMonsterTypeId) with
-        {
-            WorldId = 2, ControlType = CharacterControlType.Monster
-        };
-
-        registry.Add(player, player);
-        registry.Add(monster, player);
-
-        registry.RemoveAll();
 
         await WaitForFrames(FramesAfterRemoval);
 
@@ -918,36 +820,18 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Meshes_of_a_world_character_have_no_ambient_tint_instance_parameter()
-    {
-        var registry = await CreateRegistry();
-        var state = CreatePlayerState(LanceTypeId, look: HoldShortSword());
-
-        var character = await AddShown(registry, state, state);
-
-        var meshes = character.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().ToList();
-
-        AssertThat(meshes).IsNotEmpty();
-
-        foreach (var mesh in meshes)
-        {
-            var instanceParameters = mesh.GetPropertyList()
-                .Select(property => property["name"].AsString())
-                .ToList();
-
-            AssertThat(instanceParameters).NotContains(AmbientTintParameter);
-        }
-    }
-
-    [TestCase]
     public async Task Standing_crowd_allocates_little_managed_memory()
     {
         var registry = await CreateRegistry();
         var player = CreatePlayerState(LanceTypeId);
 
-        for (var index = 0; index < StandingCrowdSize; index++)
+        var crowd = Enumerable.Range(1, StandingCrowdSize)
+            .Select(worldId => registry.Add(CreatePlayerState(LanceTypeId, (uint)worldId), player))
+            .ToList();
+
+        foreach (var character in crowd)
         {
-            await AddShown(registry, CreatePlayerState(LanceTypeId, (uint)(index + 1)), player);
+            await WaitForBody(character);
         }
 
         await WaitForFrames(WarmUpFrames);

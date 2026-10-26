@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -15,35 +13,28 @@ public class SceneMenuItemTests
     private const string ScenePath = "res://UI/Buttons/SceneMenuItem.tscn";
 
     [TestCase]
-    public async Task A_menu_item_shows_the_accent_diamond_with_a_glow()
+    public void A_destructive_menu_item_shows_the_destructive_diamond_with_no_glow()
     {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var item = AddItem(ThemeLibrary.Compose(loaded!, StyleCatalog.Builders));
-        var diamond = (StyleBoxFlat)item.Diamond.GetThemeStylebox("panel");
+        var loaded = TestTheme.LoadedNavy;
+        var item = AddItem();
+        var accentDiamond = (StyleBoxFlat)item.Diamond.GetThemeStylebox("panel");
 
-        AssertThat(diamond.BgColor).IsEqual(loaded!.Theme.Get(ThemeRegistry.AccentNormal));
-        AssertThat(diamond.ShadowSize).IsGreater(0);
-    }
-
-    [TestCase]
-    public async Task A_destructive_menu_item_shows_the_destructive_diamond_with_no_glow()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var item = AddItem(ThemeLibrary.Compose(loaded!, StyleCatalog.Builders));
+        AssertThat(accentDiamond.BgColor).IsEqual(loaded.Theme.Get(ThemeRegistry.AccentNormal));
+        AssertThat(accentDiamond.ShadowSize).IsGreater(0);
 
         item.ThemeTypeVariation = SceneMenuItemStyle.DestructiveItem;
 
         var diamond = (StyleBoxFlat)item.Diamond.GetThemeStylebox("panel");
 
-        AssertThat(diamond.BgColor).IsEqual(loaded!.Theme.Get(ThemeRegistry.SceneDestructiveText));
+        AssertThat(diamond.BgColor).IsEqual(loaded.Theme.Get(ThemeRegistry.SceneDestructiveText));
         AssertThat(diamond.ShadowSize).IsEqual(0);
     }
 
-    private static SceneMenuItem AddItem(Theme theme)
+    private static SceneMenuItem AddItem()
     {
         var item = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<SceneMenuItem>())!;
 
-        item.Theme = theme;
+        item.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(item);
 
         return item;

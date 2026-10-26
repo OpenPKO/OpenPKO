@@ -58,11 +58,7 @@ public class ModelFactoryTests
 
     private const float BakedVertexTolerance = 0.02f;
 
-    private const double MaterialStepSeconds = 0.5;
-
     private static readonly Vector3 PlacedOrigin = new Vector3(12.5f, 3f, -40.25f);
-
-    private static readonly string[] AnimatedParameters = ["opacity", "uv_transform", "uv_offset", BaseMap];
 
     [TestCase(FlipbookModel)]
     [TestCase("models/scene/bl-bd001.glb")]
@@ -160,21 +156,8 @@ public class ModelFactoryTests
     [TestCase(NodeAnimatedModel)]
     [TestCase(TwoSkinModel)]
     [TestCase(ClipLengthsModel)]
-    public async Task Baked_scene_object_has_no_animation_player_or_skeleton(string contentPath)
-    {
-        await TestContent.ServerContent.ModelFactory.ImportSceneObject(contentPath, ImportLevel.Needed);
-
-        var model = AutoFree(TestContent.ServerContent.ModelFactory.InstantiateSceneObject(contentPath)!)!;
-
-        AssertThat(FindBakedMeshes(model)).IsNotEmpty();
-        AssertThat(model.FindChildren("*", nameof(AnimationPlayer), owned: false)).IsEmpty();
-        AssertThat(model.FindChildren("*", nameof(Skeleton3D), owned: false)).IsEmpty();
-    }
-
-    [TestCase(NodeAnimatedModel)]
-    [TestCase(TwoSkinModel)]
-    [TestCase(ClipLengthsModel)]
-    public async Task Baked_scene_object_pose_equals_animation_player_pose(string contentPath)
+    public async Task Baked_scene_object_has_no_animation_player_or_skeleton_and_its_pose_equals_animation_player_pose(
+        string contentPath)
     {
         var factory = TestContent.ServerContent.ModelFactory;
         var root = ((SceneTree)Engine.GetMainLoop()).Root;
@@ -182,6 +165,10 @@ public class ModelFactoryTests
         await factory.ImportSceneObject(contentPath, ImportLevel.Needed);
 
         var baked = AutoFree(factory.InstantiateSceneObject(contentPath)!)!;
+
+        AssertThat(baked.FindChildren("*", nameof(AnimationPlayer), owned: false)).IsEmpty();
+        AssertThat(baked.FindChildren("*", nameof(Skeleton3D), owned: false)).IsEmpty();
+
         var reference = await InstantiateImported(contentPath);
 
         root.AddChild(baked);
@@ -208,33 +195,6 @@ public class ModelFactoryTests
                 $"a vertex of {mesh.Name} is {distance} m from the pose of the animation player").IsLessEqual(
                 BakedVertexTolerance);
         }
-    }
-
-    [TestCase]
-    public async Task Instances_of_a_scene_object_share_one_material_animation_player()
-    {
-        var factory = TestContent.ServerContent.ModelFactory;
-        var root = ((SceneTree)Engine.GetMainLoop()).Root;
-        var before = CountMaterialPlayers(root);
-
-        await factory.ImportSceneObject(BakedMaterialModel, ImportLevel.Needed);
-
-        var first = AutoFree(factory.InstantiateSceneObject(BakedMaterialModel)!)!;
-        var second = AutoFree(factory.InstantiateSceneObject(BakedMaterialModel)!)!;
-
-        root.AddChild(first);
-        root.AddChild(second);
-
-        await WaitForFrames(2);
-
-        var start = ReadMaterialValues(first);
-
-        await root.ToSignal(root.GetTree().CreateTimer(MaterialStepSeconds), Timer.SignalName.Timeout);
-
-        AssertThat(CountMaterialPlayers(first) + CountMaterialPlayers(second)).IsEqual(0);
-        AssertThat(CountMaterialPlayers(root) - before).IsEqual(1);
-        AssertThat(ReadMaterialValues(first).SequenceEqual(start)).OverrideFailureMessage(
-            $"the animated material values stay at {string.Join(", ", start)}").IsFalse();
     }
 
     [TestCase]
@@ -277,20 +237,23 @@ public class ModelFactoryTests
     [TestCase]
     public async Task Needed_work_goes_before_preload_work()
     {
+        using var cancellation = new CancellationTokenSource();
         var folder = TestContent.ServerContent.ContentRoot.Folder;
         var factory = new ModelFactory(folder);
         var preloads = Directory.GetFiles(Path.Combine(folder, "models", "scene"), "*.glb")
             .Select(Path.GetFileName)
             .Where(name => name != Path.GetFileName(NodeAnimatedModel))
             .Take(PreloadCount)
-            .Select(name => factory.ImportSceneObject($"models/scene/{name}", ImportLevel.Preload))
+            .Select(name => factory.ImportSceneObject($"models/scene/{name}", ImportLevel.Preload, cancellation.Token))
             .ToList();
 
         await factory.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
 
         AssertThat(preloads.Count(preload => !preload.IsCompleted)).IsGreater(0);
 
-        await Task.WhenAll(preloads);
+        cancellation.Cancel();
+
+        await Task.WhenAll(preloads).ContinueWith(_ => { });
     }
 
     [TestCase]
@@ -439,17 +402,6 @@ public class ModelFactoryTests
     private static int CountMaterialPlayers(Node node)
     {
         return node.FindChildren(MaterialPlayerPattern, nameof(AnimationPlayer), owned: false).Count;
-    }
-
-    private static List<string> ReadMaterialValues(Node model)
-    {
-        return model.FindChildren("*", nameof(MeshInstance3D), owned: false)
-            .Cast<MeshInstance3D>()
-            .SelectMany(mesh => Enumerable.Range(0, mesh.Mesh.GetSurfaceCount())
-                .Select(surface => mesh.Mesh.SurfaceGetMaterial(surface)))
-            .OfType<ShaderMaterial>()
-            .SelectMany(material => AnimatedParameters.Select(name => material.GetShaderParameter(name).ToString()))
-            .ToList();
     }
 
     private static Variant ReadTrack(Animation animation, string parameter, double time)

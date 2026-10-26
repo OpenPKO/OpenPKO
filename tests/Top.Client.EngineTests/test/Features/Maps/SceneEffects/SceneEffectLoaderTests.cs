@@ -67,7 +67,7 @@ public class SceneEffectLoaderTests
     }
 
     [TestCase]
-    public async Task An_effect_placement_plays_its_table_effect_at_the_placement()
+    public async Task An_effect_placement_plays_its_table_effect_at_the_placement_until_its_chunk_unloads()
     {
         _loader.Load(Chunk);
 
@@ -79,14 +79,6 @@ public class SceneEffectLoaderTests
         AssertThat(drawn.Length).IsGreater(0);
         AssertThat(drawn.All(batch => batch.Bounds.Grow(0.5f).HasPoint(position))).IsTrue();
         AssertThat(drawn.All(batch => batch.Bounds.End.X < 12f)).IsTrue();
-    }
-
-    [TestCase]
-    public async Task Unloading_the_chunk_stops_its_effects()
-    {
-        _loader.Load(Chunk);
-
-        await WaitFor(() => InstanceCount() > 0);
 
         _loader.Unload(Chunk);
 

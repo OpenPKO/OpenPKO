@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -15,10 +13,10 @@ public class ChoiceRowTests
     private const string ScenePath = "res://Features/NpcDialogs/ChoiceRow.tscn";
 
     [TestCase]
-    public async Task A_row_at_rest_shows_secondary_text_on_no_background()
+    public void A_row_at_rest_shows_secondary_text_on_no_background()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         AssertThat(row.GetThemeStylebox("normal")).IsInstanceOf<StyleBoxEmpty>();
         AssertThat(row.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
@@ -26,10 +24,10 @@ public class ChoiceRowTests
     }
 
     [TestCase]
-    public async Task A_row_under_the_pointer_shows_primary_text_on_the_hover_background()
+    public void A_row_under_the_pointer_shows_primary_text_on_the_hover_background()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         AssertThat(((StyleBoxFlat)row.GetThemeStylebox("hover")).BgColor)
             .IsEqual(loaded.Theme.Get(ThemeRegistry.ControlBackgroundHover));
@@ -37,10 +35,10 @@ public class ChoiceRowTests
     }
 
     [TestCase]
-    public async Task A_focused_row_shows_primary_text_on_the_hover_background_in_the_focus_ring()
+    public void A_focused_row_shows_primary_text_on_the_hover_background_in_the_focus_ring()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.IsFocused = true;
 
@@ -52,10 +50,10 @@ public class ChoiceRowTests
     }
 
     [TestCase]
-    public async Task A_row_that_loses_the_focus_shows_its_rest_look_again()
+    public void A_row_that_loses_the_focus_shows_its_rest_look_again()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
         row.IsFocused = true;
 
         row.IsFocused = false;
@@ -65,10 +63,10 @@ public class ChoiceRowTests
     }
 
     [TestCase]
-    public async Task A_disabled_row_shows_disabled_text_and_the_arrow()
+    public void A_disabled_row_shows_disabled_text_and_the_arrow()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.IsEnabled = false;
 
@@ -77,16 +75,11 @@ public class ChoiceRowTests
         AssertThat(row.MouseDefaultCursorShape).IsEqual(Control.CursorShape.Arrow);
     }
 
-    private static async Task<LoadedTheme> LoadNavy()
-    {
-        return (await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId))!;
-    }
-
-    private static NpcDialogRow AddRow(LoadedTheme loaded)
+    private static NpcDialogRow AddRow()
     {
         var row = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<NpcDialogRow>())!;
 
-        row.Theme = ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
+        row.Theme = TestTheme.Navy;
         row.IsEnabled = true;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(row);
 

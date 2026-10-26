@@ -122,31 +122,20 @@ public class ProfileLauncherTests
     }
 
     [TestCase]
-    public async Task Login_reply_begins_play_with_index_of_named_character()
+    public async Task Login_reply_begins_play_with_index_of_named_character_once_the_listed_bodies_are_loaded()
     {
-        _launcher.Launch(_profile);
+        var content = new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
+        var launcher = new ProfileLauncher(_connection, _session, content, _router);
+        var loginReply = CreateLoginReply("Alpha", "Beta", CharacterName);
+        var character = loginReply.Characters.Last();
 
-        _connection.Publish(CreateLoginReply("Alpha", "Beta", CharacterName));
+        launcher.Launch(_profile);
+
+        _connection.Publish(loginReply);
 
         await WaitUntil(() => _connection.Sent.OfType<BeginPlayCommand>().Any());
 
         AssertThat(_connection.Sent.OfType<BeginPlayCommand>().Single().CharacterIndex).IsEqual(2);
-    }
-
-    [TestCase]
-    public async Task Login_reply_begins_play_once_the_listed_bodies_are_loaded()
-    {
-        var content = new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
-        var launcher = new ProfileLauncher(_connection, _session, content, _router);
-        var character = CreateLoginReply(CharacterName).Characters.Single();
-
-        launcher.Launch(_profile);
-
-        _connection.Publish(CreateLoginReply(CharacterName));
-
-        await WaitUntil(() => _connection.Sent.OfType<BeginPlayCommand>().Any());
-
-        AssertThat(_connection.Sent.OfType<BeginPlayCommand>().Count()).IsEqual(1);
 
         var characterTable = await content.TableReader.ReadCharacters();
         var rigTable = await content.TableReader.ReadRigs();

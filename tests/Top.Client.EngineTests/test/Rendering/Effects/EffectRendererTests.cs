@@ -190,10 +190,10 @@ public class EffectRendererTests
     }
 
     [TestCase]
-    public async Task A_decal_draws_as_a_godot_decal_with_its_texture_size_and_color()
+    public async Task A_decal_draws_as_a_godot_decal_with_its_texture_size_and_color_and_hides_when_stopped()
     {
-        _renderer.Manager.Start(Shadow(BlendClass.Normal), new Transform3D(Basis.Identity, new Vector3(1, 0, 2)),
-            loops: false);
+        var id = _renderer.Manager.Start(Shadow(BlendClass.Normal),
+            new Transform3D(Basis.Identity, new Vector3(1, 0, 2)), loops: false);
 
         await WaitFor(() => ShownDecals().Length > 0);
 
@@ -206,6 +206,12 @@ public class EffectRendererTests
         AssertThat(decal.TextureAlbedo).IsNotNull();
         AssertThat(decal.TextureEmission).IsNull();
         AssertThat(_renderer.DrawCount).IsEqual(1);
+
+        _renderer.Manager.Stop(id);
+
+        await WaitForFrames(1);
+
+        AssertThat(ShownDecals()).IsEmpty();
     }
 
     [TestCase]
@@ -219,20 +225,6 @@ public class EffectRendererTests
 
         AssertThat(decal.TextureEmission).IsNotNull();
         AssertThat(decal.AlbedoMix).IsEqual(0f);
-    }
-
-    [TestCase]
-    public async Task A_stopped_decal_hides()
-    {
-        var id = _renderer.Manager.Start(Shadow(BlendClass.Normal), Transform3D.Identity, loops: false);
-
-        await WaitFor(() => ShownDecals().Length > 0);
-
-        _renderer.Manager.Stop(id);
-
-        await WaitForFrames(1);
-
-        AssertThat(ShownDecals()).IsEmpty();
     }
 
     [TestCase]
@@ -260,8 +252,10 @@ public class EffectRendererTests
     }
 
     [TestCase]
-    public async Task Each_draw_key_draws_with_one_multimesh_of_all_its_instances()
+    public async Task Each_draw_key_draws_one_multimesh_of_all_its_instances_after_water_and_a_glow_after_smoke()
     {
+        var water = await WaterMaterialReader.Read(TestContent.ServerContent.ContentRoot.Source);
+
         _renderer.Manager.Start(GlowAndSmoke(), Transform3D.Identity, loops: true);
         _renderer.Manager.Start(GlowAndSmoke(), new Transform3D(Basis.Identity, Vector3.Right), loops: true);
 
@@ -269,14 +263,18 @@ public class EffectRendererTests
 
         var views = Views();
         var batches = _renderer.Manager.Batches;
+        var glow = views[batches.ToList().FindIndex(batch => batch.Key.Blend == BlendClass.Additive)];
+        var smoke = views[batches.ToList().FindIndex(batch => batch.Key.Blend == BlendClass.Normal)];
 
         AssertThat(_renderer.DrawCount).IsEqual(2);
         AssertThat(views.Length).IsEqual(2);
+        AssertThat(glow.MaterialOverride.RenderPriority).IsGreater(smoke.MaterialOverride.RenderPriority);
 
         for (var i = 0; i < views.Length; i++)
         {
             AssertThat(views[i].Multimesh.VisibleInstanceCount).IsEqual(2);
             AssertThat(views[i].Multimesh.CustomAabb).IsEqual(batches[i].Bounds);
+            AssertThat(views[i].MaterialOverride.RenderPriority).IsGreater(water.RenderPriority);
         }
     }
 
@@ -413,37 +411,5 @@ public class EffectRendererTests
         await WaitFor(() => log.Warnings.Any(warning => warning.Contains("hit effect 'gone'")));
 
         AssertThat(log.Warnings.Count(warning => warning.Contains("hit effect 'gone'"))).IsEqual(1);
-    }
-
-    [TestCase]
-    public async Task Effects_draw_after_water()
-    {
-        var water = await WaterMaterialReader.Read(TestContent.ServerContent.ContentRoot.Source);
-
-        _renderer.Manager.Start(GlowAndSmoke(), Transform3D.Identity, loops: true);
-
-        await WaitForDraws(2);
-
-        AssertThat(Views().Length).IsEqual(2);
-
-        foreach (var view in Views())
-        {
-            AssertThat(view.MaterialOverride.RenderPriority).IsGreater(water.RenderPriority);
-        }
-    }
-
-    [TestCase]
-    public async Task An_additive_glow_draws_after_a_blended_effect()
-    {
-        _renderer.Manager.Start(GlowAndSmoke(), Transform3D.Identity, loops: true);
-
-        await WaitForDraws(2);
-
-        var views = Views();
-        var batches = _renderer.Manager.Batches;
-        var glow = views[batches.ToList().FindIndex(batch => batch.Key.Blend == BlendClass.Additive)];
-        var smoke = views[batches.ToList().FindIndex(batch => batch.Key.Blend == BlendClass.Normal)];
-
-        AssertThat(glow.MaterialOverride.RenderPriority).IsGreater(smoke.MaterialOverride.RenderPriority);
     }
 }

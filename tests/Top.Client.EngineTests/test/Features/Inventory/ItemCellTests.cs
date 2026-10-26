@@ -1,8 +1,6 @@
 using System.Linq;
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.Inventory;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -16,9 +14,9 @@ public class ItemCellTests
     private const string ScenePath = "res://Features/Inventory/ItemCell.tscn";
 
     [TestCase]
-    public async Task A_cell_in_every_state_adds_no_theme_override_other_than_spacing()
+    public void A_cell_in_every_state_adds_no_theme_override_other_than_spacing()
     {
-        var cell = CreateCell(await LoadNavy());
+        var cell = CreateCell();
         var sceneOverrides = ThemeOverrides.BelowExceptSpacing(cell);
 
         cell.ShowItem(null, 0, false);
@@ -36,11 +34,10 @@ public class ItemCellTests
     }
 
     [TestCase]
-    public async Task A_dragged_item_and_a_faded_cell_take_the_faded_tint_of_the_theme()
+    public void A_dragged_item_and_a_faded_cell_take_the_faded_tint_of_the_theme()
     {
-        var loaded = await LoadNavy();
-        var cell = CreateCell(loaded);
-        var faded = loaded.Theme.Get(ThemeRegistry.ItemCellTintFaded);
+        var cell = CreateCell();
+        var faded = TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.ItemCellTintFaded);
 
         cell.ShowDragged(true);
         cell.ShowFaded(true);
@@ -49,16 +46,11 @@ public class ItemCellTests
         AssertThat(cell.Modulate).IsEqual(faded);
     }
 
-    private static async Task<LoadedTheme> LoadNavy()
-    {
-        return (await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId))!;
-    }
-
-    private static ItemCell CreateCell(LoadedTheme loaded)
+    private static ItemCell CreateCell()
     {
         var cell = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<ItemCell>())!;
 
-        cell.Theme = ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
+        cell.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(cell);
 
         return cell;

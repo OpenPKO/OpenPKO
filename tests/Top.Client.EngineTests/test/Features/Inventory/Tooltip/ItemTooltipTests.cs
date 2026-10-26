@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.UI.Localization;
@@ -57,9 +55,9 @@ public class ItemTooltipTests
             new Dictionary<string, object> { ["clock"] = "03:04:05" }), ItemExpiryStage.LastDay));
 
     [TestCase]
-    public async Task A_tooltip_with_every_section_adds_no_theme_override_other_than_spacing()
+    public void A_tooltip_with_every_section_adds_no_theme_override_other_than_spacing()
     {
-        var tooltip = CreateTooltip(await LoadNavy());
+        var tooltip = CreateTooltip();
         var sceneOverrides = ThemeOverrides.BelowExceptSpacing(tooltip);
 
         tooltip.ShowItem(FullDescription);
@@ -70,10 +68,10 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_an_item_shows_the_color_of_its_rarity()
+    public void The_name_of_an_item_shows_the_color_of_its_rarity()
     {
-        var loaded = await LoadNavy();
-        var tooltip = CreateTooltip(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription);
 
@@ -82,9 +80,9 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_a_gem_shows_the_color_of_the_gem_from_the_data_table()
+    public void The_name_of_a_gem_shows_the_color_of_the_gem_from_the_data_table()
     {
-        var tooltip = CreateTooltip(await LoadNavy());
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription with { Rarity = null, GemColor = GemColor });
 
@@ -93,10 +91,10 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_name_of_a_quest_item_shows_the_quest_item_color()
+    public void The_name_of_a_quest_item_shows_the_quest_item_color()
     {
-        var loaded = await LoadNavy();
-        var tooltip = CreateTooltip(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription with { Rarity = null, IsQuestItem = true });
 
@@ -104,10 +102,10 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task The_gem_level_list_takes_the_color_of_the_name()
+    public void The_gem_level_list_takes_the_color_of_the_name()
     {
-        var loaded = await LoadNavy();
-        var tooltip = CreateTooltip(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription);
 
@@ -118,10 +116,10 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task A_row_shows_the_color_of_its_kind()
+    public void A_row_shows_the_color_of_its_kind()
     {
-        var loaded = await LoadNavy();
-        var tooltip = CreateTooltip(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription);
 
@@ -134,9 +132,9 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task A_socket_shows_the_gem_name_in_the_color_of_the_gem_from_the_data_table()
+    public void A_socket_shows_the_gem_name_in_the_color_of_the_gem_from_the_data_table()
     {
-        var tooltip = CreateTooltip(await LoadNavy());
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription);
 
@@ -144,9 +142,9 @@ public class ItemTooltipTests
     }
 
     [TestCase]
-    public async Task A_gem_bonus_shows_the_localized_stat_name_and_its_value()
+    public void A_gem_bonus_shows_the_localized_stat_name_and_its_value()
     {
-        var tooltip = CreateTooltip(await LoadNavy());
+        var tooltip = CreateTooltip();
 
         tooltip.ShowItem(FullDescription);
 
@@ -155,17 +153,12 @@ public class ItemTooltipTests
             .IsEqual(2);
     }
 
-    private static async Task<LoadedTheme> LoadNavy()
-    {
-        return (await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId))!;
-    }
-
-    private static ItemTooltip CreateTooltip(LoadedTheme loaded)
+    private static ItemTooltip CreateTooltip()
     {
         var tooltip = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<ItemTooltip>())!;
 
         tooltip.Setup(new Localizer("en"));
-        tooltip.Theme = ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
+        tooltip.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(tooltip);
 
         return tooltip;

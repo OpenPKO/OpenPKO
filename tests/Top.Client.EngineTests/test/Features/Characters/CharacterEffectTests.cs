@@ -10,7 +10,6 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Effects;
@@ -79,6 +78,8 @@ public class CharacterEffectTests
     private const int RightHandSlot = (int)EquipmentSlot.RightHand;
 
     private static readonly Vector2 MovedPosition = new Vector2(20f, 0f);
+
+    private static readonly Vector2 RunTarget = new Vector2(3f, 0f);
 
     private Node3D _root = null!;
 
@@ -202,7 +203,7 @@ public class CharacterEffectTests
 
         AssertThat(InstanceCount()).IsEqual(0);
 
-        bandit.Motion.Walk([MovedPosition]);
+        bandit.Motion.Walk([RunTarget]);
 
         await WaitFor(() => InstanceCount() > 0);
 
@@ -215,13 +216,15 @@ public class CharacterEffectTests
     }
 
     [TestCase]
-    public async Task A_character_that_appears_with_a_refined_weapon_shows_the_refine_glow_at_the_weapon_dummy()
+    public async Task A_refined_weapon_shows_the_refine_glow_at_the_weapon_dummy_and_its_light_texture_until_a_look_with_no_refine()
     {
         var lance = await AddShown(CreateState(CharacterLifeState.Idle, LanceTypeId,
             look: CreateLook(OneSocketWithFieryGemLevel1Forge)));
+        var red = await TestContent.ServerContent.TextureCache.Read(RedLightTexturePath);
 
         await WaitFor(() => InstanceCount() > 0
-                            && lance.GetItemDummyTransform(RightHandSlot, RefineGlowDummy) != null);
+                            && lance.GetItemDummyTransform(RightHandSlot, RefineGlowDummy) != null
+                            && FindLight(lance)?.GetShaderParameter("base_map").As<Texture2D>() == red);
         await WaitForFrames(2);
 
         var dummy = lance.GetItemDummyTransform(RightHandSlot, RefineGlowDummy)!.Value.Origin;
@@ -229,44 +232,7 @@ public class CharacterEffectTests
         AssertThat(_renderer.Manager.Batches.Where(batch => batch.Count > 0)
                 .Any(batch => batch.Bounds.Grow(Tolerance).HasPoint(dummy)))
             .OverrideFailureMessage($"no effect draws at {dummy}").IsTrue();
-    }
-
-    [TestCase]
-    public async Task A_character_with_a_refined_weapon_shows_the_light_texture_of_the_refine_on_the_weapon()
-    {
-        var lance = await AddShown(CreateState(CharacterLifeState.Idle, LanceTypeId,
-            look: CreateLook(OneSocketWithFieryGemLevel1Forge)));
-        var red = await TestContent.ServerContent.TextureCache.Read(RedLightTexturePath);
-
-        await WaitFor(() => FindLight(lance)?.GetShaderParameter("base_map").As<Texture2D>() == red);
-
-        var light = FindLight(lance)!;
-
-        AssertThat(light.Shader.Code).Contains("TOP_UV_SCROLL");
-        AssertThat(light.GetShaderParameter("uv_scroll_start").VariantType).IsEqual(Variant.Type.Float);
-        AssertThat(light.GetShaderParameter("uv_scroll_start").AsSingle())
-            .OverrideFailureMessage("the light starts its scroll when the weapon shows")
-            .IsLessEqual((float)AnimationClock.Now);
-        AssertThat(lance.FindChildren("*", nameof(AnimationPlayer), owned: false)
-                .Cast<AnimationPlayer>().Where(player => player.HasAnimation("light_scroll")))
-            .OverrideFailureMessage("the shader scrolls the light, not an animation player").IsEmpty();
-    }
-
-    private static ShaderMaterial? FindLight(Character character)
-    {
-        return character.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>()
-            .Where(mesh => mesh.Visible && mesh.Mesh?.GetSurfaceCount() > 0)
-            .Select(mesh => mesh.GetSurfaceOverrideMaterial(0) as ShaderMaterial)
-            .FirstOrDefault(material => material != null);
-    }
-
-    [TestCase]
-    public async Task A_look_with_no_refine_stops_the_refine_glow()
-    {
-        var lance = await AddShown(CreateState(CharacterLifeState.Idle, LanceTypeId,
-            look: CreateLook(OneSocketWithFieryGemLevel1Forge)));
-
-        await WaitFor(() => InstanceCount() > 0);
+        AssertThat(FindLight(lance)?.GetShaderParameter("base_map").As<Texture2D>()).IsEqual(red);
 
         lance.ChangeLook(CreateLook(0));
 
@@ -429,6 +395,14 @@ public class CharacterEffectTests
         AssertThat(wasDrawn).IsTrue();
         AssertThat(farthest).IsLess(RangedTargetDistance + Tolerance);
         AssertThat(target.GetBodyTransform().Origin.DistanceTo(start)).IsGreater(2 * RangedTargetDistance);
+    }
+
+    private static ShaderMaterial? FindLight(Character character)
+    {
+        return character.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>()
+            .Where(mesh => mesh.Visible && mesh.Mesh?.GetSurfaceCount() > 0)
+            .Select(mesh => mesh.GetSurfaceOverrideMaterial(0) as ShaderMaterial)
+            .FirstOrDefault(material => material != null);
     }
 
     private bool IsDrawn(IReadOnlySet<DrawKey> keys)

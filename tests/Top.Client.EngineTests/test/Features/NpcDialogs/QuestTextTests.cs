@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
@@ -15,10 +13,10 @@ public class QuestTextTests
     private const string ScenePath = "res://Features/NpcDialogs/QuestText.tscn";
 
     [TestCase]
-    public async Task Plain_text_shows_in_the_secondary_text_color()
+    public void Plain_text_shows_in_the_secondary_text_color()
     {
-        var loaded = await LoadNavy();
-        var text = AddText(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var text = AddText();
 
         text.ShowParts(MarkupParser.Parse("Feeling unwell?"));
 
@@ -27,10 +25,10 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task Each_marked_kind_shows_bold_in_the_color_of_its_theme_key()
+    public void Each_marked_kind_shows_bold_in_the_color_of_its_theme_key()
     {
-        var loaded = await LoadNavy();
-        var text = AddText(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var text = AddText();
 
         text.ShowParts(MarkupParser.Parse("<bAnne><pBank><yBottles><rWolves><gMaybe>"));
 
@@ -43,9 +41,9 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task A_new_line_starts_a_line_and_an_indent_shows_as_four_spaces()
+    public void A_new_line_starts_a_line_and_an_indent_shows_as_four_spaces()
     {
-        var text = AddText(await LoadNavy());
+        var text = AddText();
 
         text.ShowParts(MarkupParser.Parse("<t>Kill them.<n><t>I will reward you."));
 
@@ -53,10 +51,10 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task A_coordinate_link_shows_its_label_in_the_link_color()
+    public void A_coordinate_link_shows_its_label_in_the_link_color()
     {
-        var loaded = await LoadNavy();
-        var text = AddText(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var text = AddText();
 
         text.ShowParts(MarkupParser.Parse("See <j(2223, 2785)>."));
 
@@ -67,9 +65,9 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task A_click_on_a_link_reports_the_index_of_its_part()
+    public void A_click_on_a_link_reports_the_index_of_its_part()
     {
-        var text = AddText(await LoadNavy());
+        var text = AddText();
         var clicked = -1;
         text.LinkClicked += partIndex => clicked = partIndex;
         text.ShowParts(MarkupParser.Parse("See <j(2223, 2785)>."));
@@ -80,9 +78,9 @@ public class QuestTextTests
     }
 
     [TestCase]
-    public async Task A_square_bracket_in_the_text_shows_as_text()
+    public void A_square_bracket_in_the_text_shows_as_text()
     {
-        var text = AddText(await LoadNavy());
+        var text = AddText();
 
         text.ShowParts(MarkupParser.Parse("[b]Ahoy[/b]"));
 
@@ -94,16 +92,11 @@ public class QuestTextTests
         return $"[b][color=#{loaded.Theme.Get(key).ToHtml()}]{text}[/color][/b]";
     }
 
-    private static async Task<LoadedTheme> LoadNavy()
-    {
-        return (await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId))!;
-    }
-
-    private static QuestText AddText(LoadedTheme loaded)
+    private static QuestText AddText()
     {
         var text = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<QuestText>())!;
 
-        text.Theme = ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
+        text.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(text);
 
         return text;

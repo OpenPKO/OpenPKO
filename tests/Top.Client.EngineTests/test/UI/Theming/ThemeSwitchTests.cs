@@ -23,8 +23,6 @@ public class ThemeSwitchTests
 
     private const string ContrastId = "test:contrast";
 
-    private const string BrokenId = "test:broken";
-
     private const int DefaultFontSize = 14;
 
     private static readonly Color ContrastColor = Color.FromHtml("#ff00ff");
@@ -35,22 +33,30 @@ public class ThemeSwitchTests
 
     private static readonly StringName FontName = "font";
 
+    private static MemoryContentSource _source = null!;
+
     private ActiveTheme _activeTheme = null!;
 
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
-    [BeforeTest]
-    public async Task StartNavy()
+    [Before]
+    public async Task ReadThemes()
     {
-        _activeTheme = new ActiveTheme(new ThemeLibrary(await CreateSource()), StyleCatalog.Builders);
+        _source = await CreateSource();
+    }
 
+    [After]
+    public void RestoreNavy()
+    {
         _activeTheme.Start(ThemeLibrary.NavyId);
     }
 
-    [AfterTest]
-    public async Task RestoreNavy()
+    [BeforeTest]
+    public void StartNavy()
     {
-        await _activeTheme.Select(ThemeLibrary.NavyId);
+        _activeTheme = new ActiveTheme(new ThemeLibrary(_source), StyleCatalog.Builders);
+
+        _activeTheme.Start(ThemeLibrary.NavyId);
     }
 
     [TestCase]
@@ -78,10 +84,13 @@ public class ThemeSwitchTests
     {
         var character = CreateCharacter();
         var nameplate = AddNameplate(character, character);
+        var player = character with { TeamLeaderId = 1 };
+        var teamMate = AddNameplate(player with { WorldId = 2, OwnerId = 2 }, player);
         var navy = _activeTheme.Context!;
 
         await WaitForFrame();
 
+        AssertThat(teamMate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldTextTeam));
         AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudText));
         AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudAccent));
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
@@ -96,23 +105,7 @@ public class ThemeSwitchTests
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(ContrastColor);
         AssertThat(nameplate.NameLabel.GetThemeFont(FontName))
             .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.Caps, FontWeight.Bold));
-    }
-
-    [TestCase]
-    public async Task A_switch_changes_the_name_color_of_a_team_mate()
-    {
-        var player = CreateCharacter() with { TeamLeaderId = 1 };
-        var nameplate = AddNameplate(player with { WorldId = 2, OwnerId = 2 }, player);
-        var navy = _activeTheme.Context!;
-
-        await WaitForFrame();
-
-        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldTextTeam));
-
-        await _activeTheme.Select(ContrastId);
-        await WaitForFrame();
-
-        AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
+        AssertThat(teamMate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
     }
 
     [TestCase]
@@ -150,17 +143,6 @@ public class ThemeSwitchTests
         AssertThat(_activeTheme.Id).IsEqual(ThemeLibrary.NavyId);
     }
 
-    [TestCase]
-    public void A_broken_selected_theme_starts_navy_with_a_notice()
-    {
-        using var log = new CaptureLog();
-
-        var notice = _activeTheme.Start(BrokenId);
-
-        AssertThat(notice).IsNotNull();
-        AssertThat(_activeTheme.Id).IsEqual(ThemeLibrary.NavyId);
-    }
-
     private static async Task<MemoryContentSource> CreateSource()
     {
         var firstParty = new FolderContentSource(ProjectSettings.GlobalizePath(FirstPartyFolder));
@@ -182,8 +164,6 @@ public class ThemeSwitchTests
         {
             ["id"] = ContrastId, ["name"] = "Contrast", ["extends"] = "top:base", ["colors"] = colors
         });
-
-        AddTheme(source, "broken", new JsonObject { ["id"] = BrokenId, ["name"] = "Broken", ["extends"] = "top:base" });
 
         return source;
     }

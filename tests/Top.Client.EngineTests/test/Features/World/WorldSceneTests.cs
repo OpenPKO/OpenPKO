@@ -102,11 +102,19 @@ public class WorldSceneTests
     public async Task Map_entry_on_a_boat_on_the_same_map_keeps_the_boat_as_the_main_character()
     {
         var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var diedCount = 0;
 
         await SwitchMap(world, EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, SameMapPosition));
 
+        world.PlayerDied += () => diedCount++;
+
         AssertOnlyBoatInWorld(world, StartBoatId, SameMapPosition);
         AssertMainCharacterDiesWithTitle(world, StartBoatId, ShipSunkTitle);
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Health = 0 }));
+
+        AssertThat(diedCount).IsEqual(1);
     }
 
     [TestCase]
@@ -141,40 +149,18 @@ public class WorldSceneTests
     {
         var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
 
+        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Initial,
+            new ChangedAttributes { Health = 0 }));
+
+        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsFalse();
+        AssertThat(world.Hud.DeathWindow.Center.Visible).IsFalse();
+
         _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Regeneration,
             new ChangedAttributes { Health = 0 }));
 
         AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsTrue();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(ShipSunkTitle);
-    }
-
-    [TestCase]
-    public async Task Initial_attribute_sync_with_zero_health_does_not_kill_the_main_character()
-    {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
-
-        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Initial,
-            new ChangedAttributes { Health = 0 }));
-
-        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsFalse();
-        AssertThat(world.Hud.DeathWindow.Center.Visible).IsFalse();
-    }
-
-    [TestCase]
-    public async Task Attribute_sync_with_zero_health_after_a_killing_hit_does_not_open_the_death_window_again()
-    {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
-        var diedCount = 0;
-
-        world.PlayerDied += () => diedCount++;
-
-        AssertMainCharacterDiesWithTitle(world, StartBoatId, ShipSunkTitle);
-
-        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Health = 0 }));
-
-        AssertThat(diedCount).IsEqual(1);
     }
 
     private static void AssertOnlyBoatInWorld(WorldScene world, uint boatId, System.Numerics.Vector2 position)

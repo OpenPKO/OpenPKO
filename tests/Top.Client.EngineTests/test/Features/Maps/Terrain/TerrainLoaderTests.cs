@@ -50,13 +50,16 @@ public class TerrainLoaderTests
 
         loader.Load(Vector2I.Zero);
         loader.Unload(Vector2I.Zero);
+        loader.Load(Vector2I.Right);
 
-        for (var frame = 0; frame < FrameLimit; frame++)
+        for (var frame = 0; frame < FrameLimit && loader.GetChildCount() == 0; frame++)
         {
             await NextFrame();
         }
 
-        AssertThat(loader.GetChildCount()).IsEqual(0);
+        AssertThat(loader.GetChildCount()).OverrideFailureMessage("the chunk loaded after the unload did not show")
+            .IsEqual(1);
+        AssertThat(loader.GetChild(0).Name.ToString()).IsEqual($"chunk_{Vector2I.Right.X}_{Vector2I.Right.Y}");
     }
 
     private static TerrainLoader CreateLoader()

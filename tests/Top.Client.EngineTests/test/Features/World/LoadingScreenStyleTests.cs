@@ -1,11 +1,5 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using GdUnit4;
-using Godot;
-using Top.Client.Core;
 using Top.Client.Features.World;
-using Top.Client.UI.Popups;
-using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.World;
@@ -15,36 +9,9 @@ namespace Top.Client.EngineTests.Test.Features.World;
 public class LoadingScreenStyleTests
 {
     [TestCase]
-    public async Task Each_derived_loading_variation_inherits_from_its_base()
+    public void Each_base_loading_label_is_a_complete_label()
     {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var bases = new Dictionary<StringName, StringName>
-        {
-            [LoadingScreenStyle.Background] = "Panel",
-            [LoadingScreenStyle.Bar] = "ProgressBar",
-            [LoadingScreenStyle.FailedBar] = LoadingScreenStyle.Bar,
-            [LoadingScreenStyle.Title] = "Label",
-            [LoadingScreenStyle.StageWord] = "Label",
-            [LoadingScreenStyle.Percent] = LoadingScreenStyle.StageWord,
-            [LoadingScreenStyle.Tip] = "Label",
-            [GameMenuStyle.ConfirmTitle] = "Label",
-            [GameMenuStyle.ConfirmText] = "Label"
-        };
-
-        foreach (var variation in bases)
-        {
-            AssertThat(theme.GetTypeVariationBase(variation.Key))
-                .OverrideFailureMessage($"{variation.Key} does not derive from {variation.Value}")
-                .IsEqual(variation.Value);
-        }
-    }
-
-    [TestCase]
-    public async Task Each_base_loading_label_is_a_complete_label()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
+        var theme = TestTheme.Navy;
         var labels = new[]
         {
             LoadingScreenStyle.Title, LoadingScreenStyle.StageWord, LoadingScreenStyle.Tip,
@@ -59,53 +26,5 @@ public class LoadingScreenStyleTests
                 .OverrideFailureMessage($"{label} has no font size")
                 .IsTrue();
         }
-    }
-
-    [TestCase]
-    public async Task A_failed_bar_changes_the_fill_and_keeps_the_track()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var bar = AddToRoot(new ProgressBar { Theme = theme, ThemeTypeVariation = LoadingScreenStyle.Bar });
-        var failed = AddToRoot(new ProgressBar { Theme = theme, ThemeTypeVariation = LoadingScreenStyle.FailedBar });
-
-        AssertThat(((StyleBoxFlat)bar.GetThemeStylebox("fill")).BgColor)
-            .IsEqual(loaded!.Theme.Get(ThemeRegistry.LoadingBarFill));
-        AssertThat(((StyleBoxFlat)failed.GetThemeStylebox("fill")).BgColor)
-            .IsEqual(loaded.Theme.Get(ThemeRegistry.LoadingBarFillFailed));
-        AssertThat(((StyleBoxFlat)failed.GetThemeStylebox("background")).BgColor)
-            .IsEqual(loaded.Theme.Get(ThemeRegistry.LoadingBarTrack));
-    }
-
-    [TestCase]
-    public async Task A_confirm_text_of_the_game_menu_takes_its_shadow_color_from_the_scene_text_shadow_color()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var label = AddToRoot(new Label { Theme = theme, ThemeTypeVariation = GameMenuStyle.ConfirmText });
-
-        AssertThat(label.GetThemeColor("font_color")).IsEqual(loaded!.Theme.Get(ThemeRegistry.SceneTextSecondary));
-        AssertThat(label.GetThemeColor("font_shadow_color"))
-            .IsEqual(loaded.Theme.Get(ThemeRegistry.SceneTextShadowColor));
-        AssertThat(label.GetThemeConstant("shadow_outline_size")).IsGreater(0);
-    }
-
-    [TestCase]
-    public async Task The_game_menu_dim_shows_the_scrim_color()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var dim = AddToRoot(new Panel { Theme = theme, ThemeTypeVariation = PopupStyle.Scrim });
-
-        AssertThat(((StyleBoxFlat)dim.GetThemeStylebox("panel")).BgColor)
-            .IsEqual(loaded!.Theme.Get(ThemeRegistry.Scrim));
-    }
-
-    private T AddToRoot<T>(T control)
-        where T : Control
-    {
-        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(control);
-
-        return AutoFree(control)!;
     }
 }

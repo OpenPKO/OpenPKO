@@ -96,16 +96,6 @@ public class CharacterSelectSceneTests
     }
 
     [TestCase]
-    public async Task Select_screen_opens_after_login_with_every_stand_body_shown_in_its_first_frame()
-    {
-        var router = CreateRouter(CreateColdContent());
-
-        var firstFrame = await LogInAndOpenSelect(router, CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId));
-
-        AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Body, StandShows.Nothing });
-    }
-
-    [TestCase]
     public async Task Missing_model_shows_the_capsule_and_the_other_stands_are_complete()
     {
         var content = CreateColdContent();
@@ -119,13 +109,60 @@ public class CharacterSelectSceneTests
     }
 
     [TestCase]
-    public async Task Default_parts_of_every_player_body_type_are_in_memory_when_the_select_screen_opens()
+    public async Task Failed_table_read_logs_one_error_and_the_select_screen_shows_placeholders()
+    {
+        using var log = new CaptureLog();
+
+        _emptyFolder = Directory.CreateTempSubdirectory().FullName;
+
+        var router = CreateRouter(new ServerContent(_emptyFolder));
+
+        var firstFrame = await LogInAndOpenSelect(router, CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId));
+
+        AssertThat(firstFrame).IsEqual(new[] { StandShows.Placeholder, StandShows.Placeholder, StandShows.Nothing });
+        AssertThat(log.Errors.Count).OverrideFailureMessage(string.Join("\n", log.Errors)).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task Every_stand_body_shows_in_the_first_frame_after_login_and_after_the_world()
     {
         var content = CreateColdContent();
         var router = CreateRouter(content);
+        var slots = new[] { CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId) };
 
-        await LogInAndOpenSelect(router, CreateSlot(LanceTypeId));
+        var loginFrame = await LogInAndOpenSelect(router, slots);
 
+        AssertThat(loginFrame).IsEqual(new[] { StandShows.Body, StandShows.Body, StandShows.Nothing });
+        await AssertDefaultPartsInMemory(content);
+
+        await EnterWorld(router, slots[0]);
+
+        var firstFrame = await OpenSelect(() => _connection.Publish(new PlayEndedEvent(slots, SlotCap)));
+
+        AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Body, StandShows.Nothing });
+    }
+
+    [TestCase]
+    public async Task Second_login_reply_while_the_files_load_is_ignored()
+    {
+        using var log = new CaptureLog();
+        var router = CreateRouter(CreateColdContent());
+
+        await PressLogIn(router);
+
+        var firstFrame = await OpenSelect(() =>
+        {
+            _connection.Publish(new LoginSucceededEvent([CreateSlot(LanceTypeId)], SlotCap, hasSecurityCode: false));
+            _connection.Publish(new LoginSucceededEvent([CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId)],
+                SlotCap, hasSecurityCode: false));
+        });
+
+        AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Nothing, StandShows.Nothing });
+        AssertThat(log.Messages.Count(message => message.StartsWith("logged in to"))).IsEqual(1);
+    }
+
+    private static async Task AssertDefaultPartsInMemory(ServerContent content)
+    {
         var characters = await content.TableReader.ReadCharacters();
         var rigs = await content.TableReader.ReadRigs();
         var items = await content.TableReader.ReadItems();
@@ -152,54 +189,6 @@ public class CharacterSelectSceneTests
                     .OverrideFailureMessage($"{path} of type {entry.Id} is not in memory").IsNotNull();
             }
         }
-    }
-
-    [TestCase]
-    public async Task Failed_table_read_logs_one_error_and_the_select_screen_shows_placeholders()
-    {
-        using var log = new CaptureLog();
-
-        _emptyFolder = Directory.CreateTempSubdirectory().FullName;
-
-        var router = CreateRouter(new ServerContent(_emptyFolder));
-
-        var firstFrame = await LogInAndOpenSelect(router, CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId));
-
-        AssertThat(firstFrame).IsEqual(new[] { StandShows.Placeholder, StandShows.Placeholder, StandShows.Nothing });
-        AssertThat(log.Errors.Count).OverrideFailureMessage(string.Join("\n", log.Errors)).IsEqual(1);
-    }
-
-    [TestCase]
-    public async Task Return_from_the_world_shows_every_stand_body_in_its_first_frame()
-    {
-        var router = CreateRouter(CreateColdContent());
-        var characters = new[] { CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId) };
-
-        await LogInAndOpenSelect(router, characters);
-        await EnterWorld(router, characters[0]);
-
-        var firstFrame = await OpenSelect(() => _connection.Publish(new PlayEndedEvent(characters, SlotCap)));
-
-        AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Body, StandShows.Nothing });
-    }
-
-    [TestCase]
-    public async Task Second_login_reply_while_the_files_load_is_ignored()
-    {
-        using var log = new CaptureLog();
-        var router = CreateRouter(CreateColdContent());
-
-        await PressLogIn(router);
-
-        var firstFrame = await OpenSelect(() =>
-        {
-            _connection.Publish(new LoginSucceededEvent([CreateSlot(LanceTypeId)], SlotCap, hasSecurityCode: false));
-            _connection.Publish(new LoginSucceededEvent([CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId)],
-                SlotCap, hasSecurityCode: false));
-        });
-
-        AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Nothing, StandShows.Nothing });
-        AssertThat(log.Messages.Count(message => message.StartsWith("logged in to"))).IsEqual(1);
     }
 
     private static ServerContent CreateColdContent()

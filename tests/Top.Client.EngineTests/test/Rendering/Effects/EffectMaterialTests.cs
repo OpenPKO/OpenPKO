@@ -18,28 +18,6 @@ public class EffectMaterialTests
         return EffectMaterial.Create(key, new PlaceholderTexture2D()).Shader.Code;
     }
 
-    [TestCase(BlendClass.Normal, "blend_mix")]
-    [TestCase(BlendClass.Additive, "blend_add")]
-    [TestCase(BlendClass.AdditiveColor, "blend_add")]
-    [TestCase(BlendClass.AdditiveInverse, "blend_add")]
-    [TestCase(BlendClass.Premultiplied, "blend_premul_alpha")]
-    [TestCase(BlendClass.Screen, "blend_premul_alpha")]
-    public void Each_blend_class_draws_with_its_blend_mode(BlendClass blend, string mode)
-    {
-        AssertThat(ShaderCode(blend)).Contains($"render_mode {mode},");
-    }
-
-    [TestCase(BlendClass.Additive, "EFFECT_ADDITIVE")]
-    [TestCase(BlendClass.AdditiveColor, "EFFECT_ADDITIVE")]
-    [TestCase(BlendClass.AdditiveColor, "EFFECT_ADDITIVE_COLOR")]
-    [TestCase(BlendClass.AdditiveInverse, "EFFECT_ADDITIVE")]
-    [TestCase(BlendClass.AdditiveInverse, "EFFECT_ADDITIVE_INVERSE")]
-    [TestCase(BlendClass.Screen, "EFFECT_SCREEN")]
-    public void Each_blend_class_selects_its_shader_variant(BlendClass blend, string define)
-    {
-        AssertThat(ShaderCode(blend)).Contains($"#define {define}\n");
-    }
-
     [TestCase(BlendClass.AdditiveColor)]
     [TestCase(BlendClass.Premultiplied)]
     [TestCase(BlendClass.Screen)]

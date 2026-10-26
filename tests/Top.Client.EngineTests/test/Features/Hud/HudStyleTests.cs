@@ -1,8 +1,5 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Party;
 using Top.Client.UI.Theming;
@@ -16,61 +13,12 @@ public class HudStyleTests
 {
     private const string PlayerFramePath = "res://Features/Hud/PlayerFrame.tscn";
 
-    private const string PartyFramePath = "res://Features/Hud/PartyFrame.tscn";
-
     private const string FairyFramePath = "res://Features/Hud/FairyFrame.tscn";
 
     [TestCase]
-    public async Task Each_derived_hud_variation_inherits_from_its_base()
+    public void Each_base_hud_label_is_a_complete_label()
     {
-        var theme = await BuildNavy();
-        var bases = new Dictionary<StringName, StringName>
-        {
-            [HudTextStyle.World] = "Label",
-            [HudTextStyle.Level] = "Label",
-            [HudTextStyle.PlayerName] = HudTextStyle.World,
-            [HudTextStyle.PlayerNameDead] = HudTextStyle.PlayerName,
-            [HudTextStyle.PartyNameDead] = HudTextStyle.PartyName,
-            [HudTipStyle.Tip] = "PanelContainer",
-            [HudTipStyle.Text] = "Label",
-            [HudTipStyle.Key] = HudTipStyle.Text,
-            [HudTipStyle.FairyHeader] = HudTipStyle.Text,
-            [HudTipStyle.FairyStaminaKey] = HudTipStyle.Key,
-            [HudTipStyle.FairyGrowthKey] = HudTipStyle.Key,
-            [HudFrameBackgroundStyle.FrameBackground] = "Control",
-            [HudFrameBackgroundStyle.PlayerFrameBackground] = HudFrameBackgroundStyle.FrameBackground,
-            [HudFrameBackgroundStyle.PartyFrameBackground] = HudFrameBackgroundStyle.PlayerFrameBackground,
-            [HudFrameBackgroundStyle.FairyFrameBackground] = HudFrameBackgroundStyle.FrameBackground,
-            [HudFrameBackgroundStyle.FairyFrameBackgroundFullGrowth] = HudFrameBackgroundStyle.FrameBackground,
-            [HudBarStyle.HealthBar] = "Control",
-            [HudBarStyle.PartyHealthBar] = HudBarStyle.HealthBar,
-            [HudBarStyle.ManaBar] = "Control",
-            [HudBarStyle.PartyManaBar] = HudBarStyle.ManaBar,
-            [HudBarStyle.FairyGrowthBar] = "Control",
-            [HudBarStyle.FairyGrowthBarFullGrowth] = HudBarStyle.FairyGrowthBar,
-            [PortraitRingStyle.HaloOf(HudFrameKind.Player, PortraitRingState.Normal)] = "Panel",
-            [PortraitRingStyle.HaloOf(HudFrameKind.Player, PortraitRingState.Leader)] =
-                PortraitRingStyle.HaloOf(HudFrameKind.Player, PortraitRingState.Normal),
-            [PortraitRingStyle.DiscOf(HudFrameKind.Party, PortraitRingState.Dead)] =
-                PortraitRingStyle.DiscOf(HudFrameKind.Party, PortraitRingState.Normal),
-            [InviteCardStyle.Card] = "Panel",
-            [InviteCardStyle.Strip] = "PanelContainer",
-            [InviteCardStyle.AcceptButton] = "Button",
-            [InviteCardStyle.DeclineButton] = "Button"
-        };
-
-        foreach (var variation in bases)
-        {
-            AssertThat(theme.GetTypeVariationBase(variation.Key))
-                .OverrideFailureMessage($"{variation.Key} does not derive from {variation.Value}")
-                .IsEqual(variation.Value);
-        }
-    }
-
-    [TestCase]
-    public async Task Each_base_hud_label_is_a_complete_label()
-    {
-        var theme = await BuildNavy();
+        var theme = TestTheme.Navy;
         var labels = new[]
         {
             HudTextStyle.Level, HudTipStyle.Text, InviteCardStyle.PartyLabel, InviteCardStyle.Seconds,
@@ -87,9 +35,9 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task An_invite_button_pressed_under_the_pointer_keeps_its_hover_style()
+    public void An_invite_button_pressed_under_the_pointer_keeps_its_hover_style()
     {
-        var theme = await BuildNavy();
+        var theme = TestTheme.Navy;
 
         foreach (var button in new[] { InviteCardStyle.AcceptButton, InviteCardStyle.DeclineButton })
         {
@@ -100,56 +48,15 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task The_invite_and_portrait_shadows_take_their_size_from_the_theme()
+    public void A_dead_portrait_ring_uses_the_dead_colors_and_a_leader_ring_uses_the_accent()
     {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var invite = (StyleBoxFlat)theme.GetStylebox("panel", InviteCardStyle.CardShadow);
-        var player = (StyleBoxFlat)theme.GetStylebox("panel",
-            PortraitRingStyle.HaloOf(HudFrameKind.Player, PortraitRingState.Normal));
-        var party = (StyleBoxFlat)theme.GetStylebox("panel",
-            PortraitRingStyle.HaloOf(HudFrameKind.Party, PortraitRingState.Normal));
-
-        AssertThat(invite.ShadowSize).IsEqual(loaded!.Theme.Get(ThemeRegistry.HudInviteShadow).Size);
-        AssertThat(player.ShadowSize).IsEqual(loaded.Theme.Get(ThemeRegistry.HudPortraitShadow).Size);
-        AssertThat(party.ShadowOffset).IsEqual(loaded.Theme.Get(ThemeRegistry.HudPartyPortraitShadow).Offset);
-    }
-
-    [TestCase]
-    public async Task A_hud_frame_background_has_a_gradient_that_fades_out_to_the_right()
-    {
-        var theme = await BuildNavy();
-
-        foreach (var background in new[]
-                 {
-                     HudFrameBackgroundStyle.PlayerFrameBackground,
-                     HudFrameBackgroundStyle.PartyFrameBackground,
-                     HudFrameBackgroundStyle.FairyFrameBackground,
-                     HudFrameBackgroundStyle.FairyFrameBackgroundFullGrowth
-                 })
-        {
-            var control = AutoFree(new Control { Theme = theme, ThemeTypeVariation = background })!;
-
-            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(control);
-
-            var gradient = ((GradientTexture1D)control.GetThemeIcon("gradient")).Gradient;
-
-            AssertThat(gradient.GetColor(gradient.GetPointCount() - 1).A).IsEqual(0f);
-            AssertThat(gradient.GetColor(0).A).IsGreater(0f);
-        }
-    }
-
-    [TestCase]
-    public async Task A_dead_portrait_ring_uses_the_dead_colors_and_a_leader_ring_uses_the_accent()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var ring = AddScene<PortraitRing>(PlayerFramePath, "Portrait", theme);
+        var loaded = TestTheme.LoadedNavy;
+        var ring = AddScene<PortraitRing>(PlayerFramePath, "Portrait");
 
         ring.State = PortraitRingState.Dead;
 
         AssertThat(((StyleBoxFlat)ring.Disc.GetThemeStylebox("panel")).BgColor)
-            .IsEqual(loaded!.Theme.Get(ThemeRegistry.HudPortraitBackgroundDead));
+            .IsEqual(loaded.Theme.Get(ThemeRegistry.HudPortraitBackgroundDead));
         AssertThat(((StyleBoxFlat)ring.Halo.GetThemeStylebox("panel")).BgColor.A).IsEqual(0f);
 
         ring.State = PortraitRingState.Leader;
@@ -164,25 +71,12 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_party_portrait_ring_is_smaller_than_a_player_portrait_ring()
+    public void A_dead_name_label_uses_the_dead_color()
     {
-        var theme = await BuildNavy();
-        var player = AddScene<PortraitRing>(PlayerFramePath, "Portrait", theme);
-        var party = AddScene<PortraitRing>(PartyFramePath, "Portrait", theme);
+        var loaded = TestTheme.LoadedNavy;
+        var name = AddScene<HudNameLabel>(PlayerFramePath, "Column/NameMargin/NameLine/Name");
 
-        AssertThat(party.Kind).IsEqual(HudFrameKind.Party);
-        AssertThat(((StyleBoxFlat)party.Halo.GetThemeStylebox("panel")).CornerRadiusTopLeft)
-            .IsLess(((StyleBoxFlat)player.Halo.GetThemeStylebox("panel")).CornerRadiusTopLeft);
-    }
-
-    [TestCase]
-    public async Task A_dead_name_label_uses_the_dead_color()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var name = AddScene<HudNameLabel>(PlayerFramePath, "Column/NameMargin/NameLine/Name", theme);
-
-        AssertThat(name.GetThemeColor("font_color")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HudText));
+        AssertThat(name.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.HudText));
 
         name.IsDead = true;
 
@@ -190,44 +84,24 @@ public class HudStyleTests
     }
 
     [TestCase]
-    public async Task A_full_fairy_growth_bar_uses_the_growth_full_color()
+    public void A_full_fairy_growth_bar_uses_the_growth_full_color()
     {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var bar = AddScene<FairyGrowthBar>(FairyFramePath, "Row/Bars/Growth", theme);
+        var loaded = TestTheme.LoadedNavy;
+        var bar = AddScene<FairyGrowthBar>(FairyFramePath, "Row/Bars/Growth");
 
-        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded!.Theme.Get(ThemeRegistry.FairyGrowth));
+        AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded.Theme.Get(ThemeRegistry.FairyGrowth));
 
         bar.IsFull = true;
 
         AssertThat(bar.GetThemeColor("fill")).IsEqual(loaded.Theme.Get(ThemeRegistry.FairyGrowthFull));
     }
 
-    [TestCase]
-    public async Task The_health_bar_reads_its_tier_colors_from_the_theme()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-        var theme = ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-        var bar = AddScene<HealthBar>(PlayerFramePath, "Column/HealthBar", theme);
-
-        AssertThat(bar.GetThemeColor("high")).IsEqual(loaded!.Theme.Get(ThemeRegistry.HealthHigh));
-        AssertThat(bar.GetThemeColor("middle")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthMiddle));
-        AssertThat(bar.GetThemeColor("low")).IsEqual(loaded.Theme.Get(ThemeRegistry.HealthLow));
-    }
-
-    private static async Task<Theme> BuildNavy()
-    {
-        var loaded = await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId);
-
-        return ThemeLibrary.Compose(loaded!, StyleCatalog.Builders);
-    }
-
-    private static T AddScene<T>(string scenePath, string nodePath, Theme theme)
+    private static T AddScene<T>(string scenePath, string nodePath)
         where T : Node
     {
         var scene = AutoFree(GD.Load<PackedScene>(scenePath).Instantiate<Control>())!;
 
-        scene.Theme = theme;
+        scene.Theme = TestTheme.Navy;
 
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(scene);
 

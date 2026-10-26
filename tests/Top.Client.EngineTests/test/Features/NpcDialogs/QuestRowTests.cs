@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Messages.NpcDialog.Data;
 using Top.Client.UI.Theming;
@@ -16,10 +14,10 @@ public class QuestRowTests
     private const string ScenePath = "res://Features/NpcDialogs/QuestRow.tscn";
 
     [TestCase]
-    public async Task A_new_quest_shows_its_title_a_gold_outline_mark_and_a_tertiary_status()
+    public void A_new_quest_shows_its_title_a_gold_outline_mark_and_a_tertiary_status()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
@@ -33,10 +31,10 @@ public class QuestRowTests
     }
 
     [TestCase]
-    public async Task A_ready_quest_shows_a_filled_gold_mark_and_an_accent_status()
+    public void A_ready_quest_shows_a_filled_gold_mark_and_an_accent_status()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.SetQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), true);
 
@@ -47,10 +45,10 @@ public class QuestRowTests
     }
 
     [TestCase]
-    public async Task A_quest_in_progress_shows_a_grey_outline_mark_and_a_label_status()
+    public void A_quest_in_progress_shows_a_grey_outline_mark_and_a_label_status()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.SetQuest(new NpcDialogQuest("Decoction Recipe", NpcDialogQuestState.InProgress), true);
 
@@ -61,10 +59,10 @@ public class QuestRowTests
     }
 
     [TestCase]
-    public async Task A_quest_row_at_rest_has_no_background_and_the_hover_background_under_the_pointer()
+    public void A_quest_row_at_rest_has_no_background_and_the_hover_background_under_the_pointer()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
@@ -75,10 +73,10 @@ public class QuestRowTests
     }
 
     [TestCase]
-    public async Task A_focused_quest_row_shows_the_hover_background_in_the_focus_ring()
+    public void A_focused_quest_row_shows_the_hover_background_in_the_focus_ring()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
         row.SetQuest(new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New), true);
 
         row.IsFocused = true;
@@ -90,10 +88,10 @@ public class QuestRowTests
     }
 
     [TestCase]
-    public async Task A_disabled_quest_row_shows_a_secondary_title_keeps_its_mark_and_status_and_shows_the_arrow()
+    public void A_disabled_quest_row_shows_a_secondary_title_keeps_its_mark_and_status_and_shows_the_arrow()
     {
-        var loaded = await LoadNavy();
-        var row = AddRow(loaded);
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
 
         row.SetQuest(new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready), false);
 
@@ -106,16 +104,11 @@ public class QuestRowTests
         AssertThat(row.StatusLabel.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.AccentText));
     }
 
-    private static async Task<LoadedTheme> LoadNavy()
-    {
-        return (await ThemeLibrary.BuiltIn.Load(ThemeLibrary.NavyId))!;
-    }
-
-    private static QuestRow AddRow(LoadedTheme loaded)
+    private static QuestRow AddRow()
     {
         var row = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<QuestRow>())!;
 
-        row.Theme = ThemeLibrary.Compose(loaded, StyleCatalog.Builders);
+        row.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(row);
 
         return row;

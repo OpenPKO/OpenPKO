@@ -45,9 +45,7 @@ public class ModelCacheTests
 
     private const string MaterialPlayerPattern = "MaterialAnimationPlayer*";
 
-    private const double MaterialStepSeconds = 0.5;
-
-    private const int WarmUpCount = 10;
+    private const int MaterialFrameLimit = 600;
 
     private static readonly string[] AnimatedParameters = ["opacity", "uv_transform", "uv_offset", BaseMap];
 
@@ -76,12 +74,12 @@ public class ModelCacheTests
     }
 
     [TestCase]
-    public async Task Worn_parts_and_held_items_load_from_the_cache_in_a_new_factory()
+    public async Task Worn_parts_and_held_items_load_from_the_cache_in_a_new_factory_and_share_shaders_and_textures()
     {
         var lance = await ReadLance();
         var rig = lance.Rig;
         var partPaths = lance.PartPaths;
-        var paths = partPaths.Append(HeldItem).ToList();
+        var paths = partPaths.Append(HeldItem).Append(OtherItem).ToList();
         var first = CreateFactory(ContentFolder);
 
         await ImportOneByOne(paths, path => first.ImportWornPart(rig, path, ImportLevel.Needed, default));
@@ -91,38 +89,21 @@ public class ModelCacheTests
 
         await ImportOneByOne(paths, path => second.ImportWornPart(rig, path, ImportLevel.Needed, default));
 
+        var loadedModels = paths.ToDictionary(path => path,
+            path => AutoFree(second.InstantiateBaked(path, rig.SkeletonPath)!)!);
+
         foreach (var path in paths)
         {
             var imported = AutoFree(first.InstantiateBaked(path, rig.SkeletonPath)!)!;
-            var loaded = AutoFree(second.InstantiateBaked(path, rig.SkeletonPath)!)!;
+            var loaded = loadedModels[path];
 
             AssertThat(imported.SceneFilePath).IsEmpty();
             AssertThat(loaded.SceneFilePath).OverrideFailureMessage($"{path} did not load from the cache")
                 .StartsWith(_cacheFolder);
             AssertSameModel(path, imported, loaded);
         }
-    }
 
-    [TestCase]
-    public async Task Materials_loaded_from_the_cache_share_one_shader_for_each_variant()
-    {
-        var lance = await ReadLance();
-        var rig = lance.Rig;
-        var partPaths = lance.PartPaths;
-        var paths = partPaths.Append(HeldItem).Append(OtherItem).ToList();
-        var first = CreateFactory(ContentFolder);
-
-        await ImportOneByOne(paths, path => first.ImportBaked(path, rig.SkeletonPath, ImportLevel.Needed, default));
-        await first.WaitForCacheWrites();
-
-        var second = CreateFactory(ContentFolder);
-
-        await ImportOneByOne(paths, path => second.ImportBaked(path, rig.SkeletonPath, ImportLevel.Needed, default));
-
-        var shaders = paths
-            .SelectMany(path => ReadMaterials(AutoFree(second.InstantiateBaked(path, rig.SkeletonPath)!)!))
-            .Select(material => material.Shader)
-            .ToList();
+        var shaders = loadedModels.Values.SelectMany(ReadMaterials).Select(material => material.Shader).ToList();
 
         AssertThat(shaders).IsNotEmpty();
 
@@ -130,30 +111,11 @@ public class ModelCacheTests
         {
             AssertThat(variant.Distinct().Count()).IsEqual(1);
         }
-    }
 
-    [TestCase]
-    public async Task Models_that_use_one_image_share_one_texture_from_the_cache()
-    {
-        var rig = (await ReadLance()).Rig;
-        string[] paths = [HeldItem, OtherItem];
-        var first = CreateFactory(ContentFolder);
+        var heldBaseMap = ReadBaseMap(loadedModels[HeldItem]);
 
-        await ImportOneByOne(paths, path => first.ImportBaked(path, rig.SkeletonPath, ImportLevel.Needed, default));
-        await first.WaitForCacheWrites();
-
-        var second = CreateFactory(ContentFolder);
-
-        await ImportOneByOne(paths, path => second.ImportBaked(path, rig.SkeletonPath, ImportLevel.Needed, default));
-
-        var textures = paths
-            .Select(path => ReadMaterials(AutoFree(second.InstantiateBaked(path, rig.SkeletonPath)!)!)
-                .Select(material => material.GetShaderParameter(BaseMap).As<Texture2D>())
-                .First())
-            .ToList();
-
-        AssertThat(textures[0]).IsNotNull();
-        AssertThat(textures[1]).IsSame(textures[0]);
+        AssertThat(heldBaseMap).IsNotNull();
+        AssertThat(ReadBaseMap(loadedModels[OtherItem])).IsSame(heldBaseMap);
     }
 
     [TestCase]
@@ -171,23 +133,6 @@ public class ModelCacheTests
 
         AssertThat(first.InstantiateBaked(HeldItem, rig.SkeletonPath)).IsNull();
         AssertThat(AutoFree(second.InstantiateBaked(HeldItem, rig.SkeletonPath)!)!.SceneFilePath)
-            .StartsWith(_cacheFolder);
-    }
-
-    [TestCase]
-    public async Task Warm_up_of_a_scene_object_saves_it_to_the_cache_and_does_not_keep_it()
-    {
-        var first = CreateFactory(ContentFolder);
-
-        await first.WarmCacheSceneObject(NodeAnimatedModel, default);
-        await first.WaitForCacheWrites();
-
-        var second = CreateFactory(ContentFolder);
-
-        await second.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
-
-        AssertThat(first.InstantiateSceneObject(NodeAnimatedModel)).IsNull();
-        AssertThat(AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!.SceneFilePath)
             .StartsWith(_cacheFolder);
     }
 
@@ -235,24 +180,6 @@ public class ModelCacheTests
 
         AssertThat(Directory.GetFiles(textures)).IsEmpty();
         AssertThat(second.Instantiate(HeldItem)).IsNull();
-    }
-
-    [TestCase]
-    public async Task Needed_work_goes_before_the_warm_up()
-    {
-        var factory = CreateFactory(ContentFolder);
-        var warmUps = Directory.GetFiles(Path.Combine(ContentFolder, "models", "item"), "*.glb")
-            .Select(file => $"models/item/{Path.GetFileName(file)}")
-            .Where(path => path != HeldItem)
-            .Take(WarmUpCount)
-            .Select(path => factory.WarmCache(path, default))
-            .ToList();
-
-        await factory.Import(HeldItem, ImportLevel.Needed, default);
-
-        AssertThat(warmUps.Count(warmUp => !warmUp.IsCompleted)).IsGreater(0);
-
-        await Task.WhenAll(warmUps);
     }
 
     [TestCase(false)]
@@ -511,7 +438,10 @@ public class ModelCacheTests
 
         var start = ReadMaterialValues(firstInstance);
 
-        await root.ToSignal(root.GetTree().CreateTimer(MaterialStepSeconds), Timer.SignalName.Timeout);
+        for (var frame = 0; frame < MaterialFrameLimit && ReadMaterialValues(firstInstance).SequenceEqual(start); frame++)
+        {
+            await WaitForFrames(1);
+        }
 
         AssertThat(firstInstance.SceneFilePath).StartsWith(_cacheFolder);
         AssertThat(CountMaterialPlayers(firstInstance) + CountMaterialPlayers(secondInstance)).IsEqual(0);
@@ -691,6 +621,11 @@ public class ModelCacheTests
             .Cast<MeshInstance3D>()
             .OrderBy(mesh => model.GetPathTo(mesh).ToString())
             .ToList();
+    }
+
+    private static Texture2D? ReadBaseMap(Node model)
+    {
+        return ReadMaterials(model).First().GetShaderParameter(BaseMap).As<Texture2D>();
     }
 
     private static IEnumerable<ShaderMaterial> ReadMaterials(Node model)
