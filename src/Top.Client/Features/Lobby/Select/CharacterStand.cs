@@ -94,10 +94,10 @@ public partial class CharacterStand : StaticBody3D
 
         Clear();
 
-        // TODO: Carry the weapons on the back dummies, as the original does out of fight, when characters get a
-        // fight state.
         var body = CharacterBody.Load(entry, characterSlot.Look, modelFactory, rigTable, itemTable,
             usesMainThreadBudget: false);
+
+        body.SwitchStance(false);
 
         _body = body;
         body.Shown += () => TintBody(body);
