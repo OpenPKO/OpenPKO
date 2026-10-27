@@ -136,7 +136,9 @@ namespace Top.Conversion.Tests.Pipeline
 
         private UnitResult[] Convert()
         {
-            return new ConversionPipeline(_client.Settings()).ConvertAll(ContentKind.Effect).ToArray();
+            return new ConversionPipeline(_client.Settings()).ConvertAll(ContentKind.Effect)
+                .Where(result => !EffectConverter.SystemTextures.Contains(result.Name))
+                .ToArray();
         }
 
         private string ConvertedPath(string name)

@@ -40,11 +40,14 @@ namespace Top.Conversion.Pipeline
     /// Converts iteminfo units. An item names up to one module per player
     /// model, wearables live under the client's character models and held
     /// items under its item models, with a fallback to the other folder.
-    /// Each item also brings its icon.
+    /// Each item also brings its icon. It also converts the system item
+    /// models that the original client loads by file name, with no lit subset.
     /// </summary>
     public class ItemConverter
     {
         public const int Models = 4;
+
+        public static readonly IReadOnlyList<string> SystemModels = ["target.lgo"];
 
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;
@@ -77,12 +80,27 @@ namespace Top.Conversion.Pipeline
         {
             var rows = _tables.Items?.ToList() ?? new List<ItemInfoRecord>();
 
-            return Batch.Run(rows,
+            var items = Batch.Run(rows,
                 item => $"item {item.Id}",
                 ConvertItem,
                 item => new ItemResult(item.Id, item.Name, ConversionOutcome.Failed,
                     ItemModules.IsWearable(item.Type), new string[Models], new ModelArtifact[Models]),
                 progress, cancellation);
+            var systemModels = Batch.Run(SystemModels,
+                fileName => $"system item model {fileName}",
+                ConvertSystemModel,
+                fileName => new ItemResult(0, fileName, ConversionOutcome.Failed, false, [], []),
+                progress, cancellation);
+
+            return items.Concat(systemModels);
+        }
+
+        private ItemResult ConvertSystemModel(string fileName)
+        {
+            var artifact = _models.Convert(_settings.Source.Model(ContentKind.Item, fileName), hasLitSubset: false);
+
+            return new ItemResult(0, fileName, artifact?.Outcome ?? ConversionOutcome.Failed, false, [],
+                artifact == null ? [] : [artifact]);
         }
 
         private ItemResult ConvertItem(ItemInfoRecord item)

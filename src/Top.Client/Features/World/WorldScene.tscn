@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://Features/Characters/Nameplate.tscn" id="4_plate"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/PlayerController.cs" id="5_player"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLayer.cs" id="11_nameplates"]
-[ext_resource type="PackedScene" path="res://Features/Characters/Movement/ClickMarker.tscn" id="6_marker"]
+[ext_resource type="Script" path="res://Features/Characters/Movement/MoveTargetMarker.cs" id="6_marker"]
+[ext_resource type="Script" path="res://Features/Characters/Movement/ClickRing.cs" id="13_ring"]
 [ext_resource type="Script" uid="uid://dyhkuh0lc7s1i" path="res://Features/World/LoadingScreen.cs" id="7_loading"]
 [ext_resource type="PackedScene" path="res://Features/World/GameMenu.tscn" id="8_game_menu"]
 [ext_resource type="PackedScene" path="res://Features/Hud/HudScreen.tscn" id="9_hud"]
@@ -46,11 +47,18 @@ StartFov = 32.0
 
 [node name="SceneEvents" type="Node3D" parent="WorldRoot"]
 
-[node name="ClickMarker" parent="WorldRoot" instance=ExtResource("6_marker")]
+[node name="MoveTargetMarker" type="Node3D" parent="WorldRoot"]
+visible = false
+script = ExtResource("6_marker")
 
-[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("ClickMarker")]
+[node name="ClickRing" type="MultiMeshInstance3D" parent="WorldRoot"]
+visible = false
+script = ExtResource("13_ring")
+
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing")]
 script = ExtResource("5_player")
-ClickMarker = NodePath("../WorldRoot/ClickMarker")
+MoveTargetMarker = NodePath("../WorldRoot/MoveTargetMarker")
+ClickRing = NodePath("../WorldRoot/ClickRing")
 
 [node name="Nameplates" type="CanvasLayer" parent="."]
 process_priority = 2

@@ -41,7 +41,9 @@ public partial class PlayerController : Node
 
     [Export] public double FollowInterval { get; set; } = 0.5;
 
-    [Export] public ClickMarker ClickMarker { get; set; } = null!;
+    [Export] public MoveTargetMarker MoveTargetMarker { get; set; } = null!;
+
+    [Export] public ClickRing ClickRing { get; set; } = null!;
 
     [Signal]
     public delegate void NpcClickedEventHandler(uint npcId);
@@ -83,7 +85,7 @@ public partial class PlayerController : Node
 
         _state = MoveInputState.Idle;
 
-        ClickMarker.Hide();
+        MoveTargetMarker.Hide();
     }
 
     public override void _UnhandledInput(InputEvent received)
@@ -113,6 +115,13 @@ public partial class PlayerController : Node
 
         GetViewport().SetInputAsHandled();
 
+        var groundPoint = PickGround(press.Position);
+
+        if (groundPoint is { } ringCenter)
+        {
+            ClickRing.PlayAt(_mapGrid, ringCenter);
+        }
+
         if (_sceneEventPicker.Pick(_camera, press.Position) is { IsClickable: true } sceneEvent)
         {
             _state = MoveInputState.Idle;
@@ -136,12 +145,13 @@ public partial class PlayerController : Node
         _state = MoveInputState.Pressed;
         _stateCountdown = HoldDuration;
 
-        MoveToClick(press.Position);
+        MoveToClick(groundPoint);
     }
 
     public override void _Process(double delta)
     {
         ShowWorldHover();
+        HideMoveTargetAfterWalk();
 
         switch (_state)
         {
@@ -192,18 +202,31 @@ public partial class PlayerController : Node
             : null;
     }
 
-    private void MoveToClick(Vector2 screenPosition)
+    private Vector2? PickGround(Vector2 screenPosition)
+    {
+        return _groundPicker.TryPick(_camera, screenPosition, out var point) ? point : null;
+    }
+
+    private void HideMoveTargetAfterWalk()
+    {
+        if (MoveTargetMarker is { Visible: true, HidesWhenWalkEnds: true } && !_predictedMotion.IsMoving)
+        {
+            MoveTargetMarker.Hide();
+        }
+    }
+
+    private void MoveToClick(Vector2? groundPoint)
     {
         var now = Time.GetTicksMsec() / 1000.0;
 
-        ClickMarker.Hide();
+        MoveTargetMarker.Hide();
 
-        if (!_groundPicker.TryPick(_camera, screenPosition, out var target))
+        if (groundPoint is not { } target)
         {
             return;
         }
 
-        ClickMarker.ShowAt(_mapGrid.GroundPointAt(target));
+        MoveTargetMarker.ShowAt(_mapGrid.GroundPointAt(target), hidesWhenWalkEnds: true);
 
         if (IsRepeat(target, now))
         {
@@ -240,7 +263,7 @@ public partial class PlayerController : Node
         _state = MoveInputState.FollowingCursor;
         _stateCountdown = 0;
 
-        ClickMarker.Hide();
+        MoveTargetMarker.Hide();
     }
 
     private void FollowCursor(double delta)

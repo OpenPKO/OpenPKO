@@ -11,7 +11,8 @@ namespace Top.Conversion.Models.Materials
     /// transparency mode supplies default blend factors, and alpha-test cutoff
     /// falls out of the material's opacity times the device alpha ref. A
     /// Filter material blends only when its texture keeps a translucent texel
-    /// past that cutoff.
+    /// past that cutoff, or when its blend factor atoms change the pixels that
+    /// the pass baseline blend would give.
     /// </summary>
     public static class RenderStateResolver
     {
@@ -43,6 +44,7 @@ namespace Top.Conversion.Models.Materials
             }
 
             uint alphaFunc = AlphaFuncGreater;
+            var hasBlendEnableAtom = false;
 
             if (material.RenderStates != null)
             {
@@ -74,6 +76,7 @@ namespace Top.Conversion.Models.Materials
                             break;
                         case D3DRenderState.AlphaBlendEnable:
                             state.BlendEnabled = atom.Value0 != 0;
+                            hasBlendEnableAtom = true;
                             break;
                         case D3DRenderState.Lighting:
                             state.Lit = atom.Value0 != 0;
@@ -87,6 +90,11 @@ namespace Top.Conversion.Models.Materials
                             break;
                     }
                 }
+            }
+
+            if (!hasBlendEnableAtom && !state.BlendEnabled && !BlendsLikeBaselineOnOpaque(state))
+            {
+                state.BlendEnabled = true;
             }
 
             state.Opacity = material.Opacity;
@@ -108,6 +116,12 @@ namespace Top.Conversion.Models.Materials
                 : null;
 
             return state;
+        }
+
+        private static bool BlendsLikeBaselineOnOpaque(RenderState state)
+        {
+            return (state.SrcBlend, state.DstBlend) is (BlendFactor.One, BlendFactor.Zero)
+                or (BlendFactor.SrcAlpha, BlendFactor.OneMinusSrcAlpha);
         }
 
         private static bool HasAlphaTest(MaterialTexture material)

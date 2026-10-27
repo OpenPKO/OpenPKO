@@ -260,6 +260,8 @@ public partial class WorldScene : Node
         EffectRenderer.Setup(_content.TextureCache, _content.ModelFactory, _content.EffectLibrary,
             _content.TableReader);
         WorldRoot.AddChild(EffectRenderer);
+        PlayerController.MoveTargetMarker.Setup(_content.ModelFactory);
+        PlayerController.ClickRing.Setup(_content.TextureCache);
 
         GameMenu.SwitchCharacterConfirmed += SwitchCharacter;
         GameMenu.LogOutConfirmed += LogOut;
@@ -1694,7 +1696,8 @@ public partial class WorldScene : Node
             return;
         }
 
-        PlayerController.ClickMarker.PinAt(Map.Grid.GroundPointAt(_navigator.Target!.Value));
+        PlayerController.MoveTargetMarker.ShowAt(Map.Grid.GroundPointAt(_navigator.Target!.Value),
+            hidesWhenWalkEnds: false);
     }
 
     private void UpdateNavigator(Vector2 position, double delta)
@@ -1716,7 +1719,7 @@ public partial class WorldScene : Node
 
         if (isNavigating && _navigator.Target == null)
         {
-            PlayerController.ClickMarker.Hide();
+            PlayerController.MoveTargetMarker.Hide();
         }
     }
 
@@ -1734,7 +1737,7 @@ public partial class WorldScene : Node
         }
 
         _navigator.Stop();
-        PlayerController.ClickMarker.Hide();
+        PlayerController.MoveTargetMarker.Hide();
     }
 
     private void RunNpcDialogRequestStep(NpcDialogRequestStep step)

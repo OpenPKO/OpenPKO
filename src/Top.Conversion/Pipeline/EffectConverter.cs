@@ -24,8 +24,9 @@ namespace Top.Conversion.Pipeline
     /// Converts each .lgo file of the effect model folder into an effect mesh. It converts each .eff file of the effect
     /// folder into a model effect file, and each .par file into a particle effect file. It also converts the files that
     /// no table or effect names. It converts each texture that the effects name into a PNG file of the effect kind, one
-    /// time for each run. As in the original, an effect names an effect mesh or another effect by file name. Uppercase
-    /// and lowercase letters are the same in these names.
+    /// time for each run, and also the textures that the original client loads by file name. As in the original, an
+    /// effect names an effect mesh or another effect by file name. Uppercase and lowercase letters are the same in
+    /// these names.
     /// </summary>
     public class EffectConverter(ConversionSettings settings, ModelConverter models)
     {
@@ -34,6 +35,8 @@ namespace Top.Conversion.Pipeline
         private const string ParticleEffectPattern = "*.par";
 
         private const string EffectMeshPattern = "*.lgo";
+
+        public static readonly IReadOnlyList<string> SystemTextures = ["sel1.tga"];
 
         private readonly Dictionary<string, string> _textures = new Dictionary<string, string>(
             StringComparer.OrdinalIgnoreCase);
@@ -61,7 +64,19 @@ namespace Top.Conversion.Pipeline
                 path => new EffectResult(Path.GetFileName(path), ConversionOutcome.Failed),
                 progress, cancellation);
 
-            return meshes.Concat(effects).Concat(particles);
+            var textures = Batch.Run(SystemTextures,
+                textureName => $"system effect texture {textureName}",
+                ConvertSystemTexture,
+                textureName => new EffectResult(textureName, ConversionOutcome.Failed),
+                progress, cancellation);
+
+            return meshes.Concat(effects).Concat(particles).Concat(textures);
+        }
+
+        private EffectResult ConvertSystemTexture(string textureName)
+        {
+            return new EffectResult(textureName,
+                ConvertTexture(textureName) == null ? ConversionOutcome.Failed : ConversionOutcome.Converted);
         }
 
         private static List<string> FindFiles(string folder, string pattern)

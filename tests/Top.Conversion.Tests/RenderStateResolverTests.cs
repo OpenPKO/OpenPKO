@@ -358,6 +358,43 @@ namespace Top.Conversion.Tests
                 "a material's atoms are an overlay on the pass state, so they win");
         }
 
+        [Test]
+        public void Blend_factor_atoms_blend_a_filter_material_with_an_opaque_texture()
+        {
+            var state = RenderStateResolver.Resolve(Object(new MaterialTexture
+            {
+                Transparency = TransparencyType.Filter,
+                Stages = [new TextureStage { FileName = "target.bmp" }],
+                RenderStates =
+                [
+                    new RenderStateAtom { State = 19, Value0 = 2 },
+                    new RenderStateAtom { State = 20, Value0 = 2 }
+                ],
+            }), 0, (_, _) => false);
+
+            Assert.That(state.SrcBlend, Is.EqualTo(BlendFactor.One));
+            Assert.That(state.DstBlend, Is.EqualTo(BlendFactor.One));
+            Assert.That(state.BlendEnabled, Is.True,
+                "the pass baseline turns alpha blending on, so the atoms' factors take effect");
+        }
+
+        [Test]
+        public void Baseline_blend_factor_atoms_keep_an_opaque_texture_opaque()
+        {
+            var state = RenderStateResolver.Resolve(Object(new MaterialTexture
+            {
+                Transparency = TransparencyType.Filter,
+                Stages = [new TextureStage { FileName = "login100.dds" }],
+                RenderStates =
+                [
+                    new RenderStateAtom { State = 19, Value0 = 5 },
+                    new RenderStateAtom { State = 20, Value0 = 6 }
+                ],
+            }), 0, (_, _) => false);
+
+            Assert.That(state.BlendEnabled, Is.False, "source alpha blending of full alpha gives the same pixels");
+        }
+
         private static GeometryObject Object(MaterialTexture material)
         {
             return new GeometryObject { Materials = [material] };

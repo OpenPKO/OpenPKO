@@ -93,7 +93,9 @@ namespace Top.Conversion.Tests.Pipeline
 
         private UnitResult[] Convert()
         {
-            return new ConversionPipeline(_client.Settings()).ConvertAll(ContentKind.Effect).ToArray();
+            return new ConversionPipeline(_client.Settings()).ConvertAll(ContentKind.Effect)
+                .Where(result => !EffectConverter.SystemTextures.Contains(result.Name))
+                .ToArray();
         }
 
         private string ConvertedPath(string name)
@@ -113,6 +115,18 @@ namespace Top.Conversion.Tests.Pipeline
             Convert();
 
             return (JObject)ReadSubEffects("one").Single();
+        }
+
+        [Test]
+        public void A_system_texture_converts_with_no_effect_that_names_it()
+        {
+            _client.AddTexture("effect", "tga/03040032.tga", "sel1.tga");
+
+            var result = new ConversionPipeline(_client.Settings()).ConvertAll(ContentKind.Effect)
+                .Single(unit => unit.Name == "sel1.tga");
+
+            Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(File.Exists(_client.ConvertedTexture("effect", "sel1.png")), Is.True);
         }
 
         [Test]

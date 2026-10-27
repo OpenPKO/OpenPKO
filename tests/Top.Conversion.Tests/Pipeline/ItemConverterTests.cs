@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Top.Conversion.Gltf;
 using Top.Conversion.Pipeline;
 using Top.Conversion.Textures;
 using Top.Legacy.Tables;
@@ -180,6 +181,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var results = Converter(Item(5, ItemType.Sword, "held0"), Item(6, ItemType.Sword, "held0"))
                 .ConvertAll()
+                .Where(result => !ItemConverter.SystemModels.Contains(result.Name))
                 .ToList();
 
             Assert.That(results.Select(result => result.Outcome),
@@ -217,6 +219,21 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(File.Exists(_client.ConvertedTexture("icons", "n0010.png")), Is.False);
             Assert.That(_log.Warnings, Has.Some.Contains("no source file for icon n0010"));
+        }
+
+        [Test]
+        public void A_system_model_converts_with_no_lit_subset()
+        {
+            _client.AddModel("item", "lgo/01010021.lgo", "target.lgo");
+
+            var result = Converter().ConvertAll().Single(unit => unit.Name == "target.lgo");
+
+            using var stream = File.OpenRead(result.Artifacts.Single().ModelPath);
+            var document = GltfReader.Read(stream).Document;
+
+            Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(document.Nodes, Has.None.Matches<GltfNode>(node => node.Name.EndsWith("_lit")),
+                "the original loads it with AddSceneItem, which draws every subset");
         }
 
         [Test]
