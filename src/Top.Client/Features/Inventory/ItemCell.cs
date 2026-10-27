@@ -17,7 +17,7 @@ public partial class ItemCell : Panel
 
     private string? _iconPath;
 
-    private bool _isExpired;
+    private bool _isDisabled;
 
     private bool _isBlocked;
 
@@ -67,12 +67,12 @@ public partial class ItemCell : Panel
         SlotIcon.Texture = slotIcon;
     }
 
-    public void ShowItem(ItemEntry? item, int count, bool isExpired)
+    public void ShowItem(ItemEntry? item, int count, bool isDisabled)
     {
         Count.Text = count > 1 ? count.ToString(CultureInfo.InvariantCulture) : string.Empty;
         SlotIcon.Visible = item == null;
 
-        UpdateIcon(item?.IconPath, isExpired && item != null);
+        UpdateIcon(item?.IconPath, isDisabled && item != null);
     }
 
     public Control BuildDragPreview()
@@ -85,6 +85,7 @@ public partial class ItemCell : Panel
             Position = -Icon.Size / 2f,
             ExpandMode = Icon.ExpandMode,
             StretchMode = Icon.StretchMode,
+            TextureFilter = Icon.TextureFilter,
             Modulate = new Color(Colors.White, DragPreviewAlpha),
         };
 
@@ -199,7 +200,7 @@ public partial class ItemCell : Panel
     private void ApplyThemeColors()
     {
         SlotIcon.SelfModulate = GetThemeColor(ItemCellStyle.SlotIconColorName);
-        Icon.SelfModulate = _isExpired ? GetThemeColor(ItemCellStyle.IconExpiredColorName) : Colors.White;
+        Icon.SelfModulate = _isDisabled ? GetThemeColor(ItemCellStyle.IconDisabledColorName) : Colors.White;
 
         ShowDragged(_isDragged);
         ShowFaded(_isFaded);
@@ -261,16 +262,16 @@ public partial class ItemCell : Panel
         return ImageTexture.CreateFromImage(image);
     }
 
-    private async void UpdateIcon(string? iconPath, bool isExpired)
+    private async void UpdateIcon(string? iconPath, bool isDisabled)
     {
-        if (iconPath == _iconPath && isExpired == _isExpired)
+        if (iconPath == _iconPath && isDisabled == _isDisabled)
         {
             return;
         }
 
         _iconPath = iconPath;
-        _isExpired = isExpired;
-        Icon.SelfModulate = isExpired ? GetThemeColor(ItemCellStyle.IconExpiredColorName) : Colors.White;
+        _isDisabled = isDisabled;
+        Icon.SelfModulate = isDisabled ? GetThemeColor(ItemCellStyle.IconDisabledColorName) : Colors.White;
 
         if (iconPath == null)
         {
@@ -281,9 +282,9 @@ public partial class ItemCell : Panel
 
         var texture = await _textureCache.Read(iconPath);
 
-        if (iconPath == _iconPath && isExpired == _isExpired && IsInstanceValid(this))
+        if (iconPath == _iconPath && isDisabled == _isDisabled && IsInstanceValid(this))
         {
-            Icon.Texture = isExpired && texture != null ? ToGreyscale(texture) : texture;
+            Icon.Texture = isDisabled && texture != null ? ToGreyscale(texture) : texture;
         }
     }
 

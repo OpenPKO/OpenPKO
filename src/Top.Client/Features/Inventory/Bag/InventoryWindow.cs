@@ -384,9 +384,10 @@ public partial class InventoryWindow : WindowFrame
         return string.Create(CultureInfo.InvariantCulture, $"{used} / {capacity}");
     }
 
-    private static bool IsExpired(BagItem? item)
+    private static bool IsDisabled(BagItem? item)
     {
-        return item is { Expiration: not 0 } && item.Expiration <= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return item is { IsValid: false }
+            || (item is { Expiration: not 0 } && item.Expiration <= DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     }
 
     private static Texture2D LoadSlotIcon(EquipmentSlot slot)
@@ -627,6 +628,7 @@ public partial class InventoryWindow : WindowFrame
                 Callable.From<Vector2, Variant>(_ => DragEquippedItem(cell, SlotAt())),
                 Callable.From<Vector2, Variant, bool>((_, _) => CanEquipDraggedItem(SlotAt())),
                 Callable.From<Vector2, Variant>((_, _) => DropOnEquipmentSlot(SlotAt())));
+            cell.GuiInput += received => ClickEquippedItem(cell, SlotAt(), received);
         }
     }
 
@@ -705,6 +707,25 @@ public partial class InventoryWindow : WindowFrame
         {
             _bagCells[slot].AcceptEvent();
             OpenItemMenu(slot, click.GlobalPosition);
+        }
+    }
+
+    private void ClickEquippedItem(ItemCell cell, EquipmentSlot? slot, InputEvent received)
+    {
+        if (received is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true }
+            || slot is not { } equipped || _inventory is not { } inventory)
+        {
+            return;
+        }
+
+        var destination = Enumerable.Range(0, inventory.BagCapacity)
+            .FirstOrDefault(bagSlot => inventory.CanUnequipItem(equipped, bagSlot), -1);
+
+        cell.AcceptEvent();
+
+        if (destination >= 0)
+        {
+            EmitSignal(SignalName.ItemUnequipRequested, (int)equipped, destination);
         }
     }
 
@@ -935,7 +956,7 @@ public partial class InventoryWindow : WindowFrame
     {
         var item = instance != null ? FindItem(instance.ItemId) : null;
 
-        cell.ShowItem(item, instance?.Count ?? 0, IsExpired(instance));
+        cell.ShowItem(item, instance?.Count ?? 0, IsDisabled(instance));
 
         if (item != null && instance != null)
         {

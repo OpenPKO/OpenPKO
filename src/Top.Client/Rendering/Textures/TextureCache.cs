@@ -26,6 +26,13 @@ public class TextureCache(TextureReader textureReader)
     {
         var image = await textureReader.Read(path);
 
-        return image != null ? ImageTexture.CreateFromImage(image) : null;
+        if (image == null)
+        {
+            return null;
+        }
+
+        image.GenerateMipmaps();
+
+        return ImageTexture.CreateFromImage(image);
     }
 }

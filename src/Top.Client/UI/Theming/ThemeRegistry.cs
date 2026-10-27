@@ -745,9 +745,9 @@ public static class ThemeRegistry
         "item-cell.tint.faded",
         "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them.");
 
-    public static readonly ColorKey ItemCellIconExpired = new(
-        "item-cell.icon.expired",
-        "Tint over the grey icon of an item whose time limit has ended.");
+    public static readonly ColorKey ItemCellIconDisabled = new(
+        "item-cell.icon.disabled",
+        "Tint over the grey icon of an item that does not work: its time limit has ended, or the server marks it not valid, for example at durability 0 or fairy stamina 0.");
 
     public static readonly ColorKey ItemTooltipBackground = new(
         "item-tooltip.background",
@@ -1275,7 +1275,7 @@ public static class ThemeRegistry
         BagUnlockFormBackground, BagUnlockFormBorder, DeathWindowNoticeBackground, DeathWindowNoticeBorder,
         LaunchListThumbnailBackground,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
-        ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconExpired,
+        ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled,
         ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
         ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,

@@ -25,7 +25,7 @@ public static class ItemCellStyle
 
     public static readonly StringName FadedTintName = "faded_tint";
 
-    public static readonly StringName IconExpiredColorName = "icon_expired_color";
+    public static readonly StringName IconDisabledColorName = "icon_disabled_color";
 
     public static readonly IReadOnlyDictionary<ColorKey, StringName> MarkColorNames =
         new Dictionary<ColorKey, StringName>
@@ -74,7 +74,7 @@ public static class ItemCellStyle
         theme.SetConstant(BlockedOverlayLinePeriodName, Cell, BlockedOverlayLinePeriod);
         theme.SetColor(SlotIconColorName, Cell, context.Get(ThemeRegistry.ItemCellSlotIcon));
         theme.SetColor(FadedTintName, Cell, context.Get(ThemeRegistry.ItemCellTintFaded));
-        theme.SetColor(IconExpiredColorName, Cell, context.Get(ThemeRegistry.ItemCellIconExpired));
+        theme.SetColor(IconDisabledColorName, Cell, context.Get(ThemeRegistry.ItemCellIconDisabled));
 
         foreach (var (key, name) in MarkColorNames)
         {

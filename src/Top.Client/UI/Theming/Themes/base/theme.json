@@ -118,7 +118,7 @@
 	"item-cell.cooldown.background": "alpha(#000000, 0.55)",
 	"item-cell.count.shadow": "alpha(#000000, 0.5)",
 	"item-cell.count.text": "#ffffff",
-	"item-cell.icon.expired": "#b3b3b3",
+	"item-cell.icon.disabled": "alpha(#808080, 0.6)",
 	"item-cell.overlay.blocked": "alpha({ink}, 0.05)",
 	"item-cell.slot-icon": "alpha({ink}, 0.22)",
 	"item-cell.tint.faded": "alpha(#ffffff, 0.35)",
