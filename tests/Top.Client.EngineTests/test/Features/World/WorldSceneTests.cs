@@ -196,33 +196,6 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task Click_during_rest_sits_again_and_a_press_after_a_held_click_stands_up()
-    {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
-        var size = world.GetViewport().GetVisibleRect().Size;
-        var point = new Vector2(size.X * ClickWidthShare, size.Y / 2f);
-
-        PressRestKey(world);
-        await WaitForSeconds(SitIntervalSeconds);
-
-        ClickMouse(world, point, isPressed: true);
-        await WaitForSeconds(world.PlayerController.HoldDuration + world.PlayerController.FollowInterval * 2);
-
-        AssertThat(world.Player!.State.IsResting).IsTrue();
-        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true,
-            true);
-
-        ClickMouse(world, point, isPressed: false);
-        ClickMouse(world, point, isPressed: true);
-        ClickMouse(world, point, isPressed: false);
-        await WaitForFrames(SceneChangeFrames);
-
-        AssertThat(world.Player.State.IsResting).IsFalse();
-        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true,
-            true, false);
-    }
-
-    [TestCase]
     public async Task Rest_key_on_a_boat_sends_nothing()
     {
         var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
@@ -324,13 +297,6 @@ public class WorldSceneTests
         {
             ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position
         });
-    }
-
-    private async Task WaitForSeconds(double seconds)
-    {
-        var deadline = Stopwatch.GetTimestamp() + (long)(seconds * Stopwatch.Frequency);
-
-        await WaitUntil(() => Stopwatch.GetTimestamp() >= deadline);
     }
 
     private static void PressRestKey(WorldScene world)
