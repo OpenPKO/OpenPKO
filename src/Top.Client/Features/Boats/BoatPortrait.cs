@@ -111,31 +111,6 @@ public partial class BoatPortrait : SubViewportContainer
         Modulate = Modulate with { A = isSunk ? SunkOpacity : 1f };
     }
 
-    private static Aabb MeasureBounds(Node node, Transform3D toStage, Aabb bounds, ref bool hasBounds)
-    {
-        foreach (var child in node.GetChildren())
-        {
-            if (child is not Node3D child3D)
-            {
-                continue;
-            }
-
-            var transform = toStage * child3D.Transform;
-
-            if (child is VisualInstance3D visual && visual.Visible)
-            {
-                var childBounds = transform * visual.GetAabb();
-
-                bounds = hasBounds ? bounds.Merge(childBounds) : childBounds;
-                hasBounds = true;
-            }
-
-            bounds = MeasureBounds(child, transform, bounds, ref hasBounds);
-        }
-
-        return bounds;
-    }
-
     private bool IsShowing(ShipLook look)
     {
         return _look != null && _look.ShipId == look.ShipId && _look.BowId == look.BowId
@@ -149,10 +124,7 @@ public partial class BoatPortrait : SubViewportContainer
             return;
         }
 
-        var hasBounds = false;
-        var bounds = MeasureBounds(body.Root, body.Root.Transform, new Aabb(), ref hasBounds);
-
-        if (!hasBounds)
+        if (NodeBounds.Measure(body.Root, body.Root.Transform) is not { } bounds)
         {
             return;
         }

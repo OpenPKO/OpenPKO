@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Godot;
+using Top.Client.Features.Poses;
 using Top.Client.Rendering.Lights;
 using Top.Contracts.Assets.Maps;
 using Top.Logging;
@@ -20,6 +21,9 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
     private MapGrid _mapGrid = null!;
     private SceneObjectFactory _sceneObjectFactory = null!;
 
+    public IEnumerable<PlacedPostureObject> PostureObjects =>
+        _loadedChunks.Values.SelectMany(loaded => loaded.PostureObjects);
+
     public void Initialize(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory)
     {
         _mapGrid = mapGrid;
@@ -36,7 +40,7 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         }
 
         var loaded = new LoadedChunk(new Node3D { Name = $"chunk_{chunk.X}_{chunk.Y}" },
-            new CancellationTokenSource());
+            new CancellationTokenSource(), new List<PlacedPostureObject>());
 
         AddChild(loaded.Group);
 
@@ -68,7 +72,7 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
 
             if (!ready.Chunk.Cancellation.IsCancellationRequested)
             {
-                AddPlacement(ready.Chunk.Group, ready.Placement);
+                AddPlacement(ready.Chunk, ready.Placement);
             }
         }
     }
@@ -101,8 +105,18 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         }
     }
 
-    private void AddPlacement(Node3D group, MapPlacement placement)
+    private void AddPlacement(LoadedChunk loaded, MapPlacement placement)
     {
+        if (_sceneObjectFactory.TryMeasurePosture(placement.Id, out var posture, out var bounds))
+        {
+            var transform = new Transform3D(new Basis(Vector3.Up, MapSpace.ToWorldYaw(placement.Yaw)),
+                MapSpace.ToWorld(placement.X, placement.Y, _mapGrid.MeasurePlacementHeight(placement)));
+
+            loaded.PostureObjects.Add(new PlacedPostureObject(posture, placement, transform, transform * bounds));
+
+            return;
+        }
+
         Node3D? instance;
 
         try
@@ -128,10 +142,11 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         instance.Position = MapSpace.ToWorld(placement.X, placement.Y, height);
         instance.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(placement.Yaw), 0f);
 
-        group.AddChild(instance);
+        loaded.Group.AddChild(instance);
     }
 
-    private record LoadedChunk(Node3D Group, CancellationTokenSource Cancellation);
+    private record LoadedChunk(Node3D Group, CancellationTokenSource Cancellation,
+        List<PlacedPostureObject> PostureObjects);
 
     private record ReadyPlacement(LoadedChunk Chunk, MapPlacement Placement);
 }

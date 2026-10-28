@@ -70,7 +70,7 @@ namespace Top.Conversion.Pipeline
 
             return
             [
-                new SceneObjectTableUnit(tables),
+                new SceneObjectTableUnit(tables, settings.Source),
                 new TerrainTableUnit(tables),
                 new MapTableUnit(tables),
                 new AreaTableUnit(tables),

@@ -2072,6 +2072,148 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(changed.MainCharacterId, Is.EqualTo(BoatWorldId));
         }
 
+        [TestCase(16, true)]
+        [TestCase(1, false)]
+        public void A_skill_pose_action_reports_the_rest_of_the_character(short pose, bool isResting)
+        {
+            Subscribe<CharacterRestChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new SkillPoseNotice(CrabWorldId, 42, 270, pose).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<CharacterRestChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(CrabWorldId));
+            Assert.That(changed.Angle, Is.EqualTo(270));
+            Assert.That(changed.IsResting, Is.EqualTo(isResting));
+        }
+
+        [TestCase(true, 16)]
+        [TestCase(false, 1)]
+        public void A_rest_is_sent_as_a_begin_action_skill_pose_with_the_angle_and_the_pose(bool isResting,
+            short pose)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RestCommand(PinnedT1WorldId, 270, isResting));
+
+            var sent = Gate.Sent.Single();
+            var request = BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            var rest = (SkillPoseRequest)request;
+            Assert.That(rest.Angle, Is.EqualTo(270));
+            Assert.That(rest.Pose, Is.EqualTo(pose));
+        }
+
+        [Test]
+        public void An_appear_packet_with_a_seat_reports_the_character_in_rest_at_the_seat_angle()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(seat: new Face(180, 16)).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.IsResting, Is.True);
+            Assert.That(character.Angle, Is.EqualTo(180));
+        }
+
+        [Test]
+        public void An_appear_packet_with_no_pose_reports_the_character_out_of_rest()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee().Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.IsResting, Is.False);
+            Assert.That(character.Angle, Is.EqualTo(90));
+        }
+
+        [Test]
+        public void A_posture_is_sent_as_a_begin_action_lean_with_the_anchor_and_the_height_in_centimetres()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new PostureCommand(PinnedT1WorldId,
+                new CharacterPosture(30, 90, new System.Numerics.Vector2(2246.76f, 2826.75f), 3.504f)));
+
+            var sent = Gate.Sent.Single();
+            var request = BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            var lean = (LeanRequest)request;
+            Assert.That(lean.Pose, Is.EqualTo(30));
+            Assert.That(lean.Angle, Is.EqualTo(90));
+            Assert.That(lean.Position, Is.EqualTo(new Point(224676, 282675)));
+            Assert.That(lean.Height, Is.EqualTo(350));
+        }
+
+        [Test]
+        public void A_lean_action_reports_the_posture_of_the_character_in_meters()
+        {
+            Subscribe<CharacterPostureChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction, Pack(packet =>
+                new LeanNotice(CrabWorldId, 42, 0, 31, 180, new Point(1100, 2050), 125).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<CharacterPostureChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(CrabWorldId));
+            Assert.That(changed.Posture, Is.EqualTo(
+                new CharacterPosture(31, 180, new System.Numerics.Vector2(11f, 20.5f), 1.25f)));
+        }
+
+        [Test]
+        public void A_lean_action_with_a_state_that_is_not_0_reports_nothing()
+        {
+            Subscribe<CharacterPostureChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction, Pack(packet =>
+                new LeanNotice(CrabWorldId, 42, 1, 0, 0, default, 0).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered.OfType<CharacterPostureChangedEvent>(), Is.Empty);
+        }
+
+        [Test]
+        public void An_appear_packet_with_a_lean_reports_the_character_in_its_posture()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet =>
+                BuildCrabBeginSee(lean: new LeanInfo(0, 30, 270, new Point(1100, 2050), 350)).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.Posture, Is.EqualTo(
+                new CharacterPosture(30, 270, new System.Numerics.Vector2(11f, 20.5f), 3.5f)));
+            Assert.That(character.IsResting, Is.False);
+        }
+
+        [Test]
+        public void An_appear_packet_with_no_pose_reports_no_posture()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.Posture, Is.Null);
+        }
+
         [TestCase(BerthList.LaunchList, DockListType.Launch)]
         [TestCase(BerthList.TradeList, DockListType.Trade)]
         [TestCase(BerthList.UpgradeList, DockListType.Upgrade)]
@@ -3654,7 +3796,8 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
-            CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0)
+            CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0,
+            Face seat = null, LeanInfo lean = null)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, 0, 67108867, 5, "Crab",
@@ -3670,8 +3813,12 @@ namespace Top.Client.LegacyBridge.Tests
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 350)
             };
 
-            return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), 0, null, null, 0, attributes, 0,
-                Array.Empty<SkillState>());
+            var poseState = seat != null ? CharacterBeginSee.PoseSeat
+                : lean != null ? CharacterBeginSee.PoseLean
+                : (short)0;
+
+            return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), poseState, lean, seat, 0,
+                attributes, 0, Array.Empty<SkillState>());
         }
 
         private static void RunOnAnotherThread(Action action)

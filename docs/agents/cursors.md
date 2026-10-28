@@ -28,7 +28,7 @@ replaces the art of the default Godot shape while no UI control is under the mou
 | Key | Source file | Legacy trigger (reference file and line) | Godot use | Status |
 | --- | --- | --- | --- | --- |
 | `normal` | `normal.ani` | Default state (`UIRender.cpp:1328`, `NetProtocol.cpp:337`) | Shapes Arrow, Cross, Help | connected |
-| `active` | `mouseon.ani` | Link or button hover (`UIMemo.cpp:1548`); chair or wall in the world (`WorldScene.cpp:1032`, `WorldScene.cpp:1037`) | Shape PointingHand. `WorldCursor.Active` is for the chair and the wall | connected (UI), not connected (world) |
+| `active` | `mouseon.ani` | Link or button hover (`UIMemo.cpp:1548`); chair or wall in the world (`WorldScene.cpp:1032`, `WorldScene.cpp:1037`) | Shape PointingHand. `WorldCursor.Active`, shown by `PlayerController` while `PostureObjectPicker` finds a posture object under the mouse | connected |
 | `click` | `mouseclick.ani` | Mission text in a memo (`UIMemo.cpp:455`, `UIMemo.cpp:467`, `UIMemo.cpp:1579`) | No Godot shape. Use `Input.SetCustomMouseCursor` only if a feature needs it | not connected |
 | `drag` | `drag.ani` | Drag in progress (`UIGuiData.cpp:230`); the legacy client also uses it for resize (`UIRender.cpp:1331`) | Shapes Drag, CanDrop, Move | connected |
 | `vertical` | `vertical.ani` | Vertical drag handle (`UICozeForm.cpp:849`, `UICozeForm.cpp:857`); the legacy client loads the drag art here | Shape VSize | connected |

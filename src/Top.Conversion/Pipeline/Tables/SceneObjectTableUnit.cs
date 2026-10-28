@@ -1,18 +1,30 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Numerics;
 using Top.Contracts;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.World;
+using Top.Legacy.MindPower;
+using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Records;
+using Top.Logging;
 
 namespace Top.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps sceneobjinfo rows to scene-object entries.
     /// </summary>
-    public class SceneObjectTableUnit(ClientTables tables) : ITableUnit
+    public class SceneObjectTableUnit(ClientTables tables, SourcePaths source) : ITableUnit
     {
         private const float CentimetresPerMetre = 100f;
+
+        private const uint PostureHelperId = 0;
+
+        private const string ChairHelperName = "chair";
+
+        private const string WallHelperName = "wall";
 
         public string Name => "scene-objects";
 
@@ -46,6 +58,69 @@ namespace Top.Conversion.Pipeline.Tables
             return (byte)System.Math.Round(channel * byte.MaxValue);
         }
 
+        private PostureEntry ReadPosture(SceneObjectInfoRecord row)
+        {
+            var context = $"sceneobjinfo {row.Id}";
+            var path = source.Model("scene", row.Name ?? string.Empty);
+
+            if (!File.Exists(path))
+            {
+                Log.Warning($"{context}: no model file '{path}', the posture object is left out");
+
+                return null;
+            }
+
+            SceneModel model;
+
+            try
+            {
+                using var stream = File.OpenRead(path);
+
+                model = LmoFile.Read(stream).Model;
+            }
+            catch (ParseException exception)
+            {
+                Log.Warning($"{context}: '{path}' does not parse, the posture object is left out: {exception.Message}");
+
+                return null;
+            }
+
+            foreach (var geometry in model.GeometryObjects)
+            {
+                if (FindPostureHelper(geometry.Helper) is { } helper)
+                {
+                    return CreatePostureEntry(helper.Posture, helper.Matrix * geometry.LocalMatrix);
+                }
+            }
+
+            Log.Warning($"{context}: '{path}' has no '{ChairHelperName}' box and no '{WallHelperName}' mesh, "
+                        + "the posture object is left out");
+
+            return null;
+        }
+
+        private static PostureHelper FindPostureHelper(Helper helper)
+        {
+            if (helper?.Boxes?.FirstOrDefault(box => box.Id == PostureHelperId) is { Name: ChairHelperName } chair)
+            {
+                return new PostureHelper(PostureKind.Sit, chair.Matrix);
+            }
+
+            return helper?.Meshes?.FirstOrDefault(mesh => mesh.Id == PostureHelperId) is { Name: WallHelperName } wall
+                ? new PostureHelper(PostureKind.Lean, wall.Matrix)
+                : null;
+        }
+
+        private static PostureEntry CreatePostureEntry(PostureKind posture, Matrix4x4 anchor)
+        {
+            return new PostureEntry
+            {
+                Posture = posture,
+                Anchor = new Float3(anchor.M41, anchor.M42, anchor.M43),
+                Yaw = MathF.Atan2(anchor.M22, anchor.M21) * (180f / MathF.PI),
+            };
+        }
+
         private SceneObjectEntry Entry(SceneObjectInfoRecord row)
         {
             var kind = (SceneObjectKind)row.Type;
@@ -70,6 +145,7 @@ namespace Top.Conversion.Pipeline.Tables
                 {
                     SoundPath = row.EnvSound, MaxDistance = row.EnvSoundDistance / CentimetresPerMetre,
                 },
+                SceneObjectKind.Posture => ReadPosture(row) ?? new SceneObjectEntry(),
                 _ => new SceneObjectEntry(),
             };
 
@@ -88,5 +164,7 @@ namespace Top.Conversion.Pipeline.Tables
 
             return entry;
         }
+
+        private record PostureHelper(PostureKind Posture, Matrix4x4 Matrix);
     }
 }

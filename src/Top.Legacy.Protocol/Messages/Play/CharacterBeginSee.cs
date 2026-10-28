@@ -43,13 +43,10 @@ namespace Top.Legacy.Protocol.Messages.Play
         // TODO: missions publish the NPC mission state of the NPC show pair.
         public NpcShow NpcShow { get; }
 
-        // TODO: animation publishes the pose block.
         public short PoseState { get; }
 
-        // TODO: animation publishes the pose block.
         public LeanInfo Lean { get; }
 
-        // TODO: animation publishes the pose block.
         public Face Seat { get; }
 
         // TODO: the world UI publishes the attribute sync type.

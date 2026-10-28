@@ -29,6 +29,10 @@ namespace Top.Client.LegacyBridge.Play
                 TemporaryKitbagNotice notice => new TemporaryBagChangedEvent(BagSyncMapper.ToBagSync(notice.Kitbag)),
                 ItemFailedNotice notice => new ItemActionFailedEvent(ItemActionFailureMapper.ToFailure(notice.Result)),
                 ChangeCharacterNotice notice => new MainCharacterChangedEvent(notice.WorldId, notice.MainCharacterId),
+                SkillPoseNotice notice => new CharacterRestChangedEvent(notice.WorldId, notice.Angle,
+                    RestPoseMapper.IsResting(notice.Pose)),
+                LeanNotice { State: LeanNotice.LeaningState } notice => new CharacterPostureChangedEvent(
+                    notice.WorldId, PostureMapper.ToPosture(notice.Pose, notice.Angle, notice.Position, notice.Height)),
                 _ => null,
             };
         }

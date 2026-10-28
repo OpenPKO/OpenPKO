@@ -32,6 +32,8 @@ public class PredictedMotion
 
     private Vector2 _target;
 
+    private Vector2? _returnPoint;
+
     private float _targetRate = NormalRate;
 
     private float _answerCountdown;
@@ -83,7 +85,7 @@ public class PredictedMotion
 
     public Vector2? WalkTarget => IsMoving ? _target : null;
 
-    private bool CanMove => _motion.Speed > 0f && !_character.IsDead;
+    public bool CanMove => _motion.Speed > 0f && !_character.IsDead;
 
     public void MoveTo(Vector2 target)
     {
@@ -129,6 +131,12 @@ public class PredictedMotion
         StartMove(offset.Length() < leadDistance ? position + (offset.Normalized() * leadDistance) : point);
     }
 
+    public void ReturnTo(Vector2 point)
+    {
+        _returnPoint = point;
+        _motion.Walk([point]);
+    }
+
     public void ChangeSpeed(float speed)
     {
         _motion.ChangeSpeed(speed);
@@ -154,6 +162,11 @@ public class PredictedMotion
         var seconds = (float)delta;
 
         EaseRate(seconds);
+
+        if (!_motion.IsMoving)
+        {
+            _returnPoint = null;
+        }
 
         if (!_isAwaitingServerEnd)
         {
@@ -236,7 +249,7 @@ public class PredictedMotion
 
     private void StartMove(Vector2 target)
     {
-        var localPath = FindPath(_motion.MapPosition, target);
+        var localPath = FindPath(_returnPoint ?? _motion.MapPosition, target);
 
         if (localPath.Length < 2)
         {
@@ -244,7 +257,8 @@ public class PredictedMotion
         }
 
         _target = localPath[^1];
-        _motion.Walk(localPath.Skip(1));
+        _motion.Walk(_returnPoint != null ? localPath : localPath.Skip(1));
+        _returnPoint = null;
 
         if (!_isAwaitingServerEnd)
         {

@@ -26,6 +26,12 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string ChangeCharacterAction = "11";
 
+        private const string SkillPoseAction = "15";
+
+        private const string LeanAction = "10";
+
+        private const string LeanOnAWallFacingNorth = "00" + "0000001F" + "00000000" + "0000044C" + "000007D0" + "0000007D";
+
         private const string PinnedLaunchChangeHex = "00000014" + "00000005" + "11" + "B0003364";
 
         private const string PinnedDockChangeHex = "B0003367" + "00000007" + "11" + "00000014";
@@ -303,6 +309,58 @@ namespace Top.Legacy.Protocol.Tests
         public void A_change_character_action_writes_back_the_bytes_it_was_read_from()
         {
             var bytes = Hex.Bytes(Header + ChangeCharacterAction + "0000002B");
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_skill_pose_action_names_the_angle_and_the_pose()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillPoseAction + "005A" + "0010"));
+
+            var notice = (SkillPoseNotice)ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(4));
+            Assert.That(notice.Angle, Is.EqualTo(90));
+            Assert.That(notice.Pose, Is.EqualTo(16));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_pose_action_writes_back_the_bytes_it_was_read_from()
+        {
+            var bytes = Hex.Bytes(Header + SkillPoseAction + "005A" + "0001");
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_lean_action_with_state_0_names_the_pose_the_angle_the_anchor_and_the_height()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + LeanAction + LeanOnAWallFacingNorth));
+
+            var notice = (LeanNotice)ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(4));
+            Assert.That(notice.State, Is.EqualTo(0));
+            Assert.That(notice.Pose, Is.EqualTo(31));
+            Assert.That(notice.Angle, Is.EqualTo(0));
+            Assert.That(notice.Position, Is.EqualTo(new Point(1100, 2000)));
+            Assert.That(notice.Height, Is.EqualTo(125));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(LeanOnAWallFacingNorth)]
+        [TestCase("01")]
+        public void A_lean_action_writes_back_the_bytes_it_was_read_from(string body)
+        {
+            var bytes = Hex.Bytes(Header + LeanAction + body);
             var packet = new PacketWriter();
 
             ActionNotice.Read(new PacketReader(bytes)).Write(packet);

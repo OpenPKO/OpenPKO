@@ -14,6 +14,7 @@ using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
 using Top.Contracts.Tables.World;
 using Top.Conversion.Pipeline;
+using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
 using Characters = Top.Contracts.Tables.Characters;
@@ -712,6 +713,84 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(animation.Select(key => key.Frame), Is.EqualTo(new[] { 0, 20 }));
             Assert.That(animation.Select(key => key.Color), Is.EqualTo(new[] { new Rgb(51, 97, 246), new Rgb(31, 77, 223) }));
             Assert.That(animation.Select(key => key.Range), Is.EqualTo(new[] { 10f, 4.5f }));
+        }
+
+        private static readonly Matrix4x4 QuarterTurn = new Matrix4x4(
+            0f, 1f, 0f, 0f,
+            -1f, 0f, 0f, 0f,
+            0f, 0f, 1f, 0f,
+            0f, 0f, 0f, 1f);
+
+        private static SceneModel PostureModel(Helper helper)
+        {
+            var geometry = new GeometryObject
+            {
+                ParentId = uint.MaxValue,
+                LocalMatrix = QuarterTurn with { M41 = 1f, M42 = 2f, M43 = 0.5f },
+                Helper = helper,
+            };
+
+            return new SceneModel { Version = 0, GeometryObjects = [geometry], Helpers = [] };
+        }
+
+        private static SceneObjectInfoRecord PostureRow(int id, string fileName)
+        {
+            return new SceneObjectInfoRecord { Id = id, Name = fileName, Type = (int)SceneObjectKind.Posture };
+        }
+
+        [Test]
+        public void A_posture_row_emits_the_posture_anchor_and_yaw_of_the_helper_in_its_model()
+        {
+            _client.AddModel("scene", "bench.lmo", PostureModel(new Helper
+            {
+                Type = HelperType.Box,
+                Boxes = [new HelperBox { Id = 0, Name = "chair", Matrix = QuarterTurn with { M41 = 0.25f } }],
+            }));
+            _client.AddModel("scene", "wall.lmo", PostureModel(new Helper
+            {
+                Type = HelperType.Mesh,
+                Meshes =
+                [
+                    new HelperMesh
+                    {
+                        Id = 0, Name = "wall", Matrix = Matrix4x4.Identity, Vertices = [], Faces = [],
+                    },
+                ],
+            }));
+
+            Run(Converter(rows: [PostureRow(351, "bench.lmo"), PostureRow(352, "wall.lmo"), Row(42, "Stone01.lgo")]));
+
+            var entries = Emitted();
+            var sit = (PostureEntry)entries[0];
+            var lean = (PostureEntry)entries[1];
+
+            Assert.That(sit.Posture, Is.EqualTo(PostureKind.Sit));
+            Assert.That(sit.Anchor, Is.EqualTo(new Float3(1f, 2.25f, 0.5f)),
+                "the helper matrix times the object matrix, in the axes and meters of the model file");
+            Assert.That(sit.Yaw, Is.EqualTo(-90f), "atan2(m22, m21) of that product, in degrees");
+            Assert.That(lean.Posture, Is.EqualTo(PostureKind.Lean));
+            Assert.That(lean.Anchor, Is.EqualTo(new Float3(1f, 2f, 0.5f)));
+            Assert.That(lean.Yaw, Is.EqualTo(180f));
+            Assert.That(entries[2].GetType(), Is.EqualTo(typeof(SceneObjectEntry)), "other rows do not change");
+            Assert.That((string)EmittedJson("scene-objects.json")[0]["posture"], Is.EqualTo("sit"));
+        }
+
+        [Test]
+        public void A_posture_row_whose_model_has_no_chair_or_wall_helper_emits_as_the_base_and_is_reported()
+        {
+            _client.AddModel("scene", "block.lmo", PostureModel(new Helper
+            {
+                Type = HelperType.Box,
+                Boxes = [new HelperBox { Id = 0, Name = "table", Matrix = Matrix4x4.Identity }],
+            }));
+
+            Run(Converter(rows: [PostureRow(351, "block.lmo"), PostureRow(352, "gone.lmo")]));
+
+            Assert.That(Emitted().Select(entry => entry.GetType()),
+                Is.EqualTo(new[] { typeof(SceneObjectEntry), typeof(SceneObjectEntry) }));
+            Assert.That(Emitted().Select(entry => entry.Kind), Is.All.EqualTo(SceneObjectKind.Posture));
+            Assert.That(_log.Warnings, Has.Some.Contains("sceneobjinfo 351"));
+            Assert.That(_log.Warnings, Has.Some.Contains("sceneobjinfo 352"));
         }
 
         [Test]

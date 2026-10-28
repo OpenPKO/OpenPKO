@@ -80,7 +80,7 @@ public class BakedPlayback
         _meshes.Remove(mesh);
     }
 
-    public void Play(RigAction action, BakedClip clip, bool loops, float blend, float speed)
+    public void Play(RigAction action, BakedClip clip, bool loops, float blend, float speed, bool startsAtEnd)
     {
         var now = AnimationClock.Now;
         var mix = _mix;
@@ -88,7 +88,7 @@ public class BakedPlayback
 
         speed = Math.Max(speed, MinimumSpeed);
 
-        if (_action?.Id == action.Id && current.Clip == clip && !_isFinished)
+        if (_action?.Id == action.Id && current.Clip == clip && !_isFinished && !startsAtEnd)
         {
             _action = action;
             _eventCycle = 0;
@@ -98,7 +98,7 @@ public class BakedPlayback
             return;
         }
 
-        var next = new ClipPlay(clip, now, speed, loops);
+        var next = new ClipPlay(clip, startsAtEnd ? now - (clip.Length / speed) : now, speed, loops);
 
         _mix = blend > 0f
             ? new ClipMix(mix.B != null && mix.Weight(now) > 0.5f ? mix.B : mix.A, next, now, blend)

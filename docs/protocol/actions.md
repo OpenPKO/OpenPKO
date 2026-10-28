@@ -20,7 +20,8 @@ See [README.md](README.md) for the file path conventions.
 **Our reader:** `ActionNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/ActionNotice.cs:31-45`) reads the header,
 then looks up the body reader for the action type (`ActionNotice.cs:9-17`). Each action type has its own `ActionNotice`
 subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), LOOK (5, `LookNotice`),
-KITBAG (6, `KitbagNotice`), ITEM_FAILED (15, `ItemFailedNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
+KITBAG (6, `KitbagNotice`), ITEM_FAILED (15, `ItemFailedNotice`), LEAN (16, `LeanNotice`), SKILL_POSE (21,
+`SkillPoseNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
 For all other types the body is not read and the result is an `UnreadActionNotice`, `ActionNoticeDecoder.Decode`
 returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 
@@ -46,12 +47,12 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 13 | [ITEM_DELETE](#item_delete-13) | C→S | no | – |
 | 14 | ITEM_INFO | C→S. The original client has an empty S→C case (`PacketCmd_SC.cpp:1094`) | no writer found | – |
 | 15 | ITEM_FAILED | S→C | yes | **yes** |
-| 16 | LEAN | C→S, S→C relay | yes | no |
+| 16 | [LEAN](#lean-16) | C→S, S→C relay | yes | **yes** |
 | 17 | [CHANGE_CHA](#change_cha-17) | S→C | yes | **yes** |
 | 18 | [EVENT](#event-18) | C→S | no | – |
 | 19 | FACE | C→S, S→C relay | yes | no |
 | 20 | STOP_STATE | C→S | no | – |
-| 21 | SKILL_POSE | C→S, S→C relay | yes | no |
+| 21 | [SKILL_POSE](#face-19-and-skill_pose-21) | C→S, S→C relay | yes | **yes** |
 | 22 | PK_CTRL | C→S and S→C | yes | no |
 | 23 | LOOK_ENERGY | S→C | yes | no |
 | 24 | TEMP | C→S, S→C relay | yes | no |
@@ -518,10 +519,59 @@ Captured on 2026-09-28 from the local stack: an ITEM_POS in the locked bag of `O
 **Payload:** `u8 state` (always 0 here), then `i32` pose, angle, x, y, height. Server: `CharacterPrl.cpp:2209-2220`.
 Original client: `PacketCmd_SC.cpp:1036-1057`.
 
-**Situation:** relay of the client's BeginAction LEAN (`CharacterPrl.cpp:2187-2232`). **To:** eyeshot. A lean state
-that is not 0 is sent only in BeginSee (`Character.cpp:558`).
+**Situation:** relay of the client's BeginAction LEAN (`CharacterPrl.cpp:2187-2232`). **To:** eyeshot, the sender
+too. A lean state that is not 0 is sent only in BeginSee (`Character.cpp:558`). This is the only writer of the action
+type. The server does not check the anchor, the distance or the pose, and it does not change the character position.
+EndAction (`Character.cpp:1683`) does not end the lean, and the server sends no "lean stopped" notice. The pose state
+goes back to stand at the next move or skill request (`ResetPosState`, `CharacterPrl.cpp:2027`, `:2103`).
 
-**Our client:** not read, dropped.
+The BeginAction LEAN payload is the same as the notice with no state byte: `i32` pose, angle, x, y, height. The
+original client sends it from `CSeatState::_Start` (`STSeat.cpp:26-58`) after the walk to the stand-off point. The
+pose is 30 (`POSE_SEAT2`) for a chair box and 31 (`POSE_LEAN`) for a wall mesh. The angle is the helper angle + 90.
+x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-1038`).
+
+**Our client:**
+
+- `LeanNotice` (`src/Top.Legacy.Protocol/Messages/Play/LeanNotice.cs`) reads the body. It reads the pose fields only
+  for state 0, as the original does. For state 0 `ActionNoticeDecoder` makes
+  `CharacterPostureChangedEvent(worldId, posture)`, with a `CharacterPosture` in meters (`PostureMapper`). For other
+  states it makes no event.
+- `WorldScene.ChangePosture` ignores the main character, because the client shows its own posture at the send. Any
+  other character in the registry runs onto the anchor and turns to the angle (`Character.TakePosture`,
+  `CharacterMotion.WalkOnto`). After the run and the turn, it uses the height in place of the terrain height and loops
+  the pose action with a fade, as `CSeatState::FrameMove` (`STSeat.cpp:95-115`) does. A character that is on the
+  anchor already does not run.
+- A character that comes into view in a posture (BeginSee) shows on the anchor, at the angle and in the pose at once,
+  with no run and no fade.
+- A move notice (`WorldScene.FollowCharacter`) stands up a remote character in a posture or in Rest. A skill hit
+  with the character as the source (`WorldScene.ApplyHit`) does the same.
+- The BeginAction LEAN: `PostureEncoder` (`src/Top.Client.LegacyBridge/Play/PostureEncoder.cs`) takes
+  `PostureCommand(worldId, posture)` and writes a `LeanRequest`
+  (`src/Top.Legacy.Protocol/Messages/Play/LeanRequest.cs`). The position and the height go to whole centimetres. The
+  packet id comes from the same counter as MOVE.
+- `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
+  - A click on a posture object (`PostureObjectPicker`, `PlacedPostureObject.ToPosture`) walks the main character to
+    the stand-off point. This point is at body-radius distance from the anchor, along the angle (`GetAnglePos`,
+    `MouseDown.cpp:722`).
+  - At arrival within body radius + 1 m of the anchor, the client sends the command. Then the character runs onto the
+    anchor and turns to the angle with no move command, and loops the pose after the turn (`STSeat.cpp:66-71`). The
+    server position stays at the stand-off point.
+  - The next action sends EndAction (`StopMoveCommand`). The character goes back to the terrain height, fades to
+    waiting and walks back to the stand-off point with no move command (`PredictedMotion.ReturnTo`), as
+    `CSeatState::_End` (`STSeat.cpp:74-93`) does. An action during the run onto the anchor stops the run, and the
+    character plays no pose.
+
+**Gaps:**
+
+- The character turns to the angle after the run onto the anchor. The original turns it during the run
+  (`FaceTo`, `STSeat.cpp:70`).
+- A remote character in a posture stands up at a move notice, or at a skill hit that names it as the source. The
+  client does not read the SKILL_SRC notice, so a skill with no hit does not stand it up.
+- The original checks that no character stands on the anchor at arrival (`STSeat.cpp:36-48`). Our client checks it
+  at the click, with a 5 cm tolerance in place of the exact centimetre.
+- The original hides a mount during the pose (`STSeat.cpp:22-25`). The port draws no mounts.
+- A notice with a state that is not 0 is dropped. The server sends such a state only in BeginSee. The original
+  `NetActorLean` (`NetProtocol.cpp:1179-1190`) ends the current state of the character for it (`ServerEnd`).
 
 ### CHANGE_CHA (17)
 
@@ -578,10 +628,69 @@ that is not 0 is sent only in BeginSee (`Character.cpp:558`).
 **Payload:** `i16 angle, i16 pose`. Server: `CharacterPrl.cpp:2499-2506`, `:2528-2535`. Original client:
 `PacketCmd_SC.cpp:1121-1150`.
 
-**To:** eyeshot. Both are relays of the client's BeginAction. SKILL_POSE is relayed only when the character is not a
-boat, does not move, does not fight, and can move (`CharacterPrl.cpp:2519-2522`).
+**To:** eyeshot, the sender too. Both are relays of the client's BeginAction. SKILL_POSE is relayed only when the
+character is not a boat, does not move, does not fight, and can move (`CharacterPrl.cpp:2519-2522`). These are the
+only writers of the two action types.
 
-**Our client:** not read, dropped.
+**SKILL_POSE situations** (the BeginAction SKILL_POSE handler, `CharacterPrl.cpp:2509-2566`):
+
+| Situation | pose | Server state after the relay |
+|---|---|---|
+| Rest starts | 16 (`POSE_SEAT`, `g_IsSeatPose`, `CommFunc.h:250-253`) | seat on, skill 202 active script (faster recovery), pose state Seat |
+| Rest ends | any other pose. The original client sends 1 (`POSE_WAITING`) | seat off, skill 202 inactive script, pose state Stand |
+| A sit while seated, or a stand while not seated | as above | no change. The relay goes out before this check |
+
+The original client sends pose 16 on Insert (`CInsertState::_Start`, `STPose.cpp:61-111`) and the waiting pose on a
+second Insert (`CInsertState::Cancel`, `STPose.cpp:113-138`). Its `NetFace` (`NetProtocol.cpp:2093-2140`) ends the
+`CInsertState` on the waiting pose, ignores pose 16 for the main character and starts a `CInsertState` for any other
+character.
+
+**Our client (SKILL_POSE):**
+
+- `SkillPoseNotice` (`src/Top.Legacy.Protocol/Messages/Play/SkillPoseNotice.cs`) reads the body.
+  `ActionNoticeDecoder` makes `CharacterRestChangedEvent(worldId, angle, isResting)`. `isResting` is true for pose 16
+  only (`RestPoseMapper.IsResting`), as on the server.
+- `WorldScene.ChangeRest` ignores the main character, because the client shows its own Rest at the key press. Any
+  other character in the registry turns to the angle and fades to action 16, plays it one time and keeps the last
+  frame (`Character.Rest`), or fades to waiting (`Character.StandUp`). A sit for a character that is in Rest only
+  turns it to the new angle, with no new sit-down motion (`NetFace`, `NetProtocol.cpp:2120-2126`).
+- The BeginAction SKILL_POSE: `RestEncoder` (`src/Top.Client.LegacyBridge/Play/RestEncoder.cs`) takes
+  `RestCommand(worldId, angle, isResting)` and writes a `SkillPoseRequest`
+  (`src/Top.Legacy.Protocol/Messages/Play/SkillPoseRequest.cs`): `i16 angle`, `i16 pose`, 16 for a sit and 1 for a
+  stand. The packet id comes from the same counter as MOVE.
+- `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
+  - The `rest` input action (default key Insert) calls `ToggleRest`. It sends a sit, or a stand during Rest. It sends
+    nothing on a boat, while the main character moves, or while it cannot move (`PredictedMotion.CanMove`).
+  - A left click in the world during Rest (ground, NPC, scene event, posture object) does not stand the character
+    up. `PlayerController` sends it to `TurnInRest`: the character turns to the click point, and the client sends the
+    sit again with the new angle (`CMouseDown::MouseButtonDown`, `MouseDown.cpp:156-162`). A click within 500 ms of
+    the last sit sends nothing and does not turn the character (`CInsertState::_Start`, `STPose.cpp:79-81`).
+  - A held left button during Rest starts the follow-cursor mode, but the character does not move
+    (`CMouseDown::CheckWalkContinue`, `MouseDown.cpp:250-251`). The next left press stands the character up and does
+    the click (`WorldScene.cpp:385-397`, `ActMove`).
+  - A ground click, an NPC click, a scene event click and a posture object click when the main character does not
+    rest, and each navigator start (a map click, a quest link), call `StandUp` first. During Rest it sends the stand,
+    so the server gets it before the move.
+  - The `rest` key during a posture sends EndAction and walks back to the stand-off point. The sit goes out after
+    the walk back.
+  - The angle is the yaw of the main character.
+
+**FACE:** not read, dropped.
+
+**Gaps:**
+
+- The client does not know the fight state or a stall, so the Rest key is not ignored in a fight or with a stall
+  open. In a fight the server ignores the sit with no relay (`CharacterPrl.cpp:2521-2522`), but our client shows it.
+  The original client ignores the key with a stall open (`IsShop`, `STPose.cpp:68-69`, `:115`).
+- A remote stand fades to waiting. The original ends the `CInsertState` (`ServerEnd`).
+- In the follow-cursor mode during Rest, the next left press on an NPC, a scene event or a posture object does that
+  click after the stand. The original always moves to the point (`ActMove`).
+- A remote character that comes into view in Rest shows the last frame of action 16 at once. The original plays the
+  sit-down motion.
+- Our client keeps 500 ms only between a sit and a click sit. The original also ignores an Insert sit within 500 ms
+  of the last sit, and its new `CInsertState` then stays with no sit-down motion and no packet (`STPose.cpp:79-80`).
+  The 500 ms check of the stand (`STPose.cpp:119-125`) never stops a stand, because the original sets its time only
+  in the stopped case.
 
 ### PK_CTRL (22)
 
@@ -636,14 +745,16 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 **Our client**
 
 - It sends **MOVE (1)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
-  **ITEM_DELETE (13)**, **EVENT (18)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
+  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **SKILL_POSE (21)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
   (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
   throw, `ItemUnfixRequest` (`Messages/Play/ItemUnfixRequest.cs`) the unequip, `ItemUseRequest`
   (`Messages/Play/ItemUseRequest.cs`) the equip, `ItemMoveRequest` (`Messages/Play/ItemMoveRequest.cs`) the item move,
   `ItemDeleteRequest` (`Messages/Play/ItemDeleteRequest.cs`) the delete, `TemporaryKitbagDragRequest`
   (`Messages/Play/TemporaryKitbagDragRequest.cs`) the take from the temporary bag, `EventRequest`
-  (`Messages/Play/EventRequest.cs`) the scene event trigger. [ITEM_THROW](#item_throw-9),
+  (`Messages/Play/EventRequest.cs`) the scene event trigger, `LeanRequest` (`Messages/Play/LeanRequest.cs`) the
+  posture ([LEAN](#lean-16)), `SkillPoseRequest` (`Messages/Play/SkillPoseRequest.cs`) the Rest
+  ([SKILL_POSE](#face-19-and-skill_pose-21)). [ITEM_THROW](#item_throw-9),
   [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13),
   [EVENT](#event-18) and [KITBAGTMP_DRAG](#kitbagtmp_drag-29) have their own sections. The rest of this section is about MOVE.
 - `MoveEncoder` (`MoveEncoder.cs:11-21`) takes `MoveCommand(worldId, path of 2 or more points)`. packetId is

@@ -64,6 +64,32 @@ public class CharacterRegistryTests
 
     private const int DieAction = 17;
 
+    private const int SeatAction = 16;
+
+    private const float RestAngle = 90f;
+
+    private const double SeatHoldSeconds = 0.3;
+
+    private const int SitAction = 30;
+
+    private const int LeanAction = 31;
+
+    private const int PostureAngle = 135;
+
+    private const float PoseHeight = 87.5f;
+
+    private const float PositionTolerance = 0.001f;
+
+    private const float SecondRestAngle = 180f;
+
+    private const int WaitingAction = 1;
+
+    private const float MinimumFadeDistance = 0.01f;
+
+    private static readonly System.Numerics.Vector2 AnchorPoint = new(3f, 4f);
+
+    private static readonly System.Numerics.Vector2 StandOffPoint = new(3.5f, 4.5f);
+
     private const int FallDownAction = 39;
 
     private const int FiregunItemId = 37;
@@ -752,6 +778,24 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
+    public async Task Boat_part_that_plays_from_the_last_frame_holds_the_end_of_its_clip()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(Ship01TypeId);
+        var character = await AddShown(registry, state, state);
+        var animation = await LoadClip(character, Stance.Fists, AttackAction);
+
+        await WaitForFrames(1);
+
+        character.PlayAction(AttackAction, PlayMode.LastFrame);
+
+        await WaitForFrames(1);
+
+        AssertThat(FindDrivingPlayer(character).CurrentAnimationPosition)
+            .IsBetween(animation.Length - ClipTimeTolerance, animation.Length + ClipTimeTolerance);
+    }
+
+    [TestCase]
     public async Task Boat_part_fades_to_the_clip_of_a_new_action()
     {
         var registry = await CreateRegistry();
@@ -962,6 +1006,188 @@ public class CharacterRegistryTests
         motion.Append([new Vector2(0.5f, 0f)]);
 
         AssertThat(motion.IsProcessing()).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Rest_turns_to_its_angle_plays_the_seat_action_one_time_and_holds_its_last_frame()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, state, state);
+        var fired = RecordEvents(character);
+
+        character.Rest(RestAngle);
+        await WaitForEnds(fired, SeatAction, 1);
+
+        await AssertHoldsLastFrame(character);
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(SeatAction);
+        AssertThat(character.State.IsResting).IsTrue();
+        AssertThat(character.Motion.Yaw).IsEqual(RestAngle);
+    }
+
+    [TestCase]
+    public async Task Stand_up_after_rest_in_a_fight_zone_plays_the_fight_waiting_action()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, state, state);
+        var fired = RecordEvents(character);
+
+        character.Rest(RestAngle);
+        character.StandUp();
+
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(SeatAction, Waiting2Action);
+        AssertThat(character.State.IsResting).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Character_that_is_in_rest_when_seen_shows_the_last_frame_of_the_seat_action_at_once()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId, PlayerWorldId);
+        var state = CreatePlayerState(LanceTypeId, StrangerWorldId) with { IsResting = true };
+        var character = registry.Add(state, player);
+        var fired = RecordEvents(character);
+
+        await WaitForBody(character);
+
+        await AssertHoldsFrameFor(character, SeatHoldSeconds);
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(SeatAction);
+    }
+
+    [TestCase(SitAction)]
+    [TestCase(LeanAction)]
+    public async Task Take_posture_runs_onto_the_anchor_turns_to_its_angle_and_then_loops_its_action_at_the_pose_height(
+        int action)
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId, position: StandOffPoint);
+        var character = await AddShown(registry, state, state);
+        var fired = RecordEvents(character);
+        var posed = new List<PlacedPose>();
+
+        character.AnimationEvent += (begun, name) =>
+        {
+            if (begun == action && name == AnimationEvent.Begin)
+            {
+                posed.Add(new PlacedPose(character.Motion.MapPosition, character.Motion.Yaw, character.Position.Y));
+            }
+        };
+
+        character.TakePosture(new CharacterPosture(action, PostureAngle, AnchorPoint, PoseHeight));
+
+        AssertThat(character.State.Posture).IsNull();
+
+        await WaitForEnds(fired, action, 2);
+
+        AssertThat(ReadBegunActions(fired).Distinct()).ContainsExactly(Run2Action, action);
+        AssertThat(posed[0].Position).IsEqual(new Vector2(AnchorPoint.X, AnchorPoint.Y));
+        AssertThat(posed[0].Yaw).IsEqual(PostureAngle);
+        AssertThat(posed[0].Height).IsEqualApprox(PoseHeight, PositionTolerance);
+        AssertThat(character.State.Posture).IsNotNull();
+    }
+
+    [TestCase]
+    public async Task Stand_up_during_the_run_onto_the_anchor_stops_the_run_and_plays_no_pose()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId, position: StandOffPoint);
+        var character = await AddShown(registry, state, state);
+        var fired = RecordEvents(character);
+
+        character.TakePosture(new CharacterPosture(SitAction, PostureAngle, AnchorPoint, PoseHeight));
+
+        await WaitForFrames(1);
+
+        character.StandUp();
+
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(ReadBegunActions(fired)).Contains(Run2Action).NotContains(SitAction);
+        AssertThat(character.State.Posture).IsNull();
+        AssertThat(character.Motion.IsMoving).IsFalse();
+        AssertThat(character.Motion.MapPosition).IsNotEqual(new Vector2(AnchorPoint.X, AnchorPoint.Y));
+    }
+
+    [TestCase]
+    public async Task Rest_during_rest_turns_to_the_new_angle_and_does_not_play_the_seat_action_again()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, state, state);
+        var fired = RecordEvents(character);
+
+        character.Rest(RestAngle);
+        await WaitForEnds(fired, SeatAction, 1);
+
+        character.Rest(SecondRestAngle);
+        await WaitForSettle(character.Motion);
+
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(SeatAction);
+        AssertThat(character.Motion.Yaw).IsEqual(SecondRestAngle);
+        AssertThat(character.State.IsResting).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Rest_posture_and_stand_up_fade_from_the_last_action()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId, PlayerWorldId, AnchorPoint);
+        var fading = await AddShown(registry, player, player);
+        var reference = await AddShown(registry, CreatePlayerState(LanceTypeId, StrangerWorldId, AnchorPoint),
+            player);
+
+        await WaitForFrames(1);
+
+        fading.Rest(RestAngle);
+        reference.PlayAction(SeatAction, PlayMode.Once);
+        await AssertFadesToReference(fading, reference);
+
+        fading.TakePosture(new CharacterPosture(SitAction, PostureAngle, AnchorPoint, PoseHeight));
+        reference.PlayAction(SitAction, PlayMode.Loop);
+        await AssertFadesToReference(fading, reference);
+
+        fading.StandUp();
+        reference.PlayAction(WaitingAction, PlayMode.Loop);
+        await AssertFadesToReference(fading, reference);
+    }
+
+    [TestCase]
+    public async Task Stand_up_after_a_posture_puts_the_character_back_on_the_ground_and_plays_waiting()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(LanceTypeId, position: AnchorPoint);
+        var character = await AddShown(registry, state, state);
+        var groundHeight = character.Position.Y;
+        var fired = RecordEvents(character);
+
+        character.TakePosture(new CharacterPosture(SitAction, PostureAngle, AnchorPoint, PoseHeight));
+        character.StandUp();
+
+        AssertThat(character.Position.Y).IsEqualApprox(groundHeight, PositionTolerance);
+        AssertThat(character.State.Posture).IsNull();
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(SitAction, Waiting2Action);
+    }
+
+    [TestCase]
+    public async Task Character_that_is_in_a_posture_when_seen_shows_in_it_at_once()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId, PlayerWorldId);
+        var state = CreatePlayerState(LanceTypeId, StrangerWorldId, StandOffPoint) with
+        {
+            Posture = new CharacterPosture(LeanAction, PostureAngle, AnchorPoint, PoseHeight)
+        };
+        var character = registry.Add(state, player);
+        var fired = RecordEvents(character);
+
+        AssertThat(character.Motion.MapPosition).IsEqual(new Vector2(AnchorPoint.X, AnchorPoint.Y));
+        AssertThat(character.Position.Y).IsEqualApprox(PoseHeight, PositionTolerance);
+        AssertThat(character.Motion.Yaw).IsEqual(PostureAngle);
+
+        await WaitForBody(character);
+
+        AssertThat(ReadBegunActions(fired)).ContainsExactly(LeanAction);
     }
 
     [TestCase]
@@ -1216,6 +1442,54 @@ public class CharacterRegistryTests
         return fired;
     }
 
+    private static async Task AssertFadesToReference(Character fading, Character reference)
+    {
+        var changed = AnimationClock.Now;
+
+        await WaitForClock(changed + (Crossfade / 2f));
+
+        var during = MeasureHandOffset(fading, reference);
+
+        await WaitForClock(changed + Crossfade + PoseSeconds);
+
+        var after = MeasureHandOffset(fading, reference);
+
+        AssertThat(during).OverrideFailureMessage(
+            $"in the fade the hand is {during} m from the hand of the new action, so it did not fade")
+            .IsGreater(MinimumFadeDistance);
+        AssertThat(after).OverrideFailureMessage($"after the fade the hand is {after} m from the new action")
+            .IsLessEqual(BakeTolerance);
+    }
+
+    private static float MeasureHandOffset(Character fading, Character reference)
+    {
+        return MeasureHand(fading).DistanceTo(MeasureHand(reference));
+    }
+
+    private static Vector3 MeasureHand(Character character)
+    {
+        return (character.GetNode<Node3D>(BodyName).GlobalTransform.AffineInverse()
+                * character.GetDummyTransform(RightHandSlot)!.Value).Origin;
+    }
+
+    private static async Task AssertHoldsLastFrame(Character character)
+    {
+        var ended = character.GetDummyTransform(RightHandSlot)!.Value;
+
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(IsClose(character.GetDummyTransform(RightHandSlot)!.Value, ended, BakeTolerance)).IsTrue();
+    }
+
+    private static async Task AssertHoldsFrameFor(Character character, double seconds)
+    {
+        var shown = character.GetDummyTransform(RightHandSlot)!.Value;
+
+        await WaitForClock(AnimationClock.Now + seconds);
+
+        AssertThat(IsClose(character.GetDummyTransform(RightHandSlot)!.Value, shown, BakeTolerance)).IsTrue();
+    }
+
     private static int[] ReadBegunActions(List<FiredEvent> fired)
     {
         return fired.Where(candidate => candidate.Name == AnimationEvent.Begin)
@@ -1415,6 +1689,8 @@ public class CharacterRegistryTests
             new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
             effectRenderer);
     }
+
+    private record PlacedPose(Vector2 Position, float Yaw, float Height);
 
     private record FiredEvent(Character Character, int Action, string Name, double Time);
 }

@@ -19,6 +19,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
+using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
@@ -55,6 +56,8 @@ public partial class WorldScene : Node
 {
     private const string SeaRegionKey = "world.sea-region";
 
+    private const float AnchorTolerance = 0.05f;
+
     private static readonly StringName InventoryAction = "inventory";
 
     private static readonly StringName QuestLogAction = "quest_log";
@@ -62,6 +65,8 @@ public partial class WorldScene : Node
     private static readonly StringName MapAction = "map";
 
     private static readonly StringName NpcListAction = "npc_list";
+
+    private static readonly StringName RestAction = "rest";
 
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
@@ -82,6 +87,8 @@ public partial class WorldScene : Node
     private readonly SceneEventRequest _sceneEventRequest = new();
 
     private readonly DeathPrompt _deathPrompt = new();
+
+    private MainCharacterPose _mainCharacterPose = null!;
 
     private PartyRoster _party = null!;
 
@@ -222,6 +229,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterAppearedEvent>(AddSeenCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterDisappearedEvent>(RemoveCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(FollowCharacter));
+        _subscriptions.Add(_connection.Subscribe<CharacterRestChangedEvent>(ChangeRest));
+        _subscriptions.Add(_connection.Subscribe<CharacterPostureChangedEvent>(ChangePosture));
         _subscriptions.Add(_connection.Subscribe<MainCharacterChangedEvent>(ChangeMainCharacter));
         _subscriptions.Add(_connection.Subscribe<DockListShownEvent>(ShowDockList));
         _subscriptions.Add(_connection.Subscribe<GroundItemAppearedEvent>(AddGroundItem));
@@ -305,7 +314,9 @@ public partial class WorldScene : Node
 
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.SceneEventClicked += ClickSceneEvent;
-        PlayerController.GroundClicked += CancelWalkRequests;
+        PlayerController.GroundClicked += ClickGround;
+        PlayerController.PostureObjectClicked += ClickPostureObject;
+        PlayerController.RestClicked += TurnInRest;
 
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
         LoadingScreen.FadedOut += ShowZoneBanner;
@@ -355,6 +366,12 @@ public partial class WorldScene : Node
 
             Hud.ToggleNpcList();
         }
+        else if (inputEvent.IsActionPressed(RestAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            ToggleRest();
+        }
     }
 
     public override void _Process(double delta)
@@ -378,6 +395,8 @@ public partial class WorldScene : Node
                 mainCharacter.Motion.IsMoving, FindNpcPosition));
             RunSceneEventRequestStep(_sceneEventRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving, FindSceneEvent));
+            RunMainCharacterPoseStep(_mainCharacterPose.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
+                _predictedMotion.IsMoving));
 
             Map.SetStreamingCenter(mainCharacter.Position);
             EffectRenderer.Manager.ShowCentre = EffectRenderer.ToLocal(mainCharacter.GlobalPosition);
@@ -718,6 +737,7 @@ public partial class WorldScene : Node
         _predictedMotion = new PredictedMotion(mainCharacter, _connection, pathfinder);
         _navigator = new Navigator(Map.Grid, mainCharacter.Entry.Movement.Terrain, pathfinder);
         _walkability = walkability;
+        _mainCharacterPose = new MainCharacterPose(mainCharacter.State.WorldId, TimeProvider.System);
 
         if (preMoveTime is { } seconds)
         {
@@ -726,9 +746,11 @@ public partial class WorldScene : Node
 
         Camera.Follow(mainCharacter, _inputGate, _worldCursorService);
 
-        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate,
-            new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId),
-            new SceneEventPicker(_sceneEventRegistry, _boat != null), _worldCursorService);
+        var characterPicker = new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId);
+
+        PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
+            new SceneEventPicker(_sceneEventRegistry, _boat != null),
+            new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService);
     }
 
     private static async Task WaitForBody(Character character, CancellationToken cancellationToken)
@@ -951,7 +973,38 @@ public partial class WorldScene : Node
         }
         else
         {
+            _characterRegistry.Find(moved.WorldId)?.StandUp();
             _characterRegistry.Follow(moved.WorldId, moved.Points, moved.MoveState);
+        }
+    }
+
+    private void ChangeRest(CharacterRestChangedEvent changed)
+    {
+        if (FindRemoteCharacter(changed.WorldId) is { } character)
+        {
+            ShowRest(character, changed.IsResting, changed.Angle);
+        }
+    }
+
+    private void ChangePosture(CharacterPostureChangedEvent changed)
+    {
+        FindRemoteCharacter(changed.WorldId)?.TakePosture(changed.Posture);
+    }
+
+    private Character? FindRemoteCharacter(uint worldId)
+    {
+        return IsStandingInWorld() && !IsMainCharacter(worldId) ? _characterRegistry.Find(worldId) : null;
+    }
+
+    private static void ShowRest(Character character, bool isResting, float angle)
+    {
+        if (isResting)
+        {
+            character.Rest(angle);
+        }
+        else
+        {
+            character.StandUp();
         }
     }
 
@@ -1031,6 +1084,11 @@ public partial class WorldScene : Node
         if (!IsStandingInWorld())
         {
             return;
+        }
+
+        if (!IsMainCharacter(hit.SourceId))
+        {
+            _characterRegistry.Find(hit.SourceId)?.StandUp();
         }
 
         ApplyHitResult(hit.WorldId, hit.Target, hit);
@@ -1387,10 +1445,97 @@ public partial class WorldScene : Node
         RefreshInvites();
     }
 
+    private void ToggleRest()
+    {
+        var mainCharacter = _predictedMotion!.Character;
+
+        RunMainCharacterPoseStep(_mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _boat != null,
+            _predictedMotion.IsMoving, _predictedMotion.CanMove));
+    }
+
+    private void TurnInRest(Vector2 point)
+    {
+        if (IsStandingInWorld())
+        {
+            RunMainCharacterPoseStep(_mainCharacterPose.TurnInRest(
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(point)));
+        }
+    }
+
+    private void StandUp()
+    {
+        RunMainCharacterPoseStep(_mainCharacterPose.StandUp((int)_predictedMotion!.Character.Motion.Yaw));
+    }
+
+    private void RunMainCharacterPoseStep(MainCharacterPoseStep step)
+    {
+        var mainCharacter = _predictedMotion!.Character;
+
+        if (step.Rest is { } rest)
+        {
+            _connection.Send(rest);
+            ShowRest(mainCharacter, rest.IsResting, rest.Angle);
+        }
+
+        if (step.ReturnPoint is { } returnPoint)
+        {
+            _connection.Send(new StopMoveCommand());
+            mainCharacter.StandUp();
+            _predictedMotion.ReturnTo(ToMapPoint(returnPoint));
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+        }
+
+        if (step.Posture is { } posture)
+        {
+            _connection.Send(posture);
+            mainCharacter.TakePosture(posture.Posture);
+        }
+    }
+
+    private void ClickPostureObject(PlacedPostureObject postureObject)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var mainCharacter = _predictedMotion.Character;
+        var posture = postureObject.ToPosture();
+
+        var step = _mainCharacterPose.TakePosture(posture, mainCharacter.Entry.Size.Radius, _boat != null,
+            IsAnchorTaken(mainCharacter, ToMapPoint(posture.Position)));
+
+        if (step == MainCharacterPoseStep.None)
+        {
+            return;
+        }
+
+        CancelWalkRequests();
+        RunMainCharacterPoseStep(step);
+    }
+
+    private bool IsAnchorTaken(Character mainCharacter, Vector2 anchor)
+    {
+        return _characterRegistry.Characters.Any(character => character != mainCharacter && character.IsInsideTree()
+                                                              && character.Motion.MapPosition.DistanceTo(anchor)
+                                                              < AnchorTolerance);
+    }
+
+    private void ClickGround()
+    {
+        StandUp();
+        CancelWalkRequests();
+    }
+
     private void ClickNpc(uint npcId)
     {
         if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
         {
+            StandUp();
             StopNavigator();
             _sceneEventRequest.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
@@ -1405,6 +1550,7 @@ public partial class WorldScene : Node
             return;
         }
 
+        StandUp();
         StopNavigator();
         _npcDialogRequest.Cancel();
 
@@ -1684,6 +1830,7 @@ public partial class WorldScene : Node
 
     private void StartNavigator(Vector2 target)
     {
+        StandUp();
         StopWalk();
 
         var position = _predictedMotion!.Character.Motion.MapPosition;

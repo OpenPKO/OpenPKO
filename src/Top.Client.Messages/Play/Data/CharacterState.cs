@@ -99,6 +99,10 @@ namespace Top.Client.Messages.Play.Data
 
         public int Side { get; init; }
 
+        public bool IsResting { get; init; }
+
+        public CharacterPosture? Posture { get; init; }
+
         public bool IsDead => LifeState is CharacterLifeState.Dying or CharacterLifeState.Reviving
             or CharacterLifeState.Dead;
     }

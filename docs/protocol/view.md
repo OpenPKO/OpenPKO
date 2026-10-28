@@ -191,7 +191,12 @@ The server sends it only to the character that the player controls (`Character.c
 
 `CharacterBeginSeeDecoder` (`Play/CharacterBeginSeeDecoder.cs`) returns
 `CharacterAppearedEvent(ToCharacterState(Actor, Attributes) with { NpcType = NpcShow.NpcType }, (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
-`Actor.Side` goes to `CharacterState.Side`.
+`Actor.Side` goes to `CharacterState.Side`. A seat block (poseState 2) sets `CharacterState.IsResting` when its pose
+is 16 (`RestPoseMapper.IsResting`) and replaces `CharacterState.Angle` with the seat angle. The server writes the
+seat only for a character in Rest (`Character.cpp:566-570`), and it keeps the seat pose only for pose 16
+(`CharacterPrl.cpp:2537-2555`). A lean block (poseState 1) with state 0 sets `CharacterState.Posture`: the pose
+action, the angle, the anchor and the height in meters (`PostureMapper`). The server writes the lean for a character
+whose last pose request was a [LEAN](actions.md#lean-16) (`Character.cpp:556-564`).
 
 The subscriber is `WorldScene.AddSeenCharacter`:
 
@@ -203,6 +208,11 @@ The subscriber is `WorldScene.AddSeenCharacter`:
 - **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
   `Add(state, player)`, which builds a model with a nameplate and a `FollowedMotion`. A scene event on the character
   (a dock) adds a scene event spot (see [EntityEvent (345)](actions.md#entityevent-345)).
+- A character with `IsResting` shows the last frame of action 16 (`seat`) at once (`Character._Ready`,
+  `PlayMode.LastFrame`). The original starts a new `CInsertState` (`NetProtocol.cpp:2128-2137`), which plays the
+  sit-down motion.
+- A character with a `Posture` snaps onto the anchor, turns to the angle, uses the height in place of the terrain
+  height and loops the pose action at once (`Character.TakePosture`).
 - The minimap reads `NpcType` for the role tile of an NPC (type 0 and types above 15 show tile 10) and `Side` for
   the side colours of players in a side fight (`MapViewModel.PlaceMarkers`).
 - The nameplate of a boat shows the guild, the owner name in the relation color, a durability bar and the boat name.
@@ -220,7 +230,7 @@ Server bytes of a switch BeginSee of a launched boat and of a docked player's ch
   other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
 - A sea login sends no BeginSee of the own boat. The client makes it from EnterMap.
-- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), PoseState, Lean, Seat, AttributeType,
+- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), AttributeType,
   ServerTime, SkillStates.
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
   event. A monster sends no Mana, MaxMana or Job, so the

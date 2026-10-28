@@ -56,6 +56,18 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string EventHex = Header + EventAction + PortalEventOfThePinnedPortal;
 
+        private const string SkillPoseAction = "15";
+
+        private const string LeanAction = "10";
+
+        private const string SitOnABenchFacingEast = "0000001E" + "0000005A" + "0000044C" + "000007D0" + "0000015E";
+
+        private const string LeanHex = Header + LeanAction + SitOnABenchFacingEast;
+
+        private const string SeatFacingEast = "005A" + "0010";
+
+        private const string SkillPoseHex = Header + SkillPoseAction + SeatFacingEast;
+
         private static readonly Point[] PinnedPath = { new Point(224675, 282675), new Point(224475, 282675) };
 
         [Test]
@@ -306,6 +318,50 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(request.ActionType, Is.EqualTo(ItemDeleteRequest.Action));
             Assert.That(request.GridId, Is.EqualTo(5));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_pose_writes_the_angle_and_the_pose()
+        {
+            var request = new SkillPoseRequest(1, 1, 90, 16);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(SkillPoseHex)));
+        }
+
+        [Test]
+        public void A_skill_pose_names_the_angle_and_the_pose()
+        {
+            var packet = new PacketReader(Hex.Bytes(SkillPoseHex));
+
+            var request = (SkillPoseRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(SkillPoseRequest.Action));
+            Assert.That(request.Angle, Is.EqualTo(90));
+            Assert.That(request.Pose, Is.EqualTo(16));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_lean_writes_the_pose_the_angle_the_anchor_and_the_height()
+        {
+            var request = new LeanRequest(1, 1, 30, 90, new Point(1100, 2000), 350);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(LeanHex)));
+        }
+
+        [Test]
+        public void A_lean_names_the_pose_the_angle_the_anchor_and_the_height()
+        {
+            var packet = new PacketReader(Hex.Bytes(LeanHex));
+
+            var request = (LeanRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(LeanRequest.Action));
+            Assert.That(request.Pose, Is.EqualTo(30));
+            Assert.That(request.Angle, Is.EqualTo(90));
+            Assert.That(request.Position, Is.EqualTo(new Point(1100, 2000)));
+            Assert.That(request.Height, Is.EqualTo(350));
             Assert.That(packet.Remaining, Is.Zero);
         }
 

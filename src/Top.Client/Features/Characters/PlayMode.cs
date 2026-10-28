@@ -4,4 +4,5 @@ public enum PlayMode
 {
     Once,
     Loop,
+    LastFrame,
 }

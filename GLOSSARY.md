@@ -69,6 +69,12 @@ _Avoid_: fly off, die action
 The action that a character plays when the server spawns it in the rest state.
 _Avoid_: dormancy, sleep
 
+**Rest**:
+The ground sit of a player character that the `rest` key (default Insert) turns on and off. The character plays action
+16 (`seat`) one time and keeps the last frame. On the server it runs skill 202, which makes recovery faster. A move,
+an NPC click or a scene event click stands the character up first. Not the rest action of a spawned monster.
+_Avoid_: seat, insert state (only the legacy names `POSE_SEAT` and `CInsertState`)
+
 ## Effects
 
 **Particle effect**:
@@ -131,6 +137,12 @@ A thing in the world that the player clicks to make the server act, for example 
 ground item or a character. Its row in `scene-events.json` (legacy `objevent.txt`) gives how it triggers, the cursor
 and who can use it: all, a character on foot or a boat.
 _Avoid_: object event, event entity
+
+**Posture object**:
+An invisible scene object of kind Posture that puts the character in a pose: Sit on a bench or Lean on a wall. Its
+row in `scene-objects.json` gives the posture, the anchor and the yaw, from the `chair` box or the `wall` mesh helper
+of its legacy model file.
+_Avoid_: dummy object, chair object, pose object
 
 **Portal**:
 A scene event on a ground item that moves the player to a place on the same or a different map. A static portal comes

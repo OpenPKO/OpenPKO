@@ -7,9 +7,11 @@ using GdUnit4;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
 using Top.Client.Messages.Inventory.Data;
+using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Cursors;
@@ -48,6 +50,18 @@ public class WorldSceneTests
     private const uint OtherMapBoatId = 12;
 
     private const uint AttackerId = 99;
+
+    private const uint StrangerId = 21;
+
+    private const string StrangerName = "Drifter";
+
+    private const string RestAction = "rest";
+
+    private const string MoveAction = "move";
+
+    private const double SitIntervalSeconds = 0.6;
+
+    private const float ClickWidthShare = 0.55f;
 
     private const string ShipSunkTitle = "Ship sunk";
 
@@ -161,6 +175,167 @@ public class WorldSceneTests
         AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsTrue();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(ShipSunkTitle);
+    }
+
+    [TestCase]
+    public async Task Rest_key_on_foot_sends_the_sit_and_the_rest_key_again_sends_the_stand()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+
+        PressRestKey(world);
+
+        AssertThat(world.Player!.State.IsResting).IsTrue();
+
+        PressRestKey(world);
+
+        AssertThat(world.Player.State.IsResting).IsFalse();
+        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true,
+            false);
+        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.WorldId))
+            .ContainsExactly(StartPlayerId, StartPlayerId);
+    }
+
+    [TestCase]
+    public async Task Click_during_rest_sits_again_and_a_press_after_a_held_click_stands_up()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var size = world.GetViewport().GetVisibleRect().Size;
+        var point = new Vector2(size.X * ClickWidthShare, size.Y / 2f);
+
+        PressRestKey(world);
+        await WaitForSeconds(SitIntervalSeconds);
+
+        ClickMouse(world, point, isPressed: true);
+        await WaitForSeconds(world.PlayerController.HoldDuration + world.PlayerController.FollowInterval * 2);
+
+        AssertThat(world.Player!.State.IsResting).IsTrue();
+        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true,
+            true);
+
+        ClickMouse(world, point, isPressed: false);
+        ClickMouse(world, point, isPressed: true);
+        ClickMouse(world, point, isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Player.State.IsResting).IsFalse();
+        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true,
+            true, false);
+    }
+
+    [TestCase]
+    public async Task Rest_key_on_a_boat_sends_nothing()
+    {
+        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+
+        PressRestKey(world);
+
+        AssertThat(_connection.Sent.OfType<RestCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Rest_notice_of_another_player_seats_and_stands_that_player()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var stranger = world.Player!.State with { WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+        _connection.Publish(new CharacterRestChangedEvent(StrangerId, 90, isResting: true));
+
+        AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.IsResting).IsTrue();
+
+        _connection.Publish(new CharacterRestChangedEvent(StrangerId, 90, isResting: false));
+
+        AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.IsResting).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Move_notice_of_another_player_in_rest_stands_that_player_up()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, IsResting = true
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+        _connection.Publish(new CharacterMovedEvent(StrangerId, [StartPosition, StartPosition + new System.Numerics.Vector2(4f, 0f)],
+            MoveStates.None, null));
+
+        AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.IsResting).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Posture_notice_of_another_player_puts_that_player_in_the_posture_until_its_next_move()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var stranger = world.Player!.State with { WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId };
+        var anchor = StartPosition + new System.Numerics.Vector2(1f, 0f);
+        var posture = new CharacterPosture(30, 90, anchor, 50f);
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+        _connection.Publish(new CharacterPostureChangedEvent(StrangerId, posture));
+
+        var character = world.CharacterRegistry.Find(StrangerId)!;
+
+        AssertThat(character.State.Posture).IsNull();
+
+        await WaitUntil(() => character.State.Posture != null);
+
+        AssertThat(character.State.Posture).IsEqual(posture);
+        AssertThat(character.Motion.MapPosition).IsEqual(new Vector2(anchor.X, anchor.Y));
+        AssertThat(character.Position.Y).IsEqualApprox(50f, 0.001f);
+
+        _connection.Publish(new CharacterMovedEvent(StrangerId, [StartPosition, StartPosition + new System.Numerics.Vector2(4f, 0f)],
+            MoveStates.None, null));
+
+        AssertThat(character.State.Posture).IsNull();
+        AssertThat(_connection.Sent.OfType<PostureCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Player_that_comes_into_view_in_a_posture_shows_in_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var posture = new CharacterPosture(31, 180, StartPosition + new System.Numerics.Vector2(0f, 1f), 50f);
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, Posture = posture
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+
+        var character = world.CharacterRegistry.Find(StrangerId)!;
+        AssertThat(character.Motion.MapPosition).IsEqual(new Vector2(posture.Position.X, posture.Position.Y));
+        AssertThat(character.Position.Y).IsEqualApprox(50f, 0.001f);
+    }
+
+    private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed)
+    {
+        if (isPressed)
+        {
+            Input.ActionPress(MoveAction);
+        }
+        else
+        {
+            Input.ActionRelease(MoveAction);
+        }
+
+        world.PlayerController._UnhandledInput(new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position
+        });
+    }
+
+    private async Task WaitForSeconds(double seconds)
+    {
+        var deadline = Stopwatch.GetTimestamp() + (long)(seconds * Stopwatch.Frequency);
+
+        await WaitUntil(() => Stopwatch.GetTimestamp() >= deadline);
+    }
+
+    private static void PressRestKey(WorldScene world)
+    {
+        world.GetViewport().PushInput(new InputEventAction { Action = RestAction, Pressed = true });
     }
 
     private static void AssertOnlyBoatInWorld(WorldScene world, uint boatId, System.Numerics.Vector2 position)

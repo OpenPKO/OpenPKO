@@ -49,6 +49,13 @@ namespace Top.Contracts.Tables.World
         [JsonProperty("maxDistance")] public float MaxDistance;
     }
 
+    public class PostureEntry : SceneObjectEntry
+    {
+        [JsonProperty("posture")] public PostureKind Posture;
+        [JsonProperty("anchor")] public Float3 Anchor;
+        [JsonProperty("yaw")] public float Yaw;
+    }
+
     public class FadeEntry : SceneObjectEntry
     {
         [JsonProperty("fade")] public SceneObjectFade Fade;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Maps;
@@ -27,6 +28,10 @@ public partial class CharacterMotion : Node
 
     private Vector2? _facePoint;
 
+    private Action? _arrived;
+
+    private float _arrivalYaw;
+
     private bool _isRunning;
 
     private Vector2I _tile;
@@ -52,6 +57,8 @@ public partial class CharacterMotion : Node
     public IReadOnlyCollection<Vector2> RemainingPoints => _points;
 
     public bool IsMoving => _points.Count > 0;
+
+    public bool IsWalkingOnto => _arrived != null;
 
     public bool IsPathOpen
     {
@@ -80,7 +87,7 @@ public partial class CharacterMotion : Node
         }
     }
 
-    private bool IsWalking => IsMoving || IsPathOpen;
+    private bool IsWalking => IsMoving || IsPathOpen || _arrived != null;
 
     private bool IsSettled => !IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null;
 
@@ -119,6 +126,7 @@ public partial class CharacterMotion : Node
 
         Advance(seconds);
         Turn(seconds);
+        Arrive();
         Animate();
         Place();
         CheckTile();
@@ -133,9 +141,23 @@ public partial class CharacterMotion : Node
 
         _points.Clear();
         _facePoint = null;
+        _arrived = null;
         SetProcess(true);
 
         Append(points);
+    }
+
+    public void WalkOnto(Vector2 point, float yaw, Action arrived)
+    {
+        if (_character.IsDead)
+        {
+            return;
+        }
+
+        Walk([point]);
+
+        _arrivalYaw = Mathf.PosMod(yaw, FullTurn);
+        _arrived = arrived;
     }
 
     public void Append(IEnumerable<Vector2> points)
@@ -157,12 +179,20 @@ public partial class CharacterMotion : Node
     {
         _points.Clear();
         _facePoint = null;
+        _arrived = null;
         IsPathOpen = false;
     }
 
     public void FaceToward(Vector2 point)
     {
         _facePoint = point;
+        SetProcess(true);
+    }
+
+    public void TurnTo(float yaw)
+    {
+        _facePoint = null;
+        _targetYaw = Mathf.PosMod(yaw, FullTurn);
         SetProcess(true);
     }
 
@@ -182,9 +212,19 @@ public partial class CharacterMotion : Node
         }
     }
 
+    public void SnapTo(Vector2 position, float yaw)
+    {
+        _facePoint = null;
+        _yaw = Mathf.PosMod(yaw, FullTurn);
+        _targetYaw = _yaw;
+
+        SnapTo(position);
+    }
+
     public void SnapTo(Vector2 position)
     {
         _points.Clear();
+        _arrived = null;
         SetProcess(true);
 
         MapPosition = position;
@@ -233,6 +273,11 @@ public partial class CharacterMotion : Node
             _points.Dequeue();
         }
 
+        if (_arrived != null)
+        {
+            _targetYaw = _arrivalYaw;
+        }
+
         if (_facePoint is { } facePoint)
         {
             _facePoint = null;
@@ -250,6 +295,19 @@ public partial class CharacterMotion : Node
         var step = TurnRate * (IsMoving ? MovingTurnScale : 1f) * seconds;
 
         _yaw = Mathf.Abs(turn) <= step ? _targetYaw : Mathf.PosMod(_yaw + (Mathf.Sign(turn) * step), FullTurn);
+    }
+
+    private void Arrive()
+    {
+        if (_arrived is not { } arrived || IsMoving || _yaw != _targetYaw)
+        {
+            return;
+        }
+
+        _arrived = null;
+        _isRunning = false;
+
+        arrived();
     }
 
     private void Animate()
@@ -297,6 +355,11 @@ public partial class CharacterMotion : Node
 
     private float MeasureHeight()
     {
+        if (_character.State.Posture is { } posture)
+        {
+            return posture.Height;
+        }
+
         var entry = _character.Entry;
         var ground = entry.Movement.Terrain == MovementTerrain.Sea
             ? entry.Movement.SeaLevelOffset

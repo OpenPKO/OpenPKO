@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 using Top.Conversion.Pipeline;
+using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Custom;
 using Original = Top.Legacy.MindPower.World;
 
@@ -56,6 +57,17 @@ namespace Top.Conversion.Tests.Pipeline
             File.Copy(source, path, overwrite: true);
 
             return path;
+        }
+
+        internal void AddModel(string kind, string fileName, SceneModel model)
+        {
+            var path = Path.Combine(ClientRoot, "model", kind, fileName);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+
+            using var stream = File.Create(path);
+
+            new LmoFile { Model = model }.Write(stream);
         }
 
         internal string AddSkeleton(string fixture, string fileName = null)

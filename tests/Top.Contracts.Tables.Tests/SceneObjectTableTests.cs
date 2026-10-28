@@ -76,6 +76,26 @@ namespace Top.Contracts.Tables.Tests
         }
 
         [Test]
+        public void A_posture_row_reads_its_posture_anchor_and_yaw()
+        {
+            var entries = Read("""
+                [
+                  { "id": 351, "kind": "posture", "posture": "sit", "anchor": { "x": 0.5, "y": 0.25, "z": 1 },
+                    "yaw": -90 },
+                  { "id": 352, "kind": "posture", "posture": "lean", "anchor": { "x": 0, "y": 0, "z": 0 }, "yaw": 90 }
+                ]
+                """);
+
+            var sit = (PostureEntry)entries[0];
+
+            Assert.That(sit.Kind, Is.EqualTo(SceneObjectKind.Posture));
+            Assert.That(sit.Posture, Is.EqualTo(PostureKind.Sit));
+            Assert.That(sit.Anchor, Is.EqualTo(new Float3(0.5f, 0.25f, 1f)));
+            Assert.That(sit.Yaw, Is.EqualTo(-90f));
+            Assert.That(((PostureEntry)entries[1]).Posture, Is.EqualTo(PostureKind.Lean));
+        }
+
+        [Test]
         public void Absent_fields_read_as_defaults()
         {
             var entry = Read("""[ { "id": 7 } ]""").Single();

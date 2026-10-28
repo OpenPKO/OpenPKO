@@ -1,6 +1,8 @@
+using System;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Maps;
+using Top.Client.Features.Poses;
 using Top.Client.Features.SceneEvents;
 using Top.Client.Messages.Play.Data;
 using Top.Client.UI.Cursors;
@@ -21,11 +23,15 @@ public partial class PlayerController : Node
 
     private SceneEventPicker _sceneEventPicker = null!;
 
+    private PostureObjectPicker _postureObjectPicker = null!;
+
     private WorldCursorService _worldCursorService = null!;
 
     private InputGate _inputGate = null!;
 
     private PredictedMotion _predictedMotion = null!;
+
+    private MainCharacterPose _mainCharacterPose = null!;
 
     private Vector2 _lastTarget;
 
@@ -54,6 +60,10 @@ public partial class PlayerController : Node
     [Signal]
     public delegate void GroundClickedEventHandler();
 
+    public event Action<PlacedPostureObject>? PostureObjectClicked;
+
+    public event Action<Vector2>? RestClicked;
+
     public override void _Ready()
     {
         SetProcess(false);
@@ -62,6 +72,7 @@ public partial class PlayerController : Node
 
     public void Setup(Camera3D camera, Node3D worldRoot, MapGrid mapGrid, PredictedMotion predictedMotion,
         InputGate inputGate, CharacterPicker characterPicker, SceneEventPicker sceneEventPicker,
+        PostureObjectPicker postureObjectPicker, MainCharacterPose mainCharacterPose,
         WorldCursorService worldCursorService)
     {
         _camera = camera;
@@ -69,9 +80,11 @@ public partial class PlayerController : Node
         _groundPicker = new GroundPicker(mapGrid, worldRoot);
         _characterPicker = characterPicker;
         _sceneEventPicker = sceneEventPicker;
+        _postureObjectPicker = postureObjectPicker;
         _worldCursorService = worldCursorService;
         _inputGate = inputGate;
         _predictedMotion = predictedMotion;
+        _mainCharacterPose = mainCharacterPose;
         _state = MoveInputState.Idle;
 
         SetProcess(true);
@@ -97,8 +110,9 @@ public partial class PlayerController : Node
         }
 
         var isMovePress = press.IsAction(MoveAction);
+        var isFollowingCursor = _state == MoveInputState.FollowingCursor;
 
-        if (_state == MoveInputState.FollowingCursor)
+        if (isFollowingCursor)
         {
             _state = MoveInputState.Idle;
 
@@ -116,6 +130,19 @@ public partial class PlayerController : Node
         GetViewport().SetInputAsHandled();
 
         var groundPoint = PickGround(press.Position);
+
+        if (!isFollowingCursor && _mainCharacterPose.IsResting)
+        {
+            _state = MoveInputState.Pressed;
+            _stateCountdown = HoldDuration;
+
+            if (groundPoint is { } restPoint)
+            {
+                RestClicked?.Invoke(restPoint);
+            }
+
+            return;
+        }
 
         if (groundPoint is { } ringCenter)
         {
@@ -136,6 +163,16 @@ public partial class PlayerController : Node
             _state = MoveInputState.Idle;
 
             EmitSignal(SignalName.NpcClicked, npc.State.WorldId);
+
+            return;
+        }
+
+        if (_postureObjectPicker.Pick(_camera, press.Position) is { } postureObject)
+        {
+            _state = MoveInputState.Idle;
+
+            MoveTargetMarker.Hide();
+            PostureObjectClicked?.Invoke(postureObject);
 
             return;
         }
@@ -192,6 +229,10 @@ public partial class PlayerController : Node
         else if (PickNpc(mousePosition) != null)
         {
             _worldCursorService.Show(WorldCursor.Chat);
+        }
+        else if (_postureObjectPicker.Pick(_camera, mousePosition) != null)
+        {
+            _worldCursorService.Show(WorldCursor.Active);
         }
     }
 
@@ -276,6 +317,11 @@ public partial class PlayerController : Node
         }
 
         _stateCountdown = FollowInterval;
+
+        if (_mainCharacterPose.IsResting)
+        {
+            return;
+        }
 
         var viewport = GetViewport();
 

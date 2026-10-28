@@ -17,6 +17,8 @@ namespace Top.Legacy.Protocol.Messages.Play
                 [ItemDeleteRequest.Action] = ItemDeleteRequest.ReadBody,
                 [TemporaryKitbagDragRequest.Action] = TemporaryKitbagDragRequest.ReadBody,
                 [EventRequest.Action] = EventRequest.ReadBody,
+                [SkillPoseRequest.Action] = SkillPoseRequest.ReadBody,
+                [LeanRequest.Action] = LeanRequest.ReadBody,
             };
 
         protected BeginActionRequest(uint worldId, uint packetId)

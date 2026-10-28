@@ -17,11 +17,23 @@ namespace Top.Client.LegacyBridge.Play
             }
 
             var appeared = CharacterBeginSee.Read(packet);
+            var character = CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes) with
+            {
+                NpcType = appeared.NpcShow.NpcType
+            };
 
             return new CharacterAppearedEvent(
-                CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes) with
+                appeared switch
                 {
-                    NpcType = appeared.NpcShow.NpcType
+                    { Seat: { } seat } => character with
+                    {
+                        IsResting = RestPoseMapper.IsResting(seat.Pose), Angle = seat.Angle
+                    },
+                    { Lean: { State: LeanNotice.LeaningState } lean } => character with
+                    {
+                        Posture = PostureMapper.ToPosture(lean.Pose, lean.Angle, lean.Position, lean.Height)
+                    },
+                    _ => character,
                 },
                 (SeeType)appeared.SeeType,
                 SceneEventMapper.ToSceneEvent(appeared.Actor.Event));

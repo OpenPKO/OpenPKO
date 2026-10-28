@@ -318,7 +318,7 @@ public class CharacterBody
 
         if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed)) is { } played)
         {
-            _playback.Play(row, played, mode == PlayMode.Loop, blend, speed);
+            _playback.Play(row, played, mode == PlayMode.Loop, blend, speed, mode == PlayMode.LastFrame);
         }
     }
 

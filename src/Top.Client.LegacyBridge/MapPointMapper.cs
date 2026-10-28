@@ -13,12 +13,17 @@ namespace Top.Client.LegacyBridge
             return new Vector2(packetPoint.X, packetPoint.Y) / CentimetersPerMeter;
         }
 
+        public static float ToMeters(int centimeters)
+        {
+            return centimeters / CentimetersPerMeter;
+        }
+
         public static Point ToPacketPoint(Vector2 mapPoint)
         {
             return new Point(ToWholeCentimeters(mapPoint.X), ToWholeCentimeters(mapPoint.Y));
         }
 
-        private static int ToWholeCentimeters(float meters)
+        public static int ToWholeCentimeters(float meters)
         {
             return (int)MathF.Round(meters * CentimetersPerMeter, MidpointRounding.AwayFromZero);
         }

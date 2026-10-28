@@ -31,6 +31,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private const int RunAction = 5;
 
+    private const int SeatAction = 16;
+
     private const int FightRunAction = 6;
 
     private const int DieAction = 17;
@@ -186,6 +188,14 @@ public partial class Character : Node3D, IFollowedObject
         {
             Play(FallDownAction, PlayMode.Once);
         }
+        else if (State.IsResting)
+        {
+            PlayAction(SeatAction, PlayMode.LastFrame);
+        }
+        else if (State.Posture is { } posture)
+        {
+            ShowPosture(posture, blend: 0f);
+        }
         else
         {
             PlayAction(WaitingAction, PlayMode.Loop);
@@ -232,6 +242,62 @@ public partial class Character : Node3D, IFollowedObject
         {
             Play(action, mode, blend, speed);
         }
+    }
+
+    public void Rest(float yaw)
+    {
+        Motion.TurnTo(yaw);
+
+        if (State.IsResting)
+        {
+            return;
+        }
+
+        State = State with { IsResting = true };
+
+        PlayAction(SeatAction, PlayMode.Once, Motion.Crossfade);
+    }
+
+    public void TakePosture(CharacterPosture posture)
+    {
+        var anchor = new Vector2(posture.Position.X, posture.Position.Y);
+
+        State = State with { IsResting = false, Posture = null };
+
+        if (Motion.MapPosition == anchor)
+        {
+            ShowPosture(posture, Motion.Crossfade);
+
+            return;
+        }
+
+        Motion.WalkOnto(anchor, posture.Angle, () => ShowPosture(posture, Motion.Crossfade));
+    }
+
+    public void StandUp()
+    {
+        if (Motion.IsWalkingOnto)
+        {
+            Motion.Stop();
+
+            return;
+        }
+
+        if (!State.IsResting && State.Posture == null)
+        {
+            return;
+        }
+
+        var hadPosture = State.Posture != null;
+
+        State = State with { IsResting = false, Posture = null };
+
+        if (hadPosture)
+        {
+            Motion.SnapTo(Motion.MapPosition);
+        }
+
+        PlayAction(WaitingAction, PlayMode.Loop, Motion.Crossfade);
     }
 
     public void Die()
@@ -387,6 +453,14 @@ public partial class Character : Node3D, IFollowedObject
         State = State with { ShipLook = look };
 
         _body.ShowParts(ShipParts.Select(look, _shipTable, _shipPartTable));
+    }
+
+    private void ShowPosture(CharacterPosture posture, float blend)
+    {
+        State = State with { IsResting = false, Posture = posture };
+
+        Motion.SnapTo(new Vector2(posture.Position.X, posture.Position.Y), posture.Angle);
+        PlayAction(posture.Action, PlayMode.Loop, blend);
     }
 
     private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f)
