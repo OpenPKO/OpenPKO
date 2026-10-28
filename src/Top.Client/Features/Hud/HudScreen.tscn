@@ -13,12 +13,13 @@
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneBanner.tscn" id="11_zone_banner"]
 [ext_resource type="PackedScene" path="res://Features/Respawn/DeathWindow.tscn" id="12_death_window"]
 [ext_resource type="PackedScene" path="res://Features/Boats/LaunchListWindow.tscn" id="13_launch_list_window"]
+[ext_resource type="PackedScene" path="res://Features/Boats/ShipInfoWindow.tscn" id="19_ship_info_window"]
 [ext_resource type="PackedScene" path="res://Features/Hud/BoatFrame.tscn" id="14_boat_frame"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/Minimap.tscn" id="15_minimap"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/MapWindow.tscn" id="16_map_window"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/NpcListWindow.tscn" id="17_npc_list_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "DeathWindow", "LaunchListWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,6 +49,7 @@ MapWindow = NodePath("MapWindow")
 NpcListWindow = NodePath("NpcListWindow")
 DeathWindow = NodePath("DeathWindow")
 LaunchListWindow = NodePath("LaunchListWindow")
+ShipInfoWindow = NodePath("ShipInfoWindow")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -171,6 +173,12 @@ visible = false
 layout_mode = 0
 offset_left = 320.0
 offset_top = 160.0
+
+[node name="ShipInfoWindow" parent="." instance=ExtResource("19_ship_info_window")]
+visible = false
+layout_mode = 0
+offset_left = 420.0
+offset_top = 120.0
 
 [node name="MapWindow" parent="." instance=ExtResource("16_map_window")]
 visible = false

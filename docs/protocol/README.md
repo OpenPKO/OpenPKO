@@ -15,7 +15,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
 | [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
-| [boats.md](boats.md) | BerthList 841, BoatLaunch 341 |
+| [boats.md](boats.md) | BerthList 841, BoatLaunch 341, BoatInfoRequest 344, BoatInfo 845 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
@@ -92,3 +92,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 24 | The GM kill `Hp_Endure_Dmg` only sets HP. The server does not call `SetDie` and no hit comes. An AttributeSync with HP 0 opens the death window (as in the original client), but a die return has no effect until the next log in. Kill the player with a monster to check the death flow. | [respawn.md](respawn.md#gaps) |
 | 25 | A boat that sinks with no hit (no fuel) gets a ScreenNotice and an AttributeSync with HP below 0, and nothing more: no hit and no CHANGE_CHA. The client opens the death window from the AttributeSync, as the original does (`HMAttack.cpp:500-503`), and the town button sends the die return. No live check yet. | [respawn.md](respawn.md#gaps) |
 | 26 | In a fight the server ignores a Rest sit with no relay and no error (`CharacterPrl.cpp:2521-2522`). The client does not know the fight state, so it shows its own character seated while the server and other players see it stand. | [actions.md](actions.md#face-19-and-skill_pose-21) |
+| 27 | BoatInfo 845 holds the table values of the ship and its parts, not the live attributes of the boat, and the current endure and supply are written equal to the max values. The original window shows the live attributes of the boat. Our ship info window shows the table values from 845 for attack, defence, range, firing speed, speed and capacity, and takes durability, fuel, level and experience from the boat state. | [boats.md](boats.md#boatinfo-845) |

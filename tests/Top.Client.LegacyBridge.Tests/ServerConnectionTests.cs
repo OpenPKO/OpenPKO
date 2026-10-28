@@ -47,6 +47,14 @@ namespace Top.Client.LegacyBridge.Tests
 {
     public class ServerConnectionTests
     {
+        private const string CapturedBoatInfoBytes =
+            "B0002F8A000750726F62653600000A53776F7264666973680000023000000E417267656E74204861" +
+            "72626F720001019577733940001342696F2053776F7264666973682048756C6C0000000000000015" +
+            "4C6967687420426174746C657368697020426F77000000000000000F42696F205468726173682031" +
+            "303000000000000000000000000000000000000000174F534D2050656E6574726174696E67204361" +
+            "6E6E6F6E0000000C46697368696E67204E65740000007332000000CA0000012F000012FC000012FC" +
+            "000001C20000000000000058000004B0000004B000000001000000640018";
+
         private const string Host = "127.0.0.1";
         private const int Port = 1973;
         private const string Account = "blackbeard";
@@ -2282,6 +2290,66 @@ namespace Top.Client.LegacyBridge.Tests
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatLaunch));
             Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 1 }));
+        }
+
+        [Test]
+        public void A_boat_info_request_is_sent_with_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RequestBoatInfoCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatInfoRequest));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_boat_info_reports_the_names_and_the_stats_of_the_boat()
+        {
+            Subscribe<BoatInfoReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatInfo,
+                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(BoatWorldId, "Swordfish", "Galley",
+                    "Fast", "Argent", 3, new BoatInfoPart(0, 16, "Hull"), null, null, null,
+                    new BoatInfoPart(1, 0, "Gun"), new BoatInfoPart(0, 0, "None"),
+                    new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32)).Write(packet)));
+
+            _connection.Drain();
+
+            var info = TakeSingle<BoatInfoReceivedEvent>().Info;
+            Assert.That(info.BoatId, Is.EqualTo(BoatWorldId));
+            Assert.That(info.Name, Is.EqualTo("Swordfish"));
+            Assert.That(info.ShipTypeName, Is.EqualTo("Galley"));
+            Assert.That(info.MinAttack, Is.EqualTo(10));
+            Assert.That(info.MaxAttack, Is.EqualTo(20));
+            Assert.That(info.Speed, Is.EqualTo(50));
+            Assert.That(info.AttackRange, Is.EqualTo(60));
+            Assert.That(info.Defense, Is.EqualTo(70));
+            Assert.That(info.FiringSpeed, Is.EqualTo(1200));
+            Assert.That(info.CargoCapacity, Is.EqualTo(32));
+        }
+
+        [Test]
+        public void A_boat_info_captured_from_the_server_reports_the_stats_of_the_boat()
+        {
+            Subscribe<BoatInfoReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatInfo, new PacketReader(Convert.FromHexString(CapturedBoatInfoBytes)));
+
+            _connection.Drain();
+
+            var info = TakeSingle<BoatInfoReceivedEvent>().Info;
+            Assert.That(info.BoatId, Is.EqualTo(0xB0002F8A));
+            Assert.That(info.Name, Is.EqualTo("Probe6"));
+            Assert.That(info.ShipTypeName, Is.EqualTo("Swordfish"));
+            Assert.That(info.MinAttack, Is.EqualTo(202));
+            Assert.That(info.MaxAttack, Is.EqualTo(303));
+            Assert.That(info.Speed, Is.EqualTo(450));
+            Assert.That(info.AttackRange, Is.Zero);
+            Assert.That(info.Defense, Is.EqualTo(88));
+            Assert.That(info.FiringSpeed, Is.EqualTo(100));
+            Assert.That(info.CargoCapacity, Is.EqualTo(24));
         }
 
         [Test]

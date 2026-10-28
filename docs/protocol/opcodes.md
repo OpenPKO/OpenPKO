@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 24 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 35 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 25 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 36 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **69** | **51** |
+| **All** | **383** | **386** | **71** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -57,7 +57,7 @@ of `prototype/godot`.
 | [Player trade](#player-trade) | 17 | 0 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
 | [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 16 | 5 |
-| [Boat](#boat) | 18 | 2 | 3 |
+| [Boat](#boat) | 18 | 4 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 0 | 2 |
@@ -356,7 +356,7 @@ of `prototype/godot`.
 | 341 | `CMD_CM_BOAT_LUANCH` | C→S game | Launch a boat from the harbor. | handled: `CharacterPrl.cpp:563` | sends: `PacketCmd_CS.cpp:648` | [yes](boats.md#boatlaunch-341) |
 | 342 | `CMD_CM_BOAT_BAGSEL` | C→S game | Select a boat whose hold receives goods. | handled: `CharacterPrl.cpp:598` | sends: `PacketCmd_CS.cpp:658` | no |
 | 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a boat in a dock list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | no |
-| 344 | `CMD_CM_BOAT_GETINFO` | C→S game | Ask for the attributes of a boat. | handled: `CharacterPrl.cpp:545` | sends: `PacketCmd_CS.cpp:688` | no |
+| 344 | `CMD_CM_BOAT_GETINFO` | C→S game | Ask for the attributes of a boat. | handled: `CharacterPrl.cpp:545` | sends: `PacketCmd_CS.cpp:688` | [yes](boats.md#boatinforequest-344) |
 | 532 | `CMD_MC_ADD_ITEM_CHA` | S→C game | Add a boat to the own boat list. | sent: `Character.cpp:5442` | reads: `NetIF.cpp:66` | no |
 | 533 | `CMD_MC_DEL_ITEM_CHA` | S→C game | Remove a boat from the own boat list. | sent: `Character.cpp:5452` | reads: `NetIF.cpp:67` | no |
 | 838 | `CMD_MC_CREATEBOAT` | S→C game | Boat construction started, with its attributes. | sent: `CharBoat.cpp:503` | reads: `NetIF.cpp:120` | no |
@@ -366,7 +366,7 @@ of `prototype/godot`.
 | 842 | `CMD_MC_BOAT_LIST` | S→C unknown | All boats of the character. | no sender found | does not read | no |
 | 843 | `CMD_MC_BOAT_ADD` | S→C game | Add a boat. | sent: `Character.cpp:6300` | does not read | no |
 | 844 | `CMD_MC_BOAT_CLEAR` | S→C game | Remove a boat. | sent: `Character.cpp:6310` | does not read | no |
-| 845 | `CMD_MC_BOATINFO` | S→C game | Attributes of a boat. | sent: `CharBoat.cpp:541`, `CharBoat.cpp:570` | reads: `NetIF.cpp:124` | no |
+| 845 | `CMD_MC_BOATINFO` | S→C game | Attributes of a boat. | sent: `CharBoat.cpp:541`, `CharBoat.cpp:570` | reads: `NetIF.cpp:124` | [yes](boats.md#boatinfo-845) |
 | 846 | `CMD_MC_BOAT_BAGLIST` | S→C unknown | Boats whose hold can receive goods. | no sender found | does not read | no |
 
 ## Chat

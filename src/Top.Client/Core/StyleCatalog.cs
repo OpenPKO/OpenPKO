@@ -79,6 +79,7 @@ public static class StyleCatalog
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,
+        ShipInfoStyle.Build,
         ItemCellStyle.Build,
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,

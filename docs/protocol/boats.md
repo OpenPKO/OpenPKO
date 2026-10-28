@@ -93,3 +93,95 @@ the packets above.
 **Gaps**
 
 - The original client removes the cloak glow before it sends (`ShipFactory.cpp:1084`). We have no cloak glow.
+
+## BoatInfoRequest (344)
+
+`CMD_CM_ROLEBASE + 44` (`NetCommand.h:241`). Client to server. Writer: `BoatInfoRequest`
+(`src/Top.Legacy.Protocol/Messages/Boats/BoatInfoRequest.cs`), encoder `RequestBoatInfoEncoder`
+(`src/Top.Client.LegacyBridge/Boats/RequestBoatInfoEncoder.cs`) for `RequestBoatInfoCommand`. Original client:
+`CS_GetBoatInfo` (`PacketCmd_CS.cpp:685`), sent by the ship button of the sail form (`CStartMgr::_evtShowBoatAttr`,
+`UIStartForm.cpp:1805`). The handler closes the window when it is open and sends the packet only when it is closed.
+
+**Payload:** empty.
+
+**Server:** `CharacterPrl.cpp:545-557`. When the player has a launched boat (`IsLuanchOut`),
+`CCharBoat::GetBoatInfo` (`CharBoat.cpp:515-542`) looks up the boat by its launch id and answers with
+[BoatInfo (845)](#boatinfo-845). Otherwise the server sends the system notice `GM_CHARACTERPRL_CPP_00003`
+("Your boat not in the ocean!") and no packet. When the lookup fails, it sends `GM_CHARBOAT_CPP_00015` and no packet.
+
+**Our client:** a click on the boat portrait of `BoatFrame` raises `InfoRequested`. `HudScreen.ToggleShipInfo` closes
+the ship info window when it is open. Otherwise it raises `ShipInfoRequested`, and `WorldScene.RequestShipInfo` sends
+`RequestBoatInfoCommand` while the boat is the main character.
+
+## BoatInfo (845)
+
+`CMD_MC_ROLEBASE + 45` (`NetCommand.h:470`). Server to client. Reader: `BoatInfo`
+(`src/Top.Legacy.Protocol/Messages/Boats/BoatInfo.cs`, with `BoatInfoPart` and `BoatInfoStats`).
+
+**Payload:** `u32 boatId, string name, string shipName, string description, string berth, u8 isUpgradable,
+i16 positionId, u32 bodyModel, string bodyName`. If `isUpgradable` is not 0: `u8 headerFlag, u32 headerModel,
+string headerName, u8 engineFlag, u32 engineModel, string engineName, 4 x u32 motorModel` (`BOAT_MAXNUM_MOTOR`).
+Then `u8 cannonFlag, string cannonName, u8 equipmentFlag, string equipmentName`, and 12 x i32: money, min attack,
+max attack, current endure, max endure, speed, distance, defence, current supply, max supply, consume, attack time,
+then `i16 capacity`. `CCharBoat::SyncAttr` (`CharBoat.cpp:175-357`) writes it, `SC_BoatInfo`
+(`PacketCmd_SC.cpp:2147-2197`) reads it.
+
+**To:** self.
+
+**When sent:**
+
+| Situation | Function | boatId |
+|---|---|---|
+| The client sends [BoatInfoRequest (344)](#boatinforequest-344) with a launched boat | `CCharBoat::GetBoatInfo` (`CharBoat.cpp:515`) from `CharacterPrl.cpp:549` | the world id of the launched boat |
+| The client views a boat item in the bag (`ViewItemInfo`, item type 43) | `Character.cpp:6986` | the world id of that boat |
+| The client views a boat item of another player in a trade (`ViewItemInfo`) | `CCharBoat::GetTradeBoatInfo` (`CharBoat.cpp:544-571`) from `Character.cpp:7078` | the world id of that boat |
+
+The create and update replies of a boat under construction use the same writer with opcodes 838 and 839
+(`CharBoat.cpp:503, 676`).
+
+- All values come from the ship table and the part tables, not from the boat. The server adds the ship row and the
+  rows of the header, the engine, the motors, the cannon and the equipment. Current endure and current supply are
+  written equal to the max values (`CharBoat.cpp:204-209`).
+- The attack time is the `sTime` column of the ship table, a `USHORT`.
+- When a table row is missing, the server sends a system notice and no packet (`CharBoat.cpp:182-186, 214-218`).
+
+**Our handling**
+
+- `BoatInfoDecoder` (`src/Top.Client.LegacyBridge/Boats/BoatInfoDecoder.cs`) makes `BoatInfoReceivedEvent(BoatInfo)`
+  with the boat id, the boat name, the ship type name, the attack, the speed, the attack range, the defence, the
+  attack time (as the firing speed) and the cargo capacity. It drops the description, the dock name, the part names,
+  the part models, the position id, the money, the consume and the endure and supply values.
+- `WorldScene.OpenShipInfo` ignores the packet when the main character is not a boat or the boat id is not the id of
+  the main character. Otherwise `ShipInfoWindow` opens with the boat state of the main character
+  (durability, fuel, level, experience), the values of the packet (attack, defence, range, firing speed, speed,
+  capacity) and the cargo of the boat. The firing speed is the raw attack time, with no unit, as the original ship
+  builder shows it (`ShipFactory.cpp:676`, string "Firing Speed: %d").
+- The ship info window closes at every change of the main character (`HudScreen.CloseWindows`), so it closes at a dock
+  and at a map switch.
+- The cargo comes from the kitbag of each boat in the map entry (`MapEnteredEvent.BoatCargo`) and from the bag
+  changes whose world id is the boat. A bag change is a NotiAction KITBAG of the boat
+  ([actions.md](actions.md)). The player can drag an item to another cargo slot (a move, a swap or a merge,
+  ITEM_POS with the boat id), drag part of a stack with Shift held (a split) and drag an item out of the window to
+  throw it. These are the same actions as for the bag, with the boat id as actor. The original allows them only
+  while the boat is the main character, and the window opens only then. A throw of a boat deed (item type 43) asks
+  whether to discard the deed for any stack size, as the original does (`UIEquipForm.cpp`, string 558).
+- The original does not let the player drag an item between the bag and the cargo: the grid accepts only a drag from
+  the sea trade buy grid (`UIGlobalVar.cpp`, `_evtDragToGoodsEvent`). Neither do we.
+
+`BoatInfoTests` pins the layout of both variants and a boat info captured from the test server (an upgradable
+boat with an empty request body). `ServerConnectionTests` pins the decoder on the same capture and the encoder.
+
+**Gaps**
+
+- The original window shows the live attributes of the boat (`xShipFactory::UpdateBoatAttr`,
+  `ShipFactory.cpp:896-960`): attack, defence, range and speed with the bonuses of the boat level, and the cooldown
+  as `100000 / ASPD`. We show the table values of 845, because the client does not keep the combat attributes of a
+  boat. A boat with level bonuses shows lower values than the original, and the firing speed is the table value,
+  not the cooldown of the live boat.
+- The original window has a switch for the original ship values (`chkShip`) and shows the dock name. We show neither.
+  The part names are commented out in the original window.
+- 845 for a boat item in the bag or in a trade is not asked for by our client.
+- The cargo operations that use an NPC, a bank, a stall, or the sea trade (`_evtDragToGoodsEvent`,
+  `UIGlobalVar.cpp:211-380`) are not ported. The original has no move between the cargo and the bag of the
+  character.
+

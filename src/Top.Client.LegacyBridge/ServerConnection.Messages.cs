@@ -58,6 +58,8 @@ namespace Top.Client.LegacyBridge
             AddEncoder<TriggerEntityEventCommand>(Opcode.EntityEvent, TriggerEntityEventEncoder.Encode);
             AddDecoder(Opcode.BerthList, BerthListDecoder.Decode);
             AddEncoder<LaunchBoatCommand>(Opcode.BoatLaunch, LaunchBoatEncoder.Encode);
+            AddEncoder<RequestBoatInfoCommand>(Opcode.BoatInfoRequest, RequestBoatInfoEncoder.Encode);
+            AddDecoder(Opcode.BoatInfo, BoatInfoDecoder.Decode);
             AddEncoder<SyncTemporaryBagCommand>(Opcode.TemporaryKitbagSync, SyncTemporaryBagEncoder.Encode);
             AddDecoder(Opcode.TemporaryKitbagSyncReply, TemporaryBagSyncDecoder.Decode);
             AddEncoder<LockBagCommand>(Opcode.KitbagLock, LockBagEncoder.Encode);

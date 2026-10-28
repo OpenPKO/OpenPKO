@@ -51,6 +51,9 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort BoatLaunch = RoleToGame + 41;
         public const ushort BerthList = RoleToClient + 41;
 
+        public const ushort BoatInfoRequest = RoleToGame + 44;
+        public const ushort BoatInfo = RoleToClient + 45;
+
         public const ushort KitbagLock = ToGame + 31;
         public const ushort KitbagUnlock = ToGame + 32;
         public const ushort KitbagLockState = ToClient + 53;

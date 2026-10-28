@@ -9,7 +9,7 @@ namespace Top.Client.Messages.Play.Events
     {
         public MapEnteredEvent(string mapName, EnterType enterType, CharacterState character, BagSync bag,
             bool isBagLocked, IReadOnlyList<BagItem?> equipment, IReadOnlyList<CharacterState> boats,
-            uint mainCharacterId)
+            uint mainCharacterId, IReadOnlyDictionary<uint, BagSync>? boatCargo = null)
         {
             MapName = mapName ?? throw new ArgumentNullException(nameof(mapName));
             EnterType = enterType;
@@ -19,6 +19,7 @@ namespace Top.Client.Messages.Play.Events
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             Boats = boats ?? throw new ArgumentNullException(nameof(boats));
             MainCharacterId = mainCharacterId;
+            BoatCargo = boatCargo ?? new Dictionary<uint, BagSync>();
         }
 
         public string MapName { get; }
@@ -36,5 +37,7 @@ namespace Top.Client.Messages.Play.Events
         public IReadOnlyList<CharacterState> Boats { get; }
 
         public uint MainCharacterId { get; }
+
+        public IReadOnlyDictionary<uint, BagSync> BoatCargo { get; }
     }
 }

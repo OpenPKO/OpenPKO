@@ -11,10 +11,11 @@ using Top.Contracts.Tables.Ships;
 
 namespace Top.Client.Features.Hud;
 
-// TODO: a click on the boat portrait opens the ship info window.
 public partial class BoatFrame : Control
 {
     private Localizer _localizer = null!;
+
+    [Signal] public delegate void InfoRequestedEventHandler();
 
     [Export] public PortraitRing Ring { get; set; } = null!;
 
@@ -37,6 +38,11 @@ public partial class BoatFrame : Control
     [Export] public HudBar ExperienceLine { get; set; } = null!;
 
     [Export] public Label ExperienceLabel { get; set; } = null!;
+
+    public override void _Ready()
+    {
+        Ring.GuiInput += RequestInfoByClick;
+    }
 
     public void Setup(CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable, ShipTable shipTable,
         ShipPartTable shipPartTable, Localizer localizer)
@@ -72,6 +78,16 @@ public partial class BoatFrame : Control
         FuelBar.UpdateAmount(fuel, maxFuel);
 
         ShowExperience(boat);
+    }
+
+    private void RequestInfoByClick(InputEvent received)
+    {
+        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            Ring.AcceptEvent();
+
+            EmitSignal(SignalName.InfoRequested);
+        }
     }
 
     private void ShowExperience(CharacterState boat)

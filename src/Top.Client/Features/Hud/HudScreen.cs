@@ -12,6 +12,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
+using Top.Client.Messages.Boats.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
@@ -119,6 +120,14 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void LaunchBoatSelectedEventHandler(uint npcId, int boatIndex);
 
+    [Signal] public delegate void ShipInfoRequestedEventHandler();
+
+    [Signal] public delegate void CargoItemMoveRequestedEventHandler(int source, int destination);
+
+    [Signal] public delegate void CargoItemSplitRequestedEventHandler(int source, int count, int destination);
+
+    [Signal] public delegate void CargoItemThrowRequestedEventHandler(int source, int count);
+
     [Signal] public delegate void MapClickedEventHandler(Vector2 mapPoint);
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
@@ -163,6 +172,7 @@ public partial class HudScreen : Screen
 
     [Export] public LaunchListWindow LaunchListWindow { get; set; } = null!;
 
+    [Export] public ShipInfoWindow ShipInfoWindow { get; set; } = null!;
 
     [Export] public Toast Toast { get; set; } = null!;
 
@@ -173,6 +183,8 @@ public partial class HudScreen : Screen
     public bool IsQuestWindowOpen => QuestWindow.Visible;
 
     public bool IsLaunchListOpen => LaunchListWindow.IsOpen;
+
+    public bool IsShipInfoOpen => ShipInfoWindow.IsOpen;
 
     public bool IsMapOpen => MapWindow.Visible;
 
@@ -200,6 +212,8 @@ public partial class HudScreen : Screen
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
         LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
+        ShipInfoWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, itemTooltipMapper, textures,
+            localizer);
     }
 
     public override void _Ready()
@@ -244,6 +258,13 @@ public partial class HudScreen : Screen
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
         LaunchListWindow.BoatSelected += (npcId, boatIndex) =>
             EmitSignal(SignalName.LaunchBoatSelected, npcId, boatIndex);
+        BoatFrame.InfoRequested += ToggleShipInfo;
+        ShipInfoWindow.CargoItemMoveRequested += (source, destination) =>
+            EmitSignal(SignalName.CargoItemMoveRequested, source, destination);
+        ShipInfoWindow.CargoItemSplitRequested += (source, count, destination) =>
+            EmitSignal(SignalName.CargoItemSplitRequested, source, count, destination);
+        ShipInfoWindow.CargoItemThrowRequested += (source, count) =>
+            EmitSignal(SignalName.CargoItemThrowRequested, source, count);
         Minimap.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         MapWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         MapWindow.CloseRequested += CloseMap;
@@ -256,6 +277,7 @@ public partial class HudScreen : Screen
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
         InventoryWindow.ShowPlayer(player);
+        ShipInfoWindow.SetPlayer(player);
         NpcDialogWindow.SetPlayer(player);
         QuestWindow.SetPlayer(player);
 
@@ -271,7 +293,35 @@ public partial class HudScreen : Screen
         if (boat != null)
         {
             BoatFrame.ShowBoat(boat);
+            ShipInfoWindow.ShowBoat(boat);
         }
+    }
+
+    public void ToggleShipInfo()
+    {
+        if (ShipInfoWindow.IsOpen)
+        {
+            CloseShipInfo();
+
+            return;
+        }
+
+        EmitSignal(SignalName.ShipInfoRequested);
+    }
+
+    public void OpenShipInfo(BoatInfo info, CharacterState boat, BoatCargo cargo)
+    {
+        ShipInfoWindow.Open(info, boat, cargo);
+    }
+
+    public void ShowCargo(BoatCargo cargo)
+    {
+        ShipInfoWindow.ShowCargo(cargo);
+    }
+
+    public void CloseShipInfo()
+    {
+        ShipInfoWindow.Close();
     }
 
     public void ShowParty(IReadOnlyList<PartyRosterMember> members, bool isPlayerLeader)
@@ -453,6 +503,7 @@ public partial class HudScreen : Screen
         CloseInventory();
         CloseQuestWindow();
         CloseLaunchList();
+        CloseShipInfo();
         CloseMap();
         CloseNpcList();
     }

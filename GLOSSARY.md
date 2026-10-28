@@ -244,6 +244,16 @@ _Avoid_: sailors (only the text of the legacy sail form)
 The SP of a boat.
 _Avoid_: cannon (only the text of the legacy sail form), supply (for the value)
 
+**Cargo**:
+The items that a boat carries. The server keeps them in the kitbag of the boat. The player sees them in the cargo
+section of the ship info window, with one cell for each slot of the boat capacity.
+_Avoid_: hold (only the legacy form name), cabin, room (only the legacy form name `frmShipRoom`)
+
+**Ship info window**:
+The window that a click on the boat portrait of the HUD at sea opens. It shows the attributes and the cargo of the
+boat. A second click on the portrait closes it.
+_Avoid_: ship build form, `frmShipBiuld` (only the legacy form name), boat attribute window
+
 ## NPC dialogs
 
 **NPC dialog**:

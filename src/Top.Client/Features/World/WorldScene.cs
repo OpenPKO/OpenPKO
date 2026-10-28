@@ -148,6 +148,8 @@ public partial class WorldScene : Node
 
     private IReadOnlyList<CharacterState> _ownBoats = [];
 
+    private readonly BoatCargoRegistry _boatCargo = new();
+
     private PredictedMotion? _predictedMotion;
 
     private Navigator? _navigator;
@@ -249,6 +251,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PartyMemberVitalsChangedEvent>(ChangePartyMemberVitals));
         _subscriptions.Add(_connection.Subscribe<CharacterTeamLeaderChangedEvent>(ChangeTeamLeader));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
+        _subscriptions.Add(_connection.Subscribe<BoatInfoReceivedEvent>(OpenShipInfo));
         _subscriptions.Add(_connection.Subscribe<TemporaryBagChangedEvent>(ChangeTemporaryBag));
         _subscriptions.Add(_connection.Subscribe<BagLockReportedEvent>(ChangeBagLock));
         _subscriptions.Add(_connection.Subscribe<ItemActionFailedEvent>(ReportItemActionFailure));
@@ -308,6 +311,10 @@ public partial class WorldScene : Node
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
         Hud.LaunchBoatSelected += LaunchBoat;
+        Hud.ShipInfoRequested += RequestShipInfo;
+        Hud.CargoItemMoveRequested += MoveCargoItem;
+        Hud.CargoItemSplitRequested += SplitCargoItem;
+        Hud.CargoItemThrowRequested += ThrowCargoItem;
         Hud.MapClicked += WalkToMapPoint;
 
         PlayerDied += ShowDeathPrompt;
@@ -676,6 +683,7 @@ public partial class WorldScene : Node
     private Character PlacePlayer(MapEnteredEvent entered)
     {
         _inventory.Load(entered);
+        _boatCargo.Load(entered);
         _ownBoats = entered.Boats;
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
@@ -922,6 +930,70 @@ public partial class WorldScene : Node
 
         CloseNpcDialog();
         Hud.ShowLaunchList(shown.NpcId, LaunchListEntry.Match(shown.Boats, _ownBoats));
+    }
+
+    private void RequestShipInfo()
+    {
+        if (_boat != null && IsStandingInWorld())
+        {
+            _connection.Send(new RequestBoatInfoCommand());
+        }
+    }
+
+    private void OpenShipInfo(BoatInfoReceivedEvent received)
+    {
+        if (_boat == null || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (received.Info.BoatId != _boat.State.WorldId)
+        {
+            Log.Warning($"the boat info is for boat {received.Info.BoatId} and the main character is "
+                        + $"{_boat.State.WorldId}");
+
+            return;
+        }
+
+        Hud.OpenShipInfo(received.Info, _boat.State, MainBoatCargo);
+    }
+
+    private BoatCargo MainBoatCargo => _boatCargo.FindOrAdd(_boat!.State.WorldId);
+
+    private bool IsOwnBoat(uint worldId)
+    {
+        return _boat?.State.WorldId == worldId || _ownBoats.Any(boat => boat.WorldId == worldId);
+    }
+
+    private void MoveCargoItem(int source, int destination)
+    {
+        if (_boat != null && IsStandingInWorld() && MainBoatCargo.MoveItem(source, destination) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void SplitCargoItem(int source, int count, int destination)
+    {
+        if (_boat != null && IsStandingInWorld() && MainBoatCargo.SplitItem(source, count, destination) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void ThrowCargoItem(int source, int count)
+    {
+        if (_boat == null || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        var dropPosition = ToContractPoint(_predictedMotion.Character.Motion.MapPosition);
+
+        if (MainBoatCargo.ThrowItem(source, count, dropPosition, _itemTable) is { } command)
+        {
+            _connection.Send(command);
+        }
     }
 
     private void LaunchBoat(uint npcId, int boatIndex)
@@ -1258,6 +1330,16 @@ public partial class WorldScene : Node
 
     private void ChangeBag(BagChangedEvent changed)
     {
+        if (changed.WorldId != _player?.State.WorldId)
+        {
+            if (IsOwnBoat(changed.WorldId))
+            {
+                Hud.ShowCargo(_boatCargo.Change(changed));
+            }
+
+            return;
+        }
+
         if (_inventory.ChangeBag(changed) is { } nextSortMove)
         {
             _connection.Send(nextSortMove);

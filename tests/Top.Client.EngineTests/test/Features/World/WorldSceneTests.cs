@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -8,15 +9,22 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Hud;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
+using Top.Client.Messages.Boats.Commands;
+using Top.Client.Messages.Boats.Data;
+using Top.Client.Messages.Boats.Events;
+using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
+using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
+using Top.Contracts;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.World;
@@ -66,6 +74,10 @@ public class WorldSceneTests
     private const string ShipSunkTitle = "Ship sunk";
 
     private const string ReviveTitle = "Revive";
+
+    private const int CargoCapacity = 4;
+
+    private const int RumItemId = 3100;
 
     private const double LoadSecondsLimit = 120;
 
@@ -304,6 +316,97 @@ public class WorldSceneTests
         world.GetViewport().PushInput(new InputEventAction { Action = RestAction, Pressed = true });
     }
 
+    [TestCase]
+    public async Task A_click_on_the_boat_portrait_asks_for_the_boat_info_and_the_reply_opens_the_ship_info_window()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+
+        AssertThat(_connection.Sent.OfType<RequestBoatInfoCommand>().Count()).IsEqual(1);
+        AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
+
+        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+
+        AssertThat(world.Hud.IsShipInfoOpen).IsTrue();
+        AssertThat(world.Hud.ShipInfoWindow.Title).IsEqual(BoatName);
+        AssertThat(world.Hud.ShipInfoWindow.CargoCount.Text).IsEqual($"1 / {CargoCapacity}");
+    }
+
+    [TestCase]
+
+    public async Task A_second_click_on_the_boat_portrait_closes_the_ship_info_window_with_no_request()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+
+        AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<RequestBoatInfoCommand>().Count()).IsEqual(1);
+    }
+
+    [TestCase]
+
+    public async Task A_boat_info_of_another_boat_does_not_open_the_ship_info_window()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(OtherMapBoatId)));
+
+        AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
+    }
+
+    [TestCase]
+
+    public async Task A_change_of_the_main_character_closes_the_ship_info_window()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, SameMapPosition));
+
+        AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
+    }
+
+    [TestCase]
+
+    public async Task A_bag_change_of_the_boat_updates_the_cargo_of_the_open_ship_info_window()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+        _connection.Publish(new BagChangedEvent(StartBoatId, new BagSync(null, [new BagSlot(2, BuildRum(3))])));
+
+        AssertThat(world.Hud.ShipInfoWindow.CargoCount.Text).IsEqual($"2 / {CargoCapacity}");
+    }
+
+    [TestCase]
+
+    public async Task A_cargo_move_is_sent_for_the_boat()
+
+    {
+        var world = await EnterWorld(EnterOnBoatWithCargo());
+
+        world.Hud.EmitSignal(HudScreen.SignalName.CargoItemMoveRequested, 0, 3);
+
+        var move = _connection.Sent.OfType<MoveBagItemCommand>().Single();
+
+        AssertThat(move.WorldId).IsEqual(StartBoatId);
+        AssertThat(move.SourceSlot).IsEqual(0);
+        AssertThat(move.DestinationSlot).IsEqual(3);
+        AssertThat(move.Count).IsEqual(5);
+    }
+
     private static void AssertOnlyBoatInWorld(WorldScene world, uint boatId, System.Numerics.Vector2 position)
     {
         var boat = world.CharacterRegistry.Find(boatId)!;
@@ -338,6 +441,29 @@ public class WorldSceneTests
         System.Numerics.Vector2 position)
     {
         return Enter(mapName, playerId, boatId, position, boatId);
+    }
+
+    private static MapEnteredEvent EnterOnBoatWithCargo()
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartBoatId);
+
+        return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, entered.Bag,
+            entered.IsBagLocked, entered.Equipment, entered.Boats, entered.MainCharacterId,
+            new Dictionary<uint, BagSync>
+            {
+                [StartBoatId] = new BagSync(CargoCapacity, [new BagSlot(0, BuildRum(5))]),
+            });
+    }
+
+    private static BagItem BuildRum(int count)
+    {
+        return new BagItem(RumItemId, 0, count, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0,
+            new Dictionary<CharacterStat, float>());
+    }
+
+    private static BoatInfo BuildBoatInfo(uint boatId)
+    {
+        return new BoatInfo(boatId, BoatName, "Galley", 10, 20, 50, 60, 70, 100, CargoCapacity);
     }
 
     private static MapEnteredEvent EnterOnFoot(string mapName, uint playerId, uint boatId,

@@ -1,0 +1,493 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Godot;
+using Top.Client.Features.Hud;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Messages.Boats.Data;
+using Top.Client.Messages.Inventory.Data;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
+using Top.Client.UI;
+using Top.Client.UI.Localization;
+using Top.Client.UI.Popups;
+using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Rigs;
+using Top.Contracts.Tables.Ships;
+
+namespace Top.Client.Features.Boats;
+
+public partial class ShipInfoWindow : WindowFrame
+{
+    private const int BoatDeedTypeId = 43;
+
+    private static readonly string[] StatKeys =
+    [
+        "ship-info.stat.attack", "ship-info.stat.defense", "ship-info.stat.range", "ship-info.stat.firing-speed",
+        "ship-info.stat.speed", "ship-info.stat.capacity",
+    ];
+
+    private readonly List<Label> _statValues = [];
+
+    private readonly List<ItemCell> _cargoCells = [];
+
+    private ItemTable _itemTable = null!;
+
+    private ItemTooltipMapper _itemTooltipMapper = null!;
+
+    private TextureCache _textureCache = null!;
+
+    private Localizer _localizer = null!;
+
+    private BoatInfo? _info;
+
+    private BoatCargo? _cargo;
+
+    private CharacterState? _boat;
+
+    private CharacterState? _player;
+
+    private ItemCell? _hoveredCell;
+
+    private ItemCell? _draggedCell;
+
+    private int? _draggedSlot;
+
+    private Action<int>? _confirmQuantity;
+
+    private Action? _confirmItemAction;
+
+    [Signal] public delegate void CargoItemMoveRequestedEventHandler(int source, int destination);
+
+    [Signal] public delegate void CargoItemSplitRequestedEventHandler(int source, int count, int destination);
+
+    [Signal] public delegate void CargoItemThrowRequestedEventHandler(int source, int count);
+
+    [Export] public Button CloseButton { get; set; } = null!;
+
+    [Export] public BoatPortrait Portrait { get; set; } = null!;
+
+    [Export] public Label LevelLabel { get; set; } = null!;
+
+    [Export] public Label DurabilityLabel { get; set; } = null!;
+
+    [Export] public HealthBar DurabilityBar { get; set; } = null!;
+
+    [Export] public Label FuelLabel { get; set; } = null!;
+
+    [Export] public HudBar FuelBar { get; set; } = null!;
+
+    [Export] public Control ExperienceRow { get; set; } = null!;
+
+    [Export] public HudBar ExperienceLine { get; set; } = null!;
+
+    [Export] public Label ExperienceLabel { get; set; } = null!;
+
+    [Export] public Container Stats { get; set; } = null!;
+
+    [Export] public Label CargoCount { get; set; } = null!;
+
+    [Export] public GridContainer CargoGrid { get; set; } = null!;
+
+    [Export] public PackedScene ItemCellScene { get; set; } = null!;
+
+    [Export] public ItemTooltipGroup Tooltip { get; set; } = null!;
+
+    [Export] public QuantityPopup QuantityPopup { get; set; } = null!;
+
+    [Export] public ConfirmPopup ConfirmPopup { get; set; } = null!;
+
+    public bool IsOpen => Visible;
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        CloseButton.Pressed += Close;
+        VisibilityChanged += OnVisibilityChanged;
+        QuantityPopup.Confirmed += count => _confirmQuantity?.Invoke(count);
+        ConfirmPopup.Confirmed += () => _confirmItemAction?.Invoke();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationDragEnd)
+        {
+            ThrowItemDraggedOut();
+            EndItemDrag();
+        }
+
+        if (what is (int)NotificationDragBegin or (int)NotificationDragEnd)
+        {
+            ShowTooltip();
+        }
+    }
+
+    public void Setup(CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable,
+        ShipTable shipTable, ShipPartTable shipPartTable, ItemTable itemTable,
+        ItemTooltipMapper itemTooltipMapper, TextureCache textureCache, Localizer localizer)
+    {
+        _itemTable = itemTable;
+        _itemTooltipMapper = itemTooltipMapper;
+        _textureCache = textureCache;
+        _localizer = localizer;
+
+        Portrait.Setup(characterTable, modelFactory, rigTable, shipTable, shipPartTable);
+        Tooltip.Setup(localizer);
+        AddStatRows();
+
+        localizer.LanguageChanged += Refresh;
+        TreeExiting += () => localizer.LanguageChanged -= Refresh;
+    }
+
+    public void SetPlayer(CharacterState player)
+    {
+        _player = player;
+    }
+
+    public void Open(BoatInfo info, CharacterState boat, BoatCargo cargo)
+    {
+        _info = info;
+        _boat = boat;
+        _cargo = cargo;
+
+        cargo.UseCapacityIfUnknown(info.CargoCapacity);
+        Refresh();
+        Show();
+    }
+
+    public void Close()
+    {
+        Hide();
+    }
+
+    public void ShowBoat(CharacterState boat)
+    {
+        _boat = boat;
+
+        if (Visible)
+        {
+            Refresh();
+        }
+    }
+
+    public void ShowCargo(BoatCargo cargo)
+    {
+        if (_cargo != cargo)
+        {
+            return;
+        }
+
+        if (Visible)
+        {
+            Refresh();
+        }
+    }
+
+    private void AddStatRows()
+    {
+        foreach (var key in StatKeys)
+        {
+            var row = new HBoxContainer
+            {
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var name = new Label
+            {
+                ThemeTypeVariation = ShipInfoStyle.StatKey,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var value = new Label { ThemeTypeVariation = ShipInfoStyle.StatValue, MouseFilter = MouseFilterEnum.Ignore };
+
+            _localizer.Bind(name, Label.PropertyName.Text, key);
+            row.AddChild(name);
+            row.AddChild(value);
+            Stats.AddChild(row);
+            _statValues.Add(value);
+        }
+    }
+
+    private void Refresh()
+    {
+        if (_info == null || _boat == null || _cargo == null)
+        {
+            return;
+        }
+
+        Title = _boat.Name;
+        Note = _info.ShipTypeName;
+
+        ShowVitals(_boat);
+        ShowStats(_info, _cargo);
+        ShowCargoCells(_cargo);
+        ShowTooltip();
+    }
+
+    private void ShowVitals(CharacterState boat)
+    {
+        var maxDurability = Math.Max(boat.MaxHealth, 0);
+        var durability = Math.Clamp(boat.Health, 0, maxDurability);
+        var maxFuel = Math.Max(boat.MaxMana, 0);
+        var fuel = Math.Clamp(boat.Mana, 0, maxFuel);
+
+        LevelLabel.Text = _localizer.Text("hud.level",
+            new Dictionary<string, object> { ["level"] = boat.Level });
+
+        if (boat.ShipLook is { } shipLook)
+        {
+            Portrait.ShowBoat(boat.TypeId, shipLook);
+        }
+
+        Portrait.SetSunk(maxDurability > 0 && durability == 0);
+
+        DurabilityLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{durability} / {maxDurability}");
+        DurabilityBar.UpdateAmount(durability, maxDurability);
+        FuelLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{fuel} / {maxFuel}");
+        FuelBar.UpdateAmount(fuel, maxFuel);
+
+        ExperienceRow.Visible = boat.NextLevelThreshold > boat.LevelThreshold;
+
+        if (ExperienceRow.Visible)
+        {
+            ExperienceText.Show(ExperienceLine, ExperienceLabel, _localizer, boat.Experience, boat.LevelThreshold,
+                boat.NextLevelThreshold);
+        }
+    }
+
+    private void ShowStats(BoatInfo info, BoatCargo cargo)
+    {
+        var values = new[]
+        {
+            _localizer.Text("ship-info.attack",
+                new Dictionary<string, object> { ["minimum"] = info.MinAttack, ["maximum"] = info.MaxAttack }),
+            info.Defense.ToString(CultureInfo.InvariantCulture),
+            info.AttackRange.ToString(CultureInfo.InvariantCulture),
+            info.FiringSpeed.ToString(CultureInfo.InvariantCulture),
+            info.Speed.ToString(CultureInfo.InvariantCulture),
+            ToCountText(cargo),
+        };
+
+        for (var index = 0; index < values.Length; index++)
+        {
+            _statValues[index].Text = values[index];
+        }
+    }
+
+    private void ShowCargoCells(BoatCargo cargo)
+    {
+        while (_cargoCells.Count < cargo.Capacity)
+        {
+            _cargoCells.Add(AddCargoCell(_cargoCells.Count));
+        }
+
+        for (var slot = 0; slot < _cargoCells.Count; slot++)
+        {
+            var cell = _cargoCells[slot];
+            var instance = cargo.ItemAt(slot);
+            var item = instance != null && _itemTable.TryGetById(instance.ItemId, out var entry) ? entry : null;
+
+            cell.Visible = slot < cargo.Capacity;
+            cell.ShowItem(item, instance?.Count ?? 0, IsExpired(instance));
+            cell.ShowMark(item != null && instance != null ? ItemTooltipMapper.RarityOf(item, instance) : null,
+                item != null ? _itemTooltipMapper.GemColorOf(item) : null);
+        }
+
+        CargoCount.Text = ToCountText(cargo);
+    }
+
+    private static string ToCountText(BoatCargo cargo)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{cargo.UsedCount} / {cargo.Capacity}");
+    }
+
+    private static bool IsExpired(BagItem? item)
+    {
+        return item is { Expiration: not 0 } && item.Expiration <= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+
+    private ItemCell AddCargoCell(int slot)
+    {
+        var cell = ItemCellScene.Instantiate<ItemCell>();
+
+        cell.Setup(_textureCache);
+        cell.MouseEntered += () => HoverCell(cell);
+        cell.MouseExited += () => LeaveCell(cell);
+        cell.SetDragForwarding(
+            Callable.From<Vector2, Variant>(_ => DragItem(cell, slot)),
+            Callable.From<Vector2, Variant, bool>((_, _) => CanDropOnSlot(slot)),
+            Callable.From<Vector2, Variant>((_, _) => DropOnSlot(slot)));
+        CargoGrid.AddChild(cell);
+
+        return cell;
+    }
+
+    private Variant DragItem(ItemCell cell, int slot)
+    {
+        if (_cargo == null || !_cargo.CanMoveItemFrom(slot))
+        {
+            return default;
+        }
+
+        cell.SetDragPreview(cell.BuildDragPreview());
+        cell.ShowDragged(true);
+
+        _draggedCell = cell;
+        _draggedSlot = slot;
+
+        return slot;
+    }
+
+    private bool CanDropOnSlot(int slot)
+    {
+        return _cargo != null && _draggedSlot is { } source && _cargo.CanMoveItem(source, slot);
+    }
+
+    private void DropOnSlot(int slot)
+    {
+        if (_cargo == null || _draggedSlot is not { } source)
+        {
+            return;
+        }
+
+        if (Input.IsKeyPressed(Key.Shift) && _cargo.CanSplitItem(source, slot) && _cargo.ItemAt(source) is { } stack)
+        {
+            OpenQuantityPopup(stack.Count,
+                count => EmitSignal(SignalName.CargoItemSplitRequested, source, count, slot));
+
+            return;
+        }
+
+        EmitSignal(SignalName.CargoItemMoveRequested, source, slot);
+    }
+
+    private void ThrowItemDraggedOut()
+    {
+        var viewport = GetViewport();
+
+        if (_draggedSlot is { } slot && !viewport.GuiIsDragSuccessful() && viewport.GuiGetHoveredControl() == null)
+        {
+            ConfirmThrow(slot);
+        }
+    }
+
+    private void ConfirmThrow(int slot)
+    {
+        if (_cargo == null || !_cargo.CanThrowItem(slot, _itemTable) || _cargo.ItemAt(slot) is not { } instance
+            || !_itemTable.TryGetById(instance.ItemId, out var item))
+        {
+            return;
+        }
+
+        var isDeed = item.TypeId == BoatDeedTypeId;
+
+        if (isDeed || instance.Count == 1)
+        {
+            OpenConfirmPopup(_localizer.Text("inventory.throw.title"),
+                isDeed
+                    ? _localizer.Text("inventory.throw.deed")
+                    : _localizer.Text("inventory.throw.question",
+                        new Dictionary<string, object> { ["name"] = item.Name }),
+                _localizer.Text("inventory.throw.confirm"),
+                () => EmitSignal(SignalName.CargoItemThrowRequested, slot, 1));
+
+            return;
+        }
+
+        _confirmQuantity = count => EmitSignal(SignalName.CargoItemThrowRequested, slot, count);
+
+        QuantityPopup.Open(_localizer.Text("inventory.throw.title"),
+            _localizer.Text("inventory.throw.quantity",
+                new Dictionary<string, object> { ["name"] = item.Name, ["maximum"] = instance.Count }),
+            _localizer.Text("inventory.throw.confirm"), instance.Count, instance.Count, true);
+    }
+
+    private void OpenConfirmPopup(string title, string question, string confirmText, Action confirm)
+    {
+        _confirmItemAction = confirm;
+
+        ConfirmPopup.Open(title, question, confirmText, true);
+    }
+
+    private void OpenQuantityPopup(int stackCount, Action<int> confirmSplit)
+    {
+        _confirmQuantity = confirmSplit;
+
+        QuantityPopup.Open(_localizer.Text("inventory.split.title"),
+            _localizer.Text("inventory.split.message",
+                new Dictionary<string, object> { ["maximum"] = stackCount - 1 }),
+            _localizer.Text("inventory.split.confirm"), stackCount / 2, stackCount - 1, false);
+    }
+
+    private void EndItemDrag()
+    {
+        _draggedCell?.ShowDragged(false);
+        _draggedCell = null;
+        _draggedSlot = null;
+    }
+
+    private void HoverCell(ItemCell cell)
+    {
+        _hoveredCell = cell;
+
+        ShowTooltip();
+    }
+
+    private void LeaveCell(ItemCell cell)
+    {
+        if (_hoveredCell != cell)
+        {
+            return;
+        }
+
+        _hoveredCell = null;
+
+        ShowTooltip();
+    }
+
+    private void ShowTooltip()
+    {
+        if (_hoveredCell == null || !IsVisibleInTree() || _player == null || _cargo == null
+            || GetViewport().GuiIsDragging())
+        {
+            Tooltip.Hide();
+
+            return;
+        }
+
+        var slot = _cargoCells.IndexOf(_hoveredCell);
+
+        if (_cargo.ItemAt(slot) is { } instance && _itemTable.TryGetById(instance.ItemId, out var item))
+        {
+            Tooltip.ShowItem(_itemTooltipMapper.Map(item, instance, ItemPlace.Bag, _player, DateTimeOffset.UtcNow),
+                [], _hoveredCell.GetGlobalRect());
+        }
+        else
+        {
+            Tooltip.Hide();
+        }
+    }
+
+    private void OnVisibilityChanged()
+    {
+        if (Visible)
+        {
+            return;
+        }
+
+        QuantityPopup.Hide();
+        ConfirmPopup.Hide();
+
+        _confirmQuantity = null;
+        _confirmItemAction = null;
+        Tooltip.Hide();
+
+        _hoveredCell = null;
+        _info = null;
+        _cargo = null;
+    }
+}

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.Messages;
+using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Legacy.Protocol.Messages.Play;
@@ -30,7 +32,19 @@ namespace Top.Client.LegacyBridge.Play
                 BagSyncMapper.ToBagSync(reply.Kitbag), reply.IsKitbagLocked,
                 EquipmentMapper.ToEquipment(reply.Actor.Look),
                 reply.Boats.Select(boat => CharacterStateMapper.ToCharacterState(boat.Actor, boat.Attributes)).ToArray(),
-                reply.MainCharacterId);
+                reply.MainCharacterId, ToBoatCargo(reply));
+        }
+
+        private static IReadOnlyDictionary<uint, BagSync> ToBoatCargo(EnterMapReply reply)
+        {
+            var cargo = new Dictionary<uint, BagSync>();
+
+            foreach (var boat in reply.Boats)
+            {
+                cargo[boat.Actor.WorldId] = BagSyncMapper.ToBagSync(boat.Kitbag);
+            }
+
+            return cargo;
         }
     }
 }

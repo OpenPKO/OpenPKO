@@ -28,6 +28,8 @@ public partial class InventoryWindow : WindowFrame
 
     private const int SortMenuGap = 6;
 
+    private const int BoatDeedTypeId = 43;
+
     private static readonly EquipmentLayout GearLayout = new(
         [
             EquipmentSlot.Head, EquipmentSlot.Necklace, EquipmentSlot.Body, EquipmentSlot.Gloves, EquipmentSlot.Belt,
@@ -819,10 +821,15 @@ public partial class InventoryWindow : WindowFrame
             return;
         }
 
-        if (instance.Count == 1)
+        var isDeed = item.TypeId == BoatDeedTypeId;
+
+        if (isDeed || instance.Count == 1)
         {
             OpenConfirmPopup(_localizer.Text("inventory.throw.title"),
-                _localizer.Text("inventory.throw.question", new Dictionary<string, object> { ["name"] = item.Name }),
+                isDeed
+                    ? _localizer.Text("inventory.throw.deed")
+                    : _localizer.Text("inventory.throw.question",
+                        new Dictionary<string, object> { ["name"] = item.Name }),
                 _localizer.Text("inventory.throw.confirm"),
                 () => EmitSignal(SignalName.BagItemThrowRequested, slot, 1));
 
@@ -909,7 +916,7 @@ public partial class InventoryWindow : WindowFrame
         if (Input.IsKeyPressed(Key.Shift) && _inventory is { } inventory && inventory.CanSplitBagItem(source, slot)
             && inventory.Bag[source] is { } stack)
         {
-            OpenSplitPopup(stack.Count,
+            OpenQuantityPopup(stack.Count,
                 count => EmitSignal(SignalName.BagItemSplitRequested, source, count, slot));
 
             return;
@@ -924,7 +931,7 @@ public partial class InventoryWindow : WindowFrame
                                           && inventory.CanSplitTemporaryBagItem(source, slot, _itemTable)
                                           && inventory.TemporaryBag[source] is { } stack)
         {
-            OpenSplitPopup(stack.Count,
+            OpenQuantityPopup(stack.Count,
                 count => EmitSignal(SignalName.TemporaryBagItemSplitRequested, source, count, slot));
 
             return;
@@ -933,7 +940,7 @@ public partial class InventoryWindow : WindowFrame
         EmitSignal(SignalName.TemporaryBagItemTakeRequested, source, slot);
     }
 
-    private void OpenSplitPopup(int stackCount, Action<int> confirmSplit)
+    private void OpenQuantityPopup(int stackCount, Action<int> confirmSplit)
     {
         _confirmQuantity = confirmSplit;
 
