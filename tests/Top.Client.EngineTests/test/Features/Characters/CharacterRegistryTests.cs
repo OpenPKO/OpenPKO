@@ -9,12 +9,14 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
+using Top.Client.UI.Localization;
 using Top.Contracts;
 using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Characters;
@@ -85,6 +87,8 @@ public class CharacterRegistryTests
     private const int WaitingAction = 1;
 
     private const float MinimumFadeDistance = 0.01f;
+
+    private static readonly TimeSpan HitWaitLimit = TimeSpan.FromSeconds(1.5);
 
     private static readonly System.Numerics.Vector2 AnchorPoint = new(3f, 4f);
 
@@ -984,6 +988,57 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
+    public async Task An_arc_carries_the_dead_character_to_its_end()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(WeirdMonsterTypeId);
+        var character = registry.Add(state, state);
+
+        await WaitForFrames(2);
+
+        var end = character.Motion.MapPosition + new Vector2(0f, 1.5f);
+
+        character.Die();
+        character.Motion.ArcTo(end);
+        await WaitForSettle(character.Motion);
+
+        AssertThat(character.Motion.IsProcessing()).IsFalse();
+        AssertThat(character.Motion.MapPosition).IsEqual(end);
+    }
+
+    [TestCase]
+    public async Task An_arc_under_1_meter_is_lower_than_a_longer_arc()
+    {
+        var registry = await CreateRegistry();
+        var state = CreatePlayerState(WeirdMonsterTypeId);
+        var character = registry.Add(state, state);
+
+        await WaitForFrames(2);
+
+        var shortRise = await MeasureArcRise(character, new Vector2(0f, 0.6f));
+        var longRise = await MeasureArcRise(character, new Vector2(0f, 1.5f));
+
+        AssertThat(shortRise).IsBetween(0.2f, 0.3f);
+        AssertThat(longRise).IsBetween(0.4f, 0.5f);
+    }
+
+    [TestCase]
+    public async Task A_push_back_slides_the_character_to_the_point_with_no_run_pose()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var character = await AddShown(registry, player, player);
+        var fired = RecordEvents(character);
+        var point = character.Motion.MapPosition + new Vector2(1f, 0f);
+
+        character.Motion.PushTo(point);
+        await WaitForSettle(character.Motion);
+
+        AssertThat(character.Motion.MapPosition).IsEqual(point);
+        AssertThat(ReadBegunActions(fired)).NotContains(RunAction, Run2Action);
+    }
+
+    [TestCase]
     public async Task Walk_starts_the_motion_and_arrival_stops_it()
     {
         var motion = await AddStandingMotion();
@@ -1615,6 +1670,22 @@ public class CharacterRegistryTests
         }
     }
 
+    private static async Task<float> MeasureArcRise(Character character, Vector2 offset)
+    {
+        var groundY = character.GlobalPosition.Y;
+        var rise = 0f;
+
+        character.Motion.ArcTo(character.Motion.MapPosition + offset);
+
+        for (var frame = 0; frame < SettleFrameLimit && character.Motion.IsProcessing(); frame++)
+        {
+            await WaitForFrames(1);
+            rise = Mathf.Max(rise, character.GlobalPosition.Y - groundY);
+        }
+
+        return rise;
+    }
+
     private static async Task WaitForSettle(CharacterMotion motion)
     {
         for (var frame = 0; frame < SettleFrameLimit && motion.IsProcessing(); frame++)
@@ -1674,7 +1745,7 @@ public class CharacterRegistryTests
         _characterRoot.AddChild(nameplates);
 
         StartNavy();
-        nameplates.Setup(_camera, new InputGate());
+        nameplates.Setup(_camera, new InputGate(), new Localizer("en"));
 
         var effectRenderer = new EffectRenderer();
 
@@ -1687,7 +1758,7 @@ public class CharacterRegistryTests
             await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
             await tables.ReadShipParts(),
             new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
-            effectRenderer);
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit));
     }
 
     private record PlacedPose(Vector2 Position, float Yaw, float Height);

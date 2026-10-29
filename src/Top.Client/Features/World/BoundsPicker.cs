@@ -6,26 +6,28 @@ namespace Top.Client.Features.World;
 
 public static class BoundsPicker
 {
-    public static T? PickNearest<T>(Camera3D camera, Vector2 onViewport, float reach, IEnumerable<T> candidates,
-        Func<T, Aabb?> measureBounds) where T : class
+    public static T? PickNearest<T>(PickRay ray, float reach, IEnumerable<T> candidates,
+        Func<T, Aabb?> measureBounds, Func<T, int>? measurePriority = null) where T : class
     {
-        var origin = camera.ProjectRayOrigin(onViewport);
-        var end = origin + (camera.ProjectRayNormal(onViewport) * reach);
+        var end = ray.Origin + (ray.Direction * reach);
         T? nearest = null;
+        var nearestPriority = int.MinValue;
         var nearestDistance = float.MaxValue;
 
         foreach (var candidate in candidates)
         {
-            if (measureBounds(candidate) is not { } bounds || !bounds.IntersectsSegment(origin, end))
+            if (measureBounds(candidate) is not { } bounds || !bounds.IntersectsSegment(ray.Origin, end))
             {
                 continue;
             }
 
-            var distance = origin.DistanceTo(bounds.GetCenter());
+            var priority = measurePriority?.Invoke(candidate) ?? 0;
+            var distance = ray.Origin.DistanceTo(bounds.GetCenter());
 
-            if (distance < nearestDistance)
+            if (priority > nearestPriority || (priority == nearestPriority && distance < nearestDistance))
             {
                 nearest = candidate;
+                nearestPriority = priority;
                 nearestDistance = distance;
             }
         }

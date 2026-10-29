@@ -44,6 +44,9 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.AttributeSync, AttributeSyncDecoder.Decode);
             AddEncoder<MoveCommand>(Opcode.BeginAction, (command, packet) =>
                 MoveEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<CastSkillCommand>(Opcode.BeginAction, (command, packet) =>
+                CastSkillEncoder.Encode(command, IssuePacketId(), packet));
+            AddDecoder(Opcode.SkillBagSync, SkillBagSyncDecoder.Decode);
             AddEncoder<StopMoveCommand>(Opcode.EndAction, StopMoveEncoder.Encode);
             AddEncoder<TriggerSceneEventCommand>(Opcode.BeginAction, (command, packet) =>
                 TriggerSceneEventEncoder.Encode(command, IssuePacketId(), packet));
@@ -51,6 +54,11 @@ namespace Top.Client.LegacyBridge
                 RestEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<PostureCommand>(Opcode.BeginAction, (command, packet) =>
                 PostureEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<RequestDropRateCommand>(Opcode.RequestDropRate, RequestDropRateEncoder.Encode);
+            AddDecoder(Opcode.RequestDropRateReply, DropRateDecoder.Decode);
+            AddEncoder<RequestExperienceRateCommand>(Opcode.RequestExperienceRate,
+                RequestExperienceRateEncoder.Encode);
+            AddDecoder(Opcode.RequestExperienceRateReply, ExperienceRateDecoder.Decode);
             AddDecoder(Opcode.FailedAction, FailedActionDecoder.Decode);
             AddDecoder(Opcode.PreMoveTime, PreMoveTimeDecoder.Decode);
             AddDecoder(Opcode.QueryRelive, QueryReliveDecoder.Decode);

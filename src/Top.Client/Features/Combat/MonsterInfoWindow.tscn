@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Combat/MonsterInfoWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="3_section_header"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="4_item_cell"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip_group"]
+
+[node name="MonsterInfoWindow" node_paths=PackedStringArray("CloseButton", "StatRows", "BehaviourRows", "LootCells", "QuestLootSection", "QuestLootCells", "Tooltip") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(640, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+StatRows = NodePath("Layout/Body/Columns/Stats/Rows")
+BehaviourRows = NodePath("Layout/Body/Columns/Stats/BehaviourRows")
+LootCells = NodePath("Layout/Body/Columns/Loot/Cells")
+QuestLootSection = NodePath("Layout/Body/Columns/Loot/QuestLoot")
+QuestLootCells = NodePath("Layout/Body/Columns/Loot/QuestLoot/Cells")
+Tooltip = NodePath("ItemTooltipGroup")
+ItemCellScene = ExtResource("4_item_cell")
+
+[node name="Spacer" type="Control" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Columns" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Stats" type="VBoxContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" parent="Layout/Body/Columns/Stats" instance=ExtResource("3_section_header")]
+layout_mode = 2
+text = "Stats"
+metadata/text_key = "monster-info.stats"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Columns/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BehaviourHeader" parent="Layout/Body/Columns/Stats" instance=ExtResource("3_section_header")]
+layout_mode = 2
+text = "Behaviour"
+metadata/text_key = "monster-info.behaviour"
+
+[node name="BehaviourRows" type="VBoxContainer" parent="Layout/Body/Columns/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Loot" type="VBoxContainer" parent="Layout/Body/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Header" parent="Layout/Body/Columns/Loot" instance=ExtResource("3_section_header")]
+layout_mode = 2
+text = "Loot"
+metadata/text_key = "monster-info.loot"
+
+[node name="Cells" type="GridContainer" parent="Layout/Body/Columns/Loot"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="QuestLoot" type="VBoxContainer" parent="Layout/Body/Columns/Loot"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" parent="Layout/Body/Columns/Loot/QuestLoot" instance=ExtResource("3_section_header")]
+layout_mode = 2
+text = "Quest loot"
+metadata/text_key = "monster-info.quest-loot"
+
+[node name="Cells" type="GridContainer" parent="Layout/Body/Columns/Loot/QuestLoot"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("5_item_tooltip_group")]
+layout_mode = 2

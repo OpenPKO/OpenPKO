@@ -30,8 +30,6 @@ namespace Top.Conversion.Pipeline.Tables
 
         private const int KnockbackDieAction = 1;
 
-        private const int NoSound = -1;
-
         private const int EndOfList = -1;
 
         private static readonly float[] LowHpThresholds = [0.2f, 0.5f, 0.8f];
@@ -80,9 +78,9 @@ namespace Top.Conversion.Pipeline.Tables
                 Portrait = playable?.Portrait ?? FindPortrait(row.Id),
                 Sounds = new CharacterSounds
                 {
-                    FootstepPath = FindSoundPath(row.FootfallSound),
-                    BreathPath = FindSoundPath(row.BreathSound),
-                    DeathPath = FindSoundPath(row.DeathSound),
+                    FootstepPath = tables.FindSoundPath(row.FootfallSound),
+                    BreathPath = tables.FindSoundPath(row.BreathSound),
+                    DeathPath = tables.FindSoundPath(row.DeathSound),
                 },
                 Effects = new CharacterEffects
                 {
@@ -183,13 +181,6 @@ namespace Top.Conversion.Pipeline.Tables
                     Distance = attribute.PortraitDistance,
                     Height = attribute.PortraitHeight,
                 }
-                : null;
-        }
-
-        private string FindSoundPath(int soundId)
-        {
-            return soundId != NoSound && tables.Music != null && tables.Music.TryGetById(soundId, out var sound)
-                ? sound.Name
                 : null;
         }
 

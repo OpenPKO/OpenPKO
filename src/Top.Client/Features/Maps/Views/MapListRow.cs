@@ -3,11 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Characters;
+using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Maps.Views;
 
-public readonly record struct MapListRow(string Title, string Detail, int Level, Vector2 Position)
+public readonly record struct MapListRow(
+    string Title,
+    string Detail,
+    int Level,
+    Vector2 Position,
+    CharacterEntry? Monster = null)
 {
     public static IReadOnlyList<MapListRow> ListNpcs(IEnumerable<NpcEntry> npcs, string? mapName)
     {
@@ -18,12 +24,14 @@ public readonly record struct MapListRow(string Title, string Detail, int Level,
             .ToList();
     }
 
-    public static IReadOnlyList<MapListRow> ListMonsters(IEnumerable<MonsterListEntry> monsters, string? mapName)
+    public static IReadOnlyList<MapListRow> ListMonsters(IEnumerable<MonsterListEntry> monsters, string? mapName,
+        CharacterTable characters)
     {
         return monsters
             .Where(monster => monster.MapName == mapName)
             .Select(monster => new MapListRow(monster.Name, string.Empty, monster.Level,
-                new Vector2(monster.Position.X, monster.Position.Y)))
+                new Vector2(monster.Position.X, monster.Position.Y),
+                FindMonster(characters, monster.Name, monster.Level)))
             .OrderBy(row => row.Level)
             .ToList();
     }
@@ -34,6 +42,15 @@ public readonly record struct MapListRow(string Title, string Detail, int Level,
             .Where(row => row.Title.Contains(query, StringComparison.InvariantCultureIgnoreCase)
                           || row.Detail.Contains(query, StringComparison.InvariantCultureIgnoreCase))
             .ToList();
+    }
+
+    private static CharacterEntry? FindMonster(CharacterTable characters, string name, int level)
+    {
+        var monsters = characters
+            .Where(character => character.ControlType == ControlType.Monster && character.Name == name)
+            .ToList();
+
+        return monsters.FirstOrDefault(monster => monster.Level == level) ?? monsters.FirstOrDefault();
     }
 
     private static MapListRow ToNpcRow(string fullName, Vector2 position)

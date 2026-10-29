@@ -7,12 +7,15 @@ using GdUnit4;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Effects;
+using Top.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Characters;
@@ -77,6 +80,8 @@ public class CharacterEffectTests
 
     private const int RightHandSlot = (int)EquipmentSlot.RightHand;
 
+    private static readonly TimeSpan HitWaitLimit = TimeSpan.FromSeconds(1.5);
+
     private static readonly Vector2 MovedPosition = new Vector2(20f, 0f);
 
     private static readonly Vector2 RunTarget = new Vector2(3f, 0f);
@@ -84,6 +89,8 @@ public class CharacterEffectTests
     private Node3D _root = null!;
 
     private EffectRenderer _renderer = null!;
+
+    private MapGrid _mapGrid = null!;
 
     [BeforeTest]
     public void AddRoot()
@@ -303,8 +310,7 @@ public class CharacterEffectTests
         target.Motion.SnapTo(MovedPosition);
         _renderer.Manager.Stop(caster);
         _renderer.Manager.Stop(target);
-        caster.PlaySkill(new AttackEffect([], new AttackProjectile(ArrowProjectileId, Speed: ArrowSpeed),
-            ArrowHitEffectId, ArrowHitDummy), target);
+        PlayUntilImpact(caster, ProjectileSkill(ArrowProjectileId, ArrowSpeed), target);
 
         var arrowFrames = 0;
         var framesWithBoth = 0;
@@ -339,8 +345,7 @@ public class CharacterEffectTests
 
         target.Motion.SnapTo(MovedPosition);
         _renderer.Manager.Stop(caster);
-        caster.PlaySkill(new AttackEffect([], new AttackProjectile(ArrowProjectileId, Speed: ArrowSpeed),
-            ArrowHitEffectId, ArrowHitDummy), target);
+        PlayUntilImpact(caster, ProjectileSkill(ArrowProjectileId, ArrowSpeed), target);
         registry.Remove(target.State.WorldId);
 
         var arrowFrames = 0;
@@ -368,8 +373,7 @@ public class CharacterEffectTests
         target.Motion.SnapTo(MovedPosition);
         _renderer.Manager.Stop(caster);
         _renderer.Manager.Stop(target);
-        caster.PlaySkill(new AttackEffect([], new AttackProjectile(DirkProjectileId, RangeShape: RangeShape.Stick)),
-            target);
+        PlayUntilImpact(caster, ProjectileSkill(DirkProjectileId, speed: 0, SkillAreaShape.Stick), target);
 
         var start = caster.GetBodyTransform().Origin;
         var farthest = 0f;
@@ -395,6 +399,76 @@ public class CharacterEffectTests
         AssertThat(wasDrawn).IsTrue();
         AssertThat(farthest).IsLess(RangedTargetDistance + Tolerance);
         AssertThat(target.GetBodyTransform().Origin.DistanceTo(start)).IsGreater(2 * RangedTargetDistance);
+    }
+
+    [TestCase]
+    public async Task A_skill_plays_a_cast_effect_only_at_the_cast_event_of_the_effect()
+    {
+        var registry = await CreateRegistry();
+        var caster = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 3), CreatePlayerState());
+        var target = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 4), CreatePlayerState());
+        var skill = new SkillEntry
+        {
+            Cast = new SkillCast { Effects = [new CastEffect { At = CastEvent.Begin, EffectId = ArrowHitEffectId }] },
+        };
+
+        await WaitFor(() => caster.IsBodyShown && target.IsBodyShown);
+
+        _renderer.Manager.Stop(caster);
+        _renderer.Manager.Stop(target);
+        await caster.PlaySkill(skill, CastEvent.Begin, target);
+        await WaitFor(() => InstanceCount() > 0);
+
+        AssertThat(InstanceCount()).IsGreater(0);
+
+        _renderer.Manager.Stop(caster);
+        await WaitFor(() => InstanceCount() == 0);
+        await caster.PlaySkill(skill, CastEvent.Hit, target);
+        await caster.PlaySkill(skill, CastEvent.End, target);
+        await WaitForFrames(30);
+
+        AssertThat(InstanceCount()).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_hit_plays_its_ground_effect_at_the_attack_point_and_not_at_the_target()
+    {
+        var registry = await CreateRegistry();
+        var caster = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 3), CreatePlayerState());
+        var target = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 4), CreatePlayerState());
+
+        await WaitFor(() => caster.IsBodyShown && target.IsBodyShown);
+
+        _renderer.Manager.Stop(caster);
+        _renderer.Manager.Stop(target);
+        caster.PlayImpact(new SkillImpact { GroundEffectId = ArrowHitEffectId }, target, MovedPosition);
+        await WaitFor(() => InstanceCount() > 0);
+
+        AssertDrawnAt(_mapGrid.GroundPointAt(MovedPosition));
+        AssertThat(target.Motion.MapPosition.DistanceTo(MovedPosition)).IsGreater(RangedTargetDistance);
+    }
+
+    private static SkillEntry ProjectileSkill(int projectileId, float speed, SkillAreaShape? shape = null)
+    {
+        return new SkillEntry
+        {
+            Target = new SkillTarget { Area = shape is { } areaShape ? new SkillArea { Shape = areaShape } : null },
+            Cast = new SkillCast
+            {
+                Projectile = new CastProjectile { At = CastEvent.Hit, ProjectileId = projectileId, Speed = speed },
+            },
+            Impact = new SkillImpact
+            {
+                Trigger = HitTrigger.Projectile, EffectId = ArrowHitEffectId, TargetDummy = (int)ArrowHitDummy,
+            },
+        };
+    }
+
+    private static async void PlayUntilImpact(Character caster, SkillEntry skill, Character target)
+    {
+        await caster.PlaySkill(skill, CastEvent.Hit, target);
+
+        caster.PlayImpact(skill.Impact, target, target.Motion.MapPosition);
     }
 
     private static ShaderMaterial? FindLight(Character character)
@@ -486,12 +560,13 @@ public class CharacterEffectTests
         _root.AddChild(nameplates);
 
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
-        nameplates.Setup(camera, new InputGate());
+        nameplates.Setup(camera, new InputGate(), new Localizer("en"));
+        _mapGrid = new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64);
 
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
-            await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(),
-            new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64), _renderer);
+            await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), _mapGrid, _renderer,
+            new HitQueue(TimeProvider.System, HitWaitLimit));
     }
 
     private static async Task WaitFor(Func<bool> condition)

@@ -2,6 +2,7 @@ using GdUnit4;
 using Godot;
 using Top.Client.Features.Characters;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI.Localization;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Characters;
@@ -69,7 +70,8 @@ public class NameplateTests
 
         Tree.Root.AddChild(target);
 
-        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false));
+        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false),
+            new Localizer("en"));
 
         Tree.Root.AddChild(nameplate);
 

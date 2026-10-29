@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using Top.Legacy.Text;
 
@@ -77,6 +78,15 @@ namespace Top.Legacy.Protocol.Packets
         public int ReadInt()
         {
             return unchecked((int)ReadUInt());
+        }
+
+        public float ReadFloat()
+        {
+            Require(sizeof(float));
+            var value = BinaryPrimitives.ReadSingleLittleEndian(new ReadOnlySpan<byte>(_packet, _at, sizeof(float)));
+            _at += sizeof(float);
+
+            return value;
         }
 
         public string ReadString()

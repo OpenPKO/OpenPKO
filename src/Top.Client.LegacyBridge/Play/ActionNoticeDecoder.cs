@@ -23,6 +23,7 @@ namespace Top.Client.LegacyBridge.Play
             return ActionNotice.Read(packet) switch
             {
                 MoveNotice notice => DecodeMove(notice.WorldId, notice.Move),
+                SkillSourceNotice notice => DecodeSkillSource(notice),
                 SkillTargetNotice notice => DecodeSkillTarget(notice),
                 LookNotice notice => DecodeLook(notice.WorldId, notice.Look),
                 KitbagNotice notice => new BagChangedEvent(notice.WorldId, BagSyncMapper.ToBagSync(notice.Kitbag)),
@@ -66,12 +67,33 @@ namespace Top.Client.LegacyBridge.Play
                 isMissed: notice.IsMissed,
                 notice.KnockBackPosition is { } knockBackPosition
                     ? MapPointMapper.ToMapPoint(knockBackPosition)
-                    : null);
+                    : null)
+            {
+                FightId = notice.Fire.FightId,
+                SourcePosition = MapPointMapper.ToMapPoint(notice.Fire.SourcePosition),
+            };
+        }
+
+        private static CharacterCastEvent DecodeSkillSource(SkillSourceNotice notice)
+        {
+            var hasTarget = notice.TargetType is SkillSourceNotice.EntityTarget or SkillSourceNotice.PointTarget;
+
+            return new CharacterCastEvent(
+                notice.WorldId,
+                notice.FightId,
+                notice.SkillId,
+                TimeSpan.FromMilliseconds(notice.SkillTime),
+                notice.TargetType == SkillSourceNotice.EntityTarget ? notice.TargetId : null,
+                hasTarget ? MapPointMapper.ToMapPoint(notice.TargetPosition) : null,
+                (FightStates)(ushort)notice.FightState,
+                ChangedAttributesMapper.ToChangedAttributes(notice.Attributes),
+                notice.States.Select(state => new CharacterSkillState(state.Id, state.Level)).ToArray());
         }
 
         private static HitResult ToHitResult(FightResult result)
         {
-            return new HitResult(result.IsDead, ChangedAttributesMapper.ToChangedAttributes(result.Attributes));
+            return new HitResult(result.IsDead, ChangedAttributesMapper.ToChangedAttributes(result.Attributes),
+                result.SkillStates?.States.Select(state => new CharacterSkillState(state.Id, state.Level)).ToArray());
         }
 
         private static IServerEvent? DecodeMove(uint worldId, MoveInfo move)

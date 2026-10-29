@@ -68,7 +68,14 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string SkillPoseHex = Header + SkillPoseAction + SeatFacingEast;
 
+        private const string SkillAction = "02";
+
+        private const string PinnedSkillHex = "0000000F" + "00000001" + SkillAction + "02" + "00" + "0010" +
+            "61470300" + "CE0A0400" + "25450300" + "200A0400" + "00000026" + "B0002F97" + "02002E2F";
+
         private static readonly Point[] PinnedPath = { new Point(224675, 282675), new Point(224475, 282675) };
+
+        private static readonly Point[] PinnedSkillPath = { new Point(214881, 264910), new Point(214309, 264736) };
 
         [Test]
         public void A_move_writes_the_bytes_the_reference_server_accepted()
@@ -89,6 +96,45 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(request.PacketId, Is.EqualTo(1));
             Assert.That(request.ActionType, Is.EqualTo(MoveRequest.Action));
             Assert.That(((MoveRequest)request).Path, Is.EqualTo(PinnedPath));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_writes_the_bytes_the_reference_server_accepted()
+        {
+            var request = new SkillRequest(15, 1, SkillRequest.WalkThenCast, 0, PinnedSkillPath, 38, 0xB0002F97,
+                0x02002E2F);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(PinnedSkillHex)));
+        }
+
+        [Test]
+        public void A_pinned_skill_names_the_path_the_skill_and_the_target()
+        {
+            var packet = new PacketReader(Hex.Bytes(PinnedSkillHex));
+
+            var request = (SkillRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(SkillRequest.Action));
+            Assert.That(request.MoveType, Is.EqualTo(SkillRequest.WalkThenCast));
+            Assert.That(request.FightId, Is.Zero);
+            Assert.That(request.Path, Is.EqualTo(PinnedSkillPath));
+            Assert.That(request.SkillId, Is.EqualTo(38));
+            Assert.That(request.TargetId, Is.EqualTo(0xB0002F97));
+            Assert.That(request.TargetHandle, Is.EqualTo(0x02002E2F));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_that_casts_in_place_has_no_path()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillAction + "01" + "00" + "0000001C" + "00000BC2" +
+                "03000000"));
+
+            var request = (SkillRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.Path, Is.Empty);
+            Assert.That(request.SkillId, Is.EqualTo(28));
             Assert.That(packet.Remaining, Is.Zero);
         }
 

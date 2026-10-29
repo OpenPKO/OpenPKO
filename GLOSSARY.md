@@ -286,3 +286,98 @@ _Avoid_: need (only the legacy name)
 **Server notice**:
 A text that the server sends as it is, not localized: a system message (517) or a notice (860). The client shows it
 as a toast.
+
+## Combat
+
+
+**Monster info window**:
+The window with the stats and the loot of one monster type: the stats of the original, the behaviour rows (attacks on
+sight, attack range, critical rate), up to 15 loot items and the quest loot. The experience and each chance include the
+server rates of the player. Alt + left click on a monster opens it, with no attack. It keeps that monster until the
+player closes it or opens it for another monster.
+_Avoid_: monster info form, mob info
+
+**Attack sign**:
+The mark on the character that the player attacks or casts a skill on: a red crystal over its nameplate and a ring on
+the ground under it. The ring is red on an enemy and blue on an ally. It shows after the click, not on hover. It follows
+the character, and it hides when the attack stops.
+
+**Damage number**:
+The number that shows an HP change of a character when its hit shows. A miss shows the word MISS, and a critical hit
+also shows the word CRITICAL over the target.
+_Avoid_: hit number, floating text
+
+**Attack**:
+The repeated hits with the default skill on one monster, from one click until a stop. The character walks into attack
+range, and the server repeats the hit.
+_Avoid_: trace attack (only the legacy name), auto attack (see skill repeat)
+
+**Attack range**:
+The radius of the character, plus the radius of the target, plus the distance of the skill. The server decides whether
+a target is in attack range.
+
+**Skill**:
+An action that a character or a boat uses on a target, on the ground or on itself. It has a level, and the server
+decides its result.
+_Avoid_: magic, spell
+
+**Default skill**:
+The skill that a click on a monster uses. When the equipment changes, the server makes the active skill of type default
+the default skill.
+_Avoid_: inborn skill (only the legacy enum), normal attack
+
+**Skill state**:
+A timed state on a character that a skill or an item adds. It can stop actions and show an effect and an icon. The
+server sends its level and its time.
+_Avoid_: skill effect, skilleff (only the legacy file name), buff and debuff (only for a helpful or a harmful skill
+state)
+
+**Ground state**:
+A skill state on map cells. It goes to each character on those cells, and stays on that character for a time after the
+character leaves the cells.
+
+**Cast**:
+One use of a skill, from the start of its action to its last impact.
+
+**Hit result**:
+The result of one SKILL_TAR for one target: miss, critical, attributes, death, push back.
+
+**Hit queue**:
+The hit results of one attacker that wait for their hit trigger.
+
+**Hit trigger**:
+The moment that releases the hit queue: the pose start, the `hit` animation event, the pose end or the impact of the
+last projectile. The skill table sets it.
+
+**Armed skill**:
+A skill that the player selected and that waits for a target. The next left click on a valid target, or on the ground
+for an area skill, casts it. It stays armed until its cast starts or the player cancels it. A skill on the caster
+itself, or with no range, is never armed: its cast starts at once.
+_Avoid_: ready skill (only the legacy name), selected skill
+
+**Reach ring**:
+The ring on the ground around the character that shows the attack range of the armed skill. It shows only while a skill
+is armed, not for the default skill.
+_Avoid_: range indicator, range circle
+
+**Area marker**:
+The mark on the ground that shows where an area skill hits: a circle, a square, a line or a fan. It follows the mouse
+pointer, or the target for a skill that hits around its target. The characters in it get the attack tint.
+_Avoid_: AoE indicator, skill area cursor
+
+**Skill repeat**:
+The cast of one skill on the same target or the same ground point again and again, which a Shift + left click starts.
+Any other left click stops it.
+_Avoid_: auto attack (only the legacy name)
+
+**Shortcut bar**:
+The slots that the player fills with skills and items, in two bars: the main bar and the second bar. A key or a click on a
+slot uses its skill or item.
+_Avoid_: fast bar, hotbar
+
+**Main bar**:
+The part of the shortcut bar with two pages of 12 slots. Only one page shows. The F-keys use the page that shows.
+
+**Second bar**:
+The part of the shortcut bar with 12 slots that always show. The number row uses it.
+_Avoid_: top bar (only the legacy name)

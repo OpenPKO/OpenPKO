@@ -211,6 +211,26 @@ public class ProjectileTests
     }
 
     [Test]
+    public void A_projectile_reports_its_impact_once_in_the_step_that_stops_it_before_its_result_ends()
+    {
+        var id = _manager.Start(Projectile(ProjectileMotion.Fly, result: Result(length: 0.25f)),
+            new Vector3(0, 1, 0), new Vector3(1.5f, 1, 0));
+
+        _manager.Step(Step);
+
+        Assert.That(_manager.Impacts, Is.Empty);
+
+        _manager.Step(Step);
+
+        Assert.That(_manager.Impacts, Is.EqualTo(new[] { id }));
+        Assert.That(_manager.Ended, Is.Empty);
+
+        _manager.Step(Step);
+
+        Assert.That(_manager.Impacts, Is.Empty);
+    }
+
+    [Test]
     public void A_projectile_with_no_result_ends_in_the_step_that_stops_it()
     {
         var id = _manager.Start(Projectile(ProjectileMotion.Fly), new Vector3(0, 1, 0), new Vector3(1.5f, 1, 0));
@@ -487,5 +507,21 @@ public class ProjectileTests
         _manager.Step(0.1f);
 
         Assert.That(_manager.Ended, Is.EqualTo(new[] { id }));
+    }
+
+    [Test]
+    public void A_group_reports_its_impact_when_its_last_member_stops()
+    {
+        var members = Enumerable.Range(0, 2).Select(_ => Projectile(ProjectileMotion.Fly, result: Result())).ToArray();
+        var id = _manager.Start(members, ProjectileEmission.Sequence, Vector3.Zero, new Vector3(1.5f, 0, 0));
+
+        _manager.Step(0.1f);
+        _manager.Step(0.1f);
+
+        Assert.That(_manager.Impacts, Is.Empty);
+
+        _manager.Step(0.1f);
+
+        Assert.That(_manager.Impacts, Is.EqualTo(new[] { id }));
     }
 }

@@ -10,6 +10,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             new Dictionary<byte, Func<uint, uint, PacketReader, BeginActionRequest>>
             {
                 [MoveRequest.Action] = MoveRequest.ReadBody,
+                [SkillRequest.Action] = SkillRequest.ReadBody,
                 [ItemThrowRequest.Action] = ItemThrowRequest.ReadBody,
                 [ItemUnfixRequest.Action] = ItemUnfixRequest.ReadBody,
                 [ItemUseRequest.Action] = ItemUseRequest.ReadBody,

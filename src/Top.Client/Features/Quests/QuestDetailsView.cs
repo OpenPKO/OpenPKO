@@ -5,12 +5,10 @@ using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Quests.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI.Localization;
-using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 
@@ -154,7 +152,9 @@ public partial class QuestDetailsView : VBoxContainer
                 row.SetItem(item,
                     item?.Name ?? _localizer.Text("quest.reward.unknown-item", Numbered("id", reward.Value)),
                     _localizer.Text("quest.reward.count", Numbered("count", reward.Count)),
-                    item != null ? ItemTooltipMapper.RarityOf(item, NewBagItem(item, reward.Count)) : null,
+                    item != null
+                        ? ItemTooltipMapper.RarityOf(item, ItemTooltipMapper.CreateBagItem(item, reward.Count))
+                        : null,
                     item != null ? _itemTooltipMapper.GemColorOf(item) : null);
                 break;
             case QuestRewardKind.Money:
@@ -181,19 +181,10 @@ public partial class QuestDetailsView : VBoxContainer
             return;
         }
 
-        var description = _itemTooltipMapper.Map(item, NewBagItem(item, reward.Count), ItemPlace.Bag, _player,
-            DateTimeOffset.UtcNow);
+        var description = _itemTooltipMapper.Map(item, ItemTooltipMapper.CreateBagItem(item, reward.Count),
+            ItemPlace.Bag, _player, DateTimeOffset.UtcNow);
 
         Tooltip.ShowItem(description, [], row.GetGlobalRect());
-    }
-
-    private static BagItem NewBagItem(ItemEntry item, int count)
-    {
-        var durability = (int)(item.Durability?.Max ?? 0f);
-        var energy = (int)(item.Energy?.Max ?? 0f);
-
-        return new BagItem(item.Id, item.RequiredLevel, count, durability, durability, energy, energy, 0,
-            IsValid: true, IsTradable: true, IsLocked: false, 0, 0, 0, new Dictionary<CharacterStat, float>());
     }
 
     private static string FormatAmount(int amount)

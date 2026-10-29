@@ -714,6 +714,19 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void An_enter_map_reply_reports_the_attack_time_of_the_character()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<MapEnteredEvent>().Character.AttackTime,
+                Is.EqualTo(TimeSpan.FromMilliseconds(1800)), "1800 ms in the packet");
+        }
+
+        [Test]
         public void An_enter_map_reply_reports_the_mana_the_job_and_the_experience_of_the_character()
         {
             Subscribe<MapEnteredEvent>();
@@ -1382,6 +1395,36 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_cast_skill_is_sent_as_a_begin_action_skill_that_walks_then_casts_in_whole_centimetres()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CastSkillCommand(1,
+                [new Vector2(2246.75f, 2826.75f), new Vector2(2244.754f, 2826.746f)], 28, CrabWorldId, 67108867));
+
+            var sent = Gate.Sent.Single();
+            var request = (SkillRequest)BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(1));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            Assert.That(request.MoveType, Is.EqualTo(SkillRequest.WalkThenCast));
+            Assert.That(request.FightId, Is.Zero);
+            Assert.That(request.Path, Is.EqualTo(new[] { new Point(224675, 282675), new Point(224475, 282675) }));
+            Assert.That(request.SkillId, Is.EqualTo(28));
+            Assert.That(request.TargetId, Is.EqualTo(CrabWorldId));
+            Assert.That(request.TargetHandle, Is.EqualTo(67108867));
+        }
+
+        [TestCase(1)]
+        [TestCase(33)]
+        public void A_cast_skill_path_needs_2_to_32_points(int pointCount)
+        {
+            var path = Enumerable.Repeat(new Vector2(2246.75f, 2826.75f), pointCount).ToArray();
+
+            Assert.Throws<ArgumentException>(() => _ = new CastSkillCommand(1, path, 28, CrabWorldId, 67108867));
+        }
+
+        [Test]
         public void Begin_actions_count_their_packet_ids_up_from_one_on_each_connection()
         {
             _connection.Connect(Host, Port, true);
@@ -1880,6 +1923,72 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(hit.IsCritical, Is.True);
             Assert.That(hit.IsMissed, Is.False);
             Assert.That(hit.KnockBackPosition, Is.EqualTo(new Vector2(2204.16f, 2780.16f)));
+            Assert.That(hit.FightId, Is.EqualTo(1));
+            Assert.That(hit.SourcePosition, Is.EqualTo(new Vector2(2203.49f, 2778.25f)));
+        }
+
+        [Test]
+        public void A_skill_source_action_reports_the_cast_its_target_and_the_attacker_blocks()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillSource(0, SkillSourceNotice.EntityTarget);
+
+            _connection.Drain();
+
+            var cast = TakeSingle<CharacterCastEvent>();
+            Assert.That(cast.WorldId, Is.EqualTo(PinnedWorldId));
+            Assert.That(cast.FightId, Is.EqualTo(7));
+            Assert.That(cast.SkillId, Is.EqualTo(28));
+            Assert.That(cast.SkillTime, Is.EqualTo(TimeSpan.FromSeconds(1.2)));
+            Assert.That(cast.TargetId, Is.EqualTo(CrabWorldId));
+            Assert.That(cast.TargetPosition, Is.EqualTo(new Vector2(2192.2f, 2767f)));
+            Assert.That(cast.FightState, Is.EqualTo(FightStates.None));
+            Assert.That(cast.Attributes, Is.EqualTo(new ChangedAttributes { Mana = 80 }));
+            Assert.That(cast.SkillStates, Is.EqualTo(new[] { new CharacterSkillState(10, 2) }));
+        }
+
+        [Test]
+        public void A_skill_source_action_on_a_point_has_a_target_position_and_no_target_id()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillSource(0, SkillSourceNotice.PointTarget);
+
+            _connection.Drain();
+
+            var cast = TakeSingle<CharacterCastEvent>();
+            Assert.That(cast.TargetId, Is.Null);
+            Assert.That(cast.TargetPosition, Is.EqualTo(new Vector2(2192.2f, 2767f)));
+        }
+
+        [Test]
+        public void A_skill_source_action_with_no_target_has_no_target_id_and_no_target_position()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillSource(0x0010, 0);
+
+            _connection.Drain();
+
+            var cast = TakeSingle<CharacterCastEvent>();
+            Assert.That(cast.TargetId, Is.Null);
+            Assert.That(cast.TargetPosition, Is.Null);
+            Assert.That(cast.FightState, Is.EqualTo(FightStates.NoTarget));
+        }
+
+        [Test]
+        public void A_skill_source_action_reports_each_bit_of_the_fight_state()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillSource(0x0280, SkillSourceNotice.EntityTarget);
+
+            _connection.Drain();
+
+            var fightState = TakeSingle<CharacterCastEvent>().FightState;
+            Assert.That(fightState, Is.EqualTo(FightStates.Cancel | FightStates.TargetDead));
+            Assert.That(fightState.HasFlag(FightStates.TargetDead), Is.True);
         }
 
         [Test]
@@ -1930,6 +2039,23 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_skill_target_action_passes_on_the_skill_states_of_a_block_that_has_them()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            var source = new FightResult(0, 3, [],
+                new SkillStateSync(500, [new SkillState(10, 2, 3000, 400), new SkillState(11, 1, 0, 400)]));
+            ReceiveSkillTarget(0, null, source);
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.Target.SkillStates, Is.Null);
+            Assert.That(hit.Source!.SkillStates,
+                Is.EqualTo(new[] { new CharacterSkillState(10, 2), new CharacterSkillState(11, 1) }));
+        }
+
+        [Test]
         public void A_failed_action_reports_the_character_the_action_and_the_reason()
         {
             Subscribe<ActionFailedEvent>();
@@ -1948,6 +2074,9 @@ namespace Top.Client.LegacyBridge.Tests
         [TestCase(1, ActionFailureReason.AlreadyActing)]
         [TestCase(2, ActionFailureReason.BadPath)]
         [TestCase(3, ActionFailureReason.CannotMove)]
+        [TestCase(4, ActionFailureReason.NoSkill)]
+        [TestCase(5, ActionFailureReason.NoTarget)]
+        [TestCase(7, ActionFailureReason.SkillMismatch)]
         public void A_failed_action_reports_each_reason_an_action_is_refused(byte packetReason,
             ActionFailureReason expected)
         {
@@ -1973,6 +2102,55 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_drop_rate_request_is_sent_with_no_payload()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RequestDropRateCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestDropRate));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void An_experience_rate_request_is_sent_with_no_payload()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RequestExperienceRateCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestExperienceRate));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_drop_rate_reply_reports_the_rate()
+        {
+            Subscribe<DropRateReportedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.RequestDropRateReply, Pack(packet => new RateReply(2.05f).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<DropRateReportedEvent>().Rate, Is.EqualTo(2.05f));
+        }
+
+        [Test]
+        public void An_experience_rate_reply_reports_the_rate()
+        {
+            Subscribe<ExperienceRateReportedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.RequestExperienceRateReply,
+                Pack(packet => new RateReply(1.5f).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ExperienceRateReportedEvent>().Rate, Is.EqualTo(1.5f));
+        }
+
+        [Test]
         public void An_enter_map_reply_reports_the_own_boats_and_the_main_character()
         {
             Subscribe<MapEnteredEvent>();
@@ -1992,6 +2170,47 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(boat.Health, Is.EqualTo(900));
             Assert.That(boat.ShipLook!.ShipId, Is.EqualTo(1));
             Assert.That(boat.ShipLook.EngineId, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void An_enter_map_reply_reports_the_default_skill_and_the_handle_of_the_character()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply().Write(packet)));
+
+            _connection.Drain();
+
+            var entered = TakeSingle<MapEnteredEvent>();
+            Assert.That(entered.DefaultSkillId, Is.EqualTo(28));
+            Assert.That(entered.Character.Handle, Is.EqualTo(33566253));
+        }
+
+        [Test]
+        public void A_skill_bag_sync_reports_the_new_default_skill()
+        {
+            Subscribe<DefaultSkillChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SkillBagSync,
+                Pack(packet => new SkillBagSync(4, 25, 1, Array.Empty<SkillSlot>()).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<DefaultSkillChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(4));
+            Assert.That(changed.SkillId, Is.EqualTo(25));
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_handle_of_the_character()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.Handle, Is.EqualTo(67108867));
         }
 
         [Test]
@@ -2460,6 +2679,20 @@ namespace Top.Client.LegacyBridge.Tests
 
             Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
                 Is.EqualTo(new ChangedAttributes { MoveSpeed = 6f }), "600 cm/s in the packet");
+        }
+
+        [Test]
+        public void An_attack_speed_sync_reports_the_time_of_one_attack()
+        {
+            Subscribe<CharacterAttributesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAttributeSync(TaskSync, new CharacterAttribute(CharacterAttribute.AttackSpeed, 1250));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+                Is.EqualTo(new ChangedAttributes { AttackTime = TimeSpan.FromMilliseconds(1250) }),
+                "1250 ms in the packet");
         }
 
         [TestCase(0, AttributeChangeReason.Initial)]
@@ -3718,6 +3951,15 @@ namespace Top.Client.LegacyBridge.Tests
                     knockBackPosition, source).Write(packet)));
         }
 
+        private void ReceiveSkillSource(int fightState, byte targetType)
+        {
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new SkillSourceNotice(PinnedWorldId, 42, 7, 90, (short)fightState, 1, 28, 1200,
+                    targetType, targetType == SkillSourceNotice.EntityTarget ? CrabWorldId : 0,
+                    new Point(219220, 276700), 0, [new CharacterAttribute(CharacterAttribute.Mana, 80)],
+                    [new SkillStateLevel(10, 2)]).Write(packet)));
+        }
+
         private void ReceiveAttributeSync(byte syncType, params CharacterAttribute[] attributes)
         {
             Gate.Listener.OnReceived(Opcode.AttributeSync,
@@ -3836,6 +4078,7 @@ namespace Top.Client.LegacyBridge.Tests
                 new CharacterAttribute(CharacterAttribute.Level, 15),
                 new CharacterAttribute(CharacterAttribute.Health, 120),
                 new CharacterAttribute(CharacterAttribute.MaxHealth, 300),
+                new CharacterAttribute(CharacterAttribute.AttackSpeed, 1800),
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 480)
             };
             var shortcuts = Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();

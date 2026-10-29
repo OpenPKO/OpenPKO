@@ -27,7 +27,7 @@ namespace Top.Conversion.Pipeline.Tables
 
         private const int NoDummy = -1;
 
-        private const int FirstProjectileSkyEffect = 1000;
+        public const int FirstProjectileSkyEffect = 1000;
 
         private const int SkyEffectRangeLength = 1000;
 

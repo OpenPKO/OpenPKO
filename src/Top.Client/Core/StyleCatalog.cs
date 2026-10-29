@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Top.Client.Features.Boats;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -52,6 +53,7 @@ public static class StyleCatalog
         HudTipStyle.Build,
         HudFrameBackgroundStyle.Build,
         HudBarStyle.Build,
+        BossPanelStyle.Build,
         PortraitRingStyle.Build,
         LevelHexagonStyle.Build,
         FairyOrbStyle.Build,
@@ -91,6 +93,7 @@ public static class StyleCatalog
         MapWindowStyle.Build,
         NpcListWindowStyle.Build,
         NpcListRowStyle.Build,
+        MonsterInfoWindowStyle.Build,
         MapMarkerStyle.Build,
         GameMenuStyle.Build,
         FpsLabelStyle.Build,

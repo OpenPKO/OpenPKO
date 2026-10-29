@@ -1,3 +1,5 @@
+using System;
+
 namespace Top.Client.Messages.Play.Data
 {
     public record ChangedAttributes
@@ -23,5 +25,7 @@ namespace Top.Client.Messages.Play.Data
         public long? Gold { get; init; }
 
         public float? MoveSpeed { get; init; }
+
+        public TimeSpan? AttackTime { get; init; }
     }
 }

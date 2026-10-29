@@ -10,6 +10,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             new Dictionary<byte, Func<uint, uint, PacketReader, ActionNotice>>
             {
                 [MoveNotice.Action] = MoveNotice.ReadBody,
+                [SkillSourceNotice.Action] = SkillSourceNotice.ReadBody,
                 [SkillTargetNotice.Action] = SkillTargetNotice.ReadBody,
                 [LookNotice.Action] = LookNotice.ReadBody,
                 [KitbagNotice.Action] = KitbagNotice.ReadBody,

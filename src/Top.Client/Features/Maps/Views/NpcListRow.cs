@@ -19,7 +19,7 @@ public partial class NpcListRow : Button
 
     [Export] public Label CoordinatesLabel { get; set; } = null!;
 
-    public Vector2 Point { get; private set; }
+    public MapListRow Row { get; private set; }
 
     public void ShowNpc(MapListRow row)
     {
@@ -40,7 +40,7 @@ public partial class NpcListRow : Button
 
     private void ShowRow(MapListRow row)
     {
-        Point = row.Position;
+        Row = row;
         TitleLabel.Text = row.Title;
         DetailLabel.Text = row.Detail;
         DetailLabel.Visible = row.Detail.Length > 0;

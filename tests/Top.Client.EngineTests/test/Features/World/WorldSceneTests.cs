@@ -9,6 +9,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
@@ -21,10 +22,12 @@ using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts;
+using Top.Contracts.Tables.Rigs;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.World;
@@ -63,6 +66,42 @@ public class WorldSceneTests
 
     private const string StrangerName = "Drifter";
 
+    private const uint BanditId = 31;
+
+    private const int BanditTypeId = 93;
+
+    private const int BanditHandle = 7;
+
+    private const uint RaiderId = 32;
+
+    private const int RaiderHandle = 8;
+
+    private const int SwampChampionTypeId = 707;
+
+    private const uint NearBossId = 33;
+
+    private const int NearBossHandle = 9;
+
+    private const uint FarBossId = 34;
+
+    private const int FarBossHandle = 10;
+
+    private const int BareHandSkillId = 25;
+
+    private const int FightId = 1;
+
+    private const int WaitingAction = 1;
+
+    private const int FightWaitingAction = 4;
+
+    private const double SwingTimeTolerance = 0.1;
+
+    private const float BareHandSkillDistance = 1f;
+
+    private const float ServerStepLength = 1.5f;
+
+    private const float PathCellSize = 0.5f;
+
     private const string RestAction = "rest";
 
     private const string MoveAction = "move";
@@ -83,17 +122,25 @@ public class WorldSceneTests
 
     private const int SceneChangeFrames = 2;
 
+    private const int HoverFrames = 3;
+
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
     private static readonly System.Numerics.Vector2 SameMapPosition = new System.Numerics.Vector2(2350f, 2950f);
 
     private static readonly System.Numerics.Vector2 OtherMapPosition = new System.Numerics.Vector2(60f, 2900f);
 
+    private static readonly int[] BareHandActions = [7, 8, 9];
+
+    private static readonly TimeSpan AttackTime = TimeSpan.FromMilliseconds(1000);
+
     private SceneTree _tree = null!;
 
     private Node _runnerScene = null!;
 
     private FakeServerConnection _connection = null!;
+
+    private WorldCursorService _cursorService = null!;
 
     [BeforeTest]
     public void StartFromEmptyScene()
@@ -294,7 +341,536 @@ public class WorldSceneTests
         AssertThat(character.Position.Y).IsEqualApprox(50f, 0.001f);
     }
 
-    private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed)
+    [TestCase]
+    public async Task Click_on_a_live_monster_sends_the_attack_and_swings_until_the_kill_shows_at_a_hit_event()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var banditPosition = StartPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var bandit = world.Player!.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = banditPosition, Handle = BanditHandle, OwnerId = 0,
+        };
+        var startedActions = new List<StartedAction>();
+
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Player.AnimationEvent += (action, name) =>
+        {
+            if (name == AnimationEvent.Begin)
+            {
+                startedActions.Add(new StartedAction(action, AnimationClock.Now));
+            }
+        };
+
+        var clickPoint = world.Camera.UnprojectPosition(banditCharacter.GlobalPosition
+                                                        + (Vector3.Up * banditCharacter.Entry.Size.Height * 0.5f));
+
+        ClickMouse(world, clickPoint, isPressed: true);
+        ClickMouse(world, clickPoint, isPressed: false);
+
+        await WaitForFrames(SceneChangeFrames);
+
+        var attack = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(attack.SkillId).IsEqual(BareHandSkillId);
+        AssertThat(attack.TargetId).IsEqual(BanditId);
+        AssertThat(attack.TargetHandle).IsEqual(BanditHandle);
+        AssertThat(attack.Path[0]).IsEqual(StartPosition);
+        AssertThat(System.Numerics.Vector2.Distance(attack.Path[^1], banditPosition)).IsLess(PathCellSize);
+        AssertThat(world.Player.Motion.IsMoving).IsFalse();
+        AssertThat(world.PlayerAttack.Target).IsSame(banditCharacter);
+        AssertThat(BareHandActions).Contains(startedActions[^1].Action);
+
+        await WaitUntil(() => startedActions.Count(started => BareHandActions.Contains(started.Action)) >= 2);
+
+        var swings = startedActions.Where(started => BareHandActions.Contains(started.Action)).ToList();
+
+        AssertThat(swings[1].Seconds - swings[0].Seconds).IsBetween(AttackTime.TotalSeconds - SwingTimeTolerance,
+            AttackTime.TotalSeconds + SwingTimeTolerance);
+
+        var health = banditCharacter.State.Health;
+        var isKillSent = false;
+        var healthAtKeyFrame = -1;
+
+        world.Player.AnimationEvent += (_, name) =>
+        {
+            if (name == AnimationEvent.Hit && isKillSent && healthAtKeyFrame < 0)
+            {
+                healthAtKeyFrame = banditCharacter.State.Health;
+            }
+        };
+
+        isKillSent = true;
+        _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, 1, BareHandSkillId, AttackTime, null, null,
+            FightStates.TargetDead, new ChangedAttributes(), []));
+
+        AssertThat(banditCharacter.IsDead).IsFalse();
+
+        await WaitUntil(() => world.PlayerAttack.Target == null);
+
+        AssertThat(healthAtKeyFrame).IsEqual(health);
+        AssertThat(banditCharacter.State.Health).IsEqual(0);
+        AssertThat(banditCharacter.IsDead).IsTrue();
+        AssertThat(new[] { WaitingAction, FightWaitingAction }).Contains(startedActions[^1].Action);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task Click_on_a_far_monster_walks_into_range_swings_and_sends_again_after_the_server_arrive()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var banditPosition = StartPosition + new System.Numerics.Vector2(6f, 0f);
+        var bandit = world.Player!.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = banditPosition, Handle = BanditHandle, OwnerId = 0,
+        };
+        var startedActions = new List<StartedAction>();
+
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Player.AnimationEvent += (action, name) =>
+        {
+            if (name == AnimationEvent.Begin)
+            {
+                startedActions.Add(new StartedAction(action, AnimationClock.Now));
+            }
+        };
+
+        var clickPoint = world.Camera.UnprojectPosition(banditCharacter.GlobalPosition
+                                                        + (Vector3.Up * banditCharacter.Entry.Size.Height * 0.5f));
+
+        ClickMouse(world, clickPoint, isPressed: true);
+        ClickMouse(world, clickPoint, isPressed: false);
+
+        await WaitForFrames(SceneChangeFrames);
+
+        var attack = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(attack.Path[0]).IsEqual(StartPosition);
+        AssertThat(System.Numerics.Vector2.Distance(attack.Path[^1], banditPosition)).IsLess(PathCellSize);
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => !world.Player.Motion.IsMoving
+                              && BareHandActions.Contains(startedActions.LastOrDefault()?.Action ?? 0));
+
+        var stopPoint = world.Player.Motion.MapPosition;
+        var range = world.Player.Entry.Size.Radius + banditCharacter.Entry.Size.Radius + BareHandSkillDistance;
+        var stopDistance = stopPoint.DistanceTo(new Vector2(banditPosition.X, banditPosition.Y));
+
+        AssertThat(stopDistance).IsLess(range);
+        AssertThat(stopDistance).IsGreater(range - ServerStepLength);
+        AssertThat(BareHandActions).Contains(startedActions[^1].Action);
+
+        var serverStop = new System.Numerics.Vector2(stopPoint.X, stopPoint.Y);
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, serverStop], MoveStates.Arrive,
+            null));
+
+        await WaitUntil(() => _connection.Sent.OfType<CastSkillCommand>().Count() >= 2);
+
+        var attackAgain = _connection.Sent.OfType<CastSkillCommand>().Last();
+
+        AssertThat(attackAgain.Path[0]).IsEqual(serverStop);
+        AssertThat(attackAgain.TargetId).IsEqual(BanditId);
+        AssertThat(world.PlayerAttack.Target).IsSame(banditCharacter);
+    }
+
+    [TestCase]
+    public async Task A_kill_that_comes_during_the_walk_into_range_shows_at_the_hit_event_of_the_first_swing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var banditPosition = StartPosition + new System.Numerics.Vector2(6f, 0f);
+        var bandit = world.Player!.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = banditPosition, Handle = BanditHandle, OwnerId = 0,
+        };
+        var swingCount = 0;
+
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        var health = banditCharacter.State.Health;
+        var healthAtHitEvent = -1;
+
+        world.Player.AnimationEvent += (action, name) =>
+        {
+            if (name == AnimationEvent.Begin && BareHandActions.Contains(action))
+            {
+                swingCount++;
+            }
+            else if (name == AnimationEvent.Hit && healthAtHitEvent < 0)
+            {
+                healthAtHitEvent = banditCharacter.State.Health;
+            }
+        };
+
+        var clickPoint = world.Camera.UnprojectPosition(banditCharacter.GlobalPosition
+                                                        + (Vector3.Up * banditCharacter.Entry.Size.Height * 0.5f));
+
+        ClickMouse(world, clickPoint, isPressed: true);
+        ClickMouse(world, clickPoint, isPressed: false);
+
+        var range = world.Player.Entry.Size.Radius + banditCharacter.Entry.Size.Radius + BareHandSkillDistance;
+        var banditMapPosition = new Vector2(banditPosition.X, banditPosition.Y);
+
+        await WaitUntil(() => world.Player.Motion.MapPosition.DistanceTo(banditMapPosition) < range + 1f);
+
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+        AssertThat(swingCount).IsEqual(0);
+
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, BanditId,
+            banditPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, null, null,
+            FightStates.TargetDead, new ChangedAttributes(), []));
+
+        await WaitUntil(() => world.PlayerAttack.Target == null);
+
+        AssertThat(swingCount).IsEqual(1);
+        AssertThat(healthAtHitEvent).IsEqual(health);
+        AssertThat(banditCharacter.IsDead).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_monster_attack_on_the_main_character_changes_the_hp_at_the_hit_event_of_the_monster_swing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var bandit = world.Player!.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = StartPosition + new System.Numerics.Vector2(1.5f, 0f), Handle = BanditHandle, OwnerId = 0,
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        var health = world.Player.State.Health;
+        var healthAtHitEvent = -1;
+        var hitEventFrame = 0UL;
+        var swingActions = new List<int>();
+
+        banditCharacter.AnimationEvent += (action, name) =>
+        {
+            if (name == AnimationEvent.Begin && BareHandActions.Contains(action))
+            {
+                swingActions.Add(action);
+            }
+            else if (name == AnimationEvent.Hit && healthAtHitEvent < 0)
+            {
+                healthAtHitEvent = world.Player.State.Health;
+                hitEventFrame = Engine.GetProcessFrames();
+            }
+        };
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
+            StartPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(StartPlayerId, BanditId, BareHandSkillId,
+            new HitResult(IsDead: false, new ChangedAttributes { Health = health - 30 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Player.State.Health).IsEqual(health);
+
+        await WaitUntil(() => world.Player.State.Health != health);
+
+        AssertThat(swingActions).IsNotEmpty();
+        AssertThat(healthAtHitEvent).IsEqual(health);
+        AssertThat(Engine.GetProcessFrames() - hitEventFrame).IsLessEqual(1UL);
+        AssertThat(world.Player.State.Health).IsEqual(health - 30);
+    }
+
+    [TestCase]
+    public async Task A_kill_by_another_player_after_its_walk_into_range_shows_at_the_hit_event_of_its_swing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var banditPosition = StartPosition + new System.Numerics.Vector2(0f, 4f);
+        var strangerStop = banditPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = banditPosition + new System.Numerics.Vector2(3f, 0f),
+        };
+        var bandit = world.Player.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = banditPosition, Handle = BanditHandle, OwnerId = 0,
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var strangerCharacter = world.CharacterRegistry.Find(StrangerId)!;
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && strangerCharacter.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        var isDeadAtHitEvent = (bool?)null;
+
+        strangerCharacter.AnimationEvent += (_, name) =>
+        {
+            if (name == AnimationEvent.Hit && isDeadAtHitEvent == null)
+            {
+                isDeadAtHitEvent = banditCharacter.IsDead;
+            }
+        };
+
+        _connection.Publish(new CharacterMovedEvent(StrangerId, [stranger.Position, strangerStop], MoveStates.InRange,
+            null));
+        _connection.Publish(new CharacterCastEvent(StrangerId, FightId, BareHandSkillId, AttackTime, BanditId,
+            banditPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(BanditId, StrangerId, BareHandSkillId,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+        _connection.Publish(new CharacterCastEvent(StrangerId, FightId, BareHandSkillId, AttackTime, null, null,
+            FightStates.TargetDead, new ChangedAttributes(), []));
+
+        await WaitUntil(() => banditCharacter.IsDead);
+
+        AssertThat(isDeadAtHitEvent).IsEqual(false);
+        AssertThat(banditCharacter.IsDead).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_hit_on_a_target_out_of_view_is_ignored_also_when_it_kills_the_main_character()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var health = world.Player!.State.Health;
+
+        _connection.Publish(new CharacterHitEvent(StrangerId, StartPlayerId, BareHandSkillId,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }),
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), isCritical: false, isMissed: false,
+            knockBackPosition: null));
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Player.IsDead).IsFalse();
+        AssertThat(world.Player.State.Health).IsEqual(health);
+    }
+
+    [TestCase]
+    public async Task The_nameplate_follows_the_pointer_out_of_a_fight_and_stays_on_the_attacked_monster_in_a_fight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var raider = AddMonster(world, RaiderId, RaiderHandle, "Raider",
+            StartPosition + new System.Numerics.Vector2(-1f, 2f));
+
+        await WaitUntil(() => bandit.IsBodyShown && raider.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        await MoveMouse(world, PointAt(world, bandit));
+
+        AssertThat(bandit.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(raider.Nameplate.NameLabel.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, raider));
+
+        AssertThat(bandit.Nameplate.NameLabel.Visible).IsFalse();
+        AssertThat(raider.Nameplate.NameLabel.Visible).IsTrue();
+
+        await MoveMouse(world, (PointAt(world, world.Player!) * 2f) - PointAt(world, bandit));
+
+        AssertThat(raider.Nameplate.NameLabel.Visible).IsFalse();
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        await MoveMouse(world, PointAt(world, raider));
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+        AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.GlobalPosition).IsEqual(bandit.GlobalPosition);
+        AssertThat(bandit.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(raider.Nameplate.NameLabel.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Boss_panel_shows_the_attacked_boss_before_the_nearest_boss_and_no_regular_monster()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(-1f, 2f));
+        var panel = world.Hud.BossPanel;
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        await MoveMouse(world, PointAt(world, bandit));
+
+        AssertThat(panel.Visible).IsFalse();
+        AssertThat(bandit.Nameplate.NameLabel.Text).IsEqual($"LV {bandit.State.Level} Bandit");
+
+        var nearBoss = AddMonster(world, NearBossId, NearBossHandle, "Near Champion",
+            StartPosition + new System.Numerics.Vector2(0.5f, 0.8f), SwampChampionTypeId);
+        var farBoss = AddMonster(world, FarBossId, FarBossHandle, "Far Champion",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f), SwampChampionTypeId);
+
+        AssertThat(panel.Visible).IsTrue();
+        AssertThat(panel.NameLabel.Text).IsEqual("Near Champion");
+
+        await WaitUntil(() => nearBoss.IsBodyShown && farBoss.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ClickMouse(world, PointAt(world, farBoss), isPressed: true);
+        ClickMouse(world, PointAt(world, farBoss), isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(farBoss);
+        AssertThat(panel.NameLabel.Text).IsEqual("Far Champion");
+
+        farBoss.Die();
+
+        AssertThat(panel.NameLabel.Text).IsEqual("Near Champion");
+
+        nearBoss.Die();
+
+        AssertThat(panel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Another_player_under_the_pointer_shows_its_nameplate_and_no_boss_panel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var state = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = StartPosition + new System.Numerics.Vector2(1.5f, 0f),
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(state, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, stranger));
+
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(stranger.Nameplate.BarGroup.Visible).IsTrue();
+        AssertThat(world.Hud.BossPanel.Visible).IsFalse();
+
+        await MoveMouse(world, (PointAt(world, world.Player) * 2f) - PointAt(world, stranger));
+
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_monster_opens_its_info_with_the_server_rates_and_does_not_attack()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var raider = AddMonster(world, RaiderId, RaiderHandle, "Raider",
+            StartPosition + new System.Numerics.Vector2(-1f, 2f));
+        var window = world.Hud.MonsterInfoWindow;
+
+        await WaitUntil(() => bandit.IsBodyShown && raider.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, bandit));
+
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Alt, Pressed = true });
+        await WaitForFrames(1);
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Search);
+
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Alt, Pressed = false });
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true, isAltPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false, isAltPressed: true);
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(window.Visible).IsTrue();
+        AssertThat(window.Title).IsEqual("Bandit");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<RequestDropRateCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<RequestExperienceRateCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(window.LootCells.GetChildCount()).IsEqual(8);
+        AssertThat(FirstChanceText(window)).IsEqual("72.46%");
+
+        _connection.Publish(new DropRateReportedEvent(2f));
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(FirstChanceText(window)).IsEqual("100.00%");
+
+        await MoveMouse(world, PointAt(world, raider));
+
+        AssertThat(window.Title).IsEqual("Bandit");
+    }
+
+    private static string FirstChanceText(MonsterInfoWindow window)
+    {
+        return window.LootCells.GetChild(0).GetChild<Label>(1).Text;
+    }
+
+    private static Vector2 PointAt(WorldScene world, Character character)
+    {
+        return world.Camera.UnprojectPosition(character.GlobalPosition
+                                              + (Vector3.Up * character.Entry.Size.Height * 0.5f));
+    }
+
+    private async Task MoveMouse(WorldScene world, Vector2 position)
+    {
+        var screenPosition = world.GetViewport().GetScreenTransform() * position;
+
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = screenPosition, GlobalPosition = screenPosition });
+
+        await WaitForFrames(HoverFrames);
+    }
+
+    private Character AddMonster(WorldScene world, uint worldId, int handle, string name,
+        System.Numerics.Vector2 position, int typeId = BanditTypeId)
+    {
+        var monster = world.Player!.State with
+        {
+            WorldId = worldId, ControlType = CharacterControlType.Monster, TypeId = typeId, Name = name,
+            Position = position, Handle = handle, OwnerId = 0,
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(monster, SeeType.New, null));
+
+        return world.CharacterRegistry.Find(worldId)!;
+    }
+
+    private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed, bool isAltPressed = false)
     {
         if (isPressed)
         {
@@ -307,7 +883,8 @@ public class WorldSceneTests
 
         world.PlayerController._UnhandledInput(new InputEventMouseButton
         {
-            ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position
+            ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position,
+            AltPressed = isAltPressed
         });
     }
 
@@ -477,24 +1054,26 @@ public class WorldSceneTests
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
-            PlayerName);
+            PlayerName) { AttackTime = AttackTime };
         var boat = new CharacterState(boatId, CharacterControlType.Player, Ship01TypeId, BoatName, position, 0, 0, 0, 0,
             string.Empty, string.Empty, 0, 1, 2400, 2400, 900, 900, 0, 0, 0, 0, 0, 4.8f, null,
             new ShipLook(ShipId, BowPartId, 0), playerId, PlayerName);
 
         return new MapEnteredEvent(mapName, EnterType.Edge, player, new BagSync(null, []), isBagLocked: false, [],
-            [boat], mainCharacterId);
+            [boat], mainCharacterId) { DefaultSkillId = BareHandSkillId };
     }
 
     private async Task<WorldScene> EnterWorld(MapEnteredEvent entered)
     {
+        _cursorService = new WorldCursorService(new CursorSkin());
+
         var session = new Session
         {
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
         var router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
-            TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
+            TestContent.ServerContent, _cursorService, new Localizer("en"),
             new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
         router.GoToWorld(new WorldPayload(entered));
@@ -544,4 +1123,6 @@ public class WorldSceneTests
             await _tree.ToSignal(_tree, SceneTree.SignalName.ProcessFrame);
         }
     }
+
+    private record StartedAction(int Action, double Seconds);
 }

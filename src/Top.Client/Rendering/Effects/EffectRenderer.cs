@@ -42,7 +42,7 @@ public partial class EffectRenderer : Node3D
 
     private readonly HashSet<int> _missingProjectileGroupIds = [];
 
-    private readonly Dictionary<int, TaskCompletionSource> _endWaits = [];
+    private readonly Dictionary<int, TaskCompletionSource> _impactWaits = [];
 
     private readonly List<Decal> _decalViews = [];
 
@@ -178,6 +178,11 @@ public partial class EffectRenderer : Node3D
             followedTarget, speed, distance, fanAngle));
     }
 
+    public void ShowDamageNumber(string texture, int? amount, Vector3 position, TimeSpan delay)
+    {
+        StartInTree(() => Manager.StartDamageNumber(texture, amount, ToLocal(position), (float)delay.TotalSeconds));
+    }
+
     private int? StartInTree(Func<int> start)
     {
         if (!IsInsideTree())
@@ -190,11 +195,11 @@ public partial class EffectRenderer : Node3D
         return start();
     }
 
-    public Task WaitForEnd(int id)
+    public Task WaitForImpact(int id)
     {
         var wait = new TaskCompletionSource();
 
-        _endWaits[id] = wait;
+        _impactWaits[id] = wait;
 
         return wait.Task;
     }
@@ -227,10 +232,7 @@ public partial class EffectRenderer : Node3D
 
         foreach (var id in Manager.Ended)
         {
-            if (_endWaits.Remove(id, out var wait))
-            {
-                wait.SetResult();
-            }
+            EndImpactWait(id);
         }
 
         var started = Stopwatch.GetTimestamp();
@@ -238,6 +240,11 @@ public partial class EffectRenderer : Node3D
         Manager.Step((float)delta);
 
         SimulationTime = Stopwatch.GetElapsedTime(started);
+
+        foreach (var id in Manager.Impacts)
+        {
+            EndImpactWait(id);
+        }
 
         foreach (var hit in Manager.Hits)
         {
@@ -478,6 +485,14 @@ public partial class EffectRenderer : Node3D
         }
 
         return new ProjectileDefinition(entry.Motion, entry.Speed, modelEffects, particleEffects, result);
+    }
+
+    private void EndImpactWait(int id)
+    {
+        if (_impactWaits.Remove(id, out var wait))
+        {
+            wait.SetResult();
+        }
     }
 
     private async void StartHitEffect(HitEffectEvent hit)

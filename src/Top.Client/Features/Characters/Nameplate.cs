@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Characters;
 
@@ -17,7 +19,11 @@ public partial class Nameplate : Control
 
     private const int LowerLevelDifference = -6;
 
+    private const string LevelKey = "hud.level";
+
     private static readonly StringName FontColorName = "font_color";
+
+    private Localizer _localizer = null!;
 
     private Node3D _target = null!;
 
@@ -77,8 +83,9 @@ public partial class Nameplate : Control
 
     private bool IsBoat => _character.ShipLook != null;
 
-    public void Setup(Node3D target, float height, CharacterState character, NameplateRule rule)
+    public void Setup(Node3D target, float height, CharacterState character, NameplateRule rule, Localizer localizer)
     {
+        _localizer = localizer;
         _target = target;
         _headOffset = Vector3.Up * height;
         _rule = rule;
@@ -106,7 +113,7 @@ public partial class Nameplate : Control
         _healthRatio = maxHealth > 0 ? (float)health / maxHealth : 0f;
 
         // TODO: an NPC shows its function after its name, on the name line, when the client has it.
-        NameLabel.Text = IsBoat ? character.OwnerName : character.Name;
+        UpdateNameText();
         NameLabel.ThemeTypeVariation = IsBoat ? NameplateStyle.BoatOwnerText : NameplateStyle.Text;
         GuildLabel.Text = character.GuildName;
         BoatNameLabel.Text = character.Name;
@@ -116,6 +123,15 @@ public partial class Nameplate : Control
         BoatBar.Ratio = _healthRatio;
 
         ShowRelation();
+    }
+
+    public void UpdateNameText()
+    {
+        var name = IsBoat ? _character.OwnerName : _character.Name;
+
+        NameLabel.Text = _character.ControlType == CharacterControlType.Monster
+            ? $"{_localizer.Text(LevelKey, new Dictionary<string, object> { ["level"] = _character.Level })} {name}"
+            : name;
     }
 
     public void ChangeRule(NameplateRule rule)

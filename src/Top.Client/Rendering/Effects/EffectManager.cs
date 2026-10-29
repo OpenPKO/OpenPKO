@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Top.Contracts.Assets.Effects;
 using Top.Contracts.Tables.Effects;
 
 namespace Top.Client.Rendering.Effects;
@@ -34,6 +35,8 @@ public class EffectManager : IDisposable
     private readonly List<HitEffectEvent> _hits = [];
 
     private readonly List<int> _ended = [];
+
+    private readonly List<int> _impacts = [];
 
     private readonly List<StripPlayback> _strips = [];
 
@@ -79,6 +82,8 @@ public class EffectManager : IDisposable
     public IReadOnlyList<HitEffectEvent> Hits => _hits;
 
     public IReadOnlyList<int> Ended => _ended;
+
+    public IReadOnlyList<int> Impacts => _impacts;
 
     public IReadOnlyList<StripPlayback> Strips => _strips;
 
@@ -130,6 +135,14 @@ public class EffectManager : IDisposable
     {
         return Add(new ProjectilePlayback(projectiles, emission, start, target, speed, distance, fanAngle, _random,
             _findBatch), start, followedTarget);
+    }
+
+    public int StartDamageNumber(string texture, int? amount, Vector3 position, float delay)
+    {
+        var key = new DrawKey(BuiltInMesh.RectPlane, texture, BlendClass.Normal, Billboard: true,
+            BaseMaterial3D.TextureFilterEnum.Linear, DepthTest: false);
+
+        return Add(new DamageNumberPlayback(FindBatch(key), amount, delay), new Transform3D(Basis.Identity, position));
     }
 
     public bool TryGetEmitter(int id, out Transform3D emitter)
@@ -216,6 +229,7 @@ public class EffectManager : IDisposable
         _strips.Clear();
         _decals.Clear();
         _ended.Clear();
+        _impacts.Clear();
         _delta = delta;
         _board = new Basis(Camera.X, -Camera.Z, Camera.Y);
         _workers.Run(_followed.Count, _readFollowed);
@@ -228,6 +242,12 @@ public class EffectManager : IDisposable
             _effects[i].Playback.MoveHits(_hits);
             _effects[i].Playback.AddShownStrips(_strips);
             _effects[i].Playback.AddShownDecals(_decals);
+
+            if (_effects[i] is { Projectile.HasLanded: true, HasLanded: false })
+            {
+                _effects[i].HasLanded = true;
+                _impacts.Add(_effects[i].Id);
+            }
 
             if (_effects[i].IsEnded)
             {
@@ -489,6 +509,7 @@ public class EffectManager : IDisposable
         public bool Loops;
         public Transform3D Emitter;
         public bool IsEnded;
+        public bool HasLanded;
         public FollowedReads? Followed;
         public FollowMode Follow;
         public int DummyIndex;

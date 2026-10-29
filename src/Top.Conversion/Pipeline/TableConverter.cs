@@ -92,7 +92,9 @@ namespace Top.Conversion.Pipeline
                 new EffectTableUnit(tables, settings.Source),
                 new RefineEffectTableUnit(tables, settings),
                 projectiles,
-                new ProjectileGroupTableUnit(tables, projectiles)
+                new ProjectileGroupTableUnit(tables, projectiles),
+                new SkillTableUnit(tables),
+                new SkillStateTableUnit(tables)
             ];
         }
     }

@@ -26,6 +26,9 @@ public partial class NpcListWindow : WindowFrame
     [Signal]
     public delegate void MapClickedEventHandler(Vector2 mapPoint);
 
+    [Signal]
+    public delegate void MonsterInfoRequestedEventHandler(int monsterId);
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button NpcsTab { get; set; } = null!;
@@ -128,11 +131,23 @@ public partial class NpcListWindow : WindowFrame
             MapWindowStyle.SelectLevelColorName(Nameplate.SelectLevelColor(monster.Level - _playerLevel)));
     }
 
+    private void PressRow(MapListRow row)
+    {
+        if (row.Monster is { } monster && Input.IsKeyPressed(Key.Alt))
+        {
+            EmitSignal(SignalName.MonsterInfoRequested, monster.Id);
+        }
+        else
+        {
+            EmitSignal(SignalName.MapClicked, row.Position);
+        }
+    }
+
     private NpcListRow AddRow()
     {
         var row = RowScene.Instantiate<NpcListRow>();
 
-        row.Pressed += () => EmitSignal(SignalName.MapClicked, row.Point);
+        row.Pressed += () => PressRow(row.Row);
         Rows.AddChild(row);
 
         return row;

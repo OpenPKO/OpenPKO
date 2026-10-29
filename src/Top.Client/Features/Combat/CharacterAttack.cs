@@ -1,0 +1,313 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Top.Client.Features.Characters;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Messages.Play.Events;
+using Top.Contracts.Tables.Skills;
+using Top.Logging;
+using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
+
+namespace Top.Client.Features.Combat;
+
+public partial class CharacterAttack : Node
+{
+    private const FightStates StartingStates = FightStates.Stop;
+
+    private static readonly Dictionary<string, PoseMoment> PoseMoments = new Dictionary<string, PoseMoment>
+    {
+        [RigAnimationEvent.Begin] = new PoseMoment(HitTrigger.Begin, CastEvent.Begin),
+        [RigAnimationEvent.Hit] = new PoseMoment(HitTrigger.Hit, CastEvent.Hit),
+        [RigAnimationEvent.End] = new PoseMoment(HitTrigger.End, CastEvent.End),
+    };
+
+    private Character _character = null!;
+
+    private HitQueue _hitQueue = null!;
+
+    private Character? _target;
+
+    private Vector2? _attackPoint;
+
+    private TimeSpan? _skillTime;
+
+    private bool _isServerEnded;
+
+    private bool _hasSwung;
+
+    private SwingPhase _phase;
+
+    private int _action;
+
+    private int _nextActionIndex;
+
+    public SkillEntry? Skill { get; private set; }
+
+    public int? FightId { get; private set; }
+
+    public bool IsRunning => Skill != null;
+
+    public bool IsFinishing { get; private set; }
+
+    public static CharacterAttack Create(Character character, HitQueue hitQueue)
+    {
+        var attack = new CharacterAttack
+        {
+            Name = nameof(CharacterAttack),
+            _character = character,
+            _hitQueue = hitQueue,
+        };
+
+        attack.SetProcess(false);
+        character.AnimationEvent += attack.FollowPose;
+
+        return attack;
+    }
+
+    public override void _ExitTree()
+    {
+        End();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Skill is not { } skill)
+        {
+            return;
+        }
+
+        if (_character.IsDead)
+        {
+            End();
+
+            return;
+        }
+
+        var target = FindShownTarget();
+        var isTurning = _character.Motion.IsTurning;
+
+        if (skill.Target.Distance > 0 && !_character.IsBoat && target != _character
+            && (target?.Motion.MapPosition ?? _attackPoint) is { } facePoint)
+        {
+            _character.Motion.FaceToward(facePoint);
+        }
+
+        var isFinishing = IsFinishing || (_isServerEnded && _hasSwung);
+        var isSwingDue = !isFinishing || _hitQueue.CountWaiting(_character.State.WorldId) > 0;
+
+        if (!isSwingDue && _phase != SwingPhase.Playing)
+        {
+            End();
+        }
+        else if (isSwingDue && _phase == SwingPhase.None && !_character.Motion.IsMoving && !isTurning)
+        {
+            Swing(MeasureSkillTime());
+        }
+    }
+
+    public void Start(SkillEntry skill, Character? target, TimeSpan? skillTime = null)
+    {
+        End();
+
+        Skill = skill;
+        _target = target;
+        _skillTime = skillTime;
+
+        _hitQueue.Open(_character.State.WorldId, skill.Id, skill.Impact.Trigger, skill.Cast.Repeats);
+        SetProcess(true);
+    }
+
+    public void ChangeFight(int fightId, Vector2? attackPoint)
+    {
+        if (!IsRunning)
+        {
+            return;
+        }
+
+        FightId = fightId;
+        _attackPoint = attackPoint ?? _attackPoint;
+        _hitQueue.SetFight(_character.State.WorldId, fightId);
+    }
+
+    public void Follow(CharacterCastEvent cast, SkillEntry? skill, Character? target)
+    {
+        var attackPoint = cast.TargetPosition is { } point ? new Vector2(point.X, point.Y) : (Vector2?)null;
+
+        if (IsRunning && FightId == cast.FightId)
+        {
+            _skillTime = cast.SkillTime;
+            _isServerEnded |= cast.FightState != FightStates.None;
+            ChangeFight(cast.FightId, attackPoint);
+
+            return;
+        }
+
+        if ((cast.FightState & ~StartingStates) != 0)
+        {
+            return;
+        }
+
+        if (skill == null)
+        {
+            Log.Warning($"the attack of {_character.State.Name} ({cast.WorldId}) does not show, because the skill "
+                        + $"table has no skill {cast.SkillId}");
+
+            return;
+        }
+
+        Start(skill, target, cast.SkillTime);
+        ChangeFight(cast.FightId, attackPoint);
+        _isServerEnded = cast.FightState != FightStates.None;
+    }
+
+    public void Finish()
+    {
+        IsFinishing = true;
+    }
+
+    public void End()
+    {
+        if (!IsRunning)
+        {
+            return;
+        }
+
+        Skill = null;
+        FightId = null;
+        _target = null;
+        _attackPoint = null;
+        _skillTime = null;
+        _isServerEnded = false;
+        _hasSwung = false;
+        _phase = SwingPhase.None;
+        _nextActionIndex = 0;
+        IsFinishing = false;
+
+        SetProcess(false);
+        _hitQueue.Close(_character.State.WorldId);
+        _character.EndSwing();
+    }
+
+    private TimeSpan MeasureSkillTime()
+    {
+        return _skillTime ?? _character.State.AttackTime;
+    }
+
+    private Character? FindShownTarget()
+    {
+        return _target is { } target && IsInstanceValid(target) && target.IsInsideTree() ? target : null;
+    }
+
+    private Vector2 FindAttackPoint(Character target)
+    {
+        return _attackPoint ?? target.Motion.MapPosition;
+    }
+
+    private void Swing(TimeSpan time)
+    {
+        var skill = Skill!;
+        var actionIds = skill.Cast.ActionIds;
+
+        _phase = SwingPhase.Ended;
+        _hasSwung = true;
+
+        if (actionIds.Length == 0)
+        {
+            return;
+        }
+
+        _action = actionIds.Length == 1 ? actionIds[0]
+            : skill.Cast.PicksRandomAction ? actionIds[Random.Shared.Next(actionIds.Length)]
+            : actionIds[_nextActionIndex++ % actionIds.Length];
+
+        _character.Swing(_action, skill.Cast.Repeats && actionIds.Length == 1 ? PlayMode.Loop : PlayMode.Once, time);
+    }
+
+    private void FollowPose(int action, string name)
+    {
+        if (Skill is not { } skill || _phase == SwingPhase.None)
+        {
+            return;
+        }
+
+        var attackerId = _character.State.WorldId;
+
+        if (action != _action)
+        {
+            if (name == RigAnimationEvent.Begin)
+            {
+                _phase = SwingPhase.None;
+                _hitQueue.StopPose(attackerId);
+            }
+
+            return;
+        }
+
+        if (!PoseMoments.TryGetValue(name, out var moment))
+        {
+            return;
+        }
+
+        var target = FindShownTarget();
+
+        if (moment.Trigger == HitTrigger.Begin)
+        {
+            _phase = SwingPhase.Playing;
+            _hitQueue.StartPose(attackerId, _character.CountHitEvents(action));
+        }
+
+        if (_hitQueue.Reach(attackerId, moment.Trigger) && target != null)
+        {
+            _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
+        }
+
+        if (target != null)
+        {
+            PlayCast(skill, moment.CastEvent, target);
+        }
+
+        if (moment.Trigger != HitTrigger.End)
+        {
+            return;
+        }
+
+        _phase = SwingPhase.Ended;
+
+        var isFinishing = IsFinishing || _isServerEnded;
+
+        if (isFinishing && (!skill.Cast.Repeats || _hitQueue.CountWaiting(attackerId) == 0))
+        {
+            End();
+        }
+        else if (skill.Cast is { Repeats: true, ActionIds.Length: > 1 })
+        {
+            Swing(_hitQueue.FindLoopTime(attackerId, MeasureSkillTime()));
+        }
+    }
+
+    private async void PlayCast(SkillEntry skill, CastEvent castEvent, Character target)
+    {
+        await _character.PlaySkill(skill, castEvent, target);
+
+        if (skill.Cast.Projectile?.At != castEvent || skill.Impact.Trigger != HitTrigger.Projectile)
+        {
+            return;
+        }
+
+        _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
+
+        if (Skill == skill)
+        {
+            _hitQueue.Reach(_character.State.WorldId, HitTrigger.Projectile);
+        }
+    }
+
+    private record PoseMoment(HitTrigger Trigger, CastEvent CastEvent);
+
+    private enum SwingPhase
+    {
+        None,
+        Playing,
+        Ended,
+    }
+}

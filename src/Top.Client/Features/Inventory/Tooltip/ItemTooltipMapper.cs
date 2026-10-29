@@ -238,6 +238,20 @@ public class ItemTooltipMapper(
             Expiry: ExpiryOf(instance.Expiration, now));
     }
 
+    public ItemDescription Map(ItemEntry item, CharacterState wearer, DateTimeOffset now)
+    {
+        return Map(item, CreateBagItem(item, 1), ItemPlace.Bag, wearer, now) with { Rarity = null, Stack = null };
+    }
+
+    public static BagItem CreateBagItem(ItemEntry item, int count)
+    {
+        var durability = (int)(item.Durability?.Max ?? 0f);
+        var energy = (int)(item.Energy?.Max ?? 0f);
+
+        return new BagItem(item.Id, item.RequiredLevel, count, durability, durability, energy, energy, 0,
+            IsValid: true, IsTradable: true, IsLocked: false, 0, 0, 0, new Dictionary<CharacterStat, float>());
+    }
+
     public static LocalizedText SlotNameOf(EquipmentSlot slot)
     {
         return ApparelSlotNames.TryGetValue(slot, out var apparelName)

@@ -7,12 +7,15 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.EngineTests.Test.Features.Maps;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.SceneObjects;
 using Top.Client.Features.Poses;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
+using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.World;
@@ -33,6 +36,8 @@ public class PostureObjectPickerTests
     private const int Passability = 353;
 
     private const int CastleWall = 529;
+
+    private static readonly TimeSpan HitWaitLimit = TimeSpan.FromSeconds(1.5);
 
     private static readonly string[] PostureModels = ["models/scene/yyyy001.glb", "models/scene/yyyy002.glb"];
 
@@ -67,8 +72,8 @@ public class PostureObjectPickerTests
         var loader = await LoadPostureObjects(mapGrid, 2);
         var picker = new PostureObjectPicker(loader, await CreateCharacterPicker(mapGrid));
 
-        var bench = picker.Pick(_camera, AimAt(mapGrid, 4f, 8f));
-        var wall = picker.Pick(_camera, AimAt(mapGrid, 12f, 8f));
+        var bench = picker.Pick(PickRay.From(_camera, AimAt(mapGrid, 4f, 8f)));
+        var wall = picker.Pick(PickRay.From(_camera, AimAt(mapGrid, 12f, 8f)));
 
         AssertThat(bench?.Entry.Posture).IsEqual(PostureKind.Sit);
         AssertThat(bench?.Placement.Yaw).IsEqual(90f);
@@ -83,7 +88,7 @@ public class PostureObjectPickerTests
         var loader = await LoadPostureObjects(mapGrid, 1);
         var picker = new PostureObjectPicker(loader, await CreateCharacterPicker(mapGrid));
 
-        AssertThat(picker.Pick(_camera, AimAt(mapGrid, 8f, 8f))).IsNotNull();
+        AssertThat(picker.Pick(PickRay.From(_camera, AimAt(mapGrid, 8f, 8f)))).IsNotNull();
     }
 
     [TestCase]
@@ -117,8 +122,8 @@ public class PostureObjectPickerTests
         var loader = await LoadPostureObjects(mapGrid, 1);
         var picker = new PostureObjectPicker(loader, await CreateCharacterPicker(mapGrid));
 
-        AssertThat(picker.Pick(_camera, AimAt(mapGrid, 4f, 4f))).IsNull();
-        AssertThat(picker.Pick(_camera, AimAt(mapGrid, 12f, 4f))).IsNull();
+        AssertThat(picker.Pick(PickRay.From(_camera, AimAt(mapGrid, 4f, 4f)))).IsNull();
+        AssertThat(picker.Pick(PickRay.From(_camera, AimAt(mapGrid, 12f, 4f)))).IsNull();
         AssertThat(loader.PostureObjects.Select(placed => placed.Placement.Id)).ContainsExactly(Bench);
     }
 
@@ -132,14 +137,40 @@ public class PostureObjectPickerTests
         var picker = new PostureObjectPicker(loader, new CharacterPicker(registry, PlayerWorldId));
         var aim = AimAt(mapGrid, 8f, 8f);
 
-        AssertThat(picker.Pick(_camera, aim)).IsNotNull();
+        AssertThat(picker.Pick(PickRay.From(_camera, aim))).IsNotNull();
 
         var stranger = registry.Add(CreatePlayerState(StrangerWorldId, new System.Numerics.Vector2(8f, 8.5f)), player);
 
         await WaitFor(() => stranger.IsBodyShown);
 
-        AssertThat(new CharacterPicker(registry, PlayerWorldId).Pick(_camera, aim)).IsSame(stranger);
-        AssertThat(picker.Pick(_camera, aim)).IsNull();
+        AssertThat(new CharacterPicker(registry, PlayerWorldId).Pick(PickRay.From(_camera, aim))).IsSame(stranger);
+        AssertThat(picker.Pick(PickRay.From(_camera, aim))).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_character_is_picked_with_the_pointer_near_its_side_and_not_far_from_it()
+    {
+        var mapGrid = WrittenMap.Read(CreateMap());
+        var registry = await CreateRegistry(mapGrid);
+        var player = CreatePlayerState(PlayerWorldId, new System.Numerics.Vector2(2f, 2f));
+        var stranger = registry.Add(CreatePlayerState(StrangerWorldId, new System.Numerics.Vector2(8f, 8f)), player);
+        var picker = new CharacterPicker(registry, PlayerWorldId);
+
+        await WaitFor(() => stranger.IsBodyShown);
+
+        var radius = Mathf.Max(stranger.Entry.Size.Radius, 0.4f);
+
+        AssertThat(picker.Pick(PickRay.From(_camera, AimBeside(stranger, radius + 0.2f)))).IsSame(stranger);
+        AssertThat(picker.Pick(PickRay.From(_camera, AimBeside(stranger, radius + 0.5f)))).IsNull();
+    }
+
+    private Vector2 AimBeside(Character character, float distance)
+    {
+        var target = character.GlobalPosition + (Vector3.Up * character.Entry.Size.Height * 0.5f);
+
+        _camera.LookAtFromPosition(target + CameraOffset, target);
+
+        return _camera.UnprojectPosition(target + (Vector3.Right * distance));
     }
 
     private Vector2 AimAt(MapGrid mapGrid, float mapX, float mapY)
@@ -203,13 +234,14 @@ public class PostureObjectPickerTests
 
         _root.AddChild(nameplates);
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
-        nameplates.Setup(_camera, new InputGate());
+        nameplates.Setup(_camera, new InputGate(), new Localizer("en"));
         effectRenderer.Setup(content.TextureCache, content.ModelFactory, content.EffectLibrary, tables);
         _root.AddChild(effectRenderer);
 
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
-            await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), mapGrid, effectRenderer);
+            await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), mapGrid, effectRenderer,
+            new HitQueue(TimeProvider.System, HitWaitLimit));
     }
 
     private static CharacterState CreatePlayerState(uint worldId, System.Numerics.Vector2 position)

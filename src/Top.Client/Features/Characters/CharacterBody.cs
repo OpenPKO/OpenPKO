@@ -98,6 +98,10 @@ public class CharacterBody
 
     private static readonly StringName UvScrollStart = "uv_scroll_start";
 
+    private static readonly StringName Highlight = "highlight";
+
+    private static readonly Vector3 HighlightBrightness = new Vector3(0.3f, 0.3f, 0.3f);
+
     private static readonly StringName[] RigidRows = ["rigid_row0", "rigid_row1", "rigid_row2"];
 
     private static readonly Dictionary<int, uint> LeftHandBackDummies = new Dictionary<int, uint>
@@ -185,6 +189,8 @@ public class CharacterBody
     private bool _isFight = true;
 
     private bool _isLoadPending;
+
+    private bool _isHighlighted;
 
     private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
         CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
@@ -297,9 +303,15 @@ public class CharacterBody
         return _rigEntry?.FindClip(action, Stance) != null;
     }
 
-    public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f)
+    public int CountEvents(int action, string name)
     {
-        _playing = new Playing(action, mode, speed);
+        return _rigEntry?.FindAction(action, Stance)?.Events?.Count(animationEvent => animationEvent.Name == name)
+               ?? 0;
+    }
+
+    public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f)
+    {
+        _playing = new Playing(action, mode, speed, duration);
 
         if (_rigEntry == null || _playback == null)
         {
@@ -316,13 +328,36 @@ public class CharacterBody
             return;
         }
 
-        if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed)) is { } played)
+        if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed, duration)) is { } played)
         {
-            _playback.Play(row, played, mode == PlayMode.Loop, blend, speed, mode == PlayMode.LastFrame);
+            _playback.Play(row, played, mode == PlayMode.Loop, blend, ToSpeed(played, speed, duration),
+                mode == PlayMode.LastFrame);
         }
     }
 
     public IEnumerable<uint> DummyIds => (_playback?.DummyIds ?? []).Concat(_rigidDummies.Keys);
+
+    public IEnumerable<GeometryInstance3D> ListMeshes()
+    {
+        return Root.FindChildren("*", nameof(GeometryInstance3D), owned: false).Cast<GeometryInstance3D>();
+    }
+
+    public void SetHighlighted(bool isHighlighted)
+    {
+        _isHighlighted = isHighlighted;
+
+        ShowHighlight();
+    }
+
+    private void ShowHighlight()
+    {
+        var highlight = _isHighlighted ? HighlightBrightness : Vector3.Zero;
+
+        foreach (var mesh in ListMeshes())
+        {
+            mesh.SetInstanceShaderParameter(Highlight, highlight);
+        }
+    }
 
     public Transform3D? GetDummyTransform(uint dummyId)
     {
@@ -528,7 +563,12 @@ public class CharacterBody
 
         if (_playing is { } playing)
         {
-            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed);
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration);
+        }
+
+        if (_isHighlighted)
+        {
+            ShowHighlight();
         }
 
         Shown?.Invoke();
@@ -550,6 +590,11 @@ public class CharacterBody
             {
                 _playback.Continue(played.Action, played.Clip);
             }
+        }
+
+        if (_isHighlighted)
+        {
+            ShowHighlight();
         }
 
         LookShown?.Invoke();
@@ -917,7 +962,12 @@ public class CharacterBody
         return null;
     }
 
-    private BakedClip? PlayAnimation(RigClip clip, float blend, float speed)
+    private static float ToSpeed(BakedClip clip, float speed, float duration)
+    {
+        return duration > 0f ? clip.Length / duration : speed;
+    }
+
+    private BakedClip? PlayAnimation(RigClip clip, float blend, float speed, float duration)
     {
         if (_playback?.AnimationPlayer is not { } player)
         {
@@ -933,9 +983,11 @@ public class CharacterBody
             return null;
         }
 
-        player.Play(animation, blend, speed);
+        var played = new BakedClip(0, 1, (float)player.GetAnimation(animation).Length);
 
-        return new BakedClip(0, 1, (float)player.GetAnimation(animation).Length);
+        player.Play(animation, blend, ToSpeed(played, speed, duration));
+
+        return played;
     }
 
     private int GetDefaultItemAt(int slot)
@@ -1242,7 +1294,7 @@ public class CharacterBody
 
         if (_playing is { } playing)
         {
-            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed);
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration);
         }
     }
 
@@ -1337,7 +1389,7 @@ public class CharacterBody
 
     private record PlayedClip(RigAction Action, BakedClip Clip);
 
-    private record Playing(int Action, PlayMode Mode, float Speed);
+    private record Playing(int Action, PlayMode Mode, float Speed, float Duration);
 
     private record Attachment(uint CharacterDummy, uint ItemDummy);
 

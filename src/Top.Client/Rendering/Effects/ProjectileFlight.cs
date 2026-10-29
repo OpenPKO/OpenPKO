@@ -120,6 +120,8 @@ public class ProjectileFlight
         _basis = Orient(_direction);
     }
 
+    public bool IsFlying => _state == FlightState.Flying;
+
     private readonly record struct FlightStep(float Delta, Basis Board, IRandomSource Random, ITerrain? Terrain);
 
     private enum FlightState

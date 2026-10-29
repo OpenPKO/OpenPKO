@@ -21,6 +21,8 @@ namespace Top.Conversion.Pipeline
     {
         private const string NoModule = "0";
 
+        private const int NoSound = -1;
+
         private static readonly IReadOnlyCollection<int> NoBodyTypes = Array.Empty<int>();
 
         private static readonly EquipmentSlot[] PartSlots =
@@ -56,6 +58,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<MagicSingleInfoRecord>> _projectiles;
         private readonly Lazy<Table<MagicGroupInfoRecord>> _projectileGroups;
         private readonly Lazy<Table<SkillInfoRecord>> _skills;
+        private readonly Lazy<Table<SkillEffectRecord>> _skillStates;
         private readonly Lazy<AnimLightTable> _lightAnimations;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
@@ -91,6 +94,7 @@ namespace Top.Conversion.Pipeline
             _projectileGroups = Deferred(() =>
                 ReadTable<MagicGroupInfoRecord>(settings.Source.Table("magicgroupinfo.txt")));
             _skills = Deferred(() => ReadTable<SkillInfoRecord>(settings.Source.Table("skillinfo.txt")));
+            _skillStates = Deferred(() => ReadTable<SkillEffectRecord>(settings.Source.Table("skilleff.txt")));
             _lightAnimations = Deferred(() => Read(settings.Source.LightAnimations, AnimLightTable.Read));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
@@ -108,7 +112,8 @@ namespace Top.Conversion.Pipeline
             Table<ItemRefineEffectInfoRecord> refineEffects = null, ItemLitTable itemLights = null,
             Table<MagicSingleInfoRecord> projectiles = null, Table<MagicGroupInfoRecord> projectileGroups = null,
             Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null,
-            Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null)
+            Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null,
+            Table<SkillEffectRecord> skillStates = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -137,6 +142,7 @@ namespace Top.Conversion.Pipeline
             _projectiles = Ready(projectiles);
             _projectileGroups = Ready(projectileGroups);
             _skills = Ready(skills);
+            _skillStates = Ready(skillStates);
             _lightAnimations = Ready(lightAnimations);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
@@ -193,7 +199,16 @@ namespace Top.Conversion.Pipeline
 
         public Table<SkillInfoRecord> Skills => _skills.Value;
 
+        public Table<SkillEffectRecord> SkillStates => _skillStates.Value;
+
         public AnimLightTable LightAnimations => _lightAnimations.Value;
+
+        public string FindSoundPath(int soundId)
+        {
+            return soundId != NoSound && Music != null && Music.TryGetById(soundId, out var sound)
+                ? sound.Name
+                : null;
+        }
 
         public IReadOnlyList<CharacterInfoRecord> CharactersOn(int model)
         {

@@ -191,7 +191,8 @@ public class ThemeSwitchTests
 
         Tree.Root.AddChild(target);
 
-        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false));
+        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false),
+            new Localizer("en"));
 
         Tree.Root.AddChild(nameplate);
 

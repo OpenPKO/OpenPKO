@@ -99,6 +99,10 @@ namespace Top.Client.Messages.Play.Data
 
         public int Side { get; init; }
 
+        public int Handle { get; init; }
+
+        public TimeSpan AttackTime { get; init; }
+
         public bool IsResting { get; init; }
 
         public CharacterPosture? Posture { get; init; }

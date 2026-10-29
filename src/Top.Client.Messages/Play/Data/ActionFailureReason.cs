@@ -6,5 +6,8 @@ namespace Top.Client.Messages.Play.Data
         AlreadyActing = 1,
         BadPath = 2,
         CannotMove = 3,
+        NoSkill = 4,
+        NoTarget = 5,
+        SkillMismatch = 7,
     }
 }

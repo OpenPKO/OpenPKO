@@ -31,6 +31,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `kick <name>`                      | kick the party member with that name. Fails when another member leads         |
 | `say <text...>`                    | say the rest of the line in local chat, also a GM command                     |
 | `use <bag slot> [timeout]`         | use or equip the item in the bag slot. Bag slots start at 0                   |
+| `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
+| `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
 | `quit`                             | close the connection and end the run                                          |
 
 Rules:
@@ -55,6 +57,15 @@ Rules:
     them.
   - The server sends no reply to a consumable used less than 200 ms after any other consumable on the server. `use`
     then fails at its time limit.
+- Combat
+  - `attack` sends one skill action with a path from the own position to the actor, as the original client does
+    when the actor is in range. The server walks into range and repeats the hit. The step does not send again, so a
+    monster that runs out of range (fight stop TargetOut) fails it. Run `attack` again.
+  - The skill is the default skill of the last map entry or skill bag sync.
+  - `wait-hit` takes the first hit after the previous `wait-event` or `wait-hit`, as `wait-event` does. `attack` uses
+    up the hit that kills, so after a one-hit kill `wait-hit` on that actor waits for its time limit.
+  - A name is one word. A step cannot name an actor with a space in its name, such as `Forest Spirit`.
+  - `&summon` in a town gives no monster. Teleport out of town first.
 - Party: `leave` and `kick` use the member list of the last `PartyChangedEvent`. `kick` sends the member's world id
   from that list.
 - File mode run: the client checks all lines before it connects. Each step prints `line <n>: <step>: done, <result>` or

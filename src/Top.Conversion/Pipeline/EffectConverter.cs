@@ -36,7 +36,11 @@ namespace Top.Conversion.Pipeline
 
         private const string EffectMeshPattern = "*.lgo";
 
-        public static readonly IReadOnlyList<string> SystemTextures = ["sel1.tga"];
+        public static readonly IReadOnlyList<string> SystemTextures =
+        [
+            "sel1.tga", "subblood.tga", "subblood2.tga", "addblood.tga", "addblood2.tga", "submiss.tga",
+            "submiss2.tga",
+        ];
 
         private readonly Dictionary<string, string> _textures = new Dictionary<string, string>(
             StringComparer.OrdinalIgnoreCase);

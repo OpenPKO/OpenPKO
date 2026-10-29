@@ -6,6 +6,7 @@ using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
 using Top.Client.Messages;
+using Top.Client.Rendering.Effects;
 using Top.Client.Tools;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
@@ -64,7 +65,7 @@ public class SceneRouter(
     {
         GoTo<WorldScene>(WorldScenePath,
             scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer,
-                settings));
+                settings, new SharedRandomSource()));
     }
 
     public void LeaveServer()

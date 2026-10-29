@@ -221,12 +221,13 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(_log.Warnings, Has.Some.Contains("no source file for icon n0010"));
         }
 
-        [Test]
-        public void A_system_model_converts_with_no_lit_subset()
+        [TestCase("target.lgo")]
+        [TestCase("targeta.lgo")]
+        public void A_system_model_converts_with_no_lit_subset(string fileName)
         {
-            _client.AddModel("item", "lgo/01010021.lgo", "target.lgo");
+            _client.AddModel("item", "lgo/01010021.lgo", fileName);
 
-            var result = Converter().ConvertAll().Single(unit => unit.Name == "target.lgo");
+            var result = Converter().ConvertAll().Single(unit => unit.Name == fileName);
 
             using var stream = File.OpenRead(result.Artifacts.Single().ModelPath);
             var document = GltfReader.Read(stream).Document;

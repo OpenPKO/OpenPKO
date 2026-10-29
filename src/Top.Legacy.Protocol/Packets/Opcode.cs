@@ -42,6 +42,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort EndAction = ToGame + 7;
         public const ushort NotiAction = ToClient + 8;
         public const ushort AttributeSync = ToClient + 9;
+        public const ushort SkillBagSync = ToClient + 10;
         public const ushort FailedAction = ToClient + 20;
         public const ushort PreMoveTime = ToClient + 36;
         public const ushort DieReturn = ToGame + 10;
@@ -78,6 +79,11 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort PartyRefuse = ToGroup + 3;
         public const ushort PartyLeave = ToGroup + 4;
         public const ushort PartyKick = ToGroup + 5;
+
+        public const ushort RequestDropRate = RoleToGame + 56;
+        public const ushort RequestDropRateReply = ToClient + 123;
+        public const ushort RequestExperienceRate = RoleToGame + 57;
+        public const ushort RequestExperienceRateReply = ToClient + 124;
 
         public const ushort Say = ToGame + 1;
         public const ushort SystemInfo = ToClient + 17;

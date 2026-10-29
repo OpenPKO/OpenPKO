@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
@@ -16,6 +17,7 @@ using Top.Contracts.Tables.Effects;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using Top.Logging;
 using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
 
@@ -45,9 +47,25 @@ public partial class Character : Node3D, IFollowedObject
 
     private const float RangedTargetDistance = 5;
 
+    private const float IncomingProjectileHeight = 0.5f;
+
     private const int LowHpDummy = 4;
 
     private const int NoDurability = 0;
+
+    private const float DeathTransitionDelay = 2f;
+
+    private const float LegacyFramesPerSecond = 30f;
+
+    private const float FadeOutPerFrame = 0.03f;
+
+    private const float FastRiseMetersPerFrame = 0.25f;
+
+    private const int BossHealthThreshold = 40_000;
+
+    private static readonly NodePath TransparencyPath = "transparency";
+
+    private static readonly NodePath HeightPath = "position:y";
 
     private static readonly int[] EffectSlots =
     [
@@ -103,6 +121,10 @@ public partial class Character : Node3D, IFollowedObject
 
     private bool _isInFight = true;
 
+    private bool _isDeathEffectPlayed;
+
+    private CharacterState _state = null!;
+
     private PlayRequest? _playing;
 
     [Signal]
@@ -114,11 +136,23 @@ public partial class Character : Node3D, IFollowedObject
     [Signal]
     public delegate void LookShownEventHandler();
 
-    public CharacterState State { get; private set; } = null!;
+    public event Action<Character>? StateChanged;
+
+    public CharacterState State
+    {
+        get => _state;
+        private set
+        {
+            _state = value;
+            StateChanged?.Invoke(this);
+        }
+    }
 
     public CharacterEntry Entry { get; private set; } = null!;
 
     public CharacterMotion Motion { get; private set; } = null!;
+
+    public CharacterAttack Attack { get; private set; } = null!;
 
     public Nameplate Nameplate { get; private set; } = null!;
 
@@ -130,10 +164,14 @@ public partial class Character : Node3D, IFollowedObject
 
     public bool IsDead => State.IsDead;
 
+    // TODO: read a boss flag or a boss table when the server has one; until then the table HP marks a boss.
+    public bool IsBoss => Entry.ControlType == ControlType.Monster && Entry.Level > 0 &&
+                          Entry.Stats.Hp >= BossHealthThreshold;
+
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
         GemTable gemTable, ShipTable shipTable, ShipPartTable shipPartTable, MapGrid mapGrid,
-        NameplateLayer nameplates, EffectRenderer effectRenderer, CharacterState player)
+        NameplateLayer nameplates, EffectRenderer effectRenderer, HitQueue hitQueue, CharacterState player)
     {
         var character = new Character
         {
@@ -159,9 +197,18 @@ public partial class Character : Node3D, IFollowedObject
             character.EmitSignal(SignalName.AnimationEvent, action, name);
         character._body.AnimationEvent += (action, name) =>
         {
-            if (character.IsDead && action == DieAction && name == RigAnimationEvent.End)
+            if (!character.IsDead || action != DieAction)
             {
-                character.Play(FallDownAction, PlayMode.Once);
+                return;
+            }
+
+            if (name == RigAnimationEvent.Death)
+            {
+                character.PlayDeathEffect();
+            }
+            else if (name == RigAnimationEvent.End)
+            {
+                character.FallDown();
             }
         };
         character._body.AnimationEvent += (_, name) => character.PlayAnimationEventEffects(name);
@@ -171,6 +218,9 @@ public partial class Character : Node3D, IFollowedObject
 
         character.Motion = CharacterMotion.Create(character, mapGrid);
         character.AddChild(character.Motion);
+
+        character.Attack = CharacterAttack.Create(character, hitQueue);
+        character.AddChild(character.Attack);
 
         character._body.Shown += character.ShowNameplate;
         character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
@@ -310,10 +360,43 @@ public partial class Character : Node3D, IFollowedObject
         State = State with { LifeState = CharacterLifeState.Dying };
 
         Motion.Stop();
-        Play(_body.CanPlay(DieAction) ? DieAction : FallDownAction, PlayMode.Once);
+
+        if (!_body.CanPlay(DieAction))
+        {
+            PlayDeathEffect();
+            FallDown();
+
+            return;
+        }
+
+        // TODO: Play the death sound (sounds.deathPath) with the die pose, once the client plays sounds.
+        Play(DieAction, PlayMode.Once);
+
+        if (_body.CountEvents(SelectPose(DieAction), RigAnimationEvent.Death) == 0)
+        {
+            PlayDeathEffect();
+        }
     }
 
-    // TODO: Switch the weapons to the hands when an attack starts, also in a safe zone (STAttack in the reference).
+    public void Swing(int action, PlayMode mode, TimeSpan time)
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        _body.SwitchStance(true);
+        Play(action, mode, Motion.Crossfade, duration: (float)time.TotalSeconds);
+    }
+
+    public void EndSwing()
+    {
+        if (!Motion.IsMoving)
+        {
+            PlayAction(WaitingAction, PlayMode.Loop, Motion.Crossfade);
+        }
+    }
+
     // TODO: Keep the weapons on the back while the character rides a mount out of a player killing zone.
     public void CheckFightZone()
     {
@@ -332,7 +415,7 @@ public partial class Character : Node3D, IFollowedObject
 
         if (_playing is { } playing && SelectPose(playing.Action) != playedPose)
         {
-            Play(playing.Action, playing.Mode, playing.Blend, playing.Speed);
+            Play(playing.Action, playing.Mode, playing.Blend, playing.Speed, playing.Duration);
         }
     }
 
@@ -360,24 +443,87 @@ public partial class Character : Node3D, IFollowedObject
         return _handItems[(int)slot];
     }
 
-    public async void PlaySkill(AttackEffect attack, Character target)
+    public int CountHitEvents(int action)
     {
-        foreach (var action in attack.ActionEffects)
+        return _body.CountEvents(SelectPose(action), RigAnimationEvent.Hit);
+    }
+
+    // TODO: Play the cast sounds (cast.sounds) at their events, once the client plays sounds.
+    public async Task PlaySkill(SkillEntry skill, CastEvent castEvent, Character target)
+    {
+        foreach (var effect in skill.Cast.Effects)
         {
-            _ = PlayEffect(action.EffectId, ToDummyNumber(action.Dummy), loops: null);
+            if (effect.At == castEvent)
+            {
+                _ = PlayCastEffect(effect);
+            }
         }
 
-        if (attack.Projectile is { } projectile
-            && await StartProjectile(projectile, attack.TargetDummy, target) is { } projectileId)
+        if (skill.Cast.Projectile is { } projectile && projectile.At == castEvent
+                                                    && await StartProjectile(projectile, skill, target,
+                                                        FindProjectileStart(projectile),
+                                                        FindProjectileEnd(skill.Target.Area?.Shape,
+                                                            skill.Impact.TargetDummy, target)) is { } projectileId)
         {
-            await _effectRenderer.WaitForEnd(projectileId);
+            await _effectRenderer.WaitForImpact(projectileId);
+        }
+    }
+
+    public async Task PlayIncomingProjectile(SkillEntry skill, Vector2 sourcePoint)
+    {
+        if (skill.Cast.Projectile is { } projectile)
+        {
+            var end = FindProjectileEnd(shape: null, skill.Impact.TargetDummy, this);
+            var start = _effectRenderer.ToGlobal(_mapGrid.GroundPointAt(sourcePoint)) with
+            {
+                Y = end.Y + IncomingProjectileHeight,
+            };
+
+            if (await StartProjectile(projectile, skill, this, start, end) is { } projectileId)
+            {
+                await _effectRenderer.WaitForImpact(projectileId);
+            }
         }
 
-        if (attack.TargetEffectId is { } targetEffectId && IsInstanceValid(target) && target.IsInsideTree())
+        PlayImpact(skill.Impact, this, Motion.MapPosition);
+    }
+
+    // TODO: Play the hit sound (impact.soundPath), once the client plays sounds.
+    public void PlayImpact(SkillImpact impact, Character target, Vector2 attackPoint)
+    {
+        if (!IsInstanceValid(target) || !target.IsInsideTree())
         {
-            _ = target.PlayEffect(targetEffectId, ToDummyNumber(attack.TargetDummy), loops: null,
-                GetBodyTransform().Basis);
+            return;
         }
+
+        if (impact.EffectId is { } effectId)
+        {
+            _ = target.PlayEffect(effectId, impact.TargetDummy ?? NoDummy, loops: null, GetBodyTransform().Basis);
+        }
+
+        var ground = new Transform3D(Basis.Identity, _mapGrid.GroundPointAt(attackPoint));
+
+        if (impact.GroundEffectId is { } groundEffectId)
+        {
+            _ = _effectRenderer.Start(groundEffectId, ground);
+        }
+
+        if (impact.WaterEffectId is { } waterEffectId
+            && !_mapGrid.IsLandAt((int)Math.Floor(attackPoint.X), (int)Math.Floor(attackPoint.Y)))
+        {
+            _ = _effectRenderer.Start(waterEffectId, ground);
+        }
+    }
+
+    public void ShowDamageNumber(DamageNumber number)
+    {
+        _effectRenderer.ShowDamageNumber(number.TexturePath, number.Amount,
+            GetBodyTransform().Origin + (Vector3.Up * number.Rise), number.Delay);
+    }
+
+    public void SetHighlighted(bool isHighlighted)
+    {
+        _body.SetHighlighted(isHighlighted);
     }
 
     public void ChangeLook(CharacterLook look)
@@ -419,6 +565,7 @@ public partial class Character : Node3D, IFollowedObject
             NextLevelThreshold = changed.NextLevelThreshold ?? State.NextLevelThreshold,
             Gold = changed.Gold ?? State.Gold,
             MoveSpeed = changed.MoveSpeed ?? State.MoveSpeed,
+            AttackTime = changed.AttackTime ?? State.AttackTime,
         };
 
         Nameplate.ChangeCharacter(State);
@@ -463,11 +610,76 @@ public partial class Character : Node3D, IFollowedObject
         PlayAction(posture.Action, PlayMode.Loop, blend);
     }
 
-    private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f)
+    private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f)
     {
-        _playing = new PlayRequest(action, mode, blend, speed);
-        _body.PlayAction(SelectPose(action), mode, blend, speed);
+        if (action == RunAction)
+        {
+            _body.SwitchStance(_isInFight);
+        }
+
+        _playing = new PlayRequest(action, mode, blend, speed, duration);
+        _body.PlayAction(SelectPose(action), mode, blend, speed, duration);
         ChangeRunning(action == RunAction);
+    }
+
+    private void PlayDeathEffect()
+    {
+        if (_isDeathEffectPlayed)
+        {
+            return;
+        }
+
+        _isDeathEffectPlayed = true;
+        _ = PlayEffect(Entry.Effects.DeathEffectId, NoDummy, loops: null);
+    }
+
+    private void FallDown()
+    {
+        Play(FallDownAction, PlayMode.Once);
+
+        var tween = CreateTween();
+
+        tween.TweenInterval(DeathTransitionDelay);
+        tween.TweenCallback(Callable.From(PlayDeathTransitions));
+    }
+
+    // TODO: Play the other transitions (sink, helix, disappear, cyclone) and the spawn transitions. A fast sink moves
+    // nothing in the reference build, because the height offset starts at 0.
+    private void PlayDeathTransitions()
+    {
+        foreach (var transition in Entry.Transitions.Death)
+        {
+            switch (transition)
+            {
+                case Transition.FadeOut:
+                    FadeOut();
+
+                    break;
+                case Transition.FastRise:
+                    CreateTween().SetLoops()
+                        .TweenProperty(_body.Root, HeightPath, FastRiseMetersPerFrame, 1f / LegacyFramesPerSecond)
+                        .AsRelative();
+
+                    break;
+            }
+        }
+    }
+
+    private void FadeOut()
+    {
+        var meshes = _body.ListMeshes().ToList();
+
+        if (meshes.Count == 0)
+        {
+            return;
+        }
+
+        var tween = CreateTween().SetParallel();
+
+        foreach (var mesh in meshes)
+        {
+            tween.TweenProperty(mesh, TransparencyPath, 1f, 1f / FadeOutPerFrame / LegacyFramesPerSecond);
+        }
     }
 
     private void ShowNameplate()
@@ -636,8 +848,6 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
-    // TODO: Play Entry.Effects.DeathEffectId with PlayEffect when the combat feature adds the death event (STReadyDie
-    // in the reference).
     public async Task<int?> PlayEffect(int effectId, int dummy, bool? loops, Basis? direction = null)
     {
         if (effectId == NoEffect || await _effectRenderer.FindEntry(effectId) is not { } entry)
@@ -655,36 +865,54 @@ public partial class Character : Node3D, IFollowedObject
             : await Start(entry, FollowMode.Follow, 0, loops ?? entry.Loops);
     }
 
-    private static int ToDummyNumber(uint? dummy)
+    private async Task<int?> PlayCastEffect(CastEffect effect)
     {
-        return dummy is { } number ? (int)number : NoDummy;
+        if (effect.ItemDummy is not { } itemDummy)
+        {
+            return await PlayEffect(effect.EffectId, effect.Dummy ?? NoDummy, loops: null);
+        }
+
+        return await _effectRenderer.FindEntry(effect.EffectId) is { } entry
+            ? await Start(entry, FollowMode.Bind, (uint)itemDummy, entry.Loops, _handItems[FindAttackSlot()])
+            : null;
     }
 
-    private async Task<int?> StartProjectile(AttackProjectile projectile, uint? targetDummy, Character target)
+    private async Task<int?> StartProjectile(CastProjectile projectile, SkillEntry skill, Character target,
+        Vector3 start, Vector3 end)
     {
-        var start = FindProjectileStart(projectile);
-        var end = FindProjectileEnd(projectile, targetDummy, target);
-        var isFan = projectile.RangeShape == RangeShape.Fan;
-        float? distance = isFan ? projectile.FanRadius : null;
+        var area = skill.Target.Area;
+        var isFan = area is { Shape: SkillAreaShape.Fan };
+        float? speed = projectile.Speed > 0 ? projectile.Speed : null;
+        float? distance = isFan ? area!.Radius : null;
 
-        return target.StopIfRemoved(StopIfRemoved(projectile.IsGroup
-            ? await _effectRenderer.StartProjectileGroup(projectile.Id, start, end, target, projectile.Speed,
-                distance, isFan ? Mathf.DegToRad(projectile.FanAngle) : ProjectilePlayback.DefaultFanAngle)
-            : await _effectRenderer.StartProjectile(projectile.Id, start, end, target, projectile.Speed, distance)));
+        if (projectile.ProjectileGroupId is { } groupId)
+        {
+            return target.StopIfRemoved(StopIfRemoved(await _effectRenderer.StartProjectileGroup(groupId, start, end,
+                target, speed, distance, isFan ? Mathf.DegToRad(area!.Angle) : ProjectilePlayback.DefaultFanAngle)));
+        }
+
+        return projectile.ProjectileId is { } projectileId
+            ? target.StopIfRemoved(StopIfRemoved(await _effectRenderer.StartProjectile(projectileId, start, end,
+                target, speed, distance)))
+            : null;
     }
 
-    private Vector3 FindProjectileStart(AttackProjectile projectile)
+    private int FindAttackSlot()
     {
-        if (projectile.ActionDummy is { } actionDummy && GetDummyTransform(actionDummy) is { } dummy)
+        return _body.IsHolding((int)EquipmentSlot.RightHand)
+            ? (int)EquipmentSlot.RightHand
+            : (int)EquipmentSlot.LeftHand;
+    }
+
+    private Vector3 FindProjectileStart(CastProjectile projectile)
+    {
+        if (projectile.Dummy is { } actionDummy && GetDummyTransform((uint)actionDummy) is { } dummy)
         {
             return dummy.Origin;
         }
 
-        var attackSlot = _body.IsHolding((int)EquipmentSlot.RightHand)
-            ? (int)EquipmentSlot.RightHand
-            : (int)EquipmentSlot.LeftHand;
-
-        if (projectile.ItemDummy is { } itemDummy && GetItemDummyTransform(attackSlot, itemDummy) is { } item)
+        if (projectile.ItemDummy is { } itemDummy
+            && GetItemDummyTransform(FindAttackSlot(), (uint)itemDummy) is { } item)
         {
             return item.Origin;
         }
@@ -692,13 +920,13 @@ public partial class Character : Node3D, IFollowedObject
         return GetBodyTransform().Origin;
     }
 
-    private Vector3 FindProjectileEnd(AttackProjectile projectile, uint? targetDummy, Character target)
+    private Vector3 FindProjectileEnd(SkillAreaShape? shape, int? targetDummy, Character target)
     {
-        var end = targetDummy is { } dummyId && target.GetDummyTransform(dummyId) is { } dummy
+        var end = targetDummy is { } dummyId && target.GetDummyTransform((uint)dummyId) is { } dummy
             ? dummy.Origin
             : target.GetBodyTransform().Origin;
 
-        if (projectile.RangeShape is not (RangeShape.Fan or RangeShape.Stick))
+        if (shape is not (SkillAreaShape.Fan or SkillAreaShape.Stick))
         {
             return end;
         }
@@ -763,7 +991,7 @@ public partial class Character : Node3D, IFollowedObject
             itemId = apparelId != 0 ? apparelId : itemId;
 
             if (itemId == 0 || (look.Durabilities != null && GetLinkValue(look.Durabilities, slot) <= NoDurability)
-                || !_itemTable.TryGetById(itemId, out var item))
+                            || !_itemTable.TryGetById(itemId, out var item))
             {
                 continue;
             }
@@ -819,7 +1047,7 @@ public partial class Character : Node3D, IFollowedObject
             foreach (var effect in refineEffects.Effects)
             {
                 if (effect.RefineType == refine.RefineType && effect.CharacterId == Entry.Id
-                    && effect.Level == refine.EffectLevel)
+                                                           && effect.Level == refine.EffectLevel)
                 {
                     yield return new ItemEffectPlay(_handItems[slot], effect.EffectId, FollowMode.Bind,
                         (uint)effect.Dummy, Vector3.One * effect.Scale, refine.Alpha);
@@ -884,12 +1112,17 @@ public partial class Character : Node3D, IFollowedObject
             : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);
     }
 
-    private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed);
+    private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed, float Duration);
 
     private record HandRefine(RefineEffectEntry Entry, ItemRefine Refine);
 
-    private record ItemEffectPlay(IFollowedObject Followed, int EffectId, FollowMode Follow, uint Dummy,
-        Vector3? Scale, float? Alpha);
+    private record ItemEffectPlay(
+        IFollowedObject Followed,
+        int EffectId,
+        FollowMode Follow,
+        uint Dummy,
+        Vector3? Scale,
+        float? Alpha);
 
     private class HandItem(Character character, int slot) : IFollowedItem
     {

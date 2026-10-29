@@ -3,6 +3,8 @@ using System.Linq;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Boats;
+using Top.Client.Features.Characters;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -130,6 +132,8 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void MapClickedEventHandler(Vector2 mapPoint);
 
+    [Signal] public delegate void MonsterInfoRequestedEventHandler(int monsterId);
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
     [Export] public BoatFrame BoatFrame { get; set; } = null!;
@@ -168,11 +172,15 @@ public partial class HudScreen : Screen
 
     [Export] public NpcListWindow NpcListWindow { get; set; } = null!;
 
+    [Export] public MonsterInfoWindow MonsterInfoWindow { get; set; } = null!;
+
     [Export] public DeathWindow DeathWindow { get; set; } = null!;
 
     [Export] public LaunchListWindow LaunchListWindow { get; set; } = null!;
 
     [Export] public ShipInfoWindow ShipInfoWindow { get; set; } = null!;
+
+    [Export] public BossPanel BossPanel { get; set; } = null!;
 
     [Export] public Toast Toast { get; set; } = null!;
 
@@ -189,6 +197,8 @@ public partial class HudScreen : Screen
     public bool IsMapOpen => MapWindow.Visible;
 
     public bool IsNpcListOpen => NpcListWindow.Visible;
+
+    public bool IsMonsterInfoOpen => MonsterInfoWindow.Visible;
 
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
@@ -209,11 +219,13 @@ public partial class HudScreen : Screen
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
         NpcListWindow.Setup(localizer);
+        MonsterInfoWindow.Setup(localizer, items, itemTooltipMapper, textures);
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
         LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
         ShipInfoWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, itemTooltipMapper, textures,
             localizer);
+        BossPanel.Setup(localizer);
     }
 
     public override void _Ready()
@@ -270,6 +282,7 @@ public partial class HudScreen : Screen
         MapWindow.CloseRequested += CloseMap;
         NpcListWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         NpcListWindow.CloseRequested += CloseNpcList;
+        NpcListWindow.MonsterInfoRequested += monsterId => EmitSignal(SignalName.MonsterInfoRequested, monsterId);
     }
 
     public void SetPlayer(CharacterState player)
@@ -280,6 +293,8 @@ public partial class HudScreen : Screen
         ShipInfoWindow.SetPlayer(player);
         NpcDialogWindow.SetPlayer(player);
         QuestWindow.SetPlayer(player);
+        MonsterInfoWindow.SetPlayer(player);
+        BossPanel.SetPlayer(player);
 
         Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
             ? FairyFrame.Position.Y + FairyFrame.Size.Y + FairyFrameMarginBottom + StackSeparation
@@ -376,6 +391,11 @@ public partial class HudScreen : Screen
         ZoneBanner.ShowDestination(destination);
     }
 
+    public void ShowLevelUp(int level)
+    {
+        ZoneBanner.ShowLevelUp(level);
+    }
+
     public void HideZoneBanner()
     {
         ZoneBanner.Hide();
@@ -430,6 +450,31 @@ public partial class HudScreen : Screen
     public void CloseNpcList()
     {
         NpcListWindow.Hide();
+    }
+
+    public void ShowMonsterInfo(CharacterEntry monster)
+    {
+        MonsterInfoWindow.Open(monster);
+    }
+
+    public void SetDropRate(float rate)
+    {
+        MonsterInfoWindow.SetDropRate(rate);
+    }
+
+    public void SetExperienceRate(float rate)
+    {
+        MonsterInfoWindow.SetExperienceRate(rate);
+    }
+
+    public void CloseMonsterInfo()
+    {
+        MonsterInfoWindow.Hide();
+    }
+
+    public void SetBoss(Character? boss)
+    {
+        BossPanel.SetBoss(boss);
     }
 
     public void ShowDeathPrompt(DeathPrompt prompt)

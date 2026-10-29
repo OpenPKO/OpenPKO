@@ -1,14 +1,30 @@
 using Godot;
 using Top.Client.Features.World;
+using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
 
 public class CharacterPicker(CharacterRegistry characterRegistry, uint mainCharacterId, float reach = 200f,
-    float minimumRadius = 0.4f)
+    float minimumRadius = 0.4f, float margin = 0.4f)
 {
-    public Character? Pick(Camera3D camera, Vector2 onViewport)
+    public Character? Pick(PickRay ray)
     {
-        return BoundsPicker.PickNearest(camera, onViewport, reach, characterRegistry.Characters, MeasureBounds);
+        return BoundsPicker.PickNearest(ray, reach, characterRegistry.Characters, MeasureBounds, MeasureDanger);
+    }
+
+    private static int MeasureDanger(Character character)
+    {
+        return character.State.ControlType switch
+        {
+            CharacterControlType.Player => 1,
+            CharacterControlType.Npc => 2,
+            CharacterControlType.NpcEvent or CharacterControlType.MonsterTree or CharacterControlType.MonsterMine
+                or CharacterControlType.MonsterFish or CharacterControlType.MonsterDeadBoat => 7,
+            CharacterControlType.PlayerPet => 8,
+            CharacterControlType.MonsterRepairable => 9,
+            CharacterControlType.Monster => 10,
+            _ => 0
+        };
     }
 
     private Aabb? MeasureBounds(Character character)
@@ -18,10 +34,10 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
             return null;
         }
 
-        var radius = Mathf.Max(character.Entry.Size.Radius, minimumRadius);
+        var radius = Mathf.Max(character.Entry.Size.Radius, minimumRadius) + margin;
         var foot = character.GlobalPosition;
 
         return new Aabb(new Vector3(foot.X - radius, foot.Y, foot.Z - radius),
-            new Vector3(radius * 2f, character.Entry.Size.Height, radius * 2f));
+            new Vector3(radius * 2f, character.Entry.Size.Height + margin, radius * 2f));
     }
 }

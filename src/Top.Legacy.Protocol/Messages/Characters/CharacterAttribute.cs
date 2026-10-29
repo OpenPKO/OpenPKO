@@ -17,6 +17,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
         public const byte LevelThreshold = 17;
         public const byte MaxHealth = 31;
         public const byte MaxMana = 32;
+        public const byte AttackSpeed = 42;
         public const byte MoveSpeed = 44;
 
         private const byte LastExperienceId = 24;

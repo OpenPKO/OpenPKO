@@ -3,15 +3,16 @@ using Top.Client.Messages.Play.Data;
 namespace Top.Client.Features.Characters;
 
 // TODO: a published side id adds the side and faction branch between the team branch and the default.
-// TODO: picking forces the plates of the hovered and the targeted character on.
 public readonly record struct NameplateRule(
     CharacterState Player,
     bool IsShowAllNamesHeld,
-    bool IsShowTeamNamesHeld)
+    bool IsShowTeamNamesHeld,
+    uint? HoveredId = null,
+    uint? AttackedId = null)
 {
     public bool ShouldShowName(CharacterState character)
     {
-        if (IsShowAllNamesHeld)
+        if (IsShowAllNamesHeld || IsPicked(character))
         {
             return true;
         }
@@ -26,7 +27,7 @@ public readonly record struct NameplateRule(
 
     public bool ShouldShowHealth(CharacterState character)
     {
-        if (IsShowAllNamesHeld)
+        if (IsPicked(character) || IsShowAllNamesHeld)
         {
             return !IsNpc(character);
         }
@@ -68,6 +69,11 @@ public readonly record struct NameplateRule(
     private static bool IsNpc(CharacterState character)
     {
         return character.ControlType == CharacterControlType.Npc;
+    }
+
+    private bool IsPicked(CharacterState character)
+    {
+        return character.WorldId == HoveredId || character.WorldId == AttackedId;
     }
 
     private bool IsOwnCharacter(CharacterState character)

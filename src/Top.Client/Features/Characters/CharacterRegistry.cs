@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
@@ -26,11 +28,16 @@ public class CharacterRegistry(
     ShipTable shipTable,
     ShipPartTable shipPartTable,
     MapGrid mapGrid,
-    EffectRenderer effectRenderer)
+    EffectRenderer effectRenderer,
+    HitQueue hitQueue)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
     private readonly Dictionary<uint, FollowedMotion> _followedMotions = new Dictionary<uint, FollowedMotion>();
+
+    public event Action<Character>? CharacterAdded;
+
+    public event Action<Character>? CharacterRemoved;
 
     public IEnumerable<Character> Characters => _characters.Values;
 
@@ -45,7 +52,7 @@ public class CharacterRegistry(
     public Character Add(CharacterState state, CharacterState player)
     {
         var character = Character.Create(state, FindEntry(state), modelFactory, textureCache, rigTable, itemTable,
-            refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, player);
+            refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, hitQueue, player);
 
         characterRoot.AddChild(character);
 
@@ -55,6 +62,8 @@ public class CharacterRegistry(
         {
             _followedMotions[state.WorldId] = new FollowedMotion(character);
         }
+
+        CharacterAdded?.Invoke(character);
 
         return character;
     }
@@ -133,6 +142,8 @@ public class CharacterRegistry(
 
     private void Free(Character character)
     {
+        CharacterRemoved?.Invoke(character);
+
         nameplates.Remove(character.Nameplate);
         character.Nameplate.QueueFree();
         character.GetParent()?.RemoveChild(character);

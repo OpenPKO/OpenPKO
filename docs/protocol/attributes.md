@@ -184,6 +184,7 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | 17 CLEXP | `LevelThreshold` | long |
 | 31 MXHP | `MaxHealth` | int |
 | 32 MXSP | `MaxMana` | int |
+| 42 ASPD | `AttackTime` | `TimeSpan` from milliseconds (the time of one attack) |
 | 44 MSPD | `MoveSpeed` | `MoveSpeedMapper.ToMoveSpeed` (÷100, cm/s to m/s) |
 
 **Subscriber.** `WorldScene.ChangeAttributes` (`WorldScene.cs:89, 300-328`):
@@ -222,13 +223,15 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 1. **Ignored ids.** The server sends these and the decoder drops them:
    - 3 TITLE, 5 FAME, 6 AP, 7 TP, 9 SPRI, 10 CHATYPE, 11 SAILLV, 12 LIFELV, 13 LIFETP, 14 BOAT_BERTH
    - 18-24 sail and life EXP
-   - 25-30 STR…LUK, 33 MNATK, 34 MXATK, 35 DEF, 36 HIT, 37 FLEE, 38 MF, 39 CRT, 40 HREC, 41 SREC, 42 ASPD, 43 ADIS,
+   - 25-30 STR…LUK, 33 MNATK, 34 MXATK, 35 DEF, 36 HIT, 37 FLEE, 38 MF, 39 CRT, 40 HREC, 41 SREC, 43 ADIS,
      45 COL, 46 PDEF, 47-49 boat values
    - 50-73 base values
 
    Credit and FAME syncs, and AP or TP after level up or reassign make no event. The
    TODO at `ChangedAttributesMapper.cs:67` records this.
-2. **ASPD (42) is ignored**, but BeginSee sends it for every monster.
+2. **ASPD (42) is read but used only for the main character.** `PlayerAttack` plays the swing of the main character in
+   `CharacterState.AttackTime`. BeginSee sends it for every monster, and the swing of other characters uses the skill
+   time of SKILL_SRC.
 3. **The sync type is read only for a death.** Of the original behaviours in the table above, only the death on
    HP ≤ 0 exists: no floating numbers for SKILL_STATE HP changes, no level-up effect or text, no EXP message, no potion effect, no camera
    speed update, no team job update.

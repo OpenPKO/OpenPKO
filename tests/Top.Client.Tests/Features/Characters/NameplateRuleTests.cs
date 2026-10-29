@@ -120,6 +120,47 @@ namespace Top.Client.Tests.Features.Characters
             Assert.That(rule.ShouldShowHealth(npc), Is.False);
         }
 
+        [TestCase(CharacterControlType.Player)]
+        [TestCase(CharacterControlType.Monster)]
+        public void The_hovered_character_is_named_and_barred_with_no_key_held(CharacterControlType controlType)
+        {
+            var other = CreateCharacter(OtherWorldId, controlType);
+            var rule = new NameplateRule(Player, false, false, HoveredId: OtherWorldId);
+
+            Assert.That(rule.ShouldShowName(other), Is.True);
+            Assert.That(rule.ShouldShowHealth(other), Is.True);
+        }
+
+        [Test]
+        public void The_hovered_npc_is_named_and_not_barred()
+        {
+            var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
+            var rule = new NameplateRule(Player, false, false, HoveredId: NpcWorldId);
+
+            Assert.That(rule.ShouldShowName(npc), Is.True);
+            Assert.That(rule.ShouldShowHealth(npc), Is.False);
+        }
+
+        [Test]
+        public void The_attacked_monster_is_named_and_barred_with_the_show_team_key_held()
+        {
+            var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
+            var rule = new NameplateRule(Player, false, true, AttackedId: OtherWorldId);
+
+            Assert.That(rule.ShouldShowName(monster), Is.True);
+            Assert.That(rule.ShouldShowHealth(monster), Is.True);
+        }
+
+        [Test]
+        public void A_monster_that_is_not_hovered_and_not_attacked_is_not_named()
+        {
+            var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
+            var rule = new NameplateRule(Player, false, false, HoveredId: 5, AttackedId: 6);
+
+            Assert.That(rule.ShouldShowName(monster), Is.False);
+            Assert.That(rule.ShouldShowHealth(monster), Is.False);
+        }
+
         [Test]
         public void The_players_own_character_has_the_own_relation_in_a_team()
         {

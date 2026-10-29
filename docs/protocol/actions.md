@@ -19,9 +19,10 @@ See [README.md](README.md) for the file path conventions.
 
 **Our reader:** `ActionNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/ActionNotice.cs:31-45`) reads the header,
 then looks up the body reader for the action type (`ActionNotice.cs:9-17`). Each action type has its own `ActionNotice`
-subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), LOOK (5, `LookNotice`),
-KITBAG (6, `KitbagNotice`), ITEM_FAILED (15, `ItemFailedNotice`), LEAN (16, `LeanNotice`), SKILL_POSE (21,
-`SkillPoseNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
+subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), SKILL_SRC (3,
+`SkillSourceNotice`), SKILL_TAR (4, `SkillTargetNotice`), LOOK (5, `LookNotice`), KITBAG (6, `KitbagNotice`),
+ITEM_FAILED (15, `ItemFailedNotice`), LEAN (16, `LeanNotice`), CHANGE_CHA (17, `ChangeCharacterNotice`), SKILL_POSE
+(21, `SkillPoseNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
 For all other types the body is not read and the result is an `UnreadActionNotice`, `ActionNoticeDecoder.Decode`
 returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 
@@ -33,8 +34,8 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 |---|---|---|---|---|
 | 0 | NONE | – | no | – |
 | 1 | MOVE | C→S and S→C | yes | **yes** |
-| 2 | SKILL | C→S only | no | – |
-| 3 | SKILL_SRC | S→C | yes | no |
+| 2 | [SKILL](#skill-2) | C→S only | no | – |
+| 3 | [SKILL_SRC](#skill_src-3) | S→C | yes | **yes** |
 | 4 | [SKILL_TAR](#skill_tar-4) | S→C | yes | **yes** |
 | 5 | LOOK | S→C (the C→S handler is commented out, `CharacterPrl.cpp:2443-2460`) | yes | **yes** |
 | 6 | KITBAG | S→C | yes | **yes** |
@@ -107,14 +108,23 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
   - **Own character:** `PredictedMotion.Correct` (`PredictedMotion.cs:147-174`).
     - It keeps the last point as the server position and resets the 3 s answer timeout.
     - BLOCK or CANTMOVE: `AbandonMove`, which snaps to the server position.
-    - Otherwise it snaps back if the drift is more than 20 m. On any state that is not 0 it calls `AcceptServerEnd`
-      (`:285-299`): a pending move is sent, and on CANCEL it walks to the server position.
+    - Otherwise it snaps back if the drift is more than 20 m. During an attack, INRANGE starts the fight: the attack
+      waits for its end in SKILL_SRC, and the answer timeout stops until a stop is sent. INRANGE is a bit test, so
+      INRANGE with CANCEL counts as in range. If the local walk still runs or ended more than 0.8 m from the server
+      position, the character walks to the server position. On any other state that is not 0 it calls
+      `AcceptServerEnd`: a pending move or attack is sent, and on CANCEL it walks to the server position.
+    - During an attack, each state that is not 0 goes to `PlayerAttack` through `PredictedMotion.AttackWalkEnded`.
+      ARRIVE or BLOCK with no other bit sends a new attack.
   - **Other characters:** `CharacterRegistry.Follow`, then `FollowedMotion.Follow` (`FollowedMotion.cs:27-42`). It
     snaps if the gap is more than the snap distance. Otherwise it appends the points. It sets
     `IsPathOpen = (state == None)`.
 - `StopState` is in the event, but no subscriber reads it.
 
 ### SKILL_SRC (3)
+
+**Type:** S→C game, NotiAction 508, action 3. Reader: `SkillSourceNotice` (`Messages/Play/SkillSourceNotice.cs`)
+with `SkillStateLevel` (`Messages/Characters/SkillStateLevel.cs`) for the state block. The attribute block is
+`CharacterAttribute.ReadList`.
 
 **Payload.** Server: `FightAble.cpp:592-667`, `:712-781`. Original client: `PacketCmd_SC.cpp:850-904`.
 
@@ -153,7 +163,51 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
 | Target not legal (`:1498-1499`) | TARGET_IMMUNE | eyeshot |
 | Target died from a range skill (`:1410-1411`) or a single-target skill (`:1552-1553`) | TARGET_DIE | eyeshot |
 
-**Our client:** not read, dropped.
+A tarType that is not 1 or 2 writes no target fields. The stop after a kill has tarType 0.
+
+**Our client:**
+
+- `ActionNoticeDecoder.DecodeSkillSource` returns `CharacterCastEvent(WorldId, FightId, SkillId, SkillTime, TargetId,
+  TargetPosition, FightState, Attributes, SkillStates)`. `SkillTime` is skillTime in milliseconds as a `TimeSpan`.
+  `TargetId` is set only for tarType 1, `TargetPosition` (metres) for tarType 1 and 2. `FightState` is
+  `FightStates` (`src/Top.Client.Messages/Play/Data/FightStates.cs`), a flags type that matches `EFightState`, so a
+  state is a bit test: CANCEL with TARGET_DIE has both bits. The attributes go through `ChangedAttributesMapper`. The
+  skill states go to `CharacterSkillState(Id, Level)`.
+- `WorldScene.FollowCast` applies the attacker attributes of each cast through `ChangeCharacterAttributes`, as
+  `CAttackRepSynchro` does (`NetProtocol.cpp:784-797`, `:829-845`).
+- Each `Character` has one `CharacterAttack` child node: the running attack of that character, with its swing, its hit
+  triggers and its loop time, for the main character and for other characters. It leaves with the character, and
+  then all its hits show at once.
+- `PlayerAttack.FollowFight` reads the own cast. `CharacterAttack.ChangeFight` sets the fight id of the open attack in
+  the hit queue (`HitQueue.SetFight`), so a hit of another fight shows on the next frame, as `FindHarm(byFightID)` does
+  (`NetProtocol.cpp:1035`). ON counts as a fight for the send guard. A state that is not ON ends
+  the fight in `PredictedMotion.EndAttack`, which sends a pending move or attack. TARGET_OUT, STOP and NO_EXPEND, with
+  no other bit, send a new attack from the new server position. Any other state ends the attack when no hit of the main
+  character waits in the hit queue and no swing plays. Then `PlayerAttack` plays the waiting pose. While hits wait, the
+  character ends its walk and swings, as `CAttackState::FrameMove` does (`STAttack.cpp:669-733`), and a looped skill
+  swings again, as `CWaitAttackState::ActionEnd` does (`STAttack.cpp:342-392`).
+- `CharacterAttack.Follow` reads the cast of another character, as `NetActorSkillRep` does
+  (`NetProtocol.cpp:743-852`).
+  A cast with the fight id of the running attack changes its skill time, and a state that is not ON ends the attack
+  after its swing (`CActionState::ServerEnd`, `STStateObj.h:22`). A cast of a new fight with ON or STOP
+  (`g_IsValidFightState`, `CommFunc.h:256-259`) starts an attack (`CWaitAttackState`): the character turns to the
+  target and swings when the turn ends (`_StartActor`, `FrameMove`, `STAttack.cpp:135-160`, `:394-411`). A boat does
+  not turn. It swings with the skill time of the cast and plays the cast effects and the projectile. A cast of a new fight
+  with a failure state applies only the attributes. A new fight ends the old attack at once; the original queues the new state after
+  the old one.
+- `Top.Client.Cli` reads it in the `attack` step: an own cast with a state that is not ON and has no TARGET_DIE bit
+  stops the step.
+
+**Confirmed live on 2026-10-28** (`GM1` in `Top.Client.Cli`, a Bandit 93 made with `&summon 93`): an attack start,
+the attack start of the Bandit on `GM1` and the stop after the kill are pinned in `ActionNoticeTests`. The stop after
+the kill had state TARGET_DIE, stop state 1 and tarType 0. No attack start in the run carried attributes or states.
+
+**Gaps:**
+
+- angle, stopState and execTime are read and dropped.
+- Attacker attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
+- The swing of the main character starts on the click, not on SKILL_SRC.
+- A cast with no target character (tarType 2) plays the swing but no cast effect and no hit effect.
 
 ### SKILL_TAR (4)
 
@@ -193,16 +247,34 @@ through `g_CTimeSkillMgr`.
 
 **Our client:**
 
-- `ActionNoticeDecoder.DecodeSkillTarget` (`ActionNoticeDecoder.cs:52-71`) returns `CharacterHitEvent(WorldId,
-  SourceId, SkillId, Target, Source, IsCritical, IsMissed, KnockBackPosition)`. `Target` and `Source` are
-  `HitResult(IsDead, Attributes)`; `Source` is `null` when the packet has no source block (a skill on itself).
-  `IsDead` is the `enumFSTATE_DIE` bit (`0x0100`, `FightResult.DeadState`) of that side's fight state. The knock-back
-  position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same 11 ids as
-  AttributeSync. Every SKILL_TAR makes an event, also a miss with no attribute change.
-- `WorldScene.ApplyHit` (`WorldScene.cs:741-754`) applies the target result, then the source result to the character
-  with the source id, through `ApplyHitResult` (`:756-778`). The source is dead when the hit kills it, for example
-  with reflected damage (`FightAble.cpp:407-410`); the original then also runs `ChaDied` for the attacker
-  (`NetProtocol.cpp:963-976`).
+- `ActionNoticeDecoder.DecodeSkillTarget` returns `CharacterHitEvent(WorldId, SourceId, SkillId, Target, Source,
+  IsCritical, IsMissed, KnockBackPosition)`. `FightId` comes from the packet. `Target` and `Source` are
+  `HitResult(IsDead, Attributes, SkillStates)`; `Source` is `null` when the packet has no source block (a skill on
+  itself). `IsDead` is the `enumFSTATE_DIE` bit (`0x0100`, `FightResult.DeadState`) of that side's fight state. The
+  knock-back position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same 11
+  ids as AttributeSync. The skill states of each block go to `CharacterSkillState(Id, Level)`, as in SKILL_SRC.
+  `SkillStates` is `null` when the block has no states. No client code reads them yet (the skill states spec). Every
+  SKILL_TAR makes an event, also a miss with no attribute change.
+- `WorldScene.ApplyHit` ignores a hit on a character that is not in view, as the original does
+  (`NetProtocol.cpp:1018-1023`). It puts each other hit in the hit queue (`HitQueue`) of the attacker. The hit trigger
+  of the skill (`impact.trigger`) releases the queue: the pose start, the `hit` animation event, the pose end or the
+  projectile impact. `CharacterAttack` gives the pose events and the impacts of its character. A hit shows on the next
+  frame when its attacker has no open attack of its skill and fight, when it comes after the last trigger of a pose and
+  no looped pose plays, or when it waited `WorldScene.HitWaitLimit` (1.5 s). When the attacker goes out of view or its
+  attack ends, all its hits show at once, with no hit effect. When the attacker is not in view and the skill has the
+  `projectile` trigger, the target plays the projectile from the source position (`SkillFire.SourcePosition`), 0.5 m
+  over the target dummy height, and the hit waits for its impact (`HitQueue.Hold`, `Character.PlayIncomingProjectile`),
+  as `NetActorSkillEff` does (`NetProtocol.cpp:1037-1088`). The hit effect plays on the target and the ground effect
+  at the target position. When two or more hits wait at the pose end of a looped
+  skill with two or more actions, the next swing takes `skill time × (1 − hits / 16)`, not less than 1 ms
+  (`STAttack.cpp:372-385`). A looped skill with one action keeps its skill time (`:173`).
+- At the trigger, `Character.PlayImpact` plays the hit effect on the target and the ground and water effects at the
+  attack point, on the ground height of the map, as `CHitRepresent::Exec` does (`EffDelay.cpp:15-25`). The attack
+  point is the target position of the last SKILL_SRC of the attack, or the position of the target character when no
+  SKILL_SRC came.
+- `WorldScene.ShowHits` applies the target result, then the source result to the character with the source id,
+  through `ApplyHitResult`. The source is dead when the hit kills it, for example with reflected damage
+  (`FightAble.cpp:407-410`); the original then also runs `ChaDied` for the attacker (`NetProtocol.cpp:963-976`).
 - `ChangeCharacterAttributes` (`WorldScene.cs:705-739`), which AttributeSync uses too, changes the attributes of the
   character in view (`Character.ChangeAttributes`), so the nameplate shows the new HP. For the player it refreshes the
   player frame (`Hud.SetPlayer`). A move speed change goes to the motion of the character, also from a hit. For a party
@@ -215,7 +287,9 @@ through `g_CTimeSkillMgr`.
   (`STReadyDie.cpp:63-95`). While dead, `Character.PlayAction` plays nothing, `CharacterMotion.Walk` and `Append` take
   no path, so a stop or a run does not stand the body up, and `PredictedMotion` does not start a move for the player
   (`PredictedMotion.CanMove`, `PredictedMotion.cs:82`).
-- For the player, `ApplyHitResult` (and `ChangeAttributes` for a sync with HP ≤ 0, see
+- A hit that kills the main character kills it in `WorldScene.ApplyHit`, when the hit comes, as the original does
+  (`NetProtocol.cpp:1101-1108`). Other characters die when their hit shows.
+- For the main character, `ApplyHit` (and `ChangeAttributes` for a sync with HP ≤ 0, see
   [attributes.md](attributes.md)) logs `main character died` and emits the `WorldScene.PlayerDied` signal. This is the
   `CStartMgr::MainChaDied` call (`STReadyDie.cpp:37`). `WorldScene.ShowDeathPrompt` opens the death window on it
   (see [respawn.md](respawn.md#the-death-window)).
@@ -241,13 +315,12 @@ through `g_CTimeSkillMgr`.
 
 **Gaps:**
 
-- The source skill states are read and dropped. The player's own SP change after a cast also comes in AttributeSync
-  ATTACK (`FightAble.cpp:459`).
-- The target and source skill states are read and dropped.
+- The player's own SP change after a cast also comes in AttributeSync ATTACK (`FightAble.cpp:459`).
+- The target and source skill states go to `HitResult.SkillStates`, but no client code reads them yet.
 - The attribute sync type of the target block (always 3, ATTACK) is read and dropped.
 - Target attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
-- `SkillFire` (the fight id, the source position, the skill target pair `lTarInfo1`, `lTarInfo2` and the execution
-  time) is read and dropped, except the source id and the skill id.
+- `SkillFire` (the skill target pair `lTarInfo1`, `lTarInfo2` and the execution time) is read and dropped, except the
+  fight id, the source id, the source position and the skill id.
 - Damage numbers, crit text, miss text, hit effects, knock-back motion and the death effect (`sDieEff`), the fly-off arc
   and the corpse fade (`nDiedBehave`) are not shown.
 - Nothing brings a dead character back up yet. Respawn is #167.
@@ -744,7 +817,7 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 
 **Our client**
 
-- It sends **MOVE (1)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
+- It sends **MOVE (1)**, **SKILL (2)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
   **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **SKILL_POSE (21)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
   (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
@@ -756,7 +829,8 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
   posture ([LEAN](#lean-16)), `SkillPoseRequest` (`Messages/Play/SkillPoseRequest.cs`) the Rest
   ([SKILL_POSE](#face-19-and-skill_pose-21)). [ITEM_THROW](#item_throw-9),
   [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13),
-  [EVENT](#event-18) and [KITBAGTMP_DRAG](#kitbagtmp_drag-29) have their own sections. The rest of this section is about MOVE.
+  [EVENT](#event-18), [KITBAGTMP_DRAG](#kitbagtmp_drag-29) and [SKILL](#skill-2) (`SkillRequest`) have their own
+  sections. The rest of this section is about MOVE.
 - `MoveEncoder` (`MoveEncoder.cs:11-21`) takes `MoveCommand(worldId, path of 2 or more points)`. packetId is
   `++_packetId` (`ServerConnection.cs:176-179`), reset to 0 on connect (`:64`). Registered at
   `ServerConnection.Messages.cs:31-32`.
@@ -788,6 +862,80 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
   time ends (`MoveAble.cpp:389-415`). The MOVE NotiActions follow, as the MOVE table shows.
 - **No reply:** our client waits `AnswerTimeout` = 3 s, then `AbandonMove` snaps it to the server position
   (`PredictedMotion.cs:139-144`).
+
+### SKILL (2)
+
+**Type:** C→S game, BeginAction 6, action 2. Writer: `SkillRequest` (`Messages/Play/SkillRequest.cs`).
+
+**Payload.** Original client: `ProCirculateCS.cpp:99-110`, filled in `CAttackState` (`STAttack.cpp:594-636`).
+
+| Field | Type | Notes |
+|---|---|---|
+| chMove | u8 | 2: walk the path, then cast. The server takes no other value |
+| fightId | u8 | The server reads it and does not use it (`CharacterPrl.cpp:2108`). We send 0 |
+| path | sequence | Only if chMove is 2. As MOVE: `u16` byte length, then `{i32 x, i32 y}` × n in centimetres. At most `defMOVE_INFLEXION_NUM` (32) points |
+| skillId | i32 | |
+| tarInfo1 | i32 | Target world id, or x of a ground point for an area skill |
+| tarInfo2 | i32 | Target handle, or y of a ground point |
+
+When the target is already in range, the original client sends a path of 2 points: its server position and the
+target position (`STAttack.cpp:614-621`).
+
+**Server reaction.** `CharacterPrl.cpp:2058-2165`, then `Cmd_BeginSkill` (`CharacterCmd.cpp:426-621`).
+
+- **FailedAction** with type 2:
+  - ACTFORBID: the kitbag is locked (`CharacterPrl.cpp:2064`), a bank is open (`:2080`), or the skill is not active or
+    the character cannot use skills now (`CharacterCmd.cpp:518`)
+  - EXISTACT: an action still runs (`CharacterPrl.cpp:2086`), or the character sits (`:2096`)
+  - MOVEPATH: no path data (`:2116`), or more than 32 points (`:2126`)
+  - NOSKILL: no skill with that id (`:2146`), the character does not have it (`CharacterCmd.cpp:496`), or its level data
+    is missing (`:507`)
+  - SKILL_NOTMATCH: the skill does not fit the character, for example a land skill on a boat (`CharacterCmd.cpp:450`)
+  - NOOBJECT: no entity with that world id and handle (`CharacterCmd.cpp:543`)
+- **FailedAction** with type **1** (MOVE): the character is about to sleep (`CharacterCmd.cpp:434`), cannot move and
+  the path has two different points (`:442`), or a path point is not a valid map position (`:528`).
+- **Dropped with no reply:** chMove is not 2 (a system notice only, `CharacterPrl.cpp:2157-2164`), the character is
+  not alive (`CharacterCmd.cpp:429`), or the same skill on a target in range while the fight runs (`:550-558`,
+  `:565-573`).
+- **Success:** the move and the skill go into `m_CAction` (`CharacterCmd.cpp:604-620`). A running action ends first
+  (`m_CAction.End()`, `:607`). The server walks the path. When the target is in range, it sends a MOVE with INRANGE.
+  Then it sends SKILL_SRC for each cast. The default skill repeats until a stop state.
+
+**Our client:**
+
+- `CastSkillEncoder` (`Play/CastSkillEncoder.cs`) takes `CastSkillCommand(worldId, path of 2 to 32 points, skillId,
+  targetId, targetHandle)` and writes chMove 2 and fight id 0. The path goes to whole centimetres as for MOVE. Packet
+  ids as for MOVE.
+- The game client sends it on a left click on a live monster (`PlayerController`, then `PlayerAttack.Start`, then
+  `PredictedMotion.MoveToAttack`). The path is `Pathfinder.FindPath` from the server position of the player to the
+  server position of the target (the last point of its followed path). With less than 2 points, the path is these 2
+  positions. The skill is the default skill. The local walk follows the path in 1.5 m steps and stops at the first
+  step in range (`AttackRange.CutPath`), as the server does (`MoveAble.cpp:683-778`): each path corner starts a new
+  step, and the range is checked after each step. The character swings when its local walk ends.
+- `PlayerAttack` sends a new attack after a MOVE ARRIVE or BLOCK, a SKILL_SRC TARGET_OUT, STOP or NO_EXPEND, and a
+  FailedAction. The new attack waits 0.3 s after the last send. After 3 new sends with no SKILL_SRC ON between them,
+  the attack stops. Both are `[Export]` values of `PlayerAttack`. When a move or an attack still waits
+  for its server end, it sends EndAction first and sends the attack after the server end. The click also stops the
+  navigator and the NPC and scene event walk requests (`WorldScene.ClickMonster`). While the attack waits for its
+  server end, `PredictedMotion.IsMoving` stays true, so the rest key and a scene event trigger wait for it.
+- `Top.Client.Cli` sends it in the `attack` step: the path is the own position and the target position, the skill is
+  the default skill.
+
+**Confirmed live on 2026-10-28 in the game client** (`GM1`, launch profile `gm1`, a Melon 96 and a Navy Token Box 1013
+made with `&summon` by `GM2`): a click on each sent skill 38. The swing repeated with poses 7, 8 and 9 at random, and
+each fight ended with TARGET_DIE. A ground click in a fight ended it with CANCEL, then the walk went out. A click on a
+second monster in a fight ended the first fight with CANCEL, then the attack on the second monster went out and
+killed it.
+
+**Confirmed live on 2026-10-28:** `GM1` in `Top.Client.Cli` sent skill 38 at a Melon 96 and a Bandit 93. The server
+walked the character into range (MOVE with INRANGE), sent SKILL_SRC and the hits, and killed both. The request bytes are
+pinned in `BeginActionRequestTests`.
+
+**Gaps:**
+
+- No ground-point target (tarInfo1 and tarInfo2 as x and y). The skills spec adds it.
+- The game client does not walk into range. The server walks the character, and the client shows it at the server
+  position only after a drift of 20 m.
 
 ### ITEM_THROW (9)
 
@@ -1336,7 +1484,8 @@ EndSee 505 of the boat.
   - `StartMove`, when a new target arrives while the server still runs a move (`:229-234`). The original
     `COneMoveState::StartMove` does the same (`STMove.cpp:827-838`).
   - `Stop()` (`:118-126`), when the player presses another mouse button during cursor-follow
-    (`PlayerController.cs:65-73`).
+    (`PlayerController.cs:65-73`), and when a click stops the attack (`PlayerAttack.Stop`).
+  - `MoveToAttack`, when a click on a monster arrives while the server still runs a move or an attack.
 - It is sent at most once per move (`_isStopSent`).
 
 **Server reaction.** `m_CAction.End()` (`Action.cpp:126-165`):
@@ -1377,11 +1526,12 @@ The original client ignores the type and calls `GetActor()->FailedAction()` (`Pa
 
 - `FailedActionNotice.Read` (`FailedActionNotice.cs:21-32`) and `FailedActionDecoder` (`FailedActionDecoder.cs:12-22`)
   make `ActionFailedEvent(worldId, actionType, (ActionFailureReason)reason)`.
-- `ActionFailureReason` (`src/Top.Client.Messages/Play/Data/ActionFailureReason.cs`) names only 0-3. Values 4-7 arrive
-  as unnamed enum values. We send only MOVE, so only 0, 1 and 2 can arrive today.
+- `ActionFailureReason` (`src/Top.Client.Messages/Play/Data/ActionFailureReason.cs`) names 0-5 and 7: NoSkill 4,
+  NoTarget 5 (NOOBJECT) and SkillMismatch 7 come from SKILL. Value 6 is never sent and arrives as an unnamed enum
+  value. 4, 5 and 7 come after a SKILL from `PlayerAttack` or from the `attack` step of `Top.Client.Cli`.
 - The subscriber is `WorldScene.RecoverFromFailedAction` (`WorldScene.cs:87, 284-290`). For the own character it calls
   `PredictedMotion.RecoverFromFailedAction` (`PredictedMotion.cs:176-179`) for every type and reason. That calls
-  `AbandonMove`: it snaps to the server position and sends a pending move again.
+  `AbandonMove`: it snaps to the server position, ends a running attack and sends a pending move or attack again.
 
 ## PreMoveTime (536)
 

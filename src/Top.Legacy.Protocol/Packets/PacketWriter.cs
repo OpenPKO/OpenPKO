@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using Top.Legacy.Text;
@@ -45,6 +46,14 @@ namespace Top.Legacy.Protocol.Packets
         public void WriteInt(int value)
         {
             WriteUInt(unchecked((uint)value));
+        }
+
+        public void WriteFloat(float value)
+        {
+            var raw = new byte[sizeof(float)];
+
+            BinaryPrimitives.WriteSingleLittleEndian(raw, value);
+            _packet.AddRange(raw);
         }
 
         public void WriteString(string text)

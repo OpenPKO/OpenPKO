@@ -16,6 +16,8 @@ public static class ZoneBannerStyle
 
     public static readonly StringName PlayerKillingLine = "PlayerKillingZoneBannerLine";
 
+    public static readonly StringName LevelUpLine = "LevelUpZoneBannerLine";
+
     public static readonly StringName Title = "ZoneBannerTitle";
 
     private const int TitleFontSize = 32;
@@ -44,6 +46,7 @@ public static class ZoneBannerStyle
         AddLine(theme, SafeLine, context.Get(ThemeRegistry.ZoneSafe));
         AddLine(theme, BattleLine, context.Get(ThemeRegistry.ZoneBattle));
         AddLine(theme, PlayerKillingLine, context.Get(ThemeRegistry.SceneDestructiveText));
+        AddLine(theme, LevelUpLine, context.Get(ThemeRegistry.Experience));
 
         LabelStyleFactory.Add(theme, Title, context.Get(ThemeRegistry.SceneTextPrimary),
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, TitleGlyphSpacing), TitleFontSize);

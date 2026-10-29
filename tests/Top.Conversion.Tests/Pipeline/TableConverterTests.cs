@@ -285,9 +285,11 @@ namespace Top.Conversion.Tests.Pipeline
                 refineEffects: new Top.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([]),
                 projectiles: new Top.Legacy.Tables.Table<MagicSingleInfoRecord>([]),
                 projectileGroups: new Top.Legacy.Tables.Table<MagicGroupInfoRecord>([]),
+                skills: new Top.Legacy.Tables.Table<SkillInfoRecord>([]),
                 lightAnimations: LightAnimations(),
                 spawnAreas: new Top.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
-                monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]));
+                monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
+                skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -2381,7 +2383,7 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 "scene-objects", "terrains", "maps", "areas", "npcs", "spawn-areas", "monster-list", "quests", "tips", "scene-events",
                 "characters", "jobs", "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
-                "effects", "refine-effects", "projectiles", "projectile-groups",
+                "effects", "refine-effects", "projectiles", "projectile-groups", "skills", "skill-states",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));

@@ -18,8 +18,10 @@
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/Minimap.tscn" id="15_minimap"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/MapWindow.tscn" id="16_map_window"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/NpcListWindow.tscn" id="17_npc_list_window"]
+[ext_resource type="PackedScene" path="res://Features/Combat/BossPanel.tscn" id="18_boss_panel"]
+[ext_resource type="PackedScene" path="res://Features/Combat/MonsterInfoWindow.tscn" id="19_monster_info_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "BossPanel", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,9 +49,11 @@ ZoneBanner = NodePath("ZoneBanner")
 Minimap = NodePath("Minimap")
 MapWindow = NodePath("MapWindow")
 NpcListWindow = NodePath("NpcListWindow")
+MonsterInfoWindow = NodePath("MonsterInfoWindow")
 DeathWindow = NodePath("DeathWindow")
 LaunchListWindow = NodePath("LaunchListWindow")
 ShipInfoWindow = NodePath("ShipInfoWindow")
+BossPanel = NodePath("BossPanel")
 Toast = NodePath("Toast")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
@@ -117,6 +121,18 @@ theme_override_constants/margin_bottom = 0
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
+
+[node name="BossPanel" parent="." instance=ExtResource("18_boss_panel")]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 18.0
+grow_horizontal = 2
 
 [node name="Minimap" parent="." instance=ExtResource("15_minimap")]
 layout_mode = 1
@@ -191,6 +207,12 @@ visible = false
 layout_mode = 0
 offset_left = 240.0
 offset_top = 160.0
+
+[node name="MonsterInfoWindow" parent="." instance=ExtResource("19_monster_info_window")]
+visible = false
+layout_mode = 0
+offset_left = 320.0
+offset_top = 120.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
 layout_mode = 1

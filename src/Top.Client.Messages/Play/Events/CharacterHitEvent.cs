@@ -34,5 +34,9 @@ namespace Top.Client.Messages.Play.Events
         public bool IsMissed { get; }
 
         public Vector2? KnockBackPosition { get; }
+
+        public int FightId { get; init; }
+
+        public Vector2 SourcePosition { get; init; }
     }
 }

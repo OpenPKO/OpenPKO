@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Textures;
+using Top.Client.UI;
+using Top.Client.UI.Localization;
+using Top.Contracts.Tables.Characters;
+using Top.Contracts.Tables.Items;
+
+namespace Top.Client.Features.Combat;
+
+public partial class MonsterInfoWindow : WindowFrame
+{
+    private const string LevelKey = "monster-info.level";
+
+    private const string ChanceKey = "monster-info.chance";
+
+    private const float PercentPerFraction = 100f;
+
+    private const float CellColumnWidth = 54f;
+
+    private const int CellGap = 4;
+
+    private const int RowGap = 12;
+
+    private static readonly StringName SeparationName = "separation";
+
+    private Localizer _localizer = null!;
+
+    private ItemTable _items = null!;
+
+    private ItemTooltipMapper _itemTooltipMapper = null!;
+
+    private TextureCache _textures = null!;
+
+    private CharacterState? _player;
+
+    private MonsterInfo? _info;
+
+    private float _dropRate = 1f;
+
+    private float _experienceRate = 1f;
+
+    [Export] public Button CloseButton { get; set; } = null!;
+
+    [Export] public Container StatRows { get; set; } = null!;
+
+    [Export] public Container BehaviourRows { get; set; } = null!;
+
+    [Export] public Container LootCells { get; set; } = null!;
+
+    [Export] public Control QuestLootSection { get; set; } = null!;
+
+    [Export] public Container QuestLootCells { get; set; } = null!;
+
+    [Export] public ItemTooltipGroup Tooltip { get; set; } = null!;
+
+    [Export] public PackedScene ItemCellScene { get; set; } = null!;
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        CloseButton.Pressed += Hide;
+        VisibilityChanged += () => Tooltip.Hide();
+    }
+
+    public void Setup(Localizer localizer, ItemTable items, ItemTooltipMapper itemTooltipMapper,
+        TextureCache textures)
+    {
+        _localizer = localizer;
+        _items = items;
+        _itemTooltipMapper = itemTooltipMapper;
+        _textures = textures;
+
+        Tooltip.Setup(localizer);
+    }
+
+    public void Open(CharacterEntry monster)
+    {
+        Title = monster.Name;
+        Note = _localizer.Text(LevelKey, new Dictionary<string, object> { ["level"] = monster.Level });
+
+        SetInfo(new MonsterInfo(monster, _items, _player?.Level ?? monster.Level, _dropRate, _experienceRate));
+        Show();
+    }
+
+    public void SetPlayer(CharacterState player)
+    {
+        _player = player;
+
+        if (_info != null && _info.PlayerLevel != player.Level)
+        {
+            SetInfo(_info with { PlayerLevel = player.Level });
+        }
+    }
+
+    public void SetDropRate(float rate)
+    {
+        _dropRate = rate;
+
+        if (_info != null)
+        {
+            SetInfo(_info with { DropRate = rate });
+        }
+    }
+
+    public void SetExperienceRate(float rate)
+    {
+        _experienceRate = rate;
+
+        if (_info != null)
+        {
+            SetInfo(_info with { ExperienceRate = rate });
+        }
+    }
+
+    private void SetInfo(MonsterInfo info)
+    {
+        var questLoot = info.QuestLoot;
+
+        _info = info;
+
+        Tooltip.Hide();
+        AddRows(StatRows, info.Stats);
+        AddRows(BehaviourRows, info.Behaviour);
+        SetCells(LootCells, info.Loot);
+        SetCells(QuestLootCells, questLoot);
+
+        QuestLootSection.Visible = questLoot.Count > 0;
+    }
+
+    private void AddRows(Container rows, IReadOnlyList<MonsterInfoRow> infoRows)
+    {
+        while (rows.GetChildCount() < infoRows.Count)
+        {
+            rows.AddChild(CreateRow());
+        }
+
+        for (var index = 0; index < infoRows.Count; index++)
+        {
+            var row = rows.GetChild(index);
+
+            row.GetChild<Label>(0).Text = _localizer.Text(infoRows[index].Label);
+            row.GetChild<Label>(1).Text = _localizer.Text(infoRows[index].Value);
+        }
+    }
+
+    private static HBoxContainer CreateRow()
+    {
+        var row = new HBoxContainer();
+
+        row.AddThemeConstantOverride(SeparationName, RowGap);
+        row.AddChild(new Label
+        {
+            ThemeTypeVariation = MonsterInfoWindowStyle.StatName, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        });
+        row.AddChild(new Label
+        {
+            ThemeTypeVariation = MonsterInfoWindowStyle.StatValue, HorizontalAlignment = HorizontalAlignment.Right,
+        });
+
+        return row;
+    }
+
+    private void SetCells(Container cells, IReadOnlyList<MonsterLoot> loot)
+    {
+        foreach (var child in cells.GetChildren())
+        {
+            cells.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        foreach (var lootItem in loot)
+        {
+            var item = lootItem.Item;
+            var column = new VBoxContainer { CustomMinimumSize = new Vector2(CellColumnWidth, 0f) };
+            var cell = ItemCellScene.Instantiate<ItemCell>();
+            var chance = new Label
+            {
+                ThemeTypeVariation = MonsterInfoWindowStyle.Chance,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Text = _localizer.Text(ChanceKey,
+                    new Dictionary<string, object> { ["percent"] = lootItem.Chance * PercentPerFraction }),
+            };
+
+            cell.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            column.AddThemeConstantOverride(SeparationName, CellGap);
+            column.AddChild(cell);
+            column.AddChild(chance);
+            cells.AddChild(column);
+
+            cell.Setup(_textures);
+            cell.ShowItem(item, 0, false);
+            cell.ShowMark(null, _itemTooltipMapper.GemColorOf(item));
+            cell.MouseEntered += () => ShowTooltip(item, cell);
+            cell.MouseExited += Tooltip.Hide;
+        }
+    }
+
+    private void ShowTooltip(ItemEntry item, Control cell)
+    {
+        if (_player == null)
+        {
+            return;
+        }
+
+        Tooltip.ShowItem(_itemTooltipMapper.Map(item, _player, DateTimeOffset.UtcNow), [], cell.GetGlobalRect());
+    }
+}

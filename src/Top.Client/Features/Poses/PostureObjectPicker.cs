@@ -9,10 +9,10 @@ public class PostureObjectPicker(SceneObjectLoader sceneObjectLoader, CharacterP
 {
     private const float Reach = 200f;
 
-    public PlacedPostureObject? Pick(Camera3D camera, Vector2 onViewport)
+    public PlacedPostureObject? Pick(PickRay ray)
     {
-        return characterPicker.Pick(camera, onViewport) == null
-            ? BoundsPicker.PickNearest(camera, onViewport, Reach, sceneObjectLoader.PostureObjects,
+        return characterPicker.Pick(ray) == null
+            ? BoundsPicker.PickNearest(ray, Reach, sceneObjectLoader.PostureObjects,
                 placed => sceneObjectLoader.GlobalTransform * placed.Bounds)
             : null;
     }

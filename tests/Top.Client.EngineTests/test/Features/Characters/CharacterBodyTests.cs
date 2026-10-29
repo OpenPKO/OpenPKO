@@ -134,6 +134,26 @@ public class CharacterBodyTests
     }
 
     [TestCase]
+    public async Task Highlighted_body_keeps_the_highlight_on_the_parts_of_a_new_look_until_it_is_cleared()
+    {
+        var (body, _) = await LoadLance(new CharacterLook(0, []));
+        var isLookShown = false;
+        AutoFree(body.Root);
+
+        body.LookShown += () => isLookShown = true;
+        body.SetHighlighted(true);
+        body.ChangeLook(new CharacterLook(0, HoldInRightHand(SwordItemId)));
+
+        await WaitFor(() => isLookShown, "the new look");
+        AssertThat(FindHeldMeshes(body)).IsNotEmpty();
+        AssertThat(body.ListMeshes().Where(mesh => ReadHighlight(mesh) == Vector3.Zero)).IsEmpty();
+
+        body.SetHighlighted(false);
+
+        AssertThat(body.ListMeshes().Where(mesh => ReadHighlight(mesh) != Vector3.Zero)).IsEmpty();
+    }
+
+    [TestCase]
     public async Task Sword_with_a_sword_apparel_shows_the_apparel_model_in_the_hand()
     {
         var equipmentIds = new int[SwordApparelSlot + 1];
@@ -175,6 +195,11 @@ public class CharacterBodyTests
         body.ShowItemLight(RightHandSlot, null);
 
         AssertThat(layer.Visible).IsFalse();
+    }
+
+    private static Vector3 ReadHighlight(GeometryInstance3D mesh)
+    {
+        return mesh.GetInstanceShaderParameter("highlight").AsVector3();
     }
 
     private static bool IsLightLayer(MeshInstance3D mesh)

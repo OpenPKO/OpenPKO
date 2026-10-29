@@ -5,6 +5,7 @@ using Top.Contracts.Assets.Models;
 using Top.Contracts.Tables.Rigs;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
+using Top.Logging;
 
 namespace Top.Conversion.Pipeline.Tables
 {
@@ -23,6 +24,12 @@ namespace Top.Conversion.Pipeline.Tables
         {
             [304] = 25f / AnimationRate.FramesPerSecond,
         };
+
+        private const int WaitingAction = 1;
+
+        private const int FirstAttackAction = 7;
+
+        private const int LastAttackAction = 15;
 
         public string Name => "rigs";
 
@@ -48,7 +55,7 @@ namespace Top.Conversion.Pipeline.Tables
             var rigName = $"{model:D4}";
             var clipSet = RigClipSet.Decode(rigName, tables.ActionsFor(rigId) ?? []);
 
-            return new RigEntry
+            return WithAttackKeyFramesChecked(new RigEntry
             {
                 Id = rigId,
                 SkeletonPath = OutputPaths.RigContentPath(rigName),
@@ -64,7 +71,7 @@ namespace Top.Conversion.Pipeline.Tables
                         Id = action.Id, Stance = action.Stance, Clip = action.Clip, Events = action.Events,
                     })
                     .ToArray(),
-            };
+            });
         }
 
         private static float? FindTurnTime(int rigId)
@@ -76,7 +83,7 @@ namespace Top.Conversion.Pipeline.Tables
         {
             var clipSet = RigClipSet.DecodeWithoutStances(rigId, tables.ActionsFor(rigId) ?? []);
 
-            return new RigEntry
+            return WithAttackKeyFramesChecked(new RigEntry
             {
                 Id = rigId,
                 Clips = clipSet.Clips
@@ -85,7 +92,29 @@ namespace Top.Conversion.Pipeline.Tables
                 Actions = clipSet.Actions
                     .Select(action => new RigAction { Id = action.Id, Clip = action.Clip, Events = action.Events })
                     .ToArray(),
-            };
+            });
+        }
+
+        private static RigEntry WithAttackKeyFramesChecked(RigEntry rig)
+        {
+            var waitingClips = rig.Actions.Where(action => action.Id == WaitingAction).Select(action => action.Clip)
+                .ToHashSet();
+            var silentClips = rig.Actions
+                .Where(action => action.Id is >= FirstAttackAction and <= LastAttackAction
+                                 && !waitingClips.Contains(action.Clip)
+                                 && !(action.Events ?? []).Any(animationEvent =>
+                                     animationEvent.Name == AnimationEvent.Hit))
+                .GroupBy(action => action.Clip);
+
+            foreach (var clip in silentClips)
+            {
+                var actionIds = string.Join(", ", clip.Select(action => action.Id).Distinct());
+
+                Log.Warning($"rig {rig.Id}: attack clip '{clip.Key}' of actions {actionIds} has no key frame, " +
+                            "so its hit shows at the pose end");
+            }
+
+            return rig;
         }
     }
 }

@@ -4,6 +4,7 @@ using System.IO;
 using Top.Client.Cli.Core;
 using Top.Client.Cli.Features.Chat;
 using Top.Client.Cli.Features.Chat.Steps;
+using Top.Client.Cli.Features.Combat.Steps;
 using Top.Client.Cli.Features.Inventory.Steps;
 using Top.Client.Cli.Features.Party;
 using Top.Client.Cli.Features.Party.Steps;
@@ -113,6 +114,8 @@ public class StepExecutor : IDisposable
         registry.Add<KickStep>();
         registry.Add<SayStep>();
         registry.Add<UseStep>();
+        registry.Add<AttackStep>();
+        registry.Add<WaitHitStep>();
         registry.Add<QuitStep>();
 
         return registry;

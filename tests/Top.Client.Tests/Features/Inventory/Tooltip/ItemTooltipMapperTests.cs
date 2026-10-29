@@ -548,6 +548,19 @@ public class ItemTooltipMapperTests
     }
 
     [Test]
+    public void An_item_entry_with_no_bag_item_shows_no_stack_and_no_rarity_and_trades_for_half_its_price()
+    {
+        var potion = Mapper.Map(Potion, Wearer, Now);
+        var sword = Mapper.Map(Sword, Wearer, Now);
+
+        Assert.That(potion.Stack, Is.Null);
+        Assert.That(potion.TradeValue, Is.EqualTo(25));
+        Assert.That(potion.Text, Is.EqualTo("Restores 150 SP."));
+        Assert.That(sword.Rarity, Is.Null);
+        Assert.That(sword.Name, Is.EqualTo("Short Sword"));
+    }
+
+    [Test]
     public void An_item_that_is_not_gear_shows_its_description_and_gear_does_not()
     {
         Assert.That(Map(Potion, BuildItem(Potion)).Text, Is.EqualTo("Restores 150 SP."));

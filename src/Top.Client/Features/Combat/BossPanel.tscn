@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Combat/BossPanel.cs" id="1_panel"]
+[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="2_health_bar"]
+
+[node name="BossPanel" type="VBoxContainer" node_paths=PackedStringArray("NameLabel", "LevelLabel", "Bar")]
+custom_minimum_size = Vector2(520, 0)
+offset_right = 520.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1_panel")
+NameLabel = NodePath("NameRow/Name")
+LevelLabel = NodePath("NameRow/Name/Level")
+Bar = NodePath("Bar")
+
+[node name="NameRow" type="CenterContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="NameRow"]
+layout_mode = 2
+theme_type_variation = &"BossPanelName"
+
+[node name="Level" type="Label" parent="NameRow/Name"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -3.0
+offset_right = -8.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"BossPanelLevel"
+
+[node name="Bar" type="Control" parent="." node_paths=PackedStringArray("AmountLabel")]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BossPanelHealthBar"
+script = ExtResource("2_health_bar")
+AmountLabel = NodePath("../Health")
+
+[node name="Health" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"BossPanelHealth"
+horizontal_alignment = 1

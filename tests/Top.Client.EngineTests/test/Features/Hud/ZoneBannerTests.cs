@@ -133,6 +133,36 @@ public class ZoneBannerTests
     }
 
     [TestCase]
+    public void A_level_up_banner_shows_the_word_level_up_and_the_new_level_with_experience_lines()
+    {
+        var banner = AddBanner();
+
+        banner.ShowLevelUp(33);
+
+        AssertThat(banner.Visible).IsTrue();
+        AssertThat(banner.ZoneLine.Visible).IsTrue();
+        AssertThat(banner.ZoneLine.TypeWord.Text).IsEqual("Level up");
+        AssertThat(banner.ZoneLine.TypeWord.ThemeTypeVariation).IsEqual(ZoneLineStyle.LevelUpBannerWord);
+        AssertThat(banner.Title.Text).IsEqual("Level 33");
+        AssertThat(banner.TopLine.ThemeTypeVariation).IsEqual(ZoneBannerStyle.LevelUpLine);
+        AssertThat(banner.BottomLine.ThemeTypeVariation).IsEqual(ZoneBannerStyle.LevelUpLine);
+    }
+
+    [TestCase]
+    public void A_zone_banner_after_a_level_up_shows_the_zone_type_word_again()
+    {
+        var banner = AddBanner();
+
+        banner.ShowLevelUp(33);
+        banner.ShowDestination(new Destination("Argent City", ZoneType.City, ZoneRule.Safe));
+
+        AssertThat(banner.ZoneLine.TypeWord.Text).IsEqual("City");
+        AssertThat(banner.ZoneLine.TypeWord.ThemeTypeVariation).IsEqual(ZoneLineStyle.BannerWord);
+        AssertThat(banner.Title.Text).IsEqual("Argent City");
+        AssertThat(banner.TopLine.ThemeTypeVariation).IsEqual(ZoneBannerStyle.SafeLine);
+    }
+
+    [TestCase]
     public void A_new_banner_replaces_the_old_one_at_once()
     {
         var banner = AddBanner();

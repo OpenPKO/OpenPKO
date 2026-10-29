@@ -16,7 +16,12 @@ public class PlayState
             throw new ArgumentNullException(nameof(session));
         }
 
-        session.Subscribe<MapEnteredEvent>(entered => Enter(entered.Character));
+        session.Subscribe<MapEnteredEvent>(entered =>
+        {
+            Enter(entered.Character);
+            DefaultSkillId = entered.DefaultSkillId;
+        });
+        session.Subscribe<DefaultSkillChangedEvent>(changed => DefaultSkillId = changed.SkillId);
         session.Subscribe<CharacterMovedEvent>(FollowOwnMove);
         session.Subscribe<DisconnectedEvent>(_ => Leave());
     }
@@ -24,6 +29,8 @@ public class PlayState
     public CharacterState? Character { get; private set; }
 
     public Vector2 Position { get; private set; }
+
+    public int DefaultSkillId { get; private set; }
 
     public CharacterState RequireCharacter()
     {

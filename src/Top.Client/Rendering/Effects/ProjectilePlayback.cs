@@ -52,6 +52,8 @@ public class ProjectilePlayback : EffectPlayback
 
     public Vector3? TargetPosition { get; set; }
 
+    public bool HasLanded => Array.TrueForAll(_flights, flight => !flight.IsFlying);
+
     public override bool Step(float delta, in Transform3D emitter, in Basis board, IRandomSource random,
         ITerrain? terrain)
     {

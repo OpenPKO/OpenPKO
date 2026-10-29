@@ -10,6 +10,7 @@ using Top.Client.Features.Boats;
 using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -47,6 +48,7 @@ using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using Top.Contracts.Tables.World;
 using Top.Logging;
 
@@ -57,6 +59,16 @@ public partial class WorldScene : Node
     private const string SeaRegionKey = "world.sea-region";
 
     private const float AnchorTolerance = 0.05f;
+
+    private const int CriticalEffectId = 130;
+
+    private const int LevelUpEffectId = 132;
+
+    private const float MinArcDistance = 0.5f;
+
+    private const int ArcDistanceSteps = 15;
+
+    private const float ArcDistanceStep = 0.1f;
 
     private static readonly StringName InventoryAction = "inventory";
 
@@ -118,6 +130,10 @@ public partial class WorldScene : Node
 
     private SceneEventTable _sceneEventTable = null!;
 
+    private SkillTable _skillTable = null!;
+
+    private HitQueue _hitQueue = null!;
+
     private Session _session = null!;
 
     private IServerConnection _connection = null!;
@@ -125,6 +141,8 @@ public partial class WorldScene : Node
     private ServerContent _content = null!;
 
     private SceneRouter _router = null!;
+
+    private IRandomSource _random = null!;
 
     private WorldPayload _payload = null!;
 
@@ -138,11 +156,15 @@ public partial class WorldScene : Node
 
     private CharacterRegistry _characterRegistry = null!;
 
+    private BossWatch? _bossWatch;
+
     private SceneEventRegistry _sceneEventRegistry = null!;
 
     private Character? _player;
 
     private Character? _boat;
+
+    private Character? _highlightedCharacter;
 
     private MainCharacterSwitch? _mainCharacterSwitch;
 
@@ -181,6 +203,8 @@ public partial class WorldScene : Node
 
     [Export] public PlayerController PlayerController { get; set; } = null!;
 
+    [Export] public PlayerAttack PlayerAttack { get; set; } = null!;
+
     [Export] public NameplateLayer Nameplates { get; set; } = null!;
 
     [Export] public Node3D SceneEvents { get; set; } = null!;
@@ -192,6 +216,8 @@ public partial class WorldScene : Node
     [Export] public LoadingScreen LoadingScreen { get; set; } = null!;
 
     [Export] public GameMenu GameMenu { get; set; } = null!;
+
+    [Export] public double HitWaitLimit { get; set; } = 1.5;
 
     public Character? Player => _player;
 
@@ -205,7 +231,7 @@ public partial class WorldScene : Node
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
         SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer,
-        ClientSettings settings)
+        ClientSettings settings, IRandomSource random)
     {
         _session = session;
         _connection = connection;
@@ -215,6 +241,7 @@ public partial class WorldScene : Node
         _worldCursorService = worldCursorService;
         _localizer = localizer;
         _settings = settings;
+        _random = random;
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
 
@@ -224,6 +251,8 @@ public partial class WorldScene : Node
 
     public override void _Ready()
     {
+        _hitQueue = new HitQueue(TimeProvider.System, TimeSpan.FromSeconds(HitWaitLimit));
+
         _subscriptions.Add(_connection.Subscribe<PlayEndedEvent>(ReturnToCharacterSelect));
         _subscriptions.Add(_connection.Subscribe<EndPlayFailedEvent>(ReportEndPlayFailure));
         _subscriptions.Add(_connection.Subscribe<MapEnteredEvent>(SwitchMap));
@@ -239,8 +268,13 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<GroundItemDisappearedEvent>(RemoveGroundItem));
         _subscriptions.Add(_connection.Subscribe<ActionFailedEvent>(RecoverFromFailedAction));
         _subscriptions.Add(_connection.Subscribe<PreMoveTimeChangedEvent>(ChangePreMoveTime));
+        _subscriptions.Add(_connection.Subscribe<DropRateReportedEvent>(reported => Hud.SetDropRate(reported.Rate)));
+        _subscriptions.Add(_connection.Subscribe<ExperienceRateReportedEvent>(reported =>
+            Hud.SetExperienceRate(reported.Rate)));
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
+        _subscriptions.Add(_connection.Subscribe<CharacterCastEvent>(FollowCast));
         _subscriptions.Add(_connection.Subscribe<CharacterHitEvent>(ApplyHit));
+        _subscriptions.Add(_connection.Subscribe<DefaultSkillChangedEvent>(ChangeDefaultSkill));
         _subscriptions.Add(_connection.Subscribe<ReviveOfferedEvent>(ShowReviveOffer));
         _subscriptions.Add(_connection.Subscribe<CharacterLookChangedEvent>(ChangeLook));
         _subscriptions.Add(_connection.Subscribe<FairyConditionChangedEvent>(ChangeFairyCondition));
@@ -274,6 +308,7 @@ public partial class WorldScene : Node
         WorldRoot.AddChild(EffectRenderer);
         PlayerController.MoveTargetMarker.Setup(_content.ModelFactory);
         PlayerController.ClickRing.Setup(_content.TextureCache);
+        PlayerController.AttackSign.Setup(_content.ModelFactory, _content.TextureCache);
 
         GameMenu.SwitchCharacterConfirmed += SwitchCharacter;
         GameMenu.LogOutConfirmed += LogOut;
@@ -316,12 +351,15 @@ public partial class WorldScene : Node
         Hud.CargoItemSplitRequested += SplitCargoItem;
         Hud.CargoItemThrowRequested += ThrowCargoItem;
         Hud.MapClicked += WalkToMapPoint;
+        Hud.MonsterInfoRequested += monsterId => OpenMonsterInfo(_characterTable[monsterId]);
 
         PlayerDied += ShowDeathPrompt;
 
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.SceneEventClicked += ClickSceneEvent;
         PlayerController.GroundClicked += ClickGround;
+        PlayerController.MonsterClicked += ClickMonster;
+        PlayerController.MonsterInfoRequested += monster => OpenMonsterInfo(monster.Entry);
         PlayerController.PostureObjectClicked += ClickPostureObject;
         PlayerController.RestClicked += TurnInRest;
 
@@ -388,6 +426,8 @@ public partial class WorldScene : Node
             var mainCharacter = _predictedMotion.Character;
 
             _predictedMotion.Process(delta);
+            ShowHits();
+            ShowPickedCharacters();
             UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
             _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
@@ -414,6 +454,8 @@ public partial class WorldScene : Node
     {
         _cancellationTokenSource.Cancel();
         _cancellationTokenSource.Dispose();
+        _bossWatch?.Dispose();
+        _bossWatch = null;
     }
 
     public override void _Notification(int what)
@@ -549,6 +591,9 @@ public partial class WorldScene : Node
         Hud.ShowDeathPrompt(_deathPrompt);
 
         PlayerController.Release();
+        PlayerAttack.Release();
+        _bossWatch?.Dispose();
+        _bossWatch = null;
         Camera.Unfollow();
 
         _predictedMotion = null;
@@ -587,6 +632,7 @@ public partial class WorldScene : Node
         _shipPartTable = await tableReader.ReadShipParts(cancellationToken);
         _areaTable = await tableReader.ReadAreas(cancellationToken);
         _sceneEventTable = await tableReader.ReadSceneEvents(cancellationToken);
+        _skillTable = await tableReader.ReadSkills(cancellationToken);
         var questTable = await tableReader.ReadQuests(cancellationToken);
         _npcTable = await tableReader.ReadNpcs(cancellationToken);
         _spawnAreaTable = await tableReader.ReadSpawnAreas(cancellationToken);
@@ -630,13 +676,13 @@ public partial class WorldScene : Node
             _npcTable.Where(npc => npc.MapName == mapEntry.DisplayName).ToList(),
             MapSpawnArea.List(_spawnAreaTable, _characterTable, mapEntry.Name));
         Hud.SetNpcListPlaces(mapEntry.DisplayName ?? mapEntry.Name, MapListRow.ListNpcs(_npcTable, mapEntry.DisplayName),
-            MapListRow.ListMonsters(_monsterListTable, mapEntry.DisplayName));
+            MapListRow.ListMonsters(_monsterListTable, mapEntry.DisplayName, _characterTable));
 
-        Nameplates.Setup(Camera, _inputGate);
+        Nameplates.Setup(Camera, _inputGate, _localizer);
 
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
             _content.TextureCache, _rigTable, _itemTable, _refineEffectTable, _gemTable, _shipTable, _shipPartTable, Map.Grid,
-            EffectRenderer);
+            EffectRenderer, _hitQueue);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
 
         var player = PlacePlayer(entered);
@@ -685,6 +731,7 @@ public partial class WorldScene : Node
         _inventory.Load(entered);
         _boatCargo.Load(entered);
         _ownBoats = entered.Boats;
+        PlayerAttack.DefaultSkillId = entered.DefaultSkillId;
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
@@ -756,6 +803,9 @@ public partial class WorldScene : Node
 
         var characterPicker = new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId);
 
+        PlayerAttack.Setup(_connection, _predictedMotion, _skillTable);
+        _bossWatch?.Dispose();
+        _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
             new SceneEventPicker(_sceneEventRegistry, _boat != null),
             new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService);
@@ -1103,7 +1153,14 @@ public partial class WorldScene : Node
             return;
         }
 
-        var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes);
+        if (changed is { Reason: AttributeChangeReason.SkillState, Attributes.Health: { } health }
+            && _characterRegistry.Find(changed.WorldId) is { } changing)
+        {
+            ShowDamageNumbers(DamageNumber.ListForChange(changing.State, health));
+        }
+
+        var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes,
+            showsLevelUp: changed.Reason != AttributeChangeReason.Initial);
 
         if (changed.Reason != AttributeChangeReason.Initial && character is { IsDead: false, State.Health: <= 0 })
         {
@@ -1111,7 +1168,7 @@ public partial class WorldScene : Node
         }
     }
 
-    private Character? ChangeCharacterAttributes(uint worldId, ChangedAttributes attributes)
+    private Character? ChangeCharacterAttributes(uint worldId, ChangedAttributes attributes, bool showsLevelUp = true)
     {
         var character = _characterRegistry.Find(worldId);
 
@@ -1120,7 +1177,20 @@ public partial class WorldScene : Node
             return null;
         }
 
+        var isLevelUp = showsLevelUp && attributes.Level is { } level && level != character.State.Level;
+
         character.ChangeAttributes(attributes);
+
+        if (isLevelUp && !character.IsBoat)
+        {
+            // TODO: Play the level-up sound 21, once the client plays sounds.
+            _ = character.PlayEffect(LevelUpEffectId, Character.NoDummy, loops: null);
+
+            if (character == _player)
+            {
+                Hud.ShowLevelUp(character.State.Level);
+            }
+        }
 
         if (character == _player)
         {
@@ -1151,23 +1221,132 @@ public partial class WorldScene : Node
         }
     }
 
-    private void ApplyHit(CharacterHitEvent hit)
+    private void ChangeDefaultSkill(DefaultSkillChangedEvent changed)
+    {
+        if (IsStandingInWorld() && IsOwnCharacter(changed.WorldId))
+        {
+            PlayerAttack.DefaultSkillId = changed.SkillId;
+        }
+    }
+
+    private void FollowCast(CharacterCastEvent cast)
     {
         if (!IsStandingInWorld())
         {
             return;
         }
 
-        if (!IsMainCharacter(hit.SourceId))
+        var character = ChangeCharacterAttributes(cast.WorldId, cast.Attributes);
+
+        if (character != null && !IsMainCharacter(cast.WorldId))
         {
-            _characterRegistry.Find(hit.SourceId)?.StandUp();
+            character.Attack.Follow(cast, _skillTable.TryGetById(cast.SkillId, out var skill) ? skill : null,
+                cast.TargetId is { } targetId ? _characterRegistry.Find(targetId) : null);
+        }
+    }
+
+    private void ApplyHit(CharacterHitEvent hit)
+    {
+        if (!IsStandingInWorld() || _characterRegistry.Find(hit.WorldId) is not { } target)
+        {
+            return;
         }
 
-        ApplyHitResult(hit.WorldId, hit.Target, hit);
+        var mainCharacter = _predictedMotion.Character;
+        var attacker = _characterRegistry.Find(hit.SourceId);
 
-        if (hit.Source is { } source)
+        if (!IsMainCharacter(hit.SourceId))
         {
-            ApplyHitResult(hit.SourceId, source, hit);
+            attacker?.StandUp();
+        }
+
+        if (!mainCharacter.IsDead && HitQueue.KillsOnArrival(hit, mainCharacter.State.WorldId))
+        {
+            KillCharacter(mainCharacter, $"the hit of {hit.SourceId} on {hit.WorldId} with skill {hit.SkillId}");
+        }
+
+        if (attacker == null && _skillTable.TryGetById(hit.SkillId, out var skill)
+                             && skill.Impact.Trigger == HitTrigger.Projectile)
+        {
+            _hitQueue.Hold(hit);
+            ShowIncomingProjectile(target, skill, hit);
+
+            return;
+        }
+
+        _hitQueue.Add(hit);
+    }
+
+    private async void ShowIncomingProjectile(Character target, SkillEntry skill, CharacterHitEvent hit)
+    {
+        await target.PlayIncomingProjectile(skill, new Vector2(hit.SourcePosition.X, hit.SourcePosition.Y));
+
+        _hitQueue.Release(hit);
+    }
+
+    private void ShowHits()
+    {
+        foreach (var hit in _hitQueue.TakeShownHits())
+        {
+            var target = _characterRegistry.Find(hit.WorldId);
+
+            ShowDamageNumbers(DamageNumber.ListForHit(hit, target?.State, _characterRegistry.Find(hit.SourceId)?.State,
+                _predictedMotion!.Character.State.WorldId));
+
+            if (hit.IsCritical)
+            {
+                _ = target?.PlayEffect(CriticalEffectId, Character.NoDummy, loops: null);
+            }
+
+            ApplyHitResult(hit.WorldId, hit.Target, hit);
+
+            if (hit.KnockBackPosition is { } pushPoint)
+            {
+                target?.Motion.PushTo(new Vector2(pushPoint.X, pushPoint.Y));
+            }
+
+            if (hit.Source is { } source)
+            {
+                ApplyHitResult(hit.SourceId, source, hit);
+            }
+        }
+    }
+
+    private static Character? FindShownCharacter(Character? character)
+    {
+        return character != null && IsInstanceValid(character) && character.IsInsideTree() && !character.IsDead
+            ? character
+            : null;
+    }
+
+    private void ShowPickedCharacters()
+    {
+        Nameplates.ChangePicked(FindShownCharacter(PlayerController.HoveredCharacter),
+            FindShownCharacter(PlayerAttack.Target));
+        ChangeHighlighted(FindShownCharacter(PlayerController.HighlightedCharacter));
+    }
+
+    private void ChangeHighlighted(Character? character)
+    {
+        if (character == _highlightedCharacter)
+        {
+            return;
+        }
+
+        if (_highlightedCharacter != null && IsInstanceValid(_highlightedCharacter))
+        {
+            _highlightedCharacter.SetHighlighted(false);
+        }
+
+        character?.SetHighlighted(true);
+        _highlightedCharacter = character;
+    }
+
+    private void ShowDamageNumbers(IReadOnlyList<DamageNumber> numbers)
+    {
+        foreach (var number in numbers)
+        {
+            _characterRegistry.Find(number.WorldId)?.ShowDamageNumber(number);
         }
     }
 
@@ -1184,13 +1363,23 @@ public partial class WorldScene : Node
         // in docs/protocol/README.md). Add a GM kill on the server that calls SetDie, then check the death window live.
         if (result.IsDead && character is { IsDead: false })
         {
-            KillCharacter(character, $"the hit of {hit.SourceId} on {hit.WorldId} with skill {hit.SkillId}");
+            KillCharacter(character, $"the hit of {hit.SourceId} on {hit.WorldId} with skill {hit.SkillId}",
+                worldId == hit.WorldId ? _characterRegistry.Find(hit.SourceId) : null);
         }
     }
 
-    private void KillCharacter(Character character, string cause)
+    private void KillCharacter(Character character, string cause, Character? attacker = null)
     {
         character.Die();
+
+        if (attacker != null && character != _predictedMotion?.Character
+                             && _random.NextFloat(1f) < character.Entry.DeathKnockbackChance)
+        {
+            var position = character.Motion.MapPosition;
+            var distance = MinArcDistance + (_random.NextBelow(ArcDistanceSteps) * ArcDistanceStep);
+
+            character.Motion.ArcTo(position + ((position - attacker.Motion.MapPosition).Normalized() * distance));
+        }
 
         if (character == _predictedMotion?.Character)
         {
@@ -1210,6 +1399,7 @@ public partial class WorldScene : Node
         CloseNpcDialog();
         CancelWalkRequests();
         PlayerController.Release();
+        PlayerAttack.Release();
 
         _deathPrompt.Die(Map.Entry.Name, _boat != null);
         Hud.ShowDeathPrompt(_deathPrompt);
@@ -1611,6 +1801,23 @@ public partial class WorldScene : Node
     {
         StandUp();
         CancelWalkRequests();
+    }
+
+    private void OpenMonsterInfo(CharacterEntry monster)
+    {
+        Hud.ShowMonsterInfo(monster);
+
+        _connection.Send(new RequestDropRateCommand());
+        _connection.Send(new RequestExperienceRateCommand());
+    }
+
+    private void ClickMonster()
+    {
+        if (IsStandingInWorld())
+        {
+            StandUp();
+            CancelWalkRequests();
+        }
     }
 
     private void ClickNpc(uint npcId)
@@ -2064,6 +2271,10 @@ public partial class WorldScene : Node
         else if (Hud.IsNpcListOpen)
         {
             Hud.CloseNpcList();
+        }
+        else if (Hud.IsMonsterInfoOpen)
+        {
+            Hud.CloseMonsterInfo();
         }
         else if (Hud.IsLaunchListOpen)
         {

@@ -11,6 +11,7 @@ using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Core;
@@ -157,6 +158,18 @@ public class TableReader(IContentSource contentSource)
     {
         return Resolve<ProjectileGroupEntry, ProjectileGroupTable>(ProjectileGroupTable.Path,
             entries => new ProjectileGroupTable(entries), cancellationToken);
+    }
+
+    public Task<SkillTable> ReadSkills(CancellationToken cancellationToken = default)
+    {
+        return Resolve<SkillEntry, SkillTable>(SkillTable.Path,
+            entries => new SkillTable(entries), cancellationToken);
+    }
+
+    public Task<SkillStateTable> ReadSkillStates(CancellationToken cancellationToken = default)
+    {
+        return Resolve<SkillStateEntry, SkillStateTable>(SkillStateTable.Path,
+            entries => new SkillStateTable(entries), cancellationToken);
     }
 
     public void RemoveCached(string path)

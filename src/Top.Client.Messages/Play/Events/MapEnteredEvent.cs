@@ -39,5 +39,7 @@ namespace Top.Client.Messages.Play.Events
         public uint MainCharacterId { get; }
 
         public IReadOnlyDictionary<uint, BagSync> BoatCargo { get; }
+
+        public int DefaultSkillId { get; init; }
     }
 }

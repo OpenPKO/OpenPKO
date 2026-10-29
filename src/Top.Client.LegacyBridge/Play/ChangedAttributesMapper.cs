@@ -34,6 +34,10 @@ namespace Top.Client.LegacyBridge.Play
                     {
                         MoveSpeed = MoveSpeedMapper.ToMoveSpeed((int)attribute.Value)
                     },
+                    CharacterAttribute.AttackSpeed => changed with
+                    {
+                        AttackTime = TimeSpan.FromMilliseconds(attribute.Value)
+                    },
                     // TODO: report the other attributes of the block when the client shows them.
                     _ => changed,
                 };

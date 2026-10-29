@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NUnit.Framework;
 using Top.Client.Features.Maps.Views;
 using Top.Contracts;
+using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Tests.Features.Maps.Views;
@@ -36,13 +38,32 @@ public class MapListRowTests
             new MonsterListEntry { Name = "Mini Bee", Level = 5, Position = new Float2(2077f, 2772f), MapName = "Ascaron" },
             new MonsterListEntry { Name = "Snowman", Level = 30, Position = new Float2(1300f, 500f), MapName = "Magical Ocean" },
             new MonsterListEntry { Name = "Mystic Shrub", Level = 1, Position = new Float2(2092f, 2654f), MapName = "Ascaron" },
-        ], "Ascaron");
+        ], "Ascaron", new CharacterTable([]));
 
         Assert.That(rows, Is.EqualTo(new[]
         {
             new MapListRow("Mystic Shrub", string.Empty, 1, new Vector2(2092f, 2654f)),
             new MapListRow("Mini Bee", string.Empty, 5, new Vector2(2077f, 2772f)),
         }));
+    }
+
+    [Test]
+    public void A_monster_row_carries_the_monster_with_the_same_name_and_level_or_else_the_same_name()
+    {
+        var characters = new CharacterTable([
+            new CharacterEntry { Id = 1, Name = "Yeti", Level = 31, ControlType = ControlType.Npc },
+            new CharacterEntry { Id = 2, Name = "Yeti", Level = 40, ControlType = ControlType.Monster },
+            new CharacterEntry { Id = 3, Name = "Yeti", Level = 31, ControlType = ControlType.Monster },
+        ]);
+
+        var rows = MapListRow.ListMonsters(
+        [
+            new MonsterListEntry { Name = "Yeti", Level = 31, MapName = "Ascaron" },
+            new MonsterListEntry { Name = "Yeti", Level = 50, MapName = "Ascaron" },
+            new MonsterListEntry { Name = "Snowman", Level = 60, MapName = "Ascaron" },
+        ], "Ascaron", characters);
+
+        Assert.That(rows.Select(row => row.Monster?.Id), Is.EqualTo(new int?[] { 3, 2, null }));
     }
 
     [Test]

@@ -10,7 +10,8 @@ public readonly record struct DrawKey(
     bool Billboard,
     BaseMaterial3D.TextureFilterEnum Filter,
     bool Alpha = true,
-    int Segments = 0)
+    int Segments = 0,
+    bool DepthTest = true)
 {
     public const string StripMesh = "Strip";
 

@@ -16,6 +16,14 @@ public partial class HealthBar : HudBar
 
     private Tween? _trailFollow;
 
+    public void ResetTrail()
+    {
+        _trailFollow?.Kill();
+        _trailFollow = null;
+
+        MoveTrail(Ratio);
+    }
+
     protected override void OnRatioChanged()
     {
         _trailFollow?.Kill();

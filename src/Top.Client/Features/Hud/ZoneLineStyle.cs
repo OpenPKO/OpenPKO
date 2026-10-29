@@ -14,6 +14,8 @@ public static class ZoneLineStyle
 
     public static readonly StringName BannerWord = "BannerZoneLineWord";
 
+    public static readonly StringName LevelUpBannerWord = "LevelUpBannerZoneLineWord";
+
     private const int WordFontSize = 14;
 
     private const int WordGlyphSpacing = 3;
@@ -32,5 +34,6 @@ public static class ZoneLineStyle
         LabelStyleFactory.AddVariant(theme, BannerWord, Word, context.Get(ThemeRegistry.SceneTextSecondary),
             context.Get(ThemeRegistry.Mono, FontWeight.Medium, BannerWordGlyphSpacing), BannerWordFontSize);
         SceneTextStyle.SetShadow(theme, context, BannerWord);
+        LabelStyleFactory.AddVariant(theme, LevelUpBannerWord, BannerWord, context.Get(ThemeRegistry.Experience));
     }
 }

@@ -16,6 +16,18 @@ public partial class CharacterMotion : Node
 
     private const float FullTurn = 360f;
 
+    private const float PushSpeedScale = 0.95f;
+
+    private const float LongArcDistance = 1f;
+
+    private const float ShortArcHeight = 0.3f;
+
+    private const float ShortArcAngularSpeed = 5f;
+
+    private const float LongArcHeight = 0.5f;
+
+    private const float LongArcAngularSpeed = 8f;
+
     private readonly Queue<Vector2> _points = new Queue<Vector2>();
 
     private Character _character = null!;
@@ -38,6 +50,18 @@ public partial class CharacterMotion : Node
 
     private bool _isPathOpen;
 
+    private Vector2 _arcStart;
+
+    private Vector2? _arcEnd;
+
+    private float _arcHeight;
+
+    private float _arcAngularSpeed;
+
+    private float _arcAngle;
+
+    private Vector2? _pushPoint;
+
     public float TurnRate { get; set; } = 600f;
 
     public float MovingTurnScale { get; set; } = 1f;
@@ -59,6 +83,8 @@ public partial class CharacterMotion : Node
     public bool IsMoving => _points.Count > 0;
 
     public bool IsWalkingOnto => _arrived != null;
+
+    public bool IsTurning => _facePoint != null || _yaw != _targetYaw;
 
     public bool IsPathOpen
     {
@@ -89,7 +115,8 @@ public partial class CharacterMotion : Node
 
     private bool IsWalking => IsMoving || IsPathOpen || _arrived != null;
 
-    private bool IsSettled => !IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null;
+    private bool IsSettled => !IsWalking && !_isRunning && _yaw == _targetYaw && _facePoint == null && _arcEnd == null
+                             && _pushPoint == null;
 
     public static CharacterMotion Create(Character character, MapGrid mapGrid)
     {
@@ -124,6 +151,8 @@ public partial class CharacterMotion : Node
 
         var seconds = (float)delta;
 
+        AdvanceArc(seconds);
+        AdvancePush(seconds);
         Advance(seconds);
         Turn(seconds);
         Arrive();
@@ -142,6 +171,7 @@ public partial class CharacterMotion : Node
         _points.Clear();
         _facePoint = null;
         _arrived = null;
+        _pushPoint = null;
         SetProcess(true);
 
         Append(points);
@@ -175,9 +205,35 @@ public partial class CharacterMotion : Node
         SetProcess(true);
     }
 
+    public void ArcTo(Vector2 end)
+    {
+        Stop();
+
+        var isLong = MapPosition.DistanceTo(end) >= LongArcDistance;
+
+        _arcStart = MapPosition;
+        _arcEnd = end;
+        _arcHeight = isLong ? LongArcHeight : ShortArcHeight;
+        _arcAngularSpeed = isLong ? LongArcAngularSpeed : ShortArcAngularSpeed;
+        _arcAngle = 0f;
+        SetProcess(true);
+    }
+
+    public void PushTo(Vector2 point)
+    {
+        if (_arcEnd != null)
+        {
+            return;
+        }
+
+        _pushPoint = point;
+        SetProcess(true);
+    }
+
     public void Stop()
     {
         _points.Clear();
+        _pushPoint = null;
         _facePoint = null;
         _arrived = null;
         IsPathOpen = false;
@@ -225,6 +281,8 @@ public partial class CharacterMotion : Node
     {
         _points.Clear();
         _arrived = null;
+        _arcEnd = null;
+        _pushPoint = null;
         SetProcess(true);
 
         MapPosition = position;
@@ -246,6 +304,41 @@ public partial class CharacterMotion : Node
     private static Vector2I ToTile(Vector2 mapPosition)
     {
         return new Vector2I(Mathf.FloorToInt(mapPosition.X), Mathf.FloorToInt(mapPosition.Y));
+    }
+
+    private void AdvanceArc(float seconds)
+    {
+        if (_arcEnd is not { } arcEnd)
+        {
+            return;
+        }
+
+        _arcAngle = Mathf.Min(_arcAngle + (_arcAngularSpeed * seconds), Mathf.Pi);
+
+        if (_arcAngle < Mathf.Pi)
+        {
+            MapPosition = _arcStart.Lerp(arcEnd, (1f - Mathf.Cos(_arcAngle)) / 2f);
+        }
+        else
+        {
+            MapPosition = arcEnd;
+            _arcEnd = null;
+        }
+    }
+
+    private void AdvancePush(float seconds)
+    {
+        if (_pushPoint is not { } pushPoint)
+        {
+            return;
+        }
+
+        MapPosition = MapPosition.MoveToward(pushPoint, Speed / PushSpeedScale * seconds);
+
+        if (MapPosition == pushPoint)
+        {
+            _pushPoint = null;
+        }
     }
 
     private void Advance(float seconds)
@@ -365,6 +458,6 @@ public partial class CharacterMotion : Node
             ? entry.Movement.SeaLevelOffset
             : _mapGrid.GroundHeightAt(MapPosition.X, MapPosition.Y);
 
-        return ground + _character.HeightOffset;
+        return ground + _character.HeightOffset + (_arcEnd != null ? _arcHeight * Mathf.Sin(_arcAngle) : 0f);
     }
 }

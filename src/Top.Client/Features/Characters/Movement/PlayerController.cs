@@ -1,9 +1,12 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Poses;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.UI.Cursors;
 
@@ -37,6 +40,12 @@ public partial class PlayerController : Node
 
     private double _repeatEnd;
 
+    private Character? _lastAttackTarget;
+
+    private double _attackRepeatEnd;
+
+    private LastHoveredTarget _lastHoveredTarget = null!;
+
     private MoveInputState _state;
 
     private double _stateCountdown;
@@ -47,9 +56,21 @@ public partial class PlayerController : Node
 
     [Export] public double FollowInterval { get; set; } = 0.5;
 
+    [Export] public double HoverWindow { get; set; } = 0.5;
+
+    [Export] public float HoverReach { get; set; } = 2.3f;
+
     [Export] public MoveTargetMarker MoveTargetMarker { get; set; } = null!;
 
     [Export] public ClickRing ClickRing { get; set; } = null!;
+
+    [Export] public PlayerAttack PlayerAttack { get; set; } = null!;
+
+    [Export] public AttackSign AttackSign { get; set; } = null!;
+
+    public Character? HoveredCharacter { get; private set; }
+
+    public Character? HighlightedCharacter { get; private set; }
 
     [Signal]
     public delegate void NpcClickedEventHandler(uint npcId);
@@ -58,11 +79,16 @@ public partial class PlayerController : Node
     public delegate void SceneEventClickedEventHandler(uint worldId);
 
     [Signal]
+    public delegate void MonsterClickedEventHandler();
+
+    [Signal]
     public delegate void GroundClickedEventHandler();
 
     public event Action<PlacedPostureObject>? PostureObjectClicked;
 
     public event Action<Vector2>? RestClicked;
+
+    public event Action<Character>? MonsterInfoRequested;
 
     public override void _Ready()
     {
@@ -85,6 +111,7 @@ public partial class PlayerController : Node
         _inputGate = inputGate;
         _predictedMotion = predictedMotion;
         _mainCharacterPose = mainCharacterPose;
+        _lastHoveredTarget = new LastHoveredTarget(HoverWindow, HoverReach);
         _state = MoveInputState.Idle;
 
         SetProcess(true);
@@ -97,8 +124,11 @@ public partial class PlayerController : Node
         SetProcessUnhandledInput(false);
 
         _state = MoveInputState.Idle;
+        HoveredCharacter = null;
+        HighlightedCharacter = null;
 
         MoveTargetMarker.Hide();
+        AttackSign.Clear();
     }
 
     public override void _UnhandledInput(InputEvent received)
@@ -129,7 +159,22 @@ public partial class PlayerController : Node
 
         GetViewport().SetInputAsHandled();
 
+        if (press.AltPressed && _characterPicker.Pick(PickRay.From(_camera, press.Position)) is { } inspected
+                             && IsMonster(inspected))
+        {
+            MonsterInfoRequested?.Invoke(inspected);
+
+            return;
+        }
+
+        AttackSign.Clear();
+
         var groundPoint = PickGround(press.Position);
+
+        if (groundPoint is { } ringCenter)
+        {
+            ClickRing.PlayAt(_mapGrid, ringCenter);
+        }
 
         if (!isFollowingCursor && _mainCharacterPose.IsResting)
         {
@@ -144,39 +189,57 @@ public partial class PlayerController : Node
             return;
         }
 
-        if (groundPoint is { } ringCenter)
-        {
-            ClickRing.PlayAt(_mapGrid, ringCenter);
-        }
+        var ray = PickRay.From(_camera, press.Position);
 
-        if (_sceneEventPicker.Pick(_camera, press.Position) is { IsClickable: true } sceneEvent)
+        if (_sceneEventPicker.Pick(ray) is { IsClickable: true } sceneEvent)
         {
             _state = MoveInputState.Idle;
 
+            PlayerAttack.Stop();
             EmitSignal(SignalName.SceneEventClicked, sceneEvent.Spot.WorldId);
 
             return;
         }
 
-        if (PickNpc(press.Position) is { } npc)
+        var character = _characterPicker.Pick(ray);
+
+        if (PlayerAttack.CanAttack(character))
+        {
+            Attack(character);
+
+            return;
+        }
+
+        if (character is { State.ControlType: CharacterControlType.Npc } npc)
         {
             _state = MoveInputState.Idle;
 
+            PlayerAttack.Stop();
             EmitSignal(SignalName.NpcClicked, npc.State.WorldId);
 
             return;
         }
 
-        if (_postureObjectPicker.Pick(_camera, press.Position) is { } postureObject)
+        if (_postureObjectPicker.Pick(ray) is { } postureObject)
         {
             _state = MoveInputState.Idle;
 
+            PlayerAttack.Stop();
             MoveTargetMarker.Hide();
             PostureObjectClicked?.Invoke(postureObject);
 
             return;
         }
 
+        if (groundPoint is { } clickPoint && _lastHoveredTarget.FindNear(clickPoint, MeasureNow()) is { } target
+            && PlayerAttack.CanAttack(target))
+        {
+            Attack(target);
+
+            return;
+        }
+
+        PlayerAttack.Stop();
         EmitSignal(SignalName.GroundClicked);
 
         _state = MoveInputState.Pressed;
@@ -211,36 +274,96 @@ public partial class PlayerController : Node
     {
         var viewport = GetViewport();
 
+        HoveredCharacter = null;
+        HighlightedCharacter = null;
+
         if (_inputGate.IsBlocked || viewport.GuiGetHoveredControl() != null)
         {
             return;
         }
 
-        var mousePosition = viewport.GetMousePosition();
+        var ray = PickRay.From(_camera, viewport.GetMousePosition());
 
         if (_state == MoveInputState.FollowingCursor)
         {
             _worldCursorService.Show(WorldCursor.Land);
+
+            return;
         }
-        else if (_sceneEventPicker.Pick(_camera, mousePosition) is { } sceneEvent)
+
+        if (_sceneEventPicker.Pick(ray) is { } sceneEvent)
         {
             _worldCursorService.Show(sceneEvent.Cursor);
+
+            return;
         }
-        else if (PickNpc(mousePosition) != null)
+
+        var character = _characterPicker.Pick(ray);
+
+        HoveredCharacter = character;
+
+        if (character is { State.ControlType: CharacterControlType.Npc })
         {
+            HighlightedCharacter = character;
             _worldCursorService.Show(WorldCursor.Chat);
         }
-        else if (_postureObjectPicker.Pick(_camera, mousePosition) != null)
+        else if (Input.IsKeyPressed(Key.Alt) && IsMonster(character))
+        {
+            HighlightedCharacter = character;
+            StoreHoveredMonster(character);
+            _worldCursorService.Show(WorldCursor.Search);
+        }
+        else if (PlayerAttack.CanAttack(character))
+        {
+            HighlightedCharacter = character;
+            StoreHoveredMonster(character);
+            _worldCursorService.Show(WorldCursor.Attack);
+        }
+        else if (_postureObjectPicker.Pick(ray) != null)
         {
             _worldCursorService.Show(WorldCursor.Active);
         }
     }
 
-    private Character? PickNpc(Vector2 screenPosition)
+    private static bool IsMonster([NotNullWhen(true)] Character? character)
     {
-        return _characterPicker.Pick(_camera, screenPosition) is { State.ControlType: CharacterControlType.Npc } npc
-            ? npc
-            : null;
+        return character is { State.ControlType: CharacterControlType.Monster };
+    }
+
+    private void StoreHoveredMonster(Character monster)
+    {
+        if (!PlayerAttack.CanAttack(monster))
+        {
+            return;
+        }
+
+        _lastHoveredTarget.Store(monster, MeasureNow());
+    }
+
+    private static double MeasureNow()
+    {
+        return Time.GetTicksMsec() / 1000.0;
+    }
+
+    private void Attack(Character monster)
+    {
+        var now = MeasureNow();
+
+        _state = MoveInputState.Idle;
+
+        MoveTargetMarker.Hide();
+        AttackSign.ShowOn(monster);
+        EmitSignal(SignalName.MonsterClicked);
+
+        if (monster == _lastAttackTarget && now <= _attackRepeatEnd)
+        {
+            return;
+        }
+
+        _attackRepeatEnd = now + RepeatWindow;
+        _lastAttackTarget = monster;
+
+        PlayerAttack.Start(monster);
     }
 
     private Vector2? PickGround(Vector2 screenPosition)
@@ -258,7 +381,7 @@ public partial class PlayerController : Node
 
     private void MoveToClick(Vector2? groundPoint)
     {
-        var now = Time.GetTicksMsec() / 1000.0;
+        var now = MeasureNow();
 
         MoveTargetMarker.Hide();
 

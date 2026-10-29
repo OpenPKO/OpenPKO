@@ -113,13 +113,20 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 - WorldId, ControlType, TypeId (from `ActorCreate.CharacterId`, which is the server's `GetCat()`), Name, Position,
   Angle, ExistState (as `LifeState`), TeamLeaderId, guild id, name, motto and permission
-- Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold and MoveSpeed (`ChangedAttributesMapper.cs`)
+- Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold, MoveSpeed and the attack time (ASPD)
+  (`ChangedAttributesMapper.cs`)
 - the character look (hair, 34 item ids, fairy) or the ship look (BoatId, Header, Engine)
+- the handle (`CharacterState.Handle`). A skill on the character sends it back
+  ([SKILL](actions.md#skill-2)).
+
+`EnterMapDecoder` puts defaultSkillId in `MapEnteredEvent.DefaultSkillId`.
+[SkillBagSync 510](skills.md#skillbagsync-510) changes it. `Top.Client.Cli` reads it for the `attack` step
+(`PlayState.DefaultSkillId`), and the game client for the attack on a monster (`PlayerAttack.DefaultSkillId`).
 
 ### Gaps
 
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
-  DefaultSkillId, SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, and of each boat the
+  SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, and of each boat the
   attribute type, the cargo kitbag, the server time and the skill states.
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
@@ -129,9 +136,9 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30).
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
-- The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Handle, Motto,
+- The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Motto,
   Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body,
-  Cannon and Equipment. Side goes to `CharacterState.Side`.
+  Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`.
 - **Login at sea:** `WorldScene.PlaceLaunchedBoat` makes the player's character from `Actor` and takes it out of the
   tree. Then it makes the boat in `Boats` that matches `MainCharacterId`, and the movement and the camera bind to the
   boat. The loading screen and the zone use the boat position.
@@ -403,7 +410,7 @@ all markers (`WorldScene.ResetWorldState`).
 | 3 | communityId | uint | Main character id, or its own id for a non-player |
 | 4 | communityName | string | Main character name, or "" |
 | 5 | gmLevel | byte | |
-| 6 | handle | int | |
+| 6 | handle | int | `CharacterState.Handle`. A skill on the character sends it back as `tarInfo2` |
 | 7 | controlType | byte | `ATTR_CHATYPE` |
 | 8 | name | string | |
 | 9 | motto | string | |

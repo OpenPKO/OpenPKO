@@ -7,6 +7,8 @@ namespace Top.Client.Features.Hud;
 
 public partial class ZoneLine : HBoxContainer
 {
+    private const string LevelUpKey = "hud.level-up.word";
+
     private Localizer _localizer = null!;
 
     [Export] public ZoneLineKind Kind { get; set; }
@@ -27,6 +29,13 @@ public partial class ZoneLine : HBoxContainer
             _localizer.Bind(TypeWord, Label.PropertyName.Text, ToKey(zoneType));
             TypeWord.ThemeTypeVariation = ToWordVariation(zoneType);
         }
+    }
+
+    public void ShowLevelUp()
+    {
+        Visible = true;
+        _localizer.Bind(TypeWord, Label.PropertyName.Text, LevelUpKey);
+        TypeWord.ThemeTypeVariation = ZoneLineStyle.LevelUpBannerWord;
     }
 
     private static string ToKey(ZoneType type)

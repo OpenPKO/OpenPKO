@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Features.Combat;
 using Top.Client.Messages;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
@@ -44,6 +46,12 @@ public class PredictedMotion
 
     private bool _isSendPending;
 
+    private bool _isAttacking;
+
+    private bool _isFighting;
+
+    private AttackRequest? _pendingAttack;
+
     private PathMode _pathMode;
 
     public PredictedMotion(Character character, IServerConnection connection, Pathfinder pathfinder,
@@ -60,6 +68,8 @@ public class PredictedMotion
 
         _motion.MovingTurnScale = movingTurnScale;
     }
+
+    public event Action<MoveStates>? AttackWalkEnded;
 
     public Character Character => _character;
 
@@ -81,9 +91,11 @@ public class PredictedMotion
 
     public bool IsMoving => _motion.IsMoving || _isAwaitingServerEnd || _isSendPending;
 
+    public bool IsAttacking => _isAttacking || _pendingAttack != null;
+
     public float LeadTime { get; set; } = 1f;
 
-    public Vector2? WalkTarget => IsMoving ? _target : null;
+    public Vector2? WalkTarget => IsMoving && !IsAttacking ? _target : null;
 
     public bool CanMove => _motion.Speed > 0f && !_character.IsDead;
 
@@ -131,6 +143,45 @@ public class PredictedMotion
         StartMove(offset.Length() < leadDistance ? position + (offset.Normalized() * leadDistance) : point);
     }
 
+    public void MoveToAttack(Character target, int skillId, float range)
+    {
+        if (_character.IsDead)
+        {
+            return;
+        }
+
+        var targetPosition = target.Motion.RemainingPoints.LastOrDefault(target.Motion.MapPosition);
+        var attack = new AttackRequest(targetPosition, target.State.WorldId, target.State.Handle, skillId, range);
+
+        _pathMode = PathMode.Search;
+
+        _motion.Stop();
+        _target = _motion.MapPosition;
+
+        if (!_isAwaitingServerEnd)
+        {
+            SendAttack(attack);
+
+            return;
+        }
+
+        _pendingAttack = attack;
+        _isSendPending = true;
+
+        if (!_isStopSent)
+        {
+            SendStop();
+        }
+    }
+
+    public void EndAttack()
+    {
+        if (_isAttacking)
+        {
+            AcceptServerEnd(MoveStates.None);
+        }
+    }
+
     public void ReturnTo(Vector2 point)
     {
         _returnPoint = point;
@@ -144,12 +195,14 @@ public class PredictedMotion
         if (speed <= 0f)
         {
             _isSendPending = false;
+            _pendingAttack = null;
         }
     }
 
     public void Stop()
     {
         _isSendPending = false;
+        _pendingAttack = null;
 
         if (_isAwaitingServerEnd && !_isStopSent)
         {
@@ -168,7 +221,7 @@ public class PredictedMotion
             _returnPoint = null;
         }
 
-        if (!_isAwaitingServerEnd)
+        if (!_isAwaitingServerEnd || (_isFighting && !_isStopSent))
         {
             return;
         }
@@ -184,6 +237,8 @@ public class PredictedMotion
     public void Correct(System.Numerics.Vector2 serverPosition, MoveStates moveState)
     {
         _serverPosition = ToMapPoint(serverPosition);
+
+        var isAttackWalkEnd = _isAttacking && moveState != MoveStates.None;
 
         if (!_isStopSent)
         {
@@ -201,13 +256,24 @@ public class PredictedMotion
                 _motion.Walk(FindPath(_serverPosition, _target).Skip(1));
             }
 
-            if (moveState != MoveStates.None)
+            if (_isAttacking && (moveState & MoveStates.InRange) != 0)
+            {
+                _isFighting = true;
+
+                WalkToServerStop();
+            }
+            else if (moveState != MoveStates.None)
             {
                 AcceptServerEnd(moveState);
             }
         }
 
         RefreshTargetRate();
+
+        if (isAttackWalkEnd)
+        {
+            AttackWalkEnded?.Invoke(moveState);
+        }
     }
 
     public void RecoverFromFailedAction(ActionFailureReason reason)
@@ -249,6 +315,8 @@ public class PredictedMotion
 
     private void StartMove(Vector2 target)
     {
+        _pendingAttack = null;
+
         var localPath = FindPath(_returnPoint ?? _motion.MapPosition, target);
 
         if (localPath.Length < 2)
@@ -323,14 +391,67 @@ public class PredictedMotion
         _targetRate = NormalRate;
     }
 
+    private void SendAttack(AttackRequest attack)
+    {
+        _pendingAttack = null;
+        _isSendPending = false;
+
+        var serverPath = FindPath(_serverPosition, attack.Target);
+
+        if (serverPath.Length < 2)
+        {
+            serverPath = [_serverPosition, attack.Target];
+        }
+
+        _connection.Send(new CastSkillCommand(_worldId, serverPath.Select(ToContractPoint).ToArray(), attack.SkillId,
+            attack.TargetId, attack.TargetHandle));
+
+        var localPath = AttackRange.CutPath(serverPath, attack.Target, attack.Range);
+
+        _target = localPath[^1];
+        _motion.Walk(localPath.Skip(1));
+
+        _isAwaitingServerEnd = true;
+        _isAttacking = true;
+        _isFighting = false;
+        _answerCountdown = AnswerTimeout;
+
+        RefreshTargetRate(localPath);
+    }
+
+    private void WalkToServerStop()
+    {
+        if (!_motion.IsMoving && _motion.MapPosition.DistanceTo(_serverPosition) <= ServerArrivalDistance)
+        {
+            return;
+        }
+
+        _target = _serverPosition;
+        _motion.Walk(FindPath(_motion.MapPosition, _target).Skip(1));
+    }
+
+    private void SendPending()
+    {
+        if (_pendingAttack is { } attack)
+        {
+            SendAttack(attack);
+        }
+        else
+        {
+            SendMove();
+        }
+    }
+
     private void AcceptServerEnd(MoveStates moveState)
     {
         _isAwaitingServerEnd = false;
         _isStopSent = false;
+        _isAttacking = false;
+        _isFighting = false;
 
         if (_isSendPending)
         {
-            SendMove();
+            SendPending();
         }
         else if ((moveState & MoveStates.Cancel) != 0)
         {
@@ -343,6 +464,8 @@ public class PredictedMotion
     {
         _isAwaitingServerEnd = false;
         _isStopSent = false;
+        _isAttacking = false;
+        _isFighting = false;
 
         SnapToServer(reason);
 
@@ -356,7 +479,14 @@ public class PredictedMotion
 
         _isSendPending = false;
 
-        StartMove(_target);
+        if (_pendingAttack is { } attack)
+        {
+            SendAttack(attack);
+        }
+        else
+        {
+            StartMove(_target);
+        }
     }
 
     private void RefreshTargetRate(Vector2[]? serverPath = null)
@@ -411,4 +541,6 @@ public class PredictedMotion
 
         _motion.SnapTo(_serverPosition);
     }
+
+    private record AttackRequest(Vector2 Target, uint TargetId, int TargetHandle, int SkillId, float Range);
 }

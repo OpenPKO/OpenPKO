@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Characters;
 
@@ -19,20 +20,42 @@ public partial class NameplateLayer : CanvasLayer
 
     private InputGate _inputGate = null!;
 
+    private Localizer? _localizer;
+
     private CharacterState? _player;
 
     private bool _isShowAllNamesHeld;
 
     private bool _isShowTeamNamesHeld;
 
+    private Character? _hovered;
+
+    private Character? _attacked;
+
     [Export] public PackedScene NameplateScene { get; set; } = null!;
 
-    private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld);
+    private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld,
+        _hovered?.State.WorldId, _attacked?.State.WorldId);
 
-    public void Setup(Camera3D camera, InputGate inputGate)
+    public void Setup(Camera3D camera, InputGate inputGate, Localizer localizer)
     {
         _camera = camera;
         _inputGate = inputGate;
+
+        if (localizer == _localizer)
+        {
+            return;
+        }
+
+        UnsubscribeLanguageChanged();
+
+        _localizer = localizer;
+        _localizer.LanguageChanged += UpdateNameTexts;
+    }
+
+    public override void _ExitTree()
+    {
+        UnsubscribeLanguageChanged();
     }
 
     public override void _Process(double delta)
@@ -55,7 +78,7 @@ public partial class NameplateLayer : CanvasLayer
             ChangePlayer(player);
         }
 
-        nameplate.Setup(target, height, character, Rule);
+        nameplate.Setup(target, height, character, Rule, _localizer!);
 
         AddChild(nameplate);
         _nameplates.Add(nameplate);
@@ -88,6 +111,29 @@ public partial class NameplateLayer : CanvasLayer
         ChangeRule();
     }
 
+    public void ChangePicked(Character? hovered, Character? attacked)
+    {
+        if (hovered == _hovered && attacked == _attacked)
+        {
+            return;
+        }
+
+        Character?[] changed = [_hovered, _attacked, hovered, attacked];
+
+        _hovered = hovered;
+        _attacked = attacked;
+
+        var rule = Rule;
+
+        foreach (var character in changed)
+        {
+            if (character != null && IsInstanceValid(character) && IsInstanceValid(character.Nameplate))
+            {
+                character.Nameplate.ChangeRule(rule);
+            }
+        }
+    }
+
     public void Move(Nameplate nameplate)
     {
         var view = _camera.GlobalTransform;
@@ -114,6 +160,24 @@ public partial class NameplateLayer : CanvasLayer
         _isShowTeamNamesHeld = isShowTeamNamesHeld;
 
         ChangeRule();
+    }
+
+    private void UnsubscribeLanguageChanged()
+    {
+        if (_localizer != null)
+        {
+            _localizer.LanguageChanged -= UpdateNameTexts;
+        }
+
+        _localizer = null;
+    }
+
+    private void UpdateNameTexts()
+    {
+        foreach (var nameplate in _nameplates)
+        {
+            nameplate.UpdateNameText();
+        }
     }
 
     private void ChangeRule()

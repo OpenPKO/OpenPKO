@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Maps;
 using Top.Client.UI.Localization;
@@ -25,6 +26,10 @@ public partial class ZoneBanner : Control
 
     private const float EndSpacing = 0.46f;
 
+    private const string LevelUpTitleKey = "hud.level-up.title";
+
+    private Localizer _localizer = null!;
+
     private Tween? _showing;
 
     [Export] public ZoneLine ZoneLine { get; set; } = null!;
@@ -39,6 +44,7 @@ public partial class ZoneBanner : Control
 
     public void Setup(Localizer localizer)
     {
+        _localizer = localizer;
         ZoneLine.Setup(localizer);
     }
 
@@ -50,6 +56,14 @@ public partial class ZoneBanner : Control
         SetLines(hasType ? ToLine(destination.ZoneRule) : null);
 
         Play(destination.Title);
+    }
+
+    public void ShowLevelUp(int level)
+    {
+        ZoneLine.ShowLevelUp();
+        SetLines(ZoneBannerStyle.LevelUpLine);
+
+        Play(_localizer.Text(LevelUpTitleKey, new Dictionary<string, object> { ["level"] = level }));
     }
 
     public void ShowTitle(string title)

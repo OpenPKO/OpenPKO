@@ -15,6 +15,8 @@ public static class EffectMaterial
 
     private const int AddedPriority = 2;
 
+    private const int OverlayPriority = 3;
+
     private static readonly StringName BaseMap = "base_map";
 
     private static readonly StringName ClipLength = "clip_length";
@@ -39,6 +41,11 @@ public static class EffectMaterial
 
     private static int SelectRenderPriority(DrawKey key)
     {
+        if (!key.DepthTest)
+        {
+            return OverlayPriority;
+        }
+
         return key.Alpha && key.Blend is BlendClass.Additive or BlendClass.AdditiveColor or BlendClass.AdditiveInverse
             or BlendClass.Screen
             ? AddedPriority
@@ -68,6 +75,7 @@ public static class EffectMaterial
             .Append(!key.IsBuiltInMesh && !key.IsStrip && key.Alpha ? "cull_back" : "cull_disabled")
             .Append(", ")
             .Append(key.Alpha ? "depth_draw_never" : "depth_draw_opaque")
+            .Append(key.DepthTest ? "" : ", depth_test_disabled")
             .Append(", fog_disabled;\n")
             .Append("uniform sampler2D base_map : ")
             .Append(SelectFilterHint(key.Filter))

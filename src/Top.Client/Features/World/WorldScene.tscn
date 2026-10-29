@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://bl18wchagstc2" path="res://Features/Camera/FollowCamera.cs" id="3_udrme"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Nameplate.tscn" id="4_plate"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/PlayerController.cs" id="5_player"]
+[ext_resource type="Script" path="res://Features/Combat/PlayerAttack.cs" id="14_attack"]
+[ext_resource type="Script" path="res://Features/Combat/AttackSign.cs" id="15_sign"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLayer.cs" id="11_nameplates"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/MoveTargetMarker.cs" id="6_marker"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/ClickRing.cs" id="13_ring"]
@@ -15,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="11_zone_line"]
 [ext_resource type="PackedScene" path="res://Features/SceneEvents/SceneEventMarker.tscn" id="12_scene_event"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "PlayerController", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "PlayerController", "PlayerAttack", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
@@ -23,6 +25,7 @@ Camera = NodePath("WorldRoot/FollowCamera")
 Characters = NodePath("WorldRoot/Characters")
 SceneEvents = NodePath("WorldRoot/SceneEvents")
 PlayerController = NodePath("PlayerController")
+PlayerAttack = NodePath("PlayerAttack")
 Nameplates = NodePath("Nameplates")
 SceneEventMarkerScene = ExtResource("12_scene_event")
 Hud = NodePath("Ui/Root/Hud")
@@ -55,10 +58,27 @@ script = ExtResource("6_marker")
 visible = false
 script = ExtResource("13_ring")
 
-[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing")]
+[node name="AttackSign" type="Node3D" parent="WorldRoot" node_paths=PackedStringArray("Crystal", "Ring")]
+visible = false
+script = ExtResource("15_sign")
+Crystal = NodePath("Crystal")
+Ring = NodePath("Ring")
+
+[node name="Crystal" type="Node3D" parent="WorldRoot/AttackSign"]
+
+[node name="Ring" type="Decal" parent="WorldRoot/AttackSign"]
+size = Vector3(2.5, 2, 2.5)
+modulate = Color(1, 0.22, 0.18, 0.706)
+
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign")]
 script = ExtResource("5_player")
 MoveTargetMarker = NodePath("../WorldRoot/MoveTargetMarker")
 ClickRing = NodePath("../WorldRoot/ClickRing")
+PlayerAttack = NodePath("../PlayerAttack")
+AttackSign = NodePath("../WorldRoot/AttackSign")
+
+[node name="PlayerAttack" type="Node" parent="."]
+script = ExtResource("14_attack")
 
 [node name="Nameplates" type="CanvasLayer" parent="."]
 process_priority = 2

@@ -51,7 +51,10 @@ namespace Top.Client.LegacyBridge.Play
                 ToCharacterLook(actor.Look),
                 ToShipLook(actor.Look),
                 actor.CommunityId,
-                actor.CommunityName) { Side = actor.Side };
+                actor.CommunityName)
+            {
+                Side = actor.Side, Handle = actor.Handle, AttackTime = values.AttackTime ?? TimeSpan.Zero
+            };
         }
 
         public static CharacterLook? ToCharacterLook(LookInfo look)

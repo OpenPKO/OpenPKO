@@ -35,11 +35,11 @@ of `prototype/godot`.
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
 | Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 25 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 36 | 30 (no sender found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 37 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **71** | **51** |
+| **All** | **383** | **386** | **72** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -49,7 +49,7 @@ of `prototype/godot`.
 | [Map and view](#map-and-view) | 14 | 6 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 0 | 0 |
-| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 1 | 2 |
+| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 2 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
@@ -150,7 +150,7 @@ of `prototype/godot`.
 |---|---|---|---|---|---|---|
 | 6 | `CMD_CM_BEGINACTION` | C→S game | Start an action: move, skill, item use and more. | handled: `CharacterPrl.cpp:297` | sends: `ProCirculateCS.cpp:26` | [yes](actions.md#beginaction-6) |
 | 7 | `CMD_CM_ENDACTION` | C→S game | Stop the current action. | handled: `CharacterPrl.cpp:311` | sends: `ProCirculateCS.cpp:391` | [yes](actions.md#endaction-7) |
-| 508 | `CMD_MC_NOTIACTION` | S→C game | Action of a character in view: move, skill result (SKILL_TAR: HP and death), look, kitbag and more. | sent: `Character.cpp:5280`, `Character.cpp:5297`, `FightAble.cpp:875` (SKILL_TAR) | reads: `NetIF.cpp:68` | [yes](actions.md#notiaction-508) |
+| 508 | `CMD_MC_NOTIACTION` | S→C game | Action of a character in view: move, skill start (SKILL_SRC), skill result (SKILL_TAR: HP and death), look, kitbag and more. | sent: `Character.cpp:5280`, `Character.cpp:5297`, `FightAble.cpp:875` (SKILL_TAR) | reads: `NetIF.cpp:68` | [yes](actions.md#notiaction-508) |
 | 520 | `CMD_MC_FAILEDACTION` | S→C game | An action failed. | sent: `Character.cpp:1675` | reads: `NetIF.cpp:188` | [yes](actions.md#failedaction-520) |
 | 536 | `CMD_MC_PREMOVE_TIME` | S→C game | Time the client may move before the server confirms. | sent: `Character.cpp:5473` | reads: `NetIF.cpp:200` | [yes](actions.md#premovetime-536) |
 
@@ -175,7 +175,7 @@ of `prototype/godot`.
 | 348 | `CMD_CM_READBOOK_START` | C→S game | Start to read a book (study state). | handled: `CharacterPrl.cpp:645` | sends: `PacketCmd_CS.cpp:752` | no |
 | 349 | `CMD_CM_READBOOK_CLOSE` | C→S game | Stop reading. | handled: `CharacterPrl.cpp:660` | sends: `PacketCmd_CS.cpp:759` | no |
 | 509 | `CMD_MC_SYNATTR` | S→C game | Attribute changes of a character. | sent: `FightAble.cpp:932`, `FightAble.cpp:961` | reads: `NetIF.cpp:87` | [yes](attributes.md) |
-| 510 | `CMD_MC_SYNSKILLBAG` | S→C game | Skill bag content. | sent: `Character.cpp:5432` | reads: `NetIF.cpp:88` | no |
+| 510 | `CMD_MC_SYNSKILLBAG` | S→C game | Skill bag content. | sent: `Character.cpp:5432` | reads: `NetIF.cpp:88` | [yes](skills.md#skillbagsync-510) |
 | 511 | `CMD_MC_SYNASKILLSTATE` | S→C game | Skill states (buffs and debuffs) of a character. | sent: `FightAble.cpp:1079`, `FightAble.cpp:1105` | reads: `NetIF.cpp:90` | no |
 | 525 | `CMD_MC_CHA_EMOTION` | S→C game | A character shows an emotion. | sent: `EventHandler.cpp:15` | reads: `NetIF.cpp:192` | no |
 | 531 | `CMD_MC_SYNDEFAULTSKILL` | S→C unknown | Default (normal attack) skill. | no sender found | reads: `NetIF.cpp:89` | no |
@@ -557,8 +557,8 @@ of `prototype/godot`.
 | 97 | `CMD_CM_RANK` / `CMD_CM_CAPTAIN_CONFIRM_ASR` (same value) | C→S game | `RANK`: ask for the rank list. `CAPTAIN_CONFIRM_ASR`: answer to 605. The server reads every 97 as `RANK`. | handled: `CharacterPrl.cpp:33` | sends: `ProCirculateCS.cpp:514` | no |
 | 98 | `CMD_CM_ITEM_AMPHITHEATER_ASK` | C→S game | Vote in the arena ballot. | no handler found | sends: `PacketCmd_CS.cpp:889` | no |
 | 110 | `CMD_CM_DailyBuffRequest` | C→S game | Ask for the daily buff information. | handled: `CharacterPrl.cpp:425` | sends: `PacketCmd_CS.cpp:1027` | no |
-| 356 | `CMD_CM_REQUEST_DROP_RATE` | C→S game | Ask for the current drop rate. | handled: `CharacterPrl.cpp:1933` | sends: `PacketCmd_CS.cpp:1376` | no |
-| 357 | `CMD_CM_REQUEST_EXP_RATE` | C→S game | Ask for the current experience rate. | handled: `CharacterPrl.cpp:1944` | sends: `PacketCmd_CS.cpp:1382` | no |
+| 356 | `CMD_CM_REQUEST_DROP_RATE` | C→S game | Ask for the current drop rate. | handled: `CharacterPrl.cpp:1933` | sends: `PacketCmd_CS.cpp:1376` || [yes](rates.md#requestdroprate-356--reply-623-and-requestexperiencerate-357--reply-624) |
+| 357 | `CMD_CM_REQUEST_EXP_RATE` | C→S game | Ask for the current experience rate. | handled: `CharacterPrl.cpp:1944` | sends: `PacketCmd_CS.cpp:1382` || [yes](rates.md#requestdroprate-356--reply-623-and-requestexperiencerate-357--reply-624) |
 | 371 | `CMD_CM_GARNER2_REORDER` | C→S game | Ask the chaos arena rank list to sort again. | no handler found | never sends | no |
 | 372 | `CMD_CM_ANTIINDULGENCE` | C→S game | Anti-addiction play time report. | handled: `CharacterPrl.cpp:1928` | sends: `PacketCmd_CS.cpp:1339` | no |
 | 586 | `CMD_MC_LISTAUCTION` | S→C game | Auction list. | sent: `Auction.cpp:133`, `Auction.cpp:158` | reads: `NetIF.cpp:265` | no |
@@ -568,8 +568,8 @@ of `prototype/godot`.
 | 604 | `CMD_MC_ITEM_LOTTERY_ASR` | S→C game | Result of a lottery ticket. | sent: `CharacterCmd.cpp:3168`, `CharacterCmd.cpp:3180` | does not read | no |
 | 606 | `CMD_MC_ITEM_AMPHITHEATER_ASR` | S→C unknown | Result of an arena vote. | no sender found | does not read | no |
 | 615 | `CMD_MC_RecDailyBuffInfo` | S→C game | Daily buff information. | sent: `CharScript.cpp:6118` | reads: `NetIF.cpp:266` | no |
-| 623 | `CMD_MC_REQUEST_DROP_RATE` | S→C game | Current drop rate. | sent: `CharacterPrl.cpp:1938` | reads: `NetIF.cpp:268` | no |
-| 624 | `CMD_MC_REQUEST_EXP_RATE` | S→C game | Current experience rate. | sent: `CharacterPrl.cpp:1949` | reads: `NetIF.cpp:269` | no |
+| 623 | `CMD_MC_REQUEST_DROP_RATE` | S→C game | Current drop rate. | sent: `CharacterPrl.cpp:1938` | reads: `NetIF.cpp:268` || [yes](rates.md#requestdroprate-356--reply-623-and-requestexperiencerate-357--reply-624) |
+| 624 | `CMD_MC_REQUEST_EXP_RATE` | S→C game | Current experience rate. | sent: `CharacterPrl.cpp:1949` | reads: `NetIF.cpp:269` || [yes](rates.md#requestdroprate-356--reply-623-and-requestexperiencerate-357--reply-624) |
 | 873 | `CMD_MC_BEGIN_TIGER` | S→C game | Open the slot machine window. | sent: `Character.cpp:6823` | reads: `NetIF.cpp:115` | no |
 | 874 | `CMD_MC_TIGER_ITEM_ID` | S→C game | Slot machine result. | sent: `CharacterPrl.cpp:1235` | reads: `NetIF.cpp:234` | no |
 | 875 | `CMD_MC_TIGER_STOP` | S→C game | Slot machine stopped. | sent: `Character.cpp:6897` | reads: `NetIF.cpp:256` | no |

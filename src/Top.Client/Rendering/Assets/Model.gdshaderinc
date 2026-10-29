@@ -54,6 +54,12 @@ global uniform vec3 ambient_ground_color;
 
 uniform vec3 ambient_tint = vec3(1.0);
 
+#if (defined(TOP_SKINNED) || defined(TOP_RIGID)) && !defined(TOP_SRGB_ADD)
+instance uniform vec3 highlight = vec3(0.0);
+#else
+const vec3 highlight = vec3(0.0);
+#endif
+
 varying vec3 world_normal;
 #endif
 
@@ -132,7 +138,7 @@ vec3 mix_ambient(vec3 normal) {
 }
 
 vec3 shade(vec3 normal, vec3 sun) {
-	return srgb_to_linear(mix_ambient(normal) + sun);
+	return srgb_to_linear(mix_ambient(normal) + sun + highlight);
 }
 #endif
 
@@ -163,7 +169,7 @@ void fragment() {
 	a = 1.0;
 #endif
 
-	ALPHA = a;
+	ALPHA *= a;
 #endif
 
 #ifdef TOP_SRGB_ADD

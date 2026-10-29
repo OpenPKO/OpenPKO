@@ -12,8 +12,9 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 |---|---|
 | [session.md](session.md) | ServerPublicKey 943, PrivateKey 355, Ping 515/15, CheckPing 537/17, GroupPing 5022/6022, Login 431/931, Logout 432, DeleteCharacter 436/936, CreateSecondPassword 346/941, ChangeSecondPassword 347/942, BeginPlay 433/933, EndPlay 434/934 |
 | [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
-| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with EVENT 18), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
+| [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with SKILL 2 and EVENT 18), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
+| [skills.md](skills.md) | SkillBagSync 510 |
 | [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
 | [boats.md](boats.md) | BerthList 841, BoatLaunch 341, BoatInfoRequest 344, BoatInfo 845 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
@@ -21,6 +22,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
 | [npc-dialog.md](npc-dialog.md) | RequestTalk 301 with TalkPage 302 and FunctionItem 303, TalkPage 801, FunctionPage 802, CloseTalk 803 |
 | [quests.md](quests.md) | RequestTalk 301 with Mission 322, MissionPage 827, MissionLog 325/828, MissionLogInfo 326/829, MissionLogClear 327/831, MissionLogChange 830, MissionLogAdd 832, TriggerAction 826 |
+| [rates.md](rates.md) | RequestDropRate 356/623, RequestExperienceRate 357/624 |
 | [opcodes.md](opcodes.md) | Inventory of all 383 opcodes: server status, original client status, our status, feature group |
 
 The research was done on 2026-09-27 against `sources/` of the reference repo and the working tree of
@@ -69,7 +71,7 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 1 | Map switch, teleport, relive and the GM transform send EnterMap again while the player is in the world. `WorldScene.SwitchMap` handles each one, also on a boat: the boat that the EnterMap names is the main character again. | [view.md](view.md#entermap-516) |
 | 2 | Launch, dock and a login at sea move the control between the player's character and the own boat. At a login at sea the server sends no BeginSee of the own boat. The boat has a new world id at each login. The client makes the boat from the EnterMap boat list. | [view.md](view.md#entermap-516) |
 | 3 | A LOOK NotiAction with sync type CHANGE has 2 bytes for an unchanged slot, not 8. The server sends it after every hit and skill cast. The original client reads 8 and gets wrong values. Our reader reads 2 (fixed 2026-10-19, pinned on a live capture). | [actions.md](actions.md#look-5) |
-| 4 | Normal combat HP changes come in NotiAction SKILL_TAR. We read it for HP and death, but we drop the source block and the skill states, and show no damage numbers or hit effects. | [actions.md](actions.md#skill_tar-4) |
+| 4 | Normal combat HP changes come in NotiAction SKILL_TAR. We read it for HP and death of the target and the source. We pass on the skill states, but nothing shows them, and we show no damage numbers. Only the attacks of the main character play hit effects. | [actions.md](actions.md#skill_tar-4) |
 | 5 | The group server always refuses a security code change with 534, because of a stray `;` (`GroupServerAppServ.cpp:2058-2060`). | [session.md](session.md#changesecondpassword-347--reply-942) |
 | 6 | When the client is in the wrong state, the gate answers Create and Change security code with a DeleteCharacterReply 936 code 2. We drop it, and the form waits and does not stop. | [session.md](session.md#deletecharacter-436--deletecharacterreply-936) |
 | 7 | A database error can make the group server write a character list that our reader cannot read. There is no reply timeout, so the login screen or the world waits and does not stop. | [session.md](session.md#login-431--loginreply-931) |
@@ -93,3 +95,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 25 | A boat that sinks with no hit (no fuel) gets a ScreenNotice and an AttributeSync with HP below 0, and nothing more: no hit and no CHANGE_CHA. The client opens the death window from the AttributeSync, as the original does (`HMAttack.cpp:500-503`), and the town button sends the die return. No live check yet. | [respawn.md](respawn.md#gaps) |
 | 26 | In a fight the server ignores a Rest sit with no relay and no error (`CharacterPrl.cpp:2521-2522`). The client does not know the fight state, so it shows its own character seated while the server and other players see it stand. | [actions.md](actions.md#face-19-and-skill_pose-21) |
 | 27 | BoatInfo 845 holds the table values of the ship and its parts, not the live attributes of the boat, and the current endure and supply are written equal to the max values. The original window shows the live attributes of the boat. Our ship info window shows the table values from 845 for attack, defence, range, firing speed, speed and capacity, and takes durability, fuel, level and experience from the boat state. | [boats.md](boats.md#boatinfo-845) |
+| 28 | `WriteSkillbag` stops early when a skill grid or its level data is missing (`CharacterPacket.cpp:148-153`). The skill count is then wrong: EnterMap and SkillBagSync 510 fail to read, and the client loses the map entry or the new default skill. | [skills.md](skills.md#skillbagsync-510) |

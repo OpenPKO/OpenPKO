@@ -24,6 +24,28 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string SkillTargetAction = "04";
 
+        private const string SkillSourceAction = "03";
+
+        private const string PinnedAttackStartHex = "0000000F" + "00000001" + SkillSourceAction + "01" + "0120" +
+            "0000" + "00000026" + "000001EF" + "01" + "B0002F97" + "00034525" + "00040A20" + "0001" + "0000" + "00";
+
+        private const string PinnedMonsterAttackStartHex = "B0002F9C" + "00000000" + SkillSourceAction + "01" +
+            "00EB" + "0000" + "00000019" + "000007D0" + "01" + "0000000F" + "000345F2" + "00040A5F" + "0001" + "0000" +
+            "00";
+
+        private const string PinnedTargetDeadStopHex = "0000000F" + "00000001" + SkillSourceAction + "01" + "0120" +
+            "0200" + "0001" + "00000026" + "000001EF" + "00" + "0000" + "0000" + "00";
+
+        // TODO: replace with captured server bytes of an attack start that changes attributes and skill states.
+        private const string AttackWithAttackerBlocks =
+            "07" + "005A" + "0000" + "0000001C" + "000003E8" + "01" + "00000BC2" + "00035D00" + "00043E00" + "0000" +
+            "0001" + "02" + "00000050" + "01" + "0A" + "02";
+
+        // TODO: replace with captured server bytes of a fight stop on a point target.
+        private const string StopOnAPoint =
+            "07" + "005A" + "0200" + "0001" + "0000001C" + "000003E8" + "02" + "00035D00" + "00043E00" + "0000" +
+            "0000" + "00";
+
         private const string ChangeCharacterAction = "11";
 
         private const string SkillPoseAction = "15";
@@ -464,6 +486,95 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(hit.Source.Attributes.Single().Value, Is.EqualTo(80));
             Assert.That(hit.Source.SkillStates.States, Is.Empty);
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_pinned_attack_start_carries_the_fight_the_skill_the_skill_time_and_the_target()
+        {
+            var packet = new PacketReader(Hex.Bytes(PinnedAttackStartHex));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.WorldId, Is.EqualTo(15));
+            Assert.That(source.FightId, Is.EqualTo(1));
+            Assert.That(source.Angle, Is.EqualTo(288));
+            Assert.That(source.FightState, Is.EqualTo(SkillSourceNotice.FightingState));
+            Assert.That(source.SkillId, Is.EqualTo(38));
+            Assert.That(source.SkillTime, Is.EqualTo(495));
+            Assert.That(source.TargetType, Is.EqualTo(SkillSourceNotice.EntityTarget));
+            Assert.That(source.TargetId, Is.EqualTo(0xB0002F97));
+            Assert.That(source.TargetPosition, Is.EqualTo(new Point(214309, 264736)));
+            Assert.That(source.ExecutionTime, Is.EqualTo(1));
+            Assert.That(source.Attributes, Is.Empty);
+            Assert.That(source.States, Is.Empty);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_pinned_fight_stop_after_the_kill_carries_the_target_dead_state_and_no_target()
+        {
+            var packet = new PacketReader(Hex.Bytes(PinnedTargetDeadStopHex));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.FightState, Is.EqualTo(0x0200));
+            Assert.That(source.StopState, Is.EqualTo(1));
+            Assert.That(source.SkillId, Is.EqualTo(38));
+            Assert.That(source.TargetType, Is.Zero);
+            Assert.That(source.TargetId, Is.Zero);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_source_action_carries_the_attribute_and_skill_state_blocks_of_the_attacker()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillSourceAction + AttackWithAttackerBlocks));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(source.Attributes.Single().Value, Is.EqualTo(80));
+            Assert.That(source.States.Single().Id, Is.EqualTo(10));
+            Assert.That(source.States.Single().Level, Is.EqualTo(2));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_source_action_on_a_point_carries_the_point_and_no_target_id()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillSourceAction + StopOnAPoint));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.TargetType, Is.EqualTo(SkillSourceNotice.PointTarget));
+            Assert.That(source.TargetId, Is.Zero);
+            Assert.That(source.TargetPosition, Is.EqualTo(new Point(220416, 278016)));
+            Assert.That(source.Attributes, Is.Empty);
+            Assert.That(source.States, Is.Empty);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(PinnedAttackStartHex)]
+        [TestCase(PinnedMonsterAttackStartHex)]
+        [TestCase(PinnedTargetDeadStopHex)]
+        [TestCase(Header + SkillSourceAction + AttackWithAttackerBlocks)]
+        [TestCase(Header + SkillSourceAction + StopOnAPoint)]
+        public void A_skill_source_action_writes_back_the_bytes_it_was_read_from(string hex)
+        {
+            var bytes = Hex.Bytes(hex);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_skill_source_action_that_runs_out_of_bytes_throws()
+        {
+            Assert.That(
+                () => ActionNotice.Read(new PacketReader(Hex.Bytes(PinnedAttackStartHex[..^2]))),
+                Throws.InstanceOf<InvalidDataException>());
         }
 
         [TestCase(ScorpionHit)]

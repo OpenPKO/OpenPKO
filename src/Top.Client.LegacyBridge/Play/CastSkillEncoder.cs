@@ -1,0 +1,26 @@
+using System;
+using System.Linq;
+using Top.Client.Messages.Play.Commands;
+using Top.Legacy.Protocol.Messages.Play;
+using Top.Legacy.Protocol.Packets;
+
+namespace Top.Client.LegacyBridge.Play
+{
+    public static class CastSkillEncoder
+    {
+        private const byte NoFight = 0;
+
+        public static void Encode(CastSkillCommand command, uint packetId, PacketWriter packet)
+        {
+            if (command == null)
+            {
+                throw new ArgumentNullException(nameof(command));
+            }
+
+            var path = command.Path.Select(MapPointMapper.ToPacketPoint).ToArray();
+
+            new SkillRequest(command.WorldId, packetId, SkillRequest.WalkThenCast, NoFight, path, command.SkillId,
+                command.TargetId, command.TargetHandle).Write(packet);
+        }
+    }
+}
