@@ -36,9 +36,6 @@ mouse_filter = 2
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 
-[node name="Title" parent="Center/Frame/Layout/TitleBar/Row/Heading" index="0"]
-metadata/text_key = "launch-list.title"
-
 [node name="Note" parent="Center/Frame/Layout/TitleBar/Row/Heading" index="1"]
 visible = true
 metadata/text_key = "launch-list.note"
@@ -72,6 +69,5 @@ metadata/text_key = "common.cancel"
 custom_minimum_size = Vector2(104, 34)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-metadata/text_key = "launch-list.launch"
 
 [editable path="Center/Frame"]

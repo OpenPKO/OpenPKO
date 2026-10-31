@@ -19,6 +19,7 @@ using Top.Client.Messages.Boats.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -252,6 +253,55 @@ public class WorldSceneTests
             false);
         AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.WorldId))
             .ContainsExactly(StartPlayerId, StartPlayerId);
+    }
+
+    [TestCase]
+    public async Task A_boat_that_the_server_sends_as_dead_is_alive_when_it_becomes_the_main_character()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var sunkBoat = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartBoatId).Boats[0] with
+        {
+            LifeState = CharacterLifeState.Dying
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(sunkBoat, SeeType.Switch, null));
+        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartBoatId));
+        _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
+
+        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_repair_list_selection_sends_the_select_command_and_a_launch_list_selection_sends_the_launch()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+
+        _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Repair,
+            [new DockBoat(BoatName, DockBoatState.Damaged)]));
+        world.Hud.LaunchListWindow.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
+        _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Launch,
+            [new DockBoat(BoatName, DockBoatState.Ready)]));
+        world.Hud.LaunchListWindow.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var select = _connection.Sent.OfType<SelectDockBoatCommand>().Single();
+
+        AssertThat(select.NpcId).IsEqual(StrangerId);
+        AssertThat(select.ListType).IsEqual(DockListType.Repair);
+        AssertThat(select.BoatIndex).IsEqual(0);
+        AssertThat(_connection.Sent.OfType<LaunchBoatCommand>().Single().BoatIndex).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Cancel_of_a_harbor_list_asks_the_server_for_the_first_page_of_the_npc_dialog()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+
+        _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Supply,
+            [new DockBoat(BoatName, DockBoatState.LowFuel)]));
+        world.Hud.LaunchListWindow.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>().Single().NpcId).IsEqual(StrangerId);
+        AssertThat(world.Hud.LaunchListWindow.IsOpen).IsFalse();
     }
 
     [TestCase]

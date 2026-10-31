@@ -397,6 +397,18 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
+    public void Revive()
+    {
+        if (!IsDead)
+        {
+            return;
+        }
+
+        State = State with { LifeState = CharacterLifeState.Idle };
+
+        PlayAction(WaitingAction, PlayMode.Loop, Motion.Crossfade);
+    }
+
     // TODO: Keep the weapons on the back while the character rides a mount out of a player killing zone.
     public void CheckFightZone()
     {

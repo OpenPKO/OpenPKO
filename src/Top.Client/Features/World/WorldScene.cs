@@ -32,6 +32,7 @@ using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
@@ -345,7 +346,8 @@ public partial class WorldScene : Node
         Hud.QuestLinkClicked += FollowQuestLink;
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
-        Hud.LaunchBoatSelected += LaunchBoat;
+        Hud.DockBoatSelected += SelectDockBoat;
+        Hud.DockListCancelled += ReopenNpcDialogPage;
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
@@ -863,8 +865,10 @@ public partial class WorldScene : Node
         AddCharacterSceneEvent(appeared);
     }
 
-    private void AddSwitchedCharacter(CharacterState character)
+    private void AddSwitchedCharacter(CharacterState seen)
     {
+        var character = seen.ShipLook != null ? seen with { LifeState = CharacterLifeState.Idle } : seen;
+
         if (_characterRegistry.Find(character.WorldId) is not { } kept)
         {
             _characterRegistry.Add(character, _player!.State);
@@ -875,6 +879,7 @@ public partial class WorldScene : Node
 
             if (character.ShipLook is { } shipLook)
             {
+                kept.Revive();
                 kept.ChangeShipLook(shipLook);
             }
         }
@@ -965,8 +970,8 @@ public partial class WorldScene : Node
 
     private void ShowDockList(DockListShownEvent shown)
     {
-        // TODO: Show the trade, bag, repair, salvage, supply and upgrade lists.
-        if (shown.ListType != DockListType.Launch)
+        // TODO: Show the trade and bag lists.
+        if (shown.ListType is DockListType.Trade or DockListType.Bag)
         {
             Log.Info($"dock list {shown.ListType} of NPC {shown.NpcId} with {shown.Boats.Count} boats ignored");
 
@@ -979,7 +984,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
-        Hud.ShowLaunchList(shown.NpcId, LaunchListEntry.Match(shown.Boats, _ownBoats));
+        Hud.ShowLaunchList(shown.NpcId, shown.ListType, LaunchListEntry.Match(shown.Boats, _ownBoats));
     }
 
     private void RequestShipInfo()
@@ -1046,11 +1051,22 @@ public partial class WorldScene : Node
         }
     }
 
-    private void LaunchBoat(uint npcId, int boatIndex)
+    private void SelectDockBoat(uint npcId, int listType, int boatIndex)
     {
-        if (IsStandingInWorld())
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var dockListType = (DockListType)listType;
+
+        if (dockListType == DockListType.Launch)
         {
             _connection.Send(new LaunchBoatCommand(npcId, boatIndex));
+        }
+        else
+        {
+            _connection.Send(new SelectDockBoatCommand(npcId, dockListType, boatIndex));
         }
     }
 
@@ -1912,6 +1928,14 @@ public partial class WorldScene : Node
 
         _npcDialog.ShowPage(shown, npcName ?? string.Empty);
         Hud.ShowNpcDialog(_npcDialog);
+    }
+
+    private void ReopenNpcDialogPage(uint npcId)
+    {
+        if (IsStandingInWorld())
+        {
+            _connection.Send(new OpenNpcDialogCommand(npcId));
+        }
     }
 
     private void ShowQuestPage(QuestPageShownEvent shown)

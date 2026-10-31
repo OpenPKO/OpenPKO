@@ -26,7 +26,7 @@ public class LaunchListWindowTests
     {
         var window = AddWindow();
 
-        window.Open(NpcId,
+        window.Open(NpcId, DockListType.Launch,
         [
             new LaunchListEntry("Old Gull", DockBoatState.Sunk, null),
             new LaunchListEntry("Sea Wolf", DockBoatState.LowFuel, null),
@@ -50,13 +50,14 @@ public class LaunchListWindowTests
         var window = AddWindow();
         var selected = new List<BoatSelection>();
 
-        window.BoatSelected += (npcId, boatIndex) => selected.Add(new BoatSelection(npcId, boatIndex));
-        window.Open(NpcId,
+        window.BoatSelected += (npcId, listType, boatIndex) =>
+            selected.Add(new BoatSelection(npcId, (DockListType)listType, boatIndex));
+        window.Open(NpcId, DockListType.Launch,
             [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null), new LaunchListEntry("Sea Wolf", null, null)]);
 
         window.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
 
-        AssertThat(selected).ContainsExactly(new BoatSelection(NpcId, 1));
+        AssertThat(selected).ContainsExactly(new BoatSelection(NpcId, DockListType.Launch, 1));
         AssertThat(window.IsOpen).IsFalse();
     }
 
@@ -65,7 +66,7 @@ public class LaunchListWindowTests
     {
         var window = AddWindow();
 
-        window.Open(NpcId, [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null)]);
+        window.Open(NpcId, DockListType.Launch, [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null)]);
 
         AssertThat(window.LaunchButton.Disabled).IsTrue();
     }
@@ -75,11 +76,105 @@ public class LaunchListWindowTests
     {
         var window = AddWindow();
 
-        window.Open(NpcId,
+        window.Open(NpcId, DockListType.Launch,
             [new LaunchListEntry("Sea Wolf", null, null), new LaunchListEntry("Black Pearl", null, null)]);
-        window.Open(NpcId, [new LaunchListEntry("Old Gull", DockBoatState.Ready, null)]);
+        window.Open(NpcId, DockListType.Launch, [new LaunchListEntry("Old Gull", DockBoatState.Ready, null)]);
 
         AssertThat(ShownRows(window).Select(row => row.NameLabel.Text)).ContainsExactly("Old Gull");
+    }
+
+    [TestCase]
+    public void The_salvage_list_selects_a_sunk_boat_and_sends_its_list_type()
+    {
+        var window = AddWindow();
+        var selected = new List<BoatSelection>();
+
+        window.BoatSelected += (npcId, listType, boatIndex) =>
+            selected.Add(new BoatSelection(npcId, (DockListType)listType, boatIndex));
+        window.Open(NpcId, DockListType.Salvage, [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null)]);
+
+        AssertThat(window.Frame.Title).IsEqual("Salvage");
+        AssertThat(window.LaunchButton.Text).IsEqual("Salvage");
+        AssertThat(window.LaunchButton.Disabled).IsFalse();
+
+        window.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(selected).ContainsExactly(new BoatSelection(NpcId, DockListType.Salvage, 0));
+    }
+
+    [TestCase]
+    public void The_repair_list_titles_the_window_and_leaves_a_sunk_boat_disabled()
+    {
+        var window = AddWindow();
+
+        window.Open(NpcId, DockListType.Repair, [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null)]);
+
+        AssertThat(window.Frame.Title).IsEqual("Repair");
+        AssertThat(window.LaunchButton.Text).IsEqual("Repair");
+        AssertThat(window.LaunchButton.Disabled).IsTrue();
+    }
+
+    [TestCase]
+    public void Each_list_type_titles_the_window_and_names_the_action()
+    {
+        var window = AddWindow();
+        var entries = new[] { new LaunchListEntry("Sea Wolf", DockBoatState.Damaged, null) };
+        var expected = new[]
+        {
+            new ListText(DockListType.Launch, "Launch"),
+            new ListText(DockListType.Repair, "Repair"),
+            new ListText(DockListType.Salvage, "Salvage"),
+            new ListText(DockListType.Supply, "Refuel"),
+            new ListText(DockListType.Upgrade, "Upgrade")
+        };
+
+        foreach (var text in expected)
+        {
+            window.Open(NpcId, text.ListType, entries);
+
+            AssertThat(window.Frame.Title).IsEqual(text.Words);
+            AssertThat(window.LaunchButton.Text).IsEqual(text.Words);
+            AssertThat(window.LaunchButton.Disabled).IsFalse();
+        }
+    }
+
+    [TestCase]
+    public void The_supply_and_upgrade_lists_send_their_list_type_for_a_live_boat_and_leave_a_sunk_boat_disabled()
+    {
+        var window = AddWindow();
+        var selected = new List<BoatSelection>();
+
+        window.BoatSelected += (npcId, listType, boatIndex) =>
+            selected.Add(new BoatSelection(npcId, (DockListType)listType, boatIndex));
+
+        foreach (var listType in new[] { DockListType.Supply, DockListType.Upgrade })
+        {
+            window.Open(NpcId, listType,
+                [new LaunchListEntry("Old Gull", DockBoatState.Sunk, null), new LaunchListEntry("Sea Wolf", null, null)]);
+
+            AssertThat(ShownRows(window)[0].Disabled).IsTrue();
+
+            window.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+
+        AssertThat(selected).ContainsExactly(new BoatSelection(NpcId, DockListType.Supply, 1),
+            new BoatSelection(NpcId, DockListType.Upgrade, 1));
+    }
+
+    [TestCase]
+    public void Cancel_and_the_close_button_close_the_list_and_report_the_npc()
+    {
+        var window = AddWindow();
+        var cancelled = new List<uint>();
+
+        window.Cancelled += cancelled.Add;
+        window.Open(NpcId, DockListType.Repair, [new LaunchListEntry("Sea Wolf", null, null)]);
+        window.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
+        window.Open(NpcId, DockListType.Repair, [new LaunchListEntry("Sea Wolf", null, null)]);
+        window.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(cancelled).ContainsExactly(NpcId, NpcId);
+        AssertThat(window.IsOpen).IsFalse();
     }
 
     private static List<LaunchListRow> ShownRows(LaunchListWindow window)
@@ -98,5 +193,7 @@ public class LaunchListWindowTests
         return AutoFree(window)!;
     }
 
-    private record BoatSelection(uint NpcId, int BoatIndex);
+    private record ListText(DockListType ListType, string Words);
+
+    private record BoatSelection(uint NpcId, DockListType ListType, int BoatIndex);
 }

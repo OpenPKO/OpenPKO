@@ -38,6 +38,7 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.QueryRelive, 535)]
         [TestCase(Opcode.EntityEvent, 345)]
         [TestCase(Opcode.BoatLaunch, 341)]
+        [TestCase(Opcode.BoatSelect, 343)]
         [TestCase(Opcode.BerthList, 841)]
         [TestCase(Opcode.KitbagLock, 31)]
         [TestCase(Opcode.KitbagUnlock, 32)]

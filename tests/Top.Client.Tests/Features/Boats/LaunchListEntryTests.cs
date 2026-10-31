@@ -54,7 +54,17 @@ public class LaunchListEntryTests
     [TestCase(null, true)]
     public void Only_a_sunk_boat_cannot_launch(DockBoatState? state, bool canLaunch)
     {
-        Assert.That(new LaunchListEntry("Swordfish", state, null).CanLaunch, Is.EqualTo(canLaunch));
+        Assert.That(new LaunchListEntry("Swordfish", state, null).CanSelect(DockListType.Launch),
+            Is.EqualTo(canLaunch));
+    }
+
+    [TestCase(DockBoatState.Sunk, DockListType.Salvage, true)]
+    [TestCase(DockBoatState.Sunk, DockListType.Repair, false)]
+    [TestCase(DockBoatState.Damaged, DockListType.Repair, true)]
+    [TestCase(DockBoatState.LowFuel, DockListType.Supply, true)]
+    public void A_sunk_boat_can_be_selected_to_salvage_only(DockBoatState state, DockListType listType, bool canSelect)
+    {
+        Assert.That(new LaunchListEntry("Swordfish", state, null).CanSelect(listType), Is.EqualTo(canSelect));
     }
 
     private static CharacterState CreateBoat(uint worldId, string name)

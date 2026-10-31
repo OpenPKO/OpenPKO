@@ -120,7 +120,9 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
 
-    [Signal] public delegate void LaunchBoatSelectedEventHandler(uint npcId, int boatIndex);
+    [Signal] public delegate void DockBoatSelectedEventHandler(uint npcId, int listType, int boatIndex);
+
+    [Signal] public delegate void DockListCancelledEventHandler(uint npcId);
 
     [Signal] public delegate void ShipInfoRequestedEventHandler();
 
@@ -268,8 +270,9 @@ public partial class HudScreen : Screen
         QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
-        LaunchListWindow.BoatSelected += (npcId, boatIndex) =>
-            EmitSignal(SignalName.LaunchBoatSelected, npcId, boatIndex);
+        LaunchListWindow.BoatSelected += (npcId, listType, boatIndex) =>
+            EmitSignal(SignalName.DockBoatSelected, npcId, listType, boatIndex);
+        LaunchListWindow.Cancelled += npcId => EmitSignal(SignalName.DockListCancelled, npcId);
         BoatFrame.InfoRequested += ToggleShipInfo;
         ShipInfoWindow.CargoItemMoveRequested += (source, destination) =>
             EmitSignal(SignalName.CargoItemMoveRequested, source, destination);
@@ -482,9 +485,9 @@ public partial class HudScreen : Screen
         DeathWindow.ShowPrompt(prompt);
     }
 
-    public void ShowLaunchList(uint npcId, IReadOnlyList<LaunchListEntry> entries)
+    public void ShowLaunchList(uint npcId, DockListType listType, IReadOnlyList<LaunchListEntry> entries)
     {
-        LaunchListWindow.Open(npcId, entries);
+        LaunchListWindow.Open(npcId, listType, entries);
     }
 
     public void CloseLaunchList()

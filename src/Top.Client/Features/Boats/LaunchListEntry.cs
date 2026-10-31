@@ -7,7 +7,12 @@ namespace Top.Client.Features.Boats;
 
 public record LaunchListEntry(string Name, DockBoatState? State, CharacterState? OwnBoat)
 {
-    public bool CanLaunch => State != DockBoatState.Sunk;
+    public bool IsSunk => State == DockBoatState.Sunk;
+
+    public bool CanSelect(DockListType listType)
+    {
+        return listType == DockListType.Salvage || !IsSunk;
+    }
 
     public static IReadOnlyList<LaunchListEntry> Match(IReadOnlyList<DockBoat> boats,
         IReadOnlyList<CharacterState> ownBoats)

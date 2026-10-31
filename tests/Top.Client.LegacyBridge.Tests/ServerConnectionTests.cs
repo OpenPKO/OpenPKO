@@ -2511,6 +2511,22 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 1 }));
         }
 
+        [TestCase(DockListType.Repair, 3)]
+        [TestCase(DockListType.Salvage, 4)]
+        [TestCase(DockListType.Supply, 5)]
+        [TestCase(DockListType.Upgrade, 6)]
+        public void A_dock_boat_select_is_sent_as_the_npc_id_the_list_type_and_the_boat_index(DockListType listType,
+            byte expectedType)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SelectDockBoatCommand(NpcWorldId, listType, 2));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatSelect));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, expectedType, 2 }));
+        }
+
         [Test]
         public void A_boat_info_request_is_sent_with_no_body()
         {

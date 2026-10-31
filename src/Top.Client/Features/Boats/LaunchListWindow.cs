@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Top.Client.Messages.Boats.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
@@ -14,6 +15,16 @@ namespace Top.Client.Features.Boats;
 
 public partial class LaunchListWindow : Control
 {
+    private static readonly IReadOnlyDictionary<DockListType, string> ListKeys =
+        new Dictionary<DockListType, string>
+        {
+            [DockListType.Launch] = "launch",
+            [DockListType.Repair] = "repair",
+            [DockListType.Salvage] = "salvage",
+            [DockListType.Supply] = "supply",
+            [DockListType.Upgrade] = "upgrade"
+        };
+
     private readonly List<LaunchListRow> _rows = [];
 
     private readonly ButtonGroup _rowGroup = new();
@@ -36,7 +47,11 @@ public partial class LaunchListWindow : Control
 
     private uint _npcId;
 
-    [Signal] public delegate void BoatSelectedEventHandler(uint npcId, int boatIndex);
+    private DockListType _listType;
+
+    [Signal] public delegate void BoatSelectedEventHandler(uint npcId, int listType, int boatIndex);
+
+    [Signal] public delegate void CancelledEventHandler(uint npcId);
 
     [Export] public Control Center { get; set; } = null!;
 
@@ -79,14 +94,15 @@ public partial class LaunchListWindow : Control
 
     public override void _Ready()
     {
-        CloseButton.Pressed += Close;
-        CancelButton.Pressed += Close;
+        CloseButton.Pressed += Cancel;
+        CancelButton.Pressed += Cancel;
         LaunchButton.Pressed += LaunchSelectedBoat;
     }
 
-    public void Open(uint npcId, IReadOnlyList<LaunchListEntry> entries)
+    public void Open(uint npcId, DockListType listType, IReadOnlyList<LaunchListEntry> entries)
     {
         _npcId = npcId;
+        _listType = listType;
 
         while (_rows.Count < entries.Count)
         {
@@ -102,9 +118,12 @@ public partial class LaunchListWindow : Control
 
             if (index < entries.Count)
             {
-                row.ShowEntry(entries[index]);
+                row.ShowEntry(entries[index], entries[index].CanSelect(listType));
             }
         }
+
+        _localizer.Bind(Frame.TitleLabel, Label.PropertyName.Text, $"launch-list.title.{ListKeys[listType]}");
+        _localizer.Bind(LaunchButton, Button.PropertyName.Text, $"launch-list.action.{ListKeys[listType]}");
 
         if (_rows.Take(entries.Count).FirstOrDefault(row => !row.Disabled) is { } first)
         {
@@ -118,6 +137,13 @@ public partial class LaunchListWindow : Control
     public void Close()
     {
         Center.Hide();
+    }
+
+    private void Cancel()
+    {
+        Close();
+
+        EmitSignal(SignalName.Cancelled, _npcId);
     }
 
     private LaunchListRow AddRow()
@@ -148,6 +174,6 @@ public partial class LaunchListWindow : Control
 
         Close();
 
-        EmitSignal(SignalName.BoatSelected, _npcId, boatIndex);
+        EmitSignal(SignalName.BoatSelected, _npcId, (int)_listType, boatIndex);
     }
 }

@@ -50,6 +50,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort EntityEvent = RoleToGame + 45;
 
         public const ushort BoatLaunch = RoleToGame + 41;
+        public const ushort BoatSelect = RoleToGame + 43;
         public const ushort BerthList = RoleToClient + 41;
 
         public const ushort BoatInfoRequest = RoleToGame + 44;

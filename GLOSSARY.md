@@ -226,6 +226,25 @@ The player takes an own boat from a dock to the sea through the harbor NPC. The 
 character leaves it, and the boat becomes the main character.
 _Avoid_: set sail (only the text of the NPC option), luanch (only the legacy name)
 
+**Salvage**:
+The player pays at the harbor NPC to bring a sunk own boat back. The salvage list shows sunk boats only; after the
+salvage the boat can launch again. Salvage, repair, refuel and upgrade use the same dock list window with another
+list type.
+_Avoid_: rescue (only the text of the server notice)
+
+**Repair**:
+The player pays at the harbor NPC to bring the endurance of a live own boat back to its maximum.
+_Avoid_: fix
+
+**Refuel**:
+The player pays at the harbor NPC to bring the supply of a live own boat back to its maximum. The legacy protocol and
+the list type call it supply (`BERTH_SUPPLY_LIST`).
+_Avoid_: supply (outside the legacy protocol layer), resupply
+
+**Upgrade**:
+The player raises the level of a live own boat at the harbor NPC (`BoatLevelUp`, list type 6).
+_Avoid_: level up (only the legacy name)
+
 **Main character**:
 The character that the movement, the camera and the pickers are bound to: the player's character on land, the own
 boat at sea. The server names it in the map entry and in the change notice.

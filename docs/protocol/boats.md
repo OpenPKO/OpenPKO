@@ -40,29 +40,32 @@ The name is the boat name and a state text, for example `"<name>  [Status\x1AGoo
   `DockListShownEvent(npcId, (DockListType)listType, boats)`. Each `DockBoat` has the boat name and the state of
   its tag: Good is Ready, Worst is Damaged, Bad is LowFuel and Sunken is Sunk. The separator after "Status" is the
   full-width colon of the server text or the byte `0x1A`. A name with no known tag keeps all its text and has no state.
-- `WorldScene.ShowDockList` closes the NPC dialog and opens the launch list (`LaunchListWindow`) for list type 1. It
-  logs and ignores the other types.
+- `WorldScene.ShowDockList` closes the NPC dialog and opens the list window (`LaunchListWindow`) for list types 1, 3, 4, 5
+  and 6. It logs and ignores the trade and bag lists.
 - `LaunchListEntry.Match` gives each row the first own boat with the same name that no earlier row took. The own boats
   are the boats of the map entry (`MapEnteredEvent.Boats`), in their order. Boat names are not unique, so the order
   is necessary.
 - A row shows a render of the own boat (`BoatPortrait`), the name of its ship type from the ship table, the boat name
   and the state. A row with no own boat shows the icon of the Vessel Deed item (3988). The row of a sunk boat is grey
-  and the player cannot select it.
+  and the player cannot select it, except in the salvage list.
 - The window selects the first boat that can launch. Launch closes the window and sends
-  [BoatLaunch (341)](#boatlaunch-341) with the row index. Cancel, the close button, a change of the main character and
-  a map entry close it with no packet.
+  [BoatLaunch (341)](#boatlaunch-341) with the row index. Cancel and the close button close it and send the request for
+  the first page of the NPC dialog again (`WorldScene.ReopenNpcDialogPage`). The server does not answer a second
+  option click on the page of an earlier option, so the client does not replay the old page. A change of the main
+  character and a map entry close it with no packet.
 
 `BerthListTests` pins a launch list that the server sent for one boat.
 
 **Gaps**
 
-- The trade, bag, repair, salvage, supply and upgrade lists are not shown. The select that they need,
-  `CMD_CM_BOAT_SELECT` 343, is not written.
+- The trade and bag lists are not shown. The other lists send
+  [BoatSelect (343)](#boatselect-343).
 - The client knows the state words of the English server text only. A server in another language shows the full name
   and no state.
 - A boat that the player builds after the map entry has no own boat data, so its row shows the Vessel Deed icon. The
   client does not read `CMD_MC_ADD_ITEM_CHA`.
-- The original client keeps the list open when the NPC dialog stays open. We close the NPC dialog.
+- The original client keeps the list open when the NPC dialog stays open. We close the NPC dialog and ask the server
+  for its first page again when the player cancels the list.
 
 ## BoatLaunch (341)
 
@@ -86,13 +89,56 @@ The name is the boat name and a state text, for example `"<name>  [Status\x1AGoo
   switch EndSee 505 of the player's character, then the skill bag 510 and a PK_CTRL NotiAction of the boat.
 
 **Our client:** the Launch button of the launch list (`LaunchListWindow.BoatSelected`, then
-`HudScreen.LaunchBoatSelected`) calls `WorldScene.LaunchBoat`. It sends `LaunchBoatCommand(npcId, boatIndex)` with the
+`HudScreen.DockBoatSelected`) calls `WorldScene.SelectDockBoat`. It sends `LaunchBoatCommand(npcId, boatIndex)` with the
 NPC id of the list. The client changes nothing until the server answers. The change of the main character comes with
 the packets above.
 
 **Gaps**
 
+- The switch BeginSee 504 of a launched boat can carry a dead exist state, for example for a boat that sank and was
+  salvaged. The original client ignores the exist state of a boat that becomes the main character
+  (`NetProtocol.cpp:603`). `WorldScene.AddSwitchedCharacter` does the same: a switched boat is alive, also when the
+  client kept the dead `Character` of the sunk boat.
 - The original client removes the cloak glow before it sends (`ShipFactory.cpp:1084`). We have no cloak glow.
+
+## BoatSelect (343)
+
+`CMD_CM_ROLEBASE + 43` (`NetCommand.h:240`). Client to server. Writer: `BoatSelectRequest`
+(`src/Top.Legacy.Protocol/Messages/Boats/BoatSelectRequest.cs`), encoder `SelectDockBoatEncoder`
+(`src/Top.Client.LegacyBridge/Boats/SelectDockBoatEncoder.cs`) for `SelectDockBoatCommand`. Original client:
+`CS_SelectBoatList` (`PacketCmd_CS.cpp:626-643`). For the trade list (type 0) it sends another packet; the other
+list types send this one.
+
+**Payload:** `u32 npcId, u8 listType, u8 boatIndex`. boatIndex is the row of the last [BerthList (841)](#berthlist-841)
+of that type.
+
+**Server:** `CharacterPrl.cpp:581-596`. No reply when the NPC is not within 10 m of the controlled character or when
+the Lua `IsSailBoatNpc` returns 0. Then `CCharacter::BoatSelected` (`Character.cpp:5991`). Every outcome is a system
+notice that the client shows as a toast (`ServerNoticeReceivedEvent`).
+
+| listType | Effect | Notices |
+|---|---|---|
+| 3 repair | At level above 10, takes `hp lost * 0.05 + level * 20` gold. Sets the HP to the maximum, sends [AttributeSync (509)](attributes.md) of the boat | `GM_CHARACTER_CPP_00077` "Boat <name> repaired, recover endurance <n> points!"; `_00075` no repair needed; `_00076` not enough gold |
+| 4 salvage | Takes 1000 gold, clears `ATTR_BOAT_ISDEAD`, saves the boat | `_00090` "Boat <name> rescue succeed !"; `_00088` not enough gold |
+| 5 supply | Takes `supply lost + level * 20` gold, sets the supply to the maximum, sends AttributeSync 509 of the boat | `_00081` "Boat <name> supplied, recover <n>!"; `_00079` no supply needed; `_00080` not enough gold |
+| 6 upgrade | `BoatLevelUp` of the boat | `_00094`, `_00095` |
+| other | none | `_00096` |
+
+The salvage list holds sunk boats only (`GetDeadBerthBoat`). The other lists hold live boats (`GetBerthBoat`). A bad
+index or no boat gives a notice and no change.
+
+**Our client:** the action button of `LaunchListWindow` (title and button text follow the list type) raises
+`BoatSelected(npcId, listType, boatIndex)`, then `HudScreen.DockBoatSelected` calls `WorldScene.SelectDockBoat`. The
+launch list sends [BoatLaunch (341)](#boatlaunch-341). The repair, salvage, supply and upgrade lists send
+`SelectDockBoatCommand`. The window closes with no other change; the player opens the launch list again to see the new
+boat state. A sunk boat is selectable in the salvage list only.
+
+`BoatSelectRequestTests` pins the bytes. `ServerConnectionTests` covers the command.
+
+**Gaps**
+
+- The trade list and the bag list are not shown, so the client sends no select for them.
+- The client does not refresh an open list after the server notice.
 
 ## BoatInfoRequest (344)
 

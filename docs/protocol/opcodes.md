@@ -355,7 +355,7 @@ of `prototype/godot`.
 | 340 | `CMD_CM_BOAT_CANCEL` | C→S game | Cancel the boat construction. | handled: `CharacterPrl.cpp:558` | sends: `PacketCmd_CS.cpp:680` | no |
 | 341 | `CMD_CM_BOAT_LUANCH` | C→S game | Launch a boat from the harbor. | handled: `CharacterPrl.cpp:563` | sends: `PacketCmd_CS.cpp:648` | [yes](boats.md#boatlaunch-341) |
 | 342 | `CMD_CM_BOAT_BAGSEL` | C→S game | Select a boat whose hold receives goods. | handled: `CharacterPrl.cpp:598` | sends: `PacketCmd_CS.cpp:658` | no |
-| 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a boat in a dock list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | no |
+| 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a boat in a dock list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | [yes](boats.md#boatselect-343) |
 | 344 | `CMD_CM_BOAT_GETINFO` | C→S game | Ask for the attributes of a boat. | handled: `CharacterPrl.cpp:545` | sends: `PacketCmd_CS.cpp:688` | [yes](boats.md#boatinforequest-344) |
 | 532 | `CMD_MC_ADD_ITEM_CHA` | S→C game | Add a boat to the own boat list. | sent: `Character.cpp:5442` | reads: `NetIF.cpp:66` | no |
 | 533 | `CMD_MC_DEL_ITEM_CHA` | S→C game | Remove a boat from the own boat list. | sent: `Character.cpp:5452` | reads: `NetIF.cpp:67` | no |

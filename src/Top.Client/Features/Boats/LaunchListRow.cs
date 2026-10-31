@@ -53,12 +53,12 @@ public partial class LaunchListRow : Button
         Portrait.Setup(characterTable, modelFactory, rigTable, shipTable, shipPartTable);
     }
 
-    public void ShowEntry(LaunchListEntry entry)
+    public void ShowEntry(LaunchListEntry entry, bool canSelect)
     {
-        Disabled = !entry.CanLaunch;
+        Disabled = !canSelect;
 
         NameLabel.Text = entry.Name;
-        NameLabel.ThemeTypeVariation = entry.CanLaunch ? LaunchListStyle.Name : LaunchListStyle.DisabledName;
+        NameLabel.ThemeTypeVariation = canSelect ? LaunchListStyle.Name : LaunchListStyle.DisabledName;
 
         ShowState(entry.State);
         ShowBoat(entry);
@@ -88,7 +88,7 @@ public partial class LaunchListRow : Button
         if (ownBoat != null && shipLook != null)
         {
             Portrait.ShowBoat(ownBoat.TypeId, shipLook);
-            Portrait.SetSunk(!entry.CanLaunch);
+            Portrait.SetSunk(entry.IsSunk);
         }
         else
         {
