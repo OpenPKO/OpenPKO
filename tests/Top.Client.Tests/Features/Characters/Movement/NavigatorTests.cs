@@ -189,7 +189,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
         }
 
         [Test]
-        public void A_position_near_the_target_gives_reached()
+        public void A_position_near_the_target_gives_arrived()
         {
             var navigator = CreateNavigator(LandMap(4, 1));
             var target = new Vector2(50f, 8f);
@@ -197,7 +197,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
             navigator.TryStart(new Vector2(8f, 8f), target);
             navigator.Update(new Vector2(8f, 8f), isMoving: true, Frame);
 
-            Assert.That(navigator.Update(target + new Vector2(0.5f, 0f), isMoving: true, Frame).IsReached, Is.True);
+            Assert.That(navigator.Update(target + new Vector2(0.5f, 0f), isMoving: true, Frame).HasArrived, Is.True);
             Assert.That(navigator.Target, Is.Null);
         }
 
@@ -283,7 +283,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
             {
                 var step = navigator.Update(position, isMoving: true, Frame);
 
-                if (step.IsReached)
+                if (step.HasArrived)
                 {
                     return waypoints;
                 }
@@ -299,7 +299,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
                 position = position.MoveToward(waypoint!.Value, WalkStep);
             }
 
-            Assert.Fail("the walk did not reach the target");
+            Assert.Fail("the walk did not arrive at the target");
 
             return waypoints;
         }

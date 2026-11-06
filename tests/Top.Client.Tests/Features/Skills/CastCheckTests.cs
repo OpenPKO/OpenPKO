@@ -1,0 +1,300 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NUnit.Framework;
+using Top.Client.Features.Skills;
+using Top.Client.Messages.Inventory.Data;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Messages.Play.Events;
+using Top.Client.UI.Localization;
+using Top.Contracts;
+using Top.Contracts.Tables.Skills;
+
+namespace Top.Client.Tests.Features.Skills;
+
+public class CastCheckTests
+{
+    private const int SkillId = 213;
+
+    private const string SkillName = "Tornado";
+
+    private const uint CasterId = 1;
+
+    private const uint OtherId = 2;
+
+    private const uint TeamLeaderId = 1;
+
+    private const int CasterMana = 20;
+
+    private const int ConchEnergy = 10;
+
+    private const string CooldownKey = "test.cooldown";
+
+    private const int ItemSkillId = 329;
+
+    private const float ItemSkillCooldown = 10f;
+
+    private BagItem?[] _equipment = null!;
+
+    private SkillBag _skillBag = null!;
+
+    private CastRefusal? _cooldown;
+
+    private CastCheck _castCheck = null!;
+
+    [SetUp]
+    public void Create()
+    {
+        _equipment = new BagItem?[34];
+        _equipment[(int)EquipmentSlot.Necklace] = Conch(ConchEnergy);
+        _skillBag = new SkillBag();
+        _cooldown = null;
+        _castCheck = new CastCheck(_skillBag, _equipment, new HashSet<int> { ItemSkillId },
+            skill => skill.Id is SkillId or ItemSkillId ? _cooldown : null);
+    }
+
+    [Test]
+    public void The_use_checks_fail_in_the_order_of_the_original_and_each_shows_its_message()
+    {
+        var skill = Skill(SkillTargetType.Enemy, conchSlot: EquipmentSlot.Necklace);
+
+        _castCheck.IsBankOpen = true;
+        Learn(isActive: false, manaCost: CasterMana + 1, energyCost: ConchEnergy + 1);
+        _cooldown = new CastRefusal(new LocalizedText(CooldownKey));
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), "skill-check.bank-open", hasName: false);
+
+        _castCheck.IsBankOpen = false;
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), "skill-check.inactive");
+
+        Learn(isActive: true, manaCost: CasterMana + 1, energyCost: ConchEnergy + 1);
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), "skill-check.no-energy");
+
+        Learn(isActive: true, manaCost: CasterMana + 1, energyCost: ConchEnergy);
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), "skill-check.no-mana");
+
+        Learn(isActive: true, manaCost: CasterMana, energyCost: ConchEnergy);
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), CooldownKey, hasName: false);
+
+        _cooldown = null;
+
+        Assert.That(_castCheck.CheckUse(skill, Caster()), Is.Null);
+    }
+
+    [Test]
+    public void A_skill_that_is_not_in_the_skill_bag_cannot_be_cast()
+    {
+        AssertRefusal(_castCheck.CheckUse(Skill(SkillTargetType.Enemy), Caster()), "skill-check.inactive");
+    }
+
+    [Test]
+    public void A_skill_that_needs_no_item_in_the_conch_slots_has_no_energy_check()
+    {
+        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 1);
+
+        Assert.That(_castCheck.CheckUse(Skill(SkillTargetType.Enemy), Caster()), Is.Null);
+    }
+
+    [Test]
+    public void The_energy_of_each_needed_conch_slot_adds_up_and_a_missing_conch_gives_none()
+    {
+        var skill = Skill(SkillTargetType.Enemy, conchSlot: EquipmentSlot.Necklace);
+        skill.RequiredEquipment =
+        [
+            [new EquipmentMatch { Slot = (int)EquipmentSlot.Necklace, TypeId = 29 }],
+            [new EquipmentMatch { Slot = (int)EquipmentSlot.Ring1, TypeId = 29 }],
+            [new EquipmentMatch { Slot = (int)EquipmentSlot.Ring2, TypeId = 29 }],
+        ];
+        _equipment[(int)EquipmentSlot.Ring1] = Conch(5);
+
+        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 5);
+
+        Assert.That(_castCheck.CheckUse(skill, Caster()), Is.Null);
+
+        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 6);
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), "skill-check.no-energy");
+    }
+
+    [Test]
+    public void A_silent_cooldown_refusal_refuses_with_no_message()
+    {
+        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        _cooldown = new CastRefusal(null);
+
+        Assert.That(_castCheck.CheckUse(Skill(SkillTargetType.Enemy), Caster())?.Text, Is.Null);
+        Assert.That(_castCheck.CheckUse(Skill(SkillTargetType.Enemy), Caster()), Is.Not.Null);
+    }
+
+    [Test]
+    public void A_skill_item_skill_that_is_not_in_the_skill_bag_passes_the_skill_bag_checks()
+    {
+        var skill = ItemSkill(ItemSkillCooldown);
+        skill.RequiredEquipment = [[new EquipmentMatch { Slot = (int)EquipmentSlot.Necklace, TypeId = 29 }]];
+        _equipment[(int)EquipmentSlot.Necklace] = null;
+
+        Assert.That(_castCheck.CheckUse(skill, Caster() with { Mana = 0 }), Is.Null);
+
+        _cooldown = new CastRefusal(new LocalizedText(CooldownKey));
+
+        AssertRefusal(_castCheck.CheckUse(skill, Caster()), CooldownKey, hasName: false);
+    }
+
+    [Test]
+    public void A_skill_item_skill_in_the_skill_bag_takes_the_skill_bag_checks()
+    {
+        _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Add, 25,
+            [new BagSkill(ItemSkillId, true, 1, CasterMana + 1, 0, 0, 0f, CastArea.None)]));
+
+        AssertRefusal(_castCheck.CheckUse(ItemSkill(ItemSkillCooldown), Caster()), "skill-check.no-mana",
+            hasName: false);
+    }
+
+    [TestCase(false, false, null, TestName = "a land skill on land")]
+    [TestCase(true, true, null, TestName = "a boat skill on a boat")]
+    [TestCase(true, false, "skill-check.not-on-land", TestName = "a boat skill on land")]
+    [TestCase(false, true, "skill-check.not-at-sea", TestName = "a land skill on a boat")]
+    public void The_form_check_refuses_a_skill_of_the_other_form(bool isBoatSkill, bool isOnBoat, string? key)
+    {
+        var skill = ItemSkill(ItemSkillCooldown);
+        skill.IsBoatSkill = isBoatSkill;
+
+        Assert.That(CastCheck.CheckForm(skill, isOnBoat)?.Text?.Key, Is.EqualTo(key));
+    }
+
+    [Test]
+    public void The_cooldown_of_a_skill_item_skill_is_its_cast_cooldown_and_of_a_skill_its_skill_bag_cooldown()
+    {
+        _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Initial, 25,
+        [
+            new BagSkill(SkillId, true, 1, 0, 0, 0, 4f, CastArea.None),
+            new BagSkill(ItemSkillId, true, 1, 0, 0, 0, 3f, CastArea.None),
+        ]));
+
+        Assert.That(_castCheck.FindCooldown(ItemSkill(ItemSkillCooldown)), Is.EqualTo(ItemSkillCooldown));
+        Assert.That(_castCheck.FindCooldown(ItemSkill(null)), Is.Null, "a skill item skill with no cast cooldown");
+        Assert.That(_castCheck.FindCooldown(Skill(SkillTargetType.Enemy)), Is.EqualTo(4f));
+
+        _skillBag.Clear();
+
+        Assert.That(_castCheck.FindCooldown(Skill(SkillTargetType.Enemy)), Is.Null, "a skill not in the skill bag");
+        Assert.That(_castCheck.FindCooldown(ItemSkill(ItemSkillCooldown)), Is.EqualTo(ItemSkillCooldown));
+    }
+
+    [TestCase(SkillTargetType.PlayerDead, false, CharacterControlType.Player, false, "skill-check.dead-player-only")]
+    [TestCase(SkillTargetType.PlayerDead, false, CharacterControlType.Monster, true, "skill-check.dead-player-only")]
+    [TestCase(SkillTargetType.Enemy, false, CharacterControlType.Monster, true, "skill-check.dead-target")]
+    [TestCase(SkillTargetType.Self, false, CharacterControlType.Player, true, "skill-check.dead-target")]
+    [TestCase(SkillTargetType.Self, true, CharacterControlType.Player, false, "skill-check.self-only")]
+    [TestCase(SkillTargetType.Team, true, CharacterControlType.Player, false, "skill-check.party-only")]
+    [TestCase(SkillTargetType.Enemy, true, CharacterControlType.MonsterTree, false, "skill-check.wrong-target")]
+    [TestCase(SkillTargetType.All, false, CharacterControlType.MonsterDeadBoat, false, "skill-check.wrong-target")]
+    [TestCase(SkillTargetType.All, true, CharacterControlType.Monster, false, "skill-check.helpful-on-monster")]
+    public void A_target_check_fails_with_its_message(SkillTargetType targetType, bool isHelpful,
+        CharacterControlType controlType, bool isDead, string key)
+    {
+        var skill = Skill(targetType, isHelpful);
+
+        AssertRefusal(CastCheck.CheckTarget(skill, Caster(), Character(controlType, isDead)), key);
+    }
+
+    [Test]
+    public void A_harmful_skill_on_the_main_character_fails_before_the_party_check()
+    {
+        var caster = Caster() with { TeamLeaderId = TeamLeaderId };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, caster), "skill-check.harmful-on-self");
+    }
+
+    [Test]
+    public void A_harmful_skill_on_a_party_member_fails()
+    {
+        var caster = Caster() with { TeamLeaderId = TeamLeaderId };
+        var member = Character(CharacterControlType.Player) with { TeamLeaderId = TeamLeaderId };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
+            "skill-check.harmful-on-party");
+    }
+
+    [TestCase(SkillTargetType.PlayerDead, true, CharacterControlType.Player, true, 0u)]
+    [TestCase(SkillTargetType.Team, true, CharacterControlType.Player, false, TeamLeaderId)]
+    [TestCase(SkillTargetType.Enemy, false, CharacterControlType.Monster, false, 0u)]
+    [TestCase(SkillTargetType.All, true, CharacterControlType.Player, false, 0u)]
+    [TestCase(SkillTargetType.All, false, CharacterControlType.Player, false, 0u)]
+    public void A_right_target_passes_the_target_checks(SkillTargetType targetType, bool isHelpful,
+        CharacterControlType controlType, bool isDead, uint teamLeaderId)
+    {
+        var caster = Caster() with { TeamLeaderId = TeamLeaderId };
+        var target = Character(controlType, isDead) with { TeamLeaderId = teamLeaderId };
+
+        Assert.That(CastCheck.CheckTarget(Skill(targetType, isHelpful), caster, target), Is.Null);
+    }
+
+    [Test]
+    public void A_self_skill_and_a_team_skill_pass_on_the_caster()
+    {
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.Self), Caster(), Caster()), Is.Null);
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.Team, isHelpful: true), Caster(), Caster()), Is.Null);
+    }
+
+    private static void AssertRefusal(CastRefusal? refusal, string key, bool hasName = true)
+    {
+        Assert.That(refusal?.Text?.Key, Is.EqualTo(key));
+
+        if (hasName)
+        {
+            Assert.That(refusal!.Text!.Arguments?["name"], Is.EqualTo(SkillName));
+        }
+    }
+
+    private void Learn(bool isActive, int manaCost, int energyCost)
+    {
+        _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Initial, 25,
+            [new BagSkill(SkillId, isActive, 1, manaCost, 0, energyCost, 0f, CastArea.None)]));
+    }
+
+    private static SkillEntry Skill(SkillTargetType targetType, bool isHelpful = false,
+        EquipmentSlot? conchSlot = null)
+    {
+        return new SkillEntry
+        {
+            Id = SkillId, Name = SkillName, IsHelpful = isHelpful,
+            Target = new SkillTarget { Type = targetType, Distance = 8f },
+            RequiredEquipment = conchSlot is { } slot
+                ? [[new EquipmentMatch { Slot = (int)slot, TypeId = 29 }]]
+                : [[new EquipmentMatch { Slot = (int)EquipmentSlot.RightHand, TypeId = 1 }]],
+        };
+    }
+
+    private static SkillEntry ItemSkill(float? cooldown)
+    {
+        return new SkillEntry
+        {
+            Id = ItemSkillId, Name = "Grenade",
+            Target = new SkillTarget { Type = SkillTargetType.Enemy, Distance = 10f },
+            RequiredEquipment = [],
+            Cast = new SkillCast { Cooldown = cooldown is { } number ? new LevelValue { Number = number } : null },
+        };
+    }
+
+    private static BagItem Conch(int energy)
+    {
+        return new BagItem(1, 0, 1, 100, 100, energy, 100, 0, true, true, false, 0, 0, 0,
+            new Dictionary<CharacterStat, float>());
+    }
+
+    private static CharacterState Caster()
+    {
+        return Character(CharacterControlType.Player) with { WorldId = CasterId, Mana = CasterMana };
+    }
+
+    private static CharacterState Character(CharacterControlType controlType, bool isDead = false)
+    {
+        return new CharacterState(OtherId, controlType, 1, $"Character {OtherId}", Vector2.Zero, 0,
+            isDead ? CharacterLifeState.Dying : CharacterLifeState.Idle, 0, 0, string.Empty, string.Empty, 0, 1, 100,
+            100, 20, 20, 0, 0, 0, 5, 0, 0f, null, null, OtherId, $"Character {OtherId}");
+    }
+}

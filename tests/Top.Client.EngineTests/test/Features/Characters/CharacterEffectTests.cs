@@ -16,6 +16,7 @@ using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Effects;
 using Top.Contracts.Tables.Skills;
+using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Characters;
@@ -59,6 +60,8 @@ public class CharacterEffectTests
     private const string ArrowModelEffect = "arrow";
 
     private const int ArrowHitEffectId = 131;
+
+    private const int StoppedSwingAction = 11;
 
     private const string ArrowHitParticleEffect = "01030006";
 
@@ -428,6 +431,43 @@ public class CharacterEffectTests
         await WaitForFrames(30);
 
         AssertThat(InstanceCount()).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_stopped_swing_of_a_server_fight_plays_its_hit_effect_and_a_swing_with_no_fight_does_not()
+    {
+        var registry = await CreateRegistry();
+        var caster = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 3), CreatePlayerState());
+        var target = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 4), CreatePlayerState());
+        var skill = new SkillEntry
+        {
+            Id = 1, Cast = new SkillCast { ActionIds = [StoppedSwingAction] },
+            Impact = new SkillImpact { Trigger = HitTrigger.Hit, EffectId = ArrowHitEffectId },
+        };
+
+        await WaitFor(() => caster.IsBodyShown && target.IsBodyShown);
+
+        _renderer.Manager.Stop(caster);
+        _renderer.Manager.Stop(target);
+        caster.Attack.Start(skill, target);
+        await WaitForFrames(2);
+        caster.EmitSignal(Character.SignalName.AnimationEvent, StoppedSwingAction, RigAnimationEvent.Begin);
+        caster.Attack.End();
+        await WaitForFrames(30);
+
+        AssertThat(InstanceCount()).OverrideFailureMessage("a swing with no server fight plays its hit").IsEqual(0);
+
+        caster.Attack.Start(skill, target);
+        caster.Attack.ChangeFight(1, null);
+        await WaitForFrames(2);
+        caster.EmitSignal(Character.SignalName.AnimationEvent, StoppedSwingAction, RigAnimationEvent.Begin);
+
+        AssertThat(InstanceCount()).IsEqual(0);
+
+        caster.Attack.End();
+        await WaitFor(() => InstanceCount() > 0);
+
+        AssertThat(InstanceCount()).IsGreater(0);
     }
 
     [TestCase]

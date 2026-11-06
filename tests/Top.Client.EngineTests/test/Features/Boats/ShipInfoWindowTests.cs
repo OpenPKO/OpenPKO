@@ -15,6 +15,7 @@ using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.Boats;
@@ -425,7 +426,8 @@ public class ShipInfoWindowTests
                 new ItemEntry { Id = RumItemId, Name = "Rum", TypeId = 1, MaxStackSize = 20, CanThrow = true },
                 new ItemEntry { Id = BoatDeedItemId, Name = "Vessel Deed", TypeId = BoatDeedTypeId, CanThrow = true },
             ]),
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]), new JobTable([]),
+            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+                new FairySkillTable([]), new JobTable([]),
                 characters),
             null!, new Localizer("en"));
         window.Hide();

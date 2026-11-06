@@ -26,14 +26,14 @@ public record RigBake(
 
     public Aabb MeasureRigidBounds(Transform3D fromBone, Aabb mesh)
     {
-        var reach = 0f;
+        var radius = 0f;
 
         for (var corner = 0; corner < CornerCount; corner++)
         {
-            reach = Mathf.Max(reach, (fromBone * mesh.GetEndpoint(corner)).Length());
+            radius = Mathf.Max(radius, (fromBone * mesh.GetEndpoint(corner)).Length());
         }
 
-        return Bounds.Grow(reach);
+        return Bounds.Grow(radius);
     }
 
     private static float MaxAxis(Vector3 vector)

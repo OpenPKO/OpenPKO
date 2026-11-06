@@ -94,6 +94,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte BaseMoveSpeed = 69;
         private const uint PinnedWorldId = 11;
         private const byte KitbagInit = 0;
+        private const byte SkillBagModify = 2;
         private const byte KitbagSwitch = 5;
         private const short Sword = 289;
         private const byte GoldAttribute = 8;
@@ -759,6 +760,7 @@ namespace Top.Client.LegacyBridge.Tests
             var changed = TakeSingle<BagChangedEvent>();
             Assert.That(changed.WorldId, Is.EqualTo(PinnedT1WorldId));
             Assert.That(changed.Sync.Capacity, Is.Null);
+            Assert.That(changed.Sync.Type, Is.EqualTo(BagSyncType.Switch));
             Assert.That(changed.Sync.Slots.Select(SummarizeSlot),
                 Is.EqualTo(new (int, int?, int?)[] { (0, null, null), (6, 437, 1) }),
                 "item 437 moved from the first slot to the seventh");
@@ -775,6 +777,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             var changed = TakeSingle<BagChangedEvent>();
             Assert.That(changed.WorldId, Is.EqualTo(PinnedObserverWorldId));
+            Assert.That(changed.Sync.Type, Is.EqualTo(BagSyncType.Throw));
             Assert.That(changed.Sync.Slots.Select(SummarizeSlot),
                 Is.EqualTo(new (int, int?, int?)[] { (13, null, null) }), "the vest left the fourteenth slot");
         }
@@ -790,6 +793,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             var entered = TakeSingle<MapEnteredEvent>();
             Assert.That(entered.Bag.Capacity, Is.EqualTo(24));
+            Assert.That(entered.Bag.Type, Is.EqualTo(BagSyncType.Initial));
             Assert.That(entered.Bag.Slots.Select(slot => slot.Index), Is.EqualTo(Enumerable.Range(0, 24)));
             Assert.That(entered.Bag.Slots.Select(slot => slot.Item?.ItemId).Take(7),
                 Is.EqualTo(new int?[] { 437, 8, 289, 641, 9621, 444, null }));
@@ -1415,13 +1419,69 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(request.TargetHandle, Is.EqualTo(67108867));
         }
 
+        [Test]
+        public void A_self_cast_is_sent_with_the_caster_ids_and_two_equal_points_at_the_caster()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CastSkillCommand(15,
+                [new Vector2(2148.81f, 2649.1f), new Vector2(2148.81f, 2649.1f)], 51, 15, 0x01000007));
+
+            var request = (SkillRequest)BeginActionRequest.Read(new PacketReader(Gate.Sent.Single().Payload));
+            Assert.That(request.MoveType, Is.EqualTo(SkillRequest.WalkThenCast));
+            Assert.That(request.FightId, Is.Zero);
+            Assert.That(request.Path, Is.EqualTo(new[] { new Point(214881, 264910), new Point(214881, 264910) }));
+            Assert.That(request.SkillId, Is.EqualTo(51));
+            Assert.That(request.TargetId, Is.EqualTo(15));
+            Assert.That(request.TargetHandle, Is.EqualTo(0x01000007));
+        }
+
+        [Test]
+        public void A_ground_cast_is_sent_with_the_ground_point_in_whole_centimetres()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CastSkillOnGroundCommand(15,
+                [new Vector2(2148.81f, 2649.1f), new Vector2(2152.004f, 2645.996f)], 35,
+                new Vector2(2152.004f, 2645.996f)));
+
+            var sent = Gate.Sent.Single();
+            var request = (SkillRequest)BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(15));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            Assert.That(request.MoveType, Is.EqualTo(SkillRequest.WalkThenCast));
+            Assert.That(request.FightId, Is.Zero);
+            Assert.That(request.Path, Is.EqualTo(new[] { new Point(214881, 264910), new Point(215200, 264600) }));
+            Assert.That(request.SkillId, Is.EqualTo(35));
+            Assert.That(request.TargetPoint, Is.EqualTo(new Point(215200, 264600)));
+        }
+
+        [Test]
+        public void A_range_0_area_cast_is_sent_with_the_caster_position_as_the_ground_point_and_two_equal_points()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CastSkillOnGroundCommand(15,
+                [new Vector2(2148.81f, 2649.1f), new Vector2(2148.81f, 2649.1f)], 107,
+                new Vector2(2148.81f, 2649.1f)));
+
+            var request = (SkillRequest)BeginActionRequest.Read(new PacketReader(Gate.Sent.Single().Payload));
+            Assert.That(request.Path, Is.EqualTo(new[] { new Point(214881, 264910), new Point(214881, 264910) }));
+            Assert.That(request.SkillId, Is.EqualTo(107));
+            Assert.That(request.TargetPoint, Is.EqualTo(new Point(214881, 264910)));
+        }
+
         [TestCase(1)]
         [TestCase(33)]
-        public void A_cast_skill_path_needs_2_to_32_points(int pointCount)
+        public void A_command_path_needs_2_to_32_points(int pointCount)
         {
             var path = Enumerable.Repeat(new Vector2(2246.75f, 2826.75f), pointCount).ToArray();
 
+            Assert.Throws<ArgumentException>(() => _ = new MoveCommand(1, path));
+
             Assert.Throws<ArgumentException>(() => _ = new CastSkillCommand(1, path, 28, CrabWorldId, 67108867));
+            Assert.Throws<ArgumentException>(() => _ = new CastSkillOnGroundCommand(1, path, 35, path[0]));
         }
 
         [Test]
@@ -2182,23 +2242,192 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             var entered = TakeSingle<MapEnteredEvent>();
-            Assert.That(entered.DefaultSkillId, Is.EqualTo(28));
+            Assert.That(entered.SkillBag.DefaultSkillId, Is.EqualTo(28));
             Assert.That(entered.Character.Handle, Is.EqualTo(33566253));
         }
 
         [Test]
-        public void A_skill_bag_sync_reports_the_new_default_skill()
+        public void An_enter_map_reply_reports_the_skill_bag_of_the_character_as_a_full_sync()
         {
-            Subscribe<DefaultSkillChangedEvent>();
+            Subscribe<MapEnteredEvent>();
             _connection.Connect(Host, Port, true);
-            Gate.Listener.OnReceived(Opcode.SkillBagSync,
-                Pack(packet => new SkillBagSync(4, 25, 1, Array.Empty<SkillSlot>()).Write(packet)));
+            var skills = new[]
+            {
+                new SkillSlot(28, 1, 1, 0, 0, 0, 0, new short[] { 0 }),
+                new SkillSlot(65, 1, 4, 22, 0, 0, 9000, new short[] { 4, 300, 0, 0 })
+            };
+            Gate.Listener.OnReceived(Opcode.EnterMap,
+                Pack(packet => BuildEnterMapReply(skillBag: skills).Write(packet)));
 
             _connection.Drain();
 
-            var changed = TakeSingle<DefaultSkillChangedEvent>();
+            var skillBag = TakeSingle<MapEnteredEvent>().SkillBag;
+            Assert.That(skillBag.WorldId, Is.EqualTo(1));
+            Assert.That(skillBag.SyncType, Is.EqualTo(SkillBagSyncType.Initial));
+            Assert.That(skillBag.DefaultSkillId, Is.EqualTo(28));
+            Assert.That(skillBag.Skills, Is.EqualTo(new[]
+            {
+                new BagSkill(28, true, 1, 0, 0, 0, 0f, CastArea.None),
+                new BagSkill(65, true, 4, 22, 0, 0, 9f, new CastArea(AreaShape.Circle) { Radius = 3f })
+            }));
+        }
+
+        [Test]
+        public void A_skill_bag_sync_reports_the_world_the_sync_type_the_default_skill_and_the_skills()
+        {
+            Subscribe<SkillBagChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var skill = new SkillSlot(87, 0, 3, 35, 2, 15, 1500, new short[] { 0 });
+            Gate.Listener.OnReceived(Opcode.SkillBagSync,
+                Pack(packet => new SkillBagSync(4, 25, SkillBagModify, new[] { skill }).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<SkillBagChangedEvent>();
             Assert.That(changed.WorldId, Is.EqualTo(4));
-            Assert.That(changed.SkillId, Is.EqualTo(25));
+            Assert.That(changed.SyncType, Is.EqualTo(SkillBagSyncType.Modify));
+            Assert.That(changed.DefaultSkillId, Is.EqualTo(25));
+            Assert.That(changed.Skills.Single(),
+                Is.EqualTo(new BagSkill(87, false, 3, 35, 2, 15, 1.5f, CastArea.None)), "1500 ms in the packet");
+        }
+
+        [TestCase(0, SkillBagSyncType.Initial)]
+        [TestCase(1, SkillBagSyncType.Add)]
+        [TestCase(2, SkillBagSyncType.Modify)]
+        public void A_skill_bag_sync_reports_its_sync_type(byte syncType, SkillBagSyncType expected)
+        {
+            Subscribe<SkillBagChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SkillBagSync,
+                Pack(packet => new SkillBagSync(4, 25, syncType, Array.Empty<SkillSlot>()).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SkillBagChangedEvent>().SyncType, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void A_skill_bag_sync_reports_a_removed_skill_with_level_zero()
+        {
+            Subscribe<SkillBagChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var removed = new SkillSlot(87, 0, 0, 0, 0, 0, 0, new short[] { 0 });
+            Gate.Listener.OnReceived(Opcode.SkillBagSync,
+                Pack(packet => new SkillBagSync(4, 25, SkillBagModify, new[] { removed }).Write(packet)));
+
+            _connection.Drain();
+
+            var skill = TakeSingle<SkillBagChangedEvent>().Skills.Single();
+            Assert.That(skill.Id, Is.EqualTo(87));
+            Assert.That(skill.Level, Is.Zero);
+        }
+
+        [TestCaseSource(nameof(CastAreaCases))]
+        public void A_skill_bag_sync_reports_the_area_in_meters_and_degrees(short[] range, CastArea expected)
+        {
+            Subscribe<SkillBagChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var skill = new SkillSlot(87, 1, 1, 0, 0, 0, 0, range);
+            Gate.Listener.OnReceived(Opcode.SkillBagSync,
+                Pack(packet => new SkillBagSync(4, 25, SkillBagModify, new[] { skill }).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SkillBagChangedEvent>().Skills.Single().Area, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void A_skill_upgrade_is_sent_as_the_skill_upgrade_packet_with_one_level()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new UpgradeSkillCommand(87));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.SkillUpgrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0x00, 0x57, 0x01 }));
+        }
+
+        [Test]
+        public void A_hotbar_slot_is_sent_as_a_begin_action_shortcut_with_the_slot_index_the_type_and_the_grid_id()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SetHotbarSlotCommand(4, 35, new HotbarSlot(HotbarSlotType.SailSkill, 475)));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            var request = (ShortcutRequest)BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(request.WorldId, Is.EqualTo(4));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            Assert.That(request.Index, Is.EqualTo(35));
+            Assert.That(request.Type, Is.EqualTo(4));
+            Assert.That(request.GridId, Is.EqualTo(475));
+        }
+
+        [TestCase(-1)]
+        [TestCase(36)]
+        public void A_hotbar_slot_outside_the_36_slots_is_refused(int index)
+        {
+            Assert.That(() => new SetHotbarSlotCommand(4, index, HotbarSlot.Empty),
+                Throws.TypeOf<ArgumentOutOfRangeException>());
+        }
+
+        [Test]
+        public void An_enter_map_reply_reports_the_36_hotbar_slots_in_index_order()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            var shortcuts = Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
+            shortcuts[0] = new ShortcutSlot(2, 475);
+            shortcuts[13] = new ShortcutSlot(1, 7);
+            shortcuts[35] = new ShortcutSlot(4, 33);
+            Gate.Listener.OnReceived(Opcode.EnterMap,
+                Pack(packet => BuildEnterMapReply(shortcuts: shortcuts).Write(packet)));
+
+            _connection.Drain();
+
+            var reported = TakeSingle<MapEnteredEvent>().HotbarSlots;
+            Assert.That(reported, Has.Count.EqualTo(36));
+            Assert.That(reported[0], Is.EqualTo(new HotbarSlot(HotbarSlotType.FightSkill, 475)));
+            Assert.That(reported[13], Is.EqualTo(new HotbarSlot(HotbarSlotType.Item, 7)));
+            Assert.That(reported[35], Is.EqualTo(new HotbarSlot(HotbarSlotType.SailSkill, 33)));
+            Assert.That(reported.Where((_, index) => index is not (0 or 13 or 35)),
+                Is.All.EqualTo(HotbarSlot.Empty));
+        }
+
+        [Test]
+        public void An_attribute_sync_reports_the_skill_points_and_the_life_skill_points()
+        {
+            Subscribe<CharacterAttributesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAttributeSync(TaskSync, new CharacterAttribute(CharacterAttribute.SkillPoints, 7),
+                new CharacterAttribute(CharacterAttribute.LifeSkillPoints, 3));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+                Is.EqualTo(new ChangedAttributes { SkillPoints = 7, LifeSkillPoints = 3 }));
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_skill_points_and_the_life_skill_points_of_the_character()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            var attributes = new[]
+            {
+                new CharacterAttribute(CharacterAttribute.SkillPoints, 12),
+                new CharacterAttribute(CharacterAttribute.LifeSkillPoints, 4)
+            };
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(attributes: attributes).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.SkillPoints, Is.EqualTo(12));
+            Assert.That(character.LifeSkillPoints, Is.EqualTo(4));
         }
 
         [Test]
@@ -2668,6 +2897,7 @@ namespace Top.Client.LegacyBridge.Tests
                 Experience = 4_000_000_000,
                 LevelThreshold = 3_924_326_032,
                 NextLevelThreshold = 4_176_709_541,
+                SkillPoints = 113,
             }), "the server sends the thresholds of levels 99 and 100 with the level held at 80");
         }
 
@@ -3542,7 +3772,7 @@ namespace Top.Client.LegacyBridge.Tests
         [TestCase(CloseReason.GateClosed, DisconnectReason.ServerClosed)]
         [TestCase(CloseReason.TimedOut, DisconnectReason.TimedOut)]
         [TestCase(CloseReason.Broken, DisconnectReason.Broken)]
-        public void Every_close_reason_reaches_the_consumer(CloseReason closeReason, DisconnectReason expected)
+        public void Every_close_reason_goes_to_the_consumer(CloseReason closeReason, DisconnectReason expected)
         {
             Subscribe<DisconnectedEvent>();
             _connection.Connect(Host, Port, true);
@@ -4083,7 +4313,7 @@ namespace Top.Client.LegacyBridge.Tests
 
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
             KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] boats = null,
-            uint mainCharacterId = 1)
+            uint mainCharacterId = 1, SkillSlot[] skillBag = null, ShortcutSlot[] shortcuts = null)
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
                 "Crew", "Yarr", 2, string.Empty, 1, new Point(190261, 284880), 40, 359, 9, true, 0,
@@ -4097,10 +4327,10 @@ namespace Top.Client.LegacyBridge.Tests
                 new CharacterAttribute(CharacterAttribute.AttackSpeed, 1800),
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 480)
             };
-            var shortcuts = Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
+            shortcuts ??= Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
 
             return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
-                actor, 28, 0, Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
+                actor, 28, 0, skillBag ?? Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
                 new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, boats ?? Array.Empty<Boat>(),
                 mainCharacterId);
         }
@@ -4146,6 +4376,19 @@ namespace Top.Client.LegacyBridge.Tests
 
             return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), poseState, lean, seat, 0,
                 attributes, 0, Array.Empty<SkillState>());
+        }
+
+        private static IEnumerable<TestCaseData> CastAreaCases()
+        {
+            yield return new TestCaseData(new short[] { 0 }, CastArea.None).SetName("{m}(none)");
+            yield return new TestCaseData(new short[] { 1, 800, 150, 0 },
+                new CastArea(AreaShape.Line) { Length = 8f, Width = 1.5f }).SetName("{m}(line)");
+            yield return new TestCaseData(new short[] { 2, 600, 120, 0 },
+                new CastArea(AreaShape.Fan) { Radius = 6f, Angle = 120f }).SetName("{m}(fan)");
+            yield return new TestCaseData(new short[] { 3, 250, 0, 0 },
+                new CastArea(AreaShape.Square) { HalfSide = 2.5f }).SetName("{m}(square)");
+            yield return new TestCaseData(new short[] { 4, 450, 0, 0 },
+                new CastArea(AreaShape.Circle) { Radius = 4.5f }).SetName("{m}(circle)");
         }
 
         private static void RunOnAnotherThread(Action action)

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
 using Top.Client.Features.Inventory;
+using Top.Client.Features.Skills;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
@@ -12,6 +13,7 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Contracts;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Tests.Features.Inventory;
 
@@ -58,6 +60,8 @@ public class CharacterInventoryTests
     private static readonly BagItem BoatFigurehead = BuildItem(3_600);
 
     private static readonly BagItem Letter = BuildItem(3_700);
+
+    private static readonly BagItem LostSkillItem = BuildItem(3_800);
 
     private static readonly DateTime Now = new(2026, 9, 29, 12, 0, 0, DateTimeKind.Utc);
 
@@ -120,7 +124,13 @@ public class CharacterInventoryTests
         {
             Id = Letter.ItemId, Name = "Letter", TypeId = 31, Use = new ItemUse { Script = "ItemUse_Letter" },
         },
+        new ItemEntry
+        {
+            Id = LostSkillItem.ItemId, Name = "Lost Skill Item", TypeId = 71, Use = new ItemUse { SkillId = 201 },
+        },
     ]);
+
+    private static readonly SkillTable Skills = new([new SkillEntry { Id = 200, Name = "Grenade" }]);
 
     private CharacterInventory _inventory;
 
@@ -503,6 +513,14 @@ public class CharacterInventoryTests
     }
 
     [Test]
+    public void A_second_slot_equip_asks_the_server_for_the_second_slot_of_any_equipment()
+    {
+        Assert.That(_inventory.EquipBagItem(0, Items, isSecondSlot: true)!.IsSecondSlot, Is.True);
+        Assert.That(_inventory.EquipBagItem(0, Items)!.IsSecondSlot, Is.False);
+        Assert.That(_inventory.EquipBagItem(1, Items, isSecondSlot: true), Is.Null);
+    }
+
+    [Test]
     public void The_filled_fitting_slots_of_a_ring_are_both_rings_when_both_are_full()
     {
         var inventory = BuildInventoryWith(RingInBagSlot, Ring, (EquipmentSlot.Ring1, Ring),
@@ -604,25 +622,65 @@ public class CharacterInventoryTests
     }
 
     [TestCase(1_847, TestName = "an item with a use script")]
+    [TestCase(3_300, TestName = "a skill item whose skill is in the skill table")]
     public void An_item_with_a_use_and_no_equip_slot_is_usable(int itemId)
     {
-        Assert.That(CharacterInventory.IsUsable(Items[itemId]), Is.True);
+        Assert.That(CharacterInventory.IsUsable(Items[itemId], Skills), Is.True);
     }
 
     [TestCase(3_000, TestName = "an item with no use and no equip slot")]
     [TestCase(4_200, TestName = "an item with an equip slot and no use")]
     [TestCase(3_500, TestName = "an item with an equip slot and a use")]
     [TestCase(3_600, TestName = "an item whose equip slot is not an equipment slot")]
-    [TestCase(3_300, TestName = "a skill item")]
+    [TestCase(3_800, TestName = "a skill item whose skill is not in the skill table")]
     [TestCase(3_400, TestName = "an item that asks for a target item")]
     [TestCase(865, TestName = "an item that asks for a target item by its id")]
     public void An_item_that_is_not_usable_sends_no_use(int itemId)
     {
         var inventory = BuildInventoryWith(4, BuildItem(itemId));
 
-        Assert.That(CharacterInventory.IsUsable(Items[itemId]), Is.False);
-        Assert.That(inventory.CanUseBagItem(4, Items, Now), Is.False);
+        Assert.That(CharacterInventory.IsUsable(Items[itemId], Skills), Is.False);
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, new CooldownClock(), Now), Is.False);
         Assert.That(inventory.UseBagItem(4, Items, Now), Is.Null);
+    }
+
+    [Test]
+    public void A_skill_item_gives_its_skill_and_sends_no_use_item_packet()
+    {
+        var inventory = BuildInventoryWith((4, SkillBook), (5, Potion));
+
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, new CooldownClock(), Now), Is.True);
+        Assert.That(inventory.FindBagSkillId(4, Items), Is.EqualTo(200));
+        Assert.That(inventory.UseBagItem(4, Items, Now), Is.Null);
+        Assert.That(inventory.FindBagSkillId(5, Items), Is.Null, "an item with a use script");
+        Assert.That(BuildLockedInventoryWith(4, SkillBook).FindBagSkillId(4, Items), Is.Null, "a locked bag");
+    }
+
+    [Test]
+    public void A_skill_item_cannot_be_used_while_the_clock_of_its_skill_runs()
+    {
+        var inventory = BuildInventoryWith(4, SkillBook);
+        var clock = new CooldownClock();
+        clock.Start(200, 10f, Now);
+
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, clock, Now.AddSeconds(5)), Is.False);
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, clock, Now.AddSeconds(10)), Is.True);
+    }
+
+    [Test]
+    public void A_skill_item_shows_the_clock_of_its_skill_and_an_item_with_a_use_script_its_item_cooldown()
+    {
+        var inventory = BuildInventoryWith((4, SkillBook), (5, Potion));
+        var clock = new CooldownClock();
+        clock.Start(200, 10f, Now);
+        inventory.UseBagItem(5, Items, Now);
+
+        Assert.That(inventory.CooldownLeftOf(Items[SkillBook.ItemId], clock, Now.AddSeconds(5)), Is.EqualTo(0.5f));
+        Assert.That(inventory.CooldownLeftOf(Items[Potion.ItemId], clock, Now), Is.EqualTo(1f));
+
+        clock.Stop(200);
+
+        Assert.That(inventory.CooldownLeftOf(Items[SkillBook.ItemId], clock, Now.AddSeconds(5)), Is.Zero);
     }
 
     [TestCase(5, TestName = "from an empty slot")]
@@ -648,7 +706,7 @@ public class CharacterInventoryTests
     {
         var inventory = BuildLockedInventoryWith(4, Potion);
 
-        Assert.That(inventory.CanUseBagItem(4, Items, Now), Is.False);
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, new CooldownClock(), Now), Is.False);
         Assert.That(inventory.UseBagItem(4, Items, Now), Is.Null);
     }
 
@@ -668,9 +726,9 @@ public class CharacterInventoryTests
 
         inventory.UseBagItem(4, Items, Now);
 
-        Assert.That(inventory.CanUseBagItem(4, Items, Now.AddSeconds(0.5)), Is.False);
+        Assert.That(inventory.CanUseBagItem(4, Items, Skills, new CooldownClock(), Now.AddSeconds(0.5)), Is.False);
         Assert.That(inventory.UseBagItem(9, Items, Now.AddSeconds(0.5)), Is.Null);
-        Assert.That(inventory.CanUseBagItem(10, Items, Now.AddSeconds(0.5)), Is.True, "another item");
+        Assert.That(inventory.CanUseBagItem(10, Items, Skills, new CooldownClock(), Now.AddSeconds(0.5)), Is.True, "another item");
         Assert.That(inventory.UseBagItem(9, Items, Now.AddSeconds(1)), Is.Not.Null, "the cooldown is 1 s");
     }
 

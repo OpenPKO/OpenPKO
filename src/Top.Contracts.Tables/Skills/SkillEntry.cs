@@ -19,6 +19,7 @@ namespace Top.Contracts.Tables.Skills
         [JsonProperty("maxLevel")] public int MaxLevel;
         [JsonProperty("skillPointCost")] public int SkillPointCost;
         [JsonProperty("isPlayerUpgradable")] public bool IsPlayerUpgradable;
+        [JsonProperty("showsAsUsable")] public bool ShowsAsUsable;
         [JsonProperty("enableScript", NullValueHandling = NullValueHandling.Ignore)] public string EnableScript;
         [JsonProperty("disableScript", NullValueHandling = NullValueHandling.Ignore)] public string DisableScript;
         [JsonProperty("target")] public SkillTarget Target = new SkillTarget();

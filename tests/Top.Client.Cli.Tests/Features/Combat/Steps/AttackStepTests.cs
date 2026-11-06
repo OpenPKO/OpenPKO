@@ -47,7 +47,8 @@ public class AttackStepTests : ScenarioTest
     [Test]
     public void Attack_casts_the_default_skill_of_the_last_skill_bag_sync()
     {
-        EnterWith(AppearCrab(CrabId, CrabPosition), new DefaultSkillChangedEvent(PlayerId, 25));
+        EnterWith(AppearCrab(CrabId, CrabPosition),
+            new SkillBagChangedEvent(PlayerId, SkillBagSyncType.Modify, 25, []));
         Connection.ReplyTo<CastSkillCommand>(_ => [Hit(CrabId, isDead: true)]);
 
         var exitCode = Run("play Observer", "attack Crab 1");

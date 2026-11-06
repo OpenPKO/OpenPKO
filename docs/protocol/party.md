@@ -10,7 +10,7 @@ See [README.md](README.md) for the file path conventions.
   readers are pinned on bytes captured from the local server on 2026-09-27: `T1` (account one) and `Observer2` (account
   two) joined, left, were kicked and the leader left.
 - The server can end an invite for five reasons. Our client reads and maps all five, but only busy and timeout are
-  reachable from a direct player action; the other three are side effects of other state changes (see Gaps).
+  caused by a direct player action; the other three are side effects of other state changes (see Gaps).
 
 ---
 

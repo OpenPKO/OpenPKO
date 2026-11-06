@@ -40,7 +40,7 @@ namespace Top.Conversion.Tests
             });
 
             Assert.That(keyed, Is.Not.EqualTo(plain),
-                "the stage's color key reaches the encoded output");
+                "the stage's color key gets to the encoded output");
         }
 
         [Test]

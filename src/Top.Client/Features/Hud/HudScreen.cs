@@ -14,6 +14,8 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
+using Top.Client.Features.Hotbars;
+using Top.Client.Features.Skills;
 using Top.Client.Messages.Boats.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -27,6 +29,7 @@ using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Hud;
@@ -128,6 +131,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void CargoItemMoveRequestedEventHandler(int source, int destination);
 
+    [Signal] public delegate void SkillUpgradeRequestedEventHandler(int skillId);
+
+    [Signal] public delegate void SkillUseRequestedEventHandler(int skillId);
+
     [Signal] public delegate void CargoItemSplitRequestedEventHandler(int source, int count, int destination);
 
     [Signal] public delegate void CargoItemThrowRequestedEventHandler(int source, int count);
@@ -182,6 +189,10 @@ public partial class HudScreen : Screen
 
     [Export] public ShipInfoWindow ShipInfoWindow { get; set; } = null!;
 
+    [Export] public SkillWindow SkillWindow { get; set; } = null!;
+
+    [Export] public HotbarView HotbarView { get; set; } = null!;
+
     [Export] public BossPanel BossPanel { get; set; } = null!;
 
     [Export] public Toast Toast { get; set; } = null!;
@@ -202,9 +213,12 @@ public partial class HudScreen : Screen
 
     public bool IsMonsterInfoOpen => MonsterInfoWindow.Visible;
 
+    public bool IsSkillWindowOpen => SkillWindow.Visible;
+
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
-        ShipPartTable shipParts, Localizer localizer, ClientSettings settings)
+        ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar, Localizer localizer,
+        ClientSettings settings)
     {
         _jobTable = jobs;
         _characterTable = characters;
@@ -216,7 +230,7 @@ public partial class HudScreen : Screen
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         BoatFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, textures, localizer);
-        InventoryWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -228,6 +242,8 @@ public partial class HudScreen : Screen
         ShipInfoWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, itemTooltipMapper, textures,
             localizer);
         BossPanel.Setup(localizer);
+        SkillWindow.Setup(skills, skillBag, textures, localizer);
+        HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
     }
 
     public override void _Ready()
@@ -286,6 +302,9 @@ public partial class HudScreen : Screen
         NpcListWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         NpcListWindow.CloseRequested += CloseNpcList;
         NpcListWindow.MonsterInfoRequested += monsterId => EmitSignal(SignalName.MonsterInfoRequested, monsterId);
+        SkillWindow.SkillUpgradeRequested += skillId => EmitSignal(SignalName.SkillUpgradeRequested, skillId);
+        SkillWindow.SkillUseRequested += skillId => EmitSignal(SignalName.SkillUseRequested, skillId);
+        HotbarView.SlotRefused += text => Toast.ShowMessage(text);
     }
 
     public void SetPlayer(CharacterState player)
@@ -298,6 +317,8 @@ public partial class HudScreen : Screen
         QuestWindow.SetPlayer(player);
         MonsterInfoWindow.SetPlayer(player);
         BossPanel.SetPlayer(player);
+        SkillWindow.SetPlayer(player);
+        HotbarView.SetPlayer(player);
 
         Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
             ? FairyFrame.Position.Y + FairyFrame.Size.Y + FairyFrameMarginBottom + StackSeparation
@@ -307,6 +328,8 @@ public partial class HudScreen : Screen
     public void SetBoat(CharacterState? boat)
     {
         BoatFrame.Visible = boat != null;
+        SkillWindow.IsOnBoat = boat != null;
+        HotbarView.IsOnBoat = boat != null;
 
         if (boat != null)
         {
@@ -544,6 +567,16 @@ public partial class HudScreen : Screen
         InventoryWindow.Hide();
     }
 
+    public void ToggleSkillWindow()
+    {
+        SkillWindow.Visible = !SkillWindow.Visible;
+    }
+
+    public void CloseSkillWindow()
+    {
+        SkillWindow.Hide();
+    }
+
     public void CloseWindows()
     {
         GetViewport().GuiCancelDrag();
@@ -554,6 +587,7 @@ public partial class HudScreen : Screen
         CloseShipInfo();
         CloseMap();
         CloseNpcList();
+        CloseSkillWindow();
     }
 
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)

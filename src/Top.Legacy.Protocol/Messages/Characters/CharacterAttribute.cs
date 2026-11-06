@@ -11,7 +11,9 @@ namespace Top.Legacy.Protocol.Messages.Characters
         public const byte Health = 1;
         public const byte Mana = 2;
         public const byte Job = 4;
+        public const byte SkillPoints = 7;
         public const byte Gold = 8;
+        public const byte LifeSkillPoints = 13;
         public const byte Experience = 15;
         public const byte NextLevelThreshold = 16;
         public const byte LevelThreshold = 17;

@@ -50,6 +50,12 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string ItemDeleteHex = Header + ItemDeleteAction + "0005";
 
+        private const string ShortcutAction = "19";
+
+        private const string FightSkill475InSixthSlot = "05" + "02" + "01DB";
+
+        private const string ShortcutHex = Header + ShortcutAction + FightSkill475InSixthSlot;
+
         private const string EventAction = "12";
 
         private const string PortalEventOfThePinnedPortal = "B00028C4" + "03000000" + "0001";
@@ -123,6 +129,18 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(request.TargetId, Is.EqualTo(0xB0002F97));
             Assert.That(request.TargetHandle, Is.EqualTo(0x02002E2F));
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_on_a_ground_point_writes_x_and_y_in_the_target_fields()
+        {
+            var request = new SkillRequest(15, 1, SkillRequest.WalkThenCast, 0, PinnedSkillPath, 35,
+                new Point(214309, 264736));
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes("0000000F" + "00000001" + SkillAction + "02" +
+                "00" + "0010" + "61470300" + "CE0A0400" + "25450300" + "200A0400" + "00000023" + "00034525" +
+                "00040A20")));
+            Assert.That(request.TargetPoint, Is.EqualTo(new Point(214309, 264736)));
         }
 
         [Test]
@@ -364,6 +382,28 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(request.ActionType, Is.EqualTo(ItemDeleteRequest.Action));
             Assert.That(request.GridId, Is.EqualTo(5));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_shortcut_writes_the_slot_index_the_type_and_the_grid_id()
+        {
+            var request = new ShortcutRequest(1, 1, 5, 2, 475);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(ShortcutHex)));
+        }
+
+        [Test]
+        public void A_shortcut_names_the_slot_index_the_type_and_the_grid_id()
+        {
+            var packet = new PacketReader(Hex.Bytes(ShortcutHex));
+
+            var request = (ShortcutRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(ShortcutRequest.Action));
+            Assert.That(request.Index, Is.EqualTo(5));
+            Assert.That(request.Type, Is.EqualTo(2));
+            Assert.That(request.GridId, Is.EqualTo(475));
             Assert.That(packet.Remaining, Is.Zero);
         }
 

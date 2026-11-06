@@ -12,6 +12,7 @@ using Top.Client.UI.Localization;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Tests.Features.Inventory.Tooltip;
 
@@ -66,6 +67,12 @@ public class ItemTooltipMapperTests
                     [CharacterStat.CriticalChance] = new() { Min = 0.1f, Max = 0.1f },
                 },
             },
+        ]),
+        new FairySkillTable([
+            new FairySkillEntry { Id = 1, Name = "Novice Protection", TypeId = 1, Level = 1 },
+            new FairySkillEntry { Id = 6, Name = "Expert Berserk", TypeId = 2, Level = 3 },
+            new FairySkillEntry { Id = 14, Name = "Standard Meditation", TypeId = 5, Level = 2 },
+            new FairySkillEntry { Id = 19, Name = "Novice Manufacturing", TypeId = 13, Level = 1 },
         ]),
         new JobTable([
             new JobEntry { Id = Swordsman, Name = "Swordsman" }, new JobEntry { Id = Hunter, Name = "Hunter" },
@@ -256,6 +263,51 @@ public class ItemTooltipMapperTests
     }
 
     [Test]
+    public void A_fairy_shows_the_names_of_its_three_fairy_skills_after_its_bonus_rows()
+    {
+        var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 59, EquipSlots = [16] };
+        var stats = new Dictionary<CharacterStat, float> { [CharacterStat.Luck] = 4 };
+        var item = new BagItem(fairy.Id, 0, 1, 240, 500, 90, 240, 0, true, true, false, 0, 23_131_052, 0, stats);
+
+        var description = Map(fairy, item);
+
+        Assert.That(description.Rows.Skip(2), Is.EqualTo(new[]
+        {
+            new ItemRow(new LocalizedText("inventory.stat.luck"), "+4", ItemRowKind.Bonus),
+            new ItemRow(new LocalizedText("inventory.row.fairy-skill"), "Expert Berserk", ItemRowKind.Stat),
+            new ItemRow(new LocalizedText("inventory.row.fairy-skill"), "Novice Manufacturing", ItemRowKind.Stat),
+            new ItemRow(new LocalizedText("inventory.row.fairy-skill"), "Standard Meditation", ItemRowKind.Stat),
+        }));
+    }
+
+    [TestCase(71_011, new[] { "Novice Protection" })]
+    [TestCase(1_000_011, new[] { "Novice Protection" })]
+    [TestCase(10_000_000, new string[0])]
+    [TestCase(0, new string[0])]
+    public void A_fairy_skill_pair_with_type_0_or_with_no_table_row_shows_no_name(int number, string[] names)
+    {
+        var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 67, EquipSlots = [16] };
+        var item = new BagItem(fairy.Id, 0, 1, 240, 500, 90, 240, 0, true, true, false, 0, number, 0,
+            new Dictionary<CharacterStat, float>());
+
+        Assert.That(Map(fairy, item).Rows.Where(row => row.Label.Key == "inventory.row.fairy-skill")
+            .Select(row => row.Value), Is.EqualTo(names));
+    }
+
+    [Test]
+    public void A_fairy_number_does_not_read_as_sockets_or_gems()
+    {
+        var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 59, EquipSlots = [16] };
+        var item = new BagItem(fairy.Id, 0, 1, 240, 500, 90, 240, 0, true, true, false, 0, 2_000_010_011, 0,
+            new Dictionary<CharacterStat, float>());
+
+        var description = Map(fairy, item);
+
+        Assert.That(description.Sockets, Is.Empty);
+        Assert.That(description.Name, Is.EqualTo("Fairy of Luck"));
+    }
+
+    [Test]
     public void A_fairy_with_full_growth_shows_it_as_full()
     {
         var fairy = new ItemEntry { Id = 183, Name = "Fairy of Luck", TypeId = 59, EquipSlots = [16] };
@@ -322,7 +374,7 @@ public class ItemTooltipMapperTests
     public void A_character_requirement_shows_the_names_of_the_character_table()
     {
         var mapper = new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
-            new JobTable([]), Characters("Captain Lance", "Carsise", "Lady Phyllis"));
+            new FairySkillTable([]), new JobTable([]), Characters("Captain Lance", "Carsise", "Lady Phyllis"));
         var robe = new ItemEntry { Id = 5341, TypeId = 22, EquipSlots = [21], RequiredCharacterIds = [1, 3] };
 
         var description = mapper.Map(robe, BuildItem(robe), ItemPlace.Bag, Wearer, Now);

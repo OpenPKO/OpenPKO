@@ -20,7 +20,7 @@ public class Pathfinder(Walkability walkability)
 
     private const sbyte BlockedCell = 2;
 
-    private const int ReachTolerance = 2;
+    private const int NearCellDistance = 2;
 
     private static readonly int[] StepsX = [0, 1, 0, -1, 1, 1, -1, -1];
 
@@ -42,7 +42,7 @@ public class Pathfinder(Walkability walkability)
 
     public int WindowSize { get; set; } = 128;
 
-    public int MaximumReachableWindowSize { get; set; } = 1024;
+    public int MaximumSearchWindowSize { get; set; } = 1024;
 
     public int MaximumPointCount { get; set; } = 32;
 
@@ -54,29 +54,29 @@ public class Pathfinder(Walkability walkability)
 
         var startIndex = ToIndex(ToLocalCell(start));
 
-        if (!TrySearch(startIndex, ToLocalCell(target), out var reachedIndex))
+        if (!TrySearch(startIndex, ToLocalCell(target), out var endIndex))
         {
             return FallsBackToStraightLine ? ClipStraightLine(start, target) : [start];
         }
 
-        return Smooth(start, TraceCells(reachedIndex));
+        return Smooth(start, TraceCells(endIndex));
     }
 
     public static bool IsNear(Vector2 point, Vector2 target)
     {
         var offset = ToCell(target) - ToCell(point);
 
-        return MeasureSquaredDistance(offset.X, offset.Y) <= ReachTolerance * ReachTolerance;
+        return MeasureSquaredDistance(offset.X, offset.Y) <= NearCellDistance * NearCellDistance;
     }
 
-    public Rect2I? MeasureReachableWindow(Vector2 start, Vector2 target)
+    public Rect2I? MeasureSearchWindow(Vector2 start, Vector2 target)
     {
         var startCell = ToCell(start);
         var targetCell = ToCell(target);
         var windowSize = Math.Max(Math.Abs(targetCell.X - startCell.X), Math.Abs(targetCell.Y - startCell.Y))
                          + WindowSize;
 
-        if (windowSize > MaximumReachableWindowSize)
+        if (windowSize > MaximumSearchWindowSize)
         {
             return null;
         }
@@ -85,9 +85,9 @@ public class Pathfinder(Walkability walkability)
             windowSize);
     }
 
-    public Vector2[] FindReachablePath(Vector2 start, Vector2 target)
+    public Vector2[] FindCompletePath(Vector2 start, Vector2 target)
     {
-        if (MeasureReachableWindow(start, target) is not { } window)
+        if (MeasureSearchWindow(start, target) is not { } window)
         {
             return [start];
         }
@@ -96,13 +96,13 @@ public class Pathfinder(Walkability walkability)
 
         var localTarget = ToLocalCell(target);
 
-        if (!TrySearch(ToIndex(ToLocalCell(start)), localTarget, out var reachedIndex)
-            || !IsNear(reachedIndex, localTarget))
+        if (!TrySearch(ToIndex(ToLocalCell(start)), localTarget, out var endIndex)
+            || !IsNear(endIndex, localTarget))
         {
             return [start];
         }
 
-        return Smooth(start, TraceCells(reachedIndex));
+        return Smooth(start, TraceCells(endIndex));
     }
 
     public Vector2[] FindStraightLine(Vector2 start, Vector2 target)
@@ -184,7 +184,7 @@ public class Pathfinder(Walkability walkability)
         _frontier.Clear();
     }
 
-    private bool TrySearch(int startIndex, Vector2I target, out int reachedIndex)
+    private bool TrySearch(int startIndex, Vector2I target, out int endIndex)
     {
         _costs[startIndex] = 0;
         _parents[startIndex] = startIndex;
@@ -222,7 +222,7 @@ public class Pathfinder(Walkability walkability)
             Expand(cellX, cellY, index, target);
         }
 
-        reachedIndex = bestIndex;
+        endIndex = bestIndex;
 
         return visitedCount > 1 || bestDistance == 0;
     }
@@ -255,10 +255,10 @@ public class Pathfinder(Walkability walkability)
         }
     }
 
-    private List<int> TraceCells(int reachedIndex)
+    private List<int> TraceCells(int endIndex)
     {
         var cells = new List<int>();
-        var index = reachedIndex;
+        var index = endIndex;
 
         while (true)
         {
@@ -367,7 +367,7 @@ public class Pathfinder(Walkability walkability)
     private bool IsNear(int index, Vector2I cell)
     {
         return MeasureSquaredDistance(cell.X - (index % _windowSize), cell.Y - (index / _windowSize))
-               <= ReachTolerance * ReachTolerance;
+               <= NearCellDistance * NearCellDistance;
     }
 
     private bool IsOpen(int cellX, int cellY)

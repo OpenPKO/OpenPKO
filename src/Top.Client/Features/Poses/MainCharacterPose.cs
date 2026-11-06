@@ -7,7 +7,7 @@ namespace Top.Client.Features.Poses;
 
 public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
 {
-    private const float ArrivalReach = 1f;
+    private const float ArrivalMargin = 1f;
 
     private const float HalfTurn = 180f;
 
@@ -76,7 +76,7 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
         }
 
         var stop = StandUp(posture.Angle);
-        var target = new PostureTarget(posture, MeasureStandOff(posture, bodyRadius), bodyRadius + ArrivalReach);
+        var target = new PostureTarget(posture, MeasureStandOff(posture, bodyRadius), bodyRadius + ArrivalMargin);
 
         _state = PoseState.WalkingToPosture;
         _target = target;
@@ -107,7 +107,7 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
 
         switch (_state)
         {
-            case PoseState.WalkingToPosture when Vector2.Distance(position, _target!.Posture.Position) <= _target.Reach:
+            case PoseState.WalkingToPosture when Vector2.Distance(position, _target!.Posture.Position) <= _target.ArrivalDistance:
                 _state = PoseState.Posture;
 
                 return new MainCharacterPoseStep(Posture: new PostureCommand(worldId, _target.Posture));
@@ -138,7 +138,7 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
         return posture.Position + (new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * bodyRadius);
     }
 
-    private record PostureTarget(CharacterPosture Posture, Vector2 StandOff, float Reach);
+    private record PostureTarget(CharacterPosture Posture, Vector2 StandOff, float ArrivalDistance);
 
     private enum PoseState
     {

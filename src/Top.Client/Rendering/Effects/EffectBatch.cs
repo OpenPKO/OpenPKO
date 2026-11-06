@@ -12,7 +12,7 @@ public class EffectBatch
 
     private Aabb _meshBounds;
 
-    private Vector3 _billboardReach;
+    private Vector3 _billboardExtent;
 
     private int _reserved;
 
@@ -34,7 +34,7 @@ public class EffectBatch
         set
         {
             _meshBounds = value;
-            _billboardReach = value.Position.Abs().Max(value.End.Abs());
+            _billboardExtent = value.Position.Abs().Max(value.End.Abs());
         }
     }
 
@@ -130,9 +130,9 @@ public class EffectBatch
     private Aabb BillboardBounds(in Transform3D transform)
     {
         var basis = transform.Basis;
-        var reach = (basis.X.Length() * _billboardReach.X) + (basis.Y.Length() * _billboardReach.Y)
-                                                           + (basis.Z.Length() * _billboardReach.Z);
-        var extent = new Vector3(reach, reach, reach);
+        var halfSize = (basis.X.Length() * _billboardExtent.X) + (basis.Y.Length() * _billboardExtent.Y)
+                                                           + (basis.Z.Length() * _billboardExtent.Z);
+        var extent = new Vector3(halfSize, halfSize, halfSize);
 
         return new Aabb(transform.Origin - extent, extent * 2);
     }

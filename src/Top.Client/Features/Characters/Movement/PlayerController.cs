@@ -6,9 +6,11 @@ using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Poses;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.Skills;
 using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.UI.Cursors;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Features.Characters.Movement;
 
@@ -50,6 +52,10 @@ public partial class PlayerController : Node
 
     private double _stateCountdown;
 
+    private double _cancelClickEnd;
+
+    private bool _isHoldingSkillCursor;
+
     [Export] public double RepeatWindow { get; set; } = 0.1;
 
     [Export] public double HoldDuration { get; set; } = 0.2;
@@ -58,7 +64,9 @@ public partial class PlayerController : Node
 
     [Export] public double HoverWindow { get; set; } = 0.5;
 
-    [Export] public float HoverReach { get; set; } = 2.3f;
+    [Export] public float HoverDistance { get; set; } = 2.3f;
+
+    [Export] public double CancelClickDuration { get; set; } = 0.2;
 
     [Export] public MoveTargetMarker MoveTargetMarker { get; set; } = null!;
 
@@ -68,7 +76,12 @@ public partial class PlayerController : Node
 
     [Export] public AttackSign AttackSign { get; set; } = null!;
 
+    [Export] public AreaMarker AreaMarker { get; set; } = null!;
+    [Export] public SkillRangeIndicator SkillRangeIndicator { get; set; } = null!;
+
     public Character? HoveredCharacter { get; private set; }
+
+    public Vector2? AimedGroundPoint { get; private set; }
 
     public Character? HighlightedCharacter { get; private set; }
 
@@ -79,7 +92,7 @@ public partial class PlayerController : Node
     public delegate void SceneEventClickedEventHandler(uint worldId);
 
     [Signal]
-    public delegate void MonsterClickedEventHandler();
+    public delegate void TargetClickedEventHandler();
 
     [Signal]
     public delegate void GroundClickedEventHandler();
@@ -111,9 +124,10 @@ public partial class PlayerController : Node
         _inputGate = inputGate;
         _predictedMotion = predictedMotion;
         _mainCharacterPose = mainCharacterPose;
-        _lastHoveredTarget = new LastHoveredTarget(HoverWindow, HoverReach);
+        _lastHoveredTarget = new LastHoveredTarget(HoverWindow, HoverDistance);
         _state = MoveInputState.Idle;
 
+        SkillRangeIndicator.Setup(mapGrid, predictedMotion);
         SetProcess(true);
         SetProcessUnhandledInput(true);
     }
@@ -126,15 +140,28 @@ public partial class PlayerController : Node
         _state = MoveInputState.Idle;
         HoveredCharacter = null;
         HighlightedCharacter = null;
+        AimedGroundPoint = null;
 
         MoveTargetMarker.Hide();
         AttackSign.Clear();
+        AreaMarker.Clear();
+        SkillRangeIndicator.Clear();
+        ReleaseSkillCursor();
     }
 
     public override void _UnhandledInput(InputEvent received)
     {
-        if (_inputGate.IsBlocked || received is not InputEventMouseButton { Pressed: true } press
-            || IsWheel(press.ButtonIndex))
+        if (_inputGate.IsBlocked || received is not InputEventMouseButton click || IsWheel(click.ButtonIndex))
+        {
+            return;
+        }
+
+        if (click.ButtonIndex == MouseButton.Right)
+        {
+            CancelSkillOnShortClick(click.Pressed);
+        }
+
+        if (click is not { Pressed: true } press)
         {
             return;
         }
@@ -158,6 +185,7 @@ public partial class PlayerController : Node
         }
 
         GetViewport().SetInputAsHandled();
+        PlayerAttack.StopRepeat();
 
         if (press.AltPressed && _characterPicker.Pick(PickRay.From(_camera, press.Position)) is { } inspected
                              && IsMonster(inspected))
@@ -190,6 +218,30 @@ public partial class PlayerController : Node
         }
 
         var ray = PickRay.From(_camera, press.Position);
+
+        if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
+        {
+            if (_characterPicker.Pick(ray) is { } skillTarget && PlayerAttack.CanTarget(skillTarget))
+            {
+                if (PlayerAttack.CheckCast(skillTarget))
+                {
+                    Attack(skillTarget, armedSkill, press.ShiftPressed);
+                }
+            }
+            else if (ArmedSkill.FindCastKind(armedSkill) == CastKind.Ground && groundPoint is { } castPoint)
+            {
+                if (PlayerAttack.CheckCast(null))
+                {
+                    CastOnGround(armedSkill, castPoint, press.ShiftPressed);
+                }
+            }
+            else
+            {
+                ClickGround(groundPoint);
+            }
+
+            return;
+        }
 
         if (_sceneEventPicker.Pick(ray) is { IsClickable: true } sceneEvent)
         {
@@ -239,18 +291,14 @@ public partial class PlayerController : Node
             return;
         }
 
-        PlayerAttack.Stop();
-        EmitSignal(SignalName.GroundClicked);
-
-        _state = MoveInputState.Pressed;
-        _stateCountdown = HoldDuration;
-
-        MoveToClick(groundPoint);
+        ClickGround(groundPoint);
     }
 
     public override void _Process(double delta)
     {
+        HoldSkillCursor();
         ShowWorldHover();
+        PlaceSkillRangeIndicator();
         HideMoveTargetAfterWalk();
 
         switch (_state)
@@ -276,6 +324,8 @@ public partial class PlayerController : Node
 
         HoveredCharacter = null;
         HighlightedCharacter = null;
+        AimedGroundPoint = null;
+        AreaMarker.Clear();
 
         if (_inputGate.IsBlocked || viewport.GuiGetHoveredControl() != null)
         {
@@ -283,6 +333,23 @@ public partial class PlayerController : Node
         }
 
         var ray = PickRay.From(_camera, viewport.GetMousePosition());
+
+        if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
+        {
+            var skillTarget = _characterPicker.Pick(ray) is { } picked && PlayerAttack.CanCast(picked) ? picked : null;
+
+            HoveredCharacter = skillTarget;
+            HighlightedCharacter = skillTarget;
+
+            if (skillTarget == null && ArmedSkill.FindCastKind(armedSkill) == CastKind.Ground)
+            {
+                AimedGroundPoint = PickGround(viewport.GetMousePosition());
+            }
+
+            ShowAreaMarker(armedSkill, skillTarget);
+
+            return;
+        }
 
         if (_state == MoveInputState.FollowingCursor)
         {
@@ -325,6 +392,41 @@ public partial class PlayerController : Node
         }
     }
 
+    private void ShowAreaMarker(SkillEntry skill, Character? target)
+    {
+        var area = PlayerAttack.FindArea(skill);
+
+        if (area.Shape == AreaShape.None)
+        {
+            return;
+        }
+
+        var point = skill.Target.Area?.Kind switch
+        {
+            SkillAreaKind.Area => AimedGroundPoint,
+            SkillAreaKind.Splash => target?.Motion.MapPosition,
+            _ => null
+        };
+
+        if (point is { } areaPoint)
+        {
+            AreaMarker.ShowArea(_mapGrid,
+                PlacedArea.Place(area, _predictedMotion.Character.Motion.MapPosition, areaPoint), skill.IsHelpful);
+        }
+    }
+
+    private void PlaceSkillRangeIndicator()
+    {
+        if (PlayerAttack.ArmedSkill.Skill is not { } skill || skill.Id == PlayerAttack.DefaultSkillId)
+        {
+            SkillRangeIndicator.Clear();
+
+            return;
+        }
+
+        SkillRangeIndicator.Place(skill, HighlightedCharacter, AimedGroundPoint);
+    }
+
     private static bool IsMonster([NotNullWhen(true)] Character? character)
     {
         return character is { State.ControlType: CharacterControlType.Monster };
@@ -345,25 +447,90 @@ public partial class PlayerController : Node
         return Time.GetTicksMsec() / 1000.0;
     }
 
-    private void Attack(Character monster)
+    private void Attack(Character target, SkillEntry? skill = null, bool repeats = false)
     {
         var now = MeasureNow();
 
         _state = MoveInputState.Idle;
 
         MoveTargetMarker.Hide();
-        AttackSign.ShowOn(monster);
-        EmitSignal(SignalName.MonsterClicked);
+        AttackSign.ShowOn(target, skill?.IsHelpful == true);
+        EmitSignal(SignalName.TargetClicked);
 
-        if (monster == _lastAttackTarget && now <= _attackRepeatEnd)
+        if (skill == null && target == _lastAttackTarget && now <= _attackRepeatEnd)
         {
             return;
         }
 
         _attackRepeatEnd = now + RepeatWindow;
-        _lastAttackTarget = monster;
+        _lastAttackTarget = target;
 
-        PlayerAttack.Start(monster);
+        if (skill != null)
+        {
+            PlayerAttack.Cast(skill, target, repeats);
+        }
+        else
+        {
+            PlayerAttack.Start(target);
+        }
+    }
+
+    private void CastOnGround(SkillEntry skill, Vector2 groundPoint, bool repeats)
+    {
+        _state = MoveInputState.Idle;
+
+        MoveTargetMarker.Hide();
+        EmitSignal(SignalName.GroundClicked);
+        PlayerAttack.Cast(skill, groundPoint, repeats);
+    }
+
+    private void ClickGround(Vector2? groundPoint)
+    {
+        PlayerAttack.Stop();
+        EmitSignal(SignalName.GroundClicked);
+
+        _state = MoveInputState.Pressed;
+        _stateCountdown = HoldDuration;
+
+        MoveToClick(groundPoint);
+    }
+
+    private void CancelSkillOnShortClick(bool isPressed)
+    {
+        var now = MeasureNow();
+
+        if (isPressed)
+        {
+            _cancelClickEnd = now + CancelClickDuration;
+        }
+        else if (now <= _cancelClickEnd)
+        {
+            PlayerAttack.ArmedSkill.Cancel();
+        }
+    }
+
+    private void HoldSkillCursor()
+    {
+        if (PlayerAttack.ArmedSkill.Skill == null)
+        {
+            ReleaseSkillCursor();
+
+            return;
+        }
+
+        _isHoldingSkillCursor = true;
+        _worldCursorService.Hold(WorldCursor.Skill);
+    }
+
+    private void ReleaseSkillCursor()
+    {
+        if (!_isHoldingSkillCursor)
+        {
+            return;
+        }
+
+        _isHoldingSkillCursor = false;
+        _worldCursorService.Release();
     }
 
     private Vector2? PickGround(Vector2 screenPosition)

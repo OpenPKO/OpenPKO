@@ -88,7 +88,7 @@ public class Navigator(MapGrid mapGrid, MovementTerrain terrain, Pathfinder path
         {
             Stop();
 
-            return new NavigationStep(IsReached: true);
+            return new NavigationStep(HasArrived: true);
         }
 
         if (_isWaypointPending || IsLegEnding(position))
@@ -270,7 +270,7 @@ public class Navigator(MapGrid mapGrid, MovementTerrain terrain, Pathfinder path
         var last = _crossings.Count - first <= LegChunkCount ? _crossings.Count : first + LegChunkCount - 1;
         var end = last;
 
-        while (end > first && !FitsReachableWindow(position, end))
+        while (end > first && !FitsSearchWindow(position, end))
         {
             end--;
         }
@@ -284,9 +284,9 @@ public class Navigator(MapGrid mapGrid, MovementTerrain terrain, Pathfinder path
         return legEnd < _crossings.Count ? _crossings[legEnd] : Target!.Value;
     }
 
-    private bool FitsReachableWindow(Vector2 position, int legEnd)
+    private bool FitsSearchWindow(Vector2 position, int legEnd)
     {
-        if (pathfinder.MeasureReachableWindow(position, FindLegPoint(legEnd)) is not { } window
+        if (pathfinder.MeasureSearchWindow(position, FindLegPoint(legEnd)) is not { } window
             || !window.Encloses(MeasureChunkCells(Pathfinder.ToCell(position) / CellsPerChunk)))
         {
             return false;

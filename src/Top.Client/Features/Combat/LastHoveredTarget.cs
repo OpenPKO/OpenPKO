@@ -3,7 +3,7 @@ using Top.Client.Features.Characters;
 
 namespace Top.Client.Features.Combat;
 
-public class LastHoveredTarget(double window, float reach)
+public class LastHoveredTarget(double window, float maximumDistance)
 {
     private Character? _target;
 
@@ -19,7 +19,7 @@ public class LastHoveredTarget(double window, float reach)
     {
         return _target is { } target && now <= _storedTime + window
                                      && GodotObject.IsInstanceValid(target) && target.IsInsideTree()
-                                     && clickPoint.DistanceTo(target.Motion.MapPosition) <= reach
+                                     && clickPoint.DistanceTo(target.Motion.MapPosition) <= maximumDistance
             ? target
             : null;
     }

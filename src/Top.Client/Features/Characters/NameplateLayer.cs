@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Messages.Play.Data;
@@ -32,10 +33,14 @@ public partial class NameplateLayer : CanvasLayer
 
     private Character? _attacked;
 
+    private Character[] _marked = [];
+
+    private HashSet<uint> _markedIds = [];
+
     [Export] public PackedScene NameplateScene { get; set; } = null!;
 
     private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld,
-        _hovered?.State.WorldId, _attacked?.State.WorldId);
+        _hovered?.State.WorldId, _attacked?.State.WorldId, _markedIds);
 
     public void Setup(Camera3D camera, InputGate inputGate, Localizer localizer)
     {
@@ -111,17 +116,19 @@ public partial class NameplateLayer : CanvasLayer
         ChangeRule();
     }
 
-    public void ChangePicked(Character? hovered, Character? attacked)
+    public void ChangePicked(Character? hovered, Character? attacked, IReadOnlyList<Character> marked)
     {
-        if (hovered == _hovered && attacked == _attacked)
+        if (hovered == _hovered && attacked == _attacked && marked.SequenceEqual(_marked))
         {
             return;
         }
 
-        Character?[] changed = [_hovered, _attacked, hovered, attacked];
+        Character?[] changed = [_hovered, _attacked, hovered, attacked, .. _marked, .. marked];
 
         _hovered = hovered;
         _attacked = attacked;
+        _marked = [.. marked];
+        _markedIds = [.. marked.Select(character => character.State.WorldId)];
 
         var rule = Rule;
 

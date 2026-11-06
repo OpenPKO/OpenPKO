@@ -38,7 +38,7 @@ namespace Top.Conversion.Tests
 
             Assert.That(state.AlphaTest, Is.True);
             Assert.That(state.Cutoff, Is.EqualTo(130f / 255f).Within(1e-5f),
-                "the device ref is fixed; the exported 0 never reaches it");
+                "the device ref is fixed; the exported 0 never gets to it");
             Assert.That(state.BlendEnabled, Is.False);
         }
 
@@ -172,7 +172,7 @@ namespace Top.Conversion.Tests
                 Is.EqualTo(130f / 255f).Within(1e-5f));
 
             // The engine's unsigned arithmetic underflows here rather than
-            // reaching zero, so the smallest opacities clamp back up.
+            // getting to zero, so the smallest opacities clamp back up.
             Assert.That(RenderStateResolver.Resolve(AlphaTestedObject(opacity: 0.001f), 0).Cutoff,
                 Is.EqualTo(130f / 255f).Within(1e-5f));
         }
@@ -281,7 +281,7 @@ namespace Top.Conversion.Tests
         }
 
         [Test]
-        public void The_texture_of_a_filter_material_reaches_the_test()
+        public void The_texture_of_a_filter_material_gets_to_the_test()
         {
             TextureStage asked = null;
 

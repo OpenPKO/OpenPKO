@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Skills/SkillRangeIndicator.cs" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edge"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_walk_line"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+
+[sub_resource type="Gradient" id="Gradient_fill"]
+offsets = PackedFloat32Array(0, 0.985, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fill"]
+gradient = SubResource("Gradient_fill")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="SkillRangeIndicator" type="Node3D" node_paths=PackedStringArray("Edge", "WalkLine", "Fill")]
+visible = false
+script = ExtResource("1_script")
+Edge = NodePath("Edge")
+WalkLine = NodePath("WalkLine")
+Fill = NodePath("Fill")
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_edge")
+
+[node name="WalkLine" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_walk_line")
+
+[node name="Fill" type="Decal" parent="."]
+texture_albedo = SubResource("GradientTexture2D_fill")

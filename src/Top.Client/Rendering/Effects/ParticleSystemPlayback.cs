@@ -283,7 +283,7 @@ public class ParticleSystemPlayback
 
             Move(ref particle, delta, random);
 
-            if (HasReachedEnd(particle))
+            if (IsAtEnd(particle))
             {
                 particle.IsLive = false;
                 End(ref particle, origin, random);
@@ -335,7 +335,7 @@ public class ParticleSystemPlayback
         }
     }
 
-    private bool HasReachedEnd(in Particle particle)
+    private bool IsAtEnd(in Particle particle)
     {
         if (_system.EndKind == EndKind.GroundContact)
         {

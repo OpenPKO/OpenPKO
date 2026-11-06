@@ -13,6 +13,8 @@ public static class BaseControlStyle
 
     private const int CheckBoxContentMargin = Spacing.Space4;
 
+    private const int ScrollBarHalfWidth = Spacing.Space4;
+
     private const int CheckBoxSeparation = Spacing.Space8;
 
     private const int FieldHorizontalContentMargin = Spacing.Space12;
@@ -109,7 +111,13 @@ public static class BaseControlStyle
 
     private static void AddScrollBar(Theme theme, ThemeContext context)
     {
-        theme.SetStylebox("scroll", ScrollBarType, CreateScrollBarStyleBox(context, ThemeRegistry.ScrollBarTrack));
+        var track = CreateScrollBarStyleBox(context, ThemeRegistry.ScrollBarTrack);
+
+        track.ContentMarginLeft = ScrollBarHalfWidth;
+        track.ContentMarginRight = ScrollBarHalfWidth;
+
+        theme.SetStylebox("scroll", ScrollBarType, track);
+        theme.SetStylebox("scroll_focus", ScrollBarType, track);
         theme.SetStylebox("grabber", ScrollBarType, CreateScrollBarStyleBox(context, ThemeRegistry.ScrollBarThumb));
         theme.SetStylebox("grabber_highlight", ScrollBarType,
             CreateScrollBarStyleBox(context, ThemeRegistry.ScrollBarThumbHover));

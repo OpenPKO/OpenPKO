@@ -20,6 +20,7 @@ namespace Top.Client.Messages.Play.Events
             Boats = boats ?? throw new ArgumentNullException(nameof(boats));
             MainCharacterId = mainCharacterId;
             BoatCargo = boatCargo ?? new Dictionary<uint, BagSync>();
+            SkillBag = new SkillBagChangedEvent(character.WorldId, SkillBagSyncType.Initial, 0, []);
         }
 
         public string MapName { get; }
@@ -40,6 +41,8 @@ namespace Top.Client.Messages.Play.Events
 
         public IReadOnlyDictionary<uint, BagSync> BoatCargo { get; }
 
-        public int DefaultSkillId { get; init; }
+        public SkillBagChangedEvent SkillBag { get; init; }
+
+        public IReadOnlyList<HotbarSlot> HotbarSlots { get; init; } = [];
     }
 }

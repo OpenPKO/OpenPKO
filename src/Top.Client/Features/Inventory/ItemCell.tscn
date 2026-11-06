@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Inventory/ItemCell.cs" id="1_cell"]
+[ext_resource type="Script" path="res://UI/CooldownFill.cs" id="2_fill"]
 
 [node name="ItemCell" type="Panel" node_paths=PackedStringArray("SlotIcon", "Icon", "CooldownFill", "Count", "DropRing")]
 clip_contents = true
@@ -63,6 +64,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"ItemCellCooldown"
+script = ExtResource("2_fill")
 
 [node name="Count" type="Label" parent="."]
 layout_mode = 1

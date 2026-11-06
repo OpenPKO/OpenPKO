@@ -1,6 +1,5 @@
 using System;
 using Top.Client.Messages;
-using Top.Client.Messages.Play.Events;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Packets;
 
@@ -17,7 +16,8 @@ namespace Top.Client.LegacyBridge.Play
 
             var sync = SkillBagSync.Read(packet);
 
-            return new DefaultSkillChangedEvent(sync.WorldId, sync.DefaultSkillId);
+            return SkillBagMapper.ToSkillBagChangedEvent(sync.WorldId, sync.SyncType, sync.DefaultSkillId,
+                sync.Skills);
         }
     }
 }

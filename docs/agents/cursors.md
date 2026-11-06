@@ -10,7 +10,8 @@ a UI drag. Connect the cursor of your feature when you implement the feature, an
   `Show`, the cursor goes back to `normal`.
 - **Held action** (a cursor that stays while a button is held, for example the camera turn): call
   `WorldCursorService.Hold(WorldCursor.X)` in each frame in which the action is held, and `Release()` when it ends.
-  `FollowCamera` is the example.
+  Call `Release()` only one time, at the end of your own hold. The service has one hold for all features: a release in
+  each frame with no hold clears the hold of a different feature. `FollowCamera` is the example.
 - **UI control**: set `MouseDefaultCursorShape` of the control, or `Input.SetDefaultCursorShape`. `CursorSkin` gives
   the legacy art to each shape in `CursorKeyResolver.KeysByShape`. Do not call `WorldCursorService` for the UI.
 - **Priority** (`CursorKeyResolver.Resolve`): a held action, then the UI control under the mouse, then wait, then a world
@@ -38,7 +39,7 @@ replaces the art of the default Godot shape while no UI control is under the mou
 | `wait` | `wait.ani` | Wait for the server (`GameAppInterface.cpp:1074`, `UIItemCommand.cpp:1802`, `UIDoublePwdForm.cpp:395`) | Shapes Busy, Wait. `WaitPopup` sets the default shape to Busy | connected |
 | `forbid` | `forbid.ani` | Scene event or item that the character cannot use (`WorldScene.cpp:955`, `WorldScene.cpp:989`) | Shape Forbidden (UI). `WorldCursor.Forbid`, shown by `PlayerController` over a scene event that the player cannot use | connected |
 | `attack` | `attack.ani` | Mouse on a character that can be attacked (`WorldScene.cpp:973`, `WorldScene.cpp:1000`) | `WorldCursor.Attack`, shown by `PlayerController` while `CharacterPicker` finds a live monster under the mouse and the main character is on foot (`PlayerAttack.CanAttack`) | connected (default skill), not connected (Ctrl + click forced attack) |
-| `skill` | `skill.ani` | A skill is ready, also an area skill (`WorldScene.cpp:356`, `WorldScene.cpp:366`, `WorldScene.cpp:859`, `WorldScene.cpp:902`) | `WorldCursor.Skill` | not connected |
+| `skill` | `skill.ani` | A skill is ready, also an area skill (`WorldScene.cpp:356`, `WorldScene.cpp:366`, `WorldScene.cpp:859`, `WorldScene.cpp:902`) | `WorldCursor.Skill`, held by `PlayerController` on all of the screen while a skill is armed (`PlayerAttack.ArmedSkill`) | connected |
 | `land` | `land.ani` | Walk from a ship to land (`WorldScene.cpp:412`); the `sCursor` 9 of a portal scene event (`objevent.txt`) | `WorldCursor.Land`, shown by `PlayerController` over a portal and while the character follows the held mouse button (auto walk). The original shows no special cursor in auto walk (user decision) | connected (portal, auto walk), not connected (ship to land) |
 | `board` | `sail.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Board`, shown by `PlayerController` over a scene event whose `cursor` is `board`: the dock, from a boat. On foot the dock shows `forbid` | connected |
 | `pick` | `pick.ani` | Mouse on an item that can be picked up (`WorldScene.cpp:960`) | `WorldCursor.Pick` | not connected |

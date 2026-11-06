@@ -333,7 +333,7 @@ public partial class ShipInfoWindow : WindowFrame
             return default;
         }
 
-        cell.SetDragPreview(cell.BuildDragPreview());
+        cell.SetDragPreview(new DragIcon(cell.Icon));
         cell.ShowDragged(true);
 
         _draggedCell = cell;

@@ -24,6 +24,8 @@ using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.Hotbars;
+using Top.Client.Features.Skills;
 using Top.Client.Messages;
 using Top.Client.Messages.Boats.Commands;
 using Top.Client.Messages.Boats.Data;
@@ -79,6 +81,8 @@ public partial class WorldScene : Node
 
     private static readonly StringName NpcListAction = "npc_list";
 
+    private static readonly StringName SkillWindowAction = "skill_window";
+
     private static readonly StringName RestAction = "rest";
 
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
@@ -100,6 +104,8 @@ public partial class WorldScene : Node
     private readonly SceneEventRequest _sceneEventRequest = new();
 
     private readonly DeathPrompt _deathPrompt = new();
+
+    private readonly SkillBag _skillBag = new();
 
     private MainCharacterPose _mainCharacterPose = null!;
 
@@ -133,6 +139,8 @@ public partial class WorldScene : Node
 
     private SkillTable _skillTable = null!;
 
+    private Hotbar _hotbar = null!;
+
     private HitQueue _hitQueue = null!;
 
     private Session _session = null!;
@@ -165,7 +173,9 @@ public partial class WorldScene : Node
 
     private Character? _boat;
 
-    private Character? _highlightedCharacter;
+    private readonly HashSet<Character> _highlightedCharacters = [];
+
+    private readonly List<Character> _markedCharacters = [];
 
     private MainCharacterSwitch? _mainCharacterSwitch;
 
@@ -222,6 +232,8 @@ public partial class WorldScene : Node
 
     public Character? Player => _player;
 
+    public SkillBag SkillBag => _skillBag;
+
     public Walkability? Walkability => _walkability;
 
     public CharacterRegistry CharacterRegistry => _characterRegistry;
@@ -275,7 +287,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
         _subscriptions.Add(_connection.Subscribe<CharacterCastEvent>(FollowCast));
         _subscriptions.Add(_connection.Subscribe<CharacterHitEvent>(ApplyHit));
-        _subscriptions.Add(_connection.Subscribe<DefaultSkillChangedEvent>(ChangeDefaultSkill));
+        _subscriptions.Add(_connection.Subscribe<SkillBagChangedEvent>(ChangeSkillBag));
         _subscriptions.Add(_connection.Subscribe<ReviveOfferedEvent>(ShowReviveOffer));
         _subscriptions.Add(_connection.Subscribe<CharacterLookChangedEvent>(ChangeLook));
         _subscriptions.Add(_connection.Subscribe<FairyConditionChangedEvent>(ChangeFairyCondition));
@@ -331,6 +343,8 @@ public partial class WorldScene : Node
         Hud.TemporaryBagTakeAllRequested += TakeAllTemporaryBagItems;
         Hud.BagItemDeleteRequested += DeleteBagItem;
         Hud.BagItemThrowRequested += ThrowBagItem;
+        Hud.SkillUpgradeRequested += skillId => _connection.Send(new UpgradeSkillCommand(skillId));
+        Hud.SkillUseRequested += UseSkill;
         Hud.NpcDialogCloseRequested += CloseNpcDialog;
         Hud.NpcDialogOptionSelected += index => RunNpcDialogStep(_npcDialog.SelectOption(index));
         Hud.NpcDialogFocusMoveRequested += MoveNpcDialogFocus;
@@ -360,7 +374,8 @@ public partial class WorldScene : Node
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.SceneEventClicked += ClickSceneEvent;
         PlayerController.GroundClicked += ClickGround;
-        PlayerController.MonsterClicked += ClickMonster;
+        PlayerController.TargetClicked += ClickTarget;
+        PlayerAttack.CastRefused += text => Hud.ShowNotice(_localizer.Text(text));
         PlayerController.MonsterInfoRequested += monster => OpenMonsterInfo(monster.Entry);
         PlayerController.PostureObjectClicked += ClickPostureObject;
         PlayerController.RestClicked += TurnInRest;
@@ -387,7 +402,14 @@ public partial class WorldScene : Node
         {
             GetViewport().SetInputAsHandled();
 
-            StepBack();
+            if (PlayerAttack.ArmedSkill.Skill != null)
+            {
+                PlayerAttack.ArmedSkill.Cancel();
+            }
+            else
+            {
+                StepBack();
+            }
         }
         else if (inputEvent.IsActionPressed(InventoryAction) && !GameMenu.IsOpen)
         {
@@ -413,11 +435,29 @@ public partial class WorldScene : Node
 
             Hud.ToggleNpcList();
         }
+        else if (inputEvent.IsActionPressed(SkillWindowAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            Hud.ToggleSkillWindow();
+        }
         else if (inputEvent.IsActionPressed(RestAction) && !GameMenu.IsOpen)
         {
             GetViewport().SetInputAsHandled();
 
             ToggleRest();
+        }
+        else if (!GameMenu.IsOpen && HotbarKeys.FindSlot(inputEvent, GetViewport(), _hotbar) is { } slot)
+        {
+            GetViewport().SetInputAsHandled();
+
+            _hotbar.Use(slot);
+        }
+        else if (!GameMenu.IsOpen && HotbarKeys.IsPageTurn(inputEvent, GetViewport()))
+        {
+            GetViewport().SetInputAsHandled();
+
+            _hotbar.TurnPage();
         }
     }
 
@@ -644,11 +684,14 @@ public partial class WorldScene : Node
         var jobTable = await tableReader.ReadJobs(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await tableReader.ReadItemTypes(cancellationToken),
             await tableReader.ReadItemPrefixes(cancellationToken),
-            _gemTable, jobTable, _characterTable);
+            _gemTable, await tableReader.ReadFairySkills(cancellationToken), jobTable, _characterTable);
+
+        _hotbar = new Hotbar(_skillTable, _skillBag, PlayerAttack.ArmedSkill, PlayerAttack.UseSkill,
+            _itemTable, _inventory, UseHotbarItem, _connection.Send);
 
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
-            _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _localizer,
-            _settings);
+            _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _skillTable, _skillBag,
+            _hotbar, _localizer, _settings);
     }
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
@@ -733,7 +776,9 @@ public partial class WorldScene : Node
         _inventory.Load(entered);
         _boatCargo.Load(entered);
         _ownBoats = entered.Boats;
-        PlayerAttack.DefaultSkillId = entered.DefaultSkillId;
+        PlayerAttack.DefaultSkillId = entered.SkillBag.DefaultSkillId;
+        _skillBag.Change(entered.SkillBag);
+        _hotbar.Load(entered.Character.WorldId, entered.HotbarSlots);
 
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
@@ -805,7 +850,11 @@ public partial class WorldScene : Node
 
         var characterPicker = new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId);
 
-        PlayerAttack.Setup(_connection, _predictedMotion, _skillTable);
+        // TODO: the bank window sets CastCheck.IsBankOpen.
+        PlayerAttack.Setup(_connection, _predictedMotion, _skillTable, _skillBag,
+            new CastCheck(_skillBag, _inventory.Equipment,
+                _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(),
+                skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
@@ -1237,11 +1286,12 @@ public partial class WorldScene : Node
         }
     }
 
-    private void ChangeDefaultSkill(DefaultSkillChangedEvent changed)
+    private void ChangeSkillBag(SkillBagChangedEvent changed)
     {
         if (IsStandingInWorld() && IsOwnCharacter(changed.WorldId))
         {
-            PlayerAttack.DefaultSkillId = changed.SkillId;
+            PlayerAttack.DefaultSkillId = changed.DefaultSkillId;
+            _skillBag.Change(changed);
         }
     }
 
@@ -1337,25 +1387,64 @@ public partial class WorldScene : Node
 
     private void ShowPickedCharacters()
     {
+        FindMarkedCharacters();
         Nameplates.ChangePicked(FindShownCharacter(PlayerController.HoveredCharacter),
-            FindShownCharacter(PlayerAttack.Target));
+            FindShownCharacter(PlayerAttack.Target), _markedCharacters);
         ChangeHighlighted(FindShownCharacter(PlayerController.HighlightedCharacter));
     }
 
-    private void ChangeHighlighted(Character? character)
+    private void FindMarkedCharacters()
     {
-        if (character == _highlightedCharacter)
+        _markedCharacters.Clear();
+
+        if (PlayerController.AreaMarker.Area is not { } area)
         {
             return;
         }
 
-        if (_highlightedCharacter != null && IsInstanceValid(_highlightedCharacter))
+        foreach (var character in _characterRegistry.Characters)
         {
-            _highlightedCharacter.SetHighlighted(false);
+            if (FindShownCharacter(character) != null && character.IsBodyShown
+                && character.State.ControlType is not (CharacterControlType.Npc or CharacterControlType.NpcEvent)
+                && area.Contains(character.Motion.MapPosition))
+            {
+                _markedCharacters.Add(character);
+            }
+        }
+    }
+
+    private void ChangeHighlighted(Character? character)
+    {
+        var ended = _highlightedCharacters
+            .Where(highlighted => highlighted != character && !_markedCharacters.Contains(highlighted)).ToList();
+
+        foreach (var highlighted in ended)
+        {
+            _highlightedCharacters.Remove(highlighted);
+
+            if (IsInstanceValid(highlighted))
+            {
+                highlighted.SetHighlighted(false);
+            }
         }
 
-        character?.SetHighlighted(true);
-        _highlightedCharacter = character;
+        if (character != null)
+        {
+            Highlight(character);
+        }
+
+        foreach (var marked in _markedCharacters)
+        {
+            Highlight(marked);
+        }
+    }
+
+    private void Highlight(Character character)
+    {
+        if (_highlightedCharacters.Add(character))
+        {
+            character.SetHighlighted(true);
+        }
     }
 
     private void ShowDamageNumbers(IReadOnlyList<DamageNumber> numbers)
@@ -1551,6 +1640,7 @@ public partial class WorldScene : Node
             _connection.Send(nextSortMove);
         }
 
+        _hotbar.FollowBag(changed.Sync.Type);
         RefreshInventory();
     }
 
@@ -1564,6 +1654,7 @@ public partial class WorldScene : Node
     {
         var result = _inventory.ChangeBagLock(reported);
 
+        SendChangedHotbarSlots();
         RefreshInventory();
 
         if (result == BagLockResult.CodeRejected)
@@ -1610,7 +1701,14 @@ public partial class WorldScene : Node
 
     private void UseBagItem(int source)
     {
-        if (_inventory.UseBagItem(source, _itemTable, DateTime.UtcNow) is { } command)
+        if (_inventory.FindBagSkillId(source, _itemTable) is { } skillId)
+        {
+            if (IsStandingInWorld())
+            {
+                PlayerAttack.UseSkillItem(skillId);
+            }
+        }
+        else if (_inventory.UseBagItem(source, _itemTable, DateTime.UtcNow) is { } command)
         {
             _connection.Send(command);
         }
@@ -1621,6 +1719,18 @@ public partial class WorldScene : Node
         if (_inventory.EquipBagItem(source, _itemTable) is { } command)
         {
             _connection.Send(command);
+        }
+    }
+
+    private void UseHotbarItem(int source, bool isSecondSlot)
+    {
+        if (_inventory.EquipBagItem(source, _itemTable, isSecondSlot) is { } command)
+        {
+            _connection.Send(command);
+        }
+        else
+        {
+            UseBagItem(source);
         }
     }
 
@@ -1690,8 +1800,17 @@ public partial class WorldScene : Node
     private void ReportItemActionFailure(ItemActionFailedEvent failed)
     {
         _inventory.FailItemAction();
+        SendChangedHotbarSlots();
         Hud.ShowItemActionFailure(failed.Failure);
         RefreshInventory();
+    }
+
+    private void SendChangedHotbarSlots()
+    {
+        if (IsStandingInWorld())
+        {
+            _hotbar.SendChangedSlots();
+        }
     }
 
     private void RefreshInventory()
@@ -1774,7 +1893,7 @@ public partial class WorldScene : Node
 
         if (step.WalkTarget is { } walkTarget)
         {
-            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+            _predictedMotion.MoveOnCompletePath(ToMapPoint(walkTarget));
         }
 
         if (step.Posture is { } posture)
@@ -1827,12 +1946,20 @@ public partial class WorldScene : Node
         _connection.Send(new RequestExperienceRateCommand());
     }
 
-    private void ClickMonster()
+    private void ClickTarget()
     {
         if (IsStandingInWorld())
         {
             StandUp();
             CancelWalkRequests();
+        }
+    }
+
+    private void UseSkill(int skillId)
+    {
+        if (IsStandingInWorld())
+        {
+            PlayerAttack.UseSkill(skillId);
         }
     }
 
@@ -1885,7 +2012,7 @@ public partial class WorldScene : Node
 
         if (step.WalkTarget is { } walkTarget)
         {
-            _predictedMotion.MoveToReachable(ToMapPoint(walkTarget));
+            _predictedMotion.MoveOnCompletePath(ToMapPoint(walkTarget));
         }
     }
 
@@ -2167,7 +2294,7 @@ public partial class WorldScene : Node
 
         if (step.Waypoint is { } waypoint)
         {
-            _predictedMotion!.MoveToReachable(waypoint);
+            _predictedMotion!.MoveOnCompletePath(waypoint);
         }
 
         if (step.IsStuck)
@@ -2308,6 +2435,10 @@ public partial class WorldScene : Node
         {
             Hud.CloseQuestWindow();
         }
+        else if (Hud.IsSkillWindowOpen)
+        {
+            Hud.CloseSkillWindow();
+        }
         else if (Hud.IsInventoryOpen)
         {
             Hud.CloseInventory();
@@ -2327,6 +2458,7 @@ public partial class WorldScene : Node
 
     private void LogOut()
     {
+        _skillBag.Clear();
         _router.LeaveServer();
     }
 
@@ -2360,7 +2492,10 @@ public partial class WorldScene : Node
         _isLeaving = true;
         _inputGate.IsBlocked = true;
 
+        PlayerController.Release();
+        PlayerAttack.Release();
         Map.Clear();
+        _skillBag.Clear();
 
         _connection.Send(new EndPlayCommand());
     }

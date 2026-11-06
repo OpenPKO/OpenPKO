@@ -1,6 +1,7 @@
 using Godot;
 using Godot.Collections;
 using Top.Client.Features.Maps;
+using Top.Client.Rendering;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Textures;
 using Top.Contracts.Assets.Effects;
@@ -31,6 +32,7 @@ public partial class ClickRing : MultiMeshInstance3D
     public override void _Ready()
     {
         CastShadow = ShadowCastingSetting.Off;
+        Layers = RenderLayers.Effects;
         SetProcess(false);
     }
 

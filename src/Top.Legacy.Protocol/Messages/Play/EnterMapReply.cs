@@ -74,13 +74,10 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public ActorCreate Actor { get; }
 
-        // TODO: the world UI's shortcut bar publishes the skill bag.
         public short DefaultSkillId { get; }
 
-        // TODO: the world UI's shortcut bar publishes the skill bag.
         public byte SkillBagType { get; }
 
-        // TODO: the world UI's shortcut bar publishes the skill bag.
         public IReadOnlyList<SkillSlot> SkillBag { get; }
 
         // TODO: the world UI publishes the server time to time the skill states.
@@ -96,7 +93,6 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public KitbagSync Kitbag { get; }
 
-        // TODO: the world UI's shortcut bar publishes the shortcut bar.
         public IReadOnlyList<ShortcutSlot> Shortcuts { get; }
 
         public IReadOnlyList<Boat> Boats { get; }

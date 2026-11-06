@@ -30,6 +30,8 @@ namespace Top.Client.LegacyBridge.Play
                     CharacterAttribute.LevelThreshold => changed with { LevelThreshold = attribute.Value },
                     CharacterAttribute.NextLevelThreshold => changed with { NextLevelThreshold = attribute.Value },
                     CharacterAttribute.Gold => changed with { Gold = attribute.Value },
+                    CharacterAttribute.SkillPoints => changed with { SkillPoints = (int)attribute.Value },
+                    CharacterAttribute.LifeSkillPoints => changed with { LifeSkillPoints = (int)attribute.Value },
                     CharacterAttribute.MoveSpeed => changed with
                     {
                         MoveSpeed = MoveSpeedMapper.ToMoveSpeed((int)attribute.Value)

@@ -10,6 +10,8 @@ using Top.Client.Cli.Features.Party;
 using Top.Client.Cli.Features.Party.Steps;
 using Top.Client.Cli.Features.Play;
 using Top.Client.Cli.Features.Play.Steps;
+using Top.Client.Cli.Features.Hotbars.Steps;
+using Top.Client.Cli.Features.Skills.Steps;
 using Top.Client.Cli.Features.Waits;
 using Top.Client.Cli.Features.Waits.Steps;
 using Top.Client.Messages;
@@ -104,6 +106,7 @@ public class StepExecutor : IDisposable
         registry.Add<PlayStep>();
         registry.Add<MoveStep>();
         registry.Add<TeleportStep>();
+        registry.Add<StopStep>();
         registry.Add<WaitActorStep>();
         registry.Add<WaitEventStep>();
         registry.Add<SleepStep>();
@@ -115,7 +118,10 @@ public class StepExecutor : IDisposable
         registry.Add<SayStep>();
         registry.Add<UseStep>();
         registry.Add<AttackStep>();
+        registry.Add<CastStep>();
         registry.Add<WaitHitStep>();
+        registry.Add<UpgradeSkillStep>();
+        registry.Add<SetHotbarSlotStep>();
         registry.Add<QuitStep>();
 
         return registry;

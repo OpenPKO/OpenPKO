@@ -3,12 +3,12 @@ using Top.Client.Features.World;
 
 namespace Top.Client.Features.SceneEvents;
 
-public class SceneEventPicker(SceneEventRegistry sceneEventRegistry, bool isPlayerOnBoat, float reach = 200f,
+public class SceneEventPicker(SceneEventRegistry sceneEventRegistry, bool isPlayerOnBoat, float rayLength = 200f,
     float radius = 1.2f, float height = 2f)
 {
     public PickedSceneEvent? Pick(PickRay ray)
     {
-        return BoundsPicker.PickNearest(ray, reach, sceneEventRegistry.PlacedEvents, MeasureBounds)
+        return BoundsPicker.PickNearest(ray, rayLength, sceneEventRegistry.PlacedEvents, MeasureBounds)
             is { } placed
             ? new PickedSceneEvent(placed.Spot, placed.Spot.IsClickableBy(isPlayerOnBoat))
             : null;

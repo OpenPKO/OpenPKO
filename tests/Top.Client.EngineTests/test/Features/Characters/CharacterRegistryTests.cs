@@ -1324,11 +1324,11 @@ public class CharacterRegistryTests
         return character;
     }
 
-    private async Task WaitForEffectCount(Func<int, bool> isReached)
+    private async Task WaitForEffectCount(Func<int, bool> isDone)
     {
         var deadline = Stopwatch.GetTimestamp() + (long)(BodySecondsLimit * Stopwatch.Frequency);
 
-        while (!isReached(_effectRenderer.Manager.EffectCount) && Stopwatch.GetTimestamp() < deadline)
+        while (!isDone(_effectRenderer.Manager.EffectCount) && Stopwatch.GetTimestamp() < deadline)
         {
             await WaitForFrames(1);
         }

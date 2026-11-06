@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
@@ -8,7 +9,8 @@ public readonly record struct NameplateRule(
     bool IsShowAllNamesHeld,
     bool IsShowTeamNamesHeld,
     uint? HoveredId = null,
-    uint? AttackedId = null)
+    uint? AttackedId = null,
+    IReadOnlySet<uint>? MarkedIds = null)
 {
     public bool ShouldShowName(CharacterState character)
     {
@@ -73,7 +75,8 @@ public readonly record struct NameplateRule(
 
     private bool IsPicked(CharacterState character)
     {
-        return character.WorldId == HoveredId || character.WorldId == AttackedId;
+        return character.WorldId == HoveredId || character.WorldId == AttackedId
+                                               || MarkedIds?.Contains(character.WorldId) == true;
     }
 
     private bool IsOwnCharacter(CharacterState character)

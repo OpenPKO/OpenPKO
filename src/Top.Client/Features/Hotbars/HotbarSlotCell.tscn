@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hotbars/HotbarSlotCell.cs" id="1_slot"]
+[ext_resource type="Script" path="res://UI/CooldownFill.cs" id="2_fill"]
+
+[node name="HotbarSlotCell" type="Panel" node_paths=PackedStringArray("Icon", "KeyLabel", "Border", "CooldownFill", "Count")]
+custom_minimum_size = Vector2(44, 44)
+theme_type_variation = &"HotbarSlotCell"
+script = ExtResource("1_slot")
+Icon = NodePath("Mask/Icon")
+KeyLabel = NodePath("KeyPlate/Key")
+Border = NodePath("Border")
+CooldownFill = NodePath("Mask/CooldownFill")
+Count = NodePath("Count")
+
+[node name="Mask" type="Panel" parent="."]
+clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SkillIconCellMask"
+
+[node name="Icon" type="TextureRect" parent="Mask"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CooldownFill" type="Panel" parent="Mask"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"SkillIconCellCooldown"
+script = ExtResource("2_fill")
+
+[node name="Border" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HotbarSlotCellBorder"
+
+[node name="Count" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -20.0
+offset_right = -3.0
+offset_bottom = -1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ItemCellCount"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="KeyPlate" type="PanelContainer" parent="."]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"HotbarSlotCellKeyPlate"
+
+[node name="Key" type="Label" parent="KeyPlate"]
+layout_mode = 2
+theme_type_variation = &"HotbarSlotCellKey"

@@ -10,15 +10,13 @@ using Original = Top.Legacy.Tables.Records;
 
 namespace Top.Conversion.Pipeline.Tables
 {
-    public class SkillTableUnit(ClientTables tables) : ITableUnit
+    public class SkillTableUnit(ClientTables tables, IconWriter icons) : ITableUnit
     {
         private const float CentimetresPerMetre = 100f;
 
         private const float MillisecondsPerSecond = 1000f;
 
         private const string NoText = "0";
-
-        private const string IconKind = "icons";
 
         private const int MinimumIconLength = 2;
 
@@ -54,6 +52,10 @@ namespace Top.Conversion.Pipeline.Tables
 
         private static readonly int[] HandSlots = [LeftHandSlot, RightHandSlot, BodySlot];
 
+        private static readonly HashSet<int> NotUpgradableIds = [453, 454, 455, 456, 457, 458, 459];
+
+        private static readonly HashSet<int> UsableShownIds = [338, 339, 340, 341, 459];
+
         private static readonly Regex ScriptName = new Regex(@"^[A-Za-z_]\w*$");
 
         private static readonly Regex Number = new Regex(@"^-?\d+$");
@@ -69,6 +71,38 @@ namespace Top.Conversion.Pipeline.Tables
 
         private SkillEntry Entry(Original.SkillInfoRecord row)
         {
+            var entry = Convert(row);
+
+            ApplyFix(row, entry);
+
+            return entry;
+        }
+
+        private static void ApplyFix(Original.SkillInfoRecord row, SkillEntry entry)
+        {
+            var changes = new List<string>();
+
+            if (NotUpgradableIds.Contains(entry.Id) && entry.IsPlayerUpgradable)
+            {
+                entry.IsPlayerUpgradable = false;
+                changes.Add("stops the player upgrade");
+            }
+
+            if (UsableShownIds.Contains(entry.Id) && !entry.ShowsAsUsable)
+            {
+                entry.ShowsAsUsable = true;
+                changes.Add("shows the skill as usable");
+            }
+
+            if (changes.Count > 0)
+            {
+                Log.Warning($"{Context(row)}: the original client code also {string.Join(", ", changes)}, " +
+                            "so the entry does too");
+            }
+        }
+
+        private SkillEntry Convert(Original.SkillInfoRecord row)
+        {
             var jobs = ReadJobs(row);
             var castAt = SelectCastEvent(row);
             var projectile = SelectProjectile(row);
@@ -79,7 +113,7 @@ namespace Top.Conversion.Pipeline.Tables
                 Id = row.Id,
                 Name = row.Name,
                 IconPath = row.Icon is { Length: >= MinimumIconLength }
-                    ? OutputPaths.TextureContentPath(IconKind, row.Icon)
+                    ? icons.Write(row.Icon, Context(row))
                     : null,
                 Hint = new SkillHint
                 {

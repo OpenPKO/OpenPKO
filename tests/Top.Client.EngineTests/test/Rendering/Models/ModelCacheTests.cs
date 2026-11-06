@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using Top.Client.Rendering;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Materials;
 using Top.Contracts.Tables.Characters.Bodies;
@@ -414,6 +415,27 @@ public class ModelCacheTests
     }
 
     [TestCase]
+    public async Task Glow_meshes_of_a_map_object_go_on_the_effect_layer_also_from_the_cache()
+    {
+        var first = CreateFactory(ContentFolder);
+
+        await first.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
+        await first.WaitForCacheWrites();
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.ImportSceneObject(NodeAnimatedModel, ImportLevel.Needed);
+
+        var loaded = AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!;
+        var glows = ReadMeshes(loaded).Where(IsGlow).ToList();
+
+        AssertThat(loaded.SceneFilePath).StartsWith(_cacheFolder);
+        AssertThat(glows).IsNotEmpty();
+        AssertThat(glows.Select(mesh => mesh.Layers).Distinct()).ContainsExactly(RenderLayers.Effects);
+        AssertThat(ReadMeshes(loaded).Except(glows).Select(mesh => mesh.Layers).Distinct()).ContainsExactly(1u);
+    }
+
+    [TestCase]
     public async Task Instances_of_a_cached_map_object_share_one_material_animation_player()
     {
         var root = ((SceneTree)Engine.GetMainLoop()).Root;
@@ -626,6 +648,12 @@ public class ModelCacheTests
     private static Texture2D? ReadBaseMap(Node model)
     {
         return ReadMaterials(model).First().GetShaderParameter(BaseMap).As<Texture2D>();
+    }
+
+    private static bool IsGlow(MeshInstance3D mesh)
+    {
+        return Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.Mesh.SurfaceGetMaterial)
+            .OfType<ShaderMaterial>().Any(material => material.Shader.Code.Contains("blend_add"));
     }
 
     private static IEnumerable<ShaderMaterial> ReadMaterials(Node model)

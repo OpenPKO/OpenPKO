@@ -44,9 +44,9 @@ namespace Top.Client.Tests.Features.Characters.Movement
         }
 
         [Test]
-        public void A_reachable_target_gives_a_path_that_ends_at_the_target()
+        public void A_target_with_a_complete_path_gives_a_path_that_ends_at_the_target()
         {
-            var path = Pathfinder.FindReachablePath(Start, new Vector2(5f, 9f));
+            var path = Pathfinder.FindCompletePath(Start, new Vector2(5f, 9f));
 
             Assert.That(path[0], Is.EqualTo(Start));
             Assert.That(path[^1].DistanceTo(new Vector2(5f, 9f)), Is.LessThan(0.5f));
@@ -57,7 +57,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
         {
             BlockColumn(8);
 
-            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 5f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindCompletePath(Start, new Vector2(12f, 5f)), Is.EqualTo(new[] { Start }));
         }
 
         [Test]
@@ -73,18 +73,18 @@ namespace Top.Client.Tests.Features.Characters.Movement
         {
             BlockTile(6, 6);
 
-            var path = Pathfinder.FindReachablePath(Start, new Vector2(6.5f, 6.5f));
+            var path = Pathfinder.FindCompletePath(Start, new Vector2(6.5f, 6.5f));
 
             Assert.That(path, Has.Length.GreaterThan(1));
             Assert.That(path[^1].DistanceTo(new Vector2(6.5f, 6.5f)), Is.LessThan(1.5f));
         }
 
         [Test]
-        public void A_reachable_target_out_of_the_window_gives_a_path_that_ends_at_the_target()
+        public void A_target_with_a_complete_path_out_of_the_window_gives_a_path_that_ends_at_the_target()
         {
             Pathfinder.WindowSize = 8;
 
-            var path = Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f));
+            var path = Pathfinder.FindCompletePath(Start, new Vector2(12f, 2f));
 
             Assert.That(path[0], Is.EqualTo(Start));
             Assert.That(path[^1].DistanceTo(new Vector2(12f, 2f)), Is.LessThan(0.5f));
@@ -96,16 +96,16 @@ namespace Top.Client.Tests.Features.Characters.Movement
             BlockColumn(8);
             Pathfinder.WindowSize = 8;
 
-            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindCompletePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
         }
 
         [Test]
         public void A_target_farther_than_the_maximum_search_gives_no_path()
         {
             Pathfinder.WindowSize = 8;
-            Pathfinder.MaximumReachableWindowSize = 16;
+            Pathfinder.MaximumSearchWindowSize = 16;
 
-            Assert.That(Pathfinder.FindReachablePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+            Assert.That(Pathfinder.FindCompletePath(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
         }
 
         [Test]
@@ -127,7 +127,7 @@ namespace Top.Client.Tests.Features.Characters.Movement
                 }
             }
 
-            var path = CreatePathfinder(mapFile, chunkCacheCapacity: 4).FindReachablePath(Start, new Vector2(12f, 5f));
+            var path = CreatePathfinder(mapFile, chunkCacheCapacity: 4).FindCompletePath(Start, new Vector2(12f, 5f));
 
             Assert.That(path[^1].DistanceTo(new Vector2(12f, 5f)), Is.LessThan(0.5f));
             Assert.That(path, Has.Some.Matches<Vector2>(point => point.Y > 11f),

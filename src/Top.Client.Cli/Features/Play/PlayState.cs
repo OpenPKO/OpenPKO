@@ -19,9 +19,9 @@ public class PlayState
         session.Subscribe<MapEnteredEvent>(entered =>
         {
             Enter(entered.Character);
-            DefaultSkillId = entered.DefaultSkillId;
+            DefaultSkillId = entered.SkillBag.DefaultSkillId;
         });
-        session.Subscribe<DefaultSkillChangedEvent>(changed => DefaultSkillId = changed.SkillId);
+        session.Subscribe<SkillBagChangedEvent>(changed => DefaultSkillId = changed.DefaultSkillId);
         session.Subscribe<CharacterMovedEvent>(FollowOwnMove);
         session.Subscribe<DisconnectedEvent>(_ => Leave());
     }

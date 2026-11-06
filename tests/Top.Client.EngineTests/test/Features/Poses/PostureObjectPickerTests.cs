@@ -251,16 +251,16 @@ public class PostureObjectPickerTests
             0, 0, 4.8f, null, null, worldId, "Tester");
     }
 
-    private static async Task WaitFor(Func<bool> isReached)
+    private static async Task WaitFor(Func<bool> isDone)
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         var deadline = Stopwatch.GetTimestamp() + (long)(SecondsLimit * Stopwatch.Frequency);
 
-        while (!isReached() && Stopwatch.GetTimestamp() < deadline)
+        while (!isDone() && Stopwatch.GetTimestamp() < deadline)
         {
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         }
 
-        AssertThat(isReached()).OverrideFailureMessage($"not reached in {SecondsLimit} s").IsTrue();
+        AssertThat(isDone()).OverrideFailureMessage($"not done in {SecondsLimit} s").IsTrue();
     }
 }

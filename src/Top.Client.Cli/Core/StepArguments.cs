@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Numerics;
 
 namespace Top.Client.Cli.Core;
 
@@ -9,6 +10,8 @@ public class StepArguments(IReadOnlyList<string> values)
     private const double MaximumSeconds = 24 * 60 * 60;
 
     private const int MaximumBagSlot = short.MaxValue;
+
+    private const int MaximumSkillId = short.MaxValue;
 
     public string ReadText(int index)
     {
@@ -36,6 +39,18 @@ public class StepArguments(IReadOnlyList<string> values)
         throw new StepFailedException($"'{values[index]}' is not a whole number of meters");
     }
 
+    public Vector2? FindPoint(int index)
+    {
+        var parts = values[index].Split(',');
+
+        return parts.Length == 2 &&
+            float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) &&
+            float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) &&
+            float.IsFinite(x) && float.IsFinite(y)
+                ? new Vector2(x, y)
+                : null;
+    }
+
     public int ReadBagSlot(int index)
     {
         if (int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out var bagSlot) &&
@@ -45,6 +60,28 @@ public class StepArguments(IReadOnlyList<string> values)
         }
 
         throw new StepFailedException($"'{values[index]}' is not a bag slot from 0 to {MaximumBagSlot}");
+    }
+
+    public int ReadSkillId(int index)
+    {
+        if (int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out var skillId) &&
+            skillId is > 0 and <= MaximumSkillId)
+        {
+            return skillId;
+        }
+
+        throw new StepFailedException($"'{values[index]}' is not a skill id from 1 to {MaximumSkillId}");
+    }
+
+    public int ReadNumber(int index, int maximum, string name)
+    {
+        if (int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
+            number <= maximum)
+        {
+            return number;
+        }
+
+        throw new StepFailedException($"'{values[index]}' is not a {name} from 0 to {maximum}");
     }
 
     public TimeSpan ReadSeconds(int index)

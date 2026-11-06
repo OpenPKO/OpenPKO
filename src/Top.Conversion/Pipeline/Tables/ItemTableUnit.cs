@@ -24,7 +24,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// other types. Values that no code reads are dropped, and values the
     /// data gets wrong are reported.
     /// </summary>
-    public class ItemTableUnit(ClientTables tables) : ITableUnit
+    public class ItemTableUnit(ClientTables tables, IconWriter icons) : ITableUnit
     {
         private const int BodySlotCount = 5;
         private const int ApparelSlotOffset = 19;
@@ -33,6 +33,7 @@ namespace Top.Conversion.Pipeline.Tables
         private const int DaggerApparelSlot = 26;
         private const int ShieldApparelSlot = 33;
         private const string NoUse = "0";
+        private const string NoIcon = "0";
         private const int AnyId = -1;
         private const int Padding = -2;
         private const int NoDummy = -1;
@@ -78,7 +79,7 @@ namespace Top.Conversion.Pipeline.Tables
             return tables.Items?.Select(item => Entry(item, playerRigIds, playerCharacterIds));
         }
 
-        private static ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds,
+        private ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds,
             int[] playerCharacterIds)
         {
             var slots = WithoutPadding(item.EquipSlots);
@@ -90,7 +91,9 @@ namespace Top.Conversion.Pipeline.Tables
                 Id = item.Id,
                 Name = item.Name,
                 Description = item.Description,
-                IconPath = ItemIconWriter.ContentPath(item),
+                IconPath = string.IsNullOrEmpty(item.Icon) || item.Icon == NoIcon
+                    ? null
+                    : icons.Write(item.Icon + ".png", $"item {item.Id} '{item.Name}'"),
                 TypeId = type,
                 ModelPaths = SelectModelPaths(item, slots, playerRigIds),
                 Price = item.Price,

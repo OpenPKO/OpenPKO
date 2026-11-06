@@ -12,8 +12,10 @@ using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 using Top.Contracts.Tables.World;
 using Top.Conversion.Pipeline;
+using Top.Conversion.Textures;
 using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
@@ -289,7 +291,8 @@ namespace Top.Conversion.Tests.Pipeline
                 lightAnimations: LightAnimations(),
                 spawnAreas: new Top.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
                 monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
-                skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]));
+                skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]),
+                fairySkills: ReadFairySkills());
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -361,6 +364,13 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = File.OpenRead(Fixtures.Path("lua/mission/missioninfo.lua"));
 
             return MissionInfoScript.Read(stream);
+        }
+
+        private static Top.Legacy.Tables.Table<ElfSkillInfoRecord> ReadFairySkills()
+        {
+            using var stream = File.OpenRead(Fixtures.Path("tables/elfskillinfo.txt"));
+
+            return Top.Legacy.Tables.TableFile.Read<ElfSkillInfoRecord>(stream);
         }
 
         private static ClientAttributeScript ReadClientAttributes()
@@ -447,6 +457,22 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = new MemoryStream(Encoding.ASCII.GetBytes(rows.Replace("\\t", "\t")));
 
             return CharacterActionTable.Read(stream);
+        }
+
+        private void AddIcon(string fileName, byte[] bytes)
+        {
+            var path = Path.Combine(_client.ClientRoot, "texture", "icon", fileName);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, bytes);
+        }
+
+        private static ItemInfoRecord IconItem(int id, string icon)
+        {
+            return new ItemInfoRecord
+            {
+                Id = id, Name = $"item {id}", Icon = icon, Type = ItemType.Pet, Modules = ["0", "0", "0", "0", "0"],
+            };
         }
 
         private static TableResult Run(TableConverter converter, string unit = "scene-objects")
@@ -1475,6 +1501,47 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void An_item_with_no_model_writes_its_png_icon_under_the_icons_folder()
+        {
+            var png = TextureConversion.ToPng(File.ReadAllBytes(Fixtures.Path("dds/010022.dds")));
+            AddIcon("n1651.png", png);
+
+            Run(Converter([IconItem(231, "N1651")]), "items");
+
+            Assert.That(File.ReadAllBytes(_client.ConvertedTexture("icons", "n1651.png")), Is.EqualTo(png));
+        }
+
+        [Test]
+        public void An_icon_in_another_texture_format_is_written_as_png()
+        {
+            AddIcon("n0010.dds", File.ReadAllBytes(Fixtures.Path("dds/010022.dds")));
+
+            Run(Converter([IconItem(5, "n0010")]), "items");
+
+            var png = File.ReadAllBytes(_client.ConvertedTexture("icons", "n0010.png"));
+
+            Assert.That(png[..8], Is.EqualTo(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
+        }
+
+        [Test]
+        public void An_icon_with_no_source_file_is_reported_with_its_item()
+        {
+            Run(Converter([IconItem(5, "n0010")]), "items");
+
+            Assert.That(File.Exists(_client.ConvertedTexture("icons", "n0010.png")), Is.False);
+            Assert.That(_log.Warnings, Has.Some.Contains("item 5 'item 5': no source file for icon n0010"));
+        }
+
+        [Test]
+        public void An_item_with_no_icon_writes_no_icon()
+        {
+            Run(Converter([IconItem(5, "0")]), "items");
+
+            Assert.That(Directory.Exists(Path.Combine(_client.OutputRoot, "textures", "icons")), Is.False);
+            Assert.That(_log.Warnings, Has.None.Contains("icon"));
+        }
+
+        [Test]
         public void An_item_with_no_icon_emits_no_icon_path()
         {
             var blank = new ItemInfoRecord
@@ -2384,6 +2451,7 @@ namespace Top.Conversion.Tests.Pipeline
                 "scene-objects", "terrains", "maps", "areas", "npcs", "spawn-areas", "monster-list", "quests", "tips", "scene-events",
                 "characters", "jobs", "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
                 "effects", "refine-effects", "projectiles", "projectile-groups", "skills", "skill-states",
+                "fairy-skills",
             }));
             Assert.That(results.Select(result => result.Outcome),
                 Is.All.EqualTo(ConversionOutcome.Converted));
@@ -2471,6 +2539,21 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entries[49].Name, Is.EqualTo("Gem"));
             Assert.That(entries[81].Name, Is.EqualTo("Bracelet"));
             Assert.That(entries.Keys, Has.None.AnyOf(43, 51, 52, 53, 54, 55, 56));
+        }
+
+        [Test]
+        public void A_fairy_skill_emits_its_name_its_type_and_its_level()
+        {
+            Run(Converter(), "fairy-skills");
+
+            var entries = EmittedTable<FairySkillEntry>("fairy-skills.json");
+
+            Assert.That(entries, Has.Count.EqualTo(27));
+            Assert.That(EmittedJson("fairy-skills.json")[0].ToString(Formatting.None),
+                Is.EqualTo("{\"id\":1,\"name\":\"Novice Protection\",\"typeId\":1,\"level\":1}"));
+            Assert.That(entries.Single(entry => entry.Id == 27).Name, Is.EqualTo("Advanced Cooking"));
+            Assert.That(entries.Single(entry => entry.Id == 27).TypeId, Is.EqualTo(16));
+            Assert.That(entries.Single(entry => entry.Id == 27).Level, Is.EqualTo(3));
         }
     }
 }

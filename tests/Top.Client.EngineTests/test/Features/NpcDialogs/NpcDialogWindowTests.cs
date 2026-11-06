@@ -13,6 +13,7 @@ using Top.Client.Messages.Quests.Data;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Features.NpcDialogs;
@@ -475,7 +476,8 @@ public class NpcDialogWindowTests
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
         host.AddChild(window);
         window.Setup(new Localizer("en"), Items, Characters,
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]), new JobTable([]),
+            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+                new FairySkillTable([]), new JobTable([]),
                 Characters),
             TestContent.ServerContent.TextureCache);
         window.Hide();

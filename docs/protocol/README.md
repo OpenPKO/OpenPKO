@@ -14,7 +14,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
 | [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with SKILL 2 and EVENT 18), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
-| [skills.md](skills.md) | SkillBagSync 510 |
+| [skills.md](skills.md) | SkillBagSync 510, SkillUpgrade 11 |
 | [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
 | [boats.md](boats.md) | BerthList 841, BoatLaunch 341, BoatInfoRequest 344, BoatInfo 845 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
@@ -76,7 +76,7 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 6 | When the client is in the wrong state, the gate answers Create and Change security code with a DeleteCharacterReply 936 code 2. We drop it, and the form waits and does not stop. | [session.md](session.md#deletecharacter-436--deletecharacterreply-936) |
 | 7 | A database error can make the group server write a character list that our reader cannot read. There is no reply timeout, so the login screen or the world waits and does not stop. | [session.md](session.md#login-431--loginreply-931) |
 | 8 | Kitbag readers find a boat item with a fixed id list `{ 3988 }`. The server uses item type 43. | [view.md](view.md#itemgrid-as-kitbag-content) |
-| 9 | AttributeSync: we map 11 of 74 attribute ids and ignore the sync type. AP, TP, fame and all combat stats make no event. | [attributes.md](attributes.md) |
+| 9 | AttributeSync: we map 14 of 74 attribute ids and ignore the sync type. AP, fame and all combat stats make no event. | [attributes.md](attributes.md) |
 | 10 | Known issue, kept by user decision: the server's temporary bag has 32 slots. The client holds and shows 16, as the inventory spec says. An item in slot 16 or higher is dropped with a warning and the player cannot see it. | [items.md](items.md#temporarykitbagsync-35--reply-554) |
 | 11 | `MakeItem` reports a full bag as item-failed code -4, a kitbag code (`Character.cpp:3346`). The original client shows "Unknown item usage failure code". We map -4 to bag full. | [actions.md](actions.md#item_failed-15) |
 | 12 | An equip names no link: the server fills the first free fitting link, or with target -2 the second ring or sword link. The client rings only the equip slots the server can fill, so a bracelet always goes to bracelet 1 when both are empty or both full. | [actions.md](actions.md#item_use-11) |
@@ -97,3 +97,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 27 | BoatInfo 845 holds the table values of the ship and its parts, not the live attributes of the boat, and the current endure and supply are written equal to the max values. The original window shows the live attributes of the boat. Our ship info window shows the table values from 845 for attack, defence, range, firing speed, speed and capacity, and takes durability, fuel, level and experience from the boat state. | [boats.md](boats.md#boatinfo-845) |
 | 28 | `WriteSkillbag` stops early when a skill grid or its level data is missing (`CharacterPacket.cpp:148-153`). The skill count is then wrong: EnterMap and SkillBagSync 510 fail to read, and the client loses the map entry or the new default skill. | [skills.md](skills.md#skillbagsync-510) |
 | 29 | The switch BeginSee 504 of a launched boat can carry a dead exist state, for example for a boat that sank and was salvaged. The original client ignores the exist state of a boat that becomes the main character (`NetProtocol.cpp:603`). The client sets a switched boat to alive: a dead state would block all movement of the boat. | [boats.md](boats.md#boatlaunch-341) |
+| 30 | The server gives no answer packet to a skill upgrade (11). A refused upgrade gets only a system notice (no skill, not enough skill points), or nothing when the job, the level or the required skills do not permit it (`CanLearnSkill`). The client sees only that no SkillBagSync MODI comes. | [skills.md](skills.md#skillupgrade-11) |

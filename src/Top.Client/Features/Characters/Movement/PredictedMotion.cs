@@ -112,14 +112,14 @@ public class PredictedMotion
         StartMove(target);
     }
 
-    public void MoveToReachable(Vector2 target)
+    public void MoveOnCompletePath(Vector2 target)
     {
         if (!CanMove)
         {
             return;
         }
 
-        _pathMode = PathMode.ReachableSearch;
+        _pathMode = PathMode.CompleteSearch;
 
         SnapBackIfDrifted();
         StartMove(target);
@@ -145,33 +145,32 @@ public class PredictedMotion
 
     public void MoveToAttack(Character target, int skillId, float range)
     {
-        if (_character.IsDead)
-        {
-            return;
-        }
+        var targetPosition = target == _character
+            ? (Vector2?)null
+            : target.Motion.RemainingPoints.LastOrDefault(target.Motion.MapPosition);
 
-        var targetPosition = target.Motion.RemainingPoints.LastOrDefault(target.Motion.MapPosition);
-        var attack = new AttackRequest(targetPosition, target.State.WorldId, target.State.Handle, skillId, range);
+        RequestAttack(new AttackRequest(targetPosition, target.State.WorldId, target.State.Handle, skillId, range,
+            IsOnGround: false));
+    }
 
-        _pathMode = PathMode.Search;
+    public void MoveToAttack(Vector2 groundPoint, int skillId, float range)
+    {
+        RequestAttack(new AttackRequest(groundPoint, _worldId, 0, skillId, range, IsOnGround: true));
+    }
 
-        _motion.Stop();
-        _target = _motion.MapPosition;
+    public bool IsInRange(Vector2 point, float range)
+    {
+        return _pathfinder.FindPath(_serverPosition, point)[^1].DistanceTo(point) <= range;
+    }
 
-        if (!_isAwaitingServerEnd)
-        {
-            SendAttack(attack);
+    public Vector2[] FindAttackPath(Vector2 target, float range)
+    {
+        return AttackRange.CutPath(_pathfinder.FindPath(_motion.MapPosition, target), target, range);
+    }
 
-            return;
-        }
-
-        _pendingAttack = attack;
-        _isSendPending = true;
-
-        if (!_isStopSent)
-        {
-            SendStop();
-        }
+    public void CastAtServerPosition(int skillId)
+    {
+        RequestAttack(new AttackRequest(null, _worldId, 0, skillId, 0f, IsOnGround: true));
     }
 
     public void EndAttack()
@@ -256,11 +255,14 @@ public class PredictedMotion
                 _motion.Walk(FindPath(_serverPosition, _target).Skip(1));
             }
 
-            if (_isAttacking && (moveState & MoveStates.InRange) != 0)
+            if (_isAttacking && (moveState & (MoveStates.InRange | MoveStates.Cancel)) == MoveStates.InRange)
             {
                 _isFighting = true;
 
-                WalkToServerStop();
+                if (!_isSendPending)
+                {
+                    WalkToServerStop();
+                }
             }
             else if (moveState != MoveStates.None)
             {
@@ -303,12 +305,40 @@ public class PredictedMotion
         return new System.Numerics.Vector2(mapPoint.X, mapPoint.Y);
     }
 
+    private void RequestAttack(AttackRequest attack)
+    {
+        if (_character.IsDead)
+        {
+            return;
+        }
+
+        _pathMode = PathMode.Search;
+
+        _motion.Stop();
+        _target = _motion.MapPosition;
+
+        if (!_isAwaitingServerEnd)
+        {
+            SendAttack(attack);
+
+            return;
+        }
+
+        _pendingAttack = attack;
+        _isSendPending = true;
+
+        if (!_isStopSent)
+        {
+            SendStop();
+        }
+    }
+
     private Vector2[] FindPath(Vector2 start, Vector2 target)
     {
         return _pathMode switch
         {
             PathMode.StraightLine => _pathfinder.FindStraightLine(start, target),
-            PathMode.ReachableSearch => _pathfinder.FindReachablePath(start, target),
+            PathMode.CompleteSearch => _pathfinder.FindCompletePath(start, target),
             _ => _pathfinder.FindPath(start, target)
         };
     }
@@ -396,17 +426,21 @@ public class PredictedMotion
         _pendingAttack = null;
         _isSendPending = false;
 
-        var serverPath = FindPath(_serverPosition, attack.Target);
+        var target = attack.Target ?? _serverPosition;
+        var serverPath = attack.Target == null ? [_serverPosition, _serverPosition] : FindPath(_serverPosition, target);
 
         if (serverPath.Length < 2)
         {
-            serverPath = [_serverPosition, attack.Target];
+            serverPath = [_serverPosition, target];
         }
 
-        _connection.Send(new CastSkillCommand(_worldId, serverPath.Select(ToContractPoint).ToArray(), attack.SkillId,
-            attack.TargetId, attack.TargetHandle));
+        var path = serverPath.Select(ToContractPoint).ToArray();
 
-        var localPath = AttackRange.CutPath(serverPath, attack.Target, attack.Range);
+        _connection.Send(attack.IsOnGround
+            ? new CastSkillOnGroundCommand(_worldId, path, attack.SkillId, ToContractPoint(target))
+            : new CastSkillCommand(_worldId, path, attack.SkillId, attack.TargetId, attack.TargetHandle));
+
+        var localPath = AttackRange.CutPath(serverPath, target, attack.Range);
 
         _target = localPath[^1];
         _motion.Walk(localPath.Skip(1));
@@ -542,5 +576,6 @@ public class PredictedMotion
         _motion.SnapTo(_serverPosition);
     }
 
-    private record AttackRequest(Vector2 Target, uint TargetId, int TargetHandle, int SkillId, float Range);
+    private record AttackRequest(Vector2? Target, uint TargetId, int TargetHandle, int SkillId, float Range,
+        bool IsOnGround);
 }

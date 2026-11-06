@@ -203,7 +203,7 @@ namespace Top.Conversion.Tests
         }
 
         [Test]
-        public void Tracks_on_another_stage_never_reach_the_material()
+        public void Tracks_on_another_stage_never_get_to_the_material()
         {
             var uv = new TextureUvAnimation[1, 4];
             uv[0, 1] = new TextureUvAnimation { Frames = new Matrix4x4[2] };

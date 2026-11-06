@@ -40,7 +40,7 @@ namespace Top.Conversion.Pipeline
     /// Converts iteminfo units. An item names up to one module per player
     /// model, wearables live under the client's character models and held
     /// items under its item models, with a fallback to the other folder.
-    /// Each item also brings its icon. It also converts the system item
+    /// It also converts the system item
     /// models that the original client loads by file name, with no lit subset.
     /// </summary>
     public class ItemConverter
@@ -52,14 +52,12 @@ namespace Top.Conversion.Pipeline
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;
         private readonly ModelConverter _models;
-        private readonly ItemIconWriter _icons;
 
         public ItemConverter(ConversionSettings settings, ClientTables tables, ModelConverter models)
         {
             _settings = settings;
             _tables = tables;
             _models = models;
-            _icons = new ItemIconWriter(settings);
         }
 
         public ItemResult Convert(int id)
@@ -72,7 +70,7 @@ namespace Top.Conversion.Pipeline
                     new string[Models], new ModelArtifact[Models]);
             }
 
-            return ConvertItem(item);
+            return ConvertModules(item);
         }
 
         public IEnumerable<ItemResult> ConvertAll(IProgress<ConversionProgress> progress = null,
@@ -82,7 +80,7 @@ namespace Top.Conversion.Pipeline
 
             var items = Batch.Run(rows,
                 item => $"item {item.Id}",
-                ConvertItem,
+                item => ConvertModules(item),
                 item => new ItemResult(item.Id, item.Name, ConversionOutcome.Failed,
                     ItemModules.IsWearable(item.Type), new string[Models], new ModelArtifact[Models]),
                 progress, cancellation);
@@ -101,13 +99,6 @@ namespace Top.Conversion.Pipeline
 
             return new ItemResult(0, fileName, artifact?.Outcome ?? ConversionOutcome.Failed, false, [],
                 artifact == null ? [] : [artifact]);
-        }
-
-        private ItemResult ConvertItem(ItemInfoRecord item)
-        {
-            _icons.Write(item);
-
-            return ConvertModules(item);
         }
 
         public ItemResult ConvertModules(ItemInfoRecord item, int? model = null)

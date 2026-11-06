@@ -52,7 +52,7 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(
                 Encoding.ASCII.GetString(Written(request)),
                 Does.Not.Contain(Password),
-                "the password itself never reaches the gate");
+                "the password itself never goes to the gate");
         }
 
         [Test]

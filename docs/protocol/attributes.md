@@ -6,7 +6,7 @@
 See [README.md](README.md) for the file path conventions.
 
 The server sends this packet from 72 live call sites. It carries a sync type and the attributes that changed. Our
-client maps 11 of the 74 attribute ids and ignores the sync type.
+client maps 14 of the 74 attribute ids and ignores the sync type.
 
 ## Payload
 
@@ -178,7 +178,9 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | 1 HP | `Health` | int |
 | 2 SP | `Mana` | int |
 | 4 JOB | `Job` | int |
+| 7 TP | `SkillPoints` | int. The skill points of fight and sail skills |
 | 8 GD | `Gold` | long |
+| 13 LIFETP | `LifeSkillPoints` | int. The skill points of life skills |
 | 15 CEXP | `Experience` | long (uint on the wire) |
 | 16 NLEXP | `NextLevelThreshold` | long |
 | 17 CLEXP | `LevelThreshold` | long |
@@ -221,13 +223,13 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 ## Gaps
 
 1. **Ignored ids.** The server sends these and the decoder drops them:
-   - 3 TITLE, 5 FAME, 6 AP, 7 TP, 9 SPRI, 10 CHATYPE, 11 SAILLV, 12 LIFELV, 13 LIFETP, 14 BOAT_BERTH
+   - 3 TITLE, 5 FAME, 6 AP, 9 SPRI, 10 CHATYPE, 11 SAILLV, 12 LIFELV, 14 BOAT_BERTH
    - 18-24 sail and life EXP
    - 25-30 STR…LUK, 33 MNATK, 34 MXATK, 35 DEF, 36 HIT, 37 FLEE, 38 MF, 39 CRT, 40 HREC, 41 SREC, 43 ADIS,
      45 COL, 46 PDEF, 47-49 boat values
    - 50-73 base values
 
-   Credit and FAME syncs, and AP or TP after level up or reassign make no event. The
+   Credit and FAME syncs, and AP after level up or reassign make no event. The
    TODO at `ChangedAttributesMapper.cs:67` records this.
 2. **ASPD (42) is read but used only for the main character.** `PlayerAttack` plays the swing of the main character in
    `CharacterState.AttackTime`. BeginSee sends it for every monster, and the swing of other characters uses the skill

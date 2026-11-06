@@ -5,6 +5,11 @@ namespace Top.Client.Features.Combat;
 
 public static class AttackRange
 {
+    public static float Measure(float casterRadius, float skillDistance, float targetRadius = 0f)
+    {
+        return casterRadius + targetRadius + skillDistance;
+    }
+
     public static Vector2[] CutPath(IReadOnlyList<Vector2> path, Vector2 target, float range, float stepLength = 1.5f)
     {
         var position = path[0];

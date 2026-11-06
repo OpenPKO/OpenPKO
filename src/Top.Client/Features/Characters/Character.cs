@@ -378,7 +378,7 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
-    public void Swing(int action, PlayMode mode, TimeSpan time)
+    public void Swing(int action, PlayMode mode, TimeSpan time, float minimumSpeed)
     {
         if (IsDead)
         {
@@ -386,7 +386,7 @@ public partial class Character : Node3D, IFollowedObject
         }
 
         _body.SwitchStance(true);
-        Play(action, mode, Motion.Crossfade, duration: (float)time.TotalSeconds);
+        Play(action, mode, Motion.Crossfade, duration: (float)time.TotalSeconds, minimumSpeed: minimumSpeed);
     }
 
     public void EndSwing()
@@ -427,7 +427,7 @@ public partial class Character : Node3D, IFollowedObject
 
         if (_playing is { } playing && SelectPose(playing.Action) != playedPose)
         {
-            Play(playing.Action, playing.Mode, playing.Blend, playing.Speed, playing.Duration);
+            Play(playing.Action, playing.Mode, playing.Blend, playing.Speed, playing.Duration, playing.MinimumSpeed);
         }
     }
 
@@ -578,6 +578,8 @@ public partial class Character : Node3D, IFollowedObject
             Gold = changed.Gold ?? State.Gold,
             MoveSpeed = changed.MoveSpeed ?? State.MoveSpeed,
             AttackTime = changed.AttackTime ?? State.AttackTime,
+            SkillPoints = changed.SkillPoints ?? State.SkillPoints,
+            LifeSkillPoints = changed.LifeSkillPoints ?? State.LifeSkillPoints,
         };
 
         Nameplate.ChangeCharacter(State);
@@ -622,15 +624,16 @@ public partial class Character : Node3D, IFollowedObject
         PlayAction(posture.Action, PlayMode.Loop, blend);
     }
 
-    private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f)
+    private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f,
+        float minimumSpeed = 0f)
     {
         if (action == RunAction)
         {
             _body.SwitchStance(_isInFight);
         }
 
-        _playing = new PlayRequest(action, mode, blend, speed, duration);
-        _body.PlayAction(SelectPose(action), mode, blend, speed, duration);
+        _playing = new PlayRequest(action, mode, blend, speed, duration, minimumSpeed);
+        _body.PlayAction(SelectPose(action), mode, blend, speed, duration, minimumSpeed);
         ChangeRunning(action == RunAction);
     }
 
@@ -692,6 +695,14 @@ public partial class Character : Node3D, IFollowedObject
         {
             tween.TweenProperty(mesh, TransparencyPath, 1f, 1f / FadeOutPerFrame / LegacyFramesPerSecond);
         }
+
+        tween.Chain().TweenCallback(Callable.From(() =>
+        {
+            foreach (var mesh in meshes.Where(IsInstanceValid))
+            {
+                mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            }
+        }));
     }
 
     private void ShowNameplate()
@@ -1124,7 +1135,8 @@ public partial class Character : Node3D, IFollowedObject
             : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);
     }
 
-    private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed, float Duration);
+    private record PlayRequest(int Action, PlayMode Mode, float Blend, float Speed, float Duration,
+        float MinimumSpeed);
 
     private record HandRefine(RefineEffectEntry Entry, ItemRefine Refine);
 

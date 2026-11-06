@@ -1,6 +1,7 @@
 using System.Threading;
 using Godot;
 using Top.Client.Features.Characters;
+using Top.Client.Rendering;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Gltf;
 using Top.Client.Rendering.Textures;
@@ -27,6 +28,7 @@ public partial class AttackSign : Node3D
     public override void _Ready()
     {
         SetProcess(false);
+        Ring.CullMask = RenderLayers.DecalTargets;
     }
 
     public void Setup(ModelFactory modelFactory, TextureCache textures)
@@ -35,9 +37,11 @@ public partial class AttackSign : Node3D
         LoadRing(textures);
     }
 
-    public void ShowOn(Character monster)
+    public void ShowOn(Character monster, bool isHelpful)
     {
         _monster = monster;
+        Ring.Modulate = ThemeDB.GetProjectTheme().GetColor(
+            isHelpful ? AttackSignStyle.HelpfulRingName : AttackSignStyle.HarmfulRingName, AttackSignStyle.Type);
 
         Follow(monster);
         Show();

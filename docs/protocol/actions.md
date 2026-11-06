@@ -57,7 +57,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 22 | PK_CTRL | C→S and S→C | yes | no |
 | 23 | LOOK_ENERGY | S→C | yes | no |
 | 24 | TEMP | C→S, S→C relay | yes | no |
-| 25 | SHORTCUT | C→S | the writer `SynShortcut` exists (`Character.cpp:5308`) with **no call site** | – |
+| 25 | [SHORTCUT](#shortcut-25) | C→S | the writer `SynShortcut` exists (`Character.cpp:5308`) with **no call site** | – |
 | 26 | BANK | C→S and S→C | yes | no |
 | 27 | CLOSE_BANK | C→S | no | – |
 | 28 | KITBAGTMP | S→C | yes | **yes** |
@@ -430,7 +430,7 @@ We do not apply the PK-silver filter of the original client.
 
 - CHANGE does not change the equipped effects: a durability that a CHANGE carries does not start or stop them. Only
   the next SWITCH does. What the original does with CHANGE durability for these effects is not checked.
-- CHANGE does not reach the Inventory. The original copies endure[0], energy[0], valid, tradable and expiration into
+- CHANGE does not get to the Inventory. The original copies endure[0], energy[0], valid, tradable and expiration into
   the equipped items (`UpdataEquipData`, `UIEquipForm.cpp:796-823`). Our equipped items keep the values of the last
   SWITCH, so a tooltip (ticket 05) would show old durability.
 - The original equip form hides head, face, body, glove or shoes when the item id is the character's default skin part
@@ -494,9 +494,11 @@ are not read.
   locks an item by setting it to a value that is not 0, `CharacterPrl.cpp:1451`, and reads nothing else from it),
   expiration, forge (`ForgeParameter`) and instanceId (`InstanceParameter`). Instance attributes 26-47 (the
   `ITEMATTR_VAL_*` ids, `ItemAttrType.h:39-60`) become `CharacterStat` values.
+  `BagSync.Type` holds the sync type (`BagSyncType`).
   The subscriber is `WorldScene.ChangeBag`, which calls `CharacterInventory.ChangeBag` (`src/Top.Client/Inventory/CharacterInventory.cs`). It
   drops a sync with another world id: a boat hold syncs with the boat's world id (`Character.cpp:3091, 3207, 6487`;
-  `CharBoat.cpp:1037`). Otherwise it takes the capacity, if present, and replaces the named slots.
+  `CharBoat.cpp:1037`). Otherwise it takes the capacity, if present, and replaces the named slots. Then the
+  hotbar follows the bag with the sync type ([SHORTCUT](#shortcut-25)).
 - **KITBAGTMP:** `TemporaryBagChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
   `CharacterInventory.ChangeTemporaryBag`.
 - **BANK, GUILDBANK:** not read, dropped.
@@ -509,7 +511,7 @@ KITBAGTMP SWITCH. Both are pinned in `ServerConnectionTests`.
 
 **Gaps:**
 
-- The sync type is dropped after the capacity is read. The original shows a system message for PICK, SYSTEM, TRADE,
+- The sync type is read only by the hotbar. The original shows a system message for PICK, SYSTEM, TRADE,
   FORGES and FORGEF (`NetProtocol.cpp:2281-2286`). We show none.
 - `boatWorldId` is dropped. A boat item is out of scope for the inventory feature.
 - Instance attribute ids outside 26-47 are dropped.
@@ -818,7 +820,8 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 **Our client**
 
 - It sends **MOVE (1)**, **SKILL (2)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
-  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **SKILL_POSE (21)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
+  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **SKILL_POSE (21)**, **SHORTCUT (25)** and **KITBAGTMP_DRAG
+  (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
   (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
   throw, `ItemUnfixRequest` (`Messages/Play/ItemUnfixRequest.cs`) the unequip, `ItemUseRequest`
@@ -827,7 +830,8 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
   (`Messages/Play/TemporaryKitbagDragRequest.cs`) the take from the temporary bag, `EventRequest`
   (`Messages/Play/EventRequest.cs`) the scene event trigger, `LeanRequest` (`Messages/Play/LeanRequest.cs`) the
   posture ([LEAN](#lean-16)), `SkillPoseRequest` (`Messages/Play/SkillPoseRequest.cs`) the Rest
-  ([SKILL_POSE](#face-19-and-skill_pose-21)). [ITEM_THROW](#item_throw-9),
+  ([SKILL_POSE](#face-19-and-skill_pose-21)), `ShortcutRequest` (`Messages/Play/ShortcutRequest.cs`) the shortcut
+  slot ([SHORTCUT](#shortcut-25)). [ITEM_THROW](#item_throw-9),
   [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13),
   [EVENT](#event-18), [KITBAGTMP_DRAG](#kitbagtmp_drag-29) and [SKILL](#skill-2) (`SkillRequest`) have their own
   sections. The rest of this section is about MOVE.
@@ -906,6 +910,17 @@ target position (`STAttack.cpp:614-621`).
 - `CastSkillEncoder` (`Play/CastSkillEncoder.cs`) takes `CastSkillCommand(worldId, path of 2 to 32 points, skillId,
   targetId, targetHandle)` and writes chMove 2 and fight id 0. The path goes to whole centimetres as for MOVE. Packet
   ids as for MOVE.
+- It also takes `CastSkillOnGroundCommand(worldId, path of 2 to 32 points, skillId, groundPoint)`. The ground point is
+  in metres. The encoder writes it in whole centimetres as tarInfo1 (x) and tarInfo2 (y), with
+  `SkillRequest.TargetPoint`.
+- The sender picks the command for each cast kind (from the skills spec):
+
+  | Cast kind | Condition | Command | Path end |
+  |---|---|---|---|
+  | Skill on a character | no `target.area`, or `target.area.kind` splash; distance > 0 | `CastSkillCommand` with the target world id and handle | target server position |
+  | Area skill on the ground | kind area, distance > 0 | `CastSkillOnGroundCommand` with the ground point | the ground point |
+  | Self cast | target type self, distance 0 | `CastSkillCommand` with the caster world id and handle | none: 2 equal points, the caster server position |
+  | Range 0 area cast | kind area, distance 0 | `CastSkillOnGroundCommand` with the caster server position | none: 2 equal points |
 - The game client sends it on a left click on a live monster (`PlayerController`, then `PlayerAttack.Start`, then
   `PredictedMotion.MoveToAttack`). The path is `Pathfinder.FindPath` from the server position of the player to the
   server position of the target (the last point of its followed path). With less than 2 points, the path is these 2
@@ -916,10 +931,32 @@ target position (`STAttack.cpp:614-621`).
   FailedAction. The new attack waits 0.3 s after the last send. After 3 new sends with no SKILL_SRC ON between them,
   the attack stops. Both are `[Export]` values of `PlayerAttack`. When a move or an attack still waits
   for its server end, it sends EndAction first and sends the attack after the server end. The click also stops the
-  navigator and the NPC and scene event walk requests (`WorldScene.ClickMonster`). While the attack waits for its
+  navigator and the NPC and scene event walk requests (`WorldScene.ClickTarget`). While the attack waits for its
   server end, `PredictedMotion.IsMoving` stays true, so the rest key and a scene event trigger wait for it.
-- `Top.Client.Cli` sends it in the `attack` step: the path is the own position and the target position, the skill is
+- The game client also sends a skill that is not the default skill (`PlayerAttack.UseSkill`, then
+  `PlayerAttack.Cast`). A double click on a skill window row arms the skill (`PlayerAttack.ArmedSkill`). The next left
+  click on a valid target sends a skill on a character on the same path as the attack. A self cast and a range 0 cast
+  go out at once: `CastSkillCommand` with the caster ids, or `CastSkillOnGroundCommand` at the caster server position
+  for kind area (`PredictedMotion.CastAtServerPosition`), both with 2 equal points. `PlayerAttack` does not send a
+  cast again. The cast ends after its swing when the server ends it (SKILL_SRC with a state that is not 0), and at
+  once on a FailedAction or a MOVE end with no INRANGE. After a cast on the attacked monster, the attack goes on with
   the default skill.
+- A left click on the ground with an area skill armed (kind area, distance above 0) sends `CastSkillOnGroundCommand`
+  at the ground point under the pointer, on the same path as the attack (`PlayerAttack.Cast` with the ground point,
+  then `PredictedMotion.MoveToAttack` with the point). The attack range is the caster radius plus the skill distance, and
+  for a skill on a character also the target radius (`AttackRange.Measure`). The local walk stops at the first
+  step in attack range, and the character turns to the point and swings when its walk ends. A left click on the ground with
+  a skill armed for a character walks there, and the skill stays armed.
+- Shift + left click with a skill that does not loop and has a distance above 0 starts the skill repeat
+  (`SkillRepeat`, `PlayerAttack.RepeatCast`). After each cast ends, the client sends the same skill on the same target
+  or ground point again. Each send waits for the ready time of the last cast (the skill bag cooldown, or the attack
+  time for a skill with no `cast.cooldown`, counted from the send and again from the MOVE INRANGE), for the end of the
+  cooldown clock of the skill, and for 0.5 s after the last turn (`PlayerAttack.RepeatInterval`, an `[Export]`
+  value). The clock starts again at each repeat swing. At its turn, the repeat stops when the target is
+  not in the world, the target rules of the skill fail, or the ground point is out of attack range with no path to it. Any
+  other left click stops it.
+- `Top.Client.Cli` sends it in the `attack` step: the path is the own position and the target position, the skill is
+  the default skill. The `cast` step sends one of the four cast kinds with any skill id (`docs/agents/client-cli.md`).
 
 **Confirmed live on 2026-10-28 in the game client** (`GM1`, launch profile `gm1`, a Melon 96 and a Navy Token Box 1013
 made with `&summon` by `GM2`): a click on each sent skill 38. The swing repeated with poses 7, 8 and 9 at random, and
@@ -931,11 +968,23 @@ killed it.
 walked the character into range (MOVE with INRANGE), sent SKILL_SRC and the hits, and killed both. The request bytes are
 pinned in `BeginActionRequestTests`.
 
+**Confirmed live on 2026-11-02:** `GM2` in `Top.Client.Cli` (`cast` step, skills taught with `&skill <id>,1,0`, SP set
+with `&attr 2,1000`) got MOVE INRANGE and SKILL_SRC STOP for each cast kind: self cast Will of Steel 63 (target the
+caster, skill state 70 on the caster), Break Armor 222 on a summoned Melon 96 (a hit on the Melon), ground cast True
+Sight 116 at a point 3 m away and range 0 area cast Tiger Roar 127 at the caster position. For the two point casts,
+SKILL_SRC has no target id and the target position is the sent point. With too little SP, skills 222, 116 and 127 got SKILL_SRC
+STOP and NO_EXPEND.
+
+**Confirmed live on 2026-11-02:** `GM2` in `Top.Client.Cli` cast Break Armor 222 on a Melon 96 17 m away. The server
+walked the character 9 m along the path, sent MOVE INRANGE at about 8 m from the Melon, then SKILL_SRC STOP. A cast of
+True Sight 116 on a ground point 12 m away walked 6.4 m and got MOVE INRANGE at 5.54 m from the point (the step before
+ended at 6.73 m), then SKILL_SRC STOP with the point as the target position: the attack range on a ground point has no target
+radius.
+
 **Gaps:**
 
-- No ground-point target (tarInfo1 and tarInfo2 as x and y). The skills spec adds it.
-- The game client does not walk into range. The server walks the character, and the client shows it at the server
-  position only after a drift of 20 m.
+- A cast on a ground point shows the swing of the caster, but no skill effect and no impact at the point: the effects
+  need a target character (`CharacterAttack.FollowPose`).
 
 ### ITEM_THROW (9)
 
@@ -1355,6 +1404,76 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 - The original blocks a second click on the same event for `DELAY_TIME` (`MouseDown.cpp:653-657`). We have no delay.
 - The hover cursor was not checked live.
 
+### SHORTCUT (25)
+
+**Type:** C→S game, BeginAction 6, action 25. Writer: `ShortcutRequest` (`Messages/Play/ShortcutRequest.cs`).
+
+**Payload:** `u8 index, u8 type, i16 gridId` (`ProCirculateCS.cpp:247-257`). The original client also has a second
+grid id in its struct, commented out in the writer.
+
+| Field | Values |
+|---|---|
+| index | slot 0-35 (`SHORT_CUT_NUM` = 3 × 12, `CompCommand.h:460-462`): 0-11 main bar page 1, 12-23 main bar page 2, 24-35 second bar |
+| type | 0 empty, 1 item, 2 fight skill, 3 life skill, 4 sail skill (`CompCommand.h:463-466`) |
+| gridId | the bag cell for an item, the skill id for a skill, 0 for an empty slot |
+
+**Original client.** The packet goes with the world id of the human, also on a boat
+(`CS_BeginAction(g_stUIBoat.GetHuman(), ...)`). Senders in `UIEquipForm.cpp`:
+
+- `FastChange` (`:750-771`): a drop on a slot. A slot to slot drag sends the target, then the source.
+- `RefreshServerShortCut` (`:1132-1162`): after bag moves, one packet for each slot that differs from the last sent
+  copy.
+- `DelFastCommand` (`:1194-1213`): a slot dragged out to the world, type 0.
+
+**Our client**
+
+- `SetHotbarSlotEncoder` (`src/Top.Client.LegacyBridge/Play/SetHotbarSlotEncoder.cs`) takes
+  `SetHotbarSlotCommand(worldId, index, HotbarSlot(type, gridId))` and writes a `ShortcutRequest`. The command
+  refuses an index outside 0-35. The packet id comes from the same counter as MOVE.
+- `Hotbar` (`src/Top.Client/Features/Hotbars/Hotbar.cs`) sends it with the world id of the player
+  character (also on a boat): a skill dropped on a slot (type from `category`: `fight` 2, `landLife` and `seaLife` 3,
+  `sail` 4), a slot to slot drag (target first, then source; a drag onto an empty slot sends the empty source), a
+  slot dragged out to the world (type 0), and at each EnterMap a skill slot whose skill is not in the skill bag
+  (type 0). The `HotbarView` HUD component calls it.
+- Item slots (type 1, grid id = bag cell). A bag item dropped on a slot sends the slot. At each EnterMap, an item slot
+  whose bag cell is empty sends type 0. After each [KITBAG](#kitbag-6-kitbagtmp-28-bank-26-guildbank-30) sync,
+  `WorldScene.ChangeBag` calls `Hotbar.FollowBag(sync type)`. An item slot keeps the item that its cell held
+  before the sync:
+  - the cell still holds that item id (a part of the stack moved or was used): no change;
+  - a cell that gained that item id (a move, a swap, a merge into a different stack): the slot goes to that cell;
+  - EQUIP and the cell holds a different item now (the old equipment came back into the cell): no change;
+  - SYSTEM (an item use) or TO_NPC (`DelBagItem`, which the skill item scripts call): the slot goes to the stack of
+    that item in the lowest bag cell, else it is cleared;
+  - else (THROW: throw and delete, FROM_NPC: sell, TRADE, BANK and the rest): the slot is cleared.
+
+  The bar then sends one packet for each slot that differs from the copy that the server holds. During a bag sort it
+  sends nothing; the last move echo, a failed item action or a bag lock sends the changed slots one time.
+- A use of an item slot goes through the bag use path: `WorldScene.UseHotbarItem` equips equipment
+  ([ITEM_USE](#item_use-11), a right click asks for the second slot, `sTarGridID = -2`) and else calls
+  `UseBagItem` (a skill item casts its skill).
+- `Top.Client.Cli` step `set-hotbar-slot <index> <type> <grid id>` sends one packet.
+
+**Server reaction.** `CharacterPrl.cpp:2431-2442`. The routing (`:297-308`) sends the packet to the controlled
+character or to the main character with that world id, so the human id gets to the main character while it sails.
+
+- No reply in any case. An index outside 0-35 is ignored with no log.
+- The server does not check the type or the grid id, and allows duplicates. It stores the two values in
+  `m_CShortcut` of the main character. It saves the bar with the character (`character.shortcut`, text
+  `type,grid;` × 36) at a map change, at logout and on the save timer, not at each packet.
+- It never changes a slot itself and sends the bar only in [EnterMap](view.md#entermap-516). `SynShortcut`
+  (`Character.cpp:5308-5316`, a NotiAction SHORTCUT with the 36 slots) has no call site.
+
+**Checked** on the test server (2026-11-02, `admin4` / `GM4`, `Top.Client.Cli`): `set-hotbar-slot 3 2 25` (skill 25 is
+the default skill of GM4), then `quit`, then a new login: the EnterMap of the new login held type 2, grid id 25 at
+index 3.
+
+**Gaps:**
+
+- The slot packet while the character sails was not run live.
+- SYSTEM and TO_NPC also come when a script takes items (a quest hand-in, `TakeItem`) and when goods go into a boat
+  (`PackBag`, `Character.cpp:6486`). A stack that leaves the bag in these ways moves its slots to the next stack, as a
+  use does.
+
 ### KITBAGTMP_DRAG (29)
 
 **Payload:** `i16 srcGrid, i16 srcNum, i16 tarGrid` (`CharacterPrl.cpp:2314-2324`). srcGrid is a temporary-bag slot,
@@ -1422,7 +1541,7 @@ Captured on 2026-09-29 from the local stack as `T1`, pinned in `ServerConnection
 - Take all sends one packet for each filled slot, also when the bag is full. Each one the server cannot place gives its
   own ITEM_FAILED KBFULL; the HUD toast shows the last one.
 - The system message 517 is not read.
-- Take all reaches temporary slots 0-15 only. The server holds 32 (see
+- Take all moves temporary slots 0-15 only. The server holds 32 (see
   [KITBAGTMP](#kitbag-6-kitbagtmp-28-bank-26-guildbank-30)).
 - **Server defect:** every push failure after the pop is reported as KBFULL. A trade or stall lock of the bag
   (`CKitbag::Push` fails with its own LOCK error) reads as "bag full". `Cmd_DragItem` also ignores the result of
@@ -1461,7 +1580,7 @@ EndSee 505 of the boat.
   plays the way in and the way back in equal times (1.25 s each), so the loop has no jerk: `RigTableUnit` gives the
   clip a `turnTime` of frame 25, and `RigBaker` maps the clip time through `RigClip.ToSourceTime`.
 - `SceneEventSpot.IsClickableBy` takes ACTION and ENTITY rows with trigger click. `SceneEventRequest` sends
-  `TriggerEntityEventCommand(spot.WorldId)` for an ENTITY row, in the same walk and reach flow as a portal (2 m).
+  `TriggerEntityEventCommand(spot.WorldId)` for an ENTITY row, in the same walk and range flow as a portal (2 m).
 
 **Gaps:**
 

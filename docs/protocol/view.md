@@ -113,26 +113,32 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 - WorldId, ControlType, TypeId (from `ActorCreate.CharacterId`, which is the server's `GetCat()`), Name, Position,
   Angle, ExistState (as `LifeState`), TeamLeaderId, guild id, name, motto and permission
-- Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold, MoveSpeed and the attack time (ASPD)
-  (`ChangedAttributesMapper.cs`)
+- Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold, MoveSpeed, the attack time (ASPD), and the
+  skill points TP and LIFETP (`CharacterState.SkillPoints`, `LifeSkillPoints`) (`ChangedAttributesMapper.cs`)
 - the character look (hair, 34 item ids, fairy) or the ship look (BoatId, Header, Engine)
 - the handle (`CharacterState.Handle`). A skill on the character sends it back
   ([SKILL](actions.md#skill-2)).
 
-`EnterMapDecoder` puts defaultSkillId in `MapEnteredEvent.DefaultSkillId`.
-[SkillBagSync 510](skills.md#skillbagsync-510) changes it. `Top.Client.Cli` reads it for the `attack` step
-(`PlayState.DefaultSkillId`), and the game client for the attack on a monster (`PlayerAttack.DefaultSkillId`).
+`EnterMapDecoder` puts defaultSkillId, skillBagType and skillBag in `MapEnteredEvent.SkillBag`, a
+`SkillBagChangedEvent` with the world id of the character, as [SkillBagSync 510](skills.md#skillbagsync-510) gives.
+The game client gives it to `SkillBag` and the default skill to `PlayerAttack.DefaultSkillId`. `Top.Client.Cli` reads
+the default skill for the `attack` step (`PlayState.DefaultSkillId`).
+
+`EnterMapDecoder` gives the 36 hotbar slots in index order as `MapEnteredEvent.HotbarSlots`
+(`HotbarSlot(HotbarSlotType, gridId)`). `WorldScene.PlacePlayer` loads them into `Hotbar` after the skill
+bag, at each EnterMap: a skill slot whose skill is not in the skill bag, or an item slot whose bag cell is empty,
+shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for it.
 
 ### Gaps
 
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
-  SkillBagType, SkillBag, ServerTime, SkillStates, AttributeType, Shortcuts, and of each boat the
+  ServerTime, SkillStates, AttributeType, and of each boat the
   attribute type, the cargo kitbag, the server time and the skill states.
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
   (sent at `Character.cpp:7613` and `CharTrade.cpp:2117, 2122`; read at `NetIF.cpp:139`) and from the item-mall buy
   reply (`PacketCmd_SC.cpp:2754`).
-- The kitbag sync type is always INIT here and is dropped. The kitbag gaps are under
+- The kitbag sync type is always INIT here. The kitbag gaps are under
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30).
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.

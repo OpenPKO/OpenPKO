@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Skills;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
@@ -13,6 +14,7 @@ using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Contracts;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Features.Inventory.Bag;
 
@@ -68,6 +70,10 @@ public partial class InventoryWindow : WindowFrame
 
     private ItemTable _itemTable = null!;
 
+    private SkillTable _skillTable = null!;
+
+    private SkillBag _skillBag = null!;
+
     private ItemTooltipMapper _itemTooltipMapper = null!;
 
     private Localizer _localizer = null!;
@@ -96,11 +102,7 @@ public partial class InventoryWindow : WindowFrame
 
     private ItemCell? _draggedCell;
 
-    private int? _draggedBagSlot;
-
-    private EquipmentSlot? _draggedEquipmentSlot;
-
-    private int? _draggedTemporaryBagSlot;
+    private DragPayload? _draggedPayload;
 
     private Action<int>? _confirmQuantity;
 
@@ -310,10 +312,12 @@ public partial class InventoryWindow : WindowFrame
         }
     }
 
-    public void Setup(ItemTable itemTable, ItemTooltipMapper itemTooltipMapper, TextureCache textureCache,
-        Localizer localizer)
+    public void Setup(ItemTable itemTable, SkillTable skillTable, SkillBag skillBag,
+        ItemTooltipMapper itemTooltipMapper, TextureCache textureCache, Localizer localizer)
     {
         _itemTable = itemTable;
+        _skillTable = skillTable;
+        _skillBag = skillBag;
         _itemTooltipMapper = itemTooltipMapper;
         _localizer = localizer;
 
@@ -434,7 +438,9 @@ public partial class InventoryWindow : WindowFrame
 
         for (var index = 0; index < _bagCells.Count; index++)
         {
-            _bagCells[index].ShowCooldown(_bag[index] is { } item ? _inventory.CooldownLeftOf(item.ItemId, now) : 0f);
+            _bagCells[index].ShowCooldown(_bag[index] is { } instance && FindItem(instance.ItemId) is { } item
+                ? _inventory.CooldownLeftOf(item, _skillBag.CooldownClock, now)
+                : 0f);
         }
     }
 
@@ -514,7 +520,8 @@ public partial class InventoryWindow : WindowFrame
 
     private void ShowEquipmentDropHints()
     {
-        var isEquipmentDrag = _draggedBagSlot is { } source && FittingSlotsAt(source).Count > 0;
+        var isEquipmentDrag = _draggedPayload is { Source: DragSource.Bag } payload
+                              && FittingSlotsAt(payload.Slot).Count > 0;
 
         ShowDropHints(_leftColumnCells, _equipmentLayout.LeftColumn, isEquipmentDrag);
         ShowDropHints(_rightColumnCells, _equipmentLayout.RightColumn, isEquipmentDrag);
@@ -525,17 +532,17 @@ public partial class InventoryWindow : WindowFrame
     {
         for (var index = 0; index < cells.Count; index++)
         {
-            var isFitting = isEquipmentDrag && index < slots.Count && CanEquipDraggedItem(slots[index]);
+            var isFitting = isEquipmentDrag && index < slots.Count && CanEquipItem(_draggedPayload, slots[index]);
 
             cells[index].ShowDropRing(isFitting);
             cells[index].ShowFaded(isEquipmentDrag && !isFitting);
         }
     }
 
-    private bool CanEquipDraggedItem(EquipmentSlot? slot)
+    private bool CanEquipItem(DragPayload? payload, EquipmentSlot? slot)
     {
-        return slot is { } target && _draggedBagSlot is { } source && _inventory != null
-               && _inventory.CanEquipBagItem(source, target, _itemTable);
+        return slot is { } target && payload is { Source: DragSource.Bag } && _inventory != null
+               && _inventory.CanEquipBagItem(payload.Slot, target, _itemTable);
     }
 
     private static void ShowSlotIcons(List<ItemCell> cells, IReadOnlyList<EquipmentSlot> slots)
@@ -593,8 +600,8 @@ public partial class InventoryWindow : WindowFrame
 
             _bagCells[index].SetDragForwarding(
                 Callable.From<Vector2, Variant>(_ => DragBagItem(slot)),
-                Callable.From<Vector2, Variant, bool>((_, _) => CanDropOnBagSlot(slot)),
-                Callable.From<Vector2, Variant>((_, _) => DropOnBagSlot(slot)));
+                Callable.From<Vector2, Variant, bool>((_, data) => CanDropOnBagSlot(DragPayload.From(data), slot)),
+                Callable.From<Vector2, Variant>((_, data) => DropOnBagSlot(DragPayload.From(data), slot)));
             _bagCells[index].GuiInput += received => ClickBagItem(slot, received);
         }
     }
@@ -628,8 +635,8 @@ public partial class InventoryWindow : WindowFrame
 
             cell.SetDragForwarding(
                 Callable.From<Vector2, Variant>(_ => DragEquippedItem(cell, SlotAt())),
-                Callable.From<Vector2, Variant, bool>((_, _) => CanEquipDraggedItem(SlotAt())),
-                Callable.From<Vector2, Variant>((_, _) => DropOnEquipmentSlot(SlotAt())));
+                Callable.From<Vector2, Variant, bool>((_, data) => CanEquipItem(DragPayload.From(data), SlotAt())),
+                Callable.From<Vector2, Variant>((_, data) => DropOnEquipmentSlot(DragPayload.From(data), SlotAt())));
             cell.GuiInput += received => ClickEquippedItem(cell, SlotAt(), received);
         }
     }
@@ -641,12 +648,12 @@ public partial class InventoryWindow : WindowFrame
             return default;
         }
 
-        StartItemDrag(_bagCells[slot]);
-        _draggedBagSlot = slot;
+        var payload = StartItemDrag(_bagCells[slot], DragSource.Bag, slot);
+
         ShowFittingTab(slot);
         ShowEquipmentDropHints();
 
-        return slot;
+        return payload;
     }
 
     private Variant DragTemporaryBagItem(int slot)
@@ -656,10 +663,7 @@ public partial class InventoryWindow : WindowFrame
             return default;
         }
 
-        StartItemDrag(_temporaryBagCells[slot]);
-        _draggedTemporaryBagSlot = slot;
-
-        return slot;
+        return StartItemDrag(_temporaryBagCells[slot], DragSource.TemporaryBag, slot);
     }
 
     private Variant DragEquippedItem(ItemCell cell, EquipmentSlot? slot)
@@ -669,26 +673,24 @@ public partial class InventoryWindow : WindowFrame
             return default;
         }
 
-        StartItemDrag(cell);
-        _draggedEquipmentSlot = equipped;
-
-        return (int)equipped;
+        return StartItemDrag(cell, DragSource.Equipment, (int)equipped);
     }
 
-    private void StartItemDrag(ItemCell cell)
+    private DragPayload StartItemDrag(ItemCell cell, DragSource source, int slot)
     {
-        cell.SetDragPreview(cell.BuildDragPreview());
+        cell.SetDragPreview(new DragIcon(cell.Icon));
         cell.ShowDragged(true);
         _draggedCell = cell;
+        _draggedPayload = new DragPayload { Source = source, Slot = slot };
+
+        return _draggedPayload;
     }
 
     private void EndItemDrag()
     {
         _draggedCell?.ShowDragged(false);
         _draggedCell = null;
-        _draggedBagSlot = null;
-        _draggedEquipmentSlot = null;
-        _draggedTemporaryBagSlot = null;
+        _draggedPayload = null;
 
         ShowEquipmentDropHints();
     }
@@ -763,8 +765,8 @@ public partial class InventoryWindow : WindowFrame
             return;
         }
 
-        MenuUseButton.Visible = FindItem(instance.ItemId) is { } item && CharacterInventory.IsUsable(item);
-        MenuUseButton.Disabled = !_inventory.CanUseBagItem(slot, _itemTable, DateTime.UtcNow);
+        MenuUseButton.Visible = FindItem(instance.ItemId) is { } item && CharacterInventory.IsUsable(item, _skillTable);
+        MenuUseButton.Disabled = !_inventory.CanUseBagItem(slot, _itemTable, _skillTable, _skillBag.CooldownClock, DateTime.UtcNow);
         MenuEquipButton.Visible = FittingSlotsAt(slot).Count > 0;
         MenuEquipButton.Disabled = !_inventory.CanEquipBagItem(slot, _itemTable);
         MenuDeleteButton.Disabled = !_inventory.CanDeleteBagItem(slot, _itemTable);
@@ -807,9 +809,10 @@ public partial class InventoryWindow : WindowFrame
     {
         var viewport = GetViewport();
 
-        if (_draggedBagSlot is { } slot && !viewport.GuiIsDragSuccessful() && viewport.GuiGetHoveredControl() == null)
+        if (_draggedPayload is { Source: DragSource.Bag } payload && !viewport.GuiIsDragSuccessful()
+            && viewport.GuiGetHoveredControl() == null)
         {
-            ConfirmThrow(slot);
+            ConfirmThrow(payload.Slot);
         }
     }
 
@@ -851,11 +854,11 @@ public partial class InventoryWindow : WindowFrame
         ConfirmPopup.Open(title, question, confirmText, true);
     }
 
-    private void DropOnEquipmentSlot(EquipmentSlot? slot)
+    private void DropOnEquipmentSlot(DragPayload? payload, EquipmentSlot? slot)
     {
-        if (slot is { } target && _draggedBagSlot is { } source)
+        if (slot is { } target && payload is { Source: DragSource.Bag })
         {
-            EmitSignal(SignalName.BagItemEquipToSlotRequested, source, (int)target);
+            EmitSignal(SignalName.BagItemEquipToSlotRequested, payload.Slot, (int)target);
         }
     }
 
@@ -863,7 +866,7 @@ public partial class InventoryWindow : WindowFrame
     {
         var target = _hoveredCell != null ? _bagCells.IndexOf(_hoveredCell) : -1;
 
-        DropRing.Visible = target >= 0 && CanDropOnBagSlot(target);
+        DropRing.Visible = target >= 0 && CanDropOnBagSlot(_draggedPayload, target);
 
         if (DropRing.Visible)
         {
@@ -872,47 +875,43 @@ public partial class InventoryWindow : WindowFrame
         }
     }
 
-    private bool CanDropOnBagSlot(int slot)
+    private bool CanDropOnBagSlot(DragPayload? payload, int slot)
     {
-        if (_inventory == null)
+        if (_inventory == null || payload == null)
         {
             return false;
         }
 
-        if (_draggedEquipmentSlot is { } equipped)
+        return payload.Source switch
         {
-            return _inventory.CanUnequipItem(equipped, slot);
-        }
-
-        if (_draggedTemporaryBagSlot is { } temporarySource)
-        {
-            return _inventory.CanTakeTemporaryBagItem(temporarySource, slot, _itemTable);
-        }
-
-        return _draggedBagSlot is { } source && _inventory.CanMoveBagItem(source, slot);
+            DragSource.Equipment => _inventory.CanUnequipItem((EquipmentSlot)payload.Slot, slot),
+            DragSource.TemporaryBag => _inventory.CanTakeTemporaryBagItem(payload.Slot, slot, _itemTable),
+            DragSource.Bag => _inventory.CanMoveBagItem(payload.Slot, slot),
+            _ => false,
+        };
     }
 
-    private void DropOnBagSlot(int slot)
+    private void DropOnBagSlot(DragPayload? payload, int slot)
     {
-        if (_draggedEquipmentSlot is { } equipped)
+        switch (payload?.Source)
         {
-            EmitSignal(SignalName.ItemUnequipRequested, (int)equipped, slot);
+            case DragSource.Equipment:
+                EmitSignal(SignalName.ItemUnequipRequested, payload.Slot, slot);
 
-            return;
+                break;
+            case DragSource.TemporaryBag:
+                DropTemporaryBagItemOnBagSlot(payload.Slot, slot);
+
+                break;
+            case DragSource.Bag:
+                DropBagItemOnBagSlot(payload.Slot, slot);
+
+                break;
         }
+    }
 
-        if (_draggedTemporaryBagSlot is { } temporarySource)
-        {
-            DropTemporaryBagItemOnBagSlot(temporarySource, slot);
-
-            return;
-        }
-
-        if (_draggedBagSlot is not { } source)
-        {
-            return;
-        }
-
+    private void DropBagItemOnBagSlot(int source, int slot)
+    {
         if (Input.IsKeyPressed(Key.Shift) && _inventory is { } inventory && inventory.CanSplitBagItem(source, slot)
             && inventory.Bag[source] is { } stack)
         {

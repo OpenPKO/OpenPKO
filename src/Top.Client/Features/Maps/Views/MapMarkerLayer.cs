@@ -212,12 +212,12 @@ public partial class MapMarkerLayer : Control
 
     private void DrawDiamond(Vector2 position, float halfSize, Color color)
     {
-        var reach = halfSize * Mathf.Sqrt2;
+        var cornerDistance = halfSize * Mathf.Sqrt2;
 
-        _diamond[0] = position + new Vector2(0f, -reach);
-        _diamond[1] = position + new Vector2(reach, 0f);
-        _diamond[2] = position + new Vector2(0f, reach);
-        _diamond[3] = position + new Vector2(-reach, 0f);
+        _diamond[0] = position + new Vector2(0f, -cornerDistance);
+        _diamond[1] = position + new Vector2(cornerDistance, 0f);
+        _diamond[2] = position + new Vector2(0f, cornerDistance);
+        _diamond[3] = position + new Vector2(-cornerDistance, 0f);
 
         DrawColoredPolygon(_diamond, color);
 

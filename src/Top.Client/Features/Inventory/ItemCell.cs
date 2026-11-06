@@ -1,14 +1,13 @@
 using System.Globalization;
 using Godot;
 using Top.Client.Rendering.Textures;
+using Top.Client.UI;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Inventory;
 
 public partial class ItemCell : Panel
 {
-    private const float DragPreviewAlpha = 0.85f;
-
     private static readonly Vector2 OverlayLineAcross = new Vector2(1f, 1f).Normalized();
 
     private static readonly Vector2 OverlayLineAlong = new Vector2(1f, -1f).Normalized();
@@ -22,8 +21,6 @@ public partial class ItemCell : Panel
     private bool _isBlocked;
 
     private bool _isLocked;
-
-    private float _cooldownLeft;
 
     private bool _isDragged;
 
@@ -43,7 +40,7 @@ public partial class ItemCell : Panel
 
     [Export] public TextureRect Icon { get; set; } = null!;
 
-    [Export] public Control CooldownFill { get; set; } = null!;
+    [Export] public CooldownFill CooldownFill { get; set; } = null!;
 
     [Export] public Label Count { get; set; } = null!;
 
@@ -73,25 +70,6 @@ public partial class ItemCell : Panel
         SlotIcon.Visible = item == null;
 
         UpdateIcon(item?.IconPath, isDisabled && item != null);
-    }
-
-    public Control BuildDragPreview()
-    {
-        var preview = new Control();
-        var icon = new TextureRect
-        {
-            Texture = Icon.Texture,
-            Size = Icon.Size,
-            Position = -Icon.Size / 2f,
-            ExpandMode = Icon.ExpandMode,
-            StretchMode = Icon.StretchMode,
-            TextureFilter = Icon.TextureFilter,
-            Modulate = new Color(Colors.White, DragPreviewAlpha),
-        };
-
-        preview.AddChild(icon);
-
-        return preview;
     }
 
     public void ShowMark(int? rarity, Color? gemColor)
@@ -132,16 +110,7 @@ public partial class ItemCell : Panel
 
     public void ShowCooldown(float cooldownLeft)
     {
-        if (cooldownLeft == _cooldownLeft)
-        {
-            return;
-        }
-
-        var inset = -CooldownFill.OffsetBottom;
-
-        _cooldownLeft = cooldownLeft;
-        CooldownFill.Visible = cooldownLeft > 0f;
-        CooldownFill.OffsetTop = -inset - ((Size.Y - (2f * inset)) * cooldownLeft);
+        CooldownFill.SetCooldown(cooldownLeft);
     }
 
     public void SetBlocked(bool isBlocked)
@@ -186,14 +155,14 @@ public partial class ItemCell : Panel
         var color = GetThemeColor(ItemCellStyle.BlockedOverlayColorName);
         var width = GetThemeConstant(ItemCellStyle.BlockedOverlayLineWidthName);
         var period = GetThemeConstant(ItemCellStyle.BlockedOverlayLinePeriodName);
-        var reach = (Size.X + Size.Y) / Mathf.Sqrt2;
-        var start = Size / 2f - OverlayLineAcross * (reach / 2f);
+        var lineLength = (Size.X + Size.Y) / Mathf.Sqrt2;
+        var start = Size / 2f - OverlayLineAcross * (lineLength / 2f);
 
-        for (var offset = width / 2f; offset < reach; offset += period)
+        for (var offset = width / 2f; offset < lineLength; offset += period)
         {
             var centre = start + OverlayLineAcross * offset;
 
-            DrawLine(centre - OverlayLineAlong * reach, centre + OverlayLineAlong * reach, color, width, true);
+            DrawLine(centre - OverlayLineAlong * lineLength, centre + OverlayLineAlong * lineLength, color, width, true);
         }
     }
 
@@ -247,21 +216,6 @@ public partial class ItemCell : Panel
         return style;
     }
 
-    private static Texture2D ToGreyscale(Texture2D texture)
-    {
-        var image = texture.GetImage();
-
-        if (image.IsCompressed())
-        {
-            image.Decompress();
-        }
-
-        image.Convert(Image.Format.La8);
-        image.Convert(Image.Format.Rgba8);
-
-        return ImageTexture.CreateFromImage(image);
-    }
-
     private async void UpdateIcon(string? iconPath, bool isDisabled)
     {
         if (iconPath == _iconPath && isDisabled == _isDisabled)
@@ -284,7 +238,7 @@ public partial class ItemCell : Panel
 
         if (iconPath == _iconPath && isDisabled == _isDisabled && IsInstanceValid(this))
         {
-            Icon.Texture = isDisabled && texture != null ? ToGreyscale(texture) : texture;
+            Icon.Texture = isDisabled && texture != null ? GreyscaleTexture.Create(texture) : texture;
         }
     }
 

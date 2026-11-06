@@ -4,12 +4,12 @@ using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
 
-public class CharacterPicker(CharacterRegistry characterRegistry, uint mainCharacterId, float reach = 200f,
+public class CharacterPicker(CharacterRegistry characterRegistry, uint mainCharacterId, float rayLength = 200f,
     float minimumRadius = 0.4f, float margin = 0.4f)
 {
     public Character? Pick(PickRay ray)
     {
-        return BoundsPicker.PickNearest(ray, reach, characterRegistry.Characters, MeasureBounds, MeasureDanger);
+        return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters, MeasureBounds, MeasureDanger);
     }
 
     private static int MeasureDanger(Character character)

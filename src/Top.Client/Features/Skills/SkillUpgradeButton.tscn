@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="SkillUpgradeButton" type="Button"]
+custom_minimum_size = Vector2(24, 24)
+focus_mode = 0
+theme_type_variation = &"SkillUpgradeButton"
+text = "+"

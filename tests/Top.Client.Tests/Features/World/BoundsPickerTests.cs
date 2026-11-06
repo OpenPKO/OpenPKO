@@ -10,7 +10,7 @@ public class BoundsPickerTests
 
     private const int NpcPriority = 2;
 
-    private const float Reach = 100f;
+    private const float RayLength = 100f;
 
     private static readonly PickRay Ray = new(Vector3.Zero, Vector3.Back);
 
@@ -47,12 +47,12 @@ public class BoundsPickerTests
         var npc = new Candidate(5f, NpcPriority);
         var monster = new Candidate(10f, MonsterPriority);
 
-        Assert.That(BoundsPicker.PickNearest(Ray, Reach, [npc, monster], MeasureBounds), Is.SameAs(npc));
+        Assert.That(BoundsPicker.PickNearest(Ray, RayLength, [npc, monster], MeasureBounds), Is.SameAs(npc));
     }
 
     private static Candidate? Pick(params Candidate[] candidates)
     {
-        return BoundsPicker.PickNearest(Ray, Reach, candidates, MeasureBounds, candidate => candidate.Priority);
+        return BoundsPicker.PickNearest(Ray, RayLength, candidates, MeasureBounds, candidate => candidate.Priority);
     }
 
     private static Aabb? MeasureBounds(Candidate candidate)

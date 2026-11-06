@@ -251,7 +251,7 @@ namespace Top.Conversion.Tests
         }
 
         [Test]
-        public void Builder_warnings_reach_the_log()
+        public void Builder_warnings_go_to_the_log()
         {
             var obj = MakeTexturedObject("1.BMP");
             obj.Materials[0].Stages =

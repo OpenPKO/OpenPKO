@@ -58,7 +58,10 @@ namespace Top.Client.LegacyBridge.Inventory
 
             return new BagSync(
                 kitbag.IsInit ? kitbag.Capacity : (int?)null,
-                kitbag.Slots.Select(slot => new BagSlot(slot.GridId, ToBagItem(slot.Content))).ToArray());
+                kitbag.Slots.Select(slot => new BagSlot(slot.GridId, ToBagItem(slot.Content))).ToArray())
+            {
+                Type = (BagSyncType)kitbag.Type,
+            };
         }
 
         internal static BagItem? ToBagItem(ItemGrid grid)

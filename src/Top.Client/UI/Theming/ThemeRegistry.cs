@@ -457,6 +457,38 @@ public static class ThemeRegistry
         "world.bar.border",
         "Dark edge around the bars of a nameplate, the plate under its health bar and the shadow of the team leader crown.");
 
+    public static readonly ColorKey GroundMarkHarmful = new(
+        "ground-mark.harmful",
+        "Red of a mark on the ground for a harmful skill: the attack sign ring for a harmful skill or the default skill, and the area marker of a harmful area skill.");
+
+    public static readonly ColorKey GroundMarkHelpful = new(
+        "ground-mark.helpful",
+        "Blue of a mark on the ground for a helpful skill: the area marker of a helpful area skill. Lighter than ground-mark.helpful.strong, so that the edge shows on dark ground.");
+
+    public static readonly ColorKey GroundMarkHelpfulStrong = new(
+        "ground-mark.helpful.strong",
+        "Strong blue of a mark on the ground for a helpful skill: the attack sign ring for a helpful skill.");
+
+    public static readonly ColorKey AttackSignRingHarmful = new(
+        "attack-sign.ring.harmful",
+        "Ring on the ground under a character after a click with a harmful skill or the default skill on it.");
+
+    public static readonly ColorKey AttackSignRingHelpful = new(
+        "attack-sign.ring.helpful",
+        "Ring on the ground under a character after a click with a helpful skill on it.");
+
+    public static readonly ColorKey SkillRangeIndicatorEdge = new(
+        "skill-range-indicator.edge",
+        "Thin ring on the ground around the character at the attack range of the armed skill.");
+
+    public static readonly ColorKey SkillRangeIndicatorFill = new(
+        "skill-range-indicator.fill",
+        "Light fill on the ground inside the skill range indicator.");
+
+    public static readonly ColorKey SkillRangeIndicatorWalkLine = new(
+        "skill-range-indicator.walk-line",
+        "Dashed line on the ground from the character to the stop point, and the small ring at the stop point, while the pointer or its target is out of the attack range of the armed skill.");
+
     public static readonly ColorKey HealthHigh = new(
         "data.health.high",
         "Health bar at more than half health on the HUD and on a nameplate.");
@@ -715,11 +747,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemCellBackground = new(
         "item-cell.background",
-        "Background of an item cell in the inventory.");
+        "Background of an item cell in the inventory and of a skill icon cell in the skill window.");
 
     public static readonly ColorKey ItemCellBorder = new(
         "item-cell.border",
-        "Border of an item cell in the inventory.");
+        "Border of an item cell in the inventory, and the border over the skill art of a skill icon cell.");
 
     public static readonly ColorKey ItemCellSlotIcon = new(
         "item-cell.slot-icon",
@@ -731,23 +763,51 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemCellCooldownBackground = new(
         "item-cell.cooldown.background",
-        "Layer that rises over an item cell while the item cannot be used again.");
+        "Layer over an item cell, a skill icon cell or a slot of the hotbar while the item or the skill cannot be used again.");
 
     public static readonly ColorKey ItemCellCountText = new(
         "item-cell.count.text",
-        "Stack count in the corner of an item cell.");
+        "Stack count in the corner of an item cell and of an item slot of the hotbar.");
 
     public static readonly ColorKey ItemCellCountShadowColor = new(
         "item-cell.count.shadow",
-        "Color of the shadow under the stack count of an item cell.");
+        "Color of the shadow under the stack count of an item cell and of an item slot of the hotbar, and under the key of a slot of the hotbar.");
 
     public static readonly ColorKey ItemCellTintFaded = new(
         "item-cell.tint.faded",
-        "Tint over the icon of a dragged item in its cell, and over the cells that cannot take the dragged item. White with alpha fades them.");
+        "Tint over the icon of a dragged item in its cell, over the cells that cannot take the dragged item, and over the icon of a skill dragged from the skill window. White with alpha fades them.");
 
     public static readonly ColorKey ItemCellIconDisabled = new(
         "item-cell.icon.disabled",
-        "Tint over the grey icon of an item that does not work: its time limit has ended, or the server marks it not valid, for example at durability 0 or fairy stamina 0.");
+        "Tint over the grey icon of an item that does not work: its time limit has ended, or the server marks it not valid, for example at durability 0 or fairy stamina 0. Also the tint over the grey art of an inactive skill in a skill icon cell and in a slot of the hotbar.");
+
+    public static readonly ColorKey HotbarSlotCellBackground = new(
+        "hotbar-slot-cell.background",
+        "Dark fill of a slot of the hotbar, also of an empty slot, and of the page sign of the main bar.");
+
+    public static readonly ColorKey HotbarSlotCellBorder = new(
+        "hotbar-slot-cell.border",
+        "Edge of a slot of the hotbar and of the page sign of the main bar.");
+
+    public static readonly ColorKey HotbarSlotCellKeyBackground = new(
+        "hotbar-slot-cell.key.background",
+        "Plate under the key in the upper left corner of a slot of the hotbar.");
+
+    public static readonly ColorKey HotbarSlotCellBorderArmed = new(
+        "hotbar-slot-cell.border.armed",
+        "Edge of the slot of the hotbar whose skill is armed.");
+
+    public static readonly ColorKey HotbarSlotCellGlowArmed = new(
+        "hotbar-slot-cell.glow.armed",
+        "Glow around the slot of the hotbar whose skill is armed.");
+
+    public static readonly ColorKey HotbarSlotCellHighlightArmed = new(
+        "hotbar-slot-cell.highlight.armed",
+        "Light added to the art of the slot of the hotbar whose skill is armed: the slot multiplies each color channel of the art by 1 plus the channel of this color. Black adds no light.");
+
+    public static readonly ColorKey HotbarSlotCellTintLowMana = new(
+        "hotbar-slot-cell.tint.low-mana",
+        "Tint over the skill art of a slot of the hotbar when the skill costs more mana than the character has.");
 
     public static readonly ColorKey ItemTooltipBackground = new(
         "item-tooltip.background",
@@ -783,7 +843,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipTextError = new(
         "item-tooltip.text.error",
-        "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item and the Can't chips.");
+        "Error text in an item tooltip, for example a requirement that the character does not meet, an expired item, the Can't chips and the category line of a skill tooltip in the wrong form.");
 
     public static readonly ColorKey ItemTooltipTextSuccess = new(
         "item-tooltip.text.success",
@@ -1009,6 +1069,22 @@ public static class ThemeRegistry
         "map-marker.npc.generic",
         "Dot in the centre of the icon of an NPC that the client does not have, on the big map.");
 
+    public static readonly ColorKey AreaMarkerEdgeHarmful = new(
+        "area-marker.edge.harmful",
+        "Edge of the area marker on the ground under the pointer, while a harmful area skill is armed.");
+
+    public static readonly ColorKey AreaMarkerFillHarmful = new(
+        "area-marker.fill.harmful",
+        "Fill of the area marker on the ground under the pointer, while a harmful area skill is armed.");
+
+    public static readonly ColorKey AreaMarkerEdgeHelpful = new(
+        "area-marker.edge.helpful",
+        "Edge of the area marker on the ground under the pointer, while a helpful area skill is armed.");
+
+    public static readonly ColorKey AreaMarkerFillHelpful = new(
+        "area-marker.fill.helpful",
+        "Fill of the area marker on the ground under the pointer, while a helpful area skill is armed.");
+
     public static readonly ColorKey ToastBackground = new(
         "toast.background",
         "Background of a toast, the short message at the top of the screen.");
@@ -1063,7 +1139,7 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey ItemCellRadius = new(
         "radius.item-cell",
-        "Corner radius of item cells and of the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
+        "Corner radius of item cells, skill icon cells, the slots of the hotbar and their key plates, the page sign of the main bar and the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
 
     public static readonly ShapeKey ItemTooltipRadius = new(
         "radius.item-tooltip",
@@ -1228,7 +1304,7 @@ public static class ThemeRegistry
 
     public static readonly ShadowKey ItemCellCountShadow = new(
         "shadow.item-cell.count",
-        "Offset and outline size of the shadow under the stack count of an item cell, in pixels.");
+        "Offset and outline size of the shadow under the stack count of an item cell and of an item slot of the hotbar, and under the key of a slot of the hotbar, in pixels.");
 
     public static readonly IReadOnlyList<ThemeKey> All =
     [
@@ -1261,6 +1337,7 @@ public static class ThemeRegistry
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
         SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldTextTeam, WorldTextNpc, WorldTextOutline, WorldBarBackground, WorldBarBorder,
+        GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
         HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
@@ -1276,6 +1353,8 @@ public static class ThemeRegistry
         LaunchListThumbnailBackground,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled,
+        HotbarSlotCellBackground, HotbarSlotCellBorder, HotbarSlotCellKeyBackground, HotbarSlotCellBorderArmed,
+        HotbarSlotCellGlowArmed, HotbarSlotCellHighlightArmed, HotbarSlotCellTintLowMana,
         ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
         ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,
@@ -1291,6 +1370,7 @@ public static class ThemeRegistry
         LoadingTextZone, ZoneBannerBackground, MinimapHalo, MapWater, MapMarkerPlayer, MapMarkerOutline,
         MapMarkerParty, MapMarkerOtherPlayer, MapMarkerMonster, MapMarkerPet, MapMarkerResource, MapMarkerSideSame,
         MapMarkerSideEnemy, MapMarkerWalkTarget, MapMarkerQuest, MapMarkerNpcBackground, MapMarkerNpcRing, MapMarkerNpcGeneric,
+        AreaMarkerEdgeHarmful, AreaMarkerFillHarmful, AreaMarkerEdgeHelpful, AreaMarkerFillHelpful,
         ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
         Body, Mono, Caps, Display,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,

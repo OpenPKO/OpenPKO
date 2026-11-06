@@ -67,6 +67,7 @@ namespace Top.Conversion.Pipeline
         private static IReadOnlyList<ITableUnit> CreateUnits(ConversionSettings settings, ClientTables tables)
         {
             var projectiles = new ProjectileTableUnit(tables, settings.Source);
+            var icons = new IconWriter(settings);
 
             return
             [
@@ -82,7 +83,7 @@ namespace Top.Conversion.Pipeline
                 new SceneEventTableUnit(tables),
                 new CharacterTableUnit(tables),
                 new JobTableUnit(),
-                new ItemTableUnit(tables),
+                new ItemTableUnit(tables, icons),
                 new ItemTypeTableUnit(),
                 new ItemPrefixTableUnit(tables),
                 new GemTableUnit(tables),
@@ -93,8 +94,9 @@ namespace Top.Conversion.Pipeline
                 new RefineEffectTableUnit(tables, settings),
                 projectiles,
                 new ProjectileGroupTableUnit(tables, projectiles),
-                new SkillTableUnit(tables),
-                new SkillStateTableUnit(tables)
+                new SkillTableUnit(tables, icons),
+                new SkillStateTableUnit(tables),
+                new FairySkillTableUnit(tables)
             ];
         }
     }

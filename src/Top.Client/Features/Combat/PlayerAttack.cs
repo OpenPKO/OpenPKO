@@ -4,9 +4,11 @@ using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Skills;
 using Top.Client.Messages;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Skills;
 using Top.Logging;
 
@@ -20,23 +22,47 @@ public partial class PlayerAttack : Node
 
     private readonly List<IDisposable> _subscriptions = [];
 
+    private readonly SkillRepeat _skillRepeat = new();
+
     private PredictedMotion? _predictedMotion;
 
     private SkillTable _skillTable = null!;
+
+    private int? _lastFightId;
+
+    private int? _unansweredCastSkillId;
+
+    private SkillBag _skillBag = null!;
+
+    private CastCheck _castCheck = null!;
 
     private AttackSendGuard? _sendGuard;
 
     private bool _isSendDue;
 
+    private bool _isCasting;
+
+    private bool _resumesAttack;
+
+    private Character? _repeatTarget;
+
+    private Vector2? _repeatPoint;
+
     [Export] public double SendInterval { get; set; } = 0.3;
 
     [Export] public int MaximumSendsWithoutFight { get; set; } = 3;
 
+    [Export] public double RepeatInterval { get; set; } = 0.5;
+
     public event Action? TargetChanged;
+
+    public event Action<LocalizedText>? CastRefused;
 
     public Character? Target { get; private set; }
 
     public int DefaultSkillId { get; set; }
+
+    public ArmedSkill ArmedSkill { get; } = new();
 
     public override void _Ready()
     {
@@ -51,16 +77,20 @@ public partial class PlayerAttack : Node
         }
     }
 
-    public void Setup(IServerConnection connection, PredictedMotion predictedMotion, SkillTable skillTable)
+    public void Setup(IServerConnection connection, PredictedMotion predictedMotion, SkillTable skillTable,
+        SkillBag skillBag, CastCheck castCheck)
     {
         Release();
 
         _predictedMotion = predictedMotion;
         _skillTable = skillTable;
+        _skillBag = skillBag;
+        _castCheck = castCheck;
 
         _subscriptions.Add(connection.Subscribe<CharacterCastEvent>(FollowFight));
         _subscriptions.Add(connection.Subscribe<ActionFailedEvent>(FollowFailedAction));
         predictedMotion.AttackWalkEnded += FollowWalkEnd;
+        predictedMotion.Character.Attack.SwingStarted += StartCooldown;
 
         SetProcess(true);
     }
@@ -68,6 +98,10 @@ public partial class PlayerAttack : Node
     public void Release()
     {
         End();
+        ArmedSkill.Cancel();
+        _skillRepeat.Stop();
+        _unansweredCastSkillId = null;
+        _lastFightId = null;
 
         foreach (var subscription in _subscriptions)
         {
@@ -79,6 +113,7 @@ public partial class PlayerAttack : Node
         if (_predictedMotion is { } predictedMotion)
         {
             predictedMotion.AttackWalkEnded -= FollowWalkEnd;
+            predictedMotion.Character.Attack.SwingStarted -= StartCooldown;
         }
 
         _predictedMotion = null;
@@ -92,30 +127,121 @@ public partial class PlayerAttack : Node
                && _predictedMotion?.Character is { IsBoat: false, IsDead: false };
     }
 
+    public bool CanTarget([NotNullWhen(true)] Character? character)
+    {
+        return character != null && _predictedMotion?.Character is { IsBoat: false, IsDead: false } caster
+                                 && ArmedSkill.CanCastOn(caster.State, character.State);
+    }
+
+    public bool CanCast([NotNullWhen(true)] Character? character)
+    {
+        return CanTarget(character)
+               && CastCheck.CheckTarget(ArmedSkill.Skill!, _predictedMotion!.Character.State, character.State) == null;
+    }
+
+    public bool CheckCast(Character? target)
+    {
+        var skill = ArmedSkill.Skill!;
+        var caster = _predictedMotion!.Character.State;
+
+        return Report(_castCheck.CheckUse(skill, caster)
+                      ?? (target != null ? CastCheck.CheckTarget(skill, caster, target.State) : null));
+    }
+
+    public CastArea FindArea(SkillEntry skill)
+    {
+        return _skillBag.Find(skill.Id)?.Area ?? CastArea.None;
+    }
+
     public void Start(Character target)
     {
-        if ((target == Target && !_predictedMotion!.Character.Attack.IsFinishing) || !CanAttack(target))
+        if (!CanAttack(target))
         {
             return;
         }
 
-        if (!_skillTable.TryGetById(DefaultSkillId, out var skill))
+        if (target == Target && _isCasting)
         {
-            Log.Warning($"the attack on {target.State.Name} did not start, because the skill table has no default "
-                        + $"skill {DefaultSkillId}");
+            _resumesAttack = true;
+        }
+        else if (target != Target || _predictedMotion!.Character.Attack.IsFinishing)
+        {
+            StartDefaultAttack(target);
+        }
+    }
+
+    public void UseSkill(int skillId)
+    {
+        if (_predictedMotion?.Character is not { IsBoat: false, IsDead: false } caster
+            || !_skillTable.TryGetById(skillId, out var skill) || skill.Type == SkillType.Passive
+            || !Report(_castCheck.CheckUse(skill, caster.State)))
+        {
+            return;
+        }
+
+        if (ArmedSkill.IsAtOnce(skill))
+        {
+            Cast(skill, caster);
+        }
+        else
+        {
+            ArmedSkill.Arm(skill);
+        }
+    }
+
+    public void UseSkillItem(int skillId)
+    {
+        if (_predictedMotion?.Character is not { IsDead: false } caster
+            || !_skillTable.TryGetById(skillId, out var skill) || !Report(CastCheck.CheckForm(skill, caster.IsBoat)))
+        {
+            return;
+        }
+
+        // TODO: boat combat casts the boat skill of a skill item on a boat.
+        UseSkill(skillId);
+    }
+
+    public void Cast(SkillEntry skill, Character target, bool repeats = false)
+    {
+        ArmedSkill.Cancel();
+
+        if (skill.Id == DefaultSkillId)
+        {
+            Start(target);
 
             return;
         }
 
-        Target = target;
-        TargetChanged?.Invoke();
-        _predictedMotion!.Character.Attack.Start(skill, target);
-        _isSendDue = false;
-        _sendGuard = new AttackSendGuard(SendInterval, MaximumSendsWithoutFight, MeasureNow());
+        var resumesAttack = !repeats && target == Target && (!_isCasting || _resumesAttack);
 
-        Log.Info($"attack on {target.State.Name} ({target.State.WorldId}) with skill {skill.Id}");
+        Begin(target, skill, isCast: true);
+        _resumesAttack = resumesAttack;
 
-        _predictedMotion.MoveToAttack(target, skill.Id, MeasureRange(target, skill));
+        if (repeats)
+        {
+            StartRepeat(skill, target, null);
+        }
+    }
+
+    public void Cast(SkillEntry skill, Vector2 groundPoint, bool repeats = false)
+    {
+        if (_predictedMotion?.Character is not { IsBoat: false, IsDead: false } caster)
+        {
+            return;
+        }
+
+        ArmedSkill.Cancel();
+        Begin(caster, skill, isCast: true, groundPoint);
+
+        if (repeats)
+        {
+            StartRepeat(skill, caster, groundPoint);
+        }
+    }
+
+    public void StopRepeat()
+    {
+        _skillRepeat.Stop();
     }
 
     public void Stop()
@@ -125,12 +251,22 @@ public partial class PlayerAttack : Node
             return;
         }
 
+        if (_unansweredCastSkillId is { } skillId)
+        {
+            _skillBag.CooldownClock.Stop(skillId);
+        }
+
         End();
         _predictedMotion!.Stop();
     }
 
     public override void _Process(double delta)
     {
+        if (!_isCasting)
+        {
+            RepeatCast();
+        }
+
         if (Target is not { } target || _predictedMotion is not { Character: var character } predictedMotion)
         {
             return;
@@ -138,15 +274,15 @@ public partial class PlayerAttack : Node
 
         var attack = character.Attack;
 
-        if (!IsInstanceValid(target) || !target.IsInsideTree() || character.IsDead
-            || attack.Skill is not { } skill)
+        if (!IsInstanceValid(target) || !target.IsInsideTree() || character.IsDead)
         {
             End();
-
-            return;
         }
-
-        if (target.IsDead)
+        else if (attack.Skill is not { } skill)
+        {
+            EndCast(target);
+        }
+        else if (target.IsDead)
         {
             attack.Finish();
         }
@@ -154,10 +290,24 @@ public partial class PlayerAttack : Node
         {
             _isSendDue = false;
         }
+        else if (_isCasting)
+        {
+            attack.FinishAfterSwing();
+        }
         else if (!attack.IsFinishing && (!_isSendDue || !ContinueAttack(target, predictedMotion, skill)))
         {
             attack.Finish();
         }
+    }
+
+    private bool Report(CastRefusal? refusal)
+    {
+        if (refusal?.Text is { } text)
+        {
+            CastRefused?.Invoke(text);
+        }
+
+        return refusal == null;
     }
 
     private static double MeasureNow()
@@ -165,9 +315,121 @@ public partial class PlayerAttack : Node
         return Time.GetTicksMsec() / 1000.0;
     }
 
-    private float MeasureRange(Character target, SkillEntry skill)
+    private void StartDefaultAttack(Character target)
     {
-        return _predictedMotion!.Character.Entry.Size.Radius + target.Entry.Size.Radius + skill.Target.Distance;
+        if (!_skillTable.TryGetById(DefaultSkillId, out var skill))
+        {
+            Log.Warning($"the attack on {target.State.Name} did not start, because the skill table has no default "
+                        + $"skill {DefaultSkillId}");
+
+            return;
+        }
+
+        Begin(target, skill, isCast: false);
+    }
+
+    private void Begin(Character target, SkillEntry skill, bool isCast, Vector2? groundPoint = null)
+    {
+        var predictedMotion = _predictedMotion!;
+
+        Target = target;
+        TargetChanged?.Invoke();
+        _isCasting = isCast;
+        _resumesAttack = false;
+        _unansweredCastSkillId = isCast ? skill.Id : _unansweredCastSkillId;
+        predictedMotion.Character.Attack.Start(skill, groundPoint == null ? target : null, MeasureSkillTime(skill),
+            groundPoint);
+        _isSendDue = false;
+        _sendGuard = new AttackSendGuard(SendInterval, MaximumSendsWithoutFight, MeasureNow());
+        _skillRepeat.Delay(MeasureReadyTime(skill));
+
+        Log.Info($"{(isCast ? "cast" : "attack")} on {target.State.Name} ({target.State.WorldId}) with skill "
+                 + $"{skill.Id}");
+
+        if (ArmedSkill.FindCastKind(skill) == CastKind.CasterPosition)
+        {
+            predictedMotion.CastAtServerPosition(skill.Id);
+        }
+        else if (groundPoint is { } point)
+        {
+            predictedMotion.MoveToAttack(point, skill.Id, MeasureRange(null, skill));
+        }
+        else
+        {
+            predictedMotion.MoveToAttack(target, skill.Id, MeasureRange(target, skill));
+        }
+    }
+
+    private void StartRepeat(SkillEntry skill, Character target, Vector2? groundPoint)
+    {
+        _repeatTarget = target;
+        _repeatPoint = groundPoint;
+        _skillRepeat.Start(skill, RepeatInterval, MeasureNow());
+    }
+
+    private void RepeatCast()
+    {
+        if (_skillRepeat.Skill is not { } skill || _repeatTarget is not { } target
+            || _skillBag.CooldownClock.IsRunning(skill.Id, DateTime.UtcNow))
+        {
+            return;
+        }
+
+        if (_skillRepeat.TakeTurn(MeasureNow(), () => CanRepeatCast(skill, target)))
+        {
+            Begin(target, skill, isCast: true, _repeatPoint);
+        }
+    }
+
+    private bool CanRepeatCast(SkillEntry skill, Character target)
+    {
+        if (_predictedMotion is not { Character: { IsBoat: false, IsDead: false } caster } predictedMotion)
+        {
+            return false;
+        }
+
+        if (_castCheck.CheckUse(skill, caster.State) != null)
+        {
+            return false;
+        }
+
+        return _repeatPoint is { } point
+            ? predictedMotion.IsInRange(point, MeasureRange(null, skill))
+            : IsInstanceValid(target) && target.IsInsideTree()
+                                      && ArmedSkill.CanCastOn(skill, caster.State, target.State)
+                                      && CastCheck.CheckTarget(skill, caster.State, target.State) == null;
+    }
+
+    private void EndCast(Character target)
+    {
+        if (_isCasting && _resumesAttack && CanAttack(target))
+        {
+            _resumesAttack = false;
+
+            StartDefaultAttack(target);
+        }
+        else
+        {
+            End();
+        }
+    }
+
+    private TimeSpan? MeasureSkillTime(SkillEntry skill)
+    {
+        return skill.Cast.Cooldown != null && _castCheck.FindCooldown(skill) is { } cooldown
+            ? TimeSpan.FromSeconds(cooldown)
+            : null;
+    }
+
+    private double MeasureReadyTime(SkillEntry skill)
+    {
+        return MeasureNow() + (MeasureSkillTime(skill) ?? _predictedMotion!.Character.State.AttackTime).TotalSeconds;
+    }
+
+    private float MeasureRange(Character? target, SkillEntry skill)
+    {
+        return AttackRange.Measure(_predictedMotion!.Character.Entry.Size.Radius, skill.Target.Distance,
+            target?.Entry.Size.Radius ?? 0f);
     }
 
     private bool ContinueAttack(Character target, PredictedMotion predictedMotion, SkillEntry skill)
@@ -202,6 +464,13 @@ public partial class PlayerAttack : Node
             return;
         }
 
+        _skillBag.CooldownClock.FollowFight(cast.SkillId, cast.FightState);
+        StartServerCooldown(cast);
+
+        if (cast.SkillId == _unansweredCastSkillId)
+        {
+            _unansweredCastSkillId = null;
+        }
         predictedMotion.Character.Attack.ChangeFight(cast.FightId,
             cast.TargetPosition is { } targetPosition ? new Vector2(targetPosition.X, targetPosition.Y) : null);
 
@@ -221,6 +490,15 @@ public partial class PlayerAttack : Node
     private void FollowWalkEnd(MoveStates moveState)
     {
         _isSendDue = (moveState & ~SendAgainMoveStates) == 0;
+
+        if ((moveState & (MoveStates.InRange | MoveStates.Cancel)) != MoveStates.InRange)
+        {
+            FinishRefusedCast();
+        }
+        else if (_skillRepeat.Skill is { } skill)
+        {
+            _skillRepeat.Delay(MeasureReadyTime(skill));
+        }
     }
 
     private void FollowFailedAction(ActionFailedEvent failed)
@@ -228,6 +506,42 @@ public partial class PlayerAttack : Node
         if (failed.WorldId == _predictedMotion?.Character.State.WorldId)
         {
             _isSendDue = true;
+
+            FinishRefusedCast();
+        }
+    }
+
+    private void FinishRefusedCast()
+    {
+        if (_isCasting && _predictedMotion is { IsAttacking: false, Character.Attack: var attack })
+        {
+            attack.Finish();
+
+            if (attack.Skill is { } skill)
+            {
+                _skillBag.CooldownClock.Stop(skill.Id);
+            }
+        }
+    }
+
+    private void StartServerCooldown(CharacterCastEvent cast)
+    {
+        var isNewFight = cast.FightId != _lastFightId;
+
+        _lastFightId = cast.FightId;
+
+        if (isNewFight && (cast.FightState & FightStates.Off) == 0
+                       && _skillTable.TryGetById(cast.SkillId, out var skill))
+        {
+            StartCooldown(skill);
+        }
+    }
+
+    private void StartCooldown(SkillEntry skill)
+    {
+        if (_castCheck.FindCooldown(skill) is { } cooldown)
+        {
+            _skillBag.CooldownClock.Start(skill.Id, cooldown, DateTime.UtcNow);
         }
     }
 
@@ -237,6 +551,8 @@ public partial class PlayerAttack : Node
 
         Target = null;
         _isSendDue = false;
+        _isCasting = false;
+        _resumesAttack = false;
 
         if (hadTarget)
         {

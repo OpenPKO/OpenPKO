@@ -51,6 +51,8 @@ public static class ItemTooltipStyle
 
     public static readonly StringName TypeLine = "ItemTooltipTypeLine";
 
+    public static readonly StringName UnmetRequirementTypeLine = "UnmetRequirementItemTooltipTypeLine";
+
     public static readonly StringName LevelChipText = "ItemTooltipLevelChipText";
 
     public static readonly StringName EquippedChipText = "ItemTooltipEquippedChipText";
@@ -222,6 +224,7 @@ public static class ItemTooltipStyle
 
         SetLabel(theme, TypeLine, context.Get(ThemeRegistry.ItemTooltipTextTertiary),
             context.Get(ThemeRegistry.Body, FontWeight.Medium), TypeLineFontSize);
+        SetDerivedLabel(theme, UnmetRequirementTypeLine, TypeLine, context.Get(ThemeRegistry.ItemTooltipTextError));
     }
 
     private static void BuildTexts(Theme theme, ThemeContext context)

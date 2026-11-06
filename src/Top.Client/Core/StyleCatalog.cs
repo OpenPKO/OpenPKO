@@ -18,6 +18,8 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
+using Top.Client.Features.Hotbars;
+using Top.Client.Features.Skills;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -83,6 +85,12 @@ public static class StyleCatalog
         LaunchListStyle.Build,
         ShipInfoStyle.Build,
         ItemCellStyle.Build,
+        SkillIconCellStyle.Build,
+        SkillUpgradeButtonStyle.Build,
+        SkillRowStyle.Build,
+        AreaMarkerStyle.Build,
+        HotbarSlotCellStyle.Build,
+        HotbarViewStyle.Build,
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,
         ToastStyle.Build,
@@ -95,6 +103,8 @@ public static class StyleCatalog
         NpcListRowStyle.Build,
         MonsterInfoWindowStyle.Build,
         MapMarkerStyle.Build,
+        AttackSignStyle.Build,
+        SkillRangeIndicatorStyle.Build,
         GameMenuStyle.Build,
         FpsLabelStyle.Build,
         DebugWindowStyle.Build

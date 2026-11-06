@@ -24,7 +24,7 @@ and it is the only writer of 554.
 - Otherwise it writes the temporary bag of the main character with INIT. It does not set the change flags first, so
   the reply lists only the slots whose flag is still set; the capture below of an empty bag lists none.
 - Then, if the player has a pending item-mall item (`GetStoreItemID() > 0`), it gives it
-  (`g_StoreSystem.Accept`). That item then reaches the temporary bag with a KITBAGTMP NotiAction.
+  (`g_StoreSystem.Accept`). That item then gets to the temporary bag with a KITBAGTMP NotiAction.
 
 The original client sends the request once when the world scene starts (`WorldScene.cpp:2079`) and reads the reply
 in `SC_SyncKitbagTemp` (`PacketCmd_SC.cpp:3017-3035`).

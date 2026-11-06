@@ -6,10 +6,10 @@ namespace Top.Client.Features.World;
 
 public static class BoundsPicker
 {
-    public static T? PickNearest<T>(PickRay ray, float reach, IEnumerable<T> candidates,
+    public static T? PickNearest<T>(PickRay ray, float rayLength, IEnumerable<T> candidates,
         Func<T, Aabb?> measureBounds, Func<T, int>? measurePriority = null) where T : class
     {
-        var end = ray.Origin + (ray.Direction * reach);
+        var end = ray.Origin + (ray.Direction * rayLength);
         T? nearest = null;
         var nearestPriority = int.MinValue;
         var nearestDistance = float.MaxValue;

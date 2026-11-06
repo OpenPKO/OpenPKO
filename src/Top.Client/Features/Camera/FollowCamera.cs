@@ -16,6 +16,8 @@ public partial class FollowCamera : Camera3D
 
     private WorldCursorService? _worldCursorService;
 
+    private bool _isTurning;
+
     [Export] public float StartDistance { get; set; } = 50f;
 
     [Export] public float EndDistance { get; set; } = 35f;
@@ -121,14 +123,18 @@ public partial class FollowCamera : Camera3D
 
     private void SetCameraCursor()
     {
-        if (_inputGate!.IsActionPressed(InputActionName.CameraTurn))
+        var isTurning = _inputGate!.IsActionPressed(InputActionName.CameraTurn);
+
+        if (isTurning)
         {
             _worldCursorService!.Hold(WorldCursor.Camera);
         }
-        else
+        else if (_isTurning)
         {
             _worldCursorService!.Release();
         }
+
+        _isTurning = isTurning;
     }
 
     private bool TrySteer(InputEvent received)

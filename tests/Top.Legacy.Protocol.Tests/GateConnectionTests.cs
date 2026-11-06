@@ -116,7 +116,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_packet_the_gate_sends_reaches_the_received_callback()
+        public void A_packet_the_gate_sends_goes_to_the_received_callback()
         {
             Connect(BuildSettings());
             _gate.WritePacket(ForwardedOpcode, writer => writer.WriteString("garner"));
@@ -166,7 +166,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void An_encrypted_packet_from_the_gate_reaches_the_received_callback_opened()
+        public void An_encrypted_packet_from_the_gate_goes_to_the_received_callback_opened()
         {
             Connect(BuildSettings(), isEncrypted: true);
             var cipher = ExchangeKeys();
@@ -254,7 +254,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_ping_does_not_reach_the_received_callback()
+        public void A_ping_does_not_go_to_the_received_callback()
         {
             Connect(BuildSettings());
             _gate.WritePacket(Opcode.CheckPing, null);
@@ -322,7 +322,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_close_handler_that_fails_does_not_reach_the_caller()
+        public void A_close_handler_that_fails_does_not_go_to_the_caller()
         {
             _failsOnClose = true;
             Connect(BuildSettings());
@@ -332,7 +332,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void An_open_connection_reaches_the_opened_callback_once()
+        public void An_open_connection_calls_the_opened_callback_once()
         {
             Connect(BuildSettings());
 

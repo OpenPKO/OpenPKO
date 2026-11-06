@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 25 | 13 (no handler found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 26 | 13 (no handler found) |
 | Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 37 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **72** | **51** |
+| **All** | **383** | **386** | **73** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -49,7 +49,7 @@ of `prototype/godot`.
 | [Map and view](#map-and-view) | 14 | 6 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 0 | 0 |
-| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 2 | 2 |
+| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 3 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
@@ -169,7 +169,7 @@ of `prototype/godot`.
 |---|---|---|---|---|---|---|
 | 8 | `CMD_CM_SYNATTR` | C→S game | Spend attribute points on the six base stats. | handled: `CharacterPrl.cpp:674` | sends: `ProCirculateCS.cpp:538` | no |
 | 9 | `CMD_CM_SYNSKILLBAG` | C→S game | Sync the skill bag. | no handler found | never sends | no |
-| 11 | `CMD_CM_SKILLUPGRADE` | C→S game | Upgrade a learned skill by one level. | handled: `CharacterPrl.cpp:679` | sends: `ProCirculateCS.cpp:577` | no |
+| 11 | `CMD_CM_SKILLUPGRADE` | C→S game | Upgrade a learned skill by one level. | handled: `CharacterPrl.cpp:679` | sends: `ProCirculateCS.cpp:577` | [yes](skills.md#skillupgrade-11) |
 | 16 | `CMD_CM_REFRESH_DATA` | C→S game | Ask the server to send the attributes of an own character again. | handled: `CharacterPrl.cpp:701` | sends: `ProCirculateCS.cpp:567` | no |
 | 20 | `CMD_CM_UPDATEHAIR` | C→S game | Change the hair style at the barber. | handled: `CharacterPrl.cpp:874` | sends: `PacketCmd_CS.cpp:767` | no |
 | 348 | `CMD_CM_READBOOK_START` | C→S game | Start to read a book (study state). | handled: `CharacterPrl.cpp:645` | sends: `PacketCmd_CS.cpp:752` | no |

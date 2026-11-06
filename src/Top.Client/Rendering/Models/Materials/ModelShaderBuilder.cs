@@ -109,6 +109,12 @@ public static class ModelShaderBuilder
         return true;
     }
 
+    public static bool IsAdditive(Shader variant)
+    {
+        return FindVariant(variant) is { State: { Blended: true } state }
+               && state.EffectiveDstBlend == BlendFactor.One;
+    }
+
     private static ShaderVariant? FindVariant(Shader variant)
     {
         lock (Variants)

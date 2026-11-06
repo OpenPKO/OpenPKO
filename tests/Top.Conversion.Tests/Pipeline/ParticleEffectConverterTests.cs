@@ -865,7 +865,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That((uint)strip["startDummy"], Is.EqualTo(1));
             Assert.That((uint)strip["endDummy"], Is.EqualTo(2));
             Assert.That((int)strip["maxSamples"], Is.EqualTo(51),
-                "the original stops when its vertex count, two for each sample, reaches the length");
+                "the original stops when its vertex count, two for each sample, gets to the length");
             Assert.That((float)strip["interval"], Is.EqualTo(0.03f));
             Assert.That((float)strip["life"], Is.EqualTo(0.5f));
             Assert.That((string)strip["color"], Is.EqualTo("#FF8000FF"));

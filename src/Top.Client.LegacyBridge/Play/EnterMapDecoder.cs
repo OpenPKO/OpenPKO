@@ -32,7 +32,13 @@ namespace Top.Client.LegacyBridge.Play
                 BagSyncMapper.ToBagSync(reply.Kitbag), reply.IsKitbagLocked,
                 EquipmentMapper.ToEquipment(reply.Actor.Look),
                 reply.Boats.Select(boat => CharacterStateMapper.ToCharacterState(boat.Actor, boat.Attributes)).ToArray(),
-                reply.MainCharacterId, ToBoatCargo(reply)) { DefaultSkillId = reply.DefaultSkillId };
+                reply.MainCharacterId, ToBoatCargo(reply))
+            {
+                SkillBag = SkillBagMapper.ToSkillBagChangedEvent(reply.Actor.WorldId, reply.SkillBagType,
+                    reply.DefaultSkillId, reply.SkillBag),
+                HotbarSlots = reply.Shortcuts.Select(slot => new HotbarSlot((HotbarSlotType)slot.Type, slot.GridId))
+                    .ToArray(),
+            };
         }
 
         private static IReadOnlyDictionary<uint, BagSync> ToBoatCargo(EnterMapReply reply)

@@ -14,12 +14,17 @@ public partial class CharacterAttack : Node
 {
     private const FightStates StartingStates = FightStates.Stop;
 
+    private const float NormalSpeed = 1f;
+
     private static readonly Dictionary<string, PoseMoment> PoseMoments = new Dictionary<string, PoseMoment>
     {
         [RigAnimationEvent.Begin] = new PoseMoment(HitTrigger.Begin, CastEvent.Begin),
         [RigAnimationEvent.Hit] = new PoseMoment(HitTrigger.Hit, CastEvent.Hit),
         [RigAnimationEvent.End] = new PoseMoment(HitTrigger.End, CastEvent.End),
     };
+
+    private static readonly PoseMoment[] MomentsAfterBegin =
+        [PoseMoments[RigAnimationEvent.Hit], PoseMoments[RigAnimationEvent.End]];
 
     private Character _character = null!;
 
@@ -37,9 +42,13 @@ public partial class CharacterAttack : Node
 
     private SwingPhase _phase;
 
+    private bool _isHitPlayed;
+
     private int _action;
 
     private int _nextActionIndex;
+
+    public event Action<SkillEntry>? SwingStarted;
 
     public SkillEntry? Skill { get; private set; }
 
@@ -105,13 +114,14 @@ public partial class CharacterAttack : Node
         }
     }
 
-    public void Start(SkillEntry skill, Character? target, TimeSpan? skillTime = null)
+    public void Start(SkillEntry skill, Character? target, TimeSpan? skillTime = null, Vector2? attackPoint = null)
     {
         End();
 
         Skill = skill;
         _target = target;
         _skillTime = skillTime;
+        _attackPoint = attackPoint;
 
         _hitQueue.Open(_character.State.WorldId, skill.Id, skill.Impact.Trigger, skill.Cast.Repeats);
         SetProcess(true);
@@ -165,12 +175,19 @@ public partial class CharacterAttack : Node
         IsFinishing = true;
     }
 
+    public void FinishAfterSwing()
+    {
+        _isServerEnded = true;
+    }
+
     public void End()
     {
         if (!IsRunning)
         {
             return;
         }
+
+        PlayMomentsAfterStop();
 
         Skill = null;
         FightId = null;
@@ -207,9 +224,15 @@ public partial class CharacterAttack : Node
     {
         var skill = Skill!;
         var actionIds = skill.Cast.ActionIds;
+        var isFirstSwing = !_hasSwung;
 
         _phase = SwingPhase.Ended;
         _hasSwung = true;
+
+        if (isFirstSwing)
+        {
+            SwingStarted?.Invoke(skill);
+        }
 
         if (actionIds.Length == 0)
         {
@@ -220,7 +243,8 @@ public partial class CharacterAttack : Node
             : skill.Cast.PicksRandomAction ? actionIds[Random.Shared.Next(actionIds.Length)]
             : actionIds[_nextActionIndex++ % actionIds.Length];
 
-        _character.Swing(_action, skill.Cast.Repeats && actionIds.Length == 1 ? PlayMode.Loop : PlayMode.Once, time);
+        _character.Swing(_action, skill.Cast.Repeats && actionIds.Length == 1 ? PlayMode.Loop : PlayMode.Once, time,
+            skill.Cast.Repeats ? 0f : NormalSpeed);
     }
 
     private void FollowPose(int action, string name)
@@ -236,6 +260,7 @@ public partial class CharacterAttack : Node
         {
             if (name == RigAnimationEvent.Begin)
             {
+                PlayMomentsAfterStop();
                 _phase = SwingPhase.None;
                 _hitQueue.StopPose(attackerId);
             }
@@ -253,18 +278,13 @@ public partial class CharacterAttack : Node
         if (moment.Trigger == HitTrigger.Begin)
         {
             _phase = SwingPhase.Playing;
+            _isHitPlayed = false;
             _hitQueue.StartPose(attackerId, _character.CountHitEvents(action));
         }
 
-        if (_hitQueue.Reach(attackerId, moment.Trigger) && target != null)
-        {
-            _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
-        }
+        _isHitPlayed |= moment.Trigger == HitTrigger.Hit;
 
-        if (target != null)
-        {
-            PlayCast(skill, moment.CastEvent, target);
-        }
+        PlayMoment(skill, moment, target);
 
         if (moment.Trigger != HitTrigger.End)
         {
@@ -285,6 +305,39 @@ public partial class CharacterAttack : Node
         }
     }
 
+    private void PlayMomentsAfterStop()
+    {
+        if (Skill is not { } skill || FightId == null || _phase != SwingPhase.Playing || _character.IsDead)
+        {
+            return;
+        }
+
+        _phase = SwingPhase.Ended;
+
+        var target = FindShownTarget();
+
+        foreach (var moment in MomentsAfterBegin)
+        {
+            if (moment.Trigger != HitTrigger.Hit || !_isHitPlayed)
+            {
+                PlayMoment(skill, moment, target);
+            }
+        }
+    }
+
+    private void PlayMoment(SkillEntry skill, PoseMoment moment, Character? target)
+    {
+        if (_hitQueue.ReleaseAtMoment(_character.State.WorldId, moment.Trigger) && target != null)
+        {
+            _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
+        }
+
+        if (target != null)
+        {
+            PlayCast(skill, moment.CastEvent, target);
+        }
+    }
+
     private async void PlayCast(SkillEntry skill, CastEvent castEvent, Character target)
     {
         await _character.PlaySkill(skill, castEvent, target);
@@ -298,7 +351,7 @@ public partial class CharacterAttack : Node
 
         if (Skill == skill)
         {
-            _hitQueue.Reach(_character.State.WorldId, HitTrigger.Projectile);
+            _hitQueue.ReleaseAtMoment(_character.State.WorldId, HitTrigger.Projectile);
         }
     }
 

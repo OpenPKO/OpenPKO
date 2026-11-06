@@ -31,7 +31,7 @@ public class LastHoveredTargetTests
 
     private const double Window = 0.5;
 
-    private const float Reach = 2.3f;
+    private const float MaximumDistance = 2.3f;
 
     private const double StoredTime = 4.0;
 
@@ -81,7 +81,7 @@ public class LastHoveredTargetTests
     }
 
     [TestCase]
-    public void A_click_out_of_reach_finds_no_target()
+    public void A_click_far_from_the_target_finds_no_target()
     {
         var lastHoveredTarget = Store(_bandit);
 
@@ -89,7 +89,7 @@ public class LastHoveredTargetTests
     }
 
     [TestCase]
-    public void The_reach_uses_the_position_of_the_target_at_the_click()
+    public void The_distance_uses_the_position_of_the_target_at_the_click()
     {
         var lastHoveredTarget = Store(_bandit);
 
@@ -117,12 +117,12 @@ public class LastHoveredTargetTests
     [TestCase]
     public void No_stored_target_finds_no_target()
     {
-        AssertThat(new LastHoveredTarget(Window, Reach).FindNear(new Vector2(8f, 8f), StoredTime)).IsNull();
+        AssertThat(new LastHoveredTarget(Window, MaximumDistance).FindNear(new Vector2(8f, 8f), StoredTime)).IsNull();
     }
 
     private static LastHoveredTarget Store(Character target)
     {
-        var lastHoveredTarget = new LastHoveredTarget(Window, Reach);
+        var lastHoveredTarget = new LastHoveredTarget(Window, MaximumDistance);
 
         lastHoveredTarget.Store(target, StoredTime);
 

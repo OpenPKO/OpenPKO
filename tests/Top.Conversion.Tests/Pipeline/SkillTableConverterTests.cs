@@ -8,6 +8,7 @@ using NUnit.Framework;
 using Top.Contracts.Tables;
 using Top.Contracts.Tables.Skills;
 using Top.Conversion.Pipeline;
+using Top.Conversion.Textures;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
 using SkillType = Top.Contracts.Tables.Skills.SkillType;
@@ -121,6 +122,17 @@ namespace Top.Conversion.Tests.Pipeline
             return new TableFormat().Read<TEntry>(stream).ToDictionary(entry => entry.Id);
         }
 
+        private byte[] AddIcon(string fileName)
+        {
+            var png = TextureConversion.ToPng(File.ReadAllBytes(Fixtures.Path("dds/010022.dds")));
+            var path = Path.Combine(_client.ClientRoot, "texture", "icon", fileName);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, png);
+
+            return png;
+        }
+
         private SkillEntry EmittedSkill(SkillInfoRecord skill)
         {
             Convert([skill]);
@@ -152,6 +164,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_skill_writes_every_field_of_the_format_and_no_dropped_column()
         {
+            AddIcon("s0061.png");
             Convert([InfernoBlast()]);
 
             Assert.That(EmittedJson("skills.json"), Is.EqualTo(
@@ -161,7 +174,8 @@ namespace Top.Conversion.Tests.Pipeline
                 + "\"requiredSkills\":{\"66\":2},\"requiredEquipment\":[[{\"slot\":9,\"typeId\":1},"
                 + "{\"slot\":9,\"typeId\":2}],[{\"slot\":5,\"typeId\":29}]],\"requiredBoatPartIds\":[],"
                 + "\"isBoatSkill\":false,\"maxLevel\":10,"
-                + "\"skillPointCost\":1,\"isPlayerUpgradable\":true,\"enableScript\":\"Skill_Ssd_On\","
+                + "\"skillPointCost\":1,\"isPlayerUpgradable\":true,\"showsAsUsable\":false,"
+                + "\"enableScript\":\"Skill_Ssd_On\","
                 + "\"disableScript\":\"Skill_Ssd_Off\",\"target\":{\"type\":\"enemy\",\"terrain\":\"land\","
                 + "\"distance\":6.0,\"area\":{\"kind\":\"area\",\"shape\":\"fan\",\"radius\":4.0,\"angle\":45,"
                 + "\"script\":\"SkillArea_Sector_Ssd\",\"groundStateScript\":\"SkillArea_State_Ssd\"}},"
@@ -311,6 +325,24 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_skill_writes_its_png_icon_under_the_icons_folder()
+        {
+            var png = AddIcon("s0061.png");
+
+            Assert.That(EmittedSkill(InfernoBlast()).IconPath, Is.EqualTo("textures/icons/s0061.png"));
+            Assert.That(File.ReadAllBytes(_client.ConvertedTexture("icons", "s0061.png")), Is.EqualTo(png));
+        }
+
+        [Test]
+        public void A_skill_icon_with_no_source_file_is_reported_with_its_skill()
+        {
+            EmittedSkill(InfernoBlast());
+
+            Assert.That(_log.Warnings,
+                Has.Some.Contains("skillinfo 61 'Inferno Blast': no source file for icon s0061"));
+        }
+
+        [Test]
         public void A_hidden_skill_has_no_icon_path()
         {
             var skill = Skill(1);
@@ -339,6 +371,39 @@ namespace Top.Conversion.Tests.Pipeline
             skill.Type = Top.Legacy.Tables.Records.SkillType.Inborn;
 
             Assert.That(EmittedSkill(skill).Type, Is.EqualTo(SkillType.Default));
+        }
+
+        [Test]
+        public void The_skill_fixes_of_the_original_client_go_into_the_entries_and_each_change_is_logged()
+        {
+            var locked = Skill(455);
+            locked.Phase = 6;
+
+            Convert([Skill(453), locked, Skill(459), Skill(338), Skill(341), Skill(1)]);
+
+            var skills = Emitted<SkillEntry>("skills.json");
+
+            Assert.That(skills[453].IsPlayerUpgradable, Is.False);
+            Assert.That(skills[453].ShowsAsUsable, Is.False);
+            Assert.That(skills[455].IsPlayerUpgradable, Is.False);
+            Assert.That(skills[459].IsPlayerUpgradable, Is.False);
+            Assert.That(skills[459].ShowsAsUsable, Is.True);
+            Assert.That(skills[338].ShowsAsUsable, Is.True);
+            Assert.That(skills[338].IsPlayerUpgradable, Is.True);
+            Assert.That(skills[341].ShowsAsUsable, Is.True);
+            Assert.That(skills[1].IsPlayerUpgradable, Is.True);
+            Assert.That(skills[1].ShowsAsUsable, Is.False);
+            Assert.That(_log.Warnings, Is.EqualTo(new[]
+            {
+                "skillinfo 453 'Skill 453': the original client code also stops the player upgrade, "
+                + "so the entry does too",
+                "skillinfo 459 'Skill 459': the original client code also stops the player upgrade, shows the "
+                + "skill as usable, so the entry does too",
+                "skillinfo 338 'Skill 338': the original client code also shows the skill as usable, "
+                + "so the entry does too",
+                "skillinfo 341 'Skill 341': the original client code also shows the skill as usable, "
+                + "so the entry does too",
+            }));
         }
 
         [Test]

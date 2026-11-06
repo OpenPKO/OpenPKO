@@ -22,6 +22,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `play <character>`                 | log in, select the character by name and enter the world                      |
 | `move <x> <z> [timeout]`           | walk to the point and wait until the move ends. A block or a refusal fails it |
 | `teleport <x> <z> <map> [timeout]` | send `&move <x>,<z>,<map>` and wait for the map entry. GM only, whole meters  |
+| `stop`                             | ask the server to end the current move or fight, as a ground click does during an action. Does not wait |
 | `wait-actor <name> [timeout]`      | wait until the actor is in sight. Ends at once when it is already in sight    |
 | `wait-event <EventName> [timeout]` | wait for a server event by its type name, such as `PartyInvitedEvent`         |
 | `sleep <seconds>`                  | wait a fixed time. `sleep 0` is permitted                                     |
@@ -32,7 +33,10 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `say <text...>`                    | say the rest of the line in local chat, also a GM command                     |
 | `use <bag slot> [timeout]`         | use or equip the item in the bag slot. Bag slots start at 0                   |
 | `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
+| `cast <skill id> <monster name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
+| `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
+| `set-hotbar-slot <index> <type> <grid id>` | put a skill or an item on a hotbar slot. The server sends no reply    |
 | `quit`                             | close the connection and end the run                                          |
 
 Rules:
@@ -62,10 +66,28 @@ Rules:
     when the actor is in range. The server walks into range and repeats the hit. The step does not send again, so a
     monster that runs out of range (fight stop TargetOut) fails it. Run `attack` again.
   - The skill is the default skill of the last map entry or skill bag sync.
+  - `cast` sends one skill action and ends at the first SKILL_SRC of that skill, with its fight state in the result.
+    A FailedAction or a walk that stops out of attack range fails it. The target picks the cast kind:
+    - a monster name: the nearest living actor of that name, its ids, and a path from the own position to it.
+    - `self`: the own ids and a path of two equal points at the own position.
+    - `x,y` in meters, with no space: a ground point, and a path from the own position to it. For an area skill with
+      range 0, give the own position, as the `entered` or `moved` result shows it.
+  - The step does not check the skill. Use `&skill <skill id>,<level>,0` to teach it first. The server sends
+    SKILL_SRC with fight state `NoExpend` when the SP or the energy is too low.
   - `wait-hit` takes the first hit after the previous `wait-event` or `wait-hit`, as `wait-event` does. `attack` uses
     up the hit that kills, so after a one-hit kill `wait-hit` on that actor waits for its time limit.
   - A name is one word. A step cannot name an actor with a space in its name, such as `Forest Spirit`.
   - `&summon` in a town gives no monster. Teleport out of town first.
+- Skills
+  - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives
+    its new level. The server sends no reply to a refused upgrade, so a refusal fails the step at its time limit.
+  - The upgrade needs skill points. `&attr 7,<points>` sets the skill points, `&skill <skill id>,1,0` teaches a skill.
+- Hotbar
+  - `set-hotbar-slot` sends one hotbar slot and does not wait. Index 0-11 is page 1 of the main bar, 12-23 page 2,
+    24-35 the second bar. Type 0 empty, 1 item (grid id = bag slot), 2 fight skill, 3 life skill, 4 sail skill (grid
+    id = skill id). The server does not check the type or the grid id.
+  - The server sends the slots only in EnterMap. To see a slot, log in again and read the `MapEnteredEvent`
+    `HotbarSlots`. The event text shows the first 8 slots only.
 - Party: `leave` and `kick` use the member list of the last `PartyChangedEvent`. `kick` sends the member's world id
   from that list.
 - File mode run: the client checks all lines before it connects. Each step prints `line <n>: <step>: done, <result>` or

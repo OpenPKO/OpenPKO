@@ -152,7 +152,7 @@ namespace Top.Client.Tests.Rendering.Models.Materials
         }
 
         [Test]
-        public void The_uv_animation_in_the_extras_is_reachable_through_the_reader()
+        public void The_uv_animation_in_the_extras_is_read_through_the_reader()
         {
             var material = new JObject
             {

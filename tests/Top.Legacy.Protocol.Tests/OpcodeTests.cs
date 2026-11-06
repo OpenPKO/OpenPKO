@@ -35,6 +35,7 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.RequestExperienceRate, 357)]
         [TestCase(Opcode.RequestExperienceRateReply, 624)]
         [TestCase(Opcode.DieReturn, 10)]
+        [TestCase(Opcode.SkillUpgrade, 11)]
         [TestCase(Opcode.QueryRelive, 535)]
         [TestCase(Opcode.EntityEvent, 345)]
         [TestCase(Opcode.BoatLaunch, 341)]

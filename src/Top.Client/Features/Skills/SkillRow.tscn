@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Skills/SkillRow.cs" id="1_row"]
+[ext_resource type="PackedScene" path="res://Features/Skills/SkillIconCell.tscn" id="2_icon_cell"]
+[ext_resource type="PackedScene" path="res://Features/Skills/SkillUpgradeButton.tscn" id="3_upgrade_button"]
+
+[node name="SkillRow" type="PanelContainer" node_paths=PackedStringArray("IconCell", "NameLabel", "LevelLabel", "UpgradeButton", "MaxLabel")]
+custom_minimum_size = Vector2(0, 52)
+theme_type_variation = &"SkillRow"
+script = ExtResource("1_row")
+IconCell = NodePath("Layout/IconCell")
+NameLabel = NodePath("Layout/Text/Name")
+LevelLabel = NodePath("Layout/Text/Level")
+UpgradeButton = NodePath("Layout/Upgrade")
+MaxLabel = NodePath("Layout/Max")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="IconCell" parent="Layout" instance=ExtResource("2_icon_cell")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Text" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="Layout/Text"]
+layout_mode = 2
+theme_type_variation = &"SkillRowName"
+text_overrun_behavior = 3
+
+[node name="Level" type="Label" parent="Layout/Text"]
+layout_mode = 2
+theme_type_variation = &"SkillRowLevel"
+
+[node name="Upgrade" parent="Layout" instance=ExtResource("3_upgrade_button")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Max" type="Label" parent="Layout"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SkillRowMax"
+text = "Max"
+uppercase = true
+metadata/text_key = "skill-window.max"

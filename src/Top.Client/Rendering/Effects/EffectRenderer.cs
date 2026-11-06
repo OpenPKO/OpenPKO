@@ -300,7 +300,7 @@ public partial class EffectRenderer : Node3D
 
         while (_decalViews.Count < decals.Count)
         {
-            var view = new Decal();
+            var view = new Decal { CullMask = RenderLayers.DecalTargets };
 
             AddChild(view);
             _decalViews.Add(view);
@@ -396,7 +396,12 @@ public partial class EffectRenderer : Node3D
     {
         var mesh = new ImmediateMesh();
 
-        AddChild(new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(new MeshInstance3D
+        {
+            Mesh = mesh,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Layers = RenderLayers.Effects
+        });
 
         return new StripView(mesh);
     }
@@ -539,7 +544,8 @@ public partial class EffectRenderer : Node3D
         var instance = new MultiMeshInstance3D
         {
             Multimesh = multiMesh,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Layers = RenderLayers.Effects
         };
 
         AddChild(instance);

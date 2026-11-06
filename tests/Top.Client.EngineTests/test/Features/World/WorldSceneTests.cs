@@ -11,7 +11,10 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
+using Top.Client.Features.Inventory;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Hotbars;
+using Top.Client.Features.Skills;
 using Top.Client.Features.World;
 using Top.Client.Messages.Boats.Commands;
 using Top.Client.Messages.Boats.Data;
@@ -89,6 +92,8 @@ public class WorldSceneTests
 
     private const int BareHandSkillId = 25;
 
+    private const int SlashSkillId = 28;
+
     private const int FightId = 1;
 
     private const int WaitingAction = 1;
@@ -105,6 +110,60 @@ public class WorldSceneTests
 
     private const string RestAction = "rest";
 
+    private const string SkillWindowAction = "skill_window";
+
+    private const int TempestBladeSkillId = 240;
+
+    private const int WillOfSteelSkillId = 63;
+
+    private const int TigerRoarSkillId = 127;
+
+    private const int TempestSlashSkillId = 43;
+
+    private const int BreakArmorSkillId = 222;
+
+    private const int HealSkillId = 97;
+
+    private const int HealManaCost = 50;
+
+    private const int AbovePlayerMana = 101;
+
+    private const int BreakArmorAction = 15;
+
+    private const float BreakArmorDistance = 8f;
+
+    private const int TrueSightSkillId = 116;
+
+    private const int TrueSightAction = 12;
+
+    private const float TrueSightDistance = 6f;
+
+    private const int GreaterHealSkillId = 117;
+
+    private const float GreaterHealRadius = 3f;
+
+    private const float RepeatCooldown = 1f;
+
+    private const int RepeatedCastCount = 3;
+
+    private const float GroundPickTolerance = 1f;
+
+    private const float RangeTolerance = 0.01f;
+
+    private const float BreakArmorCooldown = 10f;
+
+    private const double ServerAnswerDelay = 0.5;
+
+    private const float ClockTolerance = 0.1f;
+
+    private const float WillOfSteelCooldown = 600f;
+
+    private const int CastFightId = 2;
+
+    private const double LongRepeatWindow = 60;
+
+    private const string CancelAction = "ui_cancel";
+
     private const string MoveAction = "move";
 
     private const double SitIntervalSeconds = 0.6;
@@ -119,13 +178,31 @@ public class WorldSceneTests
 
     private const int RumItemId = 3100;
 
+    private const int GrenadeItemId = 1135;
+
+    private const int GrenadeSkillId = 329;
+
+    private const int AppleItemId = 1847;
+
+    private const int ShortSwordItemId = 1;
+
+    private const string InventoryAction = "inventory";
+
     private const double LoadSecondsLimit = 120;
 
     private const int SceneChangeFrames = 2;
 
     private const int HoverFrames = 3;
 
+    private const int MissingSkillId = 999;
+
+    private const int SecondBarFirstSlot = 24;
+
+    private const int DragSteps = 6;
+
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
+
+    private static readonly System.Numerics.Vector2 LandPosition = new System.Numerics.Vector2(2100f, 2600f);
 
     private static readonly System.Numerics.Vector2 SameMapPosition = new System.Numerics.Vector2(2350f, 2950f);
 
@@ -142,6 +219,8 @@ public class WorldSceneTests
     private FakeServerConnection _connection = null!;
 
     private WorldCursorService _cursorService = null!;
+
+    private SceneRouter _router = null!;
 
     [BeforeTest]
     public void StartFromEmptyScene()
@@ -886,6 +965,294 @@ public class WorldSceneTests
         AssertThat(window.Title).IsEqual("Bandit");
     }
 
+    [TestCase]
+    public async Task A_skill_dragged_from_the_skill_window_goes_on_a_slot_and_its_key_arms_it_and_cancels_it()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots([BagSkillAt(BreakArmorSkillId, 1),
+            BagSkillAt(TempestSlashSkillId, 1)], new Dictionary<int, HotbarSlot>
+        {
+            [5] = new HotbarSlot(HotbarSlotType.FightSkill, MissingSkillId),
+        }));
+
+        AssertThat(SentHotbarSlots()).ContainsExactly(new SentHotbarSlot(5, HotbarSlot.Empty));
+
+        await WaitForFrames(SceneChangeFrames);
+
+        var hotbarView = world.Hud.HotbarView;
+        var bottomGap = world.Hud.Size.Y - hotbarView.GetRect().End.Y;
+
+        AssertThat(hotbarView.Size).IsEqual(new Vector2(572, 92));
+        AssertThat(bottomGap).IsEqual(22f);
+        AssertThat(hotbarView.GetRect().GetCenter().X).IsEqual(world.Hud.Size.X / 2f);
+        AssertThat(hotbarView.GetRect().Position.Y).IsGreaterEqual(world.Hud.BoatFrame.GetRect().End.Y);
+        AssertThat(hotbarView.MainSlots[11].Size).IsEqual(new Vector2(44, 44));
+        AssertThat(hotbarView.SecondSlots[0].GetGlobalRect().End.Y)
+            .IsLess(hotbarView.MainSlots[0].GetGlobalRect().Position.Y);
+        AssertThat(hotbarView.MainSlots.Select(slot => slot.KeyLabel.Text))
+            .ContainsExactly("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12");
+        AssertThat(hotbarView.SecondSlots.Select(slot => slot.KeyLabel.Text))
+            .ContainsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=");
+        AssertThat(hotbarView.MainSlots[0].Icon.Texture).IsNull();
+
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+        await DragControl(world, RowOf(world, BreakArmorSkillId), Center(world.Hud.HotbarView.MainSlots[0]));
+        await WaitUntil(() => world.Hud.HotbarView.MainSlots[0].Icon.Texture != null);
+
+        AssertThat(SentHotbarSlots()).ContainsExactly(new SentHotbarSlot(5, HotbarSlot.Empty),
+            new SentHotbarSlot(0, new HotbarSlot(HotbarSlotType.FightSkill, BreakArmorSkillId)));
+        AssertThat(_connection.Sent.OfType<SetHotbarSlotCommand>().Select(command => command.WorldId).Distinct())
+            .ContainsExactly(StartPlayerId);
+        AssertThat(world.Hud.HotbarView.MainSlots[0].Icon.Texture).IsNotNull();
+
+        await DragControl(world, RowOf(world, TempestSlashSkillId), Center(world.Hud.HotbarView.MainSlots[1]));
+
+        AssertThat(SentHotbarSlots()).HasSize(2);
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Tempest Slash] cannot be placed on the hotbar");
+
+        ToggleSkillWindow(world);
+        world.Hud.ToggleNpcList();
+        world.Hud.NpcListWindow.SearchField.GrabFocus();
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        world.Hud.NpcListWindow.SearchField.ReleaseFocus();
+        world.Hud.ToggleNpcList();
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        PressKey(world, Key.Tab);
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.HotbarView.PageLabel.Text).IsEqual("2");
+        AssertThat(world.Hud.HotbarView.MainSlots[0].Icon.Texture).IsNull();
+
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        world.Hud.HotbarView.PreviousPageButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.HotbarView.PageLabel.Text).IsEqual("1");
+        AssertThat(world.Hud.HotbarView.PreviousPageButton.Disabled).IsTrue();
+        AssertThat(world.Hud.HotbarView.NextPageButton.Disabled).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_slot_dragged_on_a_slot_swaps_or_moves_and_a_slot_dragged_out_to_the_world_is_cleared()
+    {
+        var breakArmor = new HotbarSlot(HotbarSlotType.FightSkill, BreakArmorSkillId);
+        var willOfSteel = new HotbarSlot(HotbarSlotType.FightSkill, WillOfSteelSkillId);
+        var world = await EnterWorld(EnterWithHotbarSlots([BagSkillAt(BreakArmorSkillId, 1),
+            BagSkillAt(WillOfSteelSkillId, 1)],
+            new Dictionary<int, HotbarSlot> { [0] = breakArmor, [1] = willOfSteel }));
+        var hotbarView = world.Hud.HotbarView;
+
+        await WaitForFrames(SceneChangeFrames);
+        await ClickControl(world, hotbarView.MainSlots[0]);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        await DragControl(world, hotbarView.MainSlots[0], Center(hotbarView.MainSlots[1]));
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(SentHotbarSlots())
+            .ContainsExactly(new SentHotbarSlot(1, breakArmor), new SentHotbarSlot(0, willOfSteel));
+
+        await DragControl(world, hotbarView.MainSlots[1], Center(hotbarView.SecondSlots[0]));
+
+        AssertThat(SentHotbarSlots().Skip(2)).ContainsExactly(new SentHotbarSlot(SecondBarFirstSlot, breakArmor),
+            new SentHotbarSlot(1, HotbarSlot.Empty));
+
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+        await DragControl(world, hotbarView.SecondSlots[0], Center(world.Hud.SkillWindow.TitleBar));
+
+        AssertThat(SentHotbarSlots()).HasSize(4);
+
+        await DragControl(world, hotbarView.SecondSlots[0], Center(world.Hud) with { Y = 300 });
+
+        AssertThat(SentHotbarSlots().Skip(4))
+            .ContainsExactly(new SentHotbarSlot(SecondBarFirstSlot, HotbarSlot.Empty));
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_bag_item_dragged_on_a_slot_stays_in_the_bag_and_the_slot_uses_or_equips_it()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots([], new Dictionary<int, HotbarSlot>
+            {
+                [2] = new HotbarSlot(HotbarSlotType.Item, 9),
+            },
+            new BagSync(24, [new BagSlot(0, BuildItem(AppleItemId) with { Count = 10 }),
+                new BagSlot(5, BuildItem(ShortSwordItemId))])));
+        var hotbarView = world.Hud.HotbarView;
+
+        AssertThat(SentHotbarSlots()).ContainsExactly(new SentHotbarSlot(2, HotbarSlot.Empty));
+
+        await WaitForFrames(SceneChangeFrames);
+        ToggleInventory(world);
+        await WaitForFrames(SceneChangeFrames);
+        var bagGrid = world.Hud.InventoryWindow.BagGrid;
+        await DragControl(world, bagGrid.GetChild<ItemCell>(0), Center(hotbarView.MainSlots[0]));
+        await DragControl(world, bagGrid.GetChild<ItemCell>(5), Center(hotbarView.MainSlots[1]));
+        ToggleInventory(world);
+        await WaitUntil(() => hotbarView.MainSlots[0].Icon.Texture != null);
+
+        AssertThat(SentHotbarSlots().Skip(1)).ContainsExactly(
+            new SentHotbarSlot(0, new HotbarSlot(HotbarSlotType.Item, 0)),
+            new SentHotbarSlot(1, new HotbarSlot(HotbarSlotType.Item, 5)));
+        AssertThat(_connection.Sent.OfType<MoveBagItemCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<ThrowBagItemCommand>()).IsEmpty();
+        AssertThat(hotbarView.MainSlots[0].Count.Text).IsEqual("10");
+
+        PressKey(world, Key.F1);
+
+        AssertThat(_connection.Sent.OfType<UseBagItemCommand>().Select(command => command.BagSlot)).ContainsExactly(0);
+
+        await ClickControl(world, hotbarView.MainSlots[1]);
+        await ClickControl(world, hotbarView.MainSlots[1], MouseButton.Right);
+
+        AssertThat(_connection.Sent.OfType<EquipBagItemCommand>()
+                .Select(command => new SentEquip(command.BagSlot, command.IsSecondSlot)))
+            .ContainsExactly(new SentEquip(5, false), new SentEquip(5, true));
+    }
+
+    [TestCase]
+    public async Task An_item_slot_follows_its_item_goes_to_the_next_stack_and_is_cleared_when_the_item_leaves()
+    {
+        var firstStack = new HotbarSlot(HotbarSlotType.Item, 0);
+        var world = await EnterWorld(EnterWithHotbarSlots([], new Dictionary<int, HotbarSlot>
+            {
+                [0] = firstStack, [SecondBarFirstSlot] = firstStack,
+            },
+            new BagSync(24, [new BagSlot(0, BuildItem(AppleItemId)),
+                new BagSlot(4, BuildItem(AppleItemId) with { Count = 3 })])));
+        var hotbarView = world.Hud.HotbarView;
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(hotbarView.MainSlots[0].Count.Text).IsEqual("4");
+
+        _connection.Publish(new BagChangedEvent(StartPlayerId,
+            new BagSync(null, [new BagSlot(0, null), new BagSlot(7, BuildItem(AppleItemId))])
+            {
+                Type = BagSyncType.Switch,
+            }));
+        _connection.Publish(new BagChangedEvent(StartPlayerId,
+            new BagSync(null, [new BagSlot(7, null)]) { Type = BagSyncType.System }));
+
+        AssertThat(hotbarView.MainSlots[0].Count.Text).IsEqual("3");
+
+        _connection.Publish(new BagChangedEvent(StartPlayerId,
+            new BagSync(null, [new BagSlot(4, null)]) { Type = BagSyncType.Throw }));
+
+        var nextStack = new HotbarSlot(HotbarSlotType.Item, 4);
+        var movedStack = new HotbarSlot(HotbarSlotType.Item, 7);
+
+        AssertThat(SentHotbarSlots()).ContainsExactly(new SentHotbarSlot(0, movedStack),
+            new SentHotbarSlot(SecondBarFirstSlot, movedStack), new SentHotbarSlot(0, nextStack),
+            new SentHotbarSlot(SecondBarFirstSlot, nextStack), new SentHotbarSlot(0, HotbarSlot.Empty),
+            new SentHotbarSlot(SecondBarFirstSlot, HotbarSlot.Empty));
+        AssertThat(hotbarView.MainSlots[0].Icon.Texture).IsNull();
+        AssertThat(hotbarView.MainSlots[0].Count.Text).IsEmpty();
+    }
+
+    private IEnumerable<SentHotbarSlot> SentHotbarSlots()
+    {
+        return _connection.Sent.OfType<SetHotbarSlotCommand>()
+            .Select(command => new SentHotbarSlot(command.Index, command.Slot));
+    }
+
+    private static MapEnteredEvent EnterWithHotbarSlots(IReadOnlyList<BagSkill> skills,
+        IReadOnlyDictionary<int, HotbarSlot> slots, BagSync? bag = null)
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId, skills);
+
+        return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, bag ?? entered.Bag,
+            entered.IsBagLocked, entered.Equipment, entered.Boats, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+            HotbarSlots = Enumerable.Range(0, Hotbar.SlotCount)
+                .Select(index => slots.GetValueOrDefault(index, HotbarSlot.Empty)).ToArray(),
+        };
+    }
+
+    private static SkillRow RowOf(WorldScene world, int skillId)
+    {
+        return world.Hud.SkillWindow.Rows.GetChildren().OfType<SkillRow>()
+            .Single(row => row.Visible && row.Skill.Id == skillId);
+    }
+
+    private static void PressKey(WorldScene world, Key key)
+    {
+        world.GetViewport().PushInput(new InputEventKey { Keycode = key, Pressed = true });
+    }
+
+    private static Vector2 Center(Control control)
+    {
+        return control.GetGlobalRect().GetCenter();
+    }
+
+    private async Task ClickControl(WorldScene world, Control control, MouseButton button = MouseButton.Left)
+    {
+        var viewport = world.GetViewport();
+        var center = Center(control);
+
+        await PushMouseMotion(viewport, center, center, 0);
+        viewport.PushInput(MouseButtonAt(center, isPressed: true, button), true);
+        viewport.PushInput(MouseButtonAt(center, isPressed: false, button), true);
+        await WaitForFrames(1);
+    }
+
+    private async Task DragControl(WorldScene world, Control source, Vector2 target)
+    {
+        var viewport = world.GetViewport();
+        var start = Center(source);
+        var previous = start;
+
+        await PushMouseMotion(viewport, start, start, 0);
+        viewport.PushInput(MouseButtonAt(start, isPressed: true), true);
+
+        for (var step = 1; step <= DragSteps; step++)
+        {
+            var position = start.Lerp(target, step / (float)DragSteps) + new Vector2(0, step == 1 ? 12 : 0);
+
+            await PushMouseMotion(viewport, previous, position, MouseButtonMask.Left);
+
+            previous = position;
+        }
+
+        await PushMouseMotion(viewport, previous, target, MouseButtonMask.Left);
+        viewport.PushInput(MouseButtonAt(target, isPressed: false), true);
+        await WaitForFrames(1);
+    }
+
+    private async Task PushMouseMotion(Viewport viewport, Vector2 from, Vector2 to, MouseButtonMask mask)
+    {
+        viewport.PushInput(new InputEventMouseMotion
+        {
+            Position = to, GlobalPosition = to, Relative = to - from, ButtonMask = mask,
+        }, true);
+        await WaitForFrames(1);
+    }
+
+    private static InputEventMouseButton MouseButtonAt(Vector2 position, bool isPressed,
+        MouseButton button = MouseButton.Left)
+    {
+        return new InputEventMouseButton
+        {
+            Position = position, GlobalPosition = position, ButtonIndex = button, Pressed = isPressed,
+            ButtonMask = isPressed ? (MouseButtonMask)(1 << ((int)button - 1)) : 0,
+        };
+    }
+
     private static string FirstChanceText(MonsterInfoWindow window)
     {
         return window.LootCells.GetChild(0).GetChild<Label>(1).Text;
@@ -920,7 +1287,16 @@ public class WorldSceneTests
         return world.CharacterRegistry.Find(worldId)!;
     }
 
-    private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed, bool isAltPressed = false)
+    private static void ClickGround(WorldScene world, System.Numerics.Vector2 mapPoint)
+    {
+        var screenPoint = PointAtGround(world, mapPoint);
+
+        ClickMouse(world, screenPoint, isPressed: true);
+        ClickMouse(world, screenPoint, isPressed: false);
+    }
+
+    private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed, bool isAltPressed = false,
+        bool isShiftPressed = false)
     {
         if (isPressed)
         {
@@ -934,7 +1310,7 @@ public class WorldSceneTests
         world.PlayerController._UnhandledInput(new InputEventMouseButton
         {
             ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position,
-            AltPressed = isAltPressed
+            AltPressed = isAltPressed, ShiftPressed = isShiftPressed
         });
     }
 
@@ -1034,6 +1410,968 @@ public class WorldSceneTests
         AssertThat(move.Count).IsEqual(5);
     }
 
+    [TestCase]
+    public async Task The_skill_bag_takes_the_skill_bag_changes_of_the_player_only_and_empties_at_a_character_change()
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+            [BagSkillAt(BareHandSkillId, 1), BagSkillAt(SlashSkillId, 2)]);
+        var world = await EnterWorld(entered);
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, SlashSkillId,
+            [BagSkillAt(SlashSkillId, 3)]));
+        _connection.Publish(new SkillBagChangedEvent(StartBoatId, SkillBagSyncType.Modify, BareHandSkillId,
+            [BagSkillAt(BareHandSkillId, 9)]));
+
+        AssertThat(world.SkillBag.Skills).ContainsExactly(BagSkillAt(BareHandSkillId, 1), BagSkillAt(SlashSkillId, 3));
+        AssertThat(world.PlayerAttack.DefaultSkillId).IsEqual(SlashSkillId);
+
+        world.GameMenu.EmitSignal(GameMenu.SignalName.SwitchCharacterConfirmed);
+
+        AssertThat(world.SkillBag.Skills).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_character_change_with_an_armed_skill_cancels_it_and_releases_the_skill_pointer()
+    {
+        var world = await EnterWithArmedSkill();
+
+        world.GameMenu.EmitSignal(GameMenu.SignalName.SwitchCharacterConfirmed);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_log_out_with_an_armed_skill_releases_the_skill_pointer()
+    {
+        var world = await EnterWithArmedSkill();
+
+        world.GameMenu.EmitSignal(GameMenu.SignalName.LogOutConfirmed);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_lost_connection_with_an_armed_skill_releases_the_skill_pointer()
+    {
+        await EnterWithArmedSkill();
+
+        _router.LeaveServer("The connection was lost.");
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_skill_window_key_opens_the_skill_window_and_a_click_on_the_upgrade_button_sends_one_upgrade()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+            [BagSkillAt(TempestBladeSkillId, 3)]));
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.PointReassign,
+            new ChangedAttributes { SkillPoints = 2 }));
+        world.GetViewport().PushInput(new InputEventAction { Action = SkillWindowAction, Pressed = true });
+
+        AssertThat(world.Hud.IsSkillWindowOpen).IsTrue();
+
+        var row = world.Hud.SkillWindow.Rows.GetChildren().OfType<SkillRow>().Single(shown => shown.Visible);
+
+        AssertThat(row.LevelLabel.Text).IsEqual("LV 3 · SP 0");
+
+        row.UpgradeButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<UpgradeSkillCommand>().Select(command => command.SkillId))
+            .ContainsExactly(TempestBladeSkillId);
+        AssertThat(row.UpgradeButton.Visible).IsTrue();
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, BareHandSkillId,
+            [BagSkillAt(TempestBladeSkillId, 4)]));
+
+        AssertThat(row.LevelLabel.Text).IsEqual("LV 4 · SP 0");
+
+        world.GetViewport().PushInput(new InputEventAction { Action = SkillWindowAction, Pressed = true });
+
+        AssertThat(world.Hud.IsSkillWindowOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_cooldown_starts_again_at_the_server_answer_so_it_does_not_end_before_the_server_cooldown()
+    {
+        var world = await EnterNearBandit();
+        var bandit = world.CharacterRegistry.Find(BanditId)!;
+
+        await CastBreakArmorOn(world, bandit);
+        await WaitUntil(() => world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow));
+
+        var wait = Stopwatch.StartNew();
+
+        await WaitUntil(() => wait.Elapsed > TimeSpan.FromSeconds(ServerAnswerDelay));
+
+        var answeredAt = DateTime.UtcNow;
+
+        AnswerBreakArmor();
+
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId,
+            answeredAt + TimeSpan.FromSeconds(BreakArmorCooldown - ClockTolerance))).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_click_that_stops_a_cast_before_the_server_answer_stops_the_cooldown_until_a_late_answer()
+    {
+        var world = await EnterNearBandit();
+        var bandit = world.CharacterRegistry.Find(BanditId)!;
+
+        await CastBreakArmorOn(world, bandit);
+        await WaitUntil(() => world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow));
+
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(-4f, 0f));
+
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow)).IsFalse();
+
+        AnswerBreakArmor();
+
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_ground_click_during_a_cast_walks_to_the_click_after_the_server_answer()
+    {
+        var world = await EnterNearBandit();
+        var bandit = world.CharacterRegistry.Find(BanditId)!;
+        var clickPoint = LandPosition + new System.Numerics.Vector2(-4f, 0f);
+
+        await CastBreakArmorOn(world, bandit);
+        ClickGround(world, clickPoint);
+        AnswerBreakArmor();
+        await WaitForFrames(SceneChangeFrames);
+
+        var moveEnd = _connection.Sent.OfType<MoveCommand>().Single().Path[^1];
+
+        AssertThat(System.Numerics.Vector2.Distance(moveEnd, clickPoint))
+            .IsLess(System.Numerics.Vector2.Distance(moveEnd, LandPosition));
+    }
+
+    [TestCase]
+    public async Task A_stop_that_the_server_ends_with_a_cancel_in_range_and_no_fight_sends_the_click_move_at_once()
+    {
+        var world = await EnterNearBandit();
+        var bandit = world.CharacterRegistry.Find(BanditId)!;
+        var clickPoint = LandPosition + new System.Numerics.Vector2(-4f, 0f);
+
+        await CastBreakArmorOn(world, bandit);
+        ClickGround(world, clickPoint);
+
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [LandPosition, LandPosition],
+            MoveStates.Cancel | MoveStates.InRange, null));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+    }
+
+    private async Task<WorldScene> EnterNearBandit()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return world;
+    }
+
+    private async Task CastBreakArmorOn(WorldScene world, Character target)
+    {
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, target), isPressed: true);
+        ClickMouse(world, PointAt(world, target), isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Last().SkillId).IsEqual(BreakArmorSkillId);
+    }
+
+    private void AnswerBreakArmor()
+    {
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [LandPosition, LandPosition], MoveStates.InRange,
+            null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, BreakArmorSkillId,
+            TimeSpan.FromSeconds(BreakArmorCooldown), BanditId, null, FightStates.Stop, new ChangedAttributes(), []));
+    }
+
+    [TestCase]
+    public async Task A_cast_that_the_server_starts_starts_the_cooldown_also_when_a_click_ends_the_walk_before_the_swing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(14f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [LandPosition, LandPosition], MoveStates.InRange,
+            null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, BreakArmorSkillId,
+            TimeSpan.FromSeconds(BreakArmorCooldown), BanditId, null, FightStates.Stop, new ChangedAttributes(), []));
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(-4f, 0f));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_skill_armed_from_the_window_during_an_attack_casts_on_the_click_and_the_attack_goes_on()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var poses = new List<PoseEvent>();
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Player!.AnimationEvent += (action, name) => poses.Add(new PoseEvent(action, name, AnimationClock.Now));
+        world.PlayerController.RepeatWindow = LongRepeatWindow;
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, BanditId, null,
+            FightStates.None, new ChangedAttributes(), []));
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+
+        await MoveMouse(world, PointAt(world, bandit));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Skill);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(bandit);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).HasSize(1);
+
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, BanditId, null,
+            FightStates.Cancel, new ChangedAttributes(), []));
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Last();
+
+        AssertThat(cast.SkillId).IsEqual(BreakArmorSkillId);
+        AssertThat(cast.TargetId).IsEqual(BanditId);
+        AssertThat(cast.TargetHandle).IsEqual(BanditHandle);
+
+        await WaitUntil(() => poses.Any(pose => pose.Action == BreakArmorAction && pose.Name == AnimationEvent.Begin));
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, BreakArmorSkillId,
+            TimeSpan.FromSeconds(BreakArmorCooldown), BanditId, null, FightStates.Stop, new ChangedAttributes(), []));
+
+        await WaitUntil(() => _connection.Sent.OfType<CastSkillCommand>().Count() >= 3);
+
+        var attack = _connection.Sent.OfType<CastSkillCommand>().Last();
+        var swing = poses.Where(pose => pose.Action == BreakArmorAction).ToList();
+
+        AssertThat(attack.SkillId).IsEqual(BareHandSkillId);
+        AssertThat(attack.TargetId).IsEqual(BanditId);
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+        AssertThat(swing.Count(pose => pose.Name == AnimationEvent.Begin)).IsEqual(1);
+        AssertThat(swing.Last(pose => pose.Name == AnimationEvent.End).Seconds - swing[0].Seconds)
+            .IsLess(BreakArmorCooldown / 2);
+    }
+
+    [TestCase]
+    public async Task A_self_skill_casts_at_once_and_a_short_right_click_or_esc_cancels_an_armed_skill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        [
+            BagSkillAt(WillOfSteelSkillId, 1), BagSkillAt(TigerRoarSkillId, 1), BagSkillAt(TempestSlashSkillId, 1),
+            BagSkillAt(BreakArmorSkillId, 1),
+        ]));
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = LandPosition + new System.Numerics.Vector2(1.5f, 0f),
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+
+        var strangerCharacter = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => strangerCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, WillOfSteelSkillId);
+
+        var selfCast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(selfCast.SkillId).IsEqual(WillOfSteelSkillId);
+        AssertThat(selfCast.TargetId).IsEqual(StartPlayerId);
+        AssertThat(selfCast.TargetHandle).IsEqual(world.Player.State.Handle);
+        AssertThat(selfCast.Path).ContainsExactly(LandPosition, LandPosition);
+
+        EndCast(WillOfSteelSkillId, LandPosition);
+        DoubleClickRow(world, TigerRoarSkillId);
+
+        var groundCast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(groundCast.SkillId).IsEqual(TigerRoarSkillId);
+        AssertThat(groundCast.GroundPoint).IsEqual(LandPosition);
+        AssertThat(groundCast.Path).ContainsExactly(LandPosition, LandPosition);
+
+        EndCast(TigerRoarSkillId, LandPosition);
+        DoubleClickRow(world, TempestSlashSkillId);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).HasSize(1);
+
+        await MoveMouse(world, PointAt(world, strangerCharacter));
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
+
+        ClickMouse(world, PointAt(world, strangerCharacter), isPressed: true);
+        ClickMouse(world, PointAt(world, strangerCharacter), isPressed: false);
+
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<MoveCommand>().Single().Path[0]).IsEqual(LandPosition);
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        ClickRightMouse(world, isPressed: true);
+        ClickRightMouse(world, isPressed: false);
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(_cursorService.Resolve(null, false)).IsNotEqual(CursorKey.Skill);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.IsSkillWindowOpen).IsTrue();
+
+        world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+        AssertThat(world.Hud.IsSkillWindowOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_cast_starts_the_cooldown_fill_a_press_in_the_cooldown_shows_the_seconds_and_a_refused_cast_stops_it()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+            [BagSkillAt(WillOfSteelSkillId, 1) with { Cooldown = WillOfSteelCooldown }]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+
+        var row = world.Hud.SkillWindow.Rows.GetChildren().OfType<SkillRow>()
+            .Single(shown => shown.Visible && shown.Skill.Id == WillOfSteelSkillId);
+        var notReady = $"{row.Entry.Name} is not ready: {(int)WillOfSteelCooldown - 1} s";
+
+        DoubleClickRow(world, WillOfSteelSkillId);
+        await WaitUntil(() => row.IconCell.CooldownFill.Visible);
+
+        AssertThat(row.IconCell.CooldownFill.Visible).IsTrue();
+
+        DoubleClickRow(world, WillOfSteelSkillId);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(notReady);
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        DoubleClickRow(world, WillOfSteelSkillId);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WillOfSteelSkillId, TimeSpan.Zero,
+            StartPlayerId, null, FightStates.Off, new ChangedAttributes(), []));
+        await WaitUntil(() => !row.IconCell.CooldownFill.Visible);
+
+        AssertThat(row.IconCell.CooldownFill.Visible).IsFalse();
+
+        DoubleClickRow(world, WillOfSteelSkillId);
+        await WaitUntil(() => row.IconCell.CooldownFill.Visible);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(2);
+        AssertThat(row.IconCell.CooldownFill.Visible).IsTrue();
+
+        _connection.Publish(new ActionFailedEvent(StartPlayerId, 0, ActionFailureReason.AlreadyActing));
+        await WaitUntil(() => !row.IconCell.CooldownFill.Visible);
+
+        AssertThat(row.IconCell.CooldownFill.Visible).IsFalse();
+
+        DoubleClickRow(world, WillOfSteelSkillId);
+        await WaitUntil(() => row.IconCell.CooldownFill.Visible);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(3);
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.Cancel,
+            null));
+        await WaitUntil(() => !row.IconCell.CooldownFill.Visible);
+
+        AssertThat(row.IconCell.CooldownFill.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_skill_that_fails_a_cast_check_shows_its_message_and_does_not_arm_or_cast()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        [
+            BagSkillAt(BreakArmorSkillId, 1) with { ManaCost = AbovePlayerMana },
+            BagSkillAt(HealSkillId, 1) with { ManaCost = HealManaCost },
+        ]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.Toast.Visible).IsTrue();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Break Armor]");
+
+        DoubleClickRow(world, HealSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(HealSkillId);
+
+        await MoveMouse(world, PointAt(world, bandit));
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = HealManaCost - 1 }));
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Heal]");
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = HealManaCost }));
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Beneficial skill [Heal] cannot be casted on monsters");
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(HealSkillId);
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_grenade_in_the_bag_arms_its_skill_casts_it_and_its_bag_cell_shows_the_skill_cooldown()
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId);
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            new BagSync(24, [new BagSlot(0, BuildItem(GrenadeItemId))]), entered.IsBagLocked, entered.Equipment,
+            entered.Boats, entered.MainCharacterId) { SkillBag = entered.SkillBag });
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleInventory(world);
+        DoubleClickBagCell(world, 0);
+        ToggleInventory(world);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(GrenadeSkillId);
+        AssertThat(_connection.Sent.OfType<UseBagItemCommand>()).IsEmpty();
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(GrenadeSkillId);
+        AssertThat(cast.TargetId).IsEqual(BanditId);
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [LandPosition, LandPosition], MoveStates.InRange,
+            null));
+        ToggleInventory(world);
+
+        var cell = world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0);
+        await WaitUntil(() => cell.CooldownFill.Visible);
+
+        AssertThat(cell.CooldownFill.Visible).IsTrue();
+
+        DoubleClickBagCell(world, 0);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Grenade is not ready: ");
+        AssertThat(_connection.Sent.OfType<UseBagItemCommand>()).IsEmpty();
+    }
+
+    private static void ToggleInventory(WorldScene world)
+    {
+        world.GetViewport().PushInput(new InputEventAction { Action = InventoryAction, Pressed = true });
+    }
+
+    private static void DoubleClickBagCell(WorldScene world, int slot)
+    {
+        world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, DoubleClick = true });
+    }
+
+    private static BagItem BuildItem(int itemId)
+    {
+        return new BagItem(itemId, 0, 1, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0,
+            new Dictionary<CharacterStat, float>());
+    }
+
+    [TestCase]
+    public async Task A_far_click_with_an_armed_skill_walks_into_attack_range_and_swings_at_the_walk_end()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var banditPosition = LandPosition + new System.Numerics.Vector2(12f, 0f);
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", banditPosition);
+        var movesAtSwing = new List<bool>();
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Player!.AnimationEvent += (action, name) =>
+        {
+            if (action == BreakArmorAction && name == AnimationEvent.Begin)
+            {
+                movesAtSwing.Add(world.Player.Motion.IsMoving);
+            }
+        };
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(BreakArmorSkillId);
+        AssertThat(cast.TargetId).IsEqual(BanditId);
+        AssertThat(cast.Path[0]).IsEqual(LandPosition);
+        AssertThat(System.Numerics.Vector2.Distance(cast.Path[^1], banditPosition)).IsLess(PathCellSize);
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => movesAtSwing.Count > 0);
+
+        var range = world.Player.Entry.Size.Radius + bandit.Entry.Size.Radius + BreakArmorDistance;
+        var stopDistance = world.Player.Motion.MapPosition.DistanceTo(new Vector2(banditPosition.X, banditPosition.Y));
+
+        AssertThat(movesAtSwing).ContainsExactly(false);
+        AssertThat(stopDistance).IsLess(range);
+        AssertThat(stopDistance).IsGreater(range - ServerStepLength);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task A_far_ground_click_with_an_armed_area_skill_walks_into_attack_range_and_casts_on_the_point()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(TrueSightSkillId, 1)]));
+        var groundPoint = LandPosition + new System.Numerics.Vector2(11f, 0f);
+        var movesAtSwing = new List<bool>();
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Player!.AnimationEvent += (action, name) =>
+        {
+            if (action == TrueSightAction && name == AnimationEvent.Begin)
+            {
+                movesAtSwing.Add(world.Player.Motion.IsMoving);
+            }
+        };
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, TrueSightSkillId);
+        ToggleSkillWindow(world);
+        ClickGround(world, groundPoint);
+
+        var cast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(TrueSightSkillId);
+        AssertThat(System.Numerics.Vector2.Distance(cast.GroundPoint, groundPoint)).IsLess(GroundPickTolerance);
+        AssertThat(cast.Path[0]).IsEqual(LandPosition);
+        AssertThat(System.Numerics.Vector2.Distance(cast.Path[^1], cast.GroundPoint)).IsLess(PathCellSize);
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => movesAtSwing.Count > 0);
+
+        var range = world.Player.Entry.Size.Radius + TrueSightDistance;
+        var stopDistance = world.Player.Motion.MapPosition.DistanceTo(new Vector2(cast.GroundPoint.X,
+            cast.GroundPoint.Y));
+
+        AssertThat(movesAtSwing).ContainsExactly(false);
+        AssertThat(stopDistance).IsLess(range);
+        AssertThat(stopDistance).IsGreater(range - ServerStepLength);
+    }
+
+    [TestCase]
+    public async Task An_armed_area_skill_marks_its_area_under_the_pointer_and_the_characters_in_it_until_the_cancel()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [
+                BagSkillAt(GreaterHealSkillId, 1) with
+                {
+                    Area = new CastArea(AreaShape.Circle) { Radius = GreaterHealRadius },
+                },
+            ]));
+        var pointer = LandPosition + new System.Numerics.Vector2(6.5f, 0f);
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", LandPosition + new System.Numerics.Vector2(6f, 0f));
+        var raider = AddMonster(world, RaiderId, RaiderHandle, "Raider",
+            LandPosition + new System.Numerics.Vector2(12f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && raider.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.PlayerAttack.UseSkill(GreaterHealSkillId);
+        await MoveMouse(world, PointAtGround(world, pointer));
+
+        var marker = world.PlayerController.AreaMarker;
+
+        AssertThat(marker.Visible).IsTrue();
+        AssertThat(marker.IsHelpful).IsTrue();
+        AssertThat(marker.Area!.Value.Origin.DistanceTo(new Vector2(pointer.X, pointer.Y))).IsLess(GroundPickTolerance);
+        AssertThat(marker.Size.X).IsEqual(GreaterHealRadius * 2f);
+        AssertThat(bandit.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(raider.Nameplate.NameLabel.Visible).IsFalse();
+        AssertThat(IsHighlighted(bandit)).IsTrue();
+        AssertThat(IsHighlighted(raider)).IsFalse();
+
+        ClickRightMouse(world, isPressed: true);
+        ClickRightMouse(world, isPressed: false);
+        await WaitForFrames(HoverFrames);
+
+        AssertThat(marker.Visible).IsFalse();
+
+        await MoveMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(-4f, -4f)));
+
+        AssertThat(bandit.Nameplate.NameLabel.Visible).IsFalse();
+        AssertThat(IsHighlighted(bandit)).IsFalse();
+    }
+
+    private static bool IsHighlighted(Character character)
+    {
+        return character.FindChildren("*", nameof(GeometryInstance3D), owned: false).OfType<GeometryInstance3D>()
+            .Any(mesh => mesh.GetInstanceShaderParameter("highlight").AsVector3() != Vector3.Zero);
+    }
+
+    [TestCase]
+    public async Task A_shift_click_repeats_the_skill_after_each_cooldown_until_a_different_left_click()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = RepeatCooldown }]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(3f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true, isShiftPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false, isShiftPressed: true);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        for (var castCount = 2; castCount <= RepeatedCastCount; castCount++)
+        {
+            var lastCastEnd = Stopwatch.GetTimestamp();
+
+            EndCast(BreakArmorSkillId, LandPosition);
+
+            await WaitUntil(() => _connection.Sent.OfType<CastSkillCommand>().Count() >= castCount);
+
+            var repeat = _connection.Sent.OfType<CastSkillCommand>().Last();
+
+            AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(castCount);
+            AssertThat(Stopwatch.GetElapsedTime(lastCastEnd).TotalSeconds).IsGreaterEqual(RepeatCooldown);
+            AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow)).IsFalse();
+            AssertThat(repeat.SkillId).IsEqual(BreakArmorSkillId);
+            AssertThat(repeat.TargetId).IsEqual(BanditId);
+            AssertThat(repeat.TargetHandle).IsEqual(BanditHandle);
+
+            await WaitUntil(() => world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow));
+
+            AssertThat(world.SkillBag.CooldownClock.IsRunning(BreakArmorSkillId, DateTime.UtcNow)).IsTrue();
+        }
+
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(-3f, 0f));
+        EndCast(BreakArmorSkillId, LandPosition);
+
+        var waitEnd = Stopwatch.GetTimestamp() + (long)(RepeatCooldown * 3 * Stopwatch.Frequency);
+
+        await WaitUntil(() => Stopwatch.GetTimestamp() > waitEnd);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(RepeatedCastCount);
+    }
+
+    [TestCase]
+    public async Task The_skill_range_indicator_shows_from_the_arm_until_the_cast_or_the_cancel_and_not_for_the_default_skill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(BareHandSkillId, 1)]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(3f, 0f));
+        var indicator = world.PlayerController.SkillRangeIndicator;
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(indicator.Visible).IsFalse();
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(indicator.Visible).IsTrue();
+        AssertThat(indicator.Fill.Size.X / 2f)
+            .IsEqualApprox(world.Player!.Entry.Size.Radius + BreakArmorDistance, RangeTolerance);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(indicator.Visible).IsFalse();
+
+        EndCast(BreakArmorSkillId, LandPosition);
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(indicator.Visible).IsTrue();
+
+        ClickRightMouse(world, isPressed: true);
+        ClickRightMouse(world, isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(indicator.Visible).IsFalse();
+
+        world.PlayerAttack.UseSkill(BareHandSkillId);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BareHandSkillId);
+        AssertThat(indicator.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Out_of_attack_range_the_skill_range_indicator_shows_a_walk_line_to_the_stop_point_and_the_fallback_indicator_shows_only_then()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(TrueSightSkillId, 1)]));
+        var near = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(3f, 0f));
+        var farPosition = LandPosition + new System.Numerics.Vector2(14f, 0f);
+        var far = AddMonster(world, RaiderId, RaiderHandle, "Raider", farPosition);
+        var indicator = world.PlayerController.SkillRangeIndicator;
+
+        await WaitUntil(() => near.IsBodyShown && far.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await MoveMouse(world, PointAt(world, near));
+
+        var range = world.Player!.Entry.Size.Radius + near.Entry.Size.Radius + BreakArmorDistance;
+
+        AssertThat(indicator.Visible).IsTrue();
+        AssertThat(indicator.WalkLine.Visible).IsFalse();
+        AssertThat(indicator.Fill.Size.X / 2f)
+            .IsEqualApprox(world.Player!.Entry.Size.Radius + BreakArmorDistance, RangeTolerance);
+
+        await MoveMouse(world, PointAt(world, far));
+
+        var lineEnd = indicator.WalkLine.Mesh.GetAabb().End.X - indicator.StopRadius;
+
+        AssertThat(indicator.WalkLine.Visible).IsTrue();
+        AssertThat(lineEnd).IsGreater(farPosition.X - range - RangeTolerance);
+        AssertThat(lineEnd).IsLess(farPosition.X - range + ServerStepLength);
+
+        indicator.HidesInRange = true;
+        await MoveMouse(world, PointAt(world, near));
+
+        AssertThat(indicator.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, far));
+
+        AssertThat(indicator.Visible).IsTrue();
+
+        indicator.HidesInRange = false;
+        world.PlayerAttack.ArmedSkill.Cancel();
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, TrueSightSkillId);
+        ToggleSkillWindow(world);
+        await MoveMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 3f)));
+
+        AssertThat(indicator.Visible).IsTrue();
+        AssertThat(indicator.WalkLine.Visible).IsFalse();
+        AssertThat(indicator.Fill.Size.X / 2f)
+            .IsEqualApprox(world.Player.Entry.Size.Radius + TrueSightDistance, RangeTolerance);
+
+        await MoveMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 11f)));
+
+        AssertThat(indicator.WalkLine.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_skill_click_shows_the_attack_sign_red_on_an_enemy_and_blue_on_an_ally_and_not_on_hover()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(HealSkillId, 1)]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(3f, 0f));
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = LandPosition + new System.Numerics.Vector2(0f, 2f),
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
+
+        var ally = world.CharacterRegistry.Find(StrangerId)!;
+        var sign = world.PlayerController.AttackSign;
+
+        await WaitUntil(() => bandit.IsBodyShown && ally.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        await MoveMouse(world, PointAt(world, bandit));
+
+        AssertThat(world.PlayerController.HighlightedCharacter).IsEqual(bandit);
+        AssertThat(sign.Visible).IsFalse();
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(sign.Visible).IsTrue();
+        AssertThat(sign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+
+        EndCast(BreakArmorSkillId, LandPosition);
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, HealSkillId);
+        ToggleSkillWindow(world);
+        await MoveMouse(world, PointAt(world, ally));
+        ClickMouse(world, PointAt(world, ally), isPressed: true);
+        ClickMouse(world, PointAt(world, ally), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Last().TargetId).IsEqual(StrangerId);
+        AssertThat(sign.Visible).IsTrue();
+        AssertThat(sign.Ring.Modulate.IsEqualApprox(new Color("0037ff", 0.7f))).IsTrue();
+    }
+
+    private static Vector2 PointAtGround(WorldScene world, System.Numerics.Vector2 mapPoint)
+    {
+        return world.Camera.UnprojectPosition(
+            world.WorldRoot.ToGlobal(world.Map.Grid.GroundPointAt(new Vector2(mapPoint.X, mapPoint.Y))));
+    }
+
+    private void EndCast(int skillId, System.Numerics.Vector2 position)
+    {
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [position, position], MoveStates.InRange, null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, skillId, TimeSpan.Zero, StartPlayerId,
+            null, FightStates.Stop, new ChangedAttributes(), []));
+    }
+
+    private async Task<WorldScene> EnterWithArmedSkill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+        AssertThat(_cursorService.IsHolding).IsTrue();
+
+        return world;
+    }
+
+    private static void ToggleSkillWindow(WorldScene world)
+    {
+        world.GetViewport().PushInput(new InputEventAction { Action = SkillWindowAction, Pressed = true });
+    }
+
+    private static void DoubleClickRow(WorldScene world, int skillId)
+    {
+        world.Hud.SkillWindow.Rows.GetChildren().OfType<SkillRow>()
+            .Single(row => row.Visible && row.Skill.Id == skillId)
+            .EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left, Pressed = true, DoubleClick = true,
+            });
+    }
+
+    private static void ClickRightMouse(WorldScene world, bool isPressed)
+    {
+        world.PlayerController._UnhandledInput(new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Right, Pressed = isPressed,
+        });
+    }
+
+    private static BagSkill BagSkillAt(int skillId, int level)
+    {
+        return new BagSkill(skillId, true, level, 0, 0, 0, 0f, CastArea.None);
+    }
+
     private static void AssertOnlyBoatInWorld(WorldScene world, uint boatId, System.Numerics.Vector2 position)
     {
         var boat = world.CharacterRegistry.Find(boatId)!;
@@ -1100,7 +2438,7 @@ public class WorldSceneTests
     }
 
     private static MapEnteredEvent Enter(string mapName, uint playerId, uint boatId, System.Numerics.Vector2 position,
-        uint mainCharacterId)
+        uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
@@ -1110,7 +2448,10 @@ public class WorldSceneTests
             new ShipLook(ShipId, BowPartId, 0), playerId, PlayerName);
 
         return new MapEnteredEvent(mapName, EnterType.Edge, player, new BagSync(null, []), isBagLocked: false, [],
-            [boat], mainCharacterId) { DefaultSkillId = BareHandSkillId };
+            [boat], mainCharacterId)
+        {
+            SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, BareHandSkillId, skills ?? []),
+        };
     }
 
     private async Task<WorldScene> EnterWorld(MapEnteredEvent entered)
@@ -1121,12 +2462,12 @@ public class WorldSceneTests
         {
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
-        var router = new SceneRouter(_tree,
+        _router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, _cursorService, new Localizer("en"),
             new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
-        router.GoToWorld(new WorldPayload(entered));
+        _router.GoToWorld(new WorldPayload(entered));
 
         await WaitForFrames(SceneChangeFrames);
 
@@ -1175,4 +2516,10 @@ public class WorldSceneTests
     }
 
     private record StartedAction(int Action, double Seconds);
+
+    private record SentHotbarSlot(int Index, HotbarSlot Slot);
+
+    private record SentEquip(int BagSlot, bool IsSecondSlot);
+
+    private record PoseEvent(int Action, string Name, double Seconds);
 }

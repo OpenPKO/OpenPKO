@@ -46,7 +46,12 @@ namespace Top.Client.LegacyBridge
                 MoveEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<CastSkillCommand>(Opcode.BeginAction, (command, packet) =>
                 CastSkillEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<CastSkillOnGroundCommand>(Opcode.BeginAction, (command, packet) =>
+                CastSkillEncoder.Encode(command, IssuePacketId(), packet));
             AddDecoder(Opcode.SkillBagSync, SkillBagSyncDecoder.Decode);
+            AddEncoder<UpgradeSkillCommand>(Opcode.SkillUpgrade, UpgradeSkillEncoder.Encode);
+            AddEncoder<SetHotbarSlotCommand>(Opcode.BeginAction, (command, packet) =>
+                SetHotbarSlotEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<StopMoveCommand>(Opcode.EndAction, StopMoveEncoder.Encode);
             AddEncoder<TriggerSceneEventCommand>(Opcode.BeginAction, (command, packet) =>
                 TriggerSceneEventEncoder.Encode(command, IssuePacketId(), packet));

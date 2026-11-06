@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
@@ -309,9 +310,10 @@ public class CharacterBody
                ?? 0;
     }
 
-    public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f)
+    public void PlayAction(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f,
+        float minimumSpeed = 0f)
     {
-        _playing = new Playing(action, mode, speed, duration);
+        _playing = new Playing(action, mode, speed, duration, minimumSpeed);
 
         if (_rigEntry == null || _playback == null)
         {
@@ -328,9 +330,10 @@ public class CharacterBody
             return;
         }
 
-        if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed, duration)) is { } played)
+        if ((_bake != null ? FindBakedClip(clip) : PlayAnimation(clip, blend, speed, duration, minimumSpeed))
+            is { } played)
         {
-            _playback.Play(row, played, mode == PlayMode.Loop, blend, ToSpeed(played, speed, duration),
+            _playback.Play(row, played, mode == PlayMode.Loop, blend, ToSpeed(played, speed, duration, minimumSpeed),
                 mode == PlayMode.LastFrame);
         }
     }
@@ -563,7 +566,7 @@ public class CharacterBody
 
         if (_playing is { } playing)
         {
-            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration);
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration, playing.MinimumSpeed);
         }
 
         if (_isHighlighted)
@@ -962,12 +965,12 @@ public class CharacterBody
         return null;
     }
 
-    private static float ToSpeed(BakedClip clip, float speed, float duration)
+    private static float ToSpeed(BakedClip clip, float speed, float duration, float minimumSpeed)
     {
-        return duration > 0f ? clip.Length / duration : speed;
+        return duration > 0f ? Mathf.Max(clip.Length / duration, minimumSpeed) : speed;
     }
 
-    private BakedClip? PlayAnimation(RigClip clip, float blend, float speed, float duration)
+    private BakedClip? PlayAnimation(RigClip clip, float blend, float speed, float duration, float minimumSpeed)
     {
         if (_playback?.AnimationPlayer is not { } player)
         {
@@ -985,7 +988,7 @@ public class CharacterBody
 
         var played = new BakedClip(0, 1, (float)player.GetAnimation(animation).Length);
 
-        player.Play(animation, blend, ToSpeed(played, speed, duration));
+        player.Play(animation, blend, ToSpeed(played, speed, duration, minimumSpeed));
 
         return played;
     }
@@ -1198,6 +1201,7 @@ public class CharacterBody
             var light = texture != null ? CreateLight(mesh, texture) : null;
 
             mesh.Visible = light != null;
+            mesh.Layers = RenderLayers.Effects;
             mesh.SetSurfaceOverrideMaterial(0, light);
         }
     }
@@ -1294,7 +1298,7 @@ public class CharacterBody
 
         if (_playing is { } playing)
         {
-            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration);
+            PlayAction(playing.Action, playing.Mode, 0f, playing.Speed, playing.Duration, playing.MinimumSpeed);
         }
     }
 
@@ -1389,7 +1393,7 @@ public class CharacterBody
 
     private record PlayedClip(RigAction Action, BakedClip Clip);
 
-    private record Playing(int Action, PlayMode Mode, float Speed, float Duration);
+    private record Playing(int Action, PlayMode Mode, float Speed, float Duration, float MinimumSpeed);
 
     private record Attachment(uint CharacterDummy, uint ItemDummy);
 

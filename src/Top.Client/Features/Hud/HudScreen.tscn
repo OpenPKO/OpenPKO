@@ -20,8 +20,10 @@
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/NpcListWindow.tscn" id="17_npc_list_window"]
 [ext_resource type="PackedScene" path="res://Features/Combat/BossPanel.tscn" id="18_boss_panel"]
 [ext_resource type="PackedScene" path="res://Features/Combat/MonsterInfoWindow.tscn" id="19_monster_info_window"]
+[ext_resource type="PackedScene" path="res://Features/Skills/SkillWindow.tscn" id="20_skill_window"]
+[ext_resource type="PackedScene" path="res://Features/Hotbars/HotbarView.tscn" id="21_hotbar"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "BossPanel", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "SkillWindow", "HotbarView", "BossPanel", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,6 +55,8 @@ MonsterInfoWindow = NodePath("MonsterInfoWindow")
 DeathWindow = NodePath("DeathWindow")
 LaunchListWindow = NodePath("LaunchListWindow")
 ShipInfoWindow = NodePath("ShipInfoWindow")
+SkillWindow = NodePath("SkillWindow")
+HotbarView = NodePath("HotbarView")
 BossPanel = NodePath("BossPanel")
 Toast = NodePath("Toast")
 
@@ -75,6 +79,20 @@ offset_left = -286.0
 offset_top = -224.0
 offset_right = 286.0
 offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HotbarView" parent="." instance=ExtResource("21_hotbar")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = -114.0
+offset_right = 286.0
+offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -213,6 +231,12 @@ visible = false
 layout_mode = 0
 offset_left = 320.0
 offset_top = 120.0
+
+[node name="SkillWindow" parent="." instance=ExtResource("20_skill_window")]
+visible = false
+layout_mode = 0
+offset_left = 400.0
+offset_top = 160.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
 layout_mode = 1

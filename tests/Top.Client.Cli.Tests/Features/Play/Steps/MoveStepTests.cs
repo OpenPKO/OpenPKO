@@ -10,7 +10,7 @@ namespace Top.Client.Cli.Tests.Features.Play.Steps;
 public class MoveStepTests : ScenarioTest
 {
     [Test]
-    public void Move_walks_from_the_last_reached_point_to_the_target_in_meters()
+    public void Move_walks_from_the_last_arrived_point_to_the_target_in_meters()
     {
         ReplyToLogIn("Observer");
         Connection.ReplyTo<MoveCommand>(command =>

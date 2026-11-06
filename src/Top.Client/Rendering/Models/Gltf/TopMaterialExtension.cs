@@ -129,7 +129,22 @@ public partial class TopMaterialExtension : GltfDocumentExtension
             ReadExtras(MaterialDescriptions.Resolve(state)),
             index => ResolveTexture(state, index));
 
+        MoveAdditiveMeshesToEffects(root);
+
         return Error.Ok;
+    }
+
+    private static void MoveAdditiveMeshesToEffects(Node root)
+    {
+        foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
+        {
+            if (mesh.Mesh is { } shape && Enumerable.Range(0, shape.GetSurfaceCount()).Any(surface =>
+                    shape.SurfaceGetMaterial(surface) is ShaderMaterial { Shader: { } shader }
+                    && ModelShaderBuilder.IsAdditive(shader)))
+            {
+                mesh.Layers = RenderLayers.Effects;
+            }
+        }
     }
 
     private static IReadOnlyList<MaterialExtras?> ReadExtras(IReadOnlyList<JObject> descriptions)

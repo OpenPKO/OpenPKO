@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hotbars/HotbarView.cs" id="1_hotbar"]
+[ext_resource type="PackedScene" path="res://Features/Hotbars/HotbarSlotCell.tscn" id="2_slot"]
+[ext_resource type="Script" path="res://Features/Hotbars/HotbarPageArrow.cs" id="3_arrow"]
+[ext_resource type="PackedScene" path="res://Features/Skills/SkillTooltip.tscn" id="4_tooltip"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip"]
+
+[node name="HotbarView" type="Control" node_paths=PackedStringArray("MainRow", "SecondRow", "PageLabel", "PreviousPageButton", "NextPageButton", "Tooltip", "ItemTooltip")]
+custom_minimum_size = Vector2(572, 92)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 572.0
+offset_bottom = 92.0
+script = ExtResource("1_hotbar")
+MainRow = NodePath("Rows/MainRow")
+SecondRow = NodePath("Rows/SecondRow")
+SlotScene = ExtResource("2_slot")
+PageLabel = NodePath("PageSign/Column/Number")
+PreviousPageButton = NodePath("PageSign/Column/Up")
+NextPageButton = NodePath("PageSign/Column/Down")
+Tooltip = NodePath("Tooltip")
+ItemTooltip = NodePath("ItemTooltip")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="SecondRow" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="MainRow" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PageSign" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -24.0
+offset_top = 48.0
+offset_right = -4.0
+offset_bottom = 92.0
+theme_type_variation = &"HotbarPageSign"
+
+[node name="Column" type="VBoxContainer" parent="PageSign"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Up" type="Button" parent="PageSign/Column"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HotbarPageArrow"
+script = ExtResource("3_arrow")
+PointsUp = true
+
+[node name="Number" type="Label" parent="PageSign/Column"]
+layout_mode = 2
+theme_type_variation = &"HotbarPageNumber"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Down" type="Button" parent="PageSign/Column"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HotbarPageArrow"
+script = ExtResource("3_arrow")
+
+[node name="Tooltip" parent="." instance=ExtResource("4_tooltip")]
+
+[node name="ItemTooltip" parent="." instance=ExtResource("5_item_tooltip")]

@@ -22,5 +22,18 @@ namespace Top.Client.LegacyBridge.Play
             new SkillRequest(command.WorldId, packetId, SkillRequest.WalkThenCast, NoFight, path, command.SkillId,
                 command.TargetId, command.TargetHandle).Write(packet);
         }
+
+        public static void Encode(CastSkillOnGroundCommand command, uint packetId, PacketWriter packet)
+        {
+            if (command == null)
+            {
+                throw new ArgumentNullException(nameof(command));
+            }
+
+            var path = command.Path.Select(MapPointMapper.ToPacketPoint).ToArray();
+
+            new SkillRequest(command.WorldId, packetId, SkillRequest.WalkThenCast, NoFight, path, command.SkillId,
+                MapPointMapper.ToPacketPoint(command.GroundPoint)).Write(packet);
+        }
     }
 }

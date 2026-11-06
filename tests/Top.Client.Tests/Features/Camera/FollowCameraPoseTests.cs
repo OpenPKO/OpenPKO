@@ -28,7 +28,7 @@ namespace Top.Client.Tests.Features.Camera
         }
 
         [Test]
-        public void Zooming_fully_in_reaches_the_start_of_every_range()
+        public void Zooming_fully_in_gets_to_the_start_of_every_range()
         {
             var pose = CreatePose();
 

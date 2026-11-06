@@ -10,11 +10,11 @@ public class ProjectileFlight
 {
     private const float MaxHomingStep = 1.5f;
 
-    private const float HomingReach = 1f;
+    private const float HomingHitDistance = 1f;
 
     private const float HomingTargetHeight = 1f;
 
-    private const float TargetReach = 0.5f;
+    private const float TargetHitDistance = 0.5f;
 
     private const float AfterimageSpacing = 0.5f;
 
@@ -46,7 +46,7 @@ public class ProjectileFlight
 
     private readonly Vector3 _start;
 
-    private readonly Vector3 _reachTarget;
+    private readonly Vector3 _aimPoint;
 
     private readonly float _distance;
 
@@ -110,13 +110,13 @@ public class ProjectileFlight
         _trackedTargetDistanceSquared = toTarget.LengthSquared();
         _arcCentre = start + (toTarget.Normalized() * (length / 2)) + (Vector3.Down * (length / 2));
         _arcRadius = (start - _arcCentre).Length();
-        _reachTarget = projectile.Motion == ProjectileMotion.DirectionLight
+        _aimPoint = projectile.Motion == ProjectileMotion.DirectionLight
             ? new Vector3(target.X, start.Y, target.Z)
             : target;
-        _distance = projectile.Motion == ProjectileMotion.Distance && distance is > 0 and var reach
-            ? reach
-            : (_reachTarget - start).Length();
-        _direction = (_reachTarget - start).Normalized();
+        _distance = projectile.Motion == ProjectileMotion.Distance && distance is > 0 and var fixedDistance
+            ? fixedDistance
+            : (_aimPoint - start).Length();
+        _direction = (_aimPoint - start).Normalized();
         _basis = Orient(_direction);
     }
 
@@ -317,7 +317,7 @@ public class ProjectileFlight
 
         var move = _speed * step.Delta;
 
-        if (_distance < HomingReach || move * move > _trackedTargetDistanceSquared)
+        if (_distance < HomingHitDistance || move * move > _trackedTargetDistanceSquared)
         {
             _position = _trackedTarget;
             Stop();
@@ -328,7 +328,7 @@ public class ProjectileFlight
         move = Mathf.Min(move, MaxHomingStep);
         _position += _direction * move;
 
-        if (IsWithin(_position, _trackedTarget, HomingReach) || IsUnderGround(step.Terrain))
+        if (IsWithin(_position, _trackedTarget, HomingHitDistance) || IsUnderGround(step.Terrain))
         {
             Stop();
 
@@ -337,7 +337,7 @@ public class ProjectileFlight
 
         var target = homingTarget is { } followed ? followed + (Vector3.Up * HomingTargetHeight) : _trackedTarget;
 
-        if (IsWithin(target, _trackedTarget, HomingReach))
+        if (IsWithin(target, _trackedTarget, HomingHitDistance))
         {
             return;
         }
@@ -359,7 +359,7 @@ public class ProjectileFlight
     {
         Draw(step);
 
-        if (IsWithin(_position, _reachTarget, TargetReach))
+        if (IsWithin(_position, _aimPoint, TargetHitDistance))
         {
             Stop();
 
@@ -412,7 +412,7 @@ public class ProjectileFlight
 
         _position = _arcCentre + ((point - _arcCentre).Normalized() * _arcRadius);
 
-        if (IsWithin(_position, _reachTarget, TargetReach))
+        if (IsWithin(_position, _aimPoint, TargetHitDistance))
         {
             Stop();
         }
@@ -495,8 +495,8 @@ public class ProjectileFlight
         return _position.Y < (terrain?.GroundHeightAt(_position.X, _position.Z) ?? 0);
     }
 
-    private static bool IsWithin(Vector3 point, Vector3 target, float reach)
+    private static bool IsWithin(Vector3 point, Vector3 target, float distance)
     {
-        return Mathf.Abs(point.X - target.X) < reach && Mathf.Abs(point.Z - target.Z) < reach;
+        return Mathf.Abs(point.X - target.X) < distance && Mathf.Abs(point.Z - target.Z) < distance;
     }
 }

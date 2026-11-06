@@ -180,7 +180,7 @@ namespace Top.Client.Tests.Core
         }
 
         [Test]
-        public async Task Every_kind_of_table_is_reached_through_the_same_reader()
+        public async Task Every_kind_of_table_is_read_through_the_same_reader()
         {
             Assert.That((await _reader.ReadMaps())[1].Name, Is.EqualTo("garner"));
             Assert.That((await _reader.ReadAreas())[1].Name, Is.EqualTo("Argent City"));

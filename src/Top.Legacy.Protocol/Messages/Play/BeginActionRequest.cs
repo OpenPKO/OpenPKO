@@ -20,6 +20,7 @@ namespace Top.Legacy.Protocol.Messages.Play
                 [EventRequest.Action] = EventRequest.ReadBody,
                 [SkillPoseRequest.Action] = SkillPoseRequest.ReadBody,
                 [LeanRequest.Action] = LeanRequest.ReadBody,
+                [ShortcutRequest.Action] = ShortcutRequest.ReadBody,
             };
 
         protected BeginActionRequest(uint worldId, uint packetId)

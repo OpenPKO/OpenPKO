@@ -23,6 +23,12 @@ namespace Top.Legacy.Protocol.Messages.Play
             TargetHandle = targetHandle;
         }
 
+        public SkillRequest(uint worldId, uint packetId, byte moveType, byte fightId, IReadOnlyList<Point> path,
+            int skillId, Point targetPoint)
+            : this(worldId, packetId, moveType, fightId, path, skillId, unchecked((uint)targetPoint.X), targetPoint.Y)
+        {
+        }
+
         public override byte ActionType => Action;
 
         public byte MoveType { get; }
@@ -36,6 +42,8 @@ namespace Top.Legacy.Protocol.Messages.Play
         public uint TargetId { get; }
 
         public int TargetHandle { get; }
+
+        public Point TargetPoint => new Point(unchecked((int)TargetId), TargetHandle);
 
         internal static SkillRequest ReadBody(uint worldId, uint packetId, PacketReader packet)
         {

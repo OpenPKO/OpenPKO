@@ -24,6 +24,10 @@ namespace Top.Client.Messages.Play.Data
 
         public long? Gold { get; init; }
 
+        public int? SkillPoints { get; init; }
+
+        public int? LifeSkillPoints { get; init; }
+
         public float? MoveSpeed { get; init; }
 
         public TimeSpan? AttackTime { get; init; }

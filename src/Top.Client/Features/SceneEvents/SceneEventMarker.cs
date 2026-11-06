@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.Rendering;
 
 namespace Top.Client.Features.SceneEvents;
 
@@ -7,7 +8,12 @@ public partial class SceneEventMarker : Node3D
 {
     [Export] public Label3D NameLabel { get; set; } = null!;
 
-    [Export] public Node3D Ring { get; set; } = null!;
+    [Export] public Decal Ring { get; set; } = null!;
+
+    public override void _Ready()
+    {
+        Ring.CullMask = RenderLayers.DecalTargets;
+    }
 
     public void Setup(Vector3 groundPoint, string name, bool showsRing)
     {

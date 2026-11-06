@@ -97,7 +97,7 @@ public class HitQueue(TimeProvider timeProvider, TimeSpan waitLimit)
         }
     }
 
-    public bool Reach(uint attackerId, HitTrigger moment)
+    public bool ReleaseAtMoment(uint attackerId, HitTrigger moment)
     {
         if (!_attacks.TryGetValue(attackerId, out var attack) || attack.Trigger == HitTrigger.None
             || moment != attack.PoseTrigger)

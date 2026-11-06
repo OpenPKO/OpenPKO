@@ -103,6 +103,10 @@ namespace Top.Client.Messages.Play.Data
 
         public TimeSpan AttackTime { get; init; }
 
+        public int SkillPoints { get; init; }
+
+        public int LifeSkillPoints { get; init; }
+
         public bool IsResting { get; init; }
 
         public CharacterPosture? Posture { get; init; }

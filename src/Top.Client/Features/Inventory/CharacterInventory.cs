@@ -4,12 +4,14 @@ using System.Linq;
 using System.Numerics;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Skills;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.Play.Events;
 using Top.Contracts;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 using Top.Logging;
 
 namespace Top.Client.Features.Inventory;
@@ -255,21 +257,30 @@ public class CharacterInventory
         return FindEquipmentItem(source, items) != null;
     }
 
-    public EquipBagItemCommand? EquipBagItem(int source, ItemTable items)
+    public EquipBagItemCommand? EquipBagItem(int source, ItemTable items, bool isSecondSlot = false)
     {
-        return CanEquipBagItem(source, items) ? new EquipBagItemCommand(_playerId, source, false) : null;
+        return CanEquipBagItem(source, items) ? new EquipBagItemCommand(_playerId, source, isSecondSlot) : null;
     }
 
-    public static bool IsUsable(ItemEntry item)
+    public static bool IsUsable(ItemEntry item, SkillTable skills)
     {
-        return item.Use != null && item.EquipSlots is not { Length: > 0 }
-            && item.TypeId is not (SkillItemType or TargetItemType)
-            && item.Id is not (>= FirstTargetItemId and <= LastTargetItemId);
+        return FindSkillId(item) is { } skillId ? skills.TryGetById(skillId, out _) : IsSentOnUse(item);
     }
 
-    public bool CanUseBagItem(int source, ItemTable items, DateTime now)
+    public static int? FindSkillId(ItemEntry item)
     {
-        return FindUsableItem(source, items) is { } item && CooldownLeftOf(item.Id, now) == 0f;
+        return item.TypeId == SkillItemType ? item.Use?.SkillId : null;
+    }
+
+    public bool CanUseBagItem(int source, ItemTable items, SkillTable skills, CooldownClock skillClock, DateTime now)
+    {
+        return FindBagItem(source, items, item => IsUsable(item, skills)) is { } item
+               && CooldownLeftOf(item, skillClock, now) == 0f;
+    }
+
+    public int? FindBagSkillId(int source, ItemTable items)
+    {
+        return FindBagItem(source, items, item => FindSkillId(item) != null) is { } item ? FindSkillId(item) : null;
     }
 
     public UseBagItemCommand? UseBagItem(int source, ItemTable items, DateTime now)
@@ -285,6 +296,11 @@ public class CharacterInventory
         }
 
         return new UseBagItemCommand(_playerId, source);
+    }
+
+    public float CooldownLeftOf(ItemEntry item, CooldownClock skillClock, DateTime now)
+    {
+        return FindSkillId(item) is { } skillId ? skillClock.MeasureLeft(skillId, now) : CooldownLeftOf(item.Id, now);
     }
 
     public float CooldownLeftOf(int itemId, DateTime now)
@@ -515,7 +531,14 @@ public class CharacterInventory
 
     private ItemEntry? FindUsableItem(int source, ItemTable items)
     {
-        return FindBagItem(source, items, IsUsable);
+        return FindBagItem(source, items, IsSentOnUse);
+    }
+
+    private static bool IsSentOnUse(ItemEntry item)
+    {
+        return item.Use != null && item.EquipSlots is not { Length: > 0 }
+            && item.TypeId is not (SkillItemType or TargetItemType)
+            && item.Id is not (>= FirstTargetItemId and <= LastTargetItemId);
     }
 
     private ItemEntry? FindBagItem(int source, ItemTable items, Func<ItemEntry, bool> isWanted)

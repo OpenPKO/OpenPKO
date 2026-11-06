@@ -1,0 +1,17 @@
+using Godot;
+
+namespace Top.Client.UI;
+
+public partial class DragPayload : RefCounted
+{
+    public DragSource Source { get; init; }
+
+    public int Slot { get; init; }
+
+    public int SkillId { get; init; }
+
+    public static DragPayload? From(Variant data)
+    {
+        return data.Obj as DragPayload;
+    }
+}

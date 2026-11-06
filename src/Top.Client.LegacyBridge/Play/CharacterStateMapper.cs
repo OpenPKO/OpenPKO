@@ -53,7 +53,11 @@ namespace Top.Client.LegacyBridge.Play
                 actor.CommunityId,
                 actor.CommunityName)
             {
-                Side = actor.Side, Handle = actor.Handle, AttackTime = values.AttackTime ?? TimeSpan.Zero
+                Side = actor.Side,
+                Handle = actor.Handle,
+                AttackTime = values.AttackTime ?? TimeSpan.Zero,
+                SkillPoints = values.SkillPoints ?? 0,
+                LifeSkillPoints = values.LifeSkillPoints ?? 0,
             };
         }
 

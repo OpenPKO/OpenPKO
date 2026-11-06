@@ -118,6 +118,12 @@ public class TableReader(IContentSource contentSource)
             entries => new GemTable(entries), cancellationToken);
     }
 
+    public Task<FairySkillTable> ReadFairySkills(CancellationToken cancellationToken = default)
+    {
+        return Resolve<FairySkillEntry, FairySkillTable>(FairySkillTable.Path,
+            entries => new FairySkillTable(entries), cancellationToken, isOptional: true);
+    }
+
     public Task<RefineEffectTable> ReadRefineEffects(CancellationToken cancellationToken = default)
     {
         return Resolve<RefineEffectEntry, RefineEffectTable>(RefineEffectTable.Path,

@@ -17,7 +17,7 @@ namespace Top.Client.Messages.Play.Events
 
             if (points.Count == 0)
             {
-                throw new ArgumentException("A move names at least the position the character reached.",
+                throw new ArgumentException("A move names at least the position the character arrived at.",
                     nameof(points));
             }
 

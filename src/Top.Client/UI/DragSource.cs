@@ -1,0 +1,10 @@
+namespace Top.Client.UI;
+
+public enum DragSource
+{
+    Bag,
+    TemporaryBag,
+    Equipment,
+    SkillWindow,
+    Hotbar,
+}

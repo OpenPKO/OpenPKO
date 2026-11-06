@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://Features/Characters/Movement/PlayerController.cs" id="5_player"]
 [ext_resource type="Script" path="res://Features/Combat/PlayerAttack.cs" id="14_attack"]
 [ext_resource type="Script" path="res://Features/Combat/AttackSign.cs" id="15_sign"]
+[ext_resource type="Script" path="res://Features/Skills/AreaMarker.cs" id="16_area"]
+[ext_resource type="PackedScene" path="res://Features/Skills/SkillRangeIndicator.tscn" id="17_skill_range_indicator"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLayer.cs" id="11_nameplates"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/MoveTargetMarker.cs" id="6_marker"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/ClickRing.cs" id="13_ring"]
@@ -68,14 +70,22 @@ Ring = NodePath("Ring")
 
 [node name="Ring" type="Decal" parent="WorldRoot/AttackSign"]
 size = Vector3(2.5, 2, 2.5)
-modulate = Color(1, 0.22, 0.18, 0.706)
 
-[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign")]
+[node name="AreaMarker" type="Decal" parent="WorldRoot"]
+visible = false
+normal_fade = 0.5
+script = ExtResource("16_area")
+
+[node name="SkillRangeIndicator" parent="WorldRoot" instance=ExtResource("17_skill_range_indicator")]
+
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign", "SkillRangeIndicator", "AreaMarker")]
 script = ExtResource("5_player")
 MoveTargetMarker = NodePath("../WorldRoot/MoveTargetMarker")
 ClickRing = NodePath("../WorldRoot/ClickRing")
 PlayerAttack = NodePath("../PlayerAttack")
 AttackSign = NodePath("../WorldRoot/AttackSign")
+SkillRangeIndicator = NodePath("../WorldRoot/SkillRangeIndicator")
+AreaMarker = NodePath("../WorldRoot/AreaMarker")
 
 [node name="PlayerAttack" type="Node" parent="."]
 script = ExtResource("14_attack")

@@ -192,7 +192,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(model.Yaw, Is.EqualTo(90f), "model yaw was already whole degrees");
 
             Assert.That(effect.Kind, Is.EqualTo(Converted.PlacementKind.Effect));
-            Assert.That(effect.Id, Is.EqualTo(12), "the kind bits never reach the catalog id");
+            Assert.That(effect.Id, Is.EqualTo(12), "the kind bits never get into the catalog id");
             Assert.That(effect.X, Is.EqualTo(70f));
             Assert.That(effect.Y, Is.EqualTo(5f));
             Assert.That(effect.HeightOffset, Is.EqualTo(-1.5f));

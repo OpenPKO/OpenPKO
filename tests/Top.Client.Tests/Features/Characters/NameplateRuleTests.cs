@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NUnit.Framework;
 using Top.Client.Features.Characters;
@@ -146,6 +147,16 @@ namespace Top.Client.Tests.Features.Characters
         {
             var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
             var rule = new NameplateRule(Player, false, true, AttackedId: OtherWorldId);
+
+            Assert.That(rule.ShouldShowName(monster), Is.True);
+            Assert.That(rule.ShouldShowHealth(monster), Is.True);
+        }
+
+        [Test]
+        public void A_monster_in_the_area_marker_is_named_and_barred()
+        {
+            var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
+            var rule = new NameplateRule(Player, false, false, MarkedIds: new HashSet<uint> { OtherWorldId });
 
             Assert.That(rule.ShouldShowName(monster), Is.True);
             Assert.That(rule.ShouldShowHealth(monster), Is.True);

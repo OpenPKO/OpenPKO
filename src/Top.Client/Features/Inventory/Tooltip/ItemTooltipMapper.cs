@@ -9,6 +9,7 @@ using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Features.Inventory.Tooltip;
 
@@ -16,6 +17,7 @@ public class ItemTooltipMapper(
     ItemTypeTable itemTypes,
     ItemPrefixTable prefixes,
     GemTable gems,
+    FairySkillTable fairySkills,
     JobTable jobs,
     CharacterTable characters)
 {
@@ -39,7 +41,7 @@ public class ItemTooltipMapper(
 
     private const int NoBonusType = 75;
 
-    private const int GemLadderReach = 2;
+    private const int GemLadderSideCount = 2;
 
     private const int SocketDivisor = 1_000_000_000;
 
@@ -48,6 +50,10 @@ public class ItemTooltipMapper(
     private const int GemSlotBase = 1_000;
 
     private const int MaxGemLevel = 9;
+
+    private const int FairySkillPairCount = 3;
+
+    private const int FairySkillPairBase = 1_000;
 
     private const long SecondsPerDay = 86_400;
 
@@ -156,7 +162,8 @@ public class ItemTooltipMapper(
     public ItemDescription Map(ItemEntry item, BagItem instance, ItemPlace place, CharacterState wearer,
         DateTimeOffset now)
     {
-        var forge = ReadForge(instance.ForgeParameter);
+        var isFairy = FairyTypes.Contains(item.TypeId);
+        var forge = isFairy ? new ItemForge([], 0) : ReadForge(instance.ForgeParameter);
         var stats = new ItemStats(item, instance);
         var rows = new List<ItemRow>();
         var level = (int?)null;
@@ -179,7 +186,7 @@ public class ItemTooltipMapper(
             AddGearStats(rows, item, instance, stats);
             AddRequirements(rows, item, instance, wearer);
         }
-        else if (FairyTypes.Contains(item.TypeId))
+        else if (isFairy)
         {
             level = (int)FairyStats.Sum(stat => instance.InstanceStats.GetValueOrDefault(stat)) is > 0 and var fairyLevel
                 ? fairyLevel
@@ -214,6 +221,11 @@ public class ItemTooltipMapper(
         if (!isApparel && item.TypeId != NoBonusType && item.TypeId is not (GemType or RefiningGemType))
         {
             AddBonuses(rows, stats);
+        }
+
+        if (isFairy)
+        {
+            AddFairySkills(rows, instance.ForgeParameter);
         }
 
         var apparelSlotLine = ApparelSlotLineOf(item);
@@ -428,6 +440,33 @@ public class ItemTooltipMapper(
         }
     }
 
+    private void AddFairySkills(List<ItemRow> rows, int fairySkillNumber)
+    {
+        foreach (var pair in ReadFairySkillPairs(fairySkillNumber))
+        {
+            if (fairySkills.TryGetByTypeAndLevel(pair.TypeId, pair.Level, out var skill))
+            {
+                rows.Add(new ItemRow(new LocalizedText("inventory.row.fairy-skill"), skill.Name, ItemRowKind.Stat));
+            }
+        }
+    }
+
+    private static IEnumerable<FairySkillPair> ReadFairySkillPairs(int fairySkillNumber)
+    {
+        var value = unchecked((uint)fairySkillNumber);
+
+        for (var pair = 0; pair < FairySkillPairCount; pair++)
+        {
+            var digits = value / (uint)Math.Pow(FairySkillPairBase, FairySkillPairCount - 1 - pair) % FairySkillPairBase;
+            var typeId = (int)(digits / 10);
+
+            if (typeId != 0)
+            {
+                yield return new FairySkillPair(typeId, (int)(digits % 10));
+            }
+        }
+    }
+
     private static string FlatBonusText(CharacterStat stat, float value)
     {
         return FractionStats.Contains(stat)
@@ -548,8 +587,8 @@ public class ItemTooltipMapper(
 
     private static ItemGemLevel[] ListGemLevels(GemEntry gem, int gemLevel)
     {
-        var first = Math.Max(1, Math.Min(gemLevel - GemLadderReach, MaxGemLevel - GemLadderReach * 2));
-        var last = Math.Min(MaxGemLevel, first + GemLadderReach * 2);
+        var first = Math.Max(1, Math.Min(gemLevel - GemLadderSideCount, MaxGemLevel - GemLadderSideCount * 2));
+        var last = Math.Min(MaxGemLevel, first + GemLadderSideCount * 2);
 
         return Enumerable.Range(first, Math.Max(last - first + 1, 0))
             .Select(ladderLevel =>
@@ -580,6 +619,8 @@ public class ItemTooltipMapper(
     }
 
     private record ItemForge(IReadOnlyList<ItemSocket?> Sockets, int Level);
+
+    private record FairySkillPair(int TypeId, int Level);
 
     private class ItemStats(ItemEntry item, BagItem instance)
     {

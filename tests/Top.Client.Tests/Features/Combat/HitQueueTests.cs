@@ -95,7 +95,7 @@ public class HitQueueTests
 
         foreach (var moment in Moments)
         {
-            Assert.That(_queue.Reach(AttackerId, moment), Is.False);
+            Assert.That(_queue.ReleaseAtMoment(AttackerId, moment), Is.False);
         }
     }
 
@@ -115,12 +115,12 @@ public class HitQueueTests
         {
             if (moment != trigger)
             {
-                Assert.That(_queue.Reach(AttackerId, moment), Is.False);
+                Assert.That(_queue.ReleaseAtMoment(AttackerId, moment), Is.False);
                 Assert.That(_queue.TakeShownHits(), Is.Empty);
             }
         }
 
-        Assert.That(_queue.Reach(AttackerId, trigger), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, trigger), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { hit }));
     }
 
@@ -130,7 +130,7 @@ public class HitQueueTests
         _queue.Open(AttackerId, SkillId, HitTrigger.Hit, isCyclic: false);
         _queue.StartPose(AttackerId, hitEventCount: 1);
 
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.Empty);
     }
 
@@ -143,9 +143,9 @@ public class HitQueueTests
         _queue.StartPose(AttackerId, hitEventCount: 0);
         _queue.Add(hit);
 
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.False);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.False);
         Assert.That(_queue.TakeShownHits(), Is.Empty);
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.End), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.End), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { hit }));
     }
 
@@ -161,7 +161,7 @@ public class HitQueueTests
         _queue.Add(first);
         _queue.Add(second);
         _queue.Add(third);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { first, second, third }));
     }
@@ -176,13 +176,13 @@ public class HitQueueTests
         _queue.StartPose(AttackerId, hitEventCount: 2);
         _queue.Add(first);
 
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { first }));
 
         _queue.Add(second);
 
         Assert.That(_queue.TakeShownHits(), Is.Empty);
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { second }));
     }
 
@@ -193,7 +193,7 @@ public class HitQueueTests
 
         _queue.Open(AttackerId, SkillId, HitTrigger.Hit, isCyclic: false);
         _queue.StartPose(AttackerId, hitEventCount: 1);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
         _queue.Add(late);
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { late }));
@@ -210,7 +210,7 @@ public class HitQueueTests
         Assert.That(_queue.TakeShownHits(), Is.Empty);
 
         _queue.StartPose(AttackerId, hitEventCount: 1);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { early }));
     }
@@ -222,16 +222,16 @@ public class HitQueueTests
 
         _queue.Open(AttackerId, SkillId, HitTrigger.Hit, isCyclic: true);
         _queue.StartPose(AttackerId, hitEventCount: 1);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
         _queue.Add(late);
 
         Assert.That(_queue.TakeShownHits(), Is.Empty);
 
-        _queue.Reach(AttackerId, HitTrigger.End);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.End);
         _queue.StartPose(AttackerId, hitEventCount: 1);
 
         Assert.That(_queue.TakeShownHits(), Is.Empty);
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.True);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.True);
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { late }));
     }
 
@@ -243,7 +243,7 @@ public class HitQueueTests
 
         _queue.Open(AttackerId, SkillId, HitTrigger.Hit, isCyclic: true);
         _queue.StartPose(AttackerId, hitEventCount: 1);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
         _queue.Add(waiting);
 
         Assert.That(_queue.TakeShownHits(), Is.Empty);
@@ -331,7 +331,7 @@ public class HitQueueTests
         _queue.Close(AttackerId);
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { first, second }));
-        Assert.That(_queue.Reach(AttackerId, HitTrigger.Hit), Is.False);
+        Assert.That(_queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit), Is.False);
     }
 
     [Test]
@@ -361,7 +361,7 @@ public class HitQueueTests
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { otherTarget }));
 
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
 
         Assert.That(_queue.TakeShownHits(), Is.EqualTo(new[] { earlier, later }));
     }
@@ -375,7 +375,7 @@ public class HitQueueTests
         _queue.Open(OtherAttackerId, SkillId, HitTrigger.Hit, isCyclic: false);
         _queue.StartPose(AttackerId, hitEventCount: 1);
         _queue.Add(hit);
-        _queue.Reach(AttackerId, HitTrigger.Hit);
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
 
         Assert.That(_queue.TakeShownHits(), Is.Empty);
         Assert.That(_queue.CountWaiting(OtherAttackerId), Is.EqualTo(1));

@@ -59,6 +59,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<MagicGroupInfoRecord>> _projectileGroups;
         private readonly Lazy<Table<SkillInfoRecord>> _skills;
         private readonly Lazy<Table<SkillEffectRecord>> _skillStates;
+        private readonly Lazy<Table<ElfSkillInfoRecord>> _fairySkills;
         private readonly Lazy<AnimLightTable> _lightAnimations;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
@@ -95,6 +96,7 @@ namespace Top.Conversion.Pipeline
                 ReadTable<MagicGroupInfoRecord>(settings.Source.Table("magicgroupinfo.txt")));
             _skills = Deferred(() => ReadTable<SkillInfoRecord>(settings.Source.Table("skillinfo.txt")));
             _skillStates = Deferred(() => ReadTable<SkillEffectRecord>(settings.Source.Table("skilleff.txt")));
+            _fairySkills = Deferred(() => ReadTable<ElfSkillInfoRecord>(settings.Source.Table("elfskillinfo.txt")));
             _lightAnimations = Deferred(() => Read(settings.Source.LightAnimations, AnimLightTable.Read));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
@@ -113,7 +115,7 @@ namespace Top.Conversion.Pipeline
             Table<MagicSingleInfoRecord> projectiles = null, Table<MagicGroupInfoRecord> projectileGroups = null,
             Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null,
             Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null,
-            Table<SkillEffectRecord> skillStates = null)
+            Table<SkillEffectRecord> skillStates = null, Table<ElfSkillInfoRecord> fairySkills = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -143,6 +145,7 @@ namespace Top.Conversion.Pipeline
             _projectileGroups = Ready(projectileGroups);
             _skills = Ready(skills);
             _skillStates = Ready(skillStates);
+            _fairySkills = Ready(fairySkills);
             _lightAnimations = Ready(lightAnimations);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
@@ -200,6 +203,8 @@ namespace Top.Conversion.Pipeline
         public Table<SkillInfoRecord> Skills => _skills.Value;
 
         public Table<SkillEffectRecord> SkillStates => _skillStates.Value;
+
+        public Table<ElfSkillInfoRecord> FairySkills => _fairySkills.Value;
 
         public AnimLightTable LightAnimations => _lightAnimations.Value;
 

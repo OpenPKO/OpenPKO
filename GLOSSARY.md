@@ -198,7 +198,7 @@ _Avoid_: auto walk, auto path, route
 
 **Leg**:
 The walk of the navigator from one waypoint to the next. The first leg starts at the player position. The pathfinder
-searches each leg as a reachable move.
+searches each leg as a complete path.
 _Avoid_: hop, segment
 
 **Waypoint**:
@@ -355,6 +355,21 @@ state)
 A skill state on map cells. It goes to each character on those cells, and stays on that character for a time after the
 character leaves the cells.
 
+**Harmful skill state**:
+A skill state that hurts its character. A fixed list of state ids in the converter marks it, because the legacy data
+has no such mark. A skill state that is not harmful is a helpful skill state.
+_Avoid_: debuff, negative state
+
+**State restriction**:
+An action that a skill state stops: walk, attack, skill or item use. While the state is on, the client refuses that
+action and the server refuses it too.
+_Avoid_: crowd control, disable
+
+**Toggle skill**:
+A skill with a bound skill state. The skill is on while the character has that state. A cast turns it on, and a use
+while it is on asks the server to remove the state. The server decides when it is off.
+_Avoid_: active skill (the opposite of a passive skill), buff skill
+
 **Cast**:
 One use of a skill, from the start of its action to its last impact.
 
@@ -374,14 +389,21 @@ for an area skill, casts it. It stays armed until its cast starts or the player 
 itself, or with no range, is never armed: its cast starts at once.
 _Avoid_: ready skill (only the legacy name), selected skill
 
-**Reach ring**:
+**Cooldown**:
+The time after the start of a cast before the character can cast the same skill again. Each skill has its own
+cooldown, and the skill level sets its length. The default skill has no cooldown. A cast that the server does not start
+gives no cooldown.
+_Avoid_: resume time (only the legacy name), cold down
+
+**Skill range indicator**:
 The ring on the ground around the character that shows the attack range of the armed skill. It shows only while a skill
 is armed, not for the default skill.
-_Avoid_: range indicator, range circle
+_Avoid_: range circle
 
 **Area marker**:
 The mark on the ground that shows where an area skill hits: a circle, a square, a line or a fan. It follows the mouse
-pointer, or the target for a skill that hits around its target. The characters in it get the attack tint.
+pointer, or the target for a skill that hits around its target. The characters in it get the attack tint. It is red
+for a harmful skill and blue for a helpful skill, as the attack sign ring.
 _Avoid_: AoE indicator, skill area cursor
 
 **Skill repeat**:
@@ -389,14 +411,49 @@ The cast of one skill on the same target or the same ground point again and agai
 Any other left click stops it.
 _Avoid_: auto attack (only the legacy name)
 
-**Shortcut bar**:
+**Top level**:
+The highest level of a skill that the job of the character can get. A job that cannot learn the skill has no top level
+for it.
+_Avoid_: max level
+
+**Skill upgrade**:
+One more level of a skill, for skill points. Each click on the upgrade button asks the server for one level.
+_Avoid_: skill learn (only for a skill that the character does not have)
+
+**Skill bag**:
+The skills that the server says the main character has, each with its level, its state and the values of its current
+level.
+_Avoid_: skill list
+
+**Skill points**:
+The points that the player spends on skill upgrades. Fight and sail skills use one count, life skills use a different
+count.
+_Avoid_: TP (only the legacy name)
+
+**Passive skill**:
+A skill that the player does not cast. It shows in the skill window, but it cannot go on the hotbar.
+
+**Skill item**:
+An item that casts a skill when the player uses it. It does not use the item use request.
+
+**Fairy skill**:
+A skill of a fairy item. It is not in the skill bag, and the player does not cast it.
+_Avoid_: elf skill (only the legacy name)
+
+**Hotbar**:
 The slots that the player fills with skills and items, in two bars: the main bar and the second bar. A key or a click on a
 slot uses its skill or item.
-_Avoid_: fast bar, hotbar
+_Avoid_: shortcut bar, fast bar (only the legacy names)
+
+**Hotbar slot**:
+One place on the hotbar. It is empty or holds one skill or one item of the bag. An item slot holds the item, not
+the bag cell: it follows the item when the item moves in the bag, and it goes to a different stack of the same item when
+its stack runs out.
+_Avoid_: shortcut, shortcut slot, fast command (only the legacy names)
 
 **Main bar**:
-The part of the shortcut bar with two pages of 12 slots. Only one page shows. The F-keys use the page that shows.
+The part of the hotbar with two pages of 12 slots. Only one page shows. The F-keys use the page that shows.
 
 **Second bar**:
-The part of the shortcut bar with 12 slots that always show. The number row uses it.
+The part of the hotbar with 12 slots that always show. The number row uses it.
 _Avoid_: top bar (only the legacy name)

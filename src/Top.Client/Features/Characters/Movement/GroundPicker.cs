@@ -3,7 +3,7 @@ using Top.Client.Features.Maps;
 
 namespace Top.Client.Features.Characters.Movement;
 
-public class GroundPicker(MapGrid mapGrid, Node3D worldRoot, float reach = 70f, float step = 0.6f,
+public class GroundPicker(MapGrid mapGrid, Node3D worldRoot, float rayLength = 70f, float step = 0.6f,
     float sideShift = 0.3f)
 {
     public bool TryPick(Camera3D camera, Vector2 onViewport, out Vector2 mapPoint)
@@ -18,7 +18,7 @@ public class GroundPicker(MapGrid mapGrid, Node3D worldRoot, float reach = 70f, 
     private bool TryPick(Vector3 origin, Vector3 direction, out Vector2 mapPoint)
     {
         var start = MapSpace.ToMap(origin);
-        var span = MapSpace.ToMap(origin + (direction * reach)) - start;
+        var span = MapSpace.ToMap(origin + (direction * rayLength)) - start;
         var along = span.Normalized();
         var across = new Vector2(along.Y, -along.X) * sideShift;
         var sampleCount = (int)(span.Length() / step);
