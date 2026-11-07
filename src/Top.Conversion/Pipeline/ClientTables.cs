@@ -7,8 +7,8 @@ using Top.Logging;
 using Top.Legacy.Tables;
 using Top.Legacy.Tables.Custom;
 using Top.Legacy.Tables.Records;
-using BoatSlot = Top.Contracts.Tables.Characters.Bodies.BoatSlot;
-using BoatSlots = Top.Contracts.Tables.Characters.Bodies.BoatSlots;
+using ShipSlot = Top.Contracts.Tables.Characters.Bodies.ShipSlot;
+using ShipSlots = Top.Contracts.Tables.Characters.Bodies.ShipSlots;
 using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
 
 namespace Top.Conversion.Pipeline
@@ -237,30 +237,30 @@ namespace Top.Conversion.Pipeline
 
         public string[] SelectMachineModules(CharacterInfoRecord row)
         {
-            return row.ModalType == CharacterModalType.Boat ? SelectBoatModules(row) : SelectTowerModules(row);
+            return row.ModalType == CharacterModalType.Boat ? SelectDefaultShipModules(row) : SelectTowerModules(row);
         }
 
         public IEnumerable<(int Slot, string Module)> SelectShipModules(CharacterInfoRecord row)
         {
             foreach (var ship in Ships?.Where(ship => ship.CharacterId == row.Id) ?? [])
             {
-                yield return ((int)BoatSlot.Hull, FindShipModule(ship.HullId));
+                yield return ((int)ShipSlot.Hull, FindShipModule(ship.HullId));
 
                 foreach (var engineId in ship.EngineOptions ?? [])
                 {
-                    yield return ((int)BoatSlot.Engine, FindShipModule(engineId));
+                    yield return ((int)ShipSlot.Engine, FindShipModule(engineId));
 
                     var propellers = FindShipPart(engineId)?.Motors ?? [];
 
                     for (var propeller = 0; propeller < propellers.Length; propeller++)
                     {
-                        yield return ((int)BoatSlot.Propeller1 + propeller, FindShipModule(propellers[propeller]));
+                        yield return ((int)ShipSlot.Propeller1 + propeller, FindShipModule(propellers[propeller]));
                     }
                 }
 
                 foreach (var bowId in ship.HeadOptions ?? [])
                 {
-                    yield return ((int)BoatSlot.Bow, FindShipModule(bowId));
+                    yield return ((int)ShipSlot.Bow, FindShipModule(bowId));
                 }
             }
         }
@@ -292,22 +292,22 @@ namespace Top.Conversion.Pipeline
             return modules;
         }
 
-        private string[] SelectBoatModules(CharacterInfoRecord row)
+        private string[] SelectDefaultShipModules(CharacterInfoRecord row)
         {
-            var modules = new string[BoatSlots.Count];
-            var hull = FindMachineItem(row, (int)BoatSlot.Hull);
-            var engine = FindMachineItem(row, (int)BoatSlot.Engine);
+            var modules = new string[ShipSlots.Count];
+            var hull = FindMachineItem(row, (int)ShipSlot.Hull);
+            var engine = FindMachineItem(row, (int)ShipSlot.Engine);
 
-            modules[(int)BoatSlot.Hull] = FindModelModule(hull);
-            modules[(int)BoatSlot.Bow] = FindModelModule(FindMachineItem(row, (int)BoatSlot.Bow));
-            modules[(int)BoatSlot.Engine] = FindModelModule(engine);
-            modules[(int)BoatSlot.Flag] = FindModelModule(FindItem(row, hull?.ShipFlag ?? 0));
+            modules[(int)ShipSlot.Hull] = FindModelModule(hull);
+            modules[(int)ShipSlot.Bow] = FindModelModule(FindMachineItem(row, (int)ShipSlot.Bow));
+            modules[(int)ShipSlot.Engine] = FindModelModule(engine);
+            modules[(int)ShipSlot.Flag] = FindModelModule(FindItem(row, hull?.ShipFlag ?? 0));
 
-            for (var propeller = 0; propeller < BoatSlots.PropellerCount; propeller++)
+            for (var propeller = 0; propeller < ShipSlots.PropellerCount; propeller++)
             {
                 var itemId = int.TryParse(engine?.Modules?.ElementAtOrDefault(propeller + 1), out var id) ? id : 0;
 
-                modules[(int)BoatSlot.Propeller1 + propeller] = FindModelModule(FindItem(row, itemId));
+                modules[(int)ShipSlot.Propeller1 + propeller] = FindModelModule(FindItem(row, itemId));
             }
 
             return modules;

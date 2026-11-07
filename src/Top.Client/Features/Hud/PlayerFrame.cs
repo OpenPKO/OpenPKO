@@ -68,7 +68,7 @@ public partial class PlayerFrame : Control
         NameLabel.IsDead = isDead;
 
         _isDead = isDead;
-        ShowRing();
+        SetRing();
 
         Portrait.ShowCharacter(character.TypeId, character.Look);
         Portrait.SetDead(isDead);
@@ -81,17 +81,17 @@ public partial class PlayerFrame : Control
         HealthBar.UpdateAmount(health, maxHealth);
         ManaBar.UpdateAmount(isDead ? 0 : mana, maxMana);
 
-        ExperienceText.Show(ExperienceLine, ExperienceLabel, _localizer, character.Experience, character.LevelThreshold,
+        ExperienceText.SetExperience(ExperienceLine, ExperienceLabel, _localizer, character.Experience, character.LevelThreshold,
             character.NextLevelThreshold);
     }
 
-    public void ShowLeader(bool isLeader)
+    public void SetLeader(bool isLeader)
     {
         _isLeader = isLeader;
-        ShowRing();
+        SetRing();
     }
 
-    private void ShowRing()
+    private void SetRing()
     {
         Ring.State = _isDead ? PortraitRingState.Dead : _isLeader ? PortraitRingState.Leader : PortraitRingState.Normal;
     }

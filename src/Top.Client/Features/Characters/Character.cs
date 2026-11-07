@@ -160,7 +160,7 @@ public partial class Character : Node3D, IFollowedObject
 
     public bool IsBodyShown => _body.IsShown;
 
-    public bool IsBoat => Entry.Body?.Kind == CharacterKind.Boat;
+    public bool IsShip => Entry.Body?.Kind == CharacterKind.Ship;
 
     public bool IsDead => State.IsDead;
 
@@ -433,7 +433,7 @@ public partial class Character : Node3D, IFollowedObject
 
     public IEnumerable<uint> DummyIds => _body.DummyIds;
 
-    public bool BindsFollowingEffects => IsBoat;
+    public bool BindsFollowingEffects => IsShip;
 
     public Transform3D GetBodyTransform()
     {
@@ -604,9 +604,9 @@ public partial class Character : Node3D, IFollowedObject
 
     public void ChangeShipLook(ShipLook look)
     {
-        if (!IsBoat)
+        if (!IsShip)
         {
-            Log.Info($"{State.Name} (type {Entry.Id}) is not a boat and shows no ship {look.ShipId}");
+            Log.Info($"{State.Name} (type {Entry.Id}) is not a ship and shows no ship {look.ShipId}");
 
             return;
         }
@@ -1129,7 +1129,7 @@ public partial class Character : Node3D, IFollowedObject
 
     private CharacterBody LoadBody(ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable)
     {
-        return IsBoat && State.ShipLook is { } shipLook
+        return IsShip && State.ShipLook is { } shipLook
             ? CharacterBody.LoadParts(Entry, ShipParts.Select(shipLook, _shipTable, _shipPartTable), modelFactory,
                 rigTable)
             : CharacterBody.Load(Entry, State.Look, modelFactory, rigTable, itemTable);

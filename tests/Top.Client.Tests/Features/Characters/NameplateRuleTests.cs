@@ -16,7 +16,7 @@ namespace Top.Client.Tests.Features.Characters
 
         private const uint OtherWorldId = 7;
 
-        private const uint BoatWorldId = 2147483656;
+        private const uint ShipWorldId = 2147483656;
 
         private static readonly CharacterState Player = CreateCharacter(PlayerWorldId, CharacterControlType.Player);
 
@@ -216,31 +216,31 @@ namespace Top.Client.Tests.Features.Characters
         }
 
         [Test]
-        public void The_players_own_boat_is_the_own_relation_and_named_and_barred_with_no_key_held()
+        public void The_players_own_ship_is_the_own_relation_and_named_and_barred_with_no_key_held()
         {
             var rule = new NameplateRule(Player, false, false);
-            var boat = CreateBoat(BoatWorldId, PlayerWorldId);
+            var ship = CreateShip(ShipWorldId, PlayerWorldId);
 
-            Assert.That(rule.RelationOf(boat), Is.EqualTo(NameplateRelation.Own));
-            Assert.That(rule.ShouldShowName(boat), Is.True);
-            Assert.That(rule.ShouldShowHealth(boat), Is.True);
+            Assert.That(rule.RelationOf(ship), Is.EqualTo(NameplateRelation.Own));
+            Assert.That(rule.ShouldShowName(ship), Is.True);
+            Assert.That(rule.ShouldShowHealth(ship), Is.True);
         }
 
         [Test]
-        public void The_boat_of_another_player_is_the_player_relation()
+        public void The_ship_of_another_player_is_the_player_relation()
         {
             var rule = new NameplateRule(Player, false, false);
-            var boat = CreateBoat(BoatWorldId, OtherWorldId);
+            var ship = CreateShip(ShipWorldId, OtherWorldId);
 
-            Assert.That(rule.RelationOf(boat), Is.EqualTo(NameplateRelation.Player));
+            Assert.That(rule.RelationOf(ship), Is.EqualTo(NameplateRelation.Player));
         }
 
         [Test]
-        public void The_boat_of_a_team_leader_is_a_team_leader()
+        public void The_ship_of_a_team_leader_is_a_team_leader()
         {
-            var boat = CreateBoat(BoatWorldId, LeaderWorldId, LeaderWorldId);
+            var ship = CreateShip(ShipWorldId, LeaderWorldId, LeaderWorldId);
 
-            Assert.That(NameplateRule.IsTeamLeader(boat), Is.True);
+            Assert.That(NameplateRule.IsTeamLeader(ship), Is.True);
         }
 
         private static CharacterState CreateCharacter(uint worldId, CharacterControlType controlType,
@@ -251,7 +251,7 @@ namespace Top.Client.Tests.Features.Characters
                 worldId, $"Character {worldId}");
         }
 
-        private static CharacterState CreateBoat(uint worldId, uint ownerId, uint teamLeaderId = 0)
+        private static CharacterState CreateShip(uint worldId, uint ownerId, uint teamLeaderId = 0)
         {
             return CreateCharacter(worldId, CharacterControlType.Player, teamLeaderId) with
             {

@@ -31,8 +31,8 @@ namespace Top.Client.LegacyBridge.Play
                 CharacterStateMapper.ToCharacterState(reply.Actor, reply.Attributes),
                 BagSyncMapper.ToBagSync(reply.Kitbag), reply.IsKitbagLocked,
                 EquipmentMapper.ToEquipment(reply.Actor.Look),
-                reply.Boats.Select(boat => CharacterStateMapper.ToCharacterState(boat.Actor, boat.Attributes)).ToArray(),
-                reply.MainCharacterId, ToBoatCargo(reply))
+                reply.Boats.Select(ship => CharacterStateMapper.ToCharacterState(ship.Actor, ship.Attributes)).ToArray(),
+                reply.MainCharacterId, ToShipCargo(reply))
             {
                 SkillBag = SkillBagMapper.ToSkillBagChangedEvent(reply.Actor.WorldId, reply.SkillBagType,
                     reply.DefaultSkillId, reply.SkillBag),
@@ -41,13 +41,13 @@ namespace Top.Client.LegacyBridge.Play
             };
         }
 
-        private static IReadOnlyDictionary<uint, BagSync> ToBoatCargo(EnterMapReply reply)
+        private static IReadOnlyDictionary<uint, BagSync> ToShipCargo(EnterMapReply reply)
         {
             var cargo = new Dictionary<uint, BagSync>();
 
-            foreach (var boat in reply.Boats)
+            foreach (var ship in reply.Boats)
             {
-                cargo[boat.Actor.WorldId] = BagSyncMapper.ToBagSync(boat.Kitbag);
+                cargo[ship.Actor.WorldId] = BagSyncMapper.ToBagSync(ship.Kitbag);
             }
 
             return cargo;

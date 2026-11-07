@@ -21,7 +21,7 @@ public class CharacterInventoryTests
 {
     private const uint PlayerId = 12;
 
-    private const uint BoatId = 40;
+    private const uint ShipId = 40;
 
     private const uint OtherPlayerId = 41;
 
@@ -57,7 +57,7 @@ public class CharacterInventoryTests
 
     private static readonly BagItem ScriptedCutlass = BuildItem(3_500);
 
-    private static readonly BagItem BoatFigurehead = BuildItem(3_600);
+    private static readonly BagItem ShipFigurehead = BuildItem(3_600);
 
     private static readonly BagItem Letter = BuildItem(3_700);
 
@@ -117,7 +117,7 @@ public class CharacterInventoryTests
         },
         new ItemEntry
         {
-            Id = BoatFigurehead.ItemId, Name = "Boat Figurehead", TypeId = 31, EquipSlots = [9_999],
+            Id = ShipFigurehead.ItemId, Name = "Ship Figurehead", TypeId = 31, EquipSlots = [9_999],
             Use = new ItemUse { Script = "ItemUse_Figurehead" },
         },
         new ItemEntry
@@ -195,9 +195,9 @@ public class CharacterInventoryTests
     [Test]
     public void A_bag_change_of_another_character_leaves_the_bag_alone()
     {
-        _inventory.ChangeBag(new BagChangedEvent(BoatId, new BagSync(8, [new BagSlot(0, Rum)])));
+        _inventory.ChangeBag(new BagChangedEvent(ShipId, new BagSync(8, [new BagSlot(0, Rum)])));
 
-        Assert.That(_inventory.Bag[0], Is.EqualTo(Sword), "a boat's hold syncs with the boat's world id");
+        Assert.That(_inventory.Bag[0], Is.EqualTo(Sword), "a ship's hold syncs with the ship's world id");
         Assert.That(_inventory.BagCapacity, Is.EqualTo(24));
     }
 

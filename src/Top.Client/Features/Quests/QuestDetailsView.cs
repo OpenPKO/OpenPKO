@@ -80,7 +80,7 @@ public partial class QuestDetailsView : VBoxContainer
     {
         StateLabel.Text = content.State;
         TitleLabel.Text = content.Title;
-        QuestText.ShowParts(content.TextParts);
+        QuestText.SetParts(content.TextParts);
 
         SetObjectives(content);
         SetRewards(content);

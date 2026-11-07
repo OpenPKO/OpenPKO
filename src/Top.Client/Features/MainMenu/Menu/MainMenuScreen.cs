@@ -41,7 +41,7 @@ public partial class MainMenuScreen : Screen
 
         if (_lastServer is { LastAccount: { } account } server)
         {
-            ContinueButton.ShowLogin(account.Name, server.Name);
+            ContinueButton.SetLogin(account.Name, server.Name);
 
             StackFocus(ContinueButton, OnlineItem, SettingsItem, ExitItem);
         }

@@ -23,7 +23,7 @@ public partial class MapAreaLabelLayer : Control
         }
     }
 
-    public void ShowLabels(IReadOnlyList<MapAreaLabel> labels)
+    public void SetLabels(IReadOnlyList<MapAreaLabel> labels)
     {
         if (_labels.SequenceEqual(labels))
         {

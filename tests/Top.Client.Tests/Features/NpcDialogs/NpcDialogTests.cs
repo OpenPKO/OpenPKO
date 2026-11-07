@@ -58,7 +58,7 @@ public class NpcDialogTests
     [Test]
     public void A_page_opens_the_dialog_with_the_name_and_the_role_split_from_role_dash_name()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Hello"), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Hello"), "Nurse - Anne");
 
         Assert.That(_dialog.IsOpen, Is.True);
         Assert.That(_dialog.NpcId, Is.EqualTo(AnneId));
@@ -70,7 +70,7 @@ public class NpcDialogTests
     [Test]
     public void A_name_without_the_separator_is_the_name_only_with_no_role()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Hello"), "Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Hello"), "Anne");
 
         Assert.That(_dialog.NpcName, Is.EqualTo("Anne"));
         Assert.That(_dialog.NpcRole, Is.Empty);
@@ -79,7 +79,7 @@ public class NpcDialogTests
     [Test]
     public void The_name_prefix_is_removed_from_the_start_of_the_text()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Hi! I am Nurse Anne."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Hi! I am Nurse Anne."), "Nurse - Anne");
 
         Assert.That(_dialog.Text, Is.EqualTo("Hi! I am Nurse Anne."));
     }
@@ -87,7 +87,7 @@ public class NpcDialogTests
     [Test]
     public void The_full_name_prefix_is_removed_from_the_start_of_the_text()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Nurse - Anne: I am quite busy."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Nurse - Anne: I am quite busy."), "Nurse - Anne");
 
         Assert.That(_dialog.Text, Is.EqualTo("I am quite busy."));
     }
@@ -95,7 +95,7 @@ public class NpcDialogTests
     [Test]
     public void A_name_inside_the_text_stays()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Ask Anne: she knows."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Ask Anne: she knows."), "Nurse - Anne");
 
         Assert.That(_dialog.Text, Is.EqualTo("Ask Anne: she knows."));
     }
@@ -103,7 +103,7 @@ public class NpcDialogTests
     [Test]
     public void A_legacy_line_break_becomes_one_space()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "If you_think so, bring this _letter_ here."),
+        _dialog.SetPage(Page(AnneId, 0, "If you_think so, bring this _letter_ here."),
             "Nurse - Anne");
 
         Assert.That(_dialog.Text, Is.EqualTo("If you think so, bring this letter here."));
@@ -112,9 +112,9 @@ public class NpcDialogTests
     [Test]
     public void A_page_for_another_npc_replaces_the_dialog()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Hello"), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Hello"), "Nurse - Anne");
 
-        _dialog.ShowPage(Page(MaryId, 0, "Mary: Ahoy"), "Mary");
+        _dialog.SetPage(Page(MaryId, 0, "Mary: Ahoy"), "Mary");
 
         Assert.That(_dialog.NpcId, Is.EqualTo(MaryId));
         Assert.That(_dialog.NpcName, Is.EqualTo("Mary"));
@@ -177,7 +177,7 @@ public class NpcDialogTests
     [Test]
     public void The_dialog_of_an_npc_that_is_not_in_view_does_not_close_by_distance()
     {
-        _dialog.ShowPage(Page(uint.MaxValue, 255, "Not enough gold."), string.Empty);
+        _dialog.SetPage(Page(uint.MaxValue, 255, "Not enough gold."), string.Empty);
 
         _dialog.CloseByDistance(new Vector2(500f, 500f), null);
 
@@ -187,7 +187,7 @@ public class NpcDialogTests
     [Test]
     public void A_page_shows_its_options_as_rows()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["Buy medicine", "Regarding Argent City"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["Buy medicine", "Regarding Argent City"]), "Nurse - Anne");
 
         Assert.That(_dialog.Options.Select(option => option.Text),
             Is.EqualTo(new[] { "Buy medicine", "Regarding Argent City" }));
@@ -199,7 +199,7 @@ public class NpcDialogTests
     {
         var options = Enumerable.Range(1, 10).Select(number => $"Option {number}").ToArray();
 
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", options), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", options), "Nurse - Anne");
 
         Assert.That(_dialog.Options.Select(option => option.Text), Is.EqualTo(options.Take(8)));
     }
@@ -235,7 +235,7 @@ public class NpcDialogTests
         ShowAnneWithOptions();
         _dialog.SelectOption(0);
 
-        _dialog.ShowPage(Page(AnneId, 4, "Anne: Pick one", ["Potion"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 4, "Anne: Pick one", ["Potion"]), "Nurse - Anne");
 
         Assert.That(_dialog.IsWaiting, Is.False);
         Assert.That(_dialog.Text, Is.EqualTo("Pick one"));
@@ -363,7 +363,7 @@ public class NpcDialogTests
     [Test]
     public void The_quests_are_sorted_ready_then_new_then_in_progress()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", [],
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", [],
         [
             new NpcDialogQuest("Recipe", NpcDialogQuestState.InProgress),
             new NpcDialogQuest("Leaves", NpcDialogQuestState.New),
@@ -414,7 +414,7 @@ public class NpcDialogTests
     [Test]
     public void The_focus_moves_over_the_quest_rows_first_then_the_option_rows()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["Buy"],
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["Buy"],
             [new NpcDialogQuest("Leaves", NpcDialogQuestState.New)]), "Nurse - Anne");
 
         _dialog.MoveFocus(1);
@@ -441,7 +441,7 @@ public class NpcDialogTests
         ShowAnneWithQuests();
         _dialog.SelectQuest(0);
 
-        var isShown = _dialog.ShowQuestPage(QuestPage(AnneId, NpcDialogQuestState.New));
+        var isShown = _dialog.SetQuestPage(QuestPage(AnneId, NpcDialogQuestState.New));
 
         Assert.That(isShown, Is.True);
         Assert.That(_dialog.QuestPage!.Title, Is.EqualTo("Leaves"));
@@ -452,11 +452,11 @@ public class NpcDialogTests
     [Test]
     public void A_quest_page_for_another_npc_or_a_closed_dialog_shows_nothing()
     {
-        Assert.That(_dialog.ShowQuestPage(QuestPage(AnneId, NpcDialogQuestState.New)), Is.False);
+        Assert.That(_dialog.SetQuestPage(QuestPage(AnneId, NpcDialogQuestState.New)), Is.False);
 
         ShowAnneWithQuests();
 
-        Assert.That(_dialog.ShowQuestPage(QuestPage(MaryId, NpcDialogQuestState.New)), Is.False);
+        Assert.That(_dialog.SetQuestPage(QuestPage(MaryId, NpcDialogQuestState.New)), Is.False);
         Assert.That(_dialog.QuestPage, Is.Null);
     }
 
@@ -524,7 +524,7 @@ public class NpcDialogTests
     {
         ShowAnneWithQuests();
         _dialog.SelectQuest(0);
-        _dialog.ShowQuestPage(new QuestPageShownEvent(AnneId, NpcDialogQuestState.Ready, "Leaves",
+        _dialog.SetQuestPage(new QuestPageShownEvent(AnneId, NpcDialogQuestState.Ready, "Leaves",
             new QuestDetails([], QuestRewardMode.SelectOne, [], "Thanks.")));
 
         Assert.That(_dialog.CanSelectRewards, Is.False);
@@ -570,7 +570,7 @@ public class NpcDialogTests
     {
         ShowAnneWithQuests();
         _dialog.SelectQuest(2);
-        _dialog.ShowQuestPage(QuestPage(AnneId, NpcDialogQuestState.New));
+        _dialog.SetQuestPage(QuestPage(AnneId, NpcDialogQuestState.New));
 
         var isBack = _dialog.Back();
 
@@ -681,7 +681,7 @@ public class NpcDialogTests
     {
         ShowAnneWithQuests();
         _dialog.SelectQuest(0);
-        _dialog.ShowQuestPage(new QuestPageShownEvent(AnneId, NpcDialogQuestState.New, "Leaves",
+        _dialog.SetQuestPage(new QuestPageShownEvent(AnneId, NpcDialogQuestState.New, "Leaves",
             new QuestDetails([], QuestRewardMode.All, [], "Anne: Go to <jthe shore(2240, 2880)>.")));
 
         var linkIndex = _dialog.QuestPage!.TextParts.ToList().FindIndex(part => part.Kind == MarkupPartKind.Link);
@@ -704,7 +704,7 @@ public class NpcDialogTests
     [Test]
     public void An_option_that_starts_with_at_and_contains_http_shows_the_text_before_http_as_a_link()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["@Visit the forum http://top.example/forum"]),
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["@Visit the forum http://top.example/forum"]),
             "Nurse - Anne");
 
         Assert.That(_dialog.Options[0].Text, Is.EqualTo("Visit the forum"));
@@ -714,7 +714,7 @@ public class NpcDialogTests
     [Test]
     public void An_option_that_starts_with_at_and_has_no_http_is_a_plain_option_with_no_at()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["@Trade"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["@Trade"]), "Nurse - Anne");
 
         Assert.That(_dialog.Options[0].Text, Is.EqualTo("Trade"));
         Assert.That(_dialog.Options[0].Address, Is.Null);
@@ -723,7 +723,7 @@ public class NpcDialogTests
     [Test]
     public void An_option_with_http_and_no_at_is_a_plain_option()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["See http://top.example"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["See http://top.example"]), "Nurse - Anne");
 
         Assert.That(_dialog.Options[0].Text, Is.EqualTo("See http://top.example"));
         Assert.That(_dialog.Options[0].Address, Is.Null);
@@ -732,7 +732,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_option_asks_to_confirm_its_address_and_sends_nothing()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["Buy", "@Forum http://top.example"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["Buy", "@Forum http://top.example"]), "Nurse - Anne");
 
         var step = _dialog.SelectOption(1);
 
@@ -744,7 +744,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_option_with_an_address_that_is_not_a_web_address_does_nothing()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["@Forum httpx://top.example"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["@Forum httpx://top.example"]), "Nurse - Anne");
 
         Assert.That(_dialog.SelectOption(0), Is.EqualTo(NpcDialogStep.None));
     }
@@ -752,7 +752,7 @@ public class NpcDialogTests
     [Test]
     public void The_text_parts_come_from_the_markup_of_the_text_without_the_name_prefix()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: See <bSenna>.<n>"), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: See <bSenna>.<n>"), "Nurse - Anne");
 
         Assert.That(_dialog.TextParts, Is.EqualTo(new[]
         {
@@ -766,7 +766,7 @@ public class NpcDialogTests
     [Test]
     public void A_click_on_a_coordinate_link_gives_a_walk_target_at_its_point()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: See <bSenna> at <j(2223, 2785)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: See <bSenna> at <j(2223, 2785)>."), "Nurse - Anne");
 
         var step = _dialog.FollowLink(3, Ascaron, FindAreaIdAt, Places);
 
@@ -777,7 +777,7 @@ public class NpcDialogTests
     [Test]
     public void A_click_on_a_part_that_is_not_a_link_does_nothing()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: See <bSenna> at <j(2223, 2785)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: See <bSenna> at <j(2223, 2785)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
         Assert.That(_dialog.FollowLink(9, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
@@ -786,7 +786,7 @@ public class NpcDialogTests
     [Test]
     public void A_click_on_a_link_of_a_closed_dialog_does_nothing()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <j(2223, 2785)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <j(2223, 2785)>."), "Nurse - Anne");
         _dialog.Close();
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
@@ -795,7 +795,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_the_current_map_gives_a_walk_target()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jAscaron(1497, 1707)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <jAscaron(1497, 1707)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places).WalkTarget, Is.EqualTo(new Vector2(1497f, 1707f)));
     }
@@ -803,7 +803,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_another_map_gives_a_target_on_another_map()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jMagical Ocean(1350, 550)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <jMagical Ocean(1350, 550)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
             Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
@@ -812,7 +812,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_an_npc_on_another_map_gives_a_target_on_another_map()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: See <jGranny Dong(795,363)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: See <jGranny Dong(795,363)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
             Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
@@ -821,7 +821,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_an_npc_on_the_current_map_gives_a_walk_target()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: See <jSenna(2223, 2785)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: See <jSenna(2223, 2785)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places).WalkTarget, Is.EqualTo(new Vector2(2223f, 2785f)));
     }
@@ -829,7 +829,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_not_known_gives_a_walk_target_on_the_current_map()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jDream Island(296,494)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <jDream Island(296,494)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places).WalkTarget, Is.EqualTo(new Vector2(296f, 494f)));
     }
@@ -837,7 +837,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_the_area_at_its_point_gives_a_walk_target()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jArgent City(2231, 2778)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <jArgent City(2231, 2778)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places).WalkTarget, Is.EqualTo(ArgentCityPoint));
     }
@@ -845,7 +845,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_whose_place_is_an_area_that_is_not_at_its_point_gives_a_target_on_another_map()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <jShaitan City(862, 3500)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <jShaitan City(862, 3500)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places),
             Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
@@ -854,7 +854,7 @@ public class NpcDialogTests
     [Test]
     public void A_link_with_coordinates_out_of_the_map_does_nothing()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Go to <j(4097, 10)>."), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <j(4097, 10)>."), "Nurse - Anne");
 
         Assert.That(_dialog.FollowLink(1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
     }
@@ -881,7 +881,7 @@ public class NpcDialogTests
 
     private void ShowAnneWithQuests()
     {
-        _dialog.ShowPage(Page(AnneId, 1, "Anne: Hello", ["Buy"],
+        _dialog.SetPage(Page(AnneId, 1, "Anne: Hello", ["Buy"],
         [
             new NpcDialogQuest("Recipe", NpcDialogQuestState.InProgress),
             new NpcDialogQuest("Herbs", NpcDialogQuestState.New),
@@ -894,16 +894,16 @@ public class NpcDialogTests
     {
         ShowAnneWithQuests();
         _dialog.SelectQuest(0);
-        _dialog.ShowQuestPage(QuestPage(AnneId, state, mode));
+        _dialog.SetQuestPage(QuestPage(AnneId, state, mode));
     }
 
     private void ShowAnneWithOptions()
     {
-        _dialog.ShowPage(Page(AnneId, 3, "Anne: Hello", ["Buy medicine", "Regarding Argent City"]), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 3, "Anne: Hello", ["Buy medicine", "Regarding Argent City"]), "Nurse - Anne");
     }
 
     private void ShowAnne()
     {
-        _dialog.ShowPage(Page(AnneId, 0, "Anne: Hello"), "Nurse - Anne");
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Hello"), "Nurse - Anne");
     }
 }

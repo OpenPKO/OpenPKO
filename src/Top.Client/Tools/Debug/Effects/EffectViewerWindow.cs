@@ -40,7 +40,7 @@ public partial class EffectViewerWindow : DebugWindow
         Name = nameof(EffectViewerWindow);
         Title = "Effect viewer";
 
-        _filter.TextChanged += ShowNames;
+        _filter.TextChanged += SetNames;
         _names.ItemActivated += index => RequestPlay((int)index);
         _play.Pressed += PlaySelected;
         _stop.Pressed += () => StopRequested?.Invoke();
@@ -84,10 +84,10 @@ public partial class EffectViewerWindow : DebugWindow
             _dummies.AddItem($"Dummy {dummyId}", (int)dummyId);
         }
 
-        ShowNames(_filter.Text);
+        SetNames(_filter.Text);
     }
 
-    public void ShowStatus(string status)
+    public void SetStatus(string status)
     {
         _status.Text = status;
     }
@@ -104,7 +104,7 @@ public partial class EffectViewerWindow : DebugWindow
                          + $"simulation {_renderer.SimulationTime.TotalMilliseconds:0.000} ms";
     }
 
-    private void ShowNames(string filter)
+    private void SetNames(string filter)
     {
         _names.Clear();
         _shownEffects.Clear();

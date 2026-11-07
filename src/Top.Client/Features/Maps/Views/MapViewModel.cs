@@ -315,7 +315,7 @@ public class MapViewModel(MapImages images, Vector2I mapSize)
                 state.NpcType is >= 1 and <= RoleCount ? state.NpcType : DefaultRole, Name: state.Name),
             CharacterControlType.Player => new MapMarker(ToPlayerKind(player, state), position),
             CharacterControlType.PlayerPet => new MapMarker(MapMarkerKind.Pet, position),
-            >= CharacterControlType.MonsterTree and <= CharacterControlType.MonsterDeadBoat =>
+            >= CharacterControlType.MonsterTree and <= CharacterControlType.MonsterDeadShip =>
                 new MapMarker(MapMarkerKind.Resource, position),
             _ => new MapMarker(MapMarkerKind.Monster, position)
         };

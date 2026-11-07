@@ -10,7 +10,7 @@ namespace Top.Client.Messages.Play.Data
         MonsterTree = 6,
         MonsterMine = 7,
         MonsterFish = 8,
-        MonsterDeadBoat = 9,
+        MonsterDeadShip = 9,
         PlayerPet = 10,
         MonsterRepairable = 17,
     }

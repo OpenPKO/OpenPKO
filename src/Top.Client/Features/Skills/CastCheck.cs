@@ -43,14 +43,14 @@ public class CastCheck(
         return checkCooldown?.Invoke(skill);
     }
 
-    public static CastRefusal? CheckForm(SkillEntry skill, bool isOnBoat)
+    public static CastRefusal? CheckForm(SkillEntry skill, bool isOnShip)
     {
-        if (skill.IsBoatSkill == isOnBoat)
+        if (skill.IsShipSkill == isOnShip)
         {
             return null;
         }
 
-        return new CastRefusal(new LocalizedText(isOnBoat ? "skill-check.not-at-sea" : "skill-check.not-on-land"));
+        return new CastRefusal(new LocalizedText(isOnShip ? "skill-check.not-at-sea" : "skill-check.not-on-land"));
     }
 
     public float? FindCooldown(SkillEntry skill)
@@ -89,7 +89,7 @@ public class CastCheck(
             // TODO: the life skill target checks of the original (messages 155-158 and 167).
             default:
                 if (target.ControlType is >= CharacterControlType.MonsterTree
-                    and <= CharacterControlType.MonsterDeadBoat)
+                    and <= CharacterControlType.MonsterDeadShip)
                 {
                     return Refuse("skill-check.wrong-target", skill);
                 }

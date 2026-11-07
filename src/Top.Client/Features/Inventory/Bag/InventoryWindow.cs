@@ -30,7 +30,7 @@ public partial class InventoryWindow : WindowFrame
 
     private const int SortMenuGap = 6;
 
-    private const int BoatDeedTypeId = 43;
+    private const int ShipDeedTypeId = 43;
 
     private static readonly EquipmentLayout GearLayout = new(
         [
@@ -411,7 +411,7 @@ public partial class InventoryWindow : WindowFrame
         _isBagLocked = isLocked;
 
         LockButton.IsToggled = isLocked;
-        LockButton.Show(_localizer, icon: isLocked ? "lock" : "lock_open",
+        LockButton.SetCaption(_localizer, icon: isLocked ? "lock" : "lock_open",
             captionKey: isLocked ? "inventory.lock.locked" : "inventory.lock.lock");
 
         foreach (var cells in new[]
@@ -424,7 +424,7 @@ public partial class InventoryWindow : WindowFrame
         }
 
         UnlockForm.Visible = isLocked;
-        UnlockForm.ShowWaiting(isUnlocking);
+        UnlockForm.SetWaiting(isUnlocking);
     }
 
     private void ShowCooldowns()
@@ -535,7 +535,7 @@ public partial class InventoryWindow : WindowFrame
             var isFitting = isEquipmentDrag && index < slots.Count && CanEquipItem(_draggedPayload, slots[index]);
 
             cells[index].ShowDropRing(isFitting);
-            cells[index].ShowFaded(isEquipmentDrag && !isFitting);
+            cells[index].SetFaded(isEquipmentDrag && !isFitting);
         }
     }
 
@@ -550,7 +550,7 @@ public partial class InventoryWindow : WindowFrame
         for (var index = 0; index < cells.Count; index++)
         {
             cells[index].Visible = index < slots.Count;
-            cells[index].ShowSlotIcon(index < slots.Count ? LoadSlotIcon(slots[index]) : null);
+            cells[index].SetSlotIcon(index < slots.Count ? LoadSlotIcon(slots[index]) : null);
         }
     }
 
@@ -679,7 +679,7 @@ public partial class InventoryWindow : WindowFrame
     private DragPayload StartItemDrag(ItemCell cell, DragSource source, int slot)
     {
         cell.SetDragPreview(new DragIcon(cell.Icon));
-        cell.ShowDragged(true);
+        cell.SetDragged(true);
         _draggedCell = cell;
         _draggedPayload = new DragPayload { Source = source, Slot = slot };
 
@@ -688,7 +688,7 @@ public partial class InventoryWindow : WindowFrame
 
     private void EndItemDrag()
     {
-        _draggedCell?.ShowDragged(false);
+        _draggedCell?.SetDragged(false);
         _draggedCell = null;
         _draggedPayload = null;
 
@@ -824,7 +824,7 @@ public partial class InventoryWindow : WindowFrame
             return;
         }
 
-        var isDeed = item.TypeId == BoatDeedTypeId;
+        var isDeed = item.TypeId == ShipDeedTypeId;
 
         if (isDeed || instance.Count == 1)
         {
@@ -966,11 +966,11 @@ public partial class InventoryWindow : WindowFrame
 
         if (item != null && instance != null)
         {
-            cell.ShowMark(ItemTooltipMapper.RarityOf(item, instance), _itemTooltipMapper.GemColorOf(item));
+            cell.SetMark(ItemTooltipMapper.RarityOf(item, instance), _itemTooltipMapper.GemColorOf(item));
         }
         else
         {
-            cell.ShowMark(null, null);
+            cell.SetMark(null, null);
         }
     }
 

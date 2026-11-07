@@ -14,7 +14,7 @@ namespace Top.Client.LegacyBridge.Tests
                 .Select(value => (value.ToString(), (int)value));
             var declared = Enum.GetValues(typeof(Legacy.Tables.Records.CharacterControlType))
                 .Cast<Legacy.Tables.Records.CharacterControlType>()
-                .Select(value => (value.ToString(), (int)value));
+                .Select(value => (value.ToString().Replace("Boat", "Ship", StringComparison.Ordinal), (int)value));
 
             Assert.That(published, Is.EqualTo(declared), "the messages package cannot reference the tables package");
         }

@@ -24,7 +24,7 @@ public partial class NpcListRow : Button
     public void ShowNpc(MapListRow row)
     {
         Marker.Show();
-        Marker.ShowMarkers([new MapMarker(MapMarkerKind.GenericNpc, MarkerCentre)]);
+        Marker.SetMarkers([new MapMarker(MapMarkerKind.GenericNpc, MarkerCentre)]);
         LevelLabel.Hide();
         ShowRow(row);
     }

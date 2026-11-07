@@ -9,17 +9,17 @@ public partial class DeathWindow : Control
 {
     private const string LandTitleKey = "death-window.title";
 
-    private const string BoatTitleKey = "death-window.boat-title";
+    private const string ShipTitleKey = "death-window.ship-title";
 
     private const string LandTextKey = "death-window.land";
 
-    private const string BoatTextKey = "death-window.boat";
+    private const string ShipTextKey = "death-window.ship";
 
-    private const string BoatNoticeKey = "death-window.boat-notice";
+    private const string ShipNoticeKey = "death-window.ship-notice";
 
     private const string LandButtonKey = "death-window.revive-in-town";
 
-    private const string BoatButtonKey = "death-window.return-to-spawn";
+    private const string ShipButtonKey = "death-window.return-to-spawn";
 
     private const string OfferTitleKey = "revive-offer.title";
 
@@ -51,7 +51,7 @@ public partial class DeathWindow : Control
     {
         _localizer = localizer;
 
-        localizer.Bind(NoticeLabel, Label.PropertyName.Text, BoatNoticeKey);
+        localizer.Bind(NoticeLabel, Label.PropertyName.Text, ShipNoticeKey);
     }
 
     public override void _Ready()
@@ -76,11 +76,11 @@ public partial class DeathWindow : Control
             return;
         }
 
-        _localizer.Bind(Frame.TitleLabel, Label.PropertyName.Text, prompt.IsOnBoat ? BoatTitleKey : LandTitleKey);
-        _localizer.Bind(MessageLabel, Label.PropertyName.Text, prompt.IsOnBoat ? BoatTextKey : LandTextKey);
-        _localizer.Bind(TownButton, Button.PropertyName.Text, prompt.IsOnBoat ? BoatButtonKey : LandButtonKey);
+        _localizer.Bind(Frame.TitleLabel, Label.PropertyName.Text, prompt.IsOnShip ? ShipTitleKey : LandTitleKey);
+        _localizer.Bind(MessageLabel, Label.PropertyName.Text, prompt.IsOnShip ? ShipTextKey : LandTextKey);
+        _localizer.Bind(TownButton, Button.PropertyName.Text, prompt.IsOnShip ? ShipButtonKey : LandButtonKey);
 
-        Notice.Visible = prompt.IsOnBoat;
+        Notice.Visible = prompt.IsOnShip;
         TownButton.Disabled = prompt.IsTownRespawnSent;
     }
 

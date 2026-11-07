@@ -18,6 +18,6 @@ public class Walkability(MapGrid mapGrid, CharacterControlType controlType, Move
     {
         return controlType is CharacterControlType.Monster or CharacterControlType.MonsterTree
             or CharacterControlType.MonsterMine or CharacterControlType.MonsterFish
-            or CharacterControlType.MonsterDeadBoat or CharacterControlType.MonsterRepairable;
+            or CharacterControlType.MonsterDeadShip or CharacterControlType.MonsterRepairable;
     }
 }

@@ -30,11 +30,11 @@ public static class HudTextStyle
 
     public static readonly StringName PartyDead = "HudPartyDead";
 
-    public static readonly StringName BoatName = "HudBoatName";
+    public static readonly StringName ShipName = "HudShipName";
 
-    public static readonly StringName BoatVitals = "HudBoatVitals";
+    public static readonly StringName ShipVitals = "HudShipVitals";
 
-    public static readonly StringName BoatVitalsKey = "HudBoatVitalsKey";
+    public static readonly StringName ShipVitalsKey = "HudShipVitalsKey";
 
     public static readonly StringName ExperienceLabel = "HudExperienceLabel";
 
@@ -66,9 +66,9 @@ public static class HudTextStyle
 
     private const int PartyDeadGlyphSpacing = 1;
 
-    private const int BoatVitalsKeyFontSize = 13;
+    private const int ShipVitalsKeyFontSize = 13;
 
-    private const int BoatVitalsKeyGlyphSpacing = 1;
+    private const int ShipVitalsKeyGlyphSpacing = 1;
 
     private static readonly StringName LabelType = "Label";
 
@@ -117,11 +117,11 @@ public static class HudTextStyle
         LabelStyleFactory.AddVariant(theme, PartyDead, World, low,
             context.Get(ThemeRegistry.Mono, FontWeight.Bold, PartyDeadGlyphSpacing), SmallFontSize);
 
-        LabelStyleFactory.AddVariant(theme, BoatName, World, font: capsBold, fontSize: PartyNameFontSize);
-        LabelStyleFactory.AddVariant(theme, BoatVitals, World, context.Get(ThemeRegistry.HudVitalsTextMaximum),
+        LabelStyleFactory.AddVariant(theme, ShipName, World, font: capsBold, fontSize: PartyNameFontSize);
+        LabelStyleFactory.AddVariant(theme, ShipVitals, World, context.Get(ThemeRegistry.HudVitalsTextMaximum),
             monoMedium, PlayerJobFontSize);
-        LabelStyleFactory.AddVariant(theme, BoatVitalsKey, World, context.Get(ThemeRegistry.HudTipKeyText),
-            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, BoatVitalsKeyGlyphSpacing), BoatVitalsKeyFontSize);
+        LabelStyleFactory.AddVariant(theme, ShipVitalsKey, World, context.Get(ThemeRegistry.HudTipKeyText),
+            context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, ShipVitalsKeyGlyphSpacing), ShipVitalsKeyFontSize);
 
         LabelStyleFactory.AddVariant(theme, ExperienceLabel, World, context.Get(ThemeRegistry.Experience),
             context.Get(ThemeRegistry.Mono, FontWeight.Bold), SmallFontSize);

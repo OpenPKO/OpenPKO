@@ -13,7 +13,7 @@ public partial class NpcDialogRow : Button
         {
             _isFocused = value;
 
-            ShowFocus();
+            SetFocus();
         }
     }
 
@@ -31,7 +31,7 @@ public partial class NpcDialogRow : Button
     {
         if (what == NotificationThemeChanged)
         {
-            ShowFocus();
+            SetFocus();
         }
     }
 
@@ -43,7 +43,7 @@ public partial class NpcDialogRow : Button
         }
     }
 
-    private void ShowFocus()
+    private void SetFocus()
     {
         var focusedBox = _isFocused ? GetThemeStylebox("hover") : null;
         var focusedColor = _isFocused ? GetThemeColor("font_hover_color") : (Color?)null;

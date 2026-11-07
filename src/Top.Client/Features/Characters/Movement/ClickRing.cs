@@ -79,7 +79,7 @@ public partial class ClickRing : MultiMeshInstance3D
         Multimesh.SetInstanceTransform(0, Transform3D.Identity);
 
         _age = 0;
-        ShowFrame(0);
+        SetFrame(0);
         Show();
         SetProcess(true);
     }
@@ -98,10 +98,10 @@ public partial class ClickRing : MultiMeshInstance3D
             return;
         }
 
-        ShowFrame(frame);
+        SetFrame(frame);
     }
 
-    private void ShowFrame(int frame)
+    private void SetFrame(int frame)
     {
         var width = 1f / FrameCount;
 

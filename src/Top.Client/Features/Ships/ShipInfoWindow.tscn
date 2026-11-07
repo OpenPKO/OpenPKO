@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Ships/ShipInfoWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="3_portrait"]
+[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="5_bar"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="6_section_header"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="7_item_cell"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="8_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="9_quantity_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="10_confirm_popup"]
+
+[node name="ShipInfoWindow" node_paths=PackedStringArray("CloseButton", "Portrait", "LevelLabel", "DurabilityLabel", "DurabilityBar", "FuelLabel", "FuelBar", "ExperienceRow", "ExperienceLine", "ExperienceLabel", "Stats", "CargoCount", "CargoGrid", "Tooltip", "QuantityPopup", "ConfirmPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(400, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Portrait = NodePath("Layout/Body/Content/Preview/Ship")
+LevelLabel = NodePath("Layout/Body/Content/Preview/LevelBadge/Level")
+DurabilityLabel = NodePath("Layout/Body/Content/Vitals/DurabilityHeader/Amount")
+DurabilityBar = NodePath("Layout/Body/Content/Vitals/DurabilityBar")
+FuelLabel = NodePath("Layout/Body/Content/Vitals/FuelHeader/Amount")
+FuelBar = NodePath("Layout/Body/Content/Vitals/FuelBar")
+ExperienceRow = NodePath("Layout/Body/Content/Vitals/Experience")
+ExperienceLine = NodePath("Layout/Body/Content/Vitals/Experience/Line")
+ExperienceLabel = NodePath("Layout/Body/Content/Vitals/Experience/Header/Amount")
+Stats = NodePath("Layout/Body/Content/Stats")
+CargoCount = NodePath("Layout/Body/Content/CargoHeader/Count")
+CargoGrid = NodePath("Layout/Body/Content/CargoGrid")
+ItemCellScene = ExtResource("7_item_cell")
+Tooltip = NodePath("ItemTooltipGroup")
+QuantityPopup = NodePath("QuantityPopup")
+ConfirmPopup = NodePath("ConfirmPopup")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Content" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Preview" type="Panel" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+theme_type_variation = &"ShipInfoPreview"
+
+[node name="Ship" parent="Layout/Body/Content/Preview" instance=ExtResource("3_portrait")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+IsRound = false
+
+[node name="LevelBadge" type="PanelContainer" parent="Layout/Body/Content/Preview"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 62.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"ShipInfoLevelBadge"
+
+[node name="Level" type="Label" parent="Layout/Body/Content/Preview/LevelBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ShipInfoLevelBadgeText"
+text = "LV 1"
+
+[node name="Vitals" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DurabilityHeader" type="HBoxContainer" parent="Layout/Body/Content/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Vitals/DurabilityHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ShipInfoStatKey"
+text = "Durability"
+metadata/text_key = "hud.durability"
+
+[node name="Amount" type="Label" parent="Layout/Body/Content/Vitals/DurabilityHeader"]
+layout_mode = 2
+theme_type_variation = &"ShipInfoStatValue"
+text = "0 / 0"
+
+[node name="DurabilityBar" type="Control" parent="Layout/Body/Content/Vitals"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudHealthBar"
+script = ExtResource("4_health_bar")
+
+[node name="FuelHeader" type="HBoxContainer" parent="Layout/Body/Content/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Vitals/FuelHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ShipInfoStatKey"
+text = "Fuel"
+metadata/text_key = "hud.fuel"
+
+[node name="Amount" type="Label" parent="Layout/Body/Content/Vitals/FuelHeader"]
+layout_mode = 2
+theme_type_variation = &"ShipInfoStatValue"
+text = "0 / 0"
+
+[node name="FuelBar" type="Control" parent="Layout/Body/Content/Vitals"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudShipFuelBar"
+script = ExtResource("5_bar")
+
+[node name="Experience" type="VBoxContainer" parent="Layout/Body/Content/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Layout/Body/Content/Vitals/Experience"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Vitals/Experience/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ShipInfoStatKey"
+text = "Experience"
+metadata/text_key = "ship-info.experience"
+
+[node name="Amount" type="Label" parent="Layout/Body/Content/Vitals/Experience/Header"]
+layout_mode = 2
+theme_type_variation = &"HudExperienceLabel"
+text = "0.00%"
+
+[node name="Line" type="Control" parent="Layout/Body/Content/Vitals/Experience"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudExperienceLine"
+script = ExtResource("5_bar")
+
+[node name="Stats" type="GridContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="CargoHeader" type="HBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" parent="Layout/Body/Content/CargoHeader" instance=ExtResource("6_section_header")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cargo"
+metadata/text_key = "ship-info.cargo"
+
+[node name="Count" type="Label" parent="Layout/Body/Content/CargoHeader"]
+layout_mode = 2
+theme_type_variation = &"ShipInfoStatValue"
+text = "0 / 0"
+
+[node name="CargoGrid" type="GridContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 7
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("8_item_tooltip_group")]
+layout_mode = 2
+
+[node name="QuantityPopup" parent="." instance=ExtResource("9_quantity_popup")]
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("10_confirm_popup")]

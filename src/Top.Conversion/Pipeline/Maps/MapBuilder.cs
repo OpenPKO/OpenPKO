@@ -398,8 +398,8 @@ namespace Top.Conversion.Pipeline.Maps
 
         /// <summary>
         /// The original puts the edge whirlpools past the line where the server
-        /// switches the map, out of a boat's view. On that line they show the player
-        /// where the boat goes to the next map.
+        /// switches the map, out of a ship's view. On that line they show the player
+        /// where the ship goes to the next map.
         /// </summary>
         private float MoveOntoSwitchLine(float x)
         {

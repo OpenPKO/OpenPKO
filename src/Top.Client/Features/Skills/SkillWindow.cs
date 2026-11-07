@@ -59,7 +59,7 @@ public partial class SkillWindow : WindowFrame
 
     [Export] public SkillTooltip Tooltip { get; set; } = null!;
 
-    public bool IsOnBoat { get; set; }
+    public bool IsOnShip { get; set; }
 
     public override void _Ready()
     {
@@ -258,7 +258,7 @@ public partial class SkillWindow : WindowFrame
             return;
         }
 
-        Tooltip.ShowSkill(_hoveredRow.Entry, _hoveredRow.Skill, _player?.Job ?? 0, IsOnBoat,
+        Tooltip.ShowSkill(_hoveredRow.Entry, _hoveredRow.Skill, _player?.Job ?? 0, IsOnShip,
             _hoveredRow.GetGlobalRect());
     }
 

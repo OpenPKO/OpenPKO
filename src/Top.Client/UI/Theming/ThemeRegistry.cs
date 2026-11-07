@@ -55,7 +55,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey BorderFaint = new(
         "border.faint",
-        "Weakest border step: disabled and read-only borders, dividers, and the border of a boat row in the launch list. Not a role: the other border keys follow it.");
+        "Weakest border step: disabled and read-only borders, dividers, and the border of a ship row in the launch list. Not a role: the other border keys follow it.");
 
     public static readonly ColorKey BorderNormal = new(
         "border.normal",
@@ -259,7 +259,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control on a window that has the keyboard focus, and the border of the selected boat in the launch list.");
+        "Ring around the control on a window that has the keyboard focus, and the border of the selected ship in the launch list.");
 
     public static readonly ColorKey RaisedShadowColor = new(
         "raised.shadow",
@@ -451,7 +451,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WorldBarBackground = new(
         "world.bar.background",
-        "Empty part of the durability bar in the nameplate of a boat.");
+        "Empty part of the durability bar in the nameplate of a ship.");
 
     public static readonly ColorKey WorldBarBorder = new(
         "world.bar.border",
@@ -539,7 +539,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudJobText = new(
         "hud.job.text",
-        "Job name under the name of the player, and the boat name in the nameplate of a boat.");
+        "Job name under the name of the player, and the ship name in the nameplate of a ship.");
 
     public static readonly ColorKey HudVitalsText = new(
         "hud.vitals.text",
@@ -547,7 +547,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudVitalsTextMaximum = new(
         "hud.vitals.text.maximum",
-        "Maximum health next to the health of the player, and the durability and fuel amounts of the boat at sea.");
+        "Maximum health next to the health of the player, and the durability and fuel amounts of the ship at sea.");
 
     public static readonly ColorKey HudLevelText = new(
         "hud.level.text",
@@ -563,11 +563,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudTipKeyText = new(
         "hud.tip.text.key",
-        "Name of the value in a tip, for example HP, and of a boat bar at sea, for example Durability.");
+        "Name of the value in a tip, for example HP, and of a ship bar at sea, for example Durability.");
 
     public static readonly ColorKey HudFrameBackground = new(
         "hud.frame.background",
-        "Color of the background behind the player frame, a party frame, the fairy frame and the boat frame at sea. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
+        "Color of the background behind the player frame, a party frame, the fairy frame and the ship frame at sea. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
@@ -735,15 +735,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey DeathWindowNoticeBackground = new(
         "death-window.notice.background",
-        "Background of the notice with the next step in the death window of a sunk boat.");
+        "Background of the notice with the next step in the death window of a sunk ship.");
 
     public static readonly ColorKey DeathWindowNoticeBorder = new(
         "death-window.notice.border",
-        "Border of the notice with the next step in the death window of a sunk boat.");
+        "Border of the notice with the next step in the death window of a sunk ship.");
 
     public static readonly ColorKey LaunchListThumbnailBackground = new(
         "launch-list.thumbnail.background",
-        "Background of the boat render in a row of the launch list.");
+        "Background of the ship render in a row of the launch list.");
 
     public static readonly ColorKey ItemCellBackground = new(
         "item-cell.background",
@@ -919,7 +919,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey CardBackground = new(
         "card.background",
-        "Background of a card on the HUD, for example the quest card, and of a boat row in the launch list.");
+        "Background of a card on the HUD, for example the quest card, and of a ship row in the launch list.");
 
     public static readonly ColorKey CardBackgroundCompleted = new(
         "card.background.completed",

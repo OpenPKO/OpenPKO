@@ -226,7 +226,7 @@ public class SkillWindowTests
     {
         var window = AddWindow(points: 3, lifePoints: 0);
 
-        window.IsOnBoat = true;
+        window.IsOnShip = true;
         window.Show();
 
         var row = ShownRows(window)[0];

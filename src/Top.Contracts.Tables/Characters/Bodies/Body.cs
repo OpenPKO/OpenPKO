@@ -24,10 +24,10 @@ namespace Top.Contracts.Tables.Characters.Bodies
         [JsonProperty("modelPath")] public string ModelPath;
     }
 
-    public class BoatBody : Body
+    public class ShipBody : Body
     {
-        [JsonProperty("partPaths")] public Dictionary<BoatSlot, string> PartPaths =
-            new Dictionary<BoatSlot, string>();
+        [JsonProperty("partPaths")] public Dictionary<ShipSlot, string> PartPaths =
+            new Dictionary<ShipSlot, string>();
     }
 
     public class TowerBody : Body

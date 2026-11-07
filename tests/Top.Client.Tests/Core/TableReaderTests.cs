@@ -90,7 +90,11 @@ namespace Top.Client.Tests.Core
                   "actions": [ { "id": 1, "clip": "01_waiting" }, { "id": 17, "clip": "01_waiting" } ]
                 }]
                 """);
-            _content.Add(ShipTable.Path, """[{ "id": 12, "hullPartId": 2 }]""");
+            _content.Add(ShipTable.Path,
+                """
+                [{ "id": 12, "characterId": 301, "hullPartId": 2, "bowPartIds": [117, 118], "enginePartIds": [143],
+                   "maximumStats": { "attack": 441, "speed": 575 } }]
+                """);
             _content.Add(ShipPartTable.Path,
                 """[{ "id": 143, "modelPath": "models/machine/2000010002.glb", "propellerPartIds": [23, 24] }]""");
             _content.Add(ItemTypeTable.Path, """[{ "id": 22, "name": "Body armor" }]""");
@@ -199,6 +203,10 @@ namespace Top.Client.Tests.Core
             Assert.That((await _reader.ReadItems())[231].IconPath, Is.EqualTo("textures/icons/n1651.png"));
             Assert.That((await _reader.ReadJobs())[1].Name, Is.EqualTo("Swordsman"));
             Assert.That((await _reader.ReadShips())[12].HullPartId, Is.EqualTo(2));
+            Assert.That((await _reader.ReadShips())[12].CharacterId, Is.EqualTo(301));
+            Assert.That((await _reader.ReadShips())[12].BowPartIds, Is.EqualTo(new[] { 117, 118 }));
+            Assert.That((await _reader.ReadShips())[12].CannonPartIds, Is.Empty);
+            Assert.That((await _reader.ReadShips())[12].MaximumStats.Speed, Is.EqualTo(575));
             Assert.That((await _reader.ReadShipParts())[143].PropellerPartIds, Is.EqualTo(new[] { 23, 24 }));
             Assert.That((await _reader.ReadItemTypes())[22].Name, Is.EqualTo("Body armor"));
             Assert.That((await _reader.ReadItemPrefixes())[1].Name, Is.EqualTo("Mammoth"));

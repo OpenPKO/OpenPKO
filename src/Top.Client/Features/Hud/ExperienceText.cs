@@ -7,7 +7,7 @@ namespace Top.Client.Features.Hud;
 
 public static class ExperienceText
 {
-    public static void Show(HudBar line, Label label, Localizer localizer, long experience, long levelThreshold,
+    public static void SetExperience(HudBar line, Label label, Localizer localizer, long experience, long levelThreshold,
         long nextLevelThreshold)
     {
         var span = nextLevelThreshold - levelThreshold;

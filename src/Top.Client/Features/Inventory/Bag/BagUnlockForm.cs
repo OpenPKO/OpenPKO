@@ -58,7 +58,7 @@ public partial class BagUnlockForm : PanelContainer
         }
     }
 
-    public void ShowWaiting(bool isWaiting)
+    public void SetWaiting(bool isWaiting)
     {
         IsWaiting = isWaiting;
 

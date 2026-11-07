@@ -129,7 +129,7 @@
   "Inventory space insufficient, ...", "Quest[name]has failed, ...", "Quest[name]Successfully completed delivery!",
   `MissionSdk.lua:1373-1541`, `:1791`, `:2013`, `:3742`), shops and ship loads (`NpcSdk.lua:1067-1344`), item, skill and
   forge scripts (`calculate/*.lua`).
-- The game server: boat building (`CharBoat.cpp`) and the sites in `Character.cpp`, `CharacterCmd.cpp`,
+- The game server: ship building (`CharBoat.cpp`) and the sites in `Character.cpp`, `CharacterCmd.cpp`,
   `CharacterPrl.cpp`, `GameAppNet.cpp` and `NpcScript.cpp` (42 calls).
 
 **Client**

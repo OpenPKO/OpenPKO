@@ -46,6 +46,8 @@ and a descriptive name would not add value.
 
 **DO** Give methods names that are verbs or verb phrases.
 **DO** name a method after the operation it performs, in engine or domain terms, not after the goal it serves.
+**DO** use `Show` and `Hide` only for a method that changes the visibility of a node (`Visible`, `CanvasItem.Show()`,
+`CanvasItem.Hide()`). A method that also fills the node before it shows it is still a `Show` method.
 
 ### Properties
 

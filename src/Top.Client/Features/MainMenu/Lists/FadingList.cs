@@ -24,9 +24,9 @@ public partial class FadingList : Control
         ScrollBar.ThemeTypeVariation = FadingListStyle.ScrollBar;
 
         Items.MinimumSizeChanged += FitHeight;
-        Mask.Resized += ShowFades;
-        ScrollBar.Changed += ShowFades;
-        ScrollBar.ValueChanged += _ => ShowFades();
+        Mask.Resized += SetFades;
+        ScrollBar.Changed += SetFades;
+        ScrollBar.ValueChanged += _ => SetFades();
 
         FitHeight();
     }
@@ -53,7 +53,7 @@ public partial class FadingList : Control
         CustomMinimumSize = new Vector2(CustomMinimumSize.X, height);
     }
 
-    private void ShowFades()
+    private void SetFades()
     {
         float height = Mask.Size.Y;
 

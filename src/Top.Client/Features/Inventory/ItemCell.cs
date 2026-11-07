@@ -59,7 +59,7 @@ public partial class ItemCell : Panel
         _textureCache = textureCache;
     }
 
-    public void ShowSlotIcon(Texture2D? slotIcon)
+    public void SetSlotIcon(Texture2D? slotIcon)
     {
         SlotIcon.Texture = slotIcon;
     }
@@ -72,7 +72,7 @@ public partial class ItemCell : Panel
         UpdateIcon(item?.IconPath, isDisabled && item != null);
     }
 
-    public void ShowMark(int? rarity, Color? gemColor)
+    public void SetMark(int? rarity, Color? gemColor)
     {
         _markRarity = rarity;
         _markGemColor = gemColor;
@@ -80,7 +80,7 @@ public partial class ItemCell : Panel
         UpdateMark();
     }
 
-    public void ShowDragged(bool isDragged)
+    public void SetDragged(bool isDragged)
     {
         _isDragged = isDragged;
 
@@ -101,7 +101,7 @@ public partial class ItemCell : Panel
         }
     }
 
-    public void ShowFaded(bool isFaded)
+    public void SetFaded(bool isFaded)
     {
         _isFaded = isFaded;
 
@@ -171,8 +171,8 @@ public partial class ItemCell : Panel
         SlotIcon.SelfModulate = GetThemeColor(ItemCellStyle.SlotIconColorName);
         Icon.SelfModulate = _isDisabled ? GetThemeColor(ItemCellStyle.IconDisabledColorName) : Colors.White;
 
-        ShowDragged(_isDragged);
-        ShowFaded(_isFaded);
+        SetDragged(_isDragged);
+        SetFaded(_isFaded);
 
         _markColor = null;
         UpdateMark();

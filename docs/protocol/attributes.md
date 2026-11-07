@@ -35,7 +35,7 @@ client maps 14 of the 74 attribute ids and ignores the sync type.
 
 ## Sync types
 
-`EAttrSynType`, `CompCommand.h:62-75`. There is no boat sync type. Boat attributes use the normal types.
+`EAttrSynType`, `CompCommand.h:62-75`. There is no ship sync type. Ship attributes use the normal types.
 
 | Value | Server name | Our `AttributeChangeReason` |
 |---|---|---|
@@ -60,8 +60,8 @@ The numbers match. `AttributeSyncDecoder.cs:27` casts the byte to the enum.
 | Id | Name | Id | Name |
 |---|---|---|---|
 | 0 | `ATTR_LV` | 25-30 | STR, DEX, AGI, CON, STA, LUK |
-| 1 | `ATTR_HP` (boat: durability) | 31 | `ATTR_MXHP` |
-| 2 | `ATTR_SP` (boat: supply) | 32 | `ATTR_MXSP` |
+| 1 | `ATTR_HP` (ship: durability) | 31 | `ATTR_MXHP` |
+| 2 | `ATTR_SP` (ship: supply) | 32 | `ATTR_MXSP` |
 | 3 | `ATTR_TITLE` | 33, 34 | MNATK, MXATK |
 | 4 | `ATTR_JOB` | 35-39 | DEF, HIT, FLEE, MF, CRT |
 | 5 | `ATTR_FAME` (credit) | 40, 41 | HREC, SREC |
@@ -87,7 +87,7 @@ gets the packet.
 |---|---|---|
 | `SynAttr(type)` | Eyeshot with the owner (`NotiChgToEyeshot(pk, true)`). The only limit is `CanSeen`. All changed ids go to everyone. | `FightAble.cpp:925`, `Entity.cpp:176-272` |
 | `SynAttrToSelf(type)` | Self | `FightAble.cpp:954` |
-| `SyncBoatAttr(type, all)` | For each boat of the player: the boat's attributes, with the boat's world id, to self | `Character.cpp:6902-6921` |
+| `SyncBoatAttr(type, all)` | For each ship of the player: the ship's attributes, with the ship's world id, to self | `Character.cpp:6902-6921` |
 | `SynAttrToEyeshot`, `SynAttrToUnit` (×2) | No callers | `FightAble.cpp:983, 1013, 1046` |
 
 The only subset rule is in BeginSee: a non-player sends only LV, HP, MXHP, ASPD and MSPD (`FightAble.cpp:1211-1226`).
@@ -99,9 +99,9 @@ The only subset rule is in BeginSee: a non-player sends only LV, HP, MXHP, ASPD 
 | Situation | Function | Type | To | Usual attributes |
 |---|---|---|---|---|
 | Kill EXP shared to other party members (not the attacker) | `Event_ChaDie` (`EventCalculate.cpp:153`) | ATTACK | view | CEXP; on level up also LV, CLEXP, NLEXP, AP, TP, MXHP, HP and more |
-| Skill hit when the attacker is a boat: the human main character | `SkillTarEffect` (`FightAble.cpp:459`) | ATTACK | view | CEXP, level set |
+| Skill hit when the attacker is a ship: the human main character | `SkillTarEffect` (`FightAble.cpp:459`) | ATTACK | view | CEXP, level set |
 | HP or SP above maximum after a hit or state | `RectifyAttr` (`FightAble.cpp:472-492`), called at `:453, 456, 461, 2487, 2508` | RECTIFY | view | HP, SP. Server defect: it sends only when HP is clamped. An SP-only clamp sets the value and sends nothing. |
-| Skill cost when the caster is a boat: the main character | `SkillExpend` (`FightAble.cpp:1364`) | ATTACK | self | SP and other costs |
+| Skill cost when the caster is a ship: the main character | `SkillExpend` (`FightAble.cpp:1364`) | ATTACK | self | SP and other costs |
 | Script EXP grant, GM `addexp` | `AddExpAndNotic` (`FightAble.cpp:2014-2020`), called at `CharScript.cpp:766, 822`, `CharacterSuperCmd.cpp:691` | TASK | view | CEXP, level set |
 | Periodic state tick (poison, regen buff) on the holder | `OnSkillState` (`FightAble.cpp:2506`) | SKILL_STATE | view | HP, SP, MSPD, MXHP and more |
 | The same tick: the state source and its main character | `FightAble.cpp:2486, 2491` | ATTACK | view | CEXP and others |
@@ -111,37 +111,37 @@ The only subset rule is in BeginSee: a non-player sends only LV, HP, MXHP, ASPD 
 | State removed | `DelSkillState` (`Character.cpp:4707`) | SKILL_STATE | view | stats go back |
 | Area state on enter or leave | `MgrUnit.cpp:106, 203` | SKILL_STATE | view | state stats |
 | Ground state cell on enter or leave | `StateCell.cpp:44, 88` | SKILL_STATE | view | state stats |
-| HP and SP regen, boat supply drain. `cha_timer` runs every 1 s; `Resume` every 5 ticks (`functions.lua:4100-4119`) | `OnScriptTimer` (`CharacterRun.cpp:323`) | AUTO_RESUME | view | HP, SP |
-| Equip or unequip | `Cmd_UseEquipItem` (`CharacterCmd.cpp:914/916`) | ITEM_EQUIP | self + boats | MXHP, MXSP, ATK, DEF, MSPD, ASPD and more |
-| Unfix item | `Cmd_UnfixItem` (`CharacterCmd.cpp:1240/1242`) | ITEM_EQUIP | self + boats | as equip |
-| Remove item | `Cmd_RemoveItem` (`CharacterCmd.cpp:2265/2267`) | ITEM_EQUIP | self + boats | as equip |
-| Equipment becomes valid or not valid | `SetEquipValid` (`Character.cpp:808/809`) | ITEM_EQUIP | self + boats | derived stats |
+| HP and SP regen, ship supply drain. `cha_timer` runs every 1 s; `Resume` every 5 ticks (`functions.lua:4100-4119`) | `OnScriptTimer` (`CharacterRun.cpp:323`) | AUTO_RESUME | view | HP, SP |
+| Equip or unequip | `Cmd_UseEquipItem` (`CharacterCmd.cpp:914/916`) | ITEM_EQUIP | self + ships | MXHP, MXSP, ATK, DEF, MSPD, ASPD and more |
+| Unfix item | `Cmd_UnfixItem` (`CharacterCmd.cpp:1240/1242`) | ITEM_EQUIP | self + ships | as equip |
+| Remove item | `Cmd_RemoveItem` (`CharacterCmd.cpp:2265/2267`) | ITEM_EQUIP | self + ships | as equip |
+| Equipment becomes valid or not valid | `SetEquipValid` (`Character.cpp:808/809`) | ITEM_EQUIP | self + ships | derived stats |
 | Repair | `Cmd_ItemRepairAnswer` (`CharacterCmd.cpp:2889, 2899/2900`) | ITEM_EQUIP | self | derived stats |
 | Lottery | `Cmd_ItemLotteryAnswer` (`CharacterCmd.cpp:3177`) | ITEM_EQUIP | self | gold, stats |
 | Forge | `Cmd_ItemForgeAnswer` (`CharacterCmd.cpp:3691`) | ITEM_EQUIP | self | gold, stats |
 | Client asks for a refresh (`CMD_CM_REFRESH_DATA`, own characters only) | `CharacterPrl.cpp:711` | ITEM_EQUIP | view | the flagged ids |
-| Use a consumable (potion) | `Cmd_UseExpendItem` (`CharacterCmd.cpp:1049/1051`) | ITEM_MEDICINE | self + boats | HP, SP |
-| Lua `RefreshCha` | `CharScript.cpp:5646/5648` | ITEM_MEDICINE | self + boats | check result |
-| NPC shop sell | `SafeSale` (`Character.cpp:2727/2728`) | TRADE | view (+ boats self) | GD |
-| NPC shop buy | `SafeBuy` (`Character.cpp:2937/2938`) | TRADE | view (+ boats self) | GD |
-| Boat cargo sell | `SafeSaleGoods` (`Character.cpp:3099/3100`) | TRADE | view (+ boats self) | GD |
-| Boat cargo buy | `SafeBuyGoods` (`Character.cpp:3239/3240`) | TRADE | view (+ boats self) | GD |
-| Player-to-player trade | `CharTrade.cpp:2107-2110` | TRADE | view (+ boats self) | GD |
-| Stall buy: buyer and seller | `CharStall.cpp:650-654, 842-843, 862-863` | TRADE | view (+ boats self) | GD |
-| Guild bank gold | `CharacterPrl.cpp:175/176` | TRADE | view (+ boats self) | GD |
+| Use a consumable (potion) | `Cmd_UseExpendItem` (`CharacterCmd.cpp:1049/1051`) | ITEM_MEDICINE | self + ships | HP, SP |
+| Lua `RefreshCha` | `CharScript.cpp:5646/5648` | ITEM_MEDICINE | self + ships | check result |
+| NPC shop sell | `SafeSale` (`Character.cpp:2727/2728`) | TRADE | view (+ ships self) | GD |
+| NPC shop buy | `SafeBuy` (`Character.cpp:2937/2938`) | TRADE | view (+ ships self) | GD |
+| Ship cargo sell | `SafeSaleGoods` (`Character.cpp:3099/3100`) | TRADE | view (+ ships self) | GD |
+| Ship cargo buy | `SafeBuyGoods` (`Character.cpp:3239/3240`) | TRADE | view (+ ships self) | GD |
+| Player-to-player trade | `CharTrade.cpp:2107-2110` | TRADE | view (+ ships self) | GD |
+| Stall buy: buyer and seller | `CharStall.cpp:650-654, 842-843, 862-863` | TRADE | view (+ ships self) | GD |
+| Guild bank gold | `CharacterPrl.cpp:175/176` | TRADE | view (+ ships self) | GD |
 | Guild disband | `GameAppNet.cpp:1531` | TRADE | view | nothing: no attribute changed after `ResetChangeFlag`, so no packet goes out |
 | Script gives or takes gold | `AddMoney` (`Character.cpp:3287`), `TakeMoney` (`:3303`) | TASK | view | GD |
 | Script restores HP or SP | `RestoreHp` (`Character.cpp:4731`), `RestoreSp` (`:4747`), `RestoreAllHp` (`:4756`), `RestoreAllSp` (`:4765`), `RestoreAll` (`:4775`) | TASK | view | HP, SP |
 | Script adds or takes an attribute | `AddAttr` (`Character.cpp:6947`), `TakeAttr` (`:6956`); sail EXP `CharScript.cpp:664, 831`; life EXP `:714, 840` | TASK | view | sail or life EXP and their level sets |
 | Credit (FAME) | `AddMasterCredit` (`Character.cpp:7252`); `lua_AddCreditX` (`CharScript.cpp:5304`); `lua_DelCredit` (`:5354`); disciple delete (`CharacterPrl.cpp:1675`); `CMD_MM_ADDCREDIT` (`GameAppNet.cpp:1808`) | TASK | view | FAME |
 | Paid world or trade chat | `GameAppNet.cpp:621, 657` | TASK | view | GD |
-| GM set attribute | `DoGMCommand` (`CharacterSuperCmd.cpp:813/815`) | TASK | view (+ boats self) | any |
-| Lua `SyncChar(cha, type)`. All 19 script calls use type 4, for example guild fee and boat level up (`exp_and_level.lua:60, 660`; `forge.lua:6853-6863`; `functions.lua:6626-7198`) | `lua_SyncChar` (`CharScript.cpp:4322`) | from script (4) | view | GD, FAME and others |
-| Lua `SyncBoat(boat, 4)` | `CharScript.cpp:4297` | from script | self | boat LV, CEXP |
+| GM set attribute | `DoGMCommand` (`CharacterSuperCmd.cpp:813/815`) | TASK | view (+ ships self) | any |
+| Lua `SyncChar(cha, type)`. All 19 script calls use type 4, for example guild fee and ship level up (`exp_and_level.lua:60, 660`; `forge.lua:6853-6863`; `functions.lua:6626-7198`) | `lua_SyncChar` (`CharScript.cpp:4322`) | from script (4) | view | GD, FAME and others |
+| Lua `SyncBoat(ship, 4)` | `CharScript.cpp:4297` | from script | self | ship LV, CEXP |
 | Lua `SetMonsterAttr` (no script calls it) | `lua_gamectrl.h:2062` | TASK | view | any |
-| Point reassign | `Cmd_ReassignAttr` (`CharacterCmd.cpp:2077/2080`) | REASSIGN | view (+ boats self) | AP, BSTR…BLUK, STR…LUK, derived stats |
-| Learn skill | `LearnSkill` (`Character.cpp:4285/4287`) | REASSIGN | self + boats | TP, derived stats |
-| Job change | `SetProfession` (`Character.cpp:5267/5269`); `lua_ChangeJob` (`CharScript.cpp:5677/5679`) | CHANGE_JOB | self + boats | JOB, derived stats |
+| Point reassign | `Cmd_ReassignAttr` (`CharacterCmd.cpp:2077/2080`) | REASSIGN | view (+ ships self) | AP, BSTR…BLUK, STR…LUK, derived stats |
+| Learn skill | `LearnSkill` (`Character.cpp:4285/4287`) | REASSIGN | self + ships | TP, derived stats |
+| Job change | `SetProfession` (`Character.cpp:5267/5269`); `lua_ChangeJob` (`CharScript.cpp:5677/5679`) | CHANGE_JOB | self + ships | JOB, derived stats |
 
 Notes:
 
@@ -158,7 +158,7 @@ Notes:
 |---|---|---|---|
 | CharacterBeginSee (504) | `OnBeginSeen` (`Character.cpp:578-581`) | Player: ids 0-73. Monster or NPC: LV, HP, MXHP, ASPD, MSPD. Type INIT. To the one viewer. | `CharacterBeginSee.cs:79-80`, then `CharacterStateMapper.cs:23` |
 | EnterMap (516) | `Cmd_EnterMap` (`CharacterCmd.cpp:266-267`) | `SetChangeFlag`, so ids 0-73. Type INIT. | `EnterMapReply.cs:158` |
-| EnterMap boat list | `WriteItemChaBoat` (`CharacterPacket.cpp:542`, `Character.cpp:5444`) | Boat ids 0-73, INIT | `Boat.cs:48-49` |
+| EnterMap ship list | `WriteItemChaBoat` (`CharacterPacket.cpp:542`, `Character.cpp:5444`) | Ship ids 0-73, INIT | `Ship.cs:48-49` |
 | NotiAction SKILL_TAR (508) | `NotiSkillTarToEyeshot` (`FightAble.cpp:849, 862`) | Target block and source block, type ATTACK, to view. **Normal combat damage to HP reaches clients here, not in 509.** | Target attributes read as `CharacterHitEvent`. See [actions.md](actions.md#skill_tar-4) |
 
 The original client reads the block at `PacketCmd_SC.cpp:245, 276` (`SC_EnterMap`), `:593` (`SC_ChaBeginSee`) and
@@ -226,7 +226,7 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    - 3 TITLE, 5 FAME, 6 AP, 9 SPRI, 10 CHATYPE, 11 SAILLV, 12 LIFELV, 14 BOAT_BERTH
    - 18-24 sail and life EXP
    - 25-30 STR…LUK, 33 MNATK, 34 MXATK, 35 DEF, 36 HIT, 37 FLEE, 38 MF, 39 CRT, 40 HREC, 41 SREC, 43 ADIS,
-     45 COL, 46 PDEF, 47-49 boat values
+     45 COL, 46 PDEF, 47-49 ship values
    - 50-73 base values
 
    Credit and FAME syncs, and AP after level up or reassign make no event. The
@@ -238,8 +238,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    HP ≤ 0 exists: no floating numbers for SKILL_STATE HP changes, no level-up effect or text, no EXP message, no potion effect, no camera
    speed update, no team job update.
 4. **No death from HP ≤ 0.** `DeathAction` is loaded (`Character.cs:23, 75`), but attribute changes never start it.
-5. **Boat world ids.** `SyncBoatAttr` sends the attributes of each boat with the boat's world id, also for docked
-   boats. `WorldScene` drops them when the boat is not in `_characterRegistry` (`:307-309`).
+5. **Ship world ids.** `SyncBoatAttr` sends the attributes of each ship with the ship's world id, also for docked
+   ships. `WorldScene` drops them when the ship is not in `_characterRegistry` (`:307-309`).
 6. **Events before world entry are dropped** (`WorldScene.cs:302-305`). The original client also drops packets for
    unknown world ids.
 7. **Nameplate level color.** The monster name color uses the player level from nameplate setup. A player level up

@@ -15,15 +15,15 @@ public class NameplateTests
 
     private const uint PlayerWorldId = 20;
 
-    private const uint BoatWorldId = 0xB0003364;
+    private const uint ShipWorldId = 0xB0003364;
 
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
     [TestCase]
-    public void The_own_boat_shows_the_guild_the_owner_the_durability_bar_and_the_boat_name()
+    public void The_own_ship_shows_the_guild_the_owner_the_durability_bar_and_the_ship_name()
     {
         var player = CreateCharacter(PlayerWorldId, "Seawind", null);
-        var boat = CreateCharacter(BoatWorldId, "Black Pearl", new ShipLook(1, 2, 3)) with
+        var ship = CreateCharacter(ShipWorldId, "Black Pearl", new ShipLook(1, 2, 3)) with
         {
             OwnerId = PlayerWorldId,
             OwnerName = "Seawind",
@@ -31,20 +31,20 @@ public class NameplateTests
             MaxHealth = 2400
         };
 
-        var nameplate = AddNameplate(boat, player);
+        var nameplate = AddNameplate(ship, player);
 
         AssertThat(nameplate.GuildLine.Visible).IsTrue();
         AssertThat(nameplate.NameLabel.Text).IsEqual("Seawind");
         AssertThat(nameplate.NameLabel.Visible).IsTrue();
-        AssertThat(nameplate.BoatNameLabel.Text).IsEqual("Black Pearl");
-        AssertThat(nameplate.BoatNameLabel.Visible).IsTrue();
-        AssertThat(nameplate.BoatBar.Visible).IsTrue();
-        AssertThat(nameplate.BoatBar.Ratio).IsEqual(0.75f);
+        AssertThat(nameplate.ShipNameLabel.Text).IsEqual("Black Pearl");
+        AssertThat(nameplate.ShipNameLabel.Visible).IsTrue();
+        AssertThat(nameplate.ShipBar.Visible).IsTrue();
+        AssertThat(nameplate.ShipBar.Ratio).IsEqual(0.75f);
         AssertThat(nameplate.BarGroup.Visible).IsFalse();
     }
 
     [TestCase]
-    public void A_character_on_land_shows_no_boat_parts()
+    public void A_character_on_land_shows_no_ship_parts()
     {
         var player = CreateCharacter(PlayerWorldId, "Seawind", null);
 
@@ -52,8 +52,8 @@ public class NameplateTests
 
         AssertThat(nameplate.NameLabel.Text).IsEqual("Seawind");
         AssertThat(nameplate.BarGroup.Visible).IsTrue();
-        AssertThat(nameplate.BoatBar.Visible).IsFalse();
-        AssertThat(nameplate.BoatNameLabel.Visible).IsFalse();
+        AssertThat(nameplate.ShipBar.Visible).IsFalse();
+        AssertThat(nameplate.ShipNameLabel.Visible).IsFalse();
     }
 
     private static CharacterState CreateCharacter(uint worldId, string name, ShipLook? shipLook)

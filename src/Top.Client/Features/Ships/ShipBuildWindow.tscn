@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Ships/ShipBuildWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="3_portrait"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildPartRow.tscn" id="4_part_row"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildStatRow.tscn" id="5_stat_row"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.svg" id="6_gold"]
+
+[node name="ShipBuildWindow" node_paths=PackedStringArray("CloseButton", "Portrait", "NameField", "Parts", "Stats", "CostChangeLabel", "CostLabel", "CancelButton", "ConfirmButton") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(720, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Portrait = NodePath("Layout/Body/Columns/Ship/Preview/Ship")
+NameField = NodePath("Layout/Body/Columns/Ship/Name/Field")
+Parts = NodePath("Layout/Body/Columns/Build/Parts")
+Stats = NodePath("Layout/Body/Columns/Build/Stats/Rows")
+CostChangeLabel = NodePath("Layout/Body/Columns/Build/Cost/Change")
+CostLabel = NodePath("Layout/Body/Columns/Build/Cost/Amount")
+CancelButton = NodePath("Layout/Footer/Actions/Cancel")
+ConfirmButton = NodePath("Layout/Footer/Actions/Confirm")
+PartRowScene = ExtResource("4_part_row")
+StatRowScene = ExtResource("5_stat_row")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Columns" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Ship" type="VBoxContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Preview" type="Panel" parent="Layout/Body/Columns/Ship"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+theme_type_variation = &"ShipInfoPreview"
+
+[node name="Ship" parent="Layout/Body/Columns/Ship/Preview" instance=ExtResource("3_portrait")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+IsRound = false
+
+[node name="Name" type="VBoxContainer" parent="Layout/Body/Columns/Ship"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="Layout/Body/Columns/Ship/Name"]
+layout_mode = 2
+theme_type_variation = &"ShipBuildKey"
+text = "Name"
+metadata/text_key = "ship-build.name"
+
+[node name="Field" type="LineEdit" parent="Layout/Body/Columns/Ship/Name"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+placeholder_text = "Ship name"
+metadata/placeholder_key = "ship-build.name-placeholder"
+
+[node name="Build" type="VBoxContainer" parent="Layout/Body/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Parts" type="VBoxContainer" parent="Layout/Body/Columns/Build"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Stats" type="PanelContainer" parent="Layout/Body/Columns/Build"]
+layout_mode = 2
+theme_type_variation = &"ShipBuildStats"
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Columns/Build/Stats"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Cost" type="HBoxContainer" parent="Layout/Body/Columns/Build"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Change" type="Label" parent="Layout/Body/Columns/Build/Cost"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"ShipBuildCostChange"
+
+[node name="Icon" type="TextureRect" parent="Layout/Body/Columns/Build/Cost"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_gold")
+
+[node name="Amount" type="Label" parent="Layout/Body/Columns/Build/Cost"]
+layout_mode = 2
+theme_type_variation = &"ShipBuildCost"
+text = "0"
+
+[node name="Cancel" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+metadata/text_key = "common.cancel"
+
+[node name="Confirm" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+metadata/text_key = "common.confirm"

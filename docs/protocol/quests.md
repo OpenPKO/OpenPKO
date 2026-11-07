@@ -115,7 +115,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - `QuestPageDecoder` returns `QuestPageShownEvent(NpcId, State, Title, Details)`. Command 6 is `New`, 7 is `Ready`,
   8 is `InProgress`. The needs map to `QuestObjective` (item, kill, text). The rewards map to `QuestReward`; a kind
   above 4 is `Unknown`. A reward mode other than 0 is `All`.
-- `NpcDialog.ShowQuestPage` shows the page when the dialog is open for the same NPC. It removes the "Name:" prefix
+- `NpcDialog.SetQuestPage` shows the page when the dialog is open for the same NPC. It removes the "Name:" prefix
   and the legacy line breaks from the text, as for a function page, and ends the wait.
 - `NpcDialogWindow` shows the quest page in the same window (`QuestDetailsView`): the state as the section title
   (New quest, In progress, Ready to turn in), the name, the text with its markup and links, the objectives

@@ -52,7 +52,7 @@ public partial class InviteCard : Control
         UpdateTimer();
     }
 
-    public void ShowInvite(PendingInvite invite)
+    public void SetInvite(PendingInvite invite)
     {
         _inviterId = invite.InviterId;
         _receivedAt = invite.ReceivedAt;

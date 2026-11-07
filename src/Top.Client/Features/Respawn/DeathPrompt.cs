@@ -12,16 +12,16 @@ public class DeathPrompt
 
     public bool IsWindowOpen { get; private set; }
 
-    public bool IsOnBoat { get; private set; }
+    public bool IsOnShip { get; private set; }
 
     public bool IsTownRespawnSent { get; private set; }
 
     public ReviveOffer? Offer { get; private set; }
 
-    public void Die(string mapName, bool isOnBoat)
+    public void Die(string mapName, bool isOnShip)
     {
-        IsOnBoat = isOnBoat;
-        IsWindowOpen = isOnBoat || !ArenaMaps.Contains(mapName);
+        IsOnShip = isOnShip;
+        IsWindowOpen = isOnShip || !ArenaMaps.Contains(mapName);
     }
 
     public void ReceiveOffer(string text, RespawnChoice choice)

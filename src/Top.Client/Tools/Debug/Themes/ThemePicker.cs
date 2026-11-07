@@ -30,7 +30,7 @@ public partial class ThemePicker : OptionButton
             _themeIds.Add(theme.Id);
         }
 
-        ShowActiveTheme();
+        SelectActiveTheme();
     }
 
     private async void Choose(long index)
@@ -44,12 +44,12 @@ public partial class ThemePicker : OptionButton
             _settings.ChangeTheme(id);
         }
 
-        ShowActiveTheme();
+        SelectActiveTheme();
 
         Disabled = false;
     }
 
-    private void ShowActiveTheme()
+    private void SelectActiveTheme()
     {
         Selected = _activeTheme.Id is { } id ? _themeIds.IndexOf(id) : -1;
     }

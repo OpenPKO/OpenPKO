@@ -4,6 +4,6 @@ namespace Top.Contracts.Tables.World
     {
         Any = 0,
         OnFoot = 1,
-        Boat = 2,
+        Ship = 2,
     }
 }

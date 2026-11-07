@@ -47,7 +47,7 @@ public class IconCaptionButtonTests
     {
         var button = AddButton();
 
-        button.Show(new Localizer("en"), icon: "lock", captionKey: "inventory.lock.locked");
+        button.SetCaption(new Localizer("en"), icon: "lock", captionKey: "inventory.lock.locked");
 
         AssertThat(button.IconLabel.Text).IsEqual("lock");
         AssertThat(button.Caption.Text).IsEqual("Locked");

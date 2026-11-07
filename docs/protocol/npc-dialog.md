@@ -32,11 +32,11 @@ See [README.md](README.md) for the file path conventions.
 
 **Server**
 
-- `CharacterPrl.cpp:386-410`: the handler drops the request with no answer when the player trades, is on a boat, has a
+- `CharacterPrl.cpp:386-410`: the handler drops the request with no answer when the player trades, is on a ship, has a
   stall, has no talk control (`enumACTCONTROL_TALKTO_NPC`), has a locked bag, or has no item control
   (`CharacterPrl.cpp:388-390`). It then finds the NPC in the view of the player (`FindCharacter`, `:399`). An NPC that
   is not found gets no answer.
-- `CTalkNpc::MsgProc` (`NPC.cpp:220-275`) refuses with a system notice for the same states (trade, boat, stall, talk
+- `CTalkNpc::MsgProc` (`NPC.cpp:220-275`) refuses with a system notice for the same states (trade, ship, stall, talk
   control, bag lock) and calls the Lua `NpcProc` (`MisSdk/ScriptSdk.lua:438`).
 - `NpcProc` answers an NPC with no script data with a function page "Name: Hi! You are looking for me? I am quite busy
   right now" (`MisSdk/ScriptSdk.lua:440-444`). `GetCharName` gives the full NPC name.
@@ -59,7 +59,7 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- The request has no answer when the server drops it (trade, boat, stall, bag lock). The client shows nothing.
+- The request has no answer when the server drops it (trade, ship, stall, bag lock). The client shows nothing.
 
 ---
 
@@ -130,7 +130,7 @@ See [README.md](README.md) for the file path conventions.
 **Client**
 
 - `TalkPageDecoder` returns `NpcDialogPageShownEvent(NpcId, Command as PageId, Text)` with no options and no quests. `WorldScene` gives it to
-  `NpcDialog.ShowPage` with the name of the NPC from the character registry, and shows the dialog. A page for an NPC
+  `NpcDialog.SetPage` with the name of the NPC from the character registry, and shows the dialog. A page for an NPC
   that is not in view (for example id `0xFFFFFFFF`) shows with an empty title and does not close by distance.
 
 **Gaps**
@@ -168,7 +168,7 @@ See [README.md](README.md) for the file path conventions.
 
 - `FunctionPageDecoder` returns `NpcDialogPageShownEvent(NpcId, Page, Text, Options, Quests)`. The quest states map
   to `NpcDialogQuestState`: 2 is `Ready`, 1 is `New`, 4 and an unknown state are `InProgress`.
-- `NpcDialog.ShowPage` keeps up to 8 options (`ROLE_MAXNUM_FUNCITEM`, `RoleCommon.h:20`). An option that starts with `@`
+- `NpcDialog.SetPage` keeps up to 8 options (`ROLE_MAXNUM_FUNCITEM`, `RoleCommon.h:20`). An option that starts with `@`
   loses the `@`. If it then contains `http`, the text before `http` is the row text and the rest is the web address,
   as in the original client (`UINpcTalkForm.cpp:83-96`). The quests are sorted Ready, New, In progress.
 - `NpcDialogWindow` shows the quests as `QuestRow`s under a "Quests" `SectionHeader`, and the options as

@@ -38,13 +38,13 @@ public class SkillTooltipTests
     [TestCase(SkillCategory.SeaLife, SkillType.Default, false, false, "Sailing", true)]
     [TestCase(SkillCategory.SeaLife, SkillType.Default, false, true, "Sailing", false)]
     public void The_category_line_names_the_skill_kind_in_the_error_colour_in_the_wrong_form(
-        SkillCategory category, SkillType type, bool isBoatSkill, bool isOnBoat, string text, bool isWrongForm)
+        SkillCategory category, SkillType type, bool isShipSkill, bool isOnShip, string text, bool isWrongForm)
     {
         var tooltip = AddTooltip();
         var entry = Skill(category, type);
 
-        entry.IsBoatSkill = isBoatSkill;
-        tooltip.ShowSkill(entry, BagSkillAt(3), Job, isOnBoat, Cell);
+        entry.IsShipSkill = isShipSkill;
+        tooltip.ShowSkill(entry, BagSkillAt(3), Job, isOnShip, Cell);
 
         AssertThat(tooltip.CategoryLabel.Text).IsEqual(text);
         AssertThat(tooltip.CategoryLabel.ThemeTypeVariation)

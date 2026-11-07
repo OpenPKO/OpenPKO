@@ -229,8 +229,8 @@ public partial class MapWindow : WindowFrame
 
         _neededImages = _view.FindImagesOverOverview(DetailScale);
         _imageSource.Keep(_neededImages);
-        Markers.ShowMarkers(_view.PlaceMarkers(player, characters, walkTarget));
-        AreaLabels.ShowLabels(_view.PlaceAreaLabels());
+        Markers.SetMarkers(_view.PlaceMarkers(player, characters, walkTarget));
+        AreaLabels.SetLabels(_view.PlaceAreaLabels());
         _shownSpawnAreas = _view.PlaceSpawnAreas(_playerLevel);
         UpdateHover();
         Images.QueueRedraw();
@@ -347,8 +347,8 @@ public partial class MapWindow : WindowFrame
         _shownSpawnAreas = [];
 
         SetLayersOpen(false);
-        Markers.ShowMarkers([]);
-        AreaLabels.ShowLabels([]);
+        Markers.SetMarkers([]);
+        AreaLabels.SetLabels([]);
         SetHoverPoint(null);
     }
 

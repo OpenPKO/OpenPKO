@@ -19,7 +19,7 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
             CharacterControlType.Player => 1,
             CharacterControlType.Npc => 2,
             CharacterControlType.NpcEvent or CharacterControlType.MonsterTree or CharacterControlType.MonsterMine
-                or CharacterControlType.MonsterFish or CharacterControlType.MonsterDeadBoat => 7,
+                or CharacterControlType.MonsterFish or CharacterControlType.MonsterDeadShip => 7,
             CharacterControlType.PlayerPet => 8,
             CharacterControlType.MonsterRepairable => 9,
             CharacterControlType.Monster => 10,

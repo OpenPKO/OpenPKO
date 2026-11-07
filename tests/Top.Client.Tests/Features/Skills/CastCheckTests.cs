@@ -154,15 +154,15 @@ public class CastCheckTests
     }
 
     [TestCase(false, false, null, TestName = "a land skill on land")]
-    [TestCase(true, true, null, TestName = "a boat skill on a boat")]
-    [TestCase(true, false, "skill-check.not-on-land", TestName = "a boat skill on land")]
-    [TestCase(false, true, "skill-check.not-at-sea", TestName = "a land skill on a boat")]
-    public void The_form_check_refuses_a_skill_of_the_other_form(bool isBoatSkill, bool isOnBoat, string? key)
+    [TestCase(true, true, null, TestName = "a ship skill on a ship")]
+    [TestCase(true, false, "skill-check.not-on-land", TestName = "a ship skill on land")]
+    [TestCase(false, true, "skill-check.not-at-sea", TestName = "a land skill on a ship")]
+    public void The_form_check_refuses_a_skill_of_the_other_form(bool isShipSkill, bool isOnShip, string? key)
     {
         var skill = ItemSkill(ItemSkillCooldown);
-        skill.IsBoatSkill = isBoatSkill;
+        skill.IsShipSkill = isShipSkill;
 
-        Assert.That(CastCheck.CheckForm(skill, isOnBoat)?.Text?.Key, Is.EqualTo(key));
+        Assert.That(CastCheck.CheckForm(skill, isOnShip)?.Text?.Key, Is.EqualTo(key));
     }
 
     [Test]
@@ -191,7 +191,7 @@ public class CastCheckTests
     [TestCase(SkillTargetType.Self, true, CharacterControlType.Player, false, "skill-check.self-only")]
     [TestCase(SkillTargetType.Team, true, CharacterControlType.Player, false, "skill-check.party-only")]
     [TestCase(SkillTargetType.Enemy, true, CharacterControlType.MonsterTree, false, "skill-check.wrong-target")]
-    [TestCase(SkillTargetType.All, false, CharacterControlType.MonsterDeadBoat, false, "skill-check.wrong-target")]
+    [TestCase(SkillTargetType.All, false, CharacterControlType.MonsterDeadShip, false, "skill-check.wrong-target")]
     [TestCase(SkillTargetType.All, true, CharacterControlType.Monster, false, "skill-check.helpful-on-monster")]
     public void A_target_check_fails_with_its_message(SkillTargetType targetType, bool isHelpful,
         CharacterControlType controlType, bool isDead, string key)

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Top.Client.Features.Boats;
+using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
@@ -84,6 +84,7 @@ public static class StyleCatalog
         DeathWindowStyle.Build,
         LaunchListStyle.Build,
         ShipInfoStyle.Build,
+        ShipBuildStyle.Build,
         ItemCellStyle.Build,
         SkillIconCellStyle.Build,
         SkillUpgradeButtonStyle.Build,

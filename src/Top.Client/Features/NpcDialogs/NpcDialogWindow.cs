@@ -226,7 +226,7 @@ public partial class NpcDialogWindow : WindowFrame
         TextSection.Visible = true;
         QuestPage.Visible = false;
         Footer.Visible = false;
-        QuestText.ShowParts(dialog.TextParts);
+        QuestText.SetParts(dialog.TextParts);
 
         ShowQuests(dialog);
         ShowOptions(dialog);

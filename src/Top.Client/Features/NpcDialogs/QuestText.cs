@@ -28,7 +28,7 @@ public partial class QuestText : RichTextLabel
         }
     }
 
-    public void ShowParts(IReadOnlyList<MarkupPart> parts)
+    public void SetParts(IReadOnlyList<MarkupPart> parts)
     {
         _parts = parts;
 

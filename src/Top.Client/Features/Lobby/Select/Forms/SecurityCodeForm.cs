@@ -91,12 +91,12 @@ public partial class SecurityCodeForm : VBoxContainer
         }
 
         HideError();
-        ShowWaiting(false);
+        SetWaiting(false);
 
         _fields[0].Edit();
     }
 
-    public void ShowWaiting(bool isWaiting)
+    public void SetWaiting(bool isWaiting)
     {
         IsWaiting = isWaiting;
 

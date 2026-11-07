@@ -58,7 +58,7 @@ public partial class HotbarView : Control
 
     [Export] public ItemTooltipGroup ItemTooltip { get; set; } = null!;
 
-    public bool IsOnBoat { get; set; }
+    public bool IsOnShip { get; set; }
 
     public IReadOnlyList<HotbarSlotCell> MainSlots => _mainSlots;
 
@@ -181,7 +181,7 @@ public partial class HotbarView : Control
         if (_hoveredSlot != null && skill != null && bagSkill != null)
         {
             ItemTooltip.Hide();
-            Tooltip.ShowSkill(skill, bagSkill, _player?.Job ?? 0, IsOnBoat, _hoveredSlot.GetGlobalRect());
+            Tooltip.ShowSkill(skill, bagSkill, _player?.Job ?? 0, IsOnShip, _hoveredSlot.GetGlobalRect());
         }
         else if (_hoveredSlot != null && item != null && bagItem != null && _player != null)
         {

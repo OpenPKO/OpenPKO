@@ -14,9 +14,9 @@ namespace Top.Contracts.Tables.World
         [JsonProperty("cursor")] public SceneEventCursor Cursor;
         [JsonProperty("usableBy")] public SceneEventUser UsableBy;
 
-        public bool IsUsableBy(bool isOnBoat)
+        public bool IsUsableBy(bool isOnShip)
         {
-            return UsableBy == SceneEventUser.Any || (UsableBy == SceneEventUser.Boat) == isOnBoat;
+            return UsableBy == SceneEventUser.Any || (UsableBy == SceneEventUser.Ship) == isOnShip;
         }
     }
 }

@@ -98,7 +98,7 @@ public partial class ObjectiveList : VBoxContainer
 
         text.ThemeTypeVariation = ObjectiveListStyle.Text;
         AddChild(text);
-        text.ShowParts(MarkupParser.Parse(line.Markup));
+        text.SetParts(MarkupParser.Parse(line.Markup));
         _countLabels.Add(null);
     }
 }

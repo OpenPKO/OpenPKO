@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
-using Top.Client.Features.Boats;
+using Top.Client.Features.Ships;
 using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -27,9 +27,9 @@ using Top.Client.Features.SceneEvents;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
-using Top.Client.Messages.Boats.Commands;
-using Top.Client.Messages.Boats.Data;
-using Top.Client.Messages.Boats.Events;
+using Top.Client.Messages.Ships.Commands;
+using Top.Client.Messages.Ships.Data;
+using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
@@ -171,7 +171,7 @@ public partial class WorldScene : Node
 
     private Character? _player;
 
-    private Character? _boat;
+    private Character? _ship;
 
     private readonly HashSet<Character> _highlightedCharacters = [];
 
@@ -179,9 +179,11 @@ public partial class WorldScene : Node
 
     private MainCharacterSwitch? _mainCharacterSwitch;
 
-    private IReadOnlyList<CharacterState> _ownBoats = [];
+    private IReadOnlyList<CharacterState> _ownShips = [];
 
-    private readonly BoatCargoRegistry _boatCargo = new();
+    private ShipBuildDraft? _shipBuild;
+
+    private readonly ShipCargoRegistry _shipCargo = new();
 
     private PredictedMotion? _predictedMotion;
 
@@ -298,7 +300,9 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PartyMemberVitalsChangedEvent>(ChangePartyMemberVitals));
         _subscriptions.Add(_connection.Subscribe<CharacterTeamLeaderChangedEvent>(ChangeTeamLeader));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
-        _subscriptions.Add(_connection.Subscribe<BoatInfoReceivedEvent>(OpenShipInfo));
+        _subscriptions.Add(_connection.Subscribe<ShipInfoReceivedEvent>(OpenShipInfo));
+        _subscriptions.Add(_connection.Subscribe<ShipBuildStartedEvent>(OpenShipBuild));
+        _subscriptions.Add(_connection.Subscribe<ShipBuildChangedEvent>(ChangeShipBuild));
         _subscriptions.Add(_connection.Subscribe<TemporaryBagChangedEvent>(ChangeTemporaryBag));
         _subscriptions.Add(_connection.Subscribe<BagLockReportedEvent>(ChangeBagLock));
         _subscriptions.Add(_connection.Subscribe<ItemActionFailedEvent>(ReportItemActionFailure));
@@ -360,12 +364,15 @@ public partial class WorldScene : Node
         Hud.QuestLinkClicked += FollowQuestLink;
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
-        Hud.DockBoatSelected += SelectDockBoat;
+        Hud.DockShipSelected += SelectDockShip;
         Hud.DockListCancelled += ReopenNpcDialogPage;
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
         Hud.CargoItemThrowRequested += ThrowCargoItem;
+        Hud.ShipBuildPartStepRequested += StepShipBuildPart;
+        Hud.ShipBuildRequested += BuildShip;
+        Hud.ShipBuildCancelled += CancelShipBuild;
         Hud.MapClicked += WalkToMapPoint;
         Hud.MonsterInfoRequested += monsterId => OpenMonsterInfo(_characterTable[monsterId]);
 
@@ -642,7 +649,7 @@ public partial class WorldScene : Node
         _navigator = null;
         _walkability = null;
         _player = null;
-        _boat = null;
+        _ship = null;
         _mainCharacterSwitch = null;
 
         UpdateHudVisibility();
@@ -697,7 +704,7 @@ public partial class WorldScene : Node
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
     {
         await Map.Load(lookup => lookup.FindByName(entered.MapName),
-            LoadingScreen.Visible ? LoadingScreen.ShowStage : null,
+            LoadingScreen.Visible ? LoadingScreen.SetStage : null,
             (mapEntry, mapGrid) => ShowDestination(mapEntry, mapGrid, entered), cancellationToken);
 
         var mapGrid = Map.Grid;
@@ -750,7 +757,7 @@ public partial class WorldScene : Node
 
     private static Vector2 ToSpawnPoint(MapEnteredEvent entered)
     {
-        var position = entered.Boats.FirstOrDefault(boat => boat.WorldId == entered.MainCharacterId)?.Position
+        var position = entered.Ships.FirstOrDefault(ship => ship.WorldId == entered.MainCharacterId)?.Position
                        ?? entered.Character.Position;
 
         return new Vector2(position.X, position.Y);
@@ -774,8 +781,8 @@ public partial class WorldScene : Node
     private Character PlacePlayer(MapEnteredEvent entered)
     {
         _inventory.Load(entered);
-        _boatCargo.Load(entered);
-        _ownBoats = entered.Boats;
+        _shipCargo.Load(entered);
+        _ownShips = entered.Ships;
         PlayerAttack.DefaultSkillId = entered.SkillBag.DefaultSkillId;
         _skillBag.Change(entered.SkillBag);
         _hotbar.Load(entered.Character.WorldId, entered.HotbarSlots);
@@ -783,9 +790,9 @@ public partial class WorldScene : Node
         var player = _characterRegistry.Add(entered.Character, entered.Character);
 
         _player = player;
-        _boat = PlaceLaunchedBoat(entered);
+        _ship = PlaceLaunchedShip(entered);
 
-        var mainCharacter = _boat ?? player;
+        var mainCharacter = _ship ?? player;
 
         _mainCharacterSwitch = new MainCharacterSwitch(mainCharacter.State.WorldId);
 
@@ -794,7 +801,7 @@ public partial class WorldScene : Node
         Map.CreateMeshesInView(Camera);
 
         Hud.SetPlayer(player.State);
-        Hud.SetBoat(_boat?.State);
+        Hud.SetShip(_ship?.State);
         RefreshInventory();
         RefreshQuestLog();
 
@@ -803,21 +810,21 @@ public partial class WorldScene : Node
 
         Log.Info($"entered {Map.Entry.DisplayName} ({Map.Entry.Name}) at ({mainCharacter.State.Position.X} m, "
                  + $"{mainCharacter.State.Position.Y} m) facing {mainCharacter.State.Angle} as "
-                 + $"{mainCharacter.State.Name}, standing at {mainCharacter.Position}, own boats {_ownBoats.Count}");
+                 + $"{mainCharacter.State.Name}, standing at {mainCharacter.Position}, own ships {_ownShips.Count}");
 
         return mainCharacter;
     }
 
-    private Character? PlaceLaunchedBoat(MapEnteredEvent entered)
+    private Character? PlaceLaunchedShip(MapEnteredEvent entered)
     {
         if (entered.MainCharacterId == entered.Character.WorldId)
         {
             return null;
         }
 
-        if (_ownBoats.FirstOrDefault(ownBoat => ownBoat.WorldId == entered.MainCharacterId) is not { } boat)
+        if (_ownShips.FirstOrDefault(ownShip => ownShip.WorldId == entered.MainCharacterId) is not { } ship)
         {
-            Log.Warning($"main character {entered.MainCharacterId} is not the player and not an own boat, "
+            Log.Warning($"main character {entered.MainCharacterId} is not the player and not an own ship, "
                         + $"the player {entered.Character.Name} is the main character");
 
             return null;
@@ -825,7 +832,7 @@ public partial class WorldScene : Node
 
         _characterRegistry.Detach(entered.Character.WorldId);
 
-        return _characterRegistry.Add(boat, entered.Character);
+        return _characterRegistry.Add(ship, entered.Character);
     }
 
     private void BindMainCharacter(Character mainCharacter)
@@ -858,7 +865,7 @@ public partial class WorldScene : Node
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
-            new SceneEventPicker(_sceneEventRegistry, _boat != null),
+            new SceneEventPicker(_sceneEventRegistry, _ship != null),
             new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService);
     }
 
@@ -1005,16 +1012,16 @@ public partial class WorldScene : Node
 
     private void SwitchMainCharacter(Character mainCharacter)
     {
-        _boat = mainCharacter == _player ? null : mainCharacter;
+        _ship = mainCharacter == _player ? null : mainCharacter;
 
         CancelWalkRequests();
         CloseNpcDialog();
         Hud.CloseWindows();
-        Hud.SetBoat(_boat?.State);
+        Hud.SetShip(_ship?.State);
         BindMainCharacter(mainCharacter);
 
         Log.Info($"main character is {mainCharacter.State.Name} ({mainCharacter.State.WorldId}) at "
-                 + $"{mainCharacter.Motion.MapPosition}, on a boat: {_boat != null}");
+                 + $"{mainCharacter.Motion.MapPosition}, on a ship: {_ship != null}");
     }
 
     private void ShowDockList(DockListShownEvent shown)
@@ -1022,7 +1029,7 @@ public partial class WorldScene : Node
         // TODO: Show the trade and bag lists.
         if (shown.ListType is DockListType.Trade or DockListType.Bag)
         {
-            Log.Info($"dock list {shown.ListType} of NPC {shown.NpcId} with {shown.Boats.Count} boats ignored");
+            Log.Info($"dock list {shown.ListType} of NPC {shown.NpcId} with {shown.Ships.Count} ships ignored");
 
             return;
         }
@@ -1033,45 +1040,45 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
-        Hud.ShowLaunchList(shown.NpcId, shown.ListType, LaunchListEntry.Match(shown.Boats, _ownBoats));
+        Hud.ShowLaunchList(shown.NpcId, shown.ListType, LaunchListEntry.Match(shown.Ships, _ownShips));
     }
 
     private void RequestShipInfo()
     {
-        if (_boat != null && IsStandingInWorld())
+        if (_ship != null && IsStandingInWorld())
         {
-            _connection.Send(new RequestBoatInfoCommand());
+            _connection.Send(new RequestShipInfoCommand());
         }
     }
 
-    private void OpenShipInfo(BoatInfoReceivedEvent received)
+    private void OpenShipInfo(ShipInfoReceivedEvent received)
     {
-        if (_boat == null || !IsStandingInWorld())
+        if (_ship == null || !IsStandingInWorld())
         {
             return;
         }
 
-        if (received.Info.BoatId != _boat.State.WorldId)
+        if (received.Info.ShipId != _ship.State.WorldId)
         {
-            Log.Warning($"the boat info is for boat {received.Info.BoatId} and the main character is "
-                        + $"{_boat.State.WorldId}");
+            Log.Warning($"the ship info is for ship {received.Info.ShipId} and the main character is "
+                        + $"{_ship.State.WorldId}");
 
             return;
         }
 
-        Hud.OpenShipInfo(received.Info, _boat.State, MainBoatCargo);
+        Hud.OpenShipInfo(received.Info, _ship.State, MainShipCargo);
     }
 
-    private BoatCargo MainBoatCargo => _boatCargo.FindOrAdd(_boat!.State.WorldId);
+    private ShipCargo MainShipCargo => _shipCargo.FindOrAdd(_ship!.State.WorldId);
 
-    private bool IsOwnBoat(uint worldId)
+    private bool IsOwnShip(uint worldId)
     {
-        return _boat?.State.WorldId == worldId || _ownBoats.Any(boat => boat.WorldId == worldId);
+        return _ship?.State.WorldId == worldId || _ownShips.Any(ship => ship.WorldId == worldId);
     }
 
     private void MoveCargoItem(int source, int destination)
     {
-        if (_boat != null && IsStandingInWorld() && MainBoatCargo.MoveItem(source, destination) is { } command)
+        if (_ship != null && IsStandingInWorld() && MainShipCargo.MoveItem(source, destination) is { } command)
         {
             _connection.Send(command);
         }
@@ -1079,7 +1086,7 @@ public partial class WorldScene : Node
 
     private void SplitCargoItem(int source, int count, int destination)
     {
-        if (_boat != null && IsStandingInWorld() && MainBoatCargo.SplitItem(source, count, destination) is { } command)
+        if (_ship != null && IsStandingInWorld() && MainShipCargo.SplitItem(source, count, destination) is { } command)
         {
             _connection.Send(command);
         }
@@ -1087,20 +1094,79 @@ public partial class WorldScene : Node
 
     private void ThrowCargoItem(int source, int count)
     {
-        if (_boat == null || !IsStandingInWorld())
+        if (_ship == null || !IsStandingInWorld())
         {
             return;
         }
 
         var dropPosition = ToContractPoint(_predictedMotion.Character.Motion.MapPosition);
 
-        if (MainBoatCargo.ThrowItem(source, count, dropPosition, _itemTable) is { } command)
+        if (MainShipCargo.ThrowItem(source, count, dropPosition, _itemTable) is { } command)
         {
             _connection.Send(command);
         }
     }
 
-    private void SelectDockBoat(uint npcId, int listType, int boatIndex)
+    private void OpenShipBuild(ShipBuildStartedEvent started)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        _shipBuild = ShipBuildDraft.Start(started.Build, _shipTable);
+
+        if (_shipBuild.Ship == null)
+        {
+            Log.Warning($"the ship table has no ship {started.Build.ShipTypeName}, the ship builder shows no ship");
+        }
+
+        CloseNpcDialog();
+        Hud.OpenShipBuild(_shipBuild);
+    }
+
+    private void ChangeShipBuild(ShipBuildChangedEvent changed)
+    {
+        if (_shipBuild == null || !Hud.IsShipBuildOpen)
+        {
+            return;
+        }
+
+        _shipBuild.Change(changed.Build);
+        Hud.ShowShipBuildChange(_shipBuild);
+    }
+
+    private void StepShipBuildPart(int slot, int direction)
+    {
+        if (_shipBuild != null && IsStandingInWorld())
+        {
+            _connection.Send(_shipBuild.CreateStepCommand((ShipBuildSlot)slot, direction));
+        }
+    }
+
+    private void BuildShip(string name)
+    {
+        if (_shipBuild?.CreateBuildCommand(name) is not { } command || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        _connection.Send(command);
+        _shipBuild = null;
+        Hud.CloseShipBuild();
+    }
+
+    private void CancelShipBuild()
+    {
+        _shipBuild = null;
+
+        if (IsStandingInWorld())
+        {
+            _connection.Send(new CancelShipBuildCommand());
+        }
+    }
+
+    private void SelectDockShip(uint npcId, int listType, int shipIndex)
     {
         if (!IsStandingInWorld())
         {
@@ -1111,11 +1177,11 @@ public partial class WorldScene : Node
 
         if (dockListType == DockListType.Launch)
         {
-            _connection.Send(new LaunchBoatCommand(npcId, boatIndex));
+            _connection.Send(new LaunchShipCommand(npcId, shipIndex));
         }
         else
         {
-            _connection.Send(new SelectDockBoatCommand(npcId, dockListType, boatIndex));
+            _connection.Send(new SelectDockShipCommand(npcId, dockListType, shipIndex));
         }
     }
 
@@ -1246,7 +1312,7 @@ public partial class WorldScene : Node
 
         character.ChangeAttributes(attributes);
 
-        if (isLevelUp && !character.IsBoat)
+        if (isLevelUp && !character.IsShip)
         {
             // TODO: Play the level-up sound 21, once the client plays sounds.
             _ = character.PlayEffect(LevelUpEffectId, Character.NoDummy, loops: null);
@@ -1261,9 +1327,9 @@ public partial class WorldScene : Node
         {
             Hud.SetPlayer(character.State);
         }
-        else if (character == _boat)
+        else if (character == _ship)
         {
-            Hud.SetBoat(character.State);
+            Hud.SetShip(character.State);
         }
 
         if (attributes.MoveSpeed is { } moveSpeed)
@@ -1506,7 +1572,7 @@ public partial class WorldScene : Node
         PlayerController.Release();
         PlayerAttack.Release();
 
-        _deathPrompt.Die(Map.Entry.Name, _boat != null);
+        _deathPrompt.Die(Map.Entry.Name, _ship != null);
         Hud.ShowDeathPrompt(_deathPrompt);
     }
 
@@ -1580,9 +1646,9 @@ public partial class WorldScene : Node
 
         character.ChangeShipLook(changed.Look);
 
-        if (character == _boat)
+        if (character == _ship)
         {
-            Hud.SetBoat(character.State);
+            Hud.SetShip(character.State);
         }
     }
 
@@ -1627,9 +1693,9 @@ public partial class WorldScene : Node
     {
         if (changed.WorldId != _player?.State.WorldId)
         {
-            if (IsOwnBoat(changed.WorldId))
+            if (IsOwnShip(changed.WorldId))
             {
-                Hud.ShowCargo(_boatCargo.Change(changed));
+                Hud.ShowCargo(_shipCargo.Change(changed));
             }
 
             return;
@@ -1856,7 +1922,7 @@ public partial class WorldScene : Node
     {
         var mainCharacter = _predictedMotion!.Character;
 
-        RunMainCharacterPoseStep(_mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _boat != null,
+        RunMainCharacterPoseStep(_mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _ship != null,
             _predictedMotion.IsMoving, _predictedMotion.CanMove));
     }
 
@@ -1913,7 +1979,7 @@ public partial class WorldScene : Node
         var mainCharacter = _predictedMotion.Character;
         var posture = postureObject.ToPosture();
 
-        var step = _mainCharacterPose.TakePosture(posture, mainCharacter.Entry.Size.Radius, _boat != null,
+        var step = _mainCharacterPose.TakePosture(posture, mainCharacter.Entry.Size.Radius, _ship != null,
             IsAnchorTaken(mainCharacter, ToMapPoint(posture.Position)));
 
         if (step == MainCharacterPoseStep.None)
@@ -1989,7 +2055,7 @@ public partial class WorldScene : Node
         var mainCharacter = _predictedMotion.Character;
 
         RunSceneEventRequestStep(_sceneEventRequest.Start(mainCharacter.State.WorldId, spot,
-            ToContractPoint(mainCharacter.Motion.MapPosition), _boat != null, _predictedMotion.IsMoving));
+            ToContractPoint(mainCharacter.Motion.MapPosition), _ship != null, _predictedMotion.IsMoving));
     }
 
     // TODO: Play the trigger effect and sound of the scene event entry, once the client renders effects.
@@ -2053,7 +2119,7 @@ public partial class WorldScene : Node
     {
         var npcName = IsStandingInWorld() ? _characterRegistry.Find(shown.NpcId)?.State.Name : null;
 
-        _npcDialog.ShowPage(shown, npcName ?? string.Empty);
+        _npcDialog.SetPage(shown, npcName ?? string.Empty);
         Hud.ShowNpcDialog(_npcDialog);
     }
 
@@ -2067,7 +2133,7 @@ public partial class WorldScene : Node
 
     private void ShowQuestPage(QuestPageShownEvent shown)
     {
-        if (_npcDialog.ShowQuestPage(shown))
+        if (_npcDialog.SetQuestPage(shown))
         {
             Hud.ShowNpcDialog(_npcDialog);
         }
@@ -2430,6 +2496,10 @@ public partial class WorldScene : Node
         else if (Hud.IsLaunchListOpen)
         {
             Hud.CloseLaunchList();
+        }
+        else if (Hud.IsShipBuildOpen)
+        {
+            Hud.CancelShipBuild();
         }
         else if (Hud.IsQuestWindowOpen)
         {

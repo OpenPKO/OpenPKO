@@ -13,12 +13,12 @@ public class SceneEventRequest
 
     private uint? _targetId;
 
-    public SceneEventRequestStep Start(uint playerId, SceneEventSpot spot, Vector2 playerPosition, bool isOnBoat,
+    public SceneEventRequestStep Start(uint playerId, SceneEventSpot spot, Vector2 playerPosition, bool isOnShip,
         bool isPlayerMoving)
     {
         _targetId = null;
 
-        if (!spot.IsClickableBy(isOnBoat))
+        if (!spot.IsClickableBy(isOnShip))
         {
             return SceneEventRequestStep.None;
         }

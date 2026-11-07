@@ -106,12 +106,12 @@ public partial class NameplateBarGroup : Control
             Fills.QueueRedraw();
         }
 
-        LevelCircle.ShowAt(MeasureLevelCircleCentre(), isLeader);
+        LevelCircle.SetCentre(MeasureLevelCircleCentre(), isLeader);
     }
 
-    public void ShowLevel(int level)
+    public void SetLevel(int level)
     {
-        LevelCircle.ShowLevel(level);
+        LevelCircle.SetLevel(level);
     }
 
     public void ShowAmounts(float health, float mana)

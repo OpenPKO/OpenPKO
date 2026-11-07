@@ -51,12 +51,12 @@ public partial class DeleteCharacterForm : VBoxContainer
         CodeEdit.Text = string.Empty;
 
         HideError();
-        ShowWaiting(false);
+        SetWaiting(false);
 
         CodeEdit.Edit();
     }
 
-    public void ShowWaiting(bool isWaiting)
+    public void SetWaiting(bool isWaiting)
     {
         IsWaiting = isWaiting;
 

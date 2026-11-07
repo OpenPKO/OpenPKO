@@ -176,7 +176,7 @@ namespace Top.Conversion.Tests.Pipeline
         /// and sword but not in two-hand sword, action 5 keeps its range in sword
         /// but not its key frame, and action 40 exists in dual swords only. Action
         /// set 9 is a monster's, with key frames, set 12 a monster's with one key
-        /// frame, and set 401 a boat's.
+        /// frame, and set 401 a ship's.
         /// </summary>
         private const string ActionRows = """
             4
@@ -389,14 +389,14 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         /// <summary>
-        /// A player, the boat Ship 01 on framework number 3 and the cannon
+        /// A player, the ship Ship 01 on framework number 3 and the cannon
         /// tower on framework number 3000, their part items, two ships built
-        /// on the boat and the parts those ships show. The action table is
+        /// on the ship and the parts those ships show. The action table is
         /// the shipped one.
         /// </summary>
         private TableConverter MachineConverter()
         {
-            var boat = new CharacterInfoRecord
+            var ship = new CharacterInfoRecord
             {
                 Id = 301, Name = "Ship 01", ModalType = CharacterModalType.Boat, Model = 3, ActionId = 401,
                 Parts = [907, 989, 1071, 0, 0, 0, 0, 0], Shadow = 1, Transparency = 100, Scaling = Vector3.One,
@@ -424,19 +424,43 @@ namespace Top.Conversion.Tests.Pipeline
             };
             var ships = new[]
             {
-                new ShipInfoRecord { Id = 11, Name = "Phantom Galley", CharacterId = 301, PoseId = 401, HullId = 1 },
+                new ShipInfoRecord
+                {
+                    Id = 11, Name = "Phantom Galley", CharacterId = 301, PoseId = 401, HullId = 1,
+                    EngineOptions = [21, 146], HeadOptions = [8], CannonOptions = [53], EquipmentOptions = [-1],
+                    Capacity = 32,
+                },
                 new ShipInfoRecord { Id = 12, Name = "Silver Dolphin", CharacterId = 301, PoseId = 401, HullId = 2 },
             };
+            var hullPart = ShipPart(1, 2000000000);
+            var firstEngine = ShipPart(21, 2000000002, 22);
+            var firstPropeller = ShipPart(22, 2000000004);
+            var secondEngine = ShipPart(146, 0, 29);
+            var bowPart = ShipPart(8, 0);
+            var cannonPart = ShipPart(53, 0);
+
+            hullPart.Endurance = 4286;
+            hullPart.Defence = 78;
+            hullPart.Supply = 200;
+            hullPart.SupplyConsume = 2;
+            firstEngine.MoveSpeed = 400;
+            firstPropeller.MoveSpeed = 5;
+            secondEngine.MoveSpeed = 420;
+            bowPart.Supply = 2100;
+            cannonPart.MinAttack = 294;
+            cannonPart.MaxAttack = 441;
+            cannonPart.ReloadTime = 145;
+
             var shipParts = new[]
             {
-                ShipPart(1, 2000000000), ShipPart(2, 2000010000), ShipPart(8, 0), ShipPart(21, 2000000002, 22),
-                ShipPart(22, 2000000004), ShipPart(53, 0), ShipPart(146, 0, 29), ShipPart(29, 2001000004),
+                hullPart, ShipPart(2, 2000010000), bowPart, firstEngine, firstPropeller, cannonPart, secondEngine,
+                ShipPart(29, 2001000004),
             };
 
             using var actions = File.OpenRead(Fixtures.Path("tables/CharacterAction.tx"));
 
             var tables = new ClientTables(
-                new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0], boat, tower]),
+                new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0], ship, tower]),
                 new Top.Legacy.Tables.Table<ItemInfoRecord>([..items]), null, CharacterActionTable.Read(actions),
                 ships: new Top.Legacy.Tables.Table<ShipInfoRecord>([..ships]),
                 shipParts: new Top.Legacy.Tables.Table<ShipItemInfoRecord>([..shipParts]));
@@ -983,7 +1007,7 @@ namespace Top.Conversion.Tests.Pipeline
                     "{\"id\":3,\"name\":\"Survey\",\"kind\":\"entity\",\"trigger\":\"click\",\"triggerRadius\":0.0,"
                     + "\"cursor\":\"search\",\"usableBy\":\"any\"}",
                     "{\"id\":4,\"name\":\"Portal (sea)\",\"kind\":\"action\",\"trigger\":\"distance\",\"triggerRadius\":3.5,"
-                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":494,\"cursor\":\"board\",\"usableBy\":\"boat\"}",
+                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":494,\"cursor\":\"board\",\"usableBy\":\"ship\"}",
                 }));
         }
 
@@ -1104,7 +1128,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_boat_and_a_tower_write_the_body_of_their_kind_and_every_field()
+        public void A_ship_and_a_tower_write_the_body_of_their_kind_and_every_field()
         {
             Run(MachineConverter(), "characters");
 
@@ -1114,7 +1138,7 @@ namespace Top.Conversion.Tests.Pipeline
                 {
                   "id": 301, "name": "Ship 01", "controlType": "none",
                   "body": {
-                    "kind": "boat", "rigId": 401,
+                    "kind": "ship", "rigId": 401,
                     "partPaths": {
                       "hull": "models/machine/2000000000.glb", "bow": "models/machine/2000000001.glb",
                       "engine": "models/machine/2000000002.glb", "flag": "models/machine/2000000003.glb",
@@ -1190,7 +1214,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entries = EmittedCharacters().ToDictionary(entry => entry.Id);
             var player = (Characters.Bodies.PlayerBody)entries[1].Body;
-            var boat = (Characters.Bodies.BoatBody)entries[301].Body;
+            var ship = (Characters.Bodies.ShipBody)entries[301].Body;
             var tower = (Characters.Bodies.TowerBody)entries[350].Body;
 
             Assert.That(player.DefaultItemIds, Is.EqualTo(new Dictionary<EquipmentSlot, int>
@@ -1198,10 +1222,10 @@ namespace Top.Conversion.Tests.Pipeline
                 [EquipmentSlot.Head] = 2246, [EquipmentSlot.Body] = 464, [EquipmentSlot.Gloves] = 640,
                 [EquipmentSlot.Shoes] = 816, [EquipmentSlot.LeftHand] = 1, [EquipmentSlot.RightHand] = 7,
             }), "an empty slot is left out, and parts 5 and 6 are the hands");
-            Assert.That(boat.PartPaths.Keys, Is.EqualTo(new[]
+            Assert.That(ship.PartPaths.Keys, Is.EqualTo(new[]
             {
-                Characters.Bodies.BoatSlot.Hull, Characters.Bodies.BoatSlot.Bow, Characters.Bodies.BoatSlot.Engine,
-                Characters.Bodies.BoatSlot.Flag, Characters.Bodies.BoatSlot.Propeller1,
+                Characters.Bodies.ShipSlot.Hull, Characters.Bodies.ShipSlot.Bow, Characters.Bodies.ShipSlot.Engine,
+                Characters.Bodies.ShipSlot.Flag, Characters.Bodies.ShipSlot.Propeller1,
             }));
             Assert.That(tower.PartPaths[Characters.Bodies.TowerSlot.Tube], Is.EqualTo("models/machine/3000000002.glb"));
             Assert.That(entries[1].Movement.Terrain, Is.EqualTo(Characters.MovementTerrain.Sea));
@@ -1321,7 +1345,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void Every_action_set_of_a_player_a_boat_or_a_tower_emits_one_rig_keyed_by_its_id()
+        public void Every_action_set_of_a_player_a_ship_or_a_tower_emits_one_rig_keyed_by_its_id()
         {
             var results = MachineConverter().ConvertAll().ToList();
 
@@ -1349,17 +1373,17 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void The_boat_action_set_names_each_clip_after_the_lowest_action_that_plays_it()
+        public void The_ship_action_set_names_each_clip_after_the_lowest_action_that_plays_it()
         {
             Run(MachineConverter(), "rigs");
 
-            var boat = EmittedRigs().Single(entry => entry.Id == 401);
+            var ship = EmittedRigs().Single(entry => entry.Id == 401);
 
-            Assert.That(boat.Clips.Select(clip => clip.Name),
+            Assert.That(ship.Clips.Select(clip => clip.Name),
                 Is.EqualTo(new[] { "01_waiting", "07_attack", "17_die", "39_falldown" }));
-            Assert.That(boat.Actions.Where(action => action.Id is 13 or 8).Select(action => action.Clip),
+            Assert.That(ship.Actions.Where(action => action.Id is 13 or 8).Select(action => action.Clip),
                 Is.EqualTo(new[] { "07_attack", "01_waiting" }));
-            Assert.That(boat.Actions.Single(action => action.Id == 7).Events.Select(e => (e.Name, e.Time)),
+            Assert.That(ship.Actions.Single(action => action.Id == 7).Events.Select(e => (e.Name, e.Time)),
                 Is.EqualTo(new[] { ("hit", 0.1f) }), "key frame 43 of the range 40-45");
         }
 
@@ -1370,8 +1394,44 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(EmittedShips().Select(entry => new EmittedShip(entry.Id, entry.Name, entry.HullPartId)),
                 Is.EqualTo(new[] { new EmittedShip(11, "Phantom Galley", 1), new EmittedShip(12, "Silver Dolphin", 2) }));
-            Assert.That(EmittedJson("ships.json")[0].ToString(Formatting.None),
-                Is.EqualTo("{\"id\":11,\"name\":\"Phantom Galley\",\"hullPartId\":1}"));
+            Assert.That(EmittedJson("ships.json")[1].ToString(Formatting.None), Is.EqualTo(
+                "{\"id\":12,\"name\":\"Silver Dolphin\",\"characterId\":301,\"hullPartId\":2,\"bowPartIds\":[],"
+                + "\"enginePartIds\":[],\"cannonPartIds\":[],\"componentPartIds\":[],\"maximumStats\":{\"attack\":0,"
+                + "\"firingSpeed\":0,\"durability\":0,\"defense\":0,\"fuel\":0,\"fuelUsage\":0,\"speed\":0,"
+                + "\"capacity\":0}}"), "a ship with no options has empty option lists");
+        }
+
+        [Test]
+        public void Every_ship_emits_its_ship_character_and_the_part_options_in_the_order_of_the_ship_table()
+        {
+            Run(MachineConverter(), "ships");
+
+            var ship = EmittedShips().Single(entry => entry.Id == 11);
+
+            Assert.That(ship.CharacterId, Is.EqualTo(301));
+            Assert.That(ship.EnginePartIds, Is.EqualTo(new[] { 21, 146 }));
+            Assert.That(ship.BowPartIds, Is.EqualTo(new[] { 8 }));
+            Assert.That(ship.CannonPartIds, Is.EqualTo(new[] { 53 }));
+            Assert.That(ship.ComponentPartIds, Is.EqualTo(new[] { -1 }),
+                "the index that the server sends counts the empty option too");
+        }
+
+        [Test]
+        public void A_ship_emits_the_highest_value_of_each_stat_that_a_choice_of_its_parts_gives()
+        {
+            Run(MachineConverter(), "ships");
+
+            var stats = EmittedShips().Single(entry => entry.Id == 11).MaximumStats;
+
+            Assert.That(stats.Attack, Is.EqualTo(441));
+            Assert.That(stats.FiringSpeed, Is.EqualTo(145));
+            Assert.That(stats.Durability, Is.EqualTo(4286));
+            Assert.That(stats.Defense, Is.EqualTo(78));
+            Assert.That(stats.Fuel, Is.EqualTo(2300), "the hull and the bow both give fuel");
+            Assert.That(stats.FuelUsage, Is.EqualTo(2));
+            Assert.That(stats.Speed, Is.EqualTo(420),
+                "the second engine is faster than the first engine with its propeller");
+            Assert.That(stats.Capacity, Is.EqualTo(32), "the capacity comes from the ship only");
         }
 
         [Test]
@@ -2038,7 +2098,7 @@ namespace Top.Conversion.Tests.Pipeline
         [TestCase(ItemType.Artillery)]
         [TestCase(ItemType.Airscrew)]
         [TestCase(ItemType.BoatSign)]
-        public void A_boat_part_writes_a_full_row(ItemType type)
+        public void A_ship_part_writes_a_full_row(ItemType type)
         {
             var deed = new ItemInfoRecord
             {
@@ -2527,7 +2587,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void The_item_type_table_names_the_types_a_bag_holds_and_no_boat_part_type()
+        public void The_item_type_table_names_the_types_a_bag_holds_and_no_ship_part_type()
         {
             Run(Converter(), "item-types");
 

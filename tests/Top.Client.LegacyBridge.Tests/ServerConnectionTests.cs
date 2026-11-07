@@ -8,9 +8,9 @@ using Top.Client.Messages;
 using Top.Client.Messages.Events;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Boats.Commands;
-using Top.Client.Messages.Boats.Data;
-using Top.Client.Messages.Boats.Events;
+using Top.Client.Messages.Ships.Commands;
+using Top.Client.Messages.Ships.Data;
+using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Inventory.Commands;
@@ -47,13 +47,27 @@ namespace Top.Client.LegacyBridge.Tests
 {
     public class ServerConnectionTests
     {
-        private const string CapturedBoatInfoBytes =
+        private const string CapturedShipInfoBytes =
             "B0002F8A000750726F62653600000A53776F7264666973680000023000000E417267656E74204861" +
             "72626F720001019577733940001342696F2053776F7264666973682048756C6C0000000000000015" +
             "4C6967687420426174746C657368697020426F77000000000000000F42696F205468726173682031" +
             "303000000000000000000000000000000000000000174F534D2050656E6574726174696E67204361" +
             "6E6E6F6E0000000C46697368696E67204E65740000007332000000CA0000012F000012FC000012FC" +
             "000001C20000000000000058000004B0000004B000000001000000640018";
+
+        private const string CapturedShipBuildChangeBytes =
+            "00000000000100000A53776F7264666973680000023000000E417267656E7420486172626F72000101957773394000134269" +
+            "6F2053776F7264666973682048756C6C000200000000000B47616C6C657920426F77000100000000000F42696F2054687261" +
+            "736820313130000000000000000000000000000000000002000D4F534D204465766F75726572000100" +
+            "0F4D656368616E6963616C2041726D0000007F78000000E300000155000012FC000012FC000001CC00000000000000580000" +
+            "053200000532000000010000006D0018";
+
+        private const string CapturedShipBuildStartBytes =
+            "00000000000100000A53776F7264666973680000023000000E417267656E7420486172626F72000101957773394000134269" +
+            "6F2053776F7264666973682048756C6C00000000000000154C6967687420426174746C657368697020426F77000000000000" +
+            "000F42696F205468726173682031303000000000000000000000000000000000000000174F534D2050656E6574726174696E" +
+            "672043616E6E6F6E0000000C46697368696E67204E65740000007332000000CA0000012F000012FC000012FC000001C20000" +
+            "000000000058000004B0000004B000000001000000640018";
 
         private const string Host = "127.0.0.1";
         private const int Port = 1973;
@@ -75,7 +89,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte EnteredAtEdge = 0;
         private const byte EnteredByCarry = 1;
         private const uint CrabWorldId = 0xB00028CA;
-        private const uint BoatWorldId = 0xB00028D0;
+        private const uint ShipWorldId = 0xB00028D0;
         private const uint DockWorldId = 0xB00028D1;
         private const byte SkillAction = 2;
         private const int RightHandLink = 9;
@@ -1858,7 +1872,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_look_action_on_a_boat_reports_the_ship_bow_and_engine_it_shows()
+        public void A_look_action_on_a_ship_reports_the_ship_bow_and_engine_it_shows()
         {
             Subscribe<ShipLookChangedEvent>();
             _connection.Connect(Host, Port, true);
@@ -1874,12 +1888,12 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_appear_packet_of_a_boat_reports_the_ship_it_shows_and_no_character_look()
+        public void An_appear_packet_of_a_ship_reports_the_ship_it_shows_and_no_character_look()
         {
             Subscribe<CharacterAppearedEvent>();
             _connection.Connect(Host, Port, true);
-            var boat = BuildCrabBeginSee(LookInfo.OfBoat(0, 301, new BoatLook(401, 11, 115, 1, 21, 62, 73)));
-            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => boat.Write(packet)));
+            var ship = BuildCrabBeginSee(LookInfo.OfBoat(0, 301, new BoatLook(401, 11, 115, 1, 21, 62, 73)));
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => ship.Write(packet)));
 
             _connection.Drain();
 
@@ -2211,25 +2225,25 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_enter_map_reply_reports_the_own_boats_and_the_main_character()
+        public void An_enter_map_reply_reports_the_own_ships_and_the_main_character()
         {
             Subscribe<MapEnteredEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet =>
-                BuildEnterMapReply(boats: new[] { BuildBoat() }, mainCharacterId: BoatWorldId).Write(packet)));
+                BuildEnterMapReply(ships: new[] { BuildShip() }, mainCharacterId: ShipWorldId).Write(packet)));
 
             _connection.Drain();
 
             var entered = TakeSingle<MapEnteredEvent>();
-            Assert.That(entered.MainCharacterId, Is.EqualTo(BoatWorldId));
-            var boat = entered.Boats.Single();
-            Assert.That(boat.WorldId, Is.EqualTo(BoatWorldId));
-            Assert.That(boat.TypeId, Is.EqualTo(302));
-            Assert.That(boat.Name, Is.EqualTo("Swordfish"));
-            Assert.That(boat.Position, Is.EqualTo(new Vector2(2260f, 2829f)));
-            Assert.That(boat.Health, Is.EqualTo(900));
-            Assert.That(boat.ShipLook!.ShipId, Is.EqualTo(1));
-            Assert.That(boat.ShipLook.EngineId, Is.EqualTo(3));
+            Assert.That(entered.MainCharacterId, Is.EqualTo(ShipWorldId));
+            var ship = entered.Ships.Single();
+            Assert.That(ship.WorldId, Is.EqualTo(ShipWorldId));
+            Assert.That(ship.TypeId, Is.EqualTo(302));
+            Assert.That(ship.Name, Is.EqualTo("Swordfish"));
+            Assert.That(ship.Position, Is.EqualTo(new Vector2(2260f, 2829f)));
+            Assert.That(ship.Health, Is.EqualTo(900));
+            Assert.That(ship.ShipLook!.ShipId, Is.EqualTo(1));
+            Assert.That(ship.ShipLook.EngineId, Is.EqualTo(3));
         }
 
         [Test]
@@ -2443,7 +2457,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_enter_map_reply_on_land_names_the_character_as_the_main_character_and_has_no_boats()
+        public void An_enter_map_reply_on_land_names_the_character_as_the_main_character_and_has_no_ships()
         {
             Subscribe<MapEnteredEvent>();
             _connection.Connect(Host, Port, true);
@@ -2453,7 +2467,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             var entered = TakeSingle<MapEnteredEvent>();
             Assert.That(entered.MainCharacterId, Is.EqualTo(entered.Character.WorldId));
-            Assert.That(entered.Boats, Is.Empty);
+            Assert.That(entered.Ships, Is.Empty);
         }
 
         [Test]
@@ -2485,7 +2499,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_captured_switch_appear_packet_of_a_launched_boat_reports_a_switch_with_the_ship_look()
+        public void A_captured_switch_appear_packet_of_a_launched_ship_reports_a_switch_with_the_ship_look()
         {
             Subscribe<CharacterAppearedEvent>();
             _connection.Connect(Host, Port, true);
@@ -2519,13 +2533,13 @@ namespace Top.Client.LegacyBridge.Tests
             Subscribe<MainCharacterChangedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.NotiAction,
-                Pack(packet => new ChangeCharacterNotice(PinnedWorldId, 42, BoatWorldId).Write(packet)));
+                Pack(packet => new ChangeCharacterNotice(PinnedWorldId, 42, ShipWorldId).Write(packet)));
 
             _connection.Drain();
 
             var changed = TakeSingle<MainCharacterChangedEvent>();
             Assert.That(changed.WorldId, Is.EqualTo(PinnedWorldId));
-            Assert.That(changed.MainCharacterId, Is.EqualTo(BoatWorldId));
+            Assert.That(changed.MainCharacterId, Is.EqualTo(ShipWorldId));
         }
 
         [TestCase(16, true)]
@@ -2673,7 +2687,7 @@ namespace Top.Client.LegacyBridge.Tests
         [TestCase(BerthList.LaunchList, DockListType.Launch)]
         [TestCase(BerthList.TradeList, DockListType.Trade)]
         [TestCase(BerthList.UpgradeList, DockListType.Upgrade)]
-        public void A_dock_list_reports_the_npc_the_list_type_and_the_boat_names(byte listType,
+        public void A_dock_list_reports_the_npc_the_list_type_and_the_ship_names(byte listType,
             DockListType expected)
         {
             Subscribe<DockListShownEvent>();
@@ -2686,17 +2700,17 @@ namespace Top.Client.LegacyBridge.Tests
             var shown = TakeSingle<DockListShownEvent>();
             Assert.That(shown.NpcId, Is.EqualTo(NpcWorldId));
             Assert.That(shown.ListType, Is.EqualTo(expected));
-            Assert.That(shown.Boats.Select(boat => boat.Name), Is.EqualTo(new[] { "Swordfish" }));
-            Assert.That(shown.Boats.Single().State, Is.Null);
+            Assert.That(shown.Ships.Select(ship => ship.Name), Is.EqualTo(new[] { "Swordfish" }));
+            Assert.That(shown.Ships.Single().State, Is.Null);
         }
 
-        [TestCase(FullWidthColon, "Good", DockBoatState.Ready)]
-        [TestCase(FullWidthColon, "Worst", DockBoatState.Damaged)]
-        [TestCase(FullWidthColon, "Bad", DockBoatState.LowFuel)]
-        [TestCase(FullWidthColon, "Sunken", DockBoatState.Sunk)]
-        [TestCase(FullWidthColonLowByte, "Good", DockBoatState.Ready)]
-        public void A_launch_list_name_splits_into_the_boat_name_and_the_state_of_its_tag(int separator, string word,
-            DockBoatState expected)
+        [TestCase(FullWidthColon, "Good", DockShipState.Ready)]
+        [TestCase(FullWidthColon, "Worst", DockShipState.Damaged)]
+        [TestCase(FullWidthColon, "Bad", DockShipState.LowFuel)]
+        [TestCase(FullWidthColon, "Sunken", DockShipState.Sunk)]
+        [TestCase(FullWidthColonLowByte, "Good", DockShipState.Ready)]
+        public void A_launch_list_name_splits_into_the_ship_name_and_the_state_of_its_tag(int separator, string word,
+            DockShipState expected)
         {
             var text = $"Swordfish  [Status{(char)separator}{word}]";
 
@@ -2707,9 +2721,9 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var boat = TakeSingle<DockListShownEvent>().Boats.Single();
-            Assert.That(boat.Name, Is.EqualTo("Swordfish"));
-            Assert.That(boat.State, Is.EqualTo(expected));
+            var ship = TakeSingle<DockListShownEvent>().Ships.Single();
+            Assert.That(ship.Name, Is.EqualTo("Swordfish"));
+            Assert.That(ship.State, Is.EqualTo(expected));
         }
 
         [Test]
@@ -2723,17 +2737,17 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            var boat = TakeSingle<DockListShownEvent>().Boats.Single();
-            Assert.That(boat.Name, Is.EqualTo("Swordfish  [Etat: Bon]"));
-            Assert.That(boat.State, Is.Null);
+            var ship = TakeSingle<DockListShownEvent>().Ships.Single();
+            Assert.That(ship.Name, Is.EqualTo("Swordfish  [Etat: Bon]"));
+            Assert.That(ship.State, Is.Null);
         }
 
         [Test]
-        public void A_boat_launch_is_sent_as_the_npc_id_and_the_boat_index()
+        public void A_ship_launch_is_sent_as_the_npc_id_and_the_ship_index()
         {
             _connection.Connect(Host, Port, true);
 
-            _connection.Send(new LaunchBoatCommand(NpcWorldId, 1));
+            _connection.Send(new LaunchShipCommand(NpcWorldId, 1));
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatLaunch));
@@ -2744,12 +2758,12 @@ namespace Top.Client.LegacyBridge.Tests
         [TestCase(DockListType.Salvage, 4)]
         [TestCase(DockListType.Supply, 5)]
         [TestCase(DockListType.Upgrade, 6)]
-        public void A_dock_boat_select_is_sent_as_the_npc_id_the_list_type_and_the_boat_index(DockListType listType,
+        public void A_dock_ship_select_is_sent_as_the_npc_id_the_list_type_and_the_ship_index(DockListType listType,
             byte expectedType)
         {
             _connection.Connect(Host, Port, true);
 
-            _connection.Send(new SelectDockBoatCommand(NpcWorldId, listType, 2));
+            _connection.Send(new SelectDockShipCommand(NpcWorldId, listType, 2));
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatSelect));
@@ -2757,11 +2771,11 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_boat_info_request_is_sent_with_no_body()
+        public void A_ship_info_request_is_sent_with_no_body()
         {
             _connection.Connect(Host, Port, true);
 
-            _connection.Send(new RequestBoatInfoCommand());
+            _connection.Send(new RequestShipInfoCommand());
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatInfoRequest));
@@ -2769,20 +2783,20 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_boat_info_reports_the_names_and_the_stats_of_the_boat()
+        public void A_ship_info_reports_the_names_and_the_stats_of_the_ship()
         {
-            Subscribe<BoatInfoReceivedEvent>();
+            Subscribe<ShipInfoReceivedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.BoatInfo,
-                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(BoatWorldId, "Swordfish", "Galley",
+                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(ShipWorldId, "Swordfish", "Galley",
                     "Fast", "Argent", 3, new BoatInfoPart(0, 16, "Hull"), null, null, null,
                     new BoatInfoPart(1, 0, "Gun"), new BoatInfoPart(0, 0, "None"),
                     new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32)).Write(packet)));
 
             _connection.Drain();
 
-            var info = TakeSingle<BoatInfoReceivedEvent>().Info;
-            Assert.That(info.BoatId, Is.EqualTo(BoatWorldId));
+            var info = TakeSingle<ShipInfoReceivedEvent>().Info;
+            Assert.That(info.ShipId, Is.EqualTo(ShipWorldId));
             Assert.That(info.Name, Is.EqualTo("Swordfish"));
             Assert.That(info.ShipTypeName, Is.EqualTo("Galley"));
             Assert.That(info.MinAttack, Is.EqualTo(10));
@@ -2795,16 +2809,16 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_boat_info_captured_from_the_server_reports_the_stats_of_the_boat()
+        public void A_ship_info_captured_from_the_server_reports_the_stats_of_the_ship()
         {
-            Subscribe<BoatInfoReceivedEvent>();
+            Subscribe<ShipInfoReceivedEvent>();
             _connection.Connect(Host, Port, true);
-            Gate.Listener.OnReceived(Opcode.BoatInfo, new PacketReader(Convert.FromHexString(CapturedBoatInfoBytes)));
+            Gate.Listener.OnReceived(Opcode.BoatInfo, new PacketReader(Convert.FromHexString(CapturedShipInfoBytes)));
 
             _connection.Drain();
 
-            var info = TakeSingle<BoatInfoReceivedEvent>().Info;
-            Assert.That(info.BoatId, Is.EqualTo(0xB0002F8A));
+            var info = TakeSingle<ShipInfoReceivedEvent>().Info;
+            Assert.That(info.ShipId, Is.EqualTo(0xB0002F8A));
             Assert.That(info.Name, Is.EqualTo("Probe6"));
             Assert.That(info.ShipTypeName, Is.EqualTo("Swordfish"));
             Assert.That(info.MinAttack, Is.EqualTo(202));
@@ -2814,6 +2828,145 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(info.Defense, Is.EqualTo(88));
             Assert.That(info.FiringSpeed, Is.EqualTo(100));
             Assert.That(info.CargoCapacity, Is.EqualTo(24));
+        }
+
+        [Test]
+        public void A_ship_build_start_reports_the_ship_the_parts_and_the_stats_of_the_ship_under_construction()
+        {
+            Subscribe<ShipBuildStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatCreateInfo, Pack(packet => BuildShipUnderConstruction().Write(packet)));
+
+            _connection.Drain();
+
+            var build = TakeSingle<ShipBuildStartedEvent>().Build;
+            Assert.That(build.ShipTypeName, Is.EqualTo("Galley"));
+            Assert.That(build.HullName, Is.EqualTo("Hull"));
+            Assert.That(build.Bow, Is.EqualTo(new ShipBuildPart(1, "Bow")));
+            Assert.That(build.Engine, Is.EqualTo(new ShipBuildPart(2, "Eng")));
+            Assert.That(build.Cannon, Is.EqualTo(new ShipBuildPart(3, "Gun")));
+            Assert.That(build.Component, Is.EqualTo(new ShipBuildPart(0, "Net")));
+            Assert.That(build.Stats,
+                Is.EqualTo(new ShipBuildStats(100, 10, 20, 40, 50, 60, 70, 90, 5, 1200, 32)),
+                "the durability and the fuel are the maximum values; the current values are the same");
+        }
+
+        [Test]
+        public void A_ship_build_change_reports_the_ship_under_construction_after_the_part_change()
+        {
+            Subscribe<ShipBuildChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatUpdateInfo, Pack(packet => BuildShipUnderConstruction().Write(packet)));
+
+            _connection.Drain();
+
+            var build = TakeSingle<ShipBuildChangedEvent>().Build;
+            Assert.That(build.Cannon, Is.EqualTo(new ShipBuildPart(3, "Gun")));
+            Assert.That(build.Stats.Cost, Is.EqualTo(100));
+        }
+
+        [Test]
+        public void A_ship_build_start_captured_from_the_server_reports_the_first_option_of_each_part_and_the_cost()
+        {
+            Subscribe<ShipBuildStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatCreateInfo,
+                new PacketReader(Convert.FromHexString(CapturedShipBuildStartBytes)));
+
+            _connection.Drain();
+
+            var build = TakeSingle<ShipBuildStartedEvent>().Build;
+            Assert.That(build.ShipTypeName, Is.EqualTo("Swordfish"));
+            Assert.That(build.Bow, Is.EqualTo(new ShipBuildPart(0, "Light Battleship Bow")));
+            Assert.That(build.Engine, Is.EqualTo(new ShipBuildPart(0, "Bio Thrash 100")));
+            Assert.That(build.Cannon, Is.EqualTo(new ShipBuildPart(0, "OSM Penetrating Cannon")));
+            Assert.That(build.Component, Is.EqualTo(new ShipBuildPart(0, "Fishing Net")));
+            Assert.That(build.Stats,
+                Is.EqualTo(new ShipBuildStats(29490, 202, 303, 4860, 450, 0, 88, 1200, 1, 100, 24)));
+        }
+
+        [Test]
+        public void A_ship_build_change_captured_from_the_server_reports_the_parts_and_the_stats_after_the_change()
+        {
+            Subscribe<ShipBuildChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatUpdateInfo,
+                new PacketReader(Convert.FromHexString(CapturedShipBuildChangeBytes)));
+
+            _connection.Drain();
+
+            var build = TakeSingle<ShipBuildChangedEvent>().Build;
+            Assert.That(build.ShipTypeName, Is.EqualTo("Swordfish"));
+            Assert.That(build.HullName, Is.EqualTo("Bio Swordfish Hull"));
+            Assert.That(build.Bow, Is.EqualTo(new ShipBuildPart(2, "Galley Bow")));
+            Assert.That(build.Engine, Is.EqualTo(new ShipBuildPart(1, "Bio Thrash 110")));
+            Assert.That(build.Cannon, Is.EqualTo(new ShipBuildPart(2, "OSM Devourer")));
+            Assert.That(build.Component, Is.EqualTo(new ShipBuildPart(1, "Mechanical Arm")));
+            Assert.That(build.Stats,
+                Is.EqualTo(new ShipBuildStats(32632, 227, 341, 4860, 460, 0, 88, 1330, 1, 109, 24)));
+        }
+
+        [Test]
+        public void A_ship_build_of_a_ship_with_fixed_parts_has_no_bow_and_no_engine()
+        {
+            Subscribe<ShipBuildStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BoatCreateInfo,
+                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast",
+                    "Argent", 3, new BoatInfoPart(0, 16, "Hull"), null, null, null, new BoatInfoPart(0, 0, "Gun"),
+                    new BoatInfoPart(0, 0, "Net"),
+                    new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32)).Write(packet)));
+
+            _connection.Drain();
+
+            var build = TakeSingle<ShipBuildStartedEvent>().Build;
+            Assert.That(build.Bow, Is.Null);
+            Assert.That(build.Engine, Is.Null);
+        }
+
+        [Test]
+        public void A_ship_build_is_sent_as_the_name_then_the_bow_the_engine_the_cannon_and_the_component_index()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new BuildShipCommand("Pearl", 1, 0, -1, 2));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatCreate));
+            Assert.That(sent.Payload,
+                Is.EqualTo(new byte[] { 0, 6, (byte)'P', (byte)'e', (byte)'a', (byte)'r', (byte)'l', 0, 1, 0, 0xFF, 2 }));
+        }
+
+        [Test]
+        public void A_ship_build_part_change_is_sent_as_the_bow_the_engine_the_cannon_and_the_component_index()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ChangeShipBuildCommand(2, 0, -1, 0));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatPartUpdate));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 2, 0, 0xFF, 0 }));
+        }
+
+        [Test]
+        public void A_ship_build_cancel_is_sent_with_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CancelShipBuildCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatCancel));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        private static Top.Legacy.Protocol.Messages.Boats.BoatInfo BuildShipUnderConstruction()
+        {
+            return new Top.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast", "Argent", 3,
+                new BoatInfoPart(0, 16, "Hull"), new BoatInfoPart(1, 17, "Bow"), new BoatInfoPart(2, 18, "Eng"),
+                new uint[] { 33, 0, 0, 0 }, new BoatInfoPart(3, 0, "Gun"), new BoatInfoPart(0, 0, "Net"),
+                new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32));
         }
 
         [Test]
@@ -4312,7 +4465,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
-            KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] boats = null,
+            KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] ships = null,
             uint mainCharacterId = 1, SkillSlot[] skillBag = null, ShortcutSlot[] shortcuts = null)
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
@@ -4331,13 +4484,13 @@ namespace Top.Client.LegacyBridge.Tests
 
             return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
                 actor, 28, 0, skillBag ?? Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
-                new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, boats ?? Array.Empty<Boat>(),
+                new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, ships ?? Array.Empty<Boat>(),
                 mainCharacterId);
         }
 
-        private static Boat BuildBoat()
+        private static Boat BuildShip()
         {
-            var actor = new ActorCreate(302, BoatWorldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
+            var actor = new ActorCreate(302, ShipWorldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
                 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(226000, 282900), 400, 180, 0, true, 0,
                 new EntityEvent(1, 1, 0, string.Empty),
                 LookInfo.OfBoat(0, 302, new BoatLook(0, 1, 2, 0, 3, 0, 0)), 0,

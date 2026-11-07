@@ -17,7 +17,7 @@
 
 **Server.** `CPlayer` command dispatch, to self:
 
-- 356 (`CharacterPrl.cpp:1933-1942`): writes `GetDropRate()` of the controlled character (`GetPlyCtrlCha`, the boat
+- 356 (`CharacterPrl.cpp:1933-1942`): writes `GetDropRate()` of the controlled character (`GetPlyCtrlCha`, the ship
   at sea). `CCharacter::GetDropRate` (`Character.cpp:7682-7741`) = party bonus (1 + 0.025 for each member after the
   first) × state 49 (level 1: 2.0, level 2: 2.5, level 3: 3.25) × fairy bonus (fairy 231: + 0.025 × fairy level;
   fairy 681: + 0.02 × fairy level; only with state 173 or 174) × the global drop rate. A global rate of 0 gives 0.

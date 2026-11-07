@@ -23,7 +23,7 @@ namespace Top.Conversion.Pipeline
     /// range or its key frames differ. Actions that play the same frame range
     /// share one clip. The clip is named after the lowest action that plays
     /// it, and after that action's stance too when its fists pose does not.
-    /// A boat or a tower has no stance grid: each of its poses is the action
+    /// A ship or a tower has no stance grid: each of its poses is the action
     /// of its number and plays in any stance.
     /// </summary>
     public class RigClipSet

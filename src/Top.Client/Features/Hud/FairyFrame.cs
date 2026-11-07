@@ -65,7 +65,7 @@ public partial class FairyFrame : Control
         _blinkElapsed -= BlinkSeconds;
         _isBlinkLit = !_isBlinkLit;
 
-        ShowBlink();
+        SetBlink();
     }
 
     public void Setup(ItemTable itemTable, TextureCache textureCache, Localizer localizer)
@@ -161,10 +161,10 @@ public partial class FairyFrame : Control
         FullGrowthBackground.Visible = isFull;
 
         SetProcess(isFull);
-        ShowBlink();
+        SetBlink();
     }
 
-    private void ShowBlink()
+    private void SetBlink()
     {
         GrowthBar.IsFull = _isBlinkLit;
         FullGrowthBackground.Modulate = new Color(1f, 1f, 1f, _isBlinkLit ? 1f : DimmedOverlayOpacity);

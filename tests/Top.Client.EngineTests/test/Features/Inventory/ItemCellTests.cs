@@ -20,9 +20,9 @@ public class ItemCellTests
         var sceneOverrides = ThemeOverrides.BelowExceptSpacing(cell);
 
         cell.ShowItem(null, 0, false);
-        cell.ShowMark(9, null);
-        cell.ShowDragged(true);
-        cell.ShowFaded(true);
+        cell.SetMark(9, null);
+        cell.SetDragged(true);
+        cell.SetFaded(true);
         cell.ShowCooldown(0.5f);
         cell.ShowDropRing(true);
         cell.SetBlocked(true);
@@ -39,8 +39,8 @@ public class ItemCellTests
         var cell = CreateCell();
         var faded = TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.ItemCellTintFaded);
 
-        cell.ShowDragged(true);
-        cell.ShowFaded(true);
+        cell.SetDragged(true);
+        cell.SetFaded(true);
 
         AssertThat(cell.Icon.Modulate).IsEqual(faded);
         AssertThat(cell.Modulate).IsEqual(faded);

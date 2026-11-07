@@ -156,7 +156,7 @@ public class NpcDialogWindowTests
         var dialog = OpenDialog("Anne", "Hello", ["Buy medicine", "Regarding Argent City"]);
         window.ShowDialog(dialog);
 
-        dialog.ShowPage(Page("Anne: Pick one", ["Potion"], []), "Anne");
+        dialog.SetPage(Page("Anne: Pick one", ["Potion"], []), "Anne");
         window.ShowDialog(dialog);
 
         AssertThat(OptionRows(window).Select(row => row.Text).ToArray()).IsEqual(new[] { "Potion" });
@@ -211,7 +211,7 @@ public class NpcDialogWindowTests
     {
         var window = AddWindow();
         var dialog = new NpcDialog();
-        dialog.ShowPage(Page("Anne: Hello", ["Buy medicine"],
+        dialog.SetPage(Page("Anne: Hello", ["Buy medicine"],
         [
             new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New),
             new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.Ready)
@@ -408,7 +408,7 @@ public class NpcDialogWindowTests
     {
         var dialog = new NpcDialog();
 
-        dialog.ShowPage(Page("Anne: Hello", ["Buy medicine"],
+        dialog.SetPage(Page("Anne: Hello", ["Buy medicine"],
         [
             new NpcDialogQuest("Leaves Collection", NpcDialogQuestState.New),
             new NpcDialogQuest("Mushroom Mushroom", NpcDialogQuestState.New)
@@ -422,7 +422,7 @@ public class NpcDialogWindowTests
         var dialog = DialogWithQuests();
 
         dialog.SelectQuest(0);
-        dialog.ShowQuestPage(new QuestPageShownEvent(42, state, "Leaves Collection", new QuestDetails(
+        dialog.SetQuestPage(new QuestPageShownEvent(42, state, "Leaves Collection", new QuestDetails(
             [new QuestObjective(QuestObjectiveKind.Item, ShriveledLeaf, 10, 3, string.Empty)],
             QuestRewardMode.SelectOne,
             [new QuestReward(QuestRewardKind.Item, ElixirOfValor, 2), new QuestReward(QuestRewardKind.Money, 1500, 0)],
@@ -453,7 +453,7 @@ public class NpcDialogWindowTests
     {
         var dialog = new NpcDialog();
 
-        dialog.ShowPage(Page(text, options ?? [], []), npcName);
+        dialog.SetPage(Page(text, options ?? [], []), npcName);
 
         return dialog;
     }

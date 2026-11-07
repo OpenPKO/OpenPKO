@@ -142,21 +142,21 @@ public class CharacterEffectTests
     }
 
     [TestCase]
-    public async Task A_boat_effect_on_a_dummy_of_its_hull_moves_with_the_boat()
+    public async Task A_ship_effect_on_a_dummy_of_its_hull_moves_with_the_ship()
     {
-        var boat = await AddShown(CreateState(CharacterLifeState.Idle, Ship01TypeId,
+        var ship = await AddShown(CreateState(CharacterLifeState.Idle, Ship01TypeId,
             shipLook: new ShipLook(SwordfishShipId, 0, 0)));
         var entry = await _renderer.FindEntry(NaiadEffectId);
 
-        AssertThat(boat.GetDummyTransform(ShipDamageDummy)).IsNotNull();
+        AssertThat(ship.GetDummyTransform(ShipDamageDummy)).IsNotNull();
 
-        _renderer.Manager.Stop(boat);
-        await _renderer.Start(entry!, boat, FollowMode.Bind, ShipDamageDummy, loops: true);
-        boat.Motion.SnapTo(MovedPosition);
+        _renderer.Manager.Stop(ship);
+        await _renderer.Start(entry!, ship, FollowMode.Bind, ShipDamageDummy, loops: true);
+        ship.Motion.SnapTo(MovedPosition);
 
         await WaitForFrames(3);
 
-        AssertDrawnAt(boat.GetDummyTransform(ShipDamageDummy)!.Value.Origin);
+        AssertDrawnAt(ship.GetDummyTransform(ShipDamageDummy)!.Value.Origin);
     }
 
     [TestCase]

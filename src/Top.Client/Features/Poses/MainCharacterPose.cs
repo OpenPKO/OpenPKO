@@ -26,9 +26,9 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
     public bool IsResting => _state == PoseState.Rest;
 
     // TODO: ignore the key while a stall is open and while the character fights, once the client knows both states.
-    public MainCharacterPoseStep ToggleRest(int angle, bool isOnBoat, bool isMoving, bool canMove)
+    public MainCharacterPoseStep ToggleRest(int angle, bool isOnShip, bool isMoving, bool canMove)
     {
-        if (isOnBoat || isMoving || !canMove)
+        if (isOnShip || isMoving || !canMove)
         {
             return MainCharacterPoseStep.None;
         }
@@ -67,10 +67,10 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
         return Sit((angle + FullTurn) % FullTurn);
     }
 
-    public MainCharacterPoseStep TakePosture(CharacterPosture posture, float bodyRadius, bool isOnBoat,
+    public MainCharacterPoseStep TakePosture(CharacterPosture posture, float bodyRadius, bool isOnShip,
         bool isAnchorTaken)
     {
-        if (isOnBoat || isAnchorTaken || (_state == PoseState.Posture && _target?.Posture == posture))
+        if (isOnShip || isAnchorTaken || (_state == PoseState.Posture && _target?.Posture == posture))
         {
             return MainCharacterPoseStep.None;
         }

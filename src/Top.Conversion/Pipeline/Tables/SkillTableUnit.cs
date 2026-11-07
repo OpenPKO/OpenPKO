@@ -129,10 +129,10 @@ namespace Top.Conversion.Pipeline.Tables
                 RequiredEquipment = row.FightType == Original.SkillFightType.SeaLife
                     ? []
                     : SelectRequiredEquipment(row),
-                RequiredBoatPartIds = row.FightType == Original.SkillFightType.SeaLife
-                    ? SelectRequiredBoatPartIds(row)
+                RequiredShipPartIds = row.FightType == Original.SkillFightType.SeaLife
+                    ? SelectRequiredShipPartIds(row)
                     : [],
-                IsBoatSkill = row.SourceType == Original.SkillSourceType.Boat,
+                IsShipSkill = row.SourceType == Original.SkillSourceType.Boat,
                 MaxLevel = SelectMaxLevel(row, jobs),
                 SkillPointCost = row.PointExpend,
                 IsPlayerUpgradable = row.Phase != NotManualPhase,
@@ -256,7 +256,7 @@ namespace Top.Conversion.Pipeline.Tables
             return groups.ToArray();
         }
 
-        private static int[] SelectRequiredBoatPartIds(Original.SkillInfoRecord row)
+        private static int[] SelectRequiredShipPartIds(Original.SkillInfoRecord row)
         {
             return ReadPairs(row.EquipRequirements?.ElementAtOrDefault(0))
                 .Where(pair => pair[0] == ItemMatch)

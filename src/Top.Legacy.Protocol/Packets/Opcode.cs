@@ -54,6 +54,12 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort BoatSelect = RoleToGame + 43;
         public const ushort BerthList = RoleToClient + 41;
 
+        public const ushort BoatCreate = RoleToGame + 38;
+        public const ushort BoatPartUpdate = RoleToGame + 39;
+        public const ushort BoatCancel = RoleToGame + 40;
+        public const ushort BoatCreateInfo = RoleToClient + 38;
+        public const ushort BoatUpdateInfo = RoleToClient + 39;
+
         public const ushort BoatInfoRequest = RoleToGame + 44;
         public const ushort BoatInfo = RoleToClient + 45;
 

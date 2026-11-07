@@ -12,7 +12,7 @@ public static class HudFrameBackgroundStyle
 
     public static readonly StringName PartyFrameBackground = "HudPartyFrameBackground";
 
-    public static readonly StringName BoatFrameBackground = "HudBoatFrameBackground";
+    public static readonly StringName ShipFrameBackground = "HudShipFrameBackground";
 
     public static readonly StringName FairyFrameBackground = "HudFairyFrameBackground";
 
@@ -59,7 +59,7 @@ public static class HudFrameBackgroundStyle
         theme.SetTypeVariation(PartyFrameBackground, PlayerFrameBackground);
         theme.SetConstant(BottomPercentName, PartyFrameBackground, PartyBottomPercent);
 
-        theme.SetTypeVariation(BoatFrameBackground, PlayerFrameBackground);
+        theme.SetTypeVariation(ShipFrameBackground, PlayerFrameBackground);
 
         theme.SetTypeVariation(FairyFrameBackground, FrameBackground);
         theme.SetIcon(GradientName, FairyFrameBackground,

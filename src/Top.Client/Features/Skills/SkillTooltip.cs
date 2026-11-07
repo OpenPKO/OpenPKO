@@ -49,7 +49,7 @@ public partial class SkillTooltip : PanelContainer
         MinimumSizeChanged += PlaceBesideCell;
     }
 
-    public void ShowSkill(SkillEntry entry, BagSkill skill, int job, bool isOnBoat, Rect2 cell)
+    public void ShowSkill(SkillEntry entry, BagSkill skill, int job, bool isOnShip, Rect2 cell)
     {
         var topLevel = SkillBag.FindTopLevel(entry, job);
 
@@ -61,7 +61,7 @@ public partial class SkillTooltip : PanelContainer
             : _localizer.Text("skill-tooltip.level.top",
                 new Dictionary<string, object> { ["level"] = skill.Level, ["top"] = topLevel.Value });
 
-        var (categoryKey, isWrongForm) = CategoryOf(entry, isOnBoat);
+        var (categoryKey, isWrongForm) = CategoryOf(entry, isOnShip);
 
         CategoryLabel.Text = _localizer.Text(categoryKey);
         CategoryLabel.ThemeTypeVariation = isWrongForm ? ItemTooltipStyle.UnmetRequirementTypeLine : ItemTooltipStyle.TypeLine;
@@ -80,16 +80,16 @@ public partial class SkillTooltip : PanelContainer
         PlaceBesideCell();
     }
 
-    private static Category CategoryOf(SkillEntry entry, bool isOnBoat)
+    private static Category CategoryOf(SkillEntry entry, bool isOnShip)
     {
         return entry.Category switch
         {
-            SkillCategory.LandLife => new Category("skill-tooltip.category.land-life", isOnBoat),
+            SkillCategory.LandLife => new Category("skill-tooltip.category.land-life", isOnShip),
             SkillCategory.Fight when entry.Type != SkillType.Active => new Category("skill-tooltip.category.passive", false),
-            SkillCategory.Fight when entry.IsBoatSkill => new Category("skill-tooltip.category.sea-battle", !isOnBoat),
-            SkillCategory.Fight => new Category("skill-tooltip.category.land-battle", isOnBoat),
+            SkillCategory.Fight when entry.IsShipSkill => new Category("skill-tooltip.category.sea-battle", !isOnShip),
+            SkillCategory.Fight => new Category("skill-tooltip.category.land-battle", isOnShip),
             SkillCategory.Sail => new Category("skill-tooltip.category.navigation", false),
-            _ => new Category("skill-tooltip.category.sea-life", !isOnBoat),
+            _ => new Category("skill-tooltip.category.sea-life", !isOnShip),
         };
     }
 

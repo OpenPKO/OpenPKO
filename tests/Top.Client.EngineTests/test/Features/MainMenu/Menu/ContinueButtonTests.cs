@@ -18,7 +18,7 @@ public class ContinueButtonTests
         var button = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<ContinueButton>())!;
 
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(button);
-        button.ShowLogin("godot", "Argent");
+        button.SetLogin("godot", "Argent");
 
         AssertThat(button.Detail.Text).IsEqual("godot · Argent");
     }
@@ -30,7 +30,7 @@ public class ContinueButtonTests
         var button = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<ContinueButton>())!;
 
         tree.Root.AddChild(button);
-        button.ShowLogin("a long account name", "a long server name");
+        button.SetLogin("a long account name", "a long server name");
 
         await button.ToSignal(button.Layout, Control.SignalName.MinimumSizeChanged);
 

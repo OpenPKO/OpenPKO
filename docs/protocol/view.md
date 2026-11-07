@@ -6,12 +6,12 @@ show as unreadable text. The code reads clearly.
 ## Summary
 
 1. **The client handles every EnterMap.** The first one comes to the character-select screen. Each later one goes to
-   `WorldScene.SwitchMap`: map switches (portals, a boat that sails past a sea-map edge), teleports, relives, a map copy
-   that closes, and the GM level change and transform. A switch on a boat makes the boat the main character again.
-2. **The controlled character.** The last field of EnterMap, the `Boats` list, SeeType Switch and
-   [CHANGE_CHA](actions.md#change_cha-17) move the control between the player's character and the own boat. A login at
-   sea makes the boat from the `Boats` list, because the server sends no BeginSee of it.
-3. **Kitbag readers find boat items with a fixed id list `{ 3988 }`** (`KitbagSlot.cs:9`). The server uses item type
+   `WorldScene.SwitchMap`: map switches (portals, a ship that sails past a sea-map edge), teleports, relives, a map copy
+   that closes, and the GM level change and transform. A switch on a ship makes the ship the main character again.
+2. **The controlled character.** The last field of EnterMap, the `Ships` list, SeeType Switch and
+   [CHANGE_CHA](actions.md#change_cha-17) move the control between the player's character and the own ship. A login at
+   sea makes the ship from the `Ships` list, because the server sends no BeginSee of it.
+3. **Kitbag readers find ship items with a fixed id list `{ 3988 }`** (`KitbagSlot.cs:9`). The server uses item type
    43 (`CharacterPacket.cpp:216`). Today 3988 "Vessel Deed" is the only type-43 item in
    `server/GameServer/resource/ItemInfo.txt`. Any other type-43 item makes the rest of the packet read
    wrong. This also goes against per-server content packs.
@@ -48,7 +48,7 @@ show as unreadable text. The code reads clearly.
 | 15 | kitbagCapacity | short | Only when kitbagType is 0 |
 | 16 | kitbag | [KitbagSlot](#kitbagslot) list | |
 | 17 | shortcuts | 36 × [ShortcutSlot](#shortcutslot) | |
-| 18 | boats | byte count × [Boat](#boat) | `EnterMapReply.cs:204-215` |
+| 18 | ships | byte count × [Ship](#ship) | `EnterMapReply.cs:204-215` |
 | 19 | mainCharacterId | uint | The **controlled** character id (`pCCtrlCha->GetID()`) |
 
 The server write order (`CharacterCmd.cpp:194-278`) matches field for field. The server also appends chLogin, player
@@ -67,7 +67,7 @@ Carry (default, `:32`), not 0 gives Edge (`:116`). The default `chLogin` is 1 (`
 
 | Situation | Path | enterType | Other values |
 |---|---|---|---|
-| First login (character select to world) | Gate `ToClient.cpp:1058` `EnterMap(...,0,...)`, then `GameAppNet.cpp:535` `Cmd_EnterMap(chLogin=0)` | **Carry (1)** | isNewCharacter = 1 when LV is 0 (`CharacterCmd.cpp:50-52`). If the player logged out on a boat, `BoatEnterMap` runs (`:60-75`) and mainCharacterId is the boat |
+| First login (character select to world) | Gate `ToClient.cpp:1058` `EnterMap(...,0,...)`, then `GameAppNet.cpp:535` `Cmd_EnterMap(chLogin=0)` | **Carry (1)** | isNewCharacter = 1 when LV is 0 (`CharacterCmd.cpp:50-52`). If the player logged out on a ship, `BoatEnterMap` runs (`:60-75`) and mainCharacterId is the ship |
 | Map switch to another map (same or other game server) | `SwitchMap` different-map branch sends `CMD_MT_SWITCHMAP` (`Character.cpp:441`). Gate `MT_SWITCHMAP` (`ToGameServer.cpp:413-465`) sends `EnterMap(...,1,...)` | **Edge (0)** | Before it, `GoOut` on the old map (`Character.cpp:363`) sends EndSee |
 | Teleport on the same map | `SwitchMap` same-map player branch calls `Cmd_EnterMap` with chLogin 1 (`Character.cpp:390`) | Edge | |
 | Target map not reachable, not a death switch | Gate sends `CMD_MC_SYSINFO` and re-enters the **source** map (`ToGameServer.cpp:451-462`) | Edge | Map name is the source map |
@@ -77,7 +77,7 @@ Carry (default, `:32`), not 0 gives Edge (`:116`). The default `chLogin` is 1 (`
 | Map copy closes | `SubMap::ClearPlayerCha` / `ClearAllCha`, then `BackToCityEx` (`SubMap.cpp:1586-1589, 1718-1721`, `Character.cpp:1930-1948`) | Edge | |
 | GM level set, transform | `lua_SetGmLv` (`CharScript.cpp:5835`), `lua_TransformCha` (`:5971`): `Cmd_EnterMap(...,0)` | **Carry** | Sent while the character is in the world, with no `GoOut` before it |
 
-Callers of `SwitchMap`: the map portal event `ExecuteEvent` (`Character.cpp:4801`); a boat that sails past a sea-map
+Callers of `SwitchMap`: the map portal event `ExecuteEvent` (`Character.cpp:4801`); a ship that sails past a sea-map
 edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `NpcScript.cpp:508` and
 `ProcessTeamMsg` `GameAppNet.cpp:1196`); NPC script `lua_MoveTo` (`NpcScript.cpp:469`); GM command
 (`CharacterSuperCmd.cpp:100`); GM summon and goto (`GameAppNet.cpp:1669, 1713`).
@@ -89,8 +89,8 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 - **Refused:** `BeginPlayFailedEvent`. Only `CharacterSelectScreen` subscribes (`CharacterSelectScreen.cs:168`, handler
   `:513`). This never runs with this gate.
 - **Success:** `MapEnteredEvent(MapName, (EnterType)EnterType, CharacterStateMapper.ToCharacterState(Actor, Attributes),
-  Bag, IsBagLocked, Equipment, Boats, MainCharacterId)`. `Boats` is `ToCharacterState(boat.Actor, boat.Attributes)` for
-  each boat. `IsBagLocked` is `IsKitbagLocked`, the start state of the Inventory lock (see
+  Bag, IsBagLocked, Equipment, Ships, MainCharacterId)`. `Ships` is `ToCharacterState(ship.Actor, ship.Attributes)` for
+  each ship. `IsBagLocked` is `IsKitbagLocked`, the start state of the Inventory lock (see
   [KitbagLock](items.md#kitbaglock-31--kitbagunlock-32--lock-state-553)). `Bag` is `BagSyncMapper.ToBagSync(Kitbag)` (see
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30)). `Equipment` is
   `EquipmentMapper.ToEquipment(Actor.Look)`: the 34 look links as `BagItem`s, with the 9999 and 9998 link markers as
@@ -100,14 +100,14 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
      stores `EnteredMap` and emits `MapEntered`.
   2. `CharacterSelectScene.GoToWorld` (`CharacterSelectScene.cs:216-224`) calls `router.GoToWorld(new WorldPayload(entered))`.
   3. `WorldScene.EnterMap` shows the loading screen only for Carry. `LoadMap` loads the map by name, and
-     `PlacePlayer` adds the player's character, keeps the own boats as data, and binds the movement, the camera and the pickers to
+     `PlacePlayer` adds the player's character, keeps the own ships as data, and binds the movement, the camera and the pickers to
      the main character (`MainCharacterId`). Then it resumes the drain.
 - **Every later EnterMap** goes to `WorldScene.SwitchMap`: it resets the world, then calls `PlacePlayer` on the same map
-  or loads the new map first. After a sunk boat the map entry names the player's character, so the control goes back to it.
-- **A switch on a boat** (sea-map edge, sea portal, GM `move`, Lua `MoveTo` / `MoveCity`) is a normal EnterMap with
-  enter type Edge. `MainCharacterId` is the boat, and `PlacePlayer` binds it as at a login at sea. A switch to a
-  different map gives the player and all boats new world ids. `ResetWorldState` removes all old characters, so only the
-  ids of the new EnterMap stay. The boat stands at the packet position and does not move.
+  or loads the new map first. After a sunk ship the map entry names the player's character, so the control goes back to it.
+- **A switch on a ship** (sea-map edge, sea portal, GM `move`, Lua `MoveTo` / `MoveCity`) is a normal EnterMap with
+  enter type Edge. `MainCharacterId` is the ship, and `PlacePlayer` binds it as at a login at sea. A switch to a
+  different map gives the player and all ships new world ids. `ResetWorldState` removes all old characters, so only the
+  ids of the new EnterMap stay. The ship stands at the packet position and does not move.
 
 `CharacterStateMapper` (`CharacterStateMapper.cs:25-49`) keeps:
 
@@ -132,7 +132,7 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 ### Gaps
 
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
-  ServerTime, SkillStates, AttributeType, and of each boat the
+  ServerTime, SkillStates, AttributeType, and of each ship the
   attribute type, the cargo kitbag, the server time and the skill states.
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
@@ -143,15 +143,15 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
 - The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Motto,
-  Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for boats BoatLook.PoseId, Body,
+  Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for ships BoatLook.PoseId, Body,
   Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`.
-- **Login at sea:** `WorldScene.PlaceLaunchedBoat` makes the player's character from `Actor` and takes it out of the
-  tree. Then it makes the boat in `Boats` that matches `MainCharacterId`, and the movement and the camera bind to the
-  boat. The loading screen and the zone use the boat position.
-  - The server sends no BeginSee of the own boat at a login at sea. The boat has a new world id at each login.
-  - A main character id that is not the player and not an own boat logs a warning. Then the player's character is
+- **Login at sea:** `WorldScene.PlaceLaunchedShip` makes the player's character from `Actor` and takes it out of the
+  tree. Then it makes the ship in `Ships` that matches `MainCharacterId`, and the movement and the camera bind to the
+  ship. The loading screen and the zone use the ship position.
+  - The server sends no BeginSee of the own ship at a login at sea. The ship has a new world id at each login.
+  - A main character id that is not the player and not an own ship logs a warning. Then the player's character is
     bound.
-- The fixed boat item id list, and the `WriteBoat` count bug under [Boat](#boat).
+- The fixed ship item id list, and the `WriteBoat` count bug under [Ship](#ship).
 
 ---
 
@@ -196,9 +196,9 @@ The server sends it only to the character that the player controls (`Character.c
 | We or they move into a new eyeshot cell | `SubMap::MoveTo` (`SubMap.cpp:1459-1463`) | New |
 | A hide or show state changes visibility (stealth) | `AddSkillState` / `DelSkillState`, `SubMap::RefreshEyeshot`, `EyeshotCell::RefreshEyeshot` (`Character.cpp:4559, 4565, 4688`; `EyeshotCell.cpp:132-157`) | New |
 | A team member joins while one of us is hidden | `CGameApp::RefreshTeamEyeshot` (`GameAppNet.cpp:1239-1320`) | New |
-| **We launch a boat.** We see our own boat | `BoatLaunch` (`Character.cpp:5733`), `BoatEnterMap` (`:5708`), `SkillPopBoat`, then `SubMap::Enter(boat)` (`FightAble.cpp:1624`) | **Switch** |
+| **We launch a ship.** We see our own ship | `BoatLaunch` (`Character.cpp:5733`), `BoatEnterMap` (`:5708`), `SkillPopBoat`, then `SubMap::Enter(ship)` (`FightAble.cpp:1624`) | **Switch** |
 | **We dock.** We see our own human again | `BoatBerth` (`Character.cpp:5676`), `SkillOutBoat`, then `Enter(mainCha)` (`FightAble.cpp:1702`) | **Switch** |
-| Other players see our boat launch or our dock | Same paths as the two rows above | New |
+| Other players see our ship launch or our dock | Same paths as the two rows above | New |
 
 ### Our handling
 
@@ -215,8 +215,8 @@ The subscriber is `WorldScene.AddSeenCharacter`:
 
 - It ignores the event if the world is not ready.
 - **Switch:** `AddSwitchedCharacter`. A character that the registry keeps out of the tree goes back into it at the new
-  position (`CharacterRegistry.Reattach`). A character that the registry does not have (the boat at a launch) is made
-  from the new actor data and kept as own boat data. Then `MainCharacterSwitch.Appear` completes a change notice that
+  position (`CharacterRegistry.Reattach`). A character that the registry does not have (the ship at a launch) is made
+  from the new actor data and kept as own ship data. Then `MainCharacterSwitch.Appear` completes a change notice that
   waits for this id.
 - **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
   `Add(state, player)`, which builds a model with a nameplate and a `FollowedMotion`. A scene event on the character
@@ -228,21 +228,21 @@ The subscriber is `WorldScene.AddSeenCharacter`:
   height and loops the pose action at once (`Character.TakePosture`).
 - The minimap reads `NpcType` for the role tile of an NPC (type 0 and types above 15 show tile 10) and `Side` for
   the side colours of players in a side fight (`MapViewModel.PlaceMarkers`).
-- The nameplate of a boat shows the guild, the owner name in the relation color, a durability bar and the boat name.
+- The nameplate of a ship shows the guild, the owner name in the relation color, a durability bar and the ship name.
   The owner name is `CharacterState.OwnerName`.
 - Events that arrive while the map loads wait in the queue: `PauseDrain` at `CharacterSelectScreen.cs:506`,
   `ResumeDrain` in `WorldScene.EnterMap`.
 
-Server bytes of a switch BeginSee of a launched boat and of a docked player's character are pinned in
+Server bytes of a switch BeginSee of a launched ship and of a docked player's character are pinned in
 `tests/fixtures/packets/boat-switch-begin-see.hex` and `player-switch-begin-see.hex`, and of a dock in
 `berth-begin-see.hex`.
 
 ### Gaps
 
-- A switch BeginSee of a kept character moves it to the new position, and a boat also takes the new ship look. Its
+- A switch BeginSee of a kept character moves it to the new position, and a ship also takes the new ship look. Its
   other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
-- A sea login sends no BeginSee of the own boat. The client makes it from EnterMap.
+- A sea login sends no BeginSee of the own ship. The client makes it from EnterMap.
 - Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), AttributeType,
   ServerTime, SkillStates.
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
@@ -275,12 +275,12 @@ The same control and `CanSeen` rules apply (`EyeshotCell.cpp:103-114`).
 | Another player near us leaves the map (switch, teleport, relive) | Same paths as the row above | New |
 | A monster dies. After the wither time (default 10 s, `Entity.cpp:26`) it leaves the map. Later it respawns with BeginSee | `CCharacter::Die` queues it (`Character.cpp:1810`), then `COutMapCha::ExecTimeCha` step 1 runs `GoOut` (`SubMap.cpp:2062`) | New |
 | A player dies | No EndSee. The body stays until relive, then `GoOut` sends EndSee as above | — |
-| A character is freed: player logout or kick, summon lifetime ends, NPC deleted, GM kill | `CCharacter::Finally` runs `GoOut` (`Character.cpp:226`). Paths: `GoOutGame`, then `CPlayer::Finally` frees the main character and boats (`GameApp.cpp:1065-1083`, `Player.cpp:98-116`); `CharacterRun.cpp:46`; `Character.cpp:2253`; `CharacterSuperCmd.cpp:631, 647`. In offline mode (`m_bOfflineMode`) no EndSee is sent (`GameApp.cpp:1070-1073`) | New |
+| A character is freed: player logout or kick, summon lifetime ends, NPC deleted, GM kill | `CCharacter::Finally` runs `GoOut` (`Character.cpp:226`). Paths: `GoOutGame`, then `CPlayer::Finally` frees the main character and ships (`GameApp.cpp:1065-1083`, `Player.cpp:98-116`); `CharacterRun.cpp:46`; `Character.cpp:2253`; `CharacterSuperCmd.cpp:631, 647`. In offline mode (`m_bOfflineMode`) no EndSee is sent (`GameApp.cpp:1070-1073`) | New |
 | We send EndPlay. We get one EndSee for each character in view before EndPlayReply | `TM_GOOUTMAP` from the gate `CM_ENDPLAY` | New |
 | Summons and passengers are cleared | `CConjureMgr::FreeAll` / `CPassengerMgr::FreeAll` (`AttachManage.cpp:128, 280`) | New |
 | A hide state starts, or a team member leaves while one of us is hidden | `EyeshotCell::RefreshEyeshot` (`EyeshotCell.cpp:150-152`), `RefreshTeamEyeshot` (`GameAppNet.cpp:1266-1272, 1311-1317`) | New |
-| **We launch a boat.** Our own human leaves the map | `SkillInBoat`, then `GoOut(mainCha)` after `SetCtrlCha(boat)` (`FightAble.cpp:1646-1655`) | **Switch** to us, New to others |
-| **We dock.** Our own boat leaves the map | `SkillPushBoat`, then `GoOut(boat)` (`FightAble.cpp:1736`), from `BoatBerth` (`Character.cpp:5699`) | **Switch** to us, New to others |
+| **We launch a ship.** Our own human leaves the map | `SkillInBoat`, then `GoOut(mainCha)` after `SetCtrlCha(ship)` (`FightAble.cpp:1646-1655`) | **Switch** to us, New to others |
+| **We dock.** Our own ship leaves the map | `SkillPushBoat`, then `GoOut(ship)` (`FightAble.cpp:1736`), from `BoatBerth` (`Character.cpp:5699`) | **Switch** to us, New to others |
 
 ### Our handling
 
@@ -300,7 +300,7 @@ The subscriber is `WorldScene.RemoveCharacter`. If the world is not ready, it ig
 
 ### Gaps
 
-- A kept boat stays in the registry until the next map entry. A launch of a different boat makes a new node.
+- A kept ship stays in the registry until the next map entry. A launch of a different ship makes a new node.
 - The original client also closes an open booth and clears the target frame when the target leaves view
   (`PacketCmd_SC.cpp:606-620`). We have no booth or target UI yet. New UI must handle this.
 - No field is skipped.
@@ -480,7 +480,7 @@ link 6 while it holds a Newbie Sword (id 9) in link 9.
 ### ItemGrid as kitbag content
 
 `ItemGrid.cs:192-227`. id short. id ≤ 0: the slot is empty. Otherwise: dbId, needLevel, the same state fields as the
-look link, then **boatWorldId uint only if the id is in the boat item id list**, then forge int, instanceId int,
+look link, then **boatWorldId uint only if the id is in the ship item id list**, then forge int, instanceId int,
 [ItemInstanceAttribute](#iteminstanceattribute).
 
 Server: `WriteKitbag` (`CharacterPacket.cpp:168-231`). The server writes boatWorldId when the item **type** is 43
@@ -494,7 +494,7 @@ This matches `defITEM_INSTANCE_ATTR_NUM` = 5.
 ### KitbagSync
 
 `KitbagSync.cs`. The `WriteKitbag` block (`CharacterPacket.cpp:168-233`): type byte, capacity short only when the type
-is 0 (INIT), then the [KitbagSlot](#kitbagslot) list. EnterMap, [Boat](#boat), NotiAction KITBAG and KITBAGTMP, and the
+is 0 (INIT), then the [KitbagSlot](#kitbagslot) list. EnterMap, [Ship](#ship), NotiAction KITBAG and KITBAGTMP, and the
 [TemporaryKitbagSync](items.md#temporarykitbagsync-35--reply-554) reply all carry it.
 
 ### KitbagSlot
@@ -531,16 +531,16 @@ int, startTick int). Server: `WriteSkillState` (`FightAble.cpp:1170-1190`).
 `ShortcutSlot.cs:21-37`. 36 × (type byte, gridId short). Server: `WriteShortcut` (`CharacterPacket.cpp:511-518`).
 `SHORT_CUT_NUM` = 3 × 12.
 
-### Boat
+### Ship
 
-`Messages/Play/Boat.cs:40-57`. [ActorCreate](#actorcreate), attributeType byte, [CharacterAttribute](#characterattribute)
+`Messages/Play/Ship.cs:40-57`. [ActorCreate](#actorcreate), attributeType byte, [CharacterAttribute](#characterattribute)
 list, [KitbagSync](#kitbagsync), serverTime int,
 [SkillState](#skillstate) list.
 
 Server: `WriteItemChaBoat` (`CharacterPacket.cpp:538-545`). The order matches.
 
-Server bug: `WriteBoat` (`:520-536`) writes `GetNumBoat()` as the count, but skips a null boat with `continue`. The
-count then does not match the boats that follow, and our reader goes out of alignment.
+Server bug: `WriteBoat` (`:520-536`) writes `GetNumBoat()` as the count, but skips a null ship with `continue`. The
+count then does not match the ships that follow, and our reader goes out of alignment.
 
 ### NpcShow, LeanInfo, Face
 

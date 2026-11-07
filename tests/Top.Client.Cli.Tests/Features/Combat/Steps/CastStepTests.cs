@@ -138,7 +138,7 @@ public class CastStepTests : ScenarioTest
         Connection.ReplyTo<BeginPlayCommand>(_ =>
         [
             new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character with { Handle = PlayerHandle },
-                entered.Bag, entered.IsBagLocked, entered.Equipment, entered.Boats, entered.MainCharacterId)
+                entered.Bag, entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId)
             {
                 SkillBag = entered.SkillBag,
             },

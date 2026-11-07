@@ -81,7 +81,7 @@ namespace Top.Conversion.Tests.Pipeline
             return new ItemInfoRecord { Id = id, Name = $"item {id}", Type = type, Modules = columns };
         }
 
-        private static ItemInfoRecord[] BoatItems =>
+        private static ItemInfoRecord[] ShipItems =>
         [
             MachinePart(907, ItemType.Hull, "2000000000"),
             MachinePart(989, ItemType.Embolon, "2000000001"),
@@ -89,7 +89,7 @@ namespace Top.Conversion.Tests.Pipeline
             MachinePart(1153, ItemType.Airscrew, "2000000004"),
         ];
 
-        private void AddBoatParts()
+        private void AddShipParts()
         {
             foreach (var part in new[] { "2000000000", "2000000001", "2000000002", "2000000004" })
             {
@@ -369,12 +369,12 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_boat_converts_each_of_its_parts_to_a_model_of_its_own_under_the_machine_kind()
+        public void A_ship_converts_each_of_its_parts_to_a_model_of_its_own_under_the_machine_kind()
         {
-            AddBoatParts();
+            AddShipParts();
 
             var row = Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071);
-            var result = Converter([row], BoatItems).Convert(301);
+            var result = Converter([row], ShipItems).Convert(301);
 
             Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
             Assert.That(result.Artifacts.Select(artifact => artifact.ModelPath), Is.EquivalentTo(new[]
@@ -385,13 +385,13 @@ namespace Top.Conversion.Tests.Pipeline
                 _client.Converted("machine", "2000000004"),
             }), "the hull, the bow, the engine and the propeller the engine names");
             Assert.That(result.MachineParts.Select(part => ReadMachinePart(part.Name).Document.Skins), Is.All.Null,
-                "a boat part is rigid");
+                "a ship part is rigid");
         }
 
         [Test]
-        public void A_boat_converts_the_parts_of_every_ship_built_on_it()
+        public void A_ship_converts_the_parts_of_every_ship_built_on_it()
         {
-            AddBoatParts();
+            AddShipParts();
 
             var row = Character(301, CharacterModalType.Boat, PlayerModel);
             var ship = new ShipInfoRecord
@@ -415,7 +415,7 @@ namespace Top.Conversion.Tests.Pipeline
                 "2000000000", "2000000001", "2000000002", "2000000004",
             }), "the ship's hull, every engine it can take with their propellers, and every bow it can take");
             Assert.That(KeyTimesOf("2000000000").Keys, Is.EqualTo(new[] { "01_waiting" }),
-                "the hull plays the boat's actions");
+                "the hull plays the ship's actions");
         }
 
         [Test]
@@ -433,25 +433,25 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_boat_resolves_no_file_from_its_framework_number()
+        public void A_ship_resolves_no_file_from_its_framework_number()
         {
-            AddBoatParts();
+            AddShipParts();
             _client.AddSkeleton("lab/0001.lab");
 
-            var result = Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], BoatItems)
+            var result = Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], ShipItems)
                 .Convert(301);
 
-            Assert.That(result.Rig, Is.Null, "framework number 1 is a body type, and a boat does not animate on it");
+            Assert.That(result.Rig, Is.Null, "framework number 1 is a body type, and a ship does not animate on it");
             Assert.That(result.Artifacts.Select(artifact => artifact.Kind), Is.All.EqualTo(ContentKind.Machine));
         }
 
         [Test]
-        public void A_boat_flies_the_flag_its_hull_names()
+        public void A_ship_flies_the_flag_its_hull_names()
         {
-            AddBoatParts();
+            AddShipParts();
             _client.AddModel("character", "lgo/2000000001.lgo", "2000000003.lgo");
 
-            var items = BoatItems;
+            var items = ShipItems;
             items[0].ShipFlag = 2004;
 
             var result = Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)],
@@ -462,13 +462,13 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_boat_hull_plays_one_clip_for_each_frame_range_of_its_action_set()
+        public void A_ship_hull_plays_one_clip_for_each_frame_range_of_its_action_set()
         {
-            AddBoatParts();
+            AddShipParts();
 
             var actions = ReadActions("7\n\t1\t0\t60\n\t2\t0\t60\n\t7\t40\t45\t43\n\t17\t61\t180\n");
 
-            Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], BoatItems,
+            Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], ShipItems,
                 actions: actions).Convert(301);
 
             var clips = KeyTimesOf("2000000000");
@@ -483,13 +483,13 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_boat_part_other_than_the_hull_plays_its_own_whole_track()
+        public void A_ship_part_other_than_the_hull_plays_its_own_whole_track()
         {
-            AddBoatParts();
+            AddShipParts();
 
             var actions = ReadActions("7\n\t1\t0\t60\n\t7\t40\t45\t43\n");
 
-            Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], BoatItems,
+            Converter([Character(301, CharacterModalType.Boat, PlayerModel, 907, 989, 1071)], ShipItems,
                 actions: actions).Convert(301);
 
             var propeller = KeyTimesOf("2000000004");

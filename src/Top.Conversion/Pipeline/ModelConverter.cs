@@ -21,7 +21,7 @@ namespace Top.Conversion.Pipeline
     /// select the .lab. With no .lab there, it converts rigid. An effect mesh always
     /// converts rigid. A source path
     /// already converted returns the same artifact marked skipped. A part of a
-    /// boat or a tower converts rigid under the machine kind, and when it
+    /// ship or a tower converts rigid under the machine kind, and when it
     /// plays its character's actions, its track is cut into their clips.
     /// </summary>
     public class ModelConverter

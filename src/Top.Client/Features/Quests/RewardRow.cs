@@ -28,7 +28,7 @@ public partial class RewardRow : Button
     {
         Cell.Visible = true;
         Cell.ShowItem(item, 0, isDisabled: false);
-        Cell.ShowMark(rarity, gemColor);
+        Cell.SetMark(rarity, gemColor);
         GoldIcon.Visible = false;
         NameLabel.Visible = true;
         NameLabel.Text = name;

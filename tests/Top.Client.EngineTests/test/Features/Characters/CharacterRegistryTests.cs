@@ -273,7 +273,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Boat_keeps_its_old_part_until_the_new_part_is_ready()
+    public async Task Ship_keeps_its_old_part_until_the_new_part_is_ready()
     {
         var registry = await CreateRegistry(CreateModelFactoryWithNoImports());
         var player = CreatePlayerState(Ship01TypeId, PlayerWorldId, shipLook: new ShipLook(ShipId, OldBowPartId, 0));
@@ -739,7 +739,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Boat_part_follows_the_clip_time_of_its_action()
+    public async Task Ship_part_follows_the_clip_time_of_its_action()
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(Ship01TypeId);
@@ -782,7 +782,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Boat_part_that_plays_from_the_last_frame_holds_the_end_of_its_clip()
+    public async Task Ship_part_that_plays_from_the_last_frame_holds_the_end_of_its_clip()
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(Ship01TypeId);
@@ -800,7 +800,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Boat_part_fades_to_the_clip_of_a_new_action()
+    public async Task Ship_part_fades_to_the_clip_of_a_new_action()
     {
         var registry = await CreateRegistry();
         var state = CreatePlayerState(Ship01TypeId);
@@ -1437,7 +1437,7 @@ public class CharacterRegistryTests
         return character.Entry.Body switch
         {
             CreatureBody creature => creature.ModelPath,
-            BoatBody boat => boat.PartPaths[(BoatSlot)BoatSlots.Driving],
+            ShipBody ship => ship.PartPaths[(ShipSlot)ShipSlots.Driving],
             _ => (await FindRig(character)).SkeletonPath,
         };
     }

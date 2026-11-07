@@ -95,7 +95,7 @@ public partial class CharacterAttack : Node
         var target = FindShownTarget();
         var isTurning = _character.Motion.IsTurning;
 
-        if (skill.Target.Distance > 0 && !_character.IsBoat && target != _character
+        if (skill.Target.Distance > 0 && !_character.IsShip && target != _character
             && (target?.Motion.MapPosition ?? _attackPoint) is { } facePoint)
         {
             _character.Motion.FaceToward(facePoint);

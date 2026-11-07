@@ -191,7 +191,7 @@ A tarType that is not 1 or 2 writes no target fields. The stop after a kill has 
   A cast with the fight id of the running attack changes its skill time, and a state that is not ON ends the attack
   after its swing (`CActionState::ServerEnd`, `STStateObj.h:22`). A cast of a new fight with ON or STOP
   (`g_IsValidFightState`, `CommFunc.h:256-259`) starts an attack (`CWaitAttackState`): the character turns to the
-  target and swings when the turn ends (`_StartActor`, `FrameMove`, `STAttack.cpp:135-160`, `:394-411`). A boat does
+  target and swings when the turn ends (`_StartActor`, `FrameMove`, `STAttack.cpp:135-160`, `:394-411`). A ship does
   not turn. It swings with the skill time of the cast and plays the cast effects and the projectile. A cast of a new fight
   with a failure state applies only the attributes. A new fight ends the old attack at once; the original queues the new state after
   the old one.
@@ -335,7 +335,7 @@ through `g_CTimeSkillMgr`.
 - `u8 synType`: `ESynLookType` (`CompCommand.h:109-113`). SWITCH 0, CHANGE 1.
 - `i16 typeId`
 - `u8 isBoat`
-  - **Boat (1):** `i16` posId, boatId, header, body, engine, cannon, equipment. Only for a boat that a player controls
+  - **Ship (1):** `i16` posId, boatId, header, body, engine, cannon, equipment. Only for a ship that a player controls
     (`:328-338`).
   - **Human (0):** `i16 hairId`, then 34 links (`enumEQUIP_NUM`). Each link starts with `i16 id, u32 dbId, i16 needLv`.
     If id is 0, nothing more follows.
@@ -384,17 +384,17 @@ through `g_CTimeSkillMgr`.
   - `SkillTarEffect`: `FightAble.cpp:454` for the target main character, `:462` and `:467` for the source
   - `SkillExpend`, on every player cast (`FightAble.cpp:1365`)
   - `OnSkillState` ticks: `FightAble.cpp:2484` for the state source, `:2507` for self
-  - `RemoveOtherSkillState`, when boarding or leaving a boat (`FightAble.cpp:2531`)
-- **Boat branch:** it runs only when `SynLook` runs on a player boat. No C++ site that does this was confirmed.
+  - `RemoveOtherSkillState`, when boarding or leaving a ship (`FightAble.cpp:2531`)
+- **Ship branch:** it runs only when `SynLook` runs on a player ship. No C++ site that does this was confirmed.
 
 **Our handling**
 
 `LookInfo.Read` (`LookInfo.cs:73-97`) reads the layout above (`FullSync` = 0, `ItemDataSync` = 1).
 `ActionNoticeDecoder.DecodeLook` (`ActionNoticeDecoder.cs:29-44`) picks one of three paths:
 
-1. **Boat:** `ShipLookChangedEvent` (boatId, header, engine; `CharacterStateMapper.cs:74-82`). Subscriber
+1. **Ship:** `ShipLookChangedEvent` (shipId, header, engine; `CharacterStateMapper.cs:74-82`). Subscriber
    `WorldScene.ChangeShipLook` (`WorldScene.cs:92, 361-367`), then `Character.ChangeShipLook` (`Character.cs:122-132`),
-   which rebuilds the ship parts. If the character is not a boat model, it logs and ignores the change.
+   which rebuilds the ship parts. If the character is not a ship model, it logs and ignores the change.
 2. **CHANGE (`IsItemDataSync`):** `FairyMapper.ToFairyConditionChangedEvent` (`FairyMapper.cs:42-54`). It uses only
    link 16 (`enumEQUIP_FAIRY`), and only when that link is valid: stamina = `endure[0] / 50`, growth = `energy[0]`.
    All other slots are dropped. With no valid fairy it returns `null`. Subscriber `WorldScene.ChangeFairyCondition`
@@ -446,7 +446,7 @@ We do not apply the PK-silver filter of the original client.
   TRADE 6, FROM_NPC 7, TO_NPC 8, SYSTEM 9, FORGES 10, FORGEF 11, BANK 12, ATTR 13.
 - `i16 capacity` only if the type is INIT.
 - Repeated `i16 gridId`, `i16 itemId`. If itemId is not 0: `u32 dbId`; `i16` needLv, num, endure[2], energy[2]; `u8`
-  forgeLv, valid, tradable; `i32 expiration`; `u32 boatWorldId` for a boat item; `i32 forge, i32 instId`;
+  forgeLv, valid, tradable; `i32 expiration`; `u32 boatWorldId` for a ship item; `i32 forge, i32 instId`;
   `u8 hasAttr` and `{i16, i16}` × 5 if it is 1.
 - The list ends with `i16 -1`.
 
@@ -482,7 +482,7 @@ it sends an empty bag with capacity 0. BANK at `CharacterPrl.cpp:217` and `Chara
 
 **Our reader:** `KitbagNotice` (6) and `TemporaryKitbagNotice` (28) read the body as a `KitbagSync`
 (`src/Top.Legacy.Protocol/Messages/Characters/KitbagSync.cs`): the sync type, the capacity only for INIT, and the
-[KitbagSlot](view.md#kitbagslot) list. A boat item is found with `KitbagSlot.DefaultBoatItemIds`. BANK and GUILDBANK
+[KitbagSlot](view.md#kitbagslot) list. A ship item is found with `KitbagSlot.DefaultBoatItemIds`. BANK and GUILDBANK
 are not read.
 
 **Our client:**
@@ -496,7 +496,7 @@ are not read.
   `ITEMATTR_VAL_*` ids, `ItemAttrType.h:39-60`) become `CharacterStat` values.
   `BagSync.Type` holds the sync type (`BagSyncType`).
   The subscriber is `WorldScene.ChangeBag`, which calls `CharacterInventory.ChangeBag` (`src/Top.Client/Inventory/CharacterInventory.cs`). It
-  drops a sync with another world id: a boat hold syncs with the boat's world id (`Character.cpp:3091, 3207, 6487`;
+  drops a sync with another world id: a ship hold syncs with the ship's world id (`Character.cpp:3091, 3207, 6487`;
   `CharBoat.cpp:1037`). Otherwise it takes the capacity, if present, and replaces the named slots. Then the
   hotbar follows the bag with the sync type ([SHORTCUT](#shortcut-25)).
 - **KITBAGTMP:** `TemporaryBagChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
@@ -513,7 +513,7 @@ KITBAGTMP SWITCH. Both are pinned in `ServerConnectionTests`.
 
 - The sync type is read only by the hotbar. The original shows a system message for PICK, SYSTEM, TRADE,
   FORGES and FORGEF (`NetProtocol.cpp:2281-2286`). We show none.
-- `boatWorldId` is dropped. A boat item is out of scope for the inventory feature.
+- `boatWorldId` is dropped. A ship item is out of scope for the inventory feature.
 - Instance attribute ids outside 26-47 are dropped.
 - The KITBAGTMP world id is dropped. The server writes the temporary bag for the main character only.
 - **The temporary bag has 32 slots on the server** (the captured [TemporaryKitbagSync](items.md#temporarykitbagsync-35--reply-554)
@@ -586,7 +586,7 @@ Captured on 2026-09-28 from the local stack: an ITEM_POS in the locked bag of `O
 **Gaps:**
 
 - worldId and packetId are dropped. The server sends the notice to self only, so every failure is shown, whatever
-  the world id. A failure of a boat's item action shows the same way.
+  the world id. A failure of a ship's item action shows the same way.
 - Any other code outside 1-18 shows "The item action failed. Error N".
 
 ### LEAN (16)
@@ -661,42 +661,42 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
 
 | Situation | Function | worldId | mainCharacterId |
 |---|---|---|---|
-| Launch | `SkillInBoat` (`FightAble.cpp:1645`), from `BoatEnterMap` | the player's character | the boat |
-| Dock | `SkillOutBoat` (`FightAble.cpp:1709`), from `BoatBerth` | the boat | the player's character |
+| Launch | `SkillInBoat` (`FightAble.cpp:1645`), from `BoatEnterMap` | the player's character | the ship |
+| Dock | `SkillOutBoat` (`FightAble.cpp:1709`), from `BoatBerth` | the ship | the player's character |
 
 - A login at sea runs `SkillInBoat` before the character is on a map (`CharacterCmd.cpp:60-75`), so no CHANGE_CHA comes.
-  The last field of [EnterMap](view.md#entermap-516) names the boat.
-- A sunk boat sends no CHANGE_CHA: `BackToCity` calls `SetToMainCha` with no packet (`Character.cpp:1951-1963`), and
+  The last field of [EnterMap](view.md#entermap-516) names the ship.
+- A sunk ship sends no CHANGE_CHA: `BackToCity` calls `SetToMainCha` with no packet (`Character.cpp:1951-1963`), and
   the map entry after it names the player's character.
 
 **Our client:**
 
 - `ActionNoticeDecoder` makes `MainCharacterChangedEvent(worldId, mainCharacterId)`.
 - `WorldScene.ChangeMainCharacter` gives the id to `MainCharacterSwitch`
-  (`src/Top.Client/Features/Boats/MainCharacterSwitch.cs`). It also tells whether the character is in the registry and
+  (`src/Top.Client/Features/Ships/MainCharacterSwitch.cs`). It also tells whether the character is in the registry and
   in the tree.
 - When the character is there, the client binds the movement, the camera, the pickers and the walkability to it. The
-  walkability is sea for a boat and land for the player. The client also sets the boat field and cancels the NPC and
+  walkability is sea for a ship and land for the player. The client also sets the ship field and cancels the NPC and
   scene event walks.
 - A map file has no chunk where the original map has no terrain section, as in open sea. `MapGrid` reads each tile of
-  such a chunk as `MapTile.Underwater`: region 0 and no blocked cell, so a boat can sail there. The original also reads
+  such a chunk as `MapTile.Underwater`: region 0 and no blocked cell, so a ship can sail there. The original also reads
   a section with no block data as its default block, with region 0 and no blocked cell (`ZRBlock::GetBlock`,
   `ZRBlock.cpp:200-220`). A cell outside the map is blocked.
 - A launch and a dock close the NPC dialog and all world windows: the inventory, the quest window and the launch list
   (`HudScreen.CloseWindows`). The chat, the game menu and the HUD stay.
-- At sea the HUD shows the boat bars over the bottom centre (`BoatFrame`): the boat portrait and level, durability
-  (boat HP) to the left, fuel (boat SP) to the right, the boat name and the boat experience. This replaces the sail
+- At sea the HUD shows the ship bars over the bottom centre (`ShipFrame`): the ship portrait and level, durability
+  (ship HP) to the left, fuel (ship SP) to the right, the ship name and the ship experience. This replaces the sail
   form of the original client. The player frame stays at the top left.
 - When the character is not there, the switch keeps the id. The next switch BeginSee of that id completes the change.
 - A switch EndSee of the bound character waits until the change. Then the node goes out of the tree.
-- The server sends the notice of a launch after the switch BeginSee of the boat and before the switch EndSee of the
+- The server sends the notice of a launch after the switch BeginSee of the ship and before the switch EndSee of the
   player's character. It sends the notice of a dock after the switch BeginSee of the player's character and before
-  the switch EndSee of the boat. `ActionNoticeTests` pins a launch notice and a dock notice that the server sent.
+  the switch EndSee of the ship. `ActionNoticeTests` pins a launch notice and a dock notice that the server sent.
 
 **Gaps:**
 
-- A click on the boat portrait does not open the ship info window. The port has no ship info window.
-- The boat experience line shows only when the boat state has level thresholds.
+- A click on the ship portrait does not open the ship info window. The port has no ship info window.
+- The ship experience line shows only when the ship state has level thresholds.
 
 ### FACE (19) and SKILL_POSE (21)
 
@@ -704,7 +704,7 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
 `PacketCmd_SC.cpp:1121-1150`.
 
 **To:** eyeshot, the sender too. Both are relays of the client's BeginAction. SKILL_POSE is relayed only when the
-character is not a boat, does not move, does not fight, and can move (`CharacterPrl.cpp:2519-2522`). These are the
+character is not a ship, does not move, does not fight, and can move (`CharacterPrl.cpp:2519-2522`). These are the
 only writers of the two action types.
 
 **SKILL_POSE situations** (the BeginAction SKILL_POSE handler, `CharacterPrl.cpp:2509-2566`):
@@ -735,7 +735,7 @@ character.
   stand. The packet id comes from the same counter as MOVE.
 - `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
   - The `rest` input action (default key Insert) calls `ToggleRest`. It sends a sit, or a stand during Rest. It sends
-    nothing on a boat, while the main character moves, or while it cannot move (`PredictedMotion.CanMove`).
+    nothing on a ship, while the main character moves, or while it cannot move (`PredictedMotion.CanMove`).
   - A left click in the world during Rest (ground, NPC, scene event, posture object) does not stand the character
     up. `PlayerController` sends it to `TurnInRest`: the character turns to the click point, and the client sends the
     sit again with the new angle (`CMouseDown::MouseButtonDown`, `MouseDown.cpp:156-162`). A click within 500 ms of
@@ -775,7 +775,7 @@ client: `PacketCmd_SC.cpp:3580-3593`.
 **To:** eyeshot (`SynPKCtrl`, `Character.cpp:5481-5491`).
 
 **Situations:** enter map (`CharacterCmd.cpp:293`); `CMD_CM_PK_CTRL` (`CharacterPrl.cpp:1890`); BeginAction PK_CTRL
-(`CharacterPrl.cpp:2575`); `SetEnterGymkhana` (`Character.cpp:5541`); board a boat (`FightAble.cpp:1662`); leave a boat
+(`CharacterPrl.cpp:2575`); `SetEnterGymkhana` (`Character.cpp:5541`); board a ship (`FightAble.cpp:1662`); leave a ship
 (`FightAble.cpp:1722`).
 
 **Our client:** not read, dropped.
@@ -894,7 +894,7 @@ target position (`STAttack.cpp:614-621`).
   - MOVEPATH: no path data (`:2116`), or more than 32 points (`:2126`)
   - NOSKILL: no skill with that id (`:2146`), the character does not have it (`CharacterCmd.cpp:496`), or its level data
     is missing (`:507`)
-  - SKILL_NOTMATCH: the skill does not fit the character, for example a land skill on a boat (`CharacterCmd.cpp:450`)
+  - SKILL_NOTMATCH: the skill does not fit the character, for example a land skill on a ship (`CharacterCmd.cpp:450`)
   - NOOBJECT: no entity with that world id and handle (`CharacterCmd.cpp:543`)
 - **FailedAction** with type **1** (MOVE): the character is about to sleep (`CharacterCmd.cpp:434`), cannot move and
   the path has two different points (`:442`), or a path point is not a valid map position (`:528`).
@@ -996,7 +996,7 @@ it as `i16`.
 `UIEquipForm.cpp:1493-1549`) takes the mouse point on the map. `_GetThrowPos` (`:1479-1491`) moves it to 1 m from the
 character in the direction of the mouse, or to the character's own position when that point cannot be walked on. A
 stack of more than one opens a number box filled with the whole stack (`:1538-1546`). A Yes/No box follows only when
-the "throw item hint" option is on (`_SendThrowData`, `:1577-1619`). A boat deed (type 43) asks first with a box of its
+the "throw item hint" option is on (`_SendThrowData`, `:1577-1619`). A ship deed (type 43) asks first with a box of its
 own. `ThrowSelectedItems` (`:51-92`) throws each selected item with its whole stack.
 
 **Our client**
@@ -1030,8 +1030,8 @@ own. `ThrowSelectedItems` (`:51-92`) throws each selected item with its whole st
   (`:1494-1495`, `CompCommand.h:455`).
 - ITEM_FAILED NONE for an empty slot or an unknown item (`:1500`).
 - ITEM_FAILED UNTHROW when the server item table does not allow a throw, the item is not tradable, or it has a
-  database id (`:1511-1517`); on a boat, also for an item that goes to the kitbag.
-- A boat deed (type 43) takes its boat off the character (`BoatClear`, `:1521-1535`).
+  database id (`:1511-1517`); on a ship, also for an item that goes to the kitbag.
+- A ship deed (type 43) takes its ship off the character (`BoatClear`, `:1521-1535`).
 - ITEM_FAILED AREA when the drop position and the character are not both on land or both at sea (`:1543-1544`).
 - A count of 0 throws the whole stack; a count above the stack is cut to the stack (`:1546-1552`).
 - Success: KITBAG NotiAction with sync type THROW to self (`:1569`), then the item appears on the ground at the drop
@@ -1053,9 +1053,9 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
 - The client position is the predicted one. A throw sent while the character walks can be more than 3.5 m from the
   server position and gets DISTANCE. The first windowed run met this.
 - A refused throw is shown in the HUD toast. A drag of an item that `CanThrowBagItem` refuses shows nothing.
-- Boat deeds (type 43) have no throw and delete flags in our item table, because boat types are out of the content
+- Ship deeds (type 43) have no throw and delete flags in our item table, because ship types are out of the content
   scope. The client disables both entries for them. The server allows both for the deed in its `ItemInfo.txt`; a
-  throw of `Observer`'s Vessel Deed was accepted, and picking it up again reset the boat to level 1 with 0
+  throw of `Observer`'s Vessel Deed was accepted, and picking it up again reset the ship to level 1 with 0
   experience (system messages 517 "After trade, ship level becomes 1").
 - An equipped item cannot be thrown. ITEM_UNFIX with grid -2 is not sent.
 - AREA is not checked by the client: the drop position is the character's own, which is always the same area.
@@ -1201,7 +1201,7 @@ For an item with no link (`szAbleLink[0] == -1`, `:723-724`), `Cmd_UseExpendItem
   and the function gives SUCCESS.
 - ITEM_FAILED STATE when item actions or item use are not allowed; NONE for an empty source, or a target item with
   a per-item lock (with a system notice).
-- ITEM_FAILED UNUSE for a type 36 scroll on a boat, for `szAttrEffect` "0", and when the script calls
+- ITEM_FAILED UNUSE for a type 36 scroll on a ship, for `szAttrEffect` "0", and when the script calls
   `UseItemFailed`. The scripts (`resource/script/calculate/ItemEffect.lua`) run as `(role, item, targetItem)` and
   check level, HP, cooldowns of their own and the map; most send a system notice with the reason first.
 - A script that gives a mission ends with SUCCESS and nothing more.
@@ -1238,7 +1238,7 @@ switched to Apparel and went to the ringed link.
 **Original client.** `CEquipMgr::evtSwapItemEvent` (`UIEquipForm.cpp:1417-1463`) sends a drag between two bag slots
 with srcNum 0. With Shift held on a stack of more than one, and a target that is empty or holds the same item, it first
 opens a number box (`:1446-1455`), filled with the whole stack. `_evtSplitItemEvent` (`:1465-1477`) sends the number
-typed. The drag also works on a boat's hold, with the boat's world id.
+typed. The drag also works on a ship's hold, with the ship's world id.
 
 **Our client**
 
@@ -1279,7 +1279,7 @@ typed. The drag also works on a boat's hold, with the boat's world id.
 - A split of the whole stack is not offered: the popup stops at stack − 1. The original number box allows the whole
   stack.
 - A Shift drop onto a stack of another item sends a plain move (a swap), the same as the original.
-- A boat's hold cannot be used: the client has no boat hold window.
+- A ship's hold cannot be used: the client has no ship hold window.
 
 ### ITEM_DELETE (13)
 
@@ -1314,7 +1314,7 @@ item, and skips one whose item table does not allow a delete. The original has n
 - ITEM_FAILED NONE for an empty slot or an unknown item (`:1645`).
 - ITEM_FAILED UNDEL when the server item table does not allow a delete, or the item has a database id
   (`:1647-1655`, `:1689-1692`).
-- A boat deed (type 43) removes its boat (`BoatClear`, `:1664-1672`), and the boat data is saved as deleted
+- A ship deed (type 43) removes its ship (`BoatClear`, `:1664-1672`), and the ship data is saved as deleted
   (`:1708-1715`).
 - Success: the whole stack leaves the bag, KITBAG NotiAction with sync type THROW to self (`:1706`).
 
@@ -1339,7 +1339,7 @@ slot. A console tool's delete of an empty slot gave `00000002 00000003 0F 0001` 
 **Original client.** A scene event comes on a ground item ([ItemBeginSee](view.md#itembeginsee-506)) or a character.
 `stNetEvent::Exec` (`NetProtocol.cpp:2795-2817`) makes a `CEvent` from the `objevent` row and shows the born effect.
 Over the item, the cursor is the `sCursor` of the row when `chMainChaType` allows the controlled character (0 all, 1
-on foot, 2 boat), else `forbid` (`WorldScene.cpp:62-72, 945-957`). A click with arouse type click (all four rows of
+on foot, 2 ship), else `forbid` (`WorldScene.cpp:62-72, 945-957`). A click with arouse type click (all four rows of
 `objevent.txt`) walks onto the item (`CMouseDown::ActEvent`, `MouseDown.cpp:637-677`). `CEventState::_Start`
 (`STNpcTalk.cpp:114-129`) sends EVENT when the character is within 200 cm. ACTION type events send EVENT (18), ENTITY
 type events send `CMD_CM_ENTITY_EVENT` 345 (`Event.cpp:52-80`). Arouse type distance (no row uses it) triggers when
@@ -1354,7 +1354,7 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
   shares `BoundsPicker` with `CharacterPicker`). It shows `PickedSceneEvent.Cursor`: the `cursor` of the
   `scene-events.json` row (`land` for a portal) when the event is clickable, else `forbid`.
   `SceneEventSpot.IsClickableBy` needs an ACTION kind row with trigger click that the player can use (on foot or on a
-  boat).
+  ship).
 - Click: a click on a scene event that is not clickable is a ground click, as in the original. Else
   `PlayerController` emits `SceneEventClicked` with the world id of the item (`PlayerController.cs:116-123`), and
   `WorldScene.ClickSceneEvent` (`WorldScene.cs:1001-1013`) starts `SceneEventRequest`. When the player stands within
@@ -1376,14 +1376,14 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 - Dynamic map entry (`Character.cpp:4803-4835`): a system notice when the copy is closed or full; Lua
   `check_can_enter_<map>` can refuse with its own notice (Dark Swamp: level 40-55); else Lua `begin_enter_<map>`,
   which calls `MoveCity` and so `SwitchMap`.
-- Map-edge exits are for boats only. `CCharacter::AfterStepMove` (`Character.cpp:1552-1618`) switches a boat that
+- Map-edge exits are for ships only. `CCharacter::AfterStepMove` (`Character.cpp:1552-1618`) switches a ship that
   comes within 50 m of the east or west map edge: garner to magicsea, magicsea to darkblue or garner, darkblue to
   magicsea. The target position is 60 m inside the other edge, with the same Y. The client sends nothing for it: it
-  gets EnterMap with enter type Edge and the boat as the main character, which [EnterMap](view.md#entermap-516)
+  gets EnterMap with enter type Edge and the ship as the main character, which [EnterMap](view.md#entermap-516)
   handles.
 - Our client: the original puts a row of whirlpools (scene object 6) on every edge of these maps, 6-50 m past the
-  switch line and out of a boat's view. On the four switch edges, the map converter moves each whirlpool past the line
-  onto it (`SeaMapSwitch`), so the player sees where the boat goes to the next map. The rows on the other edges stay.
+  switch line and out of a ship's view. On the four switch edges, the map converter moves each whirlpool past the line
+  onto it (`SeaMapSwitch`), so the player sees where the ship goes to the next map. The rows on the other edges stay.
 - The original shows no loading screen for an Edge switch while the world is open: only Carry calls `Loading`
   (`NetProtocol.cpp:1284-1292`). `WorldScene.SwitchMap` also shows it only for a Carry switch to another map.
 
@@ -1417,7 +1417,7 @@ grid id in its struct, commented out in the writer.
 | type | 0 empty, 1 item, 2 fight skill, 3 life skill, 4 sail skill (`CompCommand.h:463-466`) |
 | gridId | the bag cell for an item, the skill id for a skill, 0 for an empty slot |
 
-**Original client.** The packet goes with the world id of the human, also on a boat
+**Original client.** The packet goes with the world id of the human, also on a ship
 (`CS_BeginAction(g_stUIBoat.GetHuman(), ...)`). Senders in `UIEquipForm.cpp`:
 
 - `FastChange` (`:750-771`): a drop on a slot. A slot to slot drag sends the target, then the source.
@@ -1431,7 +1431,7 @@ grid id in its struct, commented out in the writer.
   `SetHotbarSlotCommand(worldId, index, HotbarSlot(type, gridId))` and writes a `ShortcutRequest`. The command
   refuses an index outside 0-35. The packet id comes from the same counter as MOVE.
 - `Hotbar` (`src/Top.Client/Features/Hotbars/Hotbar.cs`) sends it with the world id of the player
-  character (also on a boat): a skill dropped on a slot (type from `category`: `fight` 2, `landLife` and `seaLife` 3,
+  character (also on a ship): a skill dropped on a slot (type from `category`: `fight` 2, `landLife` and `seaLife` 3,
   `sail` 4), a slot to slot drag (target first, then source; a drag onto an empty slot sends the empty source), a
   slot dragged out to the world (type 0), and at each EnterMap a skill slot whose skill is not in the skill bag
   (type 0). The `HotbarView` HUD component calls it.
@@ -1470,7 +1470,7 @@ index 3.
 **Gaps:**
 
 - The slot packet while the character sails was not run live.
-- SYSTEM and TO_NPC also come when a script takes items (a quest hand-in, `TakeItem`) and when goods go into a boat
+- SYSTEM and TO_NPC also come when a script takes items (a quest hand-in, `TakeItem`) and when goods go into a ship
   (`PackBag`, `Character.cpp:6486`). A stack that leaves the bag in these ways moves its slots to the next stack, as a
   use does.
 
@@ -1557,16 +1557,16 @@ Captured on 2026-09-29 from the local stack as `T1`, pinned in `ServerConnection
 **Payload:** `u32 entityId`, the world id of the event entity character.
 
 **Original client.** An event entity is a character with an [EntityEvent](view.md#entityevent): a dock (row 2 of
-`objevent.txt`, "Docked", for boats only), a survey event (row 3) or a resource. A click walks to it, and
+`objevent.txt`, "Docked", for ships only), a survey event (row 3) or a resource. A click walks to it, and
 `CEventState::_Start` sends when the character is within 200 cm (`STNpcTalk.cpp:114-129`).
 
 **Server:** `CharacterPrl.cpp:612-624`. No reply when the entity is not within 10 m of the controlled character
 (`SubMap::FindCharacter`, `SubMap.cpp:959-972`) or is not an event entity. Else `CEventEntity::MsgProc` runs. For a
 dock, `CBerthEntity::MsgProc` (`EventEntity.cpp:240-245`) calls `CCharacter::BoatBerth` (`Character.cpp:5676-5705`):
 `SkillOutBoat` puts the player's character on land at the dock position (`FightAble.cpp:1669-1728`) and `SkillPushBoat` takes the
-boat off the map. The client gets, in this order: EndSee 505 for the characters that leave view, a switch BeginSee
+ship off the map. The client gets, in this order: EndSee 505 for the characters that leave view, a switch BeginSee
 504 of the player's character, a CHANGE_CHA NotiAction with its id, the skill bag 510, a PK_CTRL NotiAction and a switch
-EndSee 505 of the boat.
+EndSee 505 of the ship.
 
 **Our client:**
 

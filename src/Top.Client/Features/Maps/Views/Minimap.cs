@@ -114,15 +114,15 @@ public partial class Minimap : Control
         _view.Centre = player.Position;
         _imageSource.Keep(_view.FindImages(ImageMargin));
 
-        Markers.ShowMarkers(_view.PlaceMarkers(player, characters, walkTarget));
+        Markers.SetMarkers(_view.PlaceMarkers(player, characters, walkTarget));
         Images.QueueRedraw();
         Markers.Offset = _view.SubpixelOffset;
 
-        ShowPlace(player.Position);
-        ShowCoordinates(player.Position);
+        SetPlace(player.Position);
+        SetCoordinates(player.Position);
     }
 
-    private void ShowPlace(Vector2 mapPoint)
+    private void SetPlace(Vector2 mapPoint)
     {
         var tile = new Vector2I((int)Math.Floor(mapPoint.X), (int)Math.Floor(mapPoint.Y));
 
@@ -133,7 +133,7 @@ public partial class Minimap : Control
         }
     }
 
-    private void ShowCoordinates(Vector2 mapPoint)
+    private void SetCoordinates(Vector2 mapPoint)
     {
         var coordinates = new Vector2I(Mathf.RoundToInt(mapPoint.X), Mathf.RoundToInt(mapPoint.Y));
 

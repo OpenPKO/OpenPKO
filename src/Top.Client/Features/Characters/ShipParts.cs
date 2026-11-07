@@ -10,26 +10,26 @@ public static class ShipParts
 {
     public static string?[] Select(ShipLook look, ShipTable shipTable, ShipPartTable shipPartTable)
     {
-        var parts = new string?[BoatSlots.Count];
+        var parts = new string?[ShipSlots.Count];
 
         if (shipTable.TryGetById(look.ShipId, out var ship))
         {
-            parts[(int)BoatSlot.Hull] = FindPath(ship.HullPartId, shipPartTable);
+            parts[(int)ShipSlot.Hull] = FindPath(ship.HullPartId, shipPartTable);
         }
         else
         {
-            Log.Warning($"ship {look.ShipId} is not in the ship table, the boat shows no hull");
+            Log.Warning($"ship {look.ShipId} is not in the ship table, the ship shows no hull");
         }
 
-        parts[(int)BoatSlot.Bow] = FindPath(look.BowId, shipPartTable);
+        parts[(int)ShipSlot.Bow] = FindPath(look.BowId, shipPartTable);
 
         if (shipPartTable.TryGetById(look.EngineId, out var engine))
         {
-            parts[(int)BoatSlot.Engine] = engine.ModelPath;
+            parts[(int)ShipSlot.Engine] = engine.ModelPath;
 
-            for (var propeller = 0; propeller < Math.Min(engine.PropellerPartIds.Length, BoatSlots.PropellerCount); propeller++)
+            for (var propeller = 0; propeller < Math.Min(engine.PropellerPartIds.Length, ShipSlots.PropellerCount); propeller++)
             {
-                parts[(int)BoatSlot.Propeller1 + propeller] = FindPath(engine.PropellerPartIds[propeller], shipPartTable);
+                parts[(int)ShipSlot.Propeller1 + propeller] = FindPath(engine.PropellerPartIds[propeller], shipPartTable);
             }
         }
 

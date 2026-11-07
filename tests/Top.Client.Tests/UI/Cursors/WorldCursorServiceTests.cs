@@ -17,7 +17,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void A_shown_cursor_applies_when_no_control_is_under_the_mouse()
         {
-            _service.Show(WorldCursor.Attack);
+            _service.SetCursor(WorldCursor.Attack);
 
             Assert.That(_service.Resolve(null, isWaiting: false), Is.SameAs(CursorKey.Attack));
         }
@@ -25,7 +25,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void A_shown_cursor_clears_after_the_frame()
         {
-            _service.Show(WorldCursor.Attack);
+            _service.SetCursor(WorldCursor.Attack);
             _service.EndFrame();
 
             Assert.That(_service.Resolve(null, isWaiting: false), Is.SameAs(CursorKey.Normal));
@@ -34,7 +34,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void A_shown_cursor_does_not_apply_over_a_control()
         {
-            _service.Show(WorldCursor.Attack);
+            _service.SetCursor(WorldCursor.Attack);
 
             Assert.That(_service.Resolve(Input.CursorShape.Arrow, isWaiting: false), Is.SameAs(CursorKey.Normal));
         }
@@ -60,7 +60,7 @@ namespace Top.Client.Tests.UI.Cursors
         public void A_held_cursor_wins_over_a_shown_cursor()
         {
             _service.Hold(WorldCursor.Camera);
-            _service.Show(WorldCursor.Attack);
+            _service.SetCursor(WorldCursor.Attack);
 
             Assert.That(_service.Resolve(null, isWaiting: false), Is.SameAs(CursorKey.Camera));
         }
@@ -68,7 +68,7 @@ namespace Top.Client.Tests.UI.Cursors
         [Test]
         public void Wait_wins_over_a_shown_cursor()
         {
-            _service.Show(WorldCursor.Attack);
+            _service.SetCursor(WorldCursor.Attack);
 
             Assert.That(_service.Resolve(null, isWaiting: true), Is.SameAs(CursorKey.Wait));
         }
@@ -90,7 +90,7 @@ namespace Top.Client.Tests.UI.Cursors
         [TestCase(WorldCursor.Active, "active")]
         public void Each_world_cursor_shows_its_key(WorldCursor cursor, string expectedKey)
         {
-            _service.Show(cursor);
+            _service.SetCursor(cursor);
 
             Assert.That(_service.Resolve(null, isWaiting: false)?.Name, Is.EqualTo(expectedKey));
         }

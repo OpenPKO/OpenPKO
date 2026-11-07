@@ -18,7 +18,7 @@ public class QuestTextTests
         var loaded = TestTheme.LoadedNavy;
         var text = AddText();
 
-        text.ShowParts(MarkupParser.Parse("Feeling unwell?"));
+        text.SetParts(MarkupParser.Parse("Feeling unwell?"));
 
         AssertThat(text.GetParsedText()).IsEqual("Feeling unwell?");
         AssertThat(text.GetThemeColor("default_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
@@ -30,7 +30,7 @@ public class QuestTextTests
         var loaded = TestTheme.LoadedNavy;
         var text = AddText();
 
-        text.ShowParts(MarkupParser.Parse("<bAnne><pBank><yBottles><rWolves><gMaybe>"));
+        text.SetParts(MarkupParser.Parse("<bAnne><pBank><yBottles><rWolves><gMaybe>"));
 
         AssertThat(text.GetParsedText()).IsEqual("AnneBankBottlesWolvesMaybe");
         AssertThat(text.Text).IsEqual(Bold(loaded, ThemeRegistry.TextMarkupNpc, "Anne")
@@ -45,7 +45,7 @@ public class QuestTextTests
     {
         var text = AddText();
 
-        text.ShowParts(MarkupParser.Parse("<t>Kill them.<n><t>I will reward you."));
+        text.SetParts(MarkupParser.Parse("<t>Kill them.<n><t>I will reward you."));
 
         AssertThat(text.GetParsedText()).IsEqual("    Kill them.\n    I will reward you.");
     }
@@ -56,7 +56,7 @@ public class QuestTextTests
         var loaded = TestTheme.LoadedNavy;
         var text = AddText();
 
-        text.ShowParts(MarkupParser.Parse("See <j(2223, 2785)>."));
+        text.SetParts(MarkupParser.Parse("See <j(2223, 2785)>."));
 
         AssertThat(text.GetParsedText()).IsEqual("See (2223, 2785).");
         AssertThat(text.Text).IsEqual(
@@ -70,7 +70,7 @@ public class QuestTextTests
         var text = AddText();
         var clicked = -1;
         text.LinkClicked += partIndex => clicked = partIndex;
-        text.ShowParts(MarkupParser.Parse("See <j(2223, 2785)>."));
+        text.SetParts(MarkupParser.Parse("See <j(2223, 2785)>."));
 
         text.EmitSignal(RichTextLabel.SignalName.MetaClicked, "1");
 
@@ -82,7 +82,7 @@ public class QuestTextTests
     {
         var text = AddText();
 
-        text.ShowParts(MarkupParser.Parse("[b]Ahoy[/b]"));
+        text.SetParts(MarkupParser.Parse("[b]Ahoy[/b]"));
 
         AssertThat(text.GetParsedText()).IsEqual("[b]Ahoy[/b]");
     }

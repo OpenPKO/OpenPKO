@@ -195,7 +195,7 @@ public partial class MonsterInfoWindow : WindowFrame
 
             cell.Setup(_textures);
             cell.ShowItem(item, 0, false);
-            cell.ShowMark(null, _itemTooltipMapper.GemColorOf(item));
+            cell.SetMark(null, _itemTooltipMapper.GemColorOf(item));
             cell.MouseEntered += () => ShowTooltip(item, cell);
             cell.MouseExited += Tooltip.Hide;
         }

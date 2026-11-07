@@ -78,7 +78,7 @@ public partial class LoadingScreen : Panel
 
         var eased = _progress + ((_stageEnd - _progress) * (1 - Math.Exp(-EaseRate * delta)));
 
-        ShowProgress(Math.Max(_progress, Math.Min(eased, _stageEnd - StageEndGap)));
+        SetProgress(Math.Max(_progress, Math.Min(eased, _stageEnd - StageEndGap)));
     }
 
     public new void Show()
@@ -89,7 +89,7 @@ public partial class LoadingScreen : Panel
 
         Percent.Show();
 
-        ShowStage(StageShares[0].Stage);
+        SetStage(StageShares[0].Stage);
     }
 
     public void Return()
@@ -100,7 +100,7 @@ public partial class LoadingScreen : Panel
         Percent.Hide();
     }
 
-    public void ShowStage(MapLoadStage stage)
+    public void SetStage(MapLoadStage stage)
     {
         var stageEnd = 0.0;
 
@@ -142,7 +142,7 @@ public partial class LoadingScreen : Panel
     {
         _isRunning = false;
 
-        ShowProgress(FullProgress);
+        SetProgress(FullProgress);
 
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 0f, FadeSeconds);
@@ -193,11 +193,11 @@ public partial class LoadingScreen : Panel
         Bar.ThemeTypeVariation = LoadingScreenStyle.Bar;
         Diamond.IsPulsing = true;
 
-        ShowProgress(0);
+        SetProgress(0);
         base.Show();
     }
 
-    private void ShowProgress(double progress)
+    private void SetProgress(double progress)
     {
         _progress = progress;
 

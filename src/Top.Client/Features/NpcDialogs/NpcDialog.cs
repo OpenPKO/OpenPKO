@@ -86,7 +86,7 @@ public partial class NpcDialog
         return Vector2.Distance(playerPosition, npcPosition) <= DialogRange;
     }
 
-    public void ShowPage(NpcDialogPageShownEvent shown, string npcFullName)
+    public void SetPage(NpcDialogPageShownEvent shown, string npcFullName)
     {
         var name = NpcFullName.Parse(npcFullName);
 
@@ -128,7 +128,7 @@ public partial class NpcDialog
             IsDialogChanged: true);
     }
 
-    public bool ShowQuestPage(QuestPageShownEvent shown)
+    public bool SetQuestPage(QuestPageShownEvent shown)
     {
         if (!IsOpen || shown.NpcId != NpcId)
         {

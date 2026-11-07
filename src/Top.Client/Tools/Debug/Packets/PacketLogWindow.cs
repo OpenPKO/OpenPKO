@@ -63,7 +63,7 @@ public partial class PacketLogWindow : DebugWindow
 
         _packets = _log.Snapshot();
 
-        ShowRows();
+        SetRows();
     }
 
     private void Build()
@@ -72,9 +72,9 @@ public partial class PacketLogWindow : DebugWindow
         Title = "Packet log";
 
         _opcodeFilter.CustomMinimumSize = new Vector2(FilterWidth, 0f);
-        _opcodeFilter.TextChanged += _ => ShowRows();
-        _showsIncoming.Toggled += _ => ShowRows();
-        _showsOutgoing.Toggled += _ => ShowRows();
+        _opcodeFilter.TextChanged += _ => SetRows();
+        _showsIncoming.Toggled += _ => SetRows();
+        _showsOutgoing.Toggled += _ => SetRows();
         _clear.Pressed += Clear;
 
         var controls = new HBoxContainer();
@@ -86,7 +86,7 @@ public partial class PacketLogWindow : DebugWindow
         controls.AddChild(_clear);
 
         _list.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        _list.SelectionChanged += ShowDetails;
+        _list.SelectionChanged += SetDetails;
 
         _details.CustomMinimumSize = new Vector2(0f, DetailsHeight);
         _details.GetVScrollBar().CustomMinimumSize = new Vector2(ScrollBarWidth, 0f);
@@ -106,7 +106,7 @@ public partial class PacketLogWindow : DebugWindow
         AddContent(layout);
     }
 
-    private void ShowRows()
+    private void SetRows()
     {
         var filter = _opcodeFilter.Text.Trim();
 
@@ -127,7 +127,7 @@ public partial class PacketLogWindow : DebugWindow
         _list.SetRows(_rows);
     }
 
-    private void ShowDetails()
+    private void SetDetails()
     {
         _details.Text = _list.Selected == null ? string.Empty : PacketText.Details(_list.Selected);
     }
@@ -139,6 +139,6 @@ public partial class PacketLogWindow : DebugWindow
 
         _list.Select(null);
 
-        ShowRows();
+        SetRows();
     }
 }

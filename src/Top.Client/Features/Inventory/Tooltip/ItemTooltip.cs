@@ -107,7 +107,7 @@ public partial class ItemTooltip : PanelContainer
 
         EquippedChip.Hide();
         NameLabel.Text = _localizer.Text(BlockedSlotName);
-        ShowNameStyle(ItemTooltipStyle.Name, Colors.White);
+        SetNameStyle(ItemTooltipStyle.Name, Colors.White);
         LevelChip.Hide();
         ShowTypeLine(_localizer.Text(BlockedSlotTypeLine));
         AddText(_localizer.Text(BlockedSlotText));
@@ -119,7 +119,7 @@ public partial class ItemTooltip : PanelContainer
         ClearSections();
 
         NameLabel.Text = description.Name;
-        ShowNameStyle(NameVariationOf(description), description.GemColor ?? Colors.White);
+        SetNameStyle(NameVariationOf(description), description.GemColor ?? Colors.White);
         LevelChip.Visible = description.Level != null;
         LevelLabel.Text = _localizer.Text("inventory.tooltip.level",
             new Dictionary<string, object> { ["level"] = description.Level ?? 0 });
@@ -152,7 +152,7 @@ public partial class ItemTooltip : PanelContainer
         Show();
     }
 
-    private void ShowNameStyle(StringName variation, Color contentColor)
+    private void SetNameStyle(StringName variation, Color contentColor)
     {
         NameLabel.ThemeTypeVariation = variation;
         NameLabel.SelfModulate = contentColor;

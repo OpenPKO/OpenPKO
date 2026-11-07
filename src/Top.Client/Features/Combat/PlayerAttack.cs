@@ -124,12 +124,12 @@ public partial class PlayerAttack : Node
     public bool CanAttack([NotNullWhen(true)] Character? character)
     {
         return character is { State.ControlType: CharacterControlType.Monster, IsDead: false }
-               && _predictedMotion?.Character is { IsBoat: false, IsDead: false };
+               && _predictedMotion?.Character is { IsShip: false, IsDead: false };
     }
 
     public bool CanTarget([NotNullWhen(true)] Character? character)
     {
-        return character != null && _predictedMotion?.Character is { IsBoat: false, IsDead: false } caster
+        return character != null && _predictedMotion?.Character is { IsShip: false, IsDead: false } caster
                                  && ArmedSkill.CanCastOn(caster.State, character.State);
     }
 
@@ -172,7 +172,7 @@ public partial class PlayerAttack : Node
 
     public void UseSkill(int skillId)
     {
-        if (_predictedMotion?.Character is not { IsBoat: false, IsDead: false } caster
+        if (_predictedMotion?.Character is not { IsShip: false, IsDead: false } caster
             || !_skillTable.TryGetById(skillId, out var skill) || skill.Type == SkillType.Passive
             || !Report(_castCheck.CheckUse(skill, caster.State)))
         {
@@ -192,12 +192,12 @@ public partial class PlayerAttack : Node
     public void UseSkillItem(int skillId)
     {
         if (_predictedMotion?.Character is not { IsDead: false } caster
-            || !_skillTable.TryGetById(skillId, out var skill) || !Report(CastCheck.CheckForm(skill, caster.IsBoat)))
+            || !_skillTable.TryGetById(skillId, out var skill) || !Report(CastCheck.CheckForm(skill, caster.IsShip)))
         {
             return;
         }
 
-        // TODO: boat combat casts the boat skill of a skill item on a boat.
+        // TODO: ship combat casts the ship skill of a skill item on a ship.
         UseSkill(skillId);
     }
 
@@ -225,7 +225,7 @@ public partial class PlayerAttack : Node
 
     public void Cast(SkillEntry skill, Vector2 groundPoint, bool repeats = false)
     {
-        if (_predictedMotion?.Character is not { IsBoat: false, IsDead: false } caster)
+        if (_predictedMotion?.Character is not { IsShip: false, IsDead: false } caster)
         {
             return;
         }
@@ -383,7 +383,7 @@ public partial class PlayerAttack : Node
 
     private bool CanRepeatCast(SkillEntry skill, Character target)
     {
-        if (_predictedMotion is not { Character: { IsBoat: false, IsDead: false } caster } predictedMotion)
+        if (_predictedMotion is not { Character: { IsShip: false, IsDead: false } caster } predictedMotion)
         {
             return false;
         }

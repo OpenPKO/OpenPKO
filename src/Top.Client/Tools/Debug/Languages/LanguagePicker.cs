@@ -32,7 +32,7 @@ public partial class LanguagePicker : OptionButton
             AddItem(id);
         }
 
-        ShowCurrentLanguage();
+        SelectCurrentLanguage();
     }
 
     private void Choose(long index)
@@ -42,10 +42,10 @@ public partial class LanguagePicker : OptionButton
         _localizer.Select(id);
         _settings.ChangeLanguage(id);
 
-        ShowCurrentLanguage();
+        SelectCurrentLanguage();
     }
 
-    private void ShowCurrentLanguage()
+    private void SelectCurrentLanguage()
     {
         Selected = _languageIds.FindIndex(id => string.Equals(id, _localizer.LanguageId, StringComparison.OrdinalIgnoreCase));
     }

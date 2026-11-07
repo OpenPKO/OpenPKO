@@ -15,7 +15,7 @@ public partial class NameplateLevelCircle : Control
 
     private string _levelText = string.Empty;
 
-    public void ShowAt(Vector2 centre, bool isLeader)
+    public void SetCentre(Vector2 centre, bool isLeader)
     {
         if (centre == _centre && isLeader == _isLeader)
         {
@@ -28,7 +28,7 @@ public partial class NameplateLevelCircle : Control
         QueueRedraw();
     }
 
-    public void ShowLevel(int level)
+    public void SetLevel(int level)
     {
         if (level == _level)
         {

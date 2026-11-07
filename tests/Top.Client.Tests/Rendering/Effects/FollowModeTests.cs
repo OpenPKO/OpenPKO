@@ -281,13 +281,13 @@ public class FollowModeTests
     [Test]
     public void A_following_effect_on_an_object_that_binds_its_following_effects_turns_with_the_body()
     {
-        var boat = new FakeCharacter { Body = _character.Body, BindsFollowingEffects = true };
+        var ship = new FakeCharacter { Body = _character.Body, BindsFollowingEffects = true };
 
-        _manager.Start(Glowing(), boat, FollowMode.Follow, HandDummy, loops: true);
+        _manager.Start(Glowing(), ship, FollowMode.Follow, HandDummy, loops: true);
         _manager.Step(0.1f);
 
-        AssertNear(Instances().Single().Origin, boat.Body.Origin + Offset);
-        AssertBasis(Instances().Single(), boat.Body.Basis.Scaled(Vector3.One * ParticleSize));
+        AssertNear(Instances().Single().Origin, ship.Body.Origin + Offset);
+        AssertBasis(Instances().Single(), ship.Body.Basis.Scaled(Vector3.One * ParticleSize));
     }
 
     [Test]

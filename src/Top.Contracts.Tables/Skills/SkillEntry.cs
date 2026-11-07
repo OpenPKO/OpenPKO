@@ -14,8 +14,8 @@ namespace Top.Contracts.Tables.Skills
         [JsonProperty("requiredJobIds")] public int[] RequiredJobIds = new int[0];
         [JsonProperty("requiredSkills")] public Dictionary<int, int> RequiredSkills = new Dictionary<int, int>();
         [JsonProperty("requiredEquipment")] public EquipmentMatch[][] RequiredEquipment = new EquipmentMatch[0][];
-        [JsonProperty("requiredBoatPartIds")] public int[] RequiredBoatPartIds = new int[0];
-        [JsonProperty("isBoatSkill")] public bool IsBoatSkill;
+        [JsonProperty("requiredShipPartIds")] public int[] RequiredShipPartIds = new int[0];
+        [JsonProperty("isShipSkill")] public bool IsShipSkill;
         [JsonProperty("maxLevel")] public int MaxLevel;
         [JsonProperty("skillPointCost")] public int SkillPointCost;
         [JsonProperty("isPlayerUpgradable")] public bool IsPlayerUpgradable;

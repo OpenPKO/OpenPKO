@@ -172,8 +172,8 @@ namespace Top.Conversion.Tests.Pipeline
                 + "\"hint\":{\"description\":\"Blasts the target\",\"effect\":\"Fire damage\",\"cost\":\"Uses SP\"},"
                 + "\"category\":\"fight\",\"type\":\"active\",\"isHelpful\":false,\"requiredJobIds\":[4,12],"
                 + "\"requiredSkills\":{\"66\":2},\"requiredEquipment\":[[{\"slot\":9,\"typeId\":1},"
-                + "{\"slot\":9,\"typeId\":2}],[{\"slot\":5,\"typeId\":29}]],\"requiredBoatPartIds\":[],"
-                + "\"isBoatSkill\":false,\"maxLevel\":10,"
+                + "{\"slot\":9,\"typeId\":2}],[{\"slot\":5,\"typeId\":29}]],\"requiredShipPartIds\":[],"
+                + "\"isShipSkill\":false,\"maxLevel\":10,"
                 + "\"skillPointCost\":1,\"isPlayerUpgradable\":true,\"showsAsUsable\":false,"
                 + "\"enableScript\":\"Skill_Ssd_On\","
                 + "\"disableScript\":\"Skill_Ssd_Off\",\"target\":{\"type\":\"enemy\",\"terrain\":\"land\","
@@ -298,11 +298,11 @@ namespace Top.Conversion.Tests.Pipeline
                     new[] { new Match(6, null, 1031) },
                     new[] { new Match(2, 22, null), new Match(2, 27, null) },
                 }));
-            Assert.That(skills[2].RequiredBoatPartIds, Is.Empty);
+            Assert.That(skills[2].RequiredShipPartIds, Is.Empty);
         }
 
         [Test]
-        public void A_sea_life_skill_requires_the_boat_parts_of_its_left_hand_column_and_no_equipment()
+        public void A_sea_life_skill_requires_the_ship_parts_of_its_left_hand_column_and_no_equipment()
         {
             var salvage = Skill(232);
             salvage.FightType = SkillFightType.SeaLife;
@@ -311,7 +311,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entry = EmittedSkill(salvage);
 
-            Assert.That(entry.RequiredBoatPartIds, Is.EqualTo(new[] { 74 }));
+            Assert.That(entry.RequiredShipPartIds, Is.EqualTo(new[] { 74 }));
             Assert.That(entry.RequiredEquipment, Is.Empty, "the server reads no other column for a sea life skill");
         }
 
@@ -427,7 +427,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void The_flag_columns_set_the_boat_upgrade_repeat_and_operation_fields()
+        public void The_flag_columns_set_the_ship_upgrade_repeat_and_operation_fields()
         {
             var skill = Skill(40);
             skill.SourceType = SkillSourceType.Boat;
@@ -438,7 +438,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             var entry = EmittedSkill(skill);
 
-            Assert.That(entry.IsBoatSkill, Is.True);
+            Assert.That(entry.IsShipSkill, Is.True);
             Assert.That(entry.IsPlayerUpgradable, Is.False);
             Assert.That(entry.Cast.Repeats, Is.True);
             Assert.That(entry.Cast.Operations, Is.EqualTo(new[] { 1, 2 }));

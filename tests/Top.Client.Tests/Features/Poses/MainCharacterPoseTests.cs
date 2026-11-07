@@ -102,7 +102,7 @@ public class MainCharacterPoseTests
     [Test]
     public void Toggle_rest_of_a_standing_player_on_foot_sends_the_sit_at_the_angle_of_the_player()
     {
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
 
         Assert.That(step.Rest?.WorldId, Is.EqualTo(PlayerId));
         Assert.That(step.Rest?.Angle, Is.EqualTo(Angle));
@@ -114,7 +114,7 @@ public class MainCharacterPoseTests
     {
         StartRest();
 
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
 
         Assert.That(step.Rest?.WorldId, Is.EqualTo(PlayerId));
         Assert.That(step.Rest?.Angle, Is.EqualTo(Angle));
@@ -125,9 +125,9 @@ public class MainCharacterPoseTests
     public void Toggle_rest_after_the_stand_sends_the_sit_again()
     {
         StartRest();
-        _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
 
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
 
         Assert.That(step.Rest?.IsResting, Is.True);
     }
@@ -135,10 +135,10 @@ public class MainCharacterPoseTests
     [TestCase(true, false, true)]
     [TestCase(false, true, true)]
     [TestCase(false, false, false)]
-    public void Toggle_rest_on_a_boat_while_moving_or_while_the_player_cannot_move_does_nothing(bool isOnBoat,
+    public void Toggle_rest_on_a_ship_while_moving_or_while_the_player_cannot_move_does_nothing(bool isOnShip,
         bool isMoving, bool canMove)
     {
-        var step = _pose.ToggleRest(Angle, isOnBoat, isMoving, canMove);
+        var step = _pose.ToggleRest(Angle, isOnShip, isMoving, canMove);
 
         Assert.That(step, Is.EqualTo(MainCharacterPoseStep.None));
         Assert.That(_pose.StandUp(Angle), Is.EqualTo(MainCharacterPoseStep.None));
@@ -149,7 +149,7 @@ public class MainCharacterPoseTests
     {
         StartRest();
 
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: false);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: false);
 
         Assert.That(step, Is.EqualTo(MainCharacterPoseStep.None));
         Assert.That(_pose.StandUp(Angle).Rest?.IsResting, Is.False);
@@ -182,7 +182,7 @@ public class MainCharacterPoseTests
         StartRest();
         _pose.StandUp(Angle);
 
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
 
         Assert.That(step.Rest?.IsResting, Is.True);
     }
@@ -190,8 +190,8 @@ public class MainCharacterPoseTests
     [Test]
     public void Take_posture_walks_to_the_stand_off_point_at_body_radius_along_the_object_angle()
     {
-        var bench = _pose.TakePosture(Bench, BodyRadius, isOnBoat: false, isAnchorTaken: false);
-        var wall = new MainCharacterPose(PlayerId, _time).TakePosture(Wall, BodyRadius, isOnBoat: false,
+        var bench = _pose.TakePosture(Bench, BodyRadius, isOnShip: false, isAnchorTaken: false);
+        var wall = new MainCharacterPose(PlayerId, _time).TakePosture(Wall, BodyRadius, isOnShip: false,
             isAnchorTaken: false);
 
         AssertClose(bench.WalkTarget, BenchStandOff);
@@ -202,10 +202,10 @@ public class MainCharacterPoseTests
 
     [TestCase(true, false)]
     [TestCase(false, true)]
-    public void Take_posture_on_a_boat_or_on_an_anchor_that_another_character_stands_on_does_nothing(bool isOnBoat,
+    public void Take_posture_on_a_ship_or_on_an_anchor_that_another_character_stands_on_does_nothing(bool isOnShip,
         bool isAnchorTaken)
     {
-        var step = _pose.TakePosture(Bench, BodyRadius, isOnBoat, isAnchorTaken);
+        var step = _pose.TakePosture(Bench, BodyRadius, isOnShip, isAnchorTaken);
 
         Assert.That(step, Is.EqualTo(MainCharacterPoseStep.None));
         Assert.That(_pose.Update(BenchStandOff, isMoving: false), Is.EqualTo(MainCharacterPoseStep.None));
@@ -265,7 +265,7 @@ public class MainCharacterPoseTests
     {
         SitOnBench();
 
-        var step = _pose.TakePosture(Bench, BodyRadius, isOnBoat: false, isAnchorTaken: false);
+        var step = _pose.TakePosture(Bench, BodyRadius, isOnShip: false, isAnchorTaken: false);
 
         Assert.That(step, Is.EqualTo(MainCharacterPoseStep.None));
         AssertClose(_pose.StandUp(Angle).ReturnPoint, BenchStandOff);
@@ -276,7 +276,7 @@ public class MainCharacterPoseTests
     {
         SitOnBench();
 
-        var step = _pose.TakePosture(Wall, BodyRadius, isOnBoat: false, isAnchorTaken: false);
+        var step = _pose.TakePosture(Wall, BodyRadius, isOnShip: false, isAnchorTaken: false);
         var arrived = _pose.Update(WallStandOff, isMoving: false);
 
         AssertClose(step.ReturnPoint, BenchStandOff);
@@ -289,7 +289,7 @@ public class MainCharacterPoseTests
     {
         SitOnBench();
 
-        var step = _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        var step = _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
         var walking = _pose.Update(new Vector2(10.2f, 20f), isMoving: true);
         var returned = _pose.Update(BenchStandOff, isMoving: false);
 
@@ -306,7 +306,7 @@ public class MainCharacterPoseTests
     {
         StartRest();
 
-        var step = _pose.TakePosture(Bench, BodyRadius, isOnBoat: false, isAnchorTaken: false);
+        var step = _pose.TakePosture(Bench, BodyRadius, isOnShip: false, isAnchorTaken: false);
 
         Assert.That(step.Rest?.IsResting, Is.False);
         AssertClose(step.WalkTarget, BenchStandOff);
@@ -320,7 +320,7 @@ public class MainCharacterPoseTests
 
     private void WalkToBench()
     {
-        _pose.TakePosture(Bench, BodyRadius, isOnBoat: false, isAnchorTaken: false);
+        _pose.TakePosture(Bench, BodyRadius, isOnShip: false, isAnchorTaken: false);
     }
 
     private void SitOnBench()
@@ -331,6 +331,6 @@ public class MainCharacterPoseTests
 
     private void StartRest()
     {
-        _pose.ToggleRest(Angle, isOnBoat: false, isMoving: false, canMove: true);
+        _pose.ToggleRest(Angle, isOnShip: false, isMoving: false, canMove: true);
     }
 }

@@ -12,7 +12,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// <summary>
     /// Maps the action sets characterinfo rows play to rig entries, one for
     /// each rig id. A player rig has the skeleton of its model and plays the
-    /// clips of its <see cref="RigClipSet"/>, a file each. A creature, a boat
+    /// clips of its <see cref="RigClipSet"/>, a file each. A creature, a ship
     /// or a tower rig has no skeleton and no stances, and its clips name no
     /// file, as they are in the glb that drives the body.
     /// </summary>

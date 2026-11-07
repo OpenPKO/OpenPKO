@@ -15,7 +15,7 @@ public partial class IconCaptionButton : CaptionButton
         set => ThemeTypeVariation = value ? IconCaptionButtonStyle.ToggledButton : IconCaptionButtonStyle.Button;
     }
 
-    public void Show(Localizer localizer, string icon, string captionKey)
+    public void SetCaption(Localizer localizer, string icon, string captionKey)
     {
         IconLabel.Text = icon;
         localizer.Bind(Caption, Label.PropertyName.Text, captionKey);

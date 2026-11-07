@@ -230,7 +230,7 @@ public class MapViewModelTests
 
     [TestCase(CharacterControlType.Monster, MapMarkerKind.Monster)]
     [TestCase(CharacterControlType.MonsterTree, MapMarkerKind.Resource)]
-    [TestCase(CharacterControlType.MonsterDeadBoat, MapMarkerKind.Resource)]
+    [TestCase(CharacterControlType.MonsterDeadShip, MapMarkerKind.Resource)]
     [TestCase(CharacterControlType.PlayerPet, MapMarkerKind.Pet)]
     [TestCase(CharacterControlType.Player, MapMarkerKind.OtherPlayer)]
     public void A_character_shows_the_dot_of_its_control_type(CharacterControlType controlType, MapMarkerKind kind)

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
@@ -16,9 +17,9 @@ using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.World;
-using Top.Client.Messages.Boats.Commands;
-using Top.Client.Messages.Boats.Data;
-using Top.Client.Messages.Boats.Events;
+using Top.Client.Messages.Ships.Commands;
+using Top.Client.Messages.Ships.Data;
+using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
@@ -48,21 +49,29 @@ public class WorldSceneTests
 
     private const int BowPartId = 115;
 
+    private const string ShipTypeName = "Phantom Galley";
+
+    private const int LastBowIndex = 3;
+
+    private const int BuildCost = 30000;
+
+    private const int BowPrice = 1000;
+
     private const string StartMapName = "garner";
 
     private const string OtherMapName = "magicsea";
 
     private const string PlayerName = "Sailor";
 
-    private const string BoatName = "Seawind";
+    private const string ShipName = "Seawind";
 
     private const uint StartPlayerId = 1;
 
-    private const uint StartBoatId = 2;
+    private const uint StartShipId = 2;
 
     private const uint OtherMapPlayerId = 11;
 
-    private const uint OtherMapBoatId = 12;
+    private const uint OtherMapShipId = 12;
 
     private const uint AttackerId = 99;
 
@@ -252,66 +261,66 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task Map_entry_on_a_boat_on_the_same_map_keeps_the_boat_as_the_main_character()
+    public async Task Map_entry_on_a_ship_on_the_same_map_keeps_the_ship_as_the_main_character()
     {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var diedCount = 0;
 
-        await SwitchMap(world, EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, SameMapPosition));
+        await SwitchMap(world, EnterOnShip(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
 
         world.PlayerDied += () => diedCount++;
 
-        AssertOnlyBoatInWorld(world, StartBoatId, SameMapPosition);
-        AssertMainCharacterDiesWithTitle(world, StartBoatId, ShipSunkTitle);
+        AssertOnlyShipInWorld(world, StartShipId, SameMapPosition);
+        AssertMainCharacterDiesWithTitle(world, StartShipId, ShipSunkTitle);
 
-        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Combat,
+        _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Combat,
             new ChangedAttributes { Health = 0 }));
 
         AssertThat(diedCount).IsEqual(1);
     }
 
     [TestCase]
-    public async Task Map_entry_on_a_boat_on_a_different_map_makes_the_new_boat_the_main_character()
+    public async Task Map_entry_on_a_ship_on_a_different_map_makes_the_new_ship_the_main_character()
     {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        await SwitchMap(world, EnterOnBoat(OtherMapName, OtherMapPlayerId, OtherMapBoatId, OtherMapPosition));
+        await SwitchMap(world, EnterOnShip(OtherMapName, OtherMapPlayerId, OtherMapShipId, OtherMapPosition));
 
         AssertThat(world.Map.Entry.Name).IsEqual(OtherMapName);
         AssertThat(world.CharacterRegistry.Find(StartPlayerId)).IsNull();
-        AssertThat(world.CharacterRegistry.Find(StartBoatId)).IsNull();
-        AssertOnlyBoatInWorld(world, OtherMapBoatId, OtherMapPosition);
-        AssertMainCharacterDiesWithTitle(world, OtherMapBoatId, ShipSunkTitle);
+        AssertThat(world.CharacterRegistry.Find(StartShipId)).IsNull();
+        AssertOnlyShipInWorld(world, OtherMapShipId, OtherMapPosition);
+        AssertMainCharacterDiesWithTitle(world, OtherMapShipId, ShipSunkTitle);
     }
 
     [TestCase]
-    public async Task Map_entry_that_names_the_player_after_a_boat_makes_the_player_the_main_character()
+    public async Task Map_entry_that_names_the_player_after_a_ship_makes_the_player_the_main_character()
     {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, SameMapPosition));
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
 
         AssertCharactersInWorld(world, StartPlayerId);
-        AssertThat(world.Hud.BoatFrame.Visible).IsFalse();
+        AssertThat(world.Hud.ShipFrame.Visible).IsFalse();
         AssertThat(world.Hud.PlayerFrame.NameLabel.Text).IsEqual(PlayerName);
         AssertMainCharacterDiesWithTitle(world, StartPlayerId, ReviveTitle);
     }
 
     [TestCase]
-    public async Task Attribute_sync_that_sets_the_boat_health_to_zero_sinks_the_boat_and_opens_the_death_window()
+    public async Task Attribute_sync_that_sets_the_ship_health_to_zero_sinks_the_ship_and_opens_the_death_window()
     {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Initial,
+        _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Initial,
             new ChangedAttributes { Health = 0 }));
 
-        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsFalse();
+        AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsFalse();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsFalse();
 
-        _connection.Publish(new CharacterAttributesChangedEvent(StartBoatId, AttributeChangeReason.Regeneration,
+        _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Regeneration,
             new ChangedAttributes { Health = 0 }));
 
-        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsTrue();
+        AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsTrue();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(ShipSunkTitle);
     }
@@ -319,7 +328,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Rest_key_on_foot_sends_the_sit_and_the_rest_key_again_sends_the_stand()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         PressRestKey(world);
 
@@ -335,48 +344,48 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_boat_that_the_server_sends_as_dead_is_alive_when_it_becomes_the_main_character()
+    public async Task A_ship_that_the_server_sends_as_dead_is_alive_when_it_becomes_the_main_character()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
-        var sunkBoat = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartBoatId).Boats[0] with
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var sunkShip = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId).Ships[0] with
         {
             LifeState = CharacterLifeState.Dying
         };
 
-        _connection.Publish(new CharacterAppearedEvent(sunkBoat, SeeType.Switch, null));
-        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartBoatId));
+        _connection.Publish(new CharacterAppearedEvent(sunkShip, SeeType.Switch, null));
+        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartShipId));
         _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
 
-        AssertThat(world.CharacterRegistry.Find(StartBoatId)!.IsDead).IsFalse();
+        AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsFalse();
     }
 
     [TestCase]
     public async Task A_repair_list_selection_sends_the_select_command_and_a_launch_list_selection_sends_the_launch()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Repair,
-            [new DockBoat(BoatName, DockBoatState.Damaged)]));
+            [new DockShip(ShipName, DockShipState.Damaged)]));
         world.Hud.LaunchListWindow.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
         _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Launch,
-            [new DockBoat(BoatName, DockBoatState.Ready)]));
+            [new DockShip(ShipName, DockShipState.Ready)]));
         world.Hud.LaunchListWindow.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
 
-        var select = _connection.Sent.OfType<SelectDockBoatCommand>().Single();
+        var select = _connection.Sent.OfType<SelectDockShipCommand>().Single();
 
         AssertThat(select.NpcId).IsEqual(StrangerId);
         AssertThat(select.ListType).IsEqual(DockListType.Repair);
-        AssertThat(select.BoatIndex).IsEqual(0);
-        AssertThat(_connection.Sent.OfType<LaunchBoatCommand>().Single().BoatIndex).IsEqual(0);
+        AssertThat(select.ShipIndex).IsEqual(0);
+        AssertThat(_connection.Sent.OfType<LaunchShipCommand>().Single().ShipIndex).IsEqual(0);
     }
 
     [TestCase]
     public async Task Cancel_of_a_harbor_list_asks_the_server_for_the_first_page_of_the_npc_dialog()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Supply,
-            [new DockBoat(BoatName, DockBoatState.LowFuel)]));
+            [new DockShip(ShipName, DockShipState.LowFuel)]));
         world.Hud.LaunchListWindow.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
 
         AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>().Single().NpcId).IsEqual(StrangerId);
@@ -384,9 +393,89 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task Rest_key_on_a_boat_sends_nothing()
+    public async Task A_ship_build_start_opens_the_ship_build_window_with_the_ship_of_the_ship()
     {
-        var world = await EnterWorld(EnterOnBoat(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ShipBuildStartedEvent(BuildShipBuild(0, BuildCost)));
+
+        AssertThat(world.Hud.IsShipBuildOpen).IsTrue();
+        AssertThat(world.Hud.ShipBuildWindow.Note).IsEqual(ShipTypeName);
+        AssertThat(world.Hud.ShipBuildWindow.Portrait.Stage.GetChildCount()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task A_part_step_sends_the_part_change_and_the_reply_changes_the_ship_and_the_cost()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.ShipBuildWindow;
+
+        _connection.Publish(new ShipBuildStartedEvent(BuildShipBuild(0, BuildCost)));
+
+        var shipBefore = window.Portrait.Stage.GetChild(0);
+
+        window.Parts.GetChild<ShipBuildPartRow>((int)ShipBuildSlot.Bow).PreviousButton.EmitSignal(BaseButton.SignalName.Pressed);
+        _connection.Publish(new ShipBuildChangedEvent(BuildShipBuild(LastBowIndex, BuildCost + BowPrice)));
+
+        var change = _connection.Sent.OfType<ChangeShipBuildCommand>().Single();
+
+        AssertThat(new[] { change.BowIndex, change.EngineIndex, change.CannonIndex, change.ComponentIndex })
+            .ContainsExactly(-1, 0, 0, 0);
+        AssertThat(ReferenceEquals(window.Portrait.Stage.GetChild(0), shipBefore)).IsFalse();
+        AssertThat(window.Portrait.Stage.GetChildCount()).IsEqual(1);
+        AssertThat(window.CostLabel.Text).IsEqual("31,000");
+        AssertThat(window.CostChangeLabel.Text).IsEqual($"+{BowPrice}");
+    }
+
+    [TestCase]
+    public async Task Cancel_of_the_ship_build_window_closes_it_and_sends_the_cancel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ShipBuildStartedEvent(BuildShipBuild(0, BuildCost)));
+        world.Hud.ShipBuildWindow.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
+        _connection.Publish(new ShipBuildChangedEvent(BuildShipBuild(1, BuildCost)));
+
+        AssertThat(world.Hud.IsShipBuildOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CancelShipBuildCommand>().Count()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task Confirm_of_the_ship_build_window_sends_the_build_and_no_cancel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.ShipBuildWindow;
+
+        _connection.Publish(new ShipBuildStartedEvent(BuildShipBuild(2, BuildCost)));
+        window.NameField.Text = ShipName;
+        window.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var build = _connection.Sent.OfType<BuildShipCommand>().Single();
+
+        AssertThat(build.Name).IsEqual(ShipName);
+        AssertThat(build.BowIndex).IsEqual(2);
+        AssertThat(world.Hud.IsShipBuildOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CancelShipBuildCommand>().Any()).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_main_character_change_closes_the_ship_build_window_and_sends_the_cancel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId).Ships[0];
+
+        _connection.Publish(new ShipBuildStartedEvent(BuildShipBuild(0, BuildCost)));
+        _connection.Publish(new CharacterAppearedEvent(ship, SeeType.Switch, null));
+        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartShipId));
+
+        AssertThat(world.Hud.IsShipBuildOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CancelShipBuildCommand>().Count()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task Rest_key_on_a_ship_sends_nothing()
+    {
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         PressRestKey(world);
 
@@ -396,7 +485,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Rest_notice_of_another_player_seats_and_stands_that_player()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var stranger = world.Player!.State with { WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId };
 
         _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null));
@@ -412,7 +501,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Move_notice_of_another_player_in_rest_stands_that_player_up()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var stranger = world.Player!.State with
         {
             WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, IsResting = true
@@ -428,7 +517,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Posture_notice_of_another_player_puts_that_player_in_the_posture_until_its_next_move()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var stranger = world.Player!.State with { WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId };
         var anchor = StartPosition + new System.Numerics.Vector2(1f, 0f);
         var posture = new CharacterPosture(30, 90, anchor, 50f);
@@ -456,7 +545,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Player_that_comes_into_view_in_a_posture_shows_in_it()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var posture = new CharacterPosture(31, 180, StartPosition + new System.Numerics.Vector2(0f, 1f), 50f);
         var stranger = world.Player!.State with
         {
@@ -473,7 +562,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Click_on_a_live_monster_sends_the_attack_and_swings_until_the_kill_shows_at_a_hit_event()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var banditPosition = StartPosition + new System.Numerics.Vector2(1.5f, 0f);
         var bandit = world.Player!.State with
         {
@@ -556,7 +645,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Click_on_a_far_monster_walks_into_range_swings_and_sends_again_after_the_server_arrive()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var banditPosition = StartPosition + new System.Numerics.Vector2(6f, 0f);
         var bandit = world.Player!.State with
         {
@@ -622,7 +711,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_kill_that_comes_during_the_walk_into_range_shows_at_the_hit_event_of_the_first_swing()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var banditPosition = StartPosition + new System.Numerics.Vector2(6f, 0f);
         var bandit = world.Player!.State with
         {
@@ -685,7 +774,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_monster_attack_on_the_main_character_changes_the_hp_at_the_hit_event_of_the_monster_swing()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = world.Player!.State with
         {
             WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
@@ -738,7 +827,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_kill_by_another_player_after_its_walk_into_range_shows_at_the_hit_event_of_its_swing()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var banditPosition = StartPosition + new System.Numerics.Vector2(0f, 4f);
         var strangerStop = banditPosition + new System.Numerics.Vector2(1.5f, 0f);
         var stranger = world.Player!.State with
@@ -790,7 +879,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_hit_on_a_target_out_of_view_is_ignored_also_when_it_kills_the_main_character()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var health = world.Player!.State.Health;
 
         _connection.Publish(new CharacterHitEvent(StrangerId, StartPlayerId, BareHandSkillId,
@@ -807,7 +896,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task The_nameplate_follows_the_pointer_out_of_a_fight_and_stays_on_the_attacked_monster_in_a_fight()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             StartPosition + new System.Numerics.Vector2(1.5f, 0f));
         var raider = AddMonster(world, RaiderId, RaiderHandle, "Raider",
@@ -845,7 +934,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Boss_panel_shows_the_attacked_boss_before_the_nearest_boss_and_no_regular_monster()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             StartPosition + new System.Numerics.Vector2(-1f, 2f));
         var panel = world.Hud.BossPanel;
@@ -887,7 +976,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Another_player_under_the_pointer_shows_its_nameplate_and_no_boss_panel()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var state = world.Player!.State with
         {
             WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
@@ -917,7 +1006,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Alt_click_on_a_monster_opens_its_info_with_the_server_rates_and_does_not_attack()
     {
-        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, StartPosition));
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             StartPosition + new System.Numerics.Vector2(1.5f, 0f));
         var raider = AddMonster(world, RaiderId, RaiderHandle, "Raider",
@@ -984,7 +1073,7 @@ public class WorldSceneTests
         AssertThat(hotbarView.Size).IsEqual(new Vector2(572, 92));
         AssertThat(bottomGap).IsEqual(22f);
         AssertThat(hotbarView.GetRect().GetCenter().X).IsEqual(world.Hud.Size.X / 2f);
-        AssertThat(hotbarView.GetRect().Position.Y).IsGreaterEqual(world.Hud.BoatFrame.GetRect().End.Y);
+        AssertThat(hotbarView.GetRect().Position.Y).IsGreaterEqual(world.Hud.ShipFrame.GetRect().End.Y);
         AssertThat(hotbarView.MainSlots[11].Size).IsEqual(new Vector2(44, 44));
         AssertThat(hotbarView.SecondSlots[0].GetGlobalRect().End.Y)
             .IsLess(hotbarView.MainSlots[0].GetGlobalRect().Position.Y);
@@ -1173,10 +1262,10 @@ public class WorldSceneTests
     private static MapEnteredEvent EnterWithHotbarSlots(IReadOnlyList<BagSkill> skills,
         IReadOnlyDictionary<int, HotbarSlot> slots, BagSync? bag = null)
     {
-        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId, skills);
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId, skills);
 
         return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, bag ?? entered.Bag,
-            entered.IsBagLocked, entered.Equipment, entered.Boats, entered.MainCharacterId)
+            entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId)
         {
             SkillBag = entered.SkillBag,
             HotbarSlots = Enumerable.Range(0, Hotbar.SlotCount)
@@ -1320,46 +1409,46 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_click_on_the_boat_portrait_asks_for_the_boat_info_and_the_reply_opens_the_ship_info_window()
+    public async Task A_click_on_the_ship_portrait_asks_for_the_ship_info_and_the_reply_opens_the_ship_info_window()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
-        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+        world.Hud.ShipFrame.EmitSignal(ShipFrame.SignalName.InfoRequested);
 
-        AssertThat(_connection.Sent.OfType<RequestBoatInfoCommand>().Count()).IsEqual(1);
+        AssertThat(_connection.Sent.OfType<RequestShipInfoCommand>().Count()).IsEqual(1);
         AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
 
-        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+        _connection.Publish(new ShipInfoReceivedEvent(BuildShipInfo(StartShipId)));
 
         AssertThat(world.Hud.IsShipInfoOpen).IsTrue();
-        AssertThat(world.Hud.ShipInfoWindow.Title).IsEqual(BoatName);
+        AssertThat(world.Hud.ShipInfoWindow.Title).IsEqual(ShipName);
         AssertThat(world.Hud.ShipInfoWindow.CargoCount.Text).IsEqual($"1 / {CargoCapacity}");
     }
 
     [TestCase]
 
-    public async Task A_second_click_on_the_boat_portrait_closes_the_ship_info_window_with_no_request()
+    public async Task A_second_click_on_the_ship_portrait_closes_the_ship_info_window_with_no_request()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
-        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
-        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
-        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
+        world.Hud.ShipFrame.EmitSignal(ShipFrame.SignalName.InfoRequested);
+        _connection.Publish(new ShipInfoReceivedEvent(BuildShipInfo(StartShipId)));
+        world.Hud.ShipFrame.EmitSignal(ShipFrame.SignalName.InfoRequested);
 
         AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
-        AssertThat(_connection.Sent.OfType<RequestBoatInfoCommand>().Count()).IsEqual(1);
+        AssertThat(_connection.Sent.OfType<RequestShipInfoCommand>().Count()).IsEqual(1);
     }
 
     [TestCase]
 
-    public async Task A_boat_info_of_another_boat_does_not_open_the_ship_info_window()
+    public async Task A_ship_info_of_another_ship_does_not_open_the_ship_info_window()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
-        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(OtherMapBoatId)));
+        _connection.Publish(new ShipInfoReceivedEvent(BuildShipInfo(OtherMapShipId)));
 
         AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
     }
@@ -1369,42 +1458,42 @@ public class WorldSceneTests
     public async Task A_change_of_the_main_character_closes_the_ship_info_window()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
-        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
-        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
+        world.Hud.ShipFrame.EmitSignal(ShipFrame.SignalName.InfoRequested);
+        _connection.Publish(new ShipInfoReceivedEvent(BuildShipInfo(StartShipId)));
 
-        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartBoatId, SameMapPosition));
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
 
         AssertThat(world.Hud.IsShipInfoOpen).IsFalse();
     }
 
     [TestCase]
 
-    public async Task A_bag_change_of_the_boat_updates_the_cargo_of_the_open_ship_info_window()
+    public async Task A_bag_change_of_the_ship_updates_the_cargo_of_the_open_ship_info_window()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
-        world.Hud.BoatFrame.EmitSignal(BoatFrame.SignalName.InfoRequested);
-        _connection.Publish(new BoatInfoReceivedEvent(BuildBoatInfo(StartBoatId)));
-        _connection.Publish(new BagChangedEvent(StartBoatId, new BagSync(null, [new BagSlot(2, BuildRum(3))])));
+        world.Hud.ShipFrame.EmitSignal(ShipFrame.SignalName.InfoRequested);
+        _connection.Publish(new ShipInfoReceivedEvent(BuildShipInfo(StartShipId)));
+        _connection.Publish(new BagChangedEvent(StartShipId, new BagSync(null, [new BagSlot(2, BuildRum(3))])));
 
         AssertThat(world.Hud.ShipInfoWindow.CargoCount.Text).IsEqual($"2 / {CargoCapacity}");
     }
 
     [TestCase]
 
-    public async Task A_cargo_move_is_sent_for_the_boat()
+    public async Task A_cargo_move_is_sent_for_the_ship()
 
     {
-        var world = await EnterWorld(EnterOnBoatWithCargo());
+        var world = await EnterWorld(EnterOnShipWithCargo());
 
         world.Hud.EmitSignal(HudScreen.SignalName.CargoItemMoveRequested, 0, 3);
 
         var move = _connection.Sent.OfType<MoveBagItemCommand>().Single();
 
-        AssertThat(move.WorldId).IsEqual(StartBoatId);
+        AssertThat(move.WorldId).IsEqual(StartShipId);
         AssertThat(move.SourceSlot).IsEqual(0);
         AssertThat(move.DestinationSlot).IsEqual(3);
         AssertThat(move.Count).IsEqual(5);
@@ -1413,13 +1502,13 @@ public class WorldSceneTests
     [TestCase]
     public async Task The_skill_bag_takes_the_skill_bag_changes_of_the_player_only_and_empties_at_a_character_change()
     {
-        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(BareHandSkillId, 1), BagSkillAt(SlashSkillId, 2)]);
         var world = await EnterWorld(entered);
 
         _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, SlashSkillId,
             [BagSkillAt(SlashSkillId, 3)]));
-        _connection.Publish(new SkillBagChangedEvent(StartBoatId, SkillBagSyncType.Modify, BareHandSkillId,
+        _connection.Publish(new SkillBagChangedEvent(StartShipId, SkillBagSyncType.Modify, BareHandSkillId,
             [BagSkillAt(BareHandSkillId, 9)]));
 
         AssertThat(world.SkillBag.Skills).ContainsExactly(BagSkillAt(BareHandSkillId, 1), BagSkillAt(SlashSkillId, 3));
@@ -1466,7 +1555,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task The_skill_window_key_opens_the_skill_window_and_a_click_on_the_upgrade_button_sends_one_upgrade()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(TempestBladeSkillId, 3)]));
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.PointReassign,
@@ -1574,7 +1663,7 @@ public class WorldSceneTests
 
     private async Task<WorldScene> EnterNearBandit()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(1.5f, 0f));
@@ -1609,7 +1698,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_cast_that_the_server_starts_starts_the_cooldown_also_when_a_click_ends_the_walk_before_the_swing()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(14f, 0f));
@@ -1638,7 +1727,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_skill_armed_from_the_window_during_an_attack_casts_on_the_click_and_the_attack_goes_on()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             StartPosition + new System.Numerics.Vector2(1.5f, 0f));
@@ -1709,7 +1798,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_self_skill_casts_at_once_and_a_short_right_click_or_esc_cancels_an_armed_skill()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
         [
             BagSkillAt(WillOfSteelSkillId, 1), BagSkillAt(TigerRoarSkillId, 1), BagSkillAt(TempestSlashSkillId, 1),
             BagSkillAt(BreakArmorSkillId, 1),
@@ -1795,7 +1884,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_cast_starts_the_cooldown_fill_a_press_in_the_cooldown_shows_the_seconds_and_a_refused_cast_stops_it()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(WillOfSteelSkillId, 1) with { Cooldown = WillOfSteelCooldown }]));
 
         await WaitUntil(() => world.Player!.IsBodyShown);
@@ -1855,7 +1944,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_skill_that_fails_a_cast_check_shows_its_message_and_does_not_arm_or_cast()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
         [
             BagSkillAt(BreakArmorSkillId, 1) with { ManaCost = AbovePlayerMana },
             BagSkillAt(HealSkillId, 1) with { ManaCost = HealManaCost },
@@ -1905,10 +1994,10 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_grenade_in_the_bag_arms_its_skill_casts_it_and_its_bag_cell_shows_the_skill_cooldown()
     {
-        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId);
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId);
         var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
             new BagSync(24, [new BagSlot(0, BuildItem(GrenadeItemId))]), entered.IsBagLocked, entered.Equipment,
-            entered.Boats, entered.MainCharacterId) { SkillBag = entered.SkillBag });
+            entered.Ships, entered.MainCharacterId) { SkillBag = entered.SkillBag });
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(1.5f, 0f));
 
@@ -1966,7 +2055,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_far_click_with_an_armed_skill_walks_into_attack_range_and_swings_at_the_walk_end()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1)]));
         var banditPosition = LandPosition + new System.Numerics.Vector2(12f, 0f);
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", banditPosition);
@@ -2011,7 +2100,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_far_ground_click_with_an_armed_area_skill_walks_into_attack_range_and_casts_on_the_point()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(TrueSightSkillId, 1)]));
         var groundPoint = LandPosition + new System.Numerics.Vector2(11f, 0f);
         var movesAtSwing = new List<bool>();
@@ -2056,7 +2145,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task An_armed_area_skill_marks_its_area_under_the_pointer_and_the_characters_in_it_until_the_cancel()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [
                 BagSkillAt(GreaterHealSkillId, 1) with
                 {
@@ -2106,7 +2195,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_shift_click_repeats_the_skill_after_each_cooldown_until_a_different_left_click()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = RepeatCooldown }]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(3f, 0f));
@@ -2158,7 +2247,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task The_skill_range_indicator_shows_from_the_arm_until_the_cast_or_the_cancel_and_not_for_the_default_skill()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(BareHandSkillId, 1)]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(3f, 0f));
@@ -2210,7 +2299,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task Out_of_attack_range_the_skill_range_indicator_shows_a_walk_line_to_the_stop_point_and_the_fallback_indicator_shows_only_then()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(TrueSightSkillId, 1)]));
         var near = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(3f, 0f));
@@ -2270,7 +2359,7 @@ public class WorldSceneTests
     [TestCase]
     public async Task A_skill_click_shows_the_attack_sign_red_on_an_enemy_and_blue_on_an_ally_and_not_on_hover()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, LandPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1), BagSkillAt(HealSkillId, 1)]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             LandPosition + new System.Numerics.Vector2(3f, 0f));
@@ -2330,7 +2419,7 @@ public class WorldSceneTests
 
     private async Task<WorldScene> EnterWithArmedSkill()
     {
-        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartPlayerId,
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(BreakArmorSkillId, 1)]));
 
         ToggleSkillWindow(world);
@@ -2372,17 +2461,17 @@ public class WorldSceneTests
         return new BagSkill(skillId, true, level, 0, 0, 0, 0f, CastArea.None);
     }
 
-    private static void AssertOnlyBoatInWorld(WorldScene world, uint boatId, System.Numerics.Vector2 position)
+    private static void AssertOnlyShipInWorld(WorldScene world, uint shipId, System.Numerics.Vector2 position)
     {
-        var boat = world.CharacterRegistry.Find(boatId)!;
+        var ship = world.CharacterRegistry.Find(shipId)!;
 
-        AssertCharactersInWorld(world, boatId);
-        AssertThat(world.Nameplates.GetChildren().OfType<Nameplate>()).ContainsExactly(boat.Nameplate);
+        AssertCharactersInWorld(world, shipId);
+        AssertThat(world.Nameplates.GetChildren().OfType<Nameplate>()).ContainsExactly(ship.Nameplate);
         AssertThat(world.Player!.IsInsideTree()).IsFalse();
-        AssertThat(boat.Motion.MapPosition).IsEqual(new Vector2(position.X, position.Y));
-        AssertThat(boat.Motion.IsMoving).IsFalse();
-        AssertThat(world.Hud.BoatFrame.Visible).IsTrue();
-        AssertThat(world.Hud.BoatFrame.NameLabel.Text).IsEqual(BoatName);
+        AssertThat(ship.Motion.MapPosition).IsEqual(new Vector2(position.X, position.Y));
+        AssertThat(ship.Motion.IsMoving).IsFalse();
+        AssertThat(world.Hud.ShipFrame.Visible).IsTrue();
+        AssertThat(world.Hud.ShipFrame.NameLabel.Text).IsEqual(ShipName);
         AssertThat(world.Hud.PlayerFrame.NameLabel.Text).IsEqual(PlayerName);
     }
 
@@ -2402,21 +2491,21 @@ public class WorldSceneTests
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(title);
     }
 
-    private static MapEnteredEvent EnterOnBoat(string mapName, uint playerId, uint boatId,
+    private static MapEnteredEvent EnterOnShip(string mapName, uint playerId, uint shipId,
         System.Numerics.Vector2 position)
     {
-        return Enter(mapName, playerId, boatId, position, boatId);
+        return Enter(mapName, playerId, shipId, position, shipId);
     }
 
-    private static MapEnteredEvent EnterOnBoatWithCargo()
+    private static MapEnteredEvent EnterOnShipWithCargo()
     {
-        var entered = Enter(StartMapName, StartPlayerId, StartBoatId, StartPosition, StartBoatId);
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId);
 
         return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, entered.Bag,
-            entered.IsBagLocked, entered.Equipment, entered.Boats, entered.MainCharacterId,
+            entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId,
             new Dictionary<uint, BagSync>
             {
-                [StartBoatId] = new BagSync(CargoCapacity, [new BagSlot(0, BuildRum(5))]),
+                [StartShipId] = new BagSync(CargoCapacity, [new BagSlot(0, BuildRum(5))]),
             });
     }
 
@@ -2426,29 +2515,36 @@ public class WorldSceneTests
             new Dictionary<CharacterStat, float>());
     }
 
-    private static BoatInfo BuildBoatInfo(uint boatId)
+    private static ShipBuild BuildShipBuild(int bowIndex, int cost)
     {
-        return new BoatInfo(boatId, BoatName, "Galley", 10, 20, 50, 60, 70, 100, CargoCapacity);
+        return new ShipBuild(ShipTypeName, "Titanic Hull", new ShipBuildPart(bowIndex, $"bow {bowIndex}"),
+            new ShipBuildPart(0, "Mobility Engine"), new ShipBuildPart(0, "Cannon"), new ShipBuildPart(0, "Net"),
+            new ShipBuildStats(cost, 100, 150, 4286, 400, 0, 78, 2300, 2, 100, 32));
     }
 
-    private static MapEnteredEvent EnterOnFoot(string mapName, uint playerId, uint boatId,
+    private static ShipInfo BuildShipInfo(uint shipId)
+    {
+        return new ShipInfo(shipId, ShipName, "Galley", 10, 20, 50, 60, 70, 100, CargoCapacity);
+    }
+
+    private static MapEnteredEvent EnterOnFoot(string mapName, uint playerId, uint shipId,
         System.Numerics.Vector2 position)
     {
-        return Enter(mapName, playerId, boatId, position, playerId);
+        return Enter(mapName, playerId, shipId, position, playerId);
     }
 
-    private static MapEnteredEvent Enter(string mapName, uint playerId, uint boatId, System.Numerics.Vector2 position,
+    private static MapEnteredEvent Enter(string mapName, uint playerId, uint shipId, System.Numerics.Vector2 position,
         uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
             PlayerName) { AttackTime = AttackTime };
-        var boat = new CharacterState(boatId, CharacterControlType.Player, Ship01TypeId, BoatName, position, 0, 0, 0, 0,
+        var ship = new CharacterState(shipId, CharacterControlType.Player, Ship01TypeId, ShipName, position, 0, 0, 0, 0,
             string.Empty, string.Empty, 0, 1, 2400, 2400, 900, 900, 0, 0, 0, 0, 0, 4.8f, null,
             new ShipLook(ShipId, BowPartId, 0), playerId, PlayerName);
 
         return new MapEnteredEvent(mapName, EnterType.Edge, player, new BagSync(null, []), isBagLocked: false, [],
-            [boat], mainCharacterId)
+            [ship], mainCharacterId)
         {
             SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, BareHandSkillId, skills ?? []),
         };

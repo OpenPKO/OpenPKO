@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Ships/LaunchListWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Ships/LaunchListRow.tscn" id="3_row"]
+
+[node name="LaunchListWindow" type="Control" node_paths=PackedStringArray("Center", "Frame", "Rows", "CloseButton", "CancelButton", "LaunchButton")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_window")
+Center = NodePath("Center")
+Frame = NodePath("Center/Frame")
+Rows = NodePath("Center/Frame/Layout/Body/Rows")
+RowScene = ExtResource("3_row")
+CloseButton = NodePath("Center/Frame/Layout/TitleBar/Row/Close")
+CancelButton = NodePath("Center/Frame/Layout/Footer/Actions/Cancel")
+LaunchButton = NodePath("Center/Frame/Layout/Footer/Actions/Launch")
+
+[node name="Center" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" parent="Center" instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="Note" parent="Center/Frame/Layout/TitleBar/Row/Heading" index="1"]
+visible = true
+metadata/text_key = "launch-list.note"
+
+[node name="Close" type="Button" parent="Center/Frame/Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Center/Frame/Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Cancel" type="Button" parent="Center/Frame/Layout/Footer/Actions"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+metadata/text_key = "common.cancel"
+
+[node name="Launch" type="Button" parent="Center/Frame/Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[editable path="Center/Frame"]

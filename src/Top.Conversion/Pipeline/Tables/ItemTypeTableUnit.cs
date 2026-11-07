@@ -10,7 +10,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// names too few of them, some in Chinese, and only the skill tooltip of
     /// the original reads it, so the names are kept here. A type with no
     /// clear use across its items is not named, nor is a type with no items.
-    /// Boat part types are left out.
+    /// Ship part types are left out.
     /// </summary>
     public class ItemTypeTableUnit : ITableUnit
     {

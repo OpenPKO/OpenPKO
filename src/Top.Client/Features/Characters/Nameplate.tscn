@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="2_leader_mark"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateBarGroup.cs" id="3_bar_group"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLevelCircle.cs" id="4_level_circle"]
-[ext_resource type="Script" path="res://Features/Characters/NameplateBoatBar.cs" id="5_boat_bar"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateShipBar.cs" id="5_ship_bar"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "BoatBar", "BoatNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
@@ -17,8 +17,8 @@ LeaderMark = NodePath("Lines/GuildLine/LeaderMark")
 GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
 NameLabel = NodePath("Lines/NameLabel")
 BarGroup = NodePath("Lines/BarGroup")
-BoatBar = NodePath("Lines/BoatBar")
-BoatNameLabel = NodePath("Lines/BoatNameLabel")
+ShipBar = NodePath("Lines/ShipBar")
+ShipNameLabel = NodePath("Lines/ShipNameLabel")
 
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -92,18 +92,18 @@ mouse_filter = 2
 theme_type_variation = &"NameplateLevelCircle"
 script = ExtResource("4_level_circle")
 
-[node name="BoatBar" type="Control" parent="Lines"]
+[node name="ShipBar" type="Control" parent="Lines"]
 visible = false
 custom_minimum_size = Vector2(98, 6)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"NameplateBoatBar"
-script = ExtResource("5_boat_bar")
+theme_type_variation = &"NameplateShipBar"
+script = ExtResource("5_ship_bar")
 
-[node name="BoatNameLabel" type="Label" parent="Lines"]
+[node name="ShipNameLabel" type="Label" parent="Lines"]
 visible = false
 layout_mode = 2
-theme_type_variation = &"BoatNameplateText"
+theme_type_variation = &"ShipNameplateText"
 horizontal_alignment = 1
 uppercase = true

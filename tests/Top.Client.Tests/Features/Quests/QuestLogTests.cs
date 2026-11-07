@@ -257,7 +257,7 @@ public class QuestLogTests
     {
         var dialog = new NpcDialog();
 
-        dialog.ShowPage(new NpcDialogPageShownEvent(AnneId, 0, "Anne: See <jSenna(2223, 2785)>.", [], []),
+        dialog.SetPage(new NpcDialogPageShownEvent(AnneId, 0, "Anne: See <jSenna(2223, 2785)>.", [], []),
             "Nurse - Anne");
 
         var questLog = QuestLogWithText("See <jSenna(2223, 2785)>.");

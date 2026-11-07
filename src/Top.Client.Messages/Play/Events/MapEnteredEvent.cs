@@ -8,8 +8,8 @@ namespace Top.Client.Messages.Play.Events
     public class MapEnteredEvent : IServerEvent
     {
         public MapEnteredEvent(string mapName, EnterType enterType, CharacterState character, BagSync bag,
-            bool isBagLocked, IReadOnlyList<BagItem?> equipment, IReadOnlyList<CharacterState> boats,
-            uint mainCharacterId, IReadOnlyDictionary<uint, BagSync>? boatCargo = null)
+            bool isBagLocked, IReadOnlyList<BagItem?> equipment, IReadOnlyList<CharacterState> ships,
+            uint mainCharacterId, IReadOnlyDictionary<uint, BagSync>? shipCargo = null)
         {
             MapName = mapName ?? throw new ArgumentNullException(nameof(mapName));
             EnterType = enterType;
@@ -17,9 +17,9 @@ namespace Top.Client.Messages.Play.Events
             Bag = bag ?? throw new ArgumentNullException(nameof(bag));
             IsBagLocked = isBagLocked;
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
-            Boats = boats ?? throw new ArgumentNullException(nameof(boats));
+            Ships = ships ?? throw new ArgumentNullException(nameof(ships));
             MainCharacterId = mainCharacterId;
-            BoatCargo = boatCargo ?? new Dictionary<uint, BagSync>();
+            ShipCargo = shipCargo ?? new Dictionary<uint, BagSync>();
             SkillBag = new SkillBagChangedEvent(character.WorldId, SkillBagSyncType.Initial, 0, []);
         }
 
@@ -35,11 +35,11 @@ namespace Top.Client.Messages.Play.Events
 
         public IReadOnlyList<BagItem?> Equipment { get; }
 
-        public IReadOnlyList<CharacterState> Boats { get; }
+        public IReadOnlyList<CharacterState> Ships { get; }
 
         public uint MainCharacterId { get; }
 
-        public IReadOnlyDictionary<uint, BagSync> BoatCargo { get; }
+        public IReadOnlyDictionary<uint, BagSync> ShipCargo { get; }
 
         public SkillBagChangedEvent SkillBag { get; init; }
 

@@ -12,7 +12,7 @@ using Top.Legacy.MindPower;
 using Top.Legacy.MindPower.Animation;
 using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Records;
-using BoatSlots = Top.Contracts.Tables.Characters.Bodies.BoatSlots;
+using ShipSlots = Top.Contracts.Tables.Characters.Bodies.ShipSlots;
 using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
 
 namespace Top.Conversion.Pipeline
@@ -63,7 +63,7 @@ namespace Top.Conversion.Pipeline
         public IReadOnlyList<ItemResult> Parts { get; }
 
         /// <summary>
-        /// The parts a boat or a tower is built of, a rigid model each, none
+        /// The parts a ship or a tower is built of, a rigid model each, none
         /// for any other character.
         /// </summary>
         public IReadOnlyList<ModelArtifact> MachineParts { get; }
@@ -103,7 +103,7 @@ namespace Top.Conversion.Pipeline
     /// <summary>
     /// Converts characterinfo units. Characters that share a skeleton share
     /// its rig and, when they are monsters, its merged model: the first one
-    /// converts, the rest read as skipped. A boat or a tower is built of
+    /// converts, the rest read as skipped. A ship or a tower is built of
     /// rigid parts, and each part converts once to a model of its own.
     /// </summary>
     public class CharacterConverter
@@ -317,7 +317,7 @@ namespace Top.Conversion.Pipeline
         private CharacterResult ConvertMachine(CharacterInfoRecord row)
         {
             var name = Named(row.Id);
-            var drivingSlot = row.ModalType == CharacterModalType.Boat ? BoatSlots.Driving : TowerSlots.Driving;
+            var drivingSlot = row.ModalType == CharacterModalType.Boat ? ShipSlots.Driving : TowerSlots.Driving;
             var clips = DecodeMachineClips(row);
             var parts = _tables.SelectMachineModules(row)
                 .Select((module, slot) => (Slot: slot, Module: module))

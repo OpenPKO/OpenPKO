@@ -21,7 +21,7 @@ public partial class SceneLight : OmniLight3D
             OmniAttenuation = 0, _keys = CloseLoop(pointLight.Animation ?? []), _colorScale = colorScale,
         };
 
-        light.Show(ToColor(pointLight.Color), pointLight.Range);
+        light.SetLight(ToColor(pointLight.Color), pointLight.Range);
         light.SetProcess(light._keys.Length > 1);
 
         if (light._keys.Length > 1)
@@ -56,10 +56,10 @@ public partial class SceneLight : OmniLight3D
         var to = _keys[next];
         var weight = (float)((_frame - from.Frame) / (to.Frame - from.Frame));
 
-        Show(ToColor(from.Color).Lerp(ToColor(to.Color), weight), Mathf.Lerp(from.Range, to.Range, weight));
+        SetLight(ToColor(from.Color).Lerp(ToColor(to.Color), weight), Mathf.Lerp(from.Range, to.Range, weight));
     }
 
-    private void Show(Color color, float range)
+    private void SetLight(Color color, float range)
     {
         LightColor = color * _colorScale;
         OmniRange = range;

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Ships/ShipBuildPartRow.cs" id="1_row"]
+
+[node name="ShipBuildPartRow" type="PanelContainer" node_paths=PackedStringArray("KeyLabel", "PreviousButton", "ValueLabel", "NextButton")]
+custom_minimum_size = Vector2(0, 34)
+theme_type_variation = &"ShipBuildPartRow"
+script = ExtResource("1_row")
+KeyLabel = NodePath("Row/Key")
+PreviousButton = NodePath("Row/Previous")
+ValueLabel = NodePath("Row/Value")
+NextButton = NodePath("Row/Next")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Row"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_type_variation = &"ShipBuildKey"
+vertical_alignment = 1
+
+[node name="Previous" type="Button" parent="Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "chevron_left"
+
+[node name="Value" type="Label" parent="Row"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ShipBuildPartValue"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Next" type="Button" parent="Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "chevron_right"

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Core;
-using Top.Client.Features.Boats;
+using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
@@ -16,7 +16,7 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
-using Top.Client.Messages.Boats.Data;
+using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
@@ -123,11 +123,17 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
 
-    [Signal] public delegate void DockBoatSelectedEventHandler(uint npcId, int listType, int boatIndex);
+    [Signal] public delegate void DockShipSelectedEventHandler(uint npcId, int listType, int shipIndex);
 
     [Signal] public delegate void DockListCancelledEventHandler(uint npcId);
 
     [Signal] public delegate void ShipInfoRequestedEventHandler();
+
+    [Signal] public delegate void ShipBuildPartStepRequestedEventHandler(int slot, int direction);
+
+    [Signal] public delegate void ShipBuildRequestedEventHandler(string name);
+
+    [Signal] public delegate void ShipBuildCancelledEventHandler();
 
     [Signal] public delegate void CargoItemMoveRequestedEventHandler(int source, int destination);
 
@@ -145,7 +151,7 @@ public partial class HudScreen : Screen
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
-    [Export] public BoatFrame BoatFrame { get; set; } = null!;
+    [Export] public ShipFrame ShipFrame { get; set; } = null!;
 
     [Export] public FairyFrame FairyFrame { get; set; } = null!;
 
@@ -189,6 +195,8 @@ public partial class HudScreen : Screen
 
     [Export] public ShipInfoWindow ShipInfoWindow { get; set; } = null!;
 
+    [Export] public ShipBuildWindow ShipBuildWindow { get; set; } = null!;
+
     [Export] public SkillWindow SkillWindow { get; set; } = null!;
 
     [Export] public HotbarView HotbarView { get; set; } = null!;
@@ -206,6 +214,8 @@ public partial class HudScreen : Screen
     public bool IsLaunchListOpen => LaunchListWindow.IsOpen;
 
     public bool IsShipInfoOpen => ShipInfoWindow.IsOpen;
+
+    public bool IsShipBuildOpen => ShipBuildWindow.IsOpen;
 
     public bool IsMapOpen => MapWindow.Visible;
 
@@ -228,7 +238,7 @@ public partial class HudScreen : Screen
         _localizer = localizer;
 
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
-        BoatFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
+        ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
@@ -241,6 +251,7 @@ public partial class HudScreen : Screen
         LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
         ShipInfoWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, itemTooltipMapper, textures,
             localizer);
+        ShipBuildWindow.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         BossPanel.Setup(localizer);
         SkillWindow.Setup(skills, skillBag, textures, localizer);
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
@@ -286,16 +297,20 @@ public partial class HudScreen : Screen
         QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
-        LaunchListWindow.BoatSelected += (npcId, listType, boatIndex) =>
-            EmitSignal(SignalName.DockBoatSelected, npcId, listType, boatIndex);
+        LaunchListWindow.ShipSelected += (npcId, listType, shipIndex) =>
+            EmitSignal(SignalName.DockShipSelected, npcId, listType, shipIndex);
         LaunchListWindow.Cancelled += npcId => EmitSignal(SignalName.DockListCancelled, npcId);
-        BoatFrame.InfoRequested += ToggleShipInfo;
+        ShipFrame.InfoRequested += ToggleShipInfo;
         ShipInfoWindow.CargoItemMoveRequested += (source, destination) =>
             EmitSignal(SignalName.CargoItemMoveRequested, source, destination);
         ShipInfoWindow.CargoItemSplitRequested += (source, count, destination) =>
             EmitSignal(SignalName.CargoItemSplitRequested, source, count, destination);
         ShipInfoWindow.CargoItemThrowRequested += (source, count) =>
             EmitSignal(SignalName.CargoItemThrowRequested, source, count);
+        ShipBuildWindow.PartStepRequested += (slot, direction) =>
+            EmitSignal(SignalName.ShipBuildPartStepRequested, slot, direction);
+        ShipBuildWindow.BuildRequested += name => EmitSignal(SignalName.ShipBuildRequested, name);
+        ShipBuildWindow.Cancelled += () => EmitSignal(SignalName.ShipBuildCancelled);
         Minimap.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         MapWindow.MapClicked += mapPoint => EmitSignal(SignalName.MapClicked, mapPoint);
         MapWindow.CloseRequested += CloseMap;
@@ -325,16 +340,16 @@ public partial class HudScreen : Screen
             : PlayerFrame.Position.Y + PlayerFrame.Size.Y + StackSeparation);
     }
 
-    public void SetBoat(CharacterState? boat)
+    public void SetShip(CharacterState? ship)
     {
-        BoatFrame.Visible = boat != null;
-        SkillWindow.IsOnBoat = boat != null;
-        HotbarView.IsOnBoat = boat != null;
+        ShipFrame.Visible = ship != null;
+        SkillWindow.IsOnShip = ship != null;
+        HotbarView.IsOnShip = ship != null;
 
-        if (boat != null)
+        if (ship != null)
         {
-            BoatFrame.ShowBoat(boat);
-            ShipInfoWindow.ShowBoat(boat);
+            ShipFrame.ShowShip(ship);
+            ShipInfoWindow.ShowShip(ship);
         }
     }
 
@@ -350,12 +365,12 @@ public partial class HudScreen : Screen
         EmitSignal(SignalName.ShipInfoRequested);
     }
 
-    public void OpenShipInfo(BoatInfo info, CharacterState boat, BoatCargo cargo)
+    public void OpenShipInfo(ShipInfo info, CharacterState ship, ShipCargo cargo)
     {
-        ShipInfoWindow.Open(info, boat, cargo);
+        ShipInfoWindow.Open(info, ship, cargo);
     }
 
-    public void ShowCargo(BoatCargo cargo)
+    public void ShowCargo(ShipCargo cargo)
     {
         ShipInfoWindow.ShowCargo(cargo);
     }
@@ -365,9 +380,29 @@ public partial class HudScreen : Screen
         ShipInfoWindow.Close();
     }
 
+    public void OpenShipBuild(ShipBuildDraft draft)
+    {
+        ShipBuildWindow.Open(draft);
+    }
+
+    public void ShowShipBuildChange(ShipBuildDraft draft)
+    {
+        ShipBuildWindow.ShowChange(draft);
+    }
+
+    public void CloseShipBuild()
+    {
+        ShipBuildWindow.Close();
+    }
+
+    public void CancelShipBuild()
+    {
+        ShipBuildWindow.Cancel();
+    }
+
     public void ShowParty(IReadOnlyList<PartyRosterMember> members, bool isPlayerLeader)
     {
-        PlayerFrame.ShowLeader(isPlayerLeader);
+        PlayerFrame.SetLeader(isPlayerLeader);
 
         RemoveLeftFrames(members);
 
@@ -585,6 +620,7 @@ public partial class HudScreen : Screen
         CloseQuestWindow();
         CloseLaunchList();
         CloseShipInfo();
+        CancelShipBuild();
         CloseMap();
         CloseNpcList();
         CloseSkillWindow();
@@ -603,7 +639,7 @@ public partial class HudScreen : Screen
 
             if (index < invites.Count)
             {
-                _inviteCards[index].ShowInvite(invites[index]);
+                _inviteCards[index].SetInvite(invites[index]);
             }
         }
     }

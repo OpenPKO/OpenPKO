@@ -21,7 +21,7 @@ The text is empty when the caller gives none. The original client reads it as `s
 | GM `&lua_all RevivePlayer("<name>")` | Lua `SetRelive` from `RevivePlayer` (`server/GameServer/Addons/utils.lua:50-58`) | 2 ORIGIN | `"Player<name>\n\n wish to revive you. Accept?"` |
 | The player dies on a map whose script `check_repatriate_<map>` returns 0 | `CCharacter::Die` (`Character.cpp:1721-1736`), text from `get_repatriate_hint_<map>` | 4 MAP | the script text |
 
-- Lua `SetRelive` refuses a target that already has an open offer (system notice `GM_EXPAND_H_00007`) and a boat.
+- Lua `SetRelive` refuses a target that already has an open offer (system notice `GM_EXPAND_H_00007`) and a ship.
 - `SetRelive` with type ORIGIN and level 0 returns before it writes the packet. The die return NORIGIN calls it so
   (`CharacterPrl.cpp:321-322`): a refusal sends nothing back.
 - The shipped scripts have no `check_repatriate_<map>` function (`calculate/functions.lua` has only
@@ -91,10 +91,10 @@ server sent EnterMap 516 with enter type Edge at (2232, 2787) in Argent.
 start of the ready-to-die state (`STReadyDie.cpp:37`, `CStartMgr::MainChaDied`, `UIStartForm.cpp:1030-1083`):
 
 - The text is `StringSet` 762 on land (key `death-window.land`), with the title "Revive".
-- On a boat the title is "Ship sunk" (`death-window.boat-title`). The text is `StringSet` 761 in two parts: what
-  happens now (`death-window.boat`) and the next step in a warning notice (`death-window.boat-notice`).
+- On a ship the title is "Ship sunk" (`death-window.ship-title`). The text is `StringSet` 761 in two parts: what
+  happens now (`death-window.ship`) and the next step in a warning notice (`death-window.ship-notice`).
 - On land, the window does not open on the maps `teampk`, `starena1`, `starena2` and `starena3` (compared with no
-  case). On a boat it always opens.
+  case). On a ship it always opens.
 - At death the client also closes the NPC dialog, cancels walk requests and releases `PlayerController`, so a click
   does not move the player or talk to an NPC.
 
@@ -109,14 +109,14 @@ start of the ready-to-die state (`STReadyDie.cpp:37`, `CStartMgr::MainChaDied`, 
 - The MAP offer and the answers MAP and NOMAP have no live check. The server needs a map script
   `check_repatriate_<map>` (with `get_repatriate_hint_<map>` and `get_repatriate_city_<map>`) to send the offer, and
   the shipped scripts have none.
-- A boat that sinks with no hit has no live check of the death window. A boat with no fuel (`Resume`,
+- A ship that sinks with no hit has no live check of the death window. A ship with no fuel (`Resume`,
   `calculate/AttrCalculate.lua:1785-1820`) loses 2.5 % of its maximum HP each 5 s. At HP below 0 the server sends a
-  ScreenNotice 860 `"Boat <name> destroyed and sunk, ..."` and an AttributeSync 509 (type AUTO_RESUME) for the boat
+  ScreenNotice 860 `"Boat <name> destroyed and sunk, ..."` and an AttributeSync 509 (type AUTO_RESUME) for the ship
   with HP below 0, and nothing more: no hit, no CHANGE_CHA, no QueryRelive and no EnterMap (`CharacterRun.cpp:308-318`,
   `SetDie`, then `BoatDie`). The server waits for a die return. The original client runs `ChaDied` for an AttributeSync
   that is not INIT with HP ≤ 0 (`HMAttack.cpp:500-503`), so it opens `frmRelive`. `WorldScene.ChangeAttributes` does
   the same. See finding 25 in [README.md](README.md#most-important-findings).
-- A death in a hit on a boat: the client opens the window with the boat text when the hit kills the main character,
+- A death in a hit on a ship: the client opens the window with the ship text when the hit kills the main character,
   and the town respawn after it is a map entry that names the player's character.
 - The client does not open the death window for a character that enters the world already dead.
 - The respawn is cleared only on the map entry (`WorldScene.SwitchMap`). The server sends the own character no

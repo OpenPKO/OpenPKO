@@ -15,12 +15,12 @@ public class DeathWindowTests
     private const string MapName = "garner";
 
     [TestCase]
-    public void A_sunk_boat_shows_the_ship_sunk_title_the_spawn_text_and_the_salvage_notice()
+    public void A_sunk_ship_shows_the_ship_sunk_title_the_spawn_text_and_the_salvage_notice()
     {
         var window = AddWindow();
         var prompt = new DeathPrompt();
 
-        prompt.Die(MapName, isOnBoat: true);
+        prompt.Die(MapName, isOnShip: true);
         window.ShowPrompt(prompt);
 
         AssertThat(window.Frame.TitleLabel.Text).IsEqual("Ship sunk");
@@ -36,7 +36,7 @@ public class DeathWindowTests
         var window = AddWindow();
         var prompt = new DeathPrompt();
 
-        prompt.Die(MapName, isOnBoat: false);
+        prompt.Die(MapName, isOnShip: false);
         window.ShowPrompt(prompt);
 
         AssertThat(window.Frame.TitleLabel.Text).IsEqual("Revive");

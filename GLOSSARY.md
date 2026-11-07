@@ -5,7 +5,7 @@ The Godot client and the content converter of the D3D9 game Tales of Pirates.
 ## Characters
 
 **Character kind**:
-The type of a character body: Player, Creature, Boat or Tower. It selects how the client loads the body.
+The type of a character body: Player, Creature, Ship or Tower. It selects how the client loads the body.
 _Avoid_: modal type
 
 **Body**:
@@ -19,7 +19,7 @@ player control type.
 **Creature (kind)**:
 A body that is one model file with its own skeleton. Monsters, NPCs, trees, ores and wrecks use it.
 
-**Boat (kind)**:
+**Ship (kind)**:
 A body made of part models: hull, bow, engine, flag and up to four propellers. The hull plays the actions, and the
 other parts attach to the hull.
 
@@ -126,8 +126,8 @@ fixes it for some items. For other items, the server rolls it when it creates th
 _Avoid_: quality, grade
 
 **Cargo item**:
-An item that goes into the boat's cargo when a character picks it up at sea. A boat can throw it, and it can stay in
-the cargo when the boat loads.
+An item that goes into the ship's cargo when a character picks it up at sea. A ship can throw it, and it can stay in
+the cargo when the ship loads.
 _Avoid_: cabin item, pick-to
 
 ## World
@@ -135,7 +135,7 @@ _Avoid_: cabin item, pick-to
 **Scene event**:
 A thing in the world that the player clicks to make the server act, for example a portal. The server puts it on a
 ground item or a character. Its row in `scene-events.json` (legacy `objevent.txt`) gives how it triggers, the cursor
-and who can use it: all, a character on foot or a boat.
+and who can use it: all, a character on foot or a ship.
 _Avoid_: object event, event entity
 
 **Posture object**:
@@ -206,72 +206,95 @@ The target of one leg of the navigator: a crossing cell between two navigation n
 target.
 _Avoid_: hop
 
-## Boats
+## Ships
 
-**Own boat**:
-A boat that belongs to the player's character. The server sends the own boats in the map entry. The client keeps
+**Own ship**:
+A ship that belongs to the player's character. The server sends the own ships in the map entry. The client keeps
 them as data and makes a node for one only when it is in the world.
-_Avoid_: ship (outside the ship part table and the ship look), vessel
+_Avoid_: boat (only the legacy names: the C++ code, `Top.Legacy.Protocol` and `Top.Legacy.Tables`), vessel
 
 **Dock**:
-A harbor place where own boats stay, with a number. A boat stays at the dock where it docked last. On the map, a dock
-is a character with the dock scene event, named "Docked". As a verb, to dock is to bring the boat to a dock: the
-player clicks the dock from the boat, the character comes back on land at the dock, the boat leaves the world and
+A harbor place where own ships stay, with a number. A ship stays at the dock where it docked last. On the map, a dock
+is a character with the dock scene event, named "Docked". As a verb, to dock is to bring the ship to a dock: the
+player clicks the dock from the ship, the character comes back on land at the dock, the ship leaves the world and
 stays at that dock, and the character becomes the main character again. The legacy protocol layer keeps the legacy
 name berth (`CMD_MC_BERTH_LIST`, `BerthList`). The client and the client messages use dock.
 _Avoid_: berth (outside the legacy protocol layer), harbor slot, land (for the action)
 
 **Launch**:
-The player takes an own boat from a dock to the sea through the harbor NPC. The boat comes into the world, the
-character leaves it, and the boat becomes the main character.
+The player takes an own ship from a dock to the sea through the harbor NPC. The ship comes into the world, the
+character leaves it, and the ship becomes the main character.
 _Avoid_: set sail (only the text of the NPC option), luanch (only the legacy name)
 
 **Salvage**:
-The player pays at the harbor NPC to bring a sunk own boat back. The salvage list shows sunk boats only; after the
-salvage the boat can launch again. Salvage, repair, refuel and upgrade use the same dock list window with another
+The player pays at the harbor NPC to bring a sunk own ship back. The salvage list shows sunk ships only; after the
+salvage the ship can launch again. Salvage, repair, refuel and upgrade use the same dock list window with another
 list type.
 _Avoid_: rescue (only the text of the server notice)
 
 **Repair**:
-The player pays at the harbor NPC to bring the endurance of a live own boat back to its maximum.
+The player pays at the harbor NPC to bring the endurance of a live own ship back to its maximum.
 _Avoid_: fix
 
 **Refuel**:
-The player pays at the harbor NPC to bring the supply of a live own boat back to its maximum. The legacy protocol and
+The player pays at the harbor NPC to bring the supply of a live own ship back to its maximum. The legacy protocol and
 the list type call it supply (`BERTH_SUPPLY_LIST`).
 _Avoid_: supply (outside the legacy protocol layer), resupply
 
 **Upgrade**:
-The player raises the level of a live own boat at the harbor NPC (`BoatLevelUp`, list type 6).
+The player raises the level of a live own ship at the harbor NPC (`BoatLevelUp`, list type 6).
 _Avoid_: level up (only the legacy name)
 
 **Main character**:
 The character that the movement, the camera and the pickers are bound to: the player's character on land, the own
-boat at sea. The server names it in the map entry and in the change notice.
+ship at sea. The server names it in the map entry and in the change notice.
 _Avoid_: controlled character, focus character (only the legacy names)
 
 **Owner**:
-The player's character that a character belongs to. The owner of a boat is the character that has the boat. A
+The player's character that a character belongs to. The owner of a ship is the character that has the ship. A
 player's character is its own owner. The server sends the owner id and name in each appear packet.
 _Avoid_: community (only the legacy name), master
 
 **Durability**:
-The HP of a boat.
+The HP of a ship.
 _Avoid_: sailors (only the text of the legacy sail form)
 
 **Fuel**:
-The SP of a boat.
+The SP of a ship.
 _Avoid_: cannon (only the text of the legacy sail form), supply (for the value)
 
 **Cargo**:
-The items that a boat carries. The server keeps them in the kitbag of the boat. The player sees them in the cargo
-section of the ship info window, with one cell for each slot of the boat capacity.
+The items that a ship carries. The server keeps them in the kitbag of the ship. The player sees them in the cargo
+section of the ship info window, with one cell for each slot of the ship capacity.
 _Avoid_: hold (only the legacy form name), cabin, room (only the legacy form name `frmShipRoom`)
 
 **Ship info window**:
-The window that a click on the boat portrait of the HUD at sea opens. It shows the attributes and the cargo of the
-boat. A second click on the portrait closes it.
-_Avoid_: ship build form, `frmShipBiuld` (only the legacy form name), boat attribute window
+The window that a click on the ship portrait of the HUD at sea opens. It shows the attributes and the cargo of the
+ship. A second click on the portrait closes it.
+_Avoid_: ship build form, `frmShipBiuld` (only the legacy form name), ship attribute window
+
+**Ship build**:
+A ship under construction at a ship builder NPC. The server keeps one for each player, from the NPC option until the
+build, the cancel or a new build. It has a ship type and one choice for each part; the server sends its parts, its
+stats and its cost after each part change.
+_Avoid_: boat construction (only the text of the server notices), create boat (only the legacy names)
+
+**Ship build window**:
+The window of a ship build: a 3D view of the ship, the name field, a row with arrows for each part, a bar for each
+stat and the cost. Confirm builds the ship, Cancel ends the ship build.
+_Avoid_: ship factory, `frmShipBiuld` (only the legacy names), ship building window
+
+**Part option**:
+One of the parts that a ship type can have in one part slot, from the ship table (`shipinfo.txt`). The server and the
+packets name a choice by its index in the option list of the slot. The hull has one option.
+
+**Bow**:
+The part at the front of a ship. The legacy protocol calls it header (`byHeader`, `sHeader`).
+_Avoid_: header (outside the legacy protocol layer), fore, head
+
+**Component**:
+A ship part with no model, for example a fishing net. The legacy protocol calls it equipment (`byEquipment`).
+_Avoid_: equipment (for ships, outside the legacy protocol layer), sign
 
 ## NPC dialogs
 
@@ -336,7 +359,7 @@ The radius of the character, plus the radius of the target, plus the distance of
 a target is in attack range.
 
 **Skill**:
-An action that a character or a boat uses on a target, on the ground or on itself. It has a level, and the server
+An action that a character or a ship uses on a target, on the ground or on itself. It has a level, and the server
 decides its result.
 _Avoid_: magic, spell
 

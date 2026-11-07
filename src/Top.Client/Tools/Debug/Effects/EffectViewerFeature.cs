@@ -90,7 +90,7 @@ public class EffectViewerFeature(DebugOverlay overlay) : DebugFeature
 
         if (effect == null)
         {
-            ShowNotLoaded(name);
+            SetNotLoadedStatus(name);
 
             return;
         }
@@ -105,7 +105,7 @@ public class EffectViewerFeature(DebugOverlay overlay) : DebugFeature
             : manager.Start(effect, FindFollowed(world), FollowMode.None, 0, loops: true);
         manager.SetSegment(_playedId,
             new EmitterSegment(emitter.Origin, emitter.Origin + SegmentEnd));
-        _window!.ShowStatus($"{name}: {effect.Systems.Count} systems, {effect.ParticleCount} particles, "
+        _window!.SetStatus($"{name}: {effect.Systems.Count} systems, {effect.ParticleCount} particles, "
                             + $"{effect.Strips.Count} strips");
     }
 
@@ -121,7 +121,7 @@ public class EffectViewerFeature(DebugOverlay overlay) : DebugFeature
 
         if (effect == null)
         {
-            ShowNotLoaded(name);
+            SetNotLoadedStatus(name);
 
             return;
         }
@@ -133,12 +133,12 @@ public class EffectViewerFeature(DebugOverlay overlay) : DebugFeature
         _playedId = _window!.SelectedDummyId is { } dummyId
             ? manager.Start(effect, FindFollowed(world), FollowMode.Bind, dummyId, loops: true)
             : manager.Start(effect, FindEmitter(world), loops: true);
-        _window!.ShowStatus($"{name}: {effect.SubEffects.Count} sub-effects, {effect.Length:0.00} s");
+        _window!.SetStatus($"{name}: {effect.SubEffects.Count} sub-effects, {effect.Length:0.00} s");
     }
 
-    private void ShowNotLoaded(string name)
+    private void SetNotLoadedStatus(string name)
     {
-        _window!.ShowStatus($"{name} did not load, the log tells why");
+        _window!.SetStatus($"{name} did not load, the log tells why");
     }
 
     private void StopPlayed()

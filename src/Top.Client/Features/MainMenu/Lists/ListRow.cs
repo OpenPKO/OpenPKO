@@ -37,14 +37,14 @@ public partial class ListRow : Button
         switch (what)
         {
             case (int)NotificationThemeChanged when Layout is not null:
-                ShowHover(_isHovered);
+                SetHover(_isHovered);
                 FitLayout();
                 break;
             case (int)NotificationMouseEnter:
-                ShowHover(true);
+                SetHover(true);
                 break;
             case (int)NotificationMouseExit:
-                ShowHover(false);
+                SetHover(false);
                 break;
         }
     }
@@ -75,7 +75,7 @@ public partial class ListRow : Button
         ButtonPressed = true;
     }
 
-    private void ShowHover(bool isHovered)
+    private void SetHover(bool isHovered)
     {
         _isHovered = isHovered;
 

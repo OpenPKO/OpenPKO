@@ -106,7 +106,7 @@ public partial class PerformancePanel : DebugWindow
             return;
         }
 
-        ShowValues(_frameMillisecondsSinceRefresh / _framesSinceRefresh);
+        SetValues(_frameMillisecondsSinceRefresh / _framesSinceRefresh);
 
         _secondsSinceRefresh = 0;
         _frameMillisecondsSinceRefresh = 0;
@@ -142,7 +142,7 @@ public partial class PerformancePanel : DebugWindow
         return $"{bytes / BytesPerMebibyte:N0} MiB";
     }
 
-    private void ShowValues(double averageFrameMilliseconds)
+    private void SetValues(double averageFrameMilliseconds)
     {
         var processSeconds = Godot.Performance.GetMonitor(Godot.Performance.Monitor.TimeProcess);
         var cpuRenderMilliseconds = RenderingServer.ViewportGetMeasuredRenderTimeCpu(_measuredViewport)

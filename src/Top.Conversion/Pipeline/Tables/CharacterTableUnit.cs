@@ -14,7 +14,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// Maps characterinfo rows to character entries, naming the model each one
     /// converts to and the rig entry it animates through, which is its action
     /// set. A player wears its default parts; a monster is one merged model
-    /// named after its skeleton. A boat or a tower is built of a part per slot.
+    /// named after its skeleton. A ship or a tower is built of a part per slot.
     /// A row on a model cut with the action set of another row takes the rig of
     /// that action set, and is reported.
     /// </summary>
@@ -125,9 +125,9 @@ namespace Top.Conversion.Pipeline.Tables
                 {
                     Kind = CharacterKind.Player, DefaultItemIds = ClientTables.SelectDefaultItemIds(row),
                 },
-                Original.CharacterModalType.Boat => new BoatBody
+                Original.CharacterModalType.Boat => new ShipBody
                 {
-                    Kind = CharacterKind.Boat, PartPaths = SelectPartPaths<BoatSlot>(row),
+                    Kind = CharacterKind.Ship, PartPaths = SelectPartPaths<ShipSlot>(row),
                 },
                 Original.CharacterModalType.Employee => new TowerBody
                 {

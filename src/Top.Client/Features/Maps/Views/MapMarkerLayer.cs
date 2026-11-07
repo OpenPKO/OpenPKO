@@ -75,7 +75,7 @@ public partial class MapMarkerLayer : Control
         }
     }
 
-    public void ShowMarkers(IReadOnlyList<MapMarker> markers)
+    public void SetMarkers(IReadOnlyList<MapMarker> markers)
     {
         _markers.Clear();
         _markers.AddRange(markers);

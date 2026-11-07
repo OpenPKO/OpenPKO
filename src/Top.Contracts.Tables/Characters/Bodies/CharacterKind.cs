@@ -4,7 +4,7 @@ namespace Top.Contracts.Tables.Characters.Bodies
     {
         Player = 1,
         Creature = 2,
-        Boat = 3,
+        Ship = 3,
         Tower = 4,
     }
 }

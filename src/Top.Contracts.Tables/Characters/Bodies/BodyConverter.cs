@@ -40,7 +40,7 @@ namespace Top.Contracts.Tables.Characters.Bodies
             {
                 CharacterKind.Player => new PlayerBody(),
                 CharacterKind.Creature => new CreatureBody(),
-                CharacterKind.Boat => new BoatBody(),
+                CharacterKind.Ship => new ShipBody(),
                 CharacterKind.Tower => new TowerBody(),
                 var kind => throw new JsonSerializationException($"a body has no load path for kind '{kind}'"),
             };

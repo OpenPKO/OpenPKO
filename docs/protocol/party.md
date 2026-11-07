@@ -265,9 +265,9 @@ See [README.md](README.md) for the file path conventions.
 **Gaps**
 
 - The look is stored but not shown yet (ticket 09, party portraits).
-- A boat look maps to no character look (null). The main character is never a boat, so the server does not send one.
-- The row of a sailing member shows the HP and SP of the boat as HP and SP. The packet has no boat look and no sign
-  that the member is at sea, so the row cannot show the boat render of the design.
+- A ship look maps to no character look (null). The main character is never a ship, so the server does not send one.
+- The row of a sailing member shows the HP and SP of the ship as HP and SP. The packet has no ship look and no sign
+  that the member is at sea, so the row cannot show the ship render of the design.
 - A dead member was not captured; the dead style is checked with made-up vitals in a probe.
 
 ---
@@ -303,7 +303,7 @@ See [README.md](README.md) for the file path conventions.
   nameplate takes the new player state (`CharacterRegistry.ChangePlayer`), so the team rules show members in view by
   name and HP.
 - The nameplate team rules compare the leader id with the owner id of a character (`CharacterState.OwnerId`), so the
-  boat of the leader is a leader too, and the own boat is the own relation.
+  ship of the leader is a leader too, and the own ship is the own relation.
 - The party rows do not use it. The HUD leader is the first entry of the 5002 list, as in the original.
 
 **Gaps**

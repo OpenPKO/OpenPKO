@@ -270,7 +270,7 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_whirlpool_past_the_line_where_the_server_switches_a_boat_to_the_next_map_moves_onto_that_line()
+        public void A_whirlpool_past_the_line_where_the_server_switches_a_ship_to_the_next_map_moves_onto_that_line()
         {
             var objects = LegacyMaps.Objects(128, 64);
             objects.Sections[0] = new Original.ObjSection

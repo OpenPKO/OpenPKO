@@ -160,7 +160,7 @@ public class ArmedSkillTests
     [TestCase(SkillTargetType.Tree, CharacterControlType.MonsterTree)]
     [TestCase(SkillTargetType.Mine, CharacterControlType.MonsterMine)]
     [TestCase(SkillTargetType.Fish, CharacterControlType.MonsterFish)]
-    [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterDeadBoat)]
+    [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterDeadShip)]
     [TestCase(SkillTargetType.Repair, CharacterControlType.MonsterRepairable)]
     public void A_life_skill_takes_no_character(SkillTargetType targetType, CharacterControlType controlType)
     {

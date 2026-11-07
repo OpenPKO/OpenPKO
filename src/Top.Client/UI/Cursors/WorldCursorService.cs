@@ -26,7 +26,7 @@ public class WorldCursorService(CursorSkin skin)
         tree.ProcessFrame += () => Update(tree);
     }
 
-    public void Show(WorldCursor cursor)
+    public void SetCursor(WorldCursor cursor)
     {
         _shown = cursor;
     }

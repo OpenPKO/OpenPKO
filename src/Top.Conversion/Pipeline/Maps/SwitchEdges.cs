@@ -3,7 +3,7 @@ using System;
 namespace Top.Conversion.Pipeline.Maps
 {
     /// <summary>
-    /// The map edges where the server sends a boat to the next sea map.
+    /// The map edges where the server sends a ship to the next sea map.
     /// <br/> CCharacter::AfterStepMove (Character.cpp)
     /// </summary>
     [Flags]

@@ -4,7 +4,7 @@ namespace Top.Conversion.Pipeline
 {
     /// <summary>
     /// The content families the command line converts. Conversion output is
-    /// laid out under these names. Boat and tower parts convert with the
+    /// laid out under these names. Ship and tower parts convert with the
     /// characters that are built of them and land under their own name.
     /// Effects convert as model effects with their textures.
     /// Cursors are opt-in: their output is committed to the client theme, so a

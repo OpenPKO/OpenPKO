@@ -5,10 +5,10 @@ namespace Top.Client.Features.SceneEvents;
 
 public record SceneEventSpot(uint WorldId, int Handle, Vector2 Position, SceneEventEntry Entry)
 {
-    public bool IsClickableBy(bool isOnBoat)
+    public bool IsClickableBy(bool isOnShip)
     {
         return Entry.Kind is SceneEventKind.Action or SceneEventKind.Entity
                && Entry.Trigger == SceneEventTrigger.Click
-               && Entry.IsUsableBy(isOnBoat);
+               && Entry.IsUsableBy(isOnShip);
     }
 }

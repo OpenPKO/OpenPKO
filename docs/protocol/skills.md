@@ -19,7 +19,7 @@ See [README.md](README.md) for the file path conventions.
 | worldId | u32 | `GetID()` of the main character |
 | defaultSkillId | i16 | `m_sDefSkillNo`. `SkillRefresh` sets it from the equipment |
 | syncType | u8 | `enumSYN_SKILLBAG_*` (`CompCommand.h:102-107`): INIT 0, ADD 1, MODI 2 |
-| skills | [SkillSlot](view.md#skillslot) list | Only the changed skills. On a boat, the default skill of the boat comes first |
+| skills | [SkillSlot](view.md#skillslot) list | Only the changed skills. On a ship, the default skill of the ship comes first |
 
 Each skill (`PacketCmd_SC.cpp:3396-3406`):
 
@@ -60,8 +60,8 @@ The area values (`CastArea`), from the server range search (`SubMap::BeginSearch
 | `CharacterCmd.cpp:2896` (`Cmd_ItemRepairAnswer`) | A repair changes the valid state of an equipped item | MODI |
 | `CharScript.cpp:5570` (`lua_ClearFightSkill`) | A script removes one fight skill | MODI |
 | `CharScript.cpp:5618` (`lua_ClearAllFightSkill`) | A script removes all fight skills | MODI |
-| `FightAble.cpp:1660` (`SkillInBoat`) | The character goes on a boat | MODI |
-| `FightAble.cpp:1718` (`SkillOutBoat`) | The character leaves a boat | MODI |
+| `FightAble.cpp:1660` (`SkillInBoat`) | The character goes on a ship | MODI |
+| `FightAble.cpp:1718` (`SkillOutBoat`) | The character leaves a ship | MODI |
 
 EnterMap carries the same block with syncType INIT (`CharacterCmd.cpp:217`).
 
@@ -85,7 +85,7 @@ empty skill list.
 
 **Gaps:**
 
-- The skill bags of other world ids (a boat) are dropped by `WorldScene`. The boat combat spec reads them.
+- The skill bags of other world ids (a ship) are dropped by `WorldScene`. The ship combat spec reads them.
 - sRange[3] is not used by any shape and is dropped. sRange[2] of a square or a circle and sRange[3] of a line and a
   fan are dropped.
 - A shape above 4 gives the area `None` and its values are dropped. A syncType above 2 changes nothing in `SkillBag`,

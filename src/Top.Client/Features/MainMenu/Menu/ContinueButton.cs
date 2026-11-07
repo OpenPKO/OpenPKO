@@ -15,7 +15,7 @@ public partial class ContinueButton : Button
         FitLayout();
     }
 
-    public void ShowLogin(string accountName, string serverName)
+    public void SetLogin(string accountName, string serverName)
     {
         Detail.Text = $"{accountName} · {serverName}";
     }

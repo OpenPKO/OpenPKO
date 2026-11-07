@@ -207,8 +207,8 @@ public class CharacterBody
         if (partPaths != null)
         {
             // TODO: Read the dummies of a tower from its parts, as CCharacterModel::GetObjDummyRunTimeMatrix does.
-            _partLayout = entry.Body.Kind == CharacterKind.Boat
-                ? new PartLayout(BoatSlots.Driving, BoatSlots.ParentOf, dummyId => BoatSlots.DummySlotOf(dummyId))
+            _partLayout = entry.Body.Kind == CharacterKind.Ship
+                ? new PartLayout(ShipSlots.Driving, ShipSlots.ParentOf, dummyId => ShipSlots.DummySlotOf(dummyId))
                 : new PartLayout(TowerSlots.Driving, TowerSlots.ParentOf, _ => null);
         }
 
@@ -255,7 +255,7 @@ public class CharacterBody
     {
         var partPaths = entry.Body switch
         {
-            BoatBody { PartPaths.Count: > 0 } boat => ToSlotList(boat.PartPaths),
+            ShipBody { PartPaths.Count: > 0 } ship => ToSlotList(ship.PartPaths),
             TowerBody { PartPaths.Count: > 0 } tower => ToSlotList(tower.PartPaths),
             _ => null,
         };
@@ -349,10 +349,10 @@ public class CharacterBody
     {
         _isHighlighted = isHighlighted;
 
-        ShowHighlight();
+        SetHighlight();
     }
 
-    private void ShowHighlight()
+    private void SetHighlight()
     {
         var highlight = _isHighlighted ? HighlightBrightness : Vector3.Zero;
 
@@ -571,7 +571,7 @@ public class CharacterBody
 
         if (_isHighlighted)
         {
-            ShowHighlight();
+            SetHighlight();
         }
 
         Shown?.Invoke();
@@ -597,7 +597,7 @@ public class CharacterBody
 
         if (_isHighlighted)
         {
-            ShowHighlight();
+            SetHighlight();
         }
 
         LookShown?.Invoke();

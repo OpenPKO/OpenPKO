@@ -55,9 +55,9 @@ public partial class CrowdWindow : DebugWindow
         }
 
         _area.Selected = (int)Defaults.Area;
-        _area.ItemSelected += _ => ShowRadiusForArea();
+        _area.ItemSelected += _ => EnableRadiusForArea();
 
-        ShowRadiusForArea();
+        EnableRadiusForArea();
 
         _spawn.Pressed += () => SpawnRequested?.Invoke();
         _despawn.Pressed += () => DespawnRequested?.Invoke();
@@ -122,7 +122,7 @@ public partial class CrowdWindow : DebugWindow
         settings.AddChild(control);
     }
 
-    private void ShowRadiusForArea()
+    private void EnableRadiusForArea()
     {
         _circleRadius.Editable = (CrowdArea)_area.GetSelectedId() == CrowdArea.Circle;
     }

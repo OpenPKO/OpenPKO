@@ -1,7 +1,7 @@
 namespace Top.Conversion.Pipeline.Maps
 {
     /// <summary>
-    /// The server switches a boat to the next sea map when it comes nearer than
+    /// The server switches a ship to the next sea map when it comes nearer than
     /// the switch distance to a switch edge.
     /// <br/> CCharacter::AfterStepMove (Character.cpp)
     /// </summary>

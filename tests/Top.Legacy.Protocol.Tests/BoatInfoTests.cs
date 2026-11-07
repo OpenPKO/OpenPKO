@@ -53,6 +53,28 @@ namespace Top.Legacy.Protocol.Tests
             CapturedHeadBytes + CapturedBodyBytes + CapturedUpgradePartsBytes + CapturedCannonAndEquipmentBytes +
             CapturedStatsBytes;
 
+        private const string CapturedBuildHeadBytes =
+            "00000000" + "000100" + "000A53776F7264666973680000023000000E417267656E7420486172626F7200";
+
+        private const string CapturedBuildChangeUpgradePartsBytes =
+            "0200000000000B47616C6C657920426F77" + "00" + "0100000000000F42696F20546872617368203131300000000000" +
+            "000000000000000000000000";
+
+        private const string CapturedBuildChangeCannonAndEquipmentBytes =
+            "02000D4F534D204465766F75726572000100" + "0F4D656368616E6963616C2041726D00";
+
+        private const string CapturedBuildChangeStatsBytes =
+            "00007F78000000E300000155000012FC000012FC000001CC00000000000000580000053200000532000000010000006D" +
+            "0018";
+
+        private const string CapturedBuildStartBytes =
+            CapturedBuildHeadBytes + CapturedBodyBytes + CapturedUpgradePartsBytes + CapturedCannonAndEquipmentBytes +
+            CapturedStatsBytes;
+
+        private const string CapturedBuildChangeBytes =
+            CapturedBuildHeadBytes + CapturedBodyBytes + CapturedBuildChangeUpgradePartsBytes +
+            CapturedBuildChangeCannonAndEquipmentBytes + CapturedBuildChangeStatsBytes;
+
         [Test]
         public void A_fixed_boat_reads_its_names_its_body_and_its_stats()
         {
@@ -173,6 +195,61 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(info.Stats.AttackTime, Is.EqualTo(100));
             Assert.That(info.Stats.Capacity, Is.EqualTo(24));
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_boat_build_start_captured_from_the_server_has_no_boat_id_no_boat_name_and_the_first_parts()
+        {
+            var packet = new PacketReader(Hex.Bytes(CapturedBuildStartBytes));
+
+            var info = BoatInfo.Read(packet);
+
+            Assert.That(info.BoatId, Is.Zero);
+            Assert.That(info.Name, Is.Empty);
+            Assert.That(info.ShipName, Is.EqualTo("Swordfish"));
+            Assert.That(info.Berth, Is.EqualTo("Argent Harbor"), "the dock of the new boat");
+            Assert.That(info.Header.Flag, Is.Zero);
+            Assert.That(info.Header.Model, Is.Zero);
+            Assert.That(info.Engine.Flag, Is.Zero);
+            Assert.That(info.Cannon.Flag, Is.Zero);
+            Assert.That(info.Equipment.Flag, Is.Zero);
+            Assert.That(info.Stats.Money, Is.EqualTo(29490), "the sum of the part prices");
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_boat_build_change_captured_from_the_server_reads_the_wrapped_part_indexes()
+        {
+            var packet = new PacketReader(Hex.Bytes(CapturedBuildChangeBytes));
+
+            var info = BoatInfo.Read(packet);
+
+            Assert.That(info.Header.Flag, Is.EqualTo(2), "the request asked for header -1, the last of three");
+            Assert.That(info.Header.Name, Is.EqualTo("Galley Bow"));
+            Assert.That(info.Engine.Flag, Is.EqualTo(1));
+            Assert.That(info.Engine.Name, Is.EqualTo("Bio Thrash 110"));
+            Assert.That(info.Cannon.Flag, Is.EqualTo(2));
+            Assert.That(info.Cannon.Name, Is.EqualTo("OSM Devourer"));
+            Assert.That(info.Equipment.Flag, Is.EqualTo(1));
+            Assert.That(info.Equipment.Name, Is.EqualTo("Mechanical Arm"));
+            Assert.That(info.Stats.Money, Is.EqualTo(32632));
+            Assert.That(info.Stats.MinAttack, Is.EqualTo(227));
+            Assert.That(info.Stats.MaxAttack, Is.EqualTo(341));
+            Assert.That(info.Stats.Speed, Is.EqualTo(460));
+            Assert.That(info.Stats.MaxSupply, Is.EqualTo(1330));
+            Assert.That(info.Stats.AttackTime, Is.EqualTo(109));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(CapturedBuildStartBytes)]
+        [TestCase(CapturedBuildChangeBytes)]
+        public void A_boat_build_captured_from_the_server_writes_the_same_bytes(string hex)
+        {
+            var packet = new PacketWriter();
+
+            BoatInfo.Read(new PacketReader(Hex.Bytes(hex))).Write(packet);
+
+            Assert.That(Convert.ToHexString(packet.ToArray()), Is.EqualTo(hex));
         }
 
         [Test]

@@ -353,14 +353,14 @@ public partial class PlayerController : Node
 
         if (_state == MoveInputState.FollowingCursor)
         {
-            _worldCursorService.Show(WorldCursor.Land);
+            _worldCursorService.SetCursor(WorldCursor.Land);
 
             return;
         }
 
         if (_sceneEventPicker.Pick(ray) is { } sceneEvent)
         {
-            _worldCursorService.Show(sceneEvent.Cursor);
+            _worldCursorService.SetCursor(sceneEvent.Cursor);
 
             return;
         }
@@ -372,23 +372,23 @@ public partial class PlayerController : Node
         if (character is { State.ControlType: CharacterControlType.Npc })
         {
             HighlightedCharacter = character;
-            _worldCursorService.Show(WorldCursor.Chat);
+            _worldCursorService.SetCursor(WorldCursor.Chat);
         }
         else if (Input.IsKeyPressed(Key.Alt) && IsMonster(character))
         {
             HighlightedCharacter = character;
             StoreHoveredMonster(character);
-            _worldCursorService.Show(WorldCursor.Search);
+            _worldCursorService.SetCursor(WorldCursor.Search);
         }
         else if (PlayerAttack.CanAttack(character))
         {
             HighlightedCharacter = character;
             StoreHoveredMonster(character);
-            _worldCursorService.Show(WorldCursor.Attack);
+            _worldCursorService.SetCursor(WorldCursor.Attack);
         }
         else if (_postureObjectPicker.Pick(ray) != null)
         {
-            _worldCursorService.Show(WorldCursor.Active);
+            _worldCursorService.SetCursor(WorldCursor.Active);
         }
     }
 

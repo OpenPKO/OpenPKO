@@ -5,7 +5,7 @@ a UI drag. Connect the cursor of your feature when you implement the feature, an
 
 ## How to connect a cursor
 
-- **World hover** (a feature that reacts to the mouse over the world): call `WorldCursorService.Show(WorldCursor.X)` in
+- **World hover** (a feature that reacts to the mouse over the world): call `WorldCursorService.SetCursor(WorldCursor.X)` in
   each frame in which the cursor applies. The service clears the value after each frame. If your feature stops calling
   `Show`, the cursor goes back to `normal`.
 - **Held action** (a cursor that stays while a button is held, for example the camera turn): call
@@ -41,7 +41,7 @@ replaces the art of the default Godot shape while no UI control is under the mou
 | `attack` | `attack.ani` | Mouse on a character that can be attacked (`WorldScene.cpp:973`, `WorldScene.cpp:1000`) | `WorldCursor.Attack`, shown by `PlayerController` while `CharacterPicker` finds a live monster under the mouse and the main character is on foot (`PlayerAttack.CanAttack`) | connected (default skill), not connected (Ctrl + click forced attack) |
 | `skill` | `skill.ani` | A skill is ready, also an area skill (`WorldScene.cpp:356`, `WorldScene.cpp:366`, `WorldScene.cpp:859`, `WorldScene.cpp:902`) | `WorldCursor.Skill`, held by `PlayerController` on all of the screen while a skill is armed (`PlayerAttack.ArmedSkill`) | connected |
 | `land` | `land.ani` | Walk from a ship to land (`WorldScene.cpp:412`); the `sCursor` 9 of a portal scene event (`objevent.txt`) | `WorldCursor.Land`, shown by `PlayerController` over a portal and while the character follows the held mouse button (auto walk). The original shows no special cursor in auto walk (user decision) | connected (portal, auto walk), not connected (ship to land) |
-| `board` | `sail.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Board`, shown by `PlayerController` over a scene event whose `cursor` is `board`: the dock, from a boat. On foot the dock shows `forbid` | connected |
+| `board` | `sail.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Board`, shown by `PlayerController` over a scene event whose `cursor` is `board`: the dock, from a ship. On foot the dock shows `forbid` | connected |
 | `pick` | `pick.ani` | Mouse on an item that can be picked up (`WorldScene.cpp:960`) | `WorldCursor.Pick` | not connected |
 | `camera` | `camera.ani` | Camera turn, right mouse button held (`WorldScene.cpp:712`) | `WorldCursor.Camera`, held by `FollowCamera` while `camera_turn` is held | connected |
 | `chat` | `chat.ani` | Mouse on an NPC that can talk (`WorldScene.cpp:994`) | `WorldCursor.Chat`, shown by `PlayerController` while `CharacterPicker` finds an NPC under the mouse | connected |

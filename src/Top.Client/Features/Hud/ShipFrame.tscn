@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hud/ShipFrame.cs" id="1_frame"]
+[ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
+[ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/LevelHexagon.cs" id="5_hexagon"]
+[ext_resource type="Script" path="res://Features/Hud/PortraitRing.cs" id="6_ring"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="7_portrait"]
+
+[node name="ShipFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "LevelLabel", "NameLabel", "DurabilityLabel", "DurabilityBar", "FuelLabel", "FuelBar", "ExperienceRow", "ExperienceLine", "ExperienceLabel")]
+custom_minimum_size = Vector2(572, 104)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 572.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("1_frame")
+Ring = NodePath("Portrait")
+Portrait = NodePath("Portrait/Ship")
+LevelLabel = NodePath("Portrait/LevelHexagon/Level")
+NameLabel = NodePath("Durability/Name")
+DurabilityLabel = NodePath("Durability/Header/Amount")
+DurabilityBar = NodePath("Durability/Bar")
+FuelLabel = NodePath("Fuel/Header/Amount")
+FuelBar = NodePath("Fuel/Bar")
+ExperienceRow = NodePath("Fuel/ExperienceRow")
+ExperienceLine = NodePath("Fuel/ExperienceRow/Line")
+ExperienceLabel = NodePath("Fuel/ExperienceRow/Percent")
+
+[node name="DurabilityBackground" type="Control" parent="."]
+layout_mode = 0
+offset_top = 22.0
+offset_right = 246.0
+offset_bottom = 82.0
+scale = Vector2(-1, 1)
+pivot_offset = Vector2(123, 30)
+mouse_filter = 2
+theme_type_variation = &"HudShipFrameBackground"
+script = ExtResource("2_background")
+
+[node name="FuelBackground" type="Control" parent="."]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 22.0
+offset_right = 572.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_type_variation = &"HudShipFrameBackground"
+script = ExtResource("2_background")
+
+[node name="Durability" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 28.0
+offset_right = 224.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Durability"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Durability/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_type_variation = &"HudShipVitals"
+text = "0 / 0"
+
+[node name="Key" type="Label" parent="Durability/Header"]
+layout_mode = 2
+theme_type_variation = &"HudShipVitalsKey"
+text = "Durability"
+uppercase = true
+metadata/text_key = "hud.durability"
+
+[node name="Bar" type="Control" parent="Durability"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+scale = Vector2(-1, 1)
+pivot_offset = Vector2(105, 6)
+mouse_filter = 2
+theme_type_variation = &"HudHealthBar"
+script = ExtResource("4_health_bar")
+
+[node name="Name" type="Label" parent="Durability"]
+layout_mode = 2
+theme_type_variation = &"HudShipName"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Fuel" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 348.0
+offset_top = 28.0
+offset_right = 558.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Fuel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Key" type="Label" parent="Fuel/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudShipVitalsKey"
+text = "Fuel"
+uppercase = true
+metadata/text_key = "hud.fuel"
+
+[node name="Amount" type="Label" parent="Fuel/Header"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"HudShipVitals"
+text = "0 / 0"
+
+[node name="Bar" type="Control" parent="Fuel"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudShipFuelBar"
+script = ExtResource("3_bar")
+
+[node name="ExperienceRow" type="HBoxContainer" parent="Fuel"]
+custom_minimum_size = Vector2(0, 19)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Line" type="Control" parent="Fuel/ExperienceRow"]
+custom_minimum_size = Vector2(164, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudExperienceLine"
+script = ExtResource("3_bar")
+
+[node name="Percent" type="Label" parent="Fuel/ExperienceRow"]
+layout_mode = 2
+theme_type_variation = &"HudExperienceLabel"
+text = "0.00%"
+
+[node name="Portrait" type="Control" parent="." node_paths=PackedStringArray("Halo", "Disc")]
+layout_mode = 0
+offset_left = 238.0
+offset_right = 334.0
+offset_bottom = 96.0
+mouse_default_cursor_shape = 2
+script = ExtResource("6_ring")
+Halo = NodePath("Halo")
+Disc = NodePath("Disc")
+
+[node name="Halo" type="Panel" parent="Portrait"]
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 96.0
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Portrait"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 92.0
+offset_bottom = 92.0
+mouse_filter = 2
+
+[node name="Ship" parent="Portrait" instance=ExtResource("7_portrait")]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 90.0
+offset_bottom = 90.0
+
+[node name="LevelHexagon" type="Control" parent="Portrait"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 80.0
+offset_right = 67.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme_type_variation = &"HudLevelHexagon"
+script = ExtResource("5_hexagon")
+
+[node name="Level" type="Label" parent="Portrait/LevelHexagon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"HudLevel"
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1

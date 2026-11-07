@@ -337,7 +337,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void CreateSecurityCode(string code)
     {
-        FirstCodeForm.ShowWaiting(true);
+        FirstCodeForm.SetWaiting(true);
 
         _connection.Send(new CreateSecurityCodeCommand(code));
     }
@@ -365,7 +365,7 @@ public partial class CharacterSelectScreen : Screen
 
         Log.Warning($"create security code failed with code {failed.Code}");
 
-        FirstCodeForm.ShowWaiting(false);
+        FirstCodeForm.SetWaiting(false);
         FirstCodeForm.ShowError(DescribeRefusal(failed.Code));
     }
 
@@ -393,7 +393,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void ChangeSecurityCode(string currentCode, string newCode)
     {
-        ChangeCodeForm.ShowWaiting(true);
+        ChangeCodeForm.SetWaiting(true);
 
         _connection.Send(new ChangeSecurityCodeCommand(currentCode, newCode));
     }
@@ -421,7 +421,7 @@ public partial class CharacterSelectScreen : Screen
 
         Log.Warning($"change security code failed with code {failed.Code}");
 
-        ChangeCodeForm.ShowWaiting(false);
+        ChangeCodeForm.SetWaiting(false);
 
         if (failed.Code == ServerErrorCode.WrongSecurityCode)
         {
@@ -457,7 +457,7 @@ public partial class CharacterSelectScreen : Screen
 
     private void DeleteCharacter(string code)
     {
-        DeleteForm.ShowWaiting(true);
+        DeleteForm.SetWaiting(true);
 
         _connection.Send(new DeleteCharacterCommand(_deletingIndex, code));
     }
@@ -488,7 +488,7 @@ public partial class CharacterSelectScreen : Screen
 
         Log.Warning($"delete character failed with code {failed.Code}");
 
-        DeleteForm.ShowWaiting(false);
+        DeleteForm.SetWaiting(false);
 
         if (failed.Code == ServerErrorCode.WrongSecurityCode)
         {

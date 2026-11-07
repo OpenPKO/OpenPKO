@@ -12,9 +12,9 @@
 [ext_resource type="PackedScene" path="res://Features/Quests/QuestCard.tscn" id="10_quest_card"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneBanner.tscn" id="11_zone_banner"]
 [ext_resource type="PackedScene" path="res://Features/Respawn/DeathWindow.tscn" id="12_death_window"]
-[ext_resource type="PackedScene" path="res://Features/Boats/LaunchListWindow.tscn" id="13_launch_list_window"]
-[ext_resource type="PackedScene" path="res://Features/Boats/ShipInfoWindow.tscn" id="19_ship_info_window"]
-[ext_resource type="PackedScene" path="res://Features/Hud/BoatFrame.tscn" id="14_boat_frame"]
+[ext_resource type="PackedScene" path="res://Features/Ships/LaunchListWindow.tscn" id="13_launch_list_window"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipInfoWindow.tscn" id="19_ship_info_window"]
+[ext_resource type="PackedScene" path="res://Features/Hud/ShipFrame.tscn" id="14_ship_frame"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/Minimap.tscn" id="15_minimap"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/MapWindow.tscn" id="16_map_window"]
 [ext_resource type="PackedScene" path="res://Features/Maps/Views/NpcListWindow.tscn" id="17_npc_list_window"]
@@ -22,8 +22,9 @@
 [ext_resource type="PackedScene" path="res://Features/Combat/MonsterInfoWindow.tscn" id="19_monster_info_window"]
 [ext_resource type="PackedScene" path="res://Features/Skills/SkillWindow.tscn" id="20_skill_window"]
 [ext_resource type="PackedScene" path="res://Features/Hotbars/HotbarView.tscn" id="21_hotbar"]
+[ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildWindow.tscn" id="22_ship_build_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "BoatFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "SkillWindow", "HotbarView", "BossPanel", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "BossPanel", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -33,7 +34,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_screen")
 PlayerFrame = NodePath("PlayerFrame")
-BoatFrame = NodePath("BoatFrame")
+ShipFrame = NodePath("ShipFrame")
 FairyFrame = NodePath("FairyFrame")
 Stack = NodePath("Stack")
 PartyBlock = NodePath("Stack/PartyBlock")
@@ -55,6 +56,7 @@ MonsterInfoWindow = NodePath("MonsterInfoWindow")
 DeathWindow = NodePath("DeathWindow")
 LaunchListWindow = NodePath("LaunchListWindow")
 ShipInfoWindow = NodePath("ShipInfoWindow")
+ShipBuildWindow = NodePath("ShipBuildWindow")
 SkillWindow = NodePath("SkillWindow")
 HotbarView = NodePath("HotbarView")
 BossPanel = NodePath("BossPanel")
@@ -67,7 +69,7 @@ offset_top = 14.0
 offset_right = 462.0
 offset_bottom = 110.0
 
-[node name="BoatFrame" parent="." instance=ExtResource("14_boat_frame")]
+[node name="ShipFrame" parent="." instance=ExtResource("14_ship_frame")]
 visible = false
 layout_mode = 1
 anchors_preset = 7
@@ -212,6 +214,12 @@ offset_top = 160.0
 visible = false
 layout_mode = 0
 offset_left = 420.0
+offset_top = 120.0
+
+[node name="ShipBuildWindow" parent="." instance=ExtResource("22_ship_build_window")]
+visible = false
+layout_mode = 0
+offset_left = 280.0
 offset_top = 120.0
 
 [node name="MapWindow" parent="." instance=ExtResource("16_map_window")]
