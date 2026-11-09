@@ -21,6 +21,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
 | [npc-dialog.md](npc-dialog.md) | RequestTalk 301 with TalkPage 302 and FunctionItem 303, TalkPage 801, FunctionPage 802, CloseTalk 803 |
+| [npc-shop.md](npc-shop.md) | TradePage 805, RequestTrade 308 with TradeItem 309 (buy and sale) |
 | [quests.md](quests.md) | RequestTalk 301 with Mission 322, MissionPage 827, MissionLog 325/828, MissionLogInfo 326/829, MissionLogClear 327/831, MissionLogChange 830, MissionLogAdd 832, TriggerAction 826 |
 | [rates.md](rates.md) | RequestDropRate 356/623, RequestExperienceRate 357/624 |
 | [opcodes.md](opcodes.md) | Inventory of all 383 opcodes: server status, original client status, our status, feature group |
@@ -100,3 +101,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 30 | The server gives no answer packet to a skill upgrade (11). A refused upgrade gets only a system notice (no skill, not enough skill points), or nothing when the job, the level or the required skills do not permit it (`CanLearnSkill`). The client sees only that no SkillBagSync MODI comes. | [skills.md](skills.md#skillupgrade-11) |
 | 31 | The server sends no packet for a new ship: the writer of `CMD_MC_BOAT_ADD` 843 has no caller, and a build sends only the bag. A ship built after the map entry has no own ship data until the next map entry, so its launch list row shows the Vessel Deed icon. | [ships.md](ships.md#ship-add-843) |
 | 32 | The original client sends a cancel 340 at every hide of the build window. When a new 838 comes while the window is open, that cancel frees the new construction, and each part change after it gets the notice "You have not build a boat". The client sends 340 only for Cancel, close, Escape and a main character change. | [ships.md](ships.md#boatcancel-340) |
+| 33 | The "Trade" option of a shop NPC sends a trade page (805) of trade type 1 (`TRADE_BUY`), not 0. The server sends no result of a buy or a sale (806 and 809 have no sender): the bag sync, the gold sync and a system notice are the result, and a refusal is only a system notice. The server ignores the bag slot of a buy and pushes the items to the first stacks and free slots. | [npc-shop.md](npc-shop.md#trade-page-805) |

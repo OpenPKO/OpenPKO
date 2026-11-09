@@ -24,6 +24,8 @@ using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
+using Top.Client.Messages.NpcShop.Data;
+using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -377,6 +379,34 @@ public class WorldSceneTests
         AssertThat(select.ListType).IsEqual(DockListType.Repair);
         AssertThat(select.ShipIndex).IsEqual(0);
         AssertThat(_connection.Sent.OfType<LaunchShipCommand>().Single().ShipIndex).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_trade_page_opens_the_npc_shop_at_the_left_of_the_inventory_and_turns_on_sale_by_right_click()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+
+        AssertThat(world.Hud.IsNpcShopOpen).IsTrue();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.IsSellingToShop).IsTrue();
+        AssertThat(world.Hud.NpcShopWindow.Position.X + world.Hud.NpcShopWindow.Size.X + 8)
+            .IsEqual(world.Hud.InventoryWindow.Position.X);
+        AssertThat(world.Hud.NpcShopWindow.Position.Y).IsEqual(world.Hud.InventoryWindow.Position.Y);
+    }
+
+    [TestCase]
+    public async Task Close_of_the_npc_shop_leaves_the_inventory_open_and_the_item_menu_back_on_right_click()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+        world.Hud.NpcShopWindow.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.IsNpcShopOpen).IsFalse();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.IsSellingToShop).IsFalse();
     }
 
     [TestCase]

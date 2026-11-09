@@ -245,7 +245,9 @@ public class ItemTooltipMapper(
             Sockets: forge.Sockets,
             Restrictions: RestrictionsOf(item, instance),
             Stack: item.MaxStackSize > 1 ? OutOf(instance.Count, item.MaxStackSize) : null,
-            TradeValue: item.Price != 0 ? (place == ItemPlace.Equipment ? item.Price : item.Price / 2) : null,
+            TradeValue: item.Price != 0
+                ? place is ItemPlace.Equipment or ItemPlace.NpcShop ? item.Price : item.Price / 2
+                : null,
             IsLocked: instance.IsLocked,
             Expiry: ExpiryOf(instance.Expiration, now));
     }

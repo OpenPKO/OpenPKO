@@ -5,4 +5,5 @@ public enum ItemPlace
     Bag,
     TemporaryBag,
     Equipment,
+    NpcShop,
 }

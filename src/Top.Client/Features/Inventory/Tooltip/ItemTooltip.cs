@@ -33,6 +33,10 @@ public partial class ItemTooltip : PanelContainer
 
     private const int FooterRowSeparation = Spacing.Space24;
 
+    private const int GoldIconSeparation = 6;
+
+    private const float GoldIconSize = 12f;
+
     private static readonly LocalizedText BlockedSlotName = new("inventory.tooltip.blocked-name");
 
     private static readonly LocalizedText BlockedSlotTypeLine = new("inventory.tooltip.blocked-type");
@@ -65,6 +69,8 @@ public partial class ItemTooltip : PanelContainer
     [Export] public Label LevelLabel { get; set; } = null!;
 
     [Export] public Label TypeLine { get; set; } = null!;
+
+    [Export] public Texture2D GoldIcon { get; set; } = null!;
 
     private int LineGap => Lines.GetThemeConstant("separation");
 
@@ -437,14 +443,14 @@ public partial class ItemTooltip : PanelContainer
 
         if (description.Stack != null)
         {
-            rows.Add(new FooterRow(_localizer.Text("inventory.tooltip.stack"), description.Stack));
+            rows.Add(new FooterRow(_localizer.Text("inventory.tooltip.stack"), description.Stack, HasGoldIcon: false));
         }
 
         if (description.TradeValue != null)
         {
             rows.Add(new FooterRow(_localizer.Text("inventory.tooltip.trade-value"),
                 _localizer.Text("inventory.tooltip.trade-value-amount",
-                    new Dictionary<string, object> { ["amount"] = description.TradeValue.Value })));
+                    new Dictionary<string, object> { ["amount"] = description.TradeValue.Value }), HasGoldIcon: true));
         }
 
         if (rows.Count == 0)
@@ -462,10 +468,13 @@ public partial class ItemTooltip : PanelContainer
 
         footerLines.AddThemeConstantOverride("separation", LineGap);
 
-        foreach (var (key, value) in rows)
+        foreach (var (key, value, hasGoldIcon) in rows)
         {
-            footerLines.AddChild(BuildPair(key, value, ItemTooltipStyle.LabelText, ItemTooltipStyle.Text,
-                FooterRowSeparation));
+            var row = BuildRow(FooterRowSeparation);
+
+            row.AddChild(BuildLabel(key, ItemTooltipStyle.LabelText, isExpanding: true));
+            row.AddChild(hasGoldIcon ? BuildGoldAmount(value) : BuildLabel(value, ItemTooltipStyle.Text));
+            footerLines.AddChild(row);
         }
 
         footer.AddChild(footerLines);
@@ -481,6 +490,25 @@ public partial class ItemTooltip : PanelContainer
         row.AddChild(BuildLabel(value, valueVariation));
 
         return row;
+    }
+
+    private HBoxContainer BuildGoldAmount(string value)
+    {
+        var amount = BuildRow(GoldIconSeparation);
+
+        amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        amount.AddChild(new TextureRect
+        {
+            Texture = GoldIcon,
+            CustomMinimumSize = new Vector2(GoldIconSize, GoldIconSize),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        });
+        amount.AddChild(BuildLabel(value, ItemTooltipStyle.Text));
+
+        return amount;
     }
 
     private static HBoxContainer BuildRow(int separation)
@@ -550,7 +578,7 @@ public partial class ItemTooltip : PanelContainer
 
     private record RestrictionText(ItemRestrictions Restriction, LocalizedText Text);
 
-    private record FooterRow(string Key, string Value);
+    private record FooterRow(string Key, string Value, bool HasGoldIcon);
 
     private enum ItemRowGroup
     {

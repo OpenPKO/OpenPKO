@@ -11,6 +11,7 @@ using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
+using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
@@ -40,6 +41,8 @@ public partial class HudScreen : Screen
 
     private const float FairyFrameMarginBottom = 4f;
 
+    private const float NpcShopGap = 8f;
+
     private readonly Dictionary<uint, PartyFrame> _partyFrames = [];
 
     private readonly List<InviteCard> _inviteCards = [];
@@ -61,6 +64,12 @@ public partial class HudScreen : Screen
     private Localizer _localizer = null!;
 
     private QuestLog? _questLog;
+
+    private NpcShopSession? _npcShop;
+
+    private CharacterInventory? _inventory;
+
+    private CharacterState? _player;
 
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
@@ -94,6 +103,10 @@ public partial class HudScreen : Screen
     [Signal] public delegate void BagItemDeleteRequestedEventHandler(int source);
 
     [Signal] public delegate void BagItemThrowRequestedEventHandler(int source, int count);
+
+    [Signal] public delegate void NpcShopBuyRequestedEventHandler(int shopItemIndex, int bagSlot, int count);
+
+    [Signal] public delegate void NpcShopSellRequestedEventHandler(int bagSlot, int count);
 
     [Signal] public delegate void NpcDialogCloseRequestedEventHandler();
 
@@ -205,6 +218,14 @@ public partial class HudScreen : Screen
 
     [Export] public Toast Toast { get; set; } = null!;
 
+    [Export] public NpcShopWindow NpcShopWindow { get; set; } = null!;
+
+    [Export] public NpcShopTradeBox NpcShopTradeBox { get; set; } = null!;
+
+    public bool IsNpcShopOpen => NpcShopWindow.IsOpen;
+
+    public bool IsNpcShopTradeBoxOpen => NpcShopTradeBox.IsOpen;
+
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
     public bool IsNpcDialogOpen => NpcDialogWindow.Visible;
@@ -241,6 +262,8 @@ public partial class HudScreen : Screen
         ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, textures, localizer);
         InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer);
+        NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        NpcShopTradeBox.Setup(localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -281,6 +304,18 @@ public partial class HudScreen : Screen
         InventoryWindow.BagItemDeleteRequested += source => EmitSignal(SignalName.BagItemDeleteRequested, source);
         InventoryWindow.BagItemThrowRequested += (source, count) =>
             EmitSignal(SignalName.BagItemThrowRequested, source, count);
+        InventoryWindow.BagItemSellRequested += (source, cell) => OpenSale(source, cell);
+        InventoryWindow.ShopItemDropped += (shopItemIndex, destination, cell) =>
+            OpenBuy(shopItemIndex, destination, cell);
+        NpcShopWindow.CloseRequested += CloseNpcShop;
+        NpcShopWindow.PageSelected += SelectNpcShopPage;
+        NpcShopWindow.ShopItemClicked += (index, cell) => OpenBuy(index, null, cell);
+        NpcShopWindow.ShopItemQuickBuyRequested += BuyOne;
+        NpcShopWindow.BagItemDropped += (bagSlot, anchor) => OpenSale(bagSlot, anchor);
+        NpcShopTradeBox.BuyConfirmed += (shopItemIndex, bagSlot, count) =>
+            EmitSignal(SignalName.NpcShopBuyRequested, shopItemIndex, bagSlot, count);
+        NpcShopTradeBox.SaleConfirmed += (bagSlot, count) =>
+            EmitSignal(SignalName.NpcShopSellRequested, bagSlot, count);
         NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
         NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
@@ -324,6 +359,10 @@ public partial class HudScreen : Screen
 
     public void SetPlayer(CharacterState player)
     {
+        _player = player;
+
+        NpcShopWindow.SetPlayer(player);
+        NpcShopTradeBox.SetGold(player.Gold);
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
         InventoryWindow.ShowPlayer(player);
@@ -419,7 +458,47 @@ public partial class HudScreen : Screen
 
     public void ShowInventory(CharacterInventory inventory)
     {
+        _inventory = inventory;
+
         InventoryWindow.ShowInventory(inventory);
+        NpcShopTradeBox.Close();
+
+        if (_npcShop is { IsOpen: true } shop)
+        {
+            NpcShopWindow.ShowShop(shop, inventory);
+        }
+    }
+
+    public void OpenNpcShop(NpcShopSession shop)
+    {
+        _npcShop = shop;
+
+        InventoryWindow.Show();
+        InventoryWindow.IsSellingToShop = true;
+        NpcShopTradeBox.Close();
+        NpcShopWindow.ShowShop(shop, _inventory);
+        NpcShopWindow.ScrollToTop();
+        NpcShopWindow.Show();
+        NpcShopWindow.ResetSize();
+        NpcShopWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - NpcShopWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void CloseNpcShop()
+    {
+        if (_npcShop != null && _npcShop.IsOpen)
+        {
+            _npcShop.Close();
+        }
+
+        InventoryWindow.IsSellingToShop = false;
+        NpcShopTradeBox.Close();
+        NpcShopWindow.Hide();
+    }
+
+    public void CloseNpcShopTradeBox()
+    {
+        NpcShopTradeBox.Close();
     }
 
     public void RejectBagUnlockCode()
@@ -616,6 +695,7 @@ public partial class HudScreen : Screen
     {
         GetViewport().GuiCancelDrag();
 
+        CloseNpcShop();
         CloseInventory();
         CloseQuestWindow();
         CloseLaunchList();
@@ -642,6 +722,68 @@ public partial class HudScreen : Screen
                 _inviteCards[index].SetInvite(invites[index]);
             }
         }
+    }
+
+    private void SelectNpcShopPage(int index)
+    {
+        if (_npcShop is not { IsOpen: true } shop)
+        {
+            return;
+        }
+
+        shop.SelectPage(index);
+        NpcShopTradeBox.Close();
+        NpcShopWindow.ShowShop(shop, _inventory);
+        NpcShopWindow.ScrollToTop();
+    }
+
+    private PreparedBuy? PrepareBuy(int shopItemIndex, int? destination)
+    {
+        if (_npcShop is not { IsOpen: true } shop || _inventory == null || _player == null)
+        {
+            return null;
+        }
+
+        var buy = shop.PrepareBuy(shopItemIndex, destination, _inventory, _itemTable, _player.Gold, out var refusal);
+
+        if (refusal is { } reason)
+        {
+            Toast.ShowMessage(_localizer.Text(reason == BuyRefusal.NotEnoughGold
+                ? "npc-shop.not-enough-gold"
+                : "error.item.bag-full"));
+        }
+
+        return buy;
+    }
+
+    private void OpenBuy(int shopItemIndex, int? destination, Rect2 cell)
+    {
+        if (PrepareBuy(shopItemIndex, destination) is { } buy)
+        {
+            var rarity = ItemTooltipMapper.RarityOf(buy.Item, ItemTooltipMapper.CreateBagItem(buy.Item, 1));
+
+            NpcShopTradeBox.OpenBuy(buy, rarity, _player!.Gold, cell);
+        }
+    }
+
+    private void BuyOne(int shopItemIndex)
+    {
+        if (PrepareBuy(shopItemIndex, null) is { } buy)
+        {
+            NpcShopTradeBox.Close();
+            EmitSignal(SignalName.NpcShopBuyRequested, shopItemIndex, buy.BagSlot, 1);
+        }
+    }
+
+    private void OpenSale(int bagSlot, Rect2 anchor)
+    {
+        if (_npcShop is not { IsOpen: true } shop || _inventory == null
+            || shop.PrepareSale(bagSlot, _inventory, _itemTable) is not { } sale)
+        {
+            return;
+        }
+
+        NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, _inventory.Bag[bagSlot]!), anchor);
     }
 
     private void RemoveLeftFrames(IReadOnlyList<PartyRosterMember> members)

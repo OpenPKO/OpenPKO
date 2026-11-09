@@ -343,6 +343,28 @@ public class CharacterInventory
         return FittingSlotsOf(item).Where(slot => _equipment[(int)slot] != null).ToList();
     }
 
+    public int CountInBag(int itemId)
+    {
+        return _bag.Where(item => item?.ItemId == itemId).Sum(item => item!.Count);
+    }
+
+    public bool CanAddToBagSlot(int destination, ItemEntry item, ItemTable items)
+    {
+        return CanChangeBag && IsUsableBagSlot(destination) && RoomInSlotFor(destination, item, items) > 0;
+    }
+
+    public int RoomInBagFor(ItemEntry item, ItemTable items)
+    {
+        return CanChangeBag ? UsableBagSlots.Sum(slot => RoomInSlotFor(slot, item, items)) : 0;
+    }
+
+    public int? FindBagSlotFor(ItemEntry item, ItemTable items)
+    {
+        var slots = UsableBagSlots.Where(slot => CanAddToBagSlot(slot, item, items)).ToList();
+
+        return slots.Where(slot => _bag[slot] != null).Concat(slots).Select(slot => (int?)slot).FirstOrDefault();
+    }
+
     public LockBagCommand LockBag()
     {
         return new LockBagCommand();
@@ -379,6 +401,8 @@ public class CharacterInventory
     private IEnumerable<int> TakeableTemporaryBagSlots =>
         Enumerable.Range(0, TemporaryBagSlotCount).Where(CanTakeTemporaryBagItemFrom);
 
+    private IEnumerable<int> UsableBagSlots => Enumerable.Range(0, Math.Min(BagCapacity, BagSlotCount));
+
     private bool IsUsableBagSlot(int slot)
     {
         return slot >= 0 && slot < BagCapacity && slot < BagSlotCount;
@@ -393,6 +417,19 @@ public class CharacterInventory
     private static bool IsTemporaryBagSlot(int slot)
     {
         return slot >= 0 && slot < TemporaryBagSlotCount;
+    }
+
+    private int RoomInSlotFor(int slot, ItemEntry item, ItemTable items)
+    {
+        var stackLimit = Math.Max(1, item.MaxStackSize);
+
+        return _bag[slot] switch
+        {
+            null => stackLimit,
+            { } stack when stack.ItemId == item.Id && stack.Expiration == 0 && stack.IsTradable =>
+                Math.Max(0, stackLimit - stack.Count),
+            _ => 0,
+        };
     }
 
     private static bool StacksOnto(BagItem source, BagItem target, ItemTable items)

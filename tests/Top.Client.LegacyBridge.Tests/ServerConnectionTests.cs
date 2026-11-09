@@ -19,6 +19,9 @@ using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Data;
 using Top.Client.Messages.NpcDialog.Events;
+using Top.Client.Messages.NpcShop.Commands;
+using Top.Client.Messages.NpcShop.Data;
+using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
@@ -39,6 +42,7 @@ using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Messages.Talk;
+using Top.Legacy.Protocol.Messages.Trade;
 using Top.Legacy.Protocol.Packets;
 using Top.Legacy.Protocol.Transport;
 using Top.Logging;
@@ -2768,6 +2772,84 @@ namespace Top.Client.LegacyBridge.Tests
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.BoatSelect));
             Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, expectedType, 2 }));
+        }
+
+        [TestCase(TradePage.BuyType)]
+        [TestCase(TradePage.SaleType)]
+        public void A_trade_page_opens_the_npc_shop_with_the_item_ids_of_each_page(byte tradeType)
+        {
+            Subscribe<NpcShopOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, tradeType, 0,
+            [
+                new TradePageItems(TradePage.WeaponPage, [289]),
+                new TradePageItems(TradePage.DefencePage, []),
+                new TradePageItems(TradePage.OtherPage, [3000, TradePage.NoItem]),
+                new TradePageItems(TradePage.SynthesisPage, [1847]),
+            ]).Write(packet)));
+
+            _connection.Drain();
+
+            var opened = TakeSingle<NpcShopOpenedEvent>();
+            Assert.That(opened.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(opened.Pages.Select(page => page.Kind), Is.EqualTo(new[]
+            {
+                NpcShopPageKind.Weapons, NpcShopPageKind.Armor, NpcShopPageKind.Other, NpcShopPageKind.Synthesis,
+            }));
+            Assert.That(opened.Pages[0].ItemIds, Is.EqualTo(new int?[] { 289 }));
+            Assert.That(opened.Pages[1].ItemIds, Is.Empty);
+            Assert.That(opened.Pages[2].ItemIds, Is.EqualTo(new int?[] { 3000, null }));
+        }
+
+        [Test]
+        public void A_trade_page_drops_a_page_of_an_unknown_type()
+        {
+            Subscribe<NpcShopOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, TradePage.BuyType, 0,
+                [new TradePageItems(7, [289]), new TradePageItems(TradePage.OtherPage, [3000])]).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<NpcShopOpenedEvent>().Pages.Select(page => page.Kind),
+                Is.EqualTo(new[] { NpcShopPageKind.Other }));
+        }
+
+        [Test]
+        public void A_sea_trade_page_opens_no_npc_shop()
+        {
+            Subscribe<NpcShopOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, TradePage.GoodsType, 7,
+                [new TradePageItems(TradePage.DefencePage, [3000], [new TradeGoods(5, 100, 3)])]).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
+        public void A_shop_item_buy_is_sent_as_the_bytes_of_the_legacy_buy()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new BuyShopItemCommand(NpcWorldId, NpcShopPageKind.Other, 2, 7, 5));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 0x01, 0x35, 1, 2, 2, 7, 5 }));
+        }
+
+        [Test]
+        public void A_bag_item_sale_is_sent_as_the_bytes_of_the_legacy_sale()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SellBagItemCommand(NpcWorldId, 4, 12));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 0x01, 0x35, 0, 4, 12 }));
         }
 
         [Test]

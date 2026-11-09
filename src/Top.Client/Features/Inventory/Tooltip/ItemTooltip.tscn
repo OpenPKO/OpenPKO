@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Inventory/Tooltip/ItemTooltip.cs" id="1_tooltip"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.svg" id="2_gold"]
 
 [node name="ItemTooltip" type="PanelContainer" node_paths=PackedStringArray("Lines", "EquippedChip", "EquippedLabel", "NameLabel", "LevelChip", "LevelLabel", "TypeLine")]
 visible = false
@@ -15,6 +16,7 @@ NameLabel = NodePath("Lines/NameRow/Name")
 LevelChip = NodePath("Lines/NameRow/LevelChip")
 LevelLabel = NodePath("Lines/NameRow/LevelChip/Level")
 TypeLine = NodePath("Lines/TypeLine")
+GoldIcon = ExtResource("2_gold")
 
 [node name="Lines" type="VBoxContainer" parent="."]
 layout_mode = 2

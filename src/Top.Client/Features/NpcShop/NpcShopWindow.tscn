@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/NpcShop/NpcShopWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="3_item_cell"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
+[sub_resource type="ButtonGroup" id="ButtonGroup_pages"]
+
+[node name="NpcShopWindow" node_paths=PackedStringArray("CloseButton", "TitleRow", "TabRow", "Tabs", "ShopItems", "ShopItemGrid", "Tooltip", "DropRing") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(252, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+TitleRow = NodePath("Layout/TitleBar/Row")
+TabRow = NodePath("Layout/Body/Layout/TabRow")
+Tabs = NodePath("Layout/Body/Layout/TabRow/Margin/Tabs")
+ShopItems = NodePath("Layout/Body/Layout/ShopItems")
+ShopItemGrid = NodePath("Layout/Body/Layout/ShopItems/Margin/Grid")
+Tooltip = NodePath("ItemTooltipGroup")
+DropRing = NodePath("DropRing")
+ItemCellScene = ExtResource("3_item_cell")
+PageButtonGroup = SubResource("ButtonGroup_pages")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TabRow" type="PanelContainer" parent="Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"NpcShopWindowTabRow"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Layout/TabRow"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Tabs" type="HBoxContainer" parent="Layout/Body/Layout/TabRow/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ShopItems" type="ScrollContainer" parent="Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 464)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Layout/ShopItems"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Grid" type="GridContainer" parent="Layout/Body/Layout/ShopItems/Margin"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("4_item_tooltip_group")]
+layout_mode = 2
+
+[node name="DropRing" type="Panel" parent="."]
+visible = false
+top_level = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NpcShopWindowDropRing"

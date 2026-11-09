@@ -74,6 +74,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.TalkPage, 801)]
         [TestCase(Opcode.FunctionPage, 802)]
         [TestCase(Opcode.CloseTalk, 803)]
+        [TestCase(Opcode.RequestTrade, 308)]
+        [TestCase(Opcode.TradePage, 805)]
         [TestCase(Opcode.SystemInfo, 517)]
         [TestCase(Opcode.ScreenNotice, 860)]
         [TestCase(Opcode.MissionLogRequest, 325)]

@@ -154,14 +154,14 @@ public partial class FollowCamera : Camera3D
             return true;
         }
 
-        if (received.IsActionPressed(InputActionName.CameraZoomIn))
+        if (received.IsActionPressed(InputActionName.CameraZoomIn) && !IsPointerOverInterface())
         {
             ZoomBy(-ZoomStep * ReadNotches(received));
 
             return true;
         }
 
-        if (received.IsActionPressed(InputActionName.CameraZoomOut))
+        if (received.IsActionPressed(InputActionName.CameraZoomOut) && !IsPointerOverInterface())
         {
             ZoomBy(ZoomStep * ReadNotches(received));
 
@@ -176,6 +176,11 @@ public partial class FollowCamera : Camera3D
         }
 
         return false;
+    }
+
+    private bool IsPointerOverInterface()
+    {
+        return GetViewport().GuiGetHoveredControl() != null;
     }
 
     private void Place()

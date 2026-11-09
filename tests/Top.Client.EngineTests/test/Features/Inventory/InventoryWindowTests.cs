@@ -279,6 +279,7 @@ public class InventoryWindowTests
         var window = GD.Load<PackedScene>(WindowPath).Instantiate<InventoryWindow>();
         var characters = new CharacterTable([]);
 
+        window.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(window);
         window.Position = WindowPosition;
         window.Setup(

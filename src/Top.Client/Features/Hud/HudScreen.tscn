@@ -23,8 +23,10 @@
 [ext_resource type="PackedScene" path="res://Features/Skills/SkillWindow.tscn" id="20_skill_window"]
 [ext_resource type="PackedScene" path="res://Features/Hotbars/HotbarView.tscn" id="21_hotbar"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildWindow.tscn" id="22_ship_build_window"]
+[ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopWindow.tscn" id="23_npc_shop_window"]
+[ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopTradeBox.tscn" id="24_npc_shop_trade_box"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "BossPanel", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,6 +63,8 @@ SkillWindow = NodePath("SkillWindow")
 HotbarView = NodePath("HotbarView")
 BossPanel = NodePath("BossPanel")
 Toast = NodePath("Toast")
+NpcShopWindow = NodePath("NpcShopWindow")
+NpcShopTradeBox = NodePath("NpcShopTradeBox")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
 layout_mode = 0
@@ -200,6 +204,12 @@ layout_mode = 0
 offset_left = 835.0
 offset_top = 200.0
 
+[node name="NpcShopWindow" parent="." instance=ExtResource("23_npc_shop_window")]
+visible = false
+layout_mode = 0
+offset_left = 575.0
+offset_top = 200.0
+
 [node name="NpcDialogWindow" parent="." instance=ExtResource("8_npc_dialog_window")]
 visible = false
 layout_mode = 0
@@ -257,3 +267,6 @@ layout_mode = 1
 
 [node name="Toast" parent="." instance=ExtResource("7_toast")]
 layout_mode = 1
+
+[node name="NpcShopTradeBox" parent="." instance=ExtResource("24_npc_shop_trade_box")]
+layout_mode = 0

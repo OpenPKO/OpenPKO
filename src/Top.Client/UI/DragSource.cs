@@ -7,4 +7,5 @@ public enum DragSource
     Equipment,
     SkillWindow,
     Hotbar,
+    NpcShop,
 }

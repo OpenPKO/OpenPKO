@@ -593,6 +593,12 @@ public class ItemTooltipMapperTests
     }
 
     [Test]
+    public void Shop_items_of_an_npc_trade_for_their_full_price()
+    {
+        Assert.That(Map(Sword, BuildItem(Sword), ItemPlace.NpcShop).TradeValue, Is.EqualTo(1015));
+    }
+
+    [Test]
     public void A_stackable_item_shows_its_count_out_of_its_stack_limit()
     {
         Assert.That(Map(Potion, BuildItem(Potion, count: 12)).Stack, Is.EqualTo("12 / 99"));

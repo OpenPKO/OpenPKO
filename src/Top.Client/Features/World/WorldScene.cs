@@ -19,6 +19,7 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
+using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
 using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
@@ -36,6 +37,7 @@ using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Events;
+using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
@@ -98,6 +100,8 @@ public partial class WorldScene : Node
     private readonly NpcDialog _npcDialog = new();
 
     private readonly NpcDialogRequest _npcDialogRequest = new();
+
+    private readonly NpcShopSession _npcShop = new();
 
     private readonly QuestLog _questLog = new();
 
@@ -308,6 +312,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<ItemActionFailedEvent>(ReportItemActionFailure));
         _subscriptions.Add(_connection.Subscribe<NpcDialogPageShownEvent>(ShowNpcDialogPage));
         _subscriptions.Add(_connection.Subscribe<NpcDialogClosedEvent>(CloseNpcDialogByServer));
+        _subscriptions.Add(_connection.Subscribe<NpcShopOpenedEvent>(OpenNpcShop));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<ServerNoticeReceivedEvent>(ShowServerNotice));
         _subscriptions.Add(_connection.Subscribe<QuestLogListedEvent>(ListQuests));
@@ -366,6 +371,8 @@ public partial class WorldScene : Node
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
         Hud.DockShipSelected += SelectDockShip;
         Hud.DockListCancelled += ReopenNpcDialogPage;
+        Hud.NpcShopBuyRequested += BuyShopItem;
+        Hud.NpcShopSellRequested += SellBagItem;
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
@@ -486,6 +493,7 @@ public partial class WorldScene : Node
                 _navigator.Target ?? _predictedMotion.WalkTarget);
 
             CloseNpcDialogByDistance();
+            CloseNpcShopByDistance();
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
             RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 mainCharacter.Motion.IsMoving, FindNpcPosition));
@@ -2240,6 +2248,48 @@ public partial class WorldScene : Node
     {
         _npcDialog.CloseByServer(closed);
         Hud.ShowNpcDialog(_npcDialog);
+
+        if (_npcShop.IsOpen && closed.NpcId == _npcShop.NpcId)
+        {
+            Hud.CloseNpcShop();
+        }
+    }
+
+    private void OpenNpcShop(NpcShopOpenedEvent opened)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        CloseNpcDialog();
+        _npcShop.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
+        Hud.OpenNpcShop(_npcShop);
+    }
+
+    private void CloseNpcShopByDistance()
+    {
+        if (IsStandingInWorld() && _npcShop.CloseByDistance(
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition), FindNpcPosition(_npcShop.NpcId)))
+        {
+            Hud.CloseNpcShop();
+        }
+    }
+
+    private void BuyShopItem(int shopItemIndex, int bagSlot, int count)
+    {
+        if (IsStandingInWorld() && _npcShop.Buy(shopItemIndex, bagSlot, count) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void SellBagItem(int bagSlot, int count)
+    {
+        if (IsStandingInWorld() && _npcShop.Sell(bagSlot, count, _inventory) is { } command)
+        {
+            _connection.Send(command);
+        }
     }
 
     private void CloseNpcDialog()
@@ -2472,6 +2522,14 @@ public partial class WorldScene : Node
         else if (GameMenu.IsOpen)
         {
             GameMenu.Dismiss();
+        }
+        else if (Hud.IsNpcShopTradeBoxOpen)
+        {
+            Hud.CloseNpcShopTradeBox();
+        }
+        else if (Hud.IsNpcShopOpen)
+        {
+            Hud.CloseNpcShop();
         }
         else if (Hud.IsNpcDialogOpen && _npcDialog.QuestPage != null)
         {

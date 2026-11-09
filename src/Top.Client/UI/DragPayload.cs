@@ -10,6 +10,8 @@ public partial class DragPayload : RefCounted
 
     public int SkillId { get; init; }
 
+    public int ItemId { get; init; }
+
     public static DragPayload? From(Variant data)
     {
         return data.Obj as DragPayload;

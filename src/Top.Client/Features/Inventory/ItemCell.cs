@@ -155,6 +155,12 @@ public partial class ItemCell : Panel
         var color = GetThemeColor(ItemCellStyle.BlockedOverlayColorName);
         var width = GetThemeConstant(ItemCellStyle.BlockedOverlayLineWidthName);
         var period = GetThemeConstant(ItemCellStyle.BlockedOverlayLinePeriodName);
+
+        if (period <= 0)
+        {
+            return;
+        }
+
         var lineLength = (Size.X + Size.Y) / Mathf.Sqrt2;
         var start = Size / 2f - OverlayLineAcross * (lineLength / 2f);
 

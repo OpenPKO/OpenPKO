@@ -9,6 +9,7 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.Maps.Views;
+using Top.Client.Features.NpcShop;
 using Top.Client.Features.Hud;
 using Top.Client.Features.MainMenu.Lists;
 using Top.Client.Features.MainMenu.Menu;
@@ -80,6 +81,8 @@ public static class StyleCatalog
         StandNameplateStyle.Build,
         NameplateStyle.Build,
         InventoryWindowStyle.Build,
+        NpcShopWindowStyle.Build,
+        NpcShopTradeBoxStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,

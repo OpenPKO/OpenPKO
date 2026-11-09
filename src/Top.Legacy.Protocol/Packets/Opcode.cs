@@ -102,6 +102,9 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort FunctionPage = RoleToClient + 2;
         public const ushort CloseTalk = RoleToClient + 3;
 
+        public const ushort RequestTrade = RoleToGame + 8;
+        public const ushort TradePage = RoleToClient + 5;
+
         public const ushort MissionLogRequest = RoleToGame + 25;
         public const ushort MissionLogInfoRequest = RoleToGame + 26;
         public const ushort MissionLogClearRequest = RoleToGame + 27;

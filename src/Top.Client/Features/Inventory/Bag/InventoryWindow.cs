@@ -155,6 +155,12 @@ public partial class InventoryWindow : WindowFrame
     [Signal]
     public delegate void BagItemThrowRequestedEventHandler(int source, int count);
 
+    [Signal]
+    public delegate void BagItemSellRequestedEventHandler(int source, Rect2 cell);
+
+    [Signal]
+    public delegate void ShopItemDroppedEventHandler(int shopItemIndex, int destination, Rect2 cell);
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button GearTab { get; set; } = null!;
@@ -216,6 +222,8 @@ public partial class InventoryWindow : WindowFrame
     [Export] public Button MenuLockButton { get; set; } = null!;
 
     [Export] public Button MenuUnlockButton { get; set; } = null!;
+
+    public bool IsSellingToShop { get; set; }
 
     public override void _Ready()
     {
@@ -710,7 +718,15 @@ public partial class InventoryWindow : WindowFrame
                  && slot < _bagCapacity && _bag[slot] != null)
         {
             _bagCells[slot].AcceptEvent();
-            OpenItemMenu(slot, click.GlobalPosition);
+
+            if (IsSellingToShop)
+            {
+                EmitSignal(SignalName.BagItemSellRequested, slot, _bagCells[slot].GetGlobalRect());
+            }
+            else
+            {
+                OpenItemMenu(slot, click.GlobalPosition);
+            }
         }
     }
 
@@ -866,7 +882,9 @@ public partial class InventoryWindow : WindowFrame
     {
         var target = _hoveredCell != null ? _bagCells.IndexOf(_hoveredCell) : -1;
 
-        DropRing.Visible = target >= 0 && CanDropOnBagSlot(_draggedPayload, target);
+        var payload = _draggedPayload ?? DragPayload.From(GetViewport().GuiGetDragData());
+
+        DropRing.Visible = target >= 0 && CanDropOnBagSlot(payload, target);
 
         if (DropRing.Visible)
         {
@@ -887,6 +905,8 @@ public partial class InventoryWindow : WindowFrame
             DragSource.Equipment => _inventory.CanUnequipItem((EquipmentSlot)payload.Slot, slot),
             DragSource.TemporaryBag => _inventory.CanTakeTemporaryBagItem(payload.Slot, slot, _itemTable),
             DragSource.Bag => _inventory.CanMoveBagItem(payload.Slot, slot),
+            DragSource.NpcShop => FindItem(payload.ItemId) is { } shopItem
+                                  && _inventory.CanAddToBagSlot(slot, shopItem, _itemTable),
             _ => false,
         };
     }
@@ -905,6 +925,10 @@ public partial class InventoryWindow : WindowFrame
                 break;
             case DragSource.Bag:
                 DropBagItemOnBagSlot(payload.Slot, slot);
+
+                break;
+            case DragSource.NpcShop:
+                EmitSignal(SignalName.ShopItemDropped, payload.Slot, slot, _bagCells[slot].GetGlobalRect());
 
                 break;
         }

@@ -304,6 +304,13 @@ the legacy protocol call it "talk" (talk page, function page, close talk, reques
 messages use "NPC dialog". Only the legacy protocol layer keeps the legacy names.
 _Avoid_: talk (outside the legacy protocol layer), NPC chat, conversation
 
+**NPC shop**:
+The window in which a player buys the items of an NPC, page by page (Weapons, Armor, Other), and sells items from
+the bag to the NPC. The "Trade" option of an NPC dialog opens it. A sale gives half the item price. The legacy client
+calls it the Item Trade window, and the legacy protocol calls it the trade page (`CMD_MC_TRADEPAGE`, request trade).
+Only the legacy protocol layer keeps the legacy names.
+_Avoid_: trade (the word for a player trade), store (the word for the item mall)
+
 ## Quests
 
 **Quest**:
