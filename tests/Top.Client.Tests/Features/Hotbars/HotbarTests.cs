@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Hotbars;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
 using Top.Client.Messages.Inventory.Data;
@@ -37,6 +38,14 @@ public class HotbarTests
 
     private const int MissingSkill = 999;
 
+    private const int Stealth = 123;
+
+    private const int Replicate = 244;
+
+    private const int StealthState = 43;
+
+    private const int ThunderstormState = 9;
+
     private const int PotionCell = 7;
 
     private static readonly BagItem Potion = BuildItem(1_847, count: 10);
@@ -55,6 +64,8 @@ public class HotbarTests
 
     private static readonly BagItem OldSword = BuildItem(290);
 
+    private static readonly BagItem ThunderCoral = BuildItem(498);
+
     private static readonly ItemTable Items = new([
         new ItemEntry
         {
@@ -71,6 +82,15 @@ public class HotbarTests
         new ItemEntry { Id = Tea.ItemId, Name = "Tea", TypeId = 31, MaxStackSize = 99 },
         new ItemEntry { Id = Sword.ItemId, Name = "Sword", TypeId = 1, MaxStackSize = 1, EquipSlots = [9, 6] },
         new ItemEntry { Id = OldSword.ItemId, Name = "Old Sword", TypeId = 1, MaxStackSize = 1, EquipSlots = [9, 6] },
+        new ItemEntry { Id = ThunderCoral.ItemId, Name = "Novice Thunder Coral", TypeId = 29, MaxStackSize = 1 },
+    ]);
+
+    private static readonly SkillStateTable States = new([
+        new SkillStateEntry { Id = StealthState, Name = "Stealth" },
+        new SkillStateEntry
+        {
+            Id = ThunderstormState, Name = "Thunderstorm", ChargedEquipSlot = (int)EquipmentSlot.Ring1,
+        },
     ]);
 
     private readonly List<IServerCommand> _sent = [];
@@ -99,6 +119,7 @@ public class HotbarTests
             Skill(BreakArmor, SkillCategory.Fight), Skill(HeavyStrike, SkillCategory.Fight),
             Skill(Woodcutting, SkillCategory.LandLife), Skill(Fishing, SkillCategory.SeaLife),
             Skill(Cannon, SkillCategory.Sail), Skill(TempestSlash, SkillCategory.Fight, SkillType.Passive),
+            ToggleSkill(Stealth), ToggleSkill(Replicate),
         ]);
         _skillBag = new SkillBag();
         _skillBag.Change(new SkillBagChangedEvent(PlayerId, SkillBagSyncType.Initial, 25,
@@ -574,6 +595,37 @@ public class HotbarTests
     }
 
     [Test]
+    public void A_toggle_skill_slot_is_toggled_while_the_state_list_holds_its_state_also_for_replicate()
+    {
+        var states = new SkillStateList(States);
+        _bar.Load(PlayerId, [FightSkill(Stealth), FightSkill(Replicate), FightSkill(BreakArmor), ItemAt(PotionCell)]);
+
+        Assert.That(Enumerable.Range(0, 4).Select(index => _bar.IsToggled(index, states)), Is.All.False);
+
+        states.Change([new CharacterSkillState(StealthState, 1)], SkillStateListType.Hit, Now);
+
+        Assert.That(Enumerable.Range(0, 4).Select(index => _bar.IsToggled(index, states)),
+            Is.EqualTo(new[] { true, true, false, false }));
+    }
+
+    [Test]
+    public void An_item_slot_is_toggled_while_the_same_item_is_charged_in_its_equipment_slot()
+    {
+        var equipment = new BagItem?[34];
+        var states = new SkillStateList(States);
+        equipment[(int)EquipmentSlot.Ring1] = ThunderCoral;
+        BuildBar(equipment, new BagSlot(2, ThunderCoral), new BagSlot(3, Potion));
+        _bar.Load(PlayerId, [ItemAt(2), ItemAt(3)]);
+
+        Assert.That(_bar.IsToggled(0, states), Is.False);
+
+        states.Change([new CharacterSkillState(ThunderstormState, 1)], SkillStateListType.Full, Now);
+
+        Assert.That(_bar.IsToggled(0, states), Is.True);
+        Assert.That(_bar.IsToggled(1, states), Is.False);
+    }
+
+    [Test]
     public void A_bag_sort_that_stops_early_sends_the_changed_slots_at_the_stop()
     {
         BuildBar(new BagSlot(0, Rum), new BagSlot(1, Elixir), new BagSlot(2, Potion), new BagSlot(3, Tea));
@@ -632,9 +684,23 @@ public class HotbarTests
         };
     }
 
+    private static SkillEntry ToggleSkill(int id)
+    {
+        var skill = Skill(id, SkillCategory.Fight);
+
+        skill.Cast = new SkillCast { ToggleStateId = StealthState };
+
+        return skill;
+    }
+
     private void BuildBar(params BagSlot[] bag)
     {
-        _inventory = BuildInventory(bag);
+        BuildBar(new BagItem?[34], bag);
+    }
+
+    private void BuildBar(BagItem?[] equipment, params BagSlot[] bag)
+    {
+        _inventory = BuildInventory(equipment, bag);
         _bar = new Hotbar(_skills, _skillBag, _armedSkill, ArmSkill, Items, _inventory,
             (cell, isSecondSlot) => _usedItems.Add(new UsedItem(cell, isSecondSlot)), _sent.Add);
     }
@@ -650,13 +716,13 @@ public class HotbarTests
         return new HotbarSlot(HotbarSlotType.Item, cell);
     }
 
-    private static CharacterInventory BuildInventory(params BagSlot[] slots)
+    private static CharacterInventory BuildInventory(BagItem?[] equipment, params BagSlot[] slots)
     {
         var player = new CharacterState(PlayerId, CharacterControlType.Player, 1, "T1", Vector2.Zero, 0, 0, 0, 0,
             string.Empty, string.Empty, 0, 1, 100, 100, 20, 20, 0, 0, 0, 5, 2_500, 0f, null, null, PlayerId, "T1");
 
         return new CharacterInventory(new MapEnteredEvent("garner", EnterType.Carry, player,
-            new BagSync(24, slots), false, new BagItem?[34], [], PlayerId));
+            new BagSync(24, slots), false, equipment, [], PlayerId));
     }
 
     private static BagItem BuildItem(int itemId, int count = 1)

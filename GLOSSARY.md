@@ -381,6 +381,11 @@ server sends its level and its time.
 _Avoid_: skill effect, skilleff (only the legacy file name), buff and debuff (only for a helpful or a harmful skill
 state)
 
+**State list**:
+The skill states of one character in sight, each with its level and, when the server sent it, its time left. A state
+packet and the state block of a hit replace the whole list. The state block of a cast only adds and changes states.
+_Avoid_: buff list, state manager
+
 **Ground state**:
 A skill state on map cells. It goes to each character on those cells, and stays on that character for a time after the
 character leaves the cells.
@@ -389,6 +394,11 @@ character leaves the cells.
 A skill state that hurts its character. A fixed list of state ids in the converter marks it, because the legacy data
 has no such mark. A skill state that is not harmful is a helpful skill state.
 _Avoid_: debuff, negative state
+
+**State icon**:
+The icon of a skill state on the HUD, on a party frame or over a nameplate. A dark fill grows from the top as the time
+of the state runs out.
+_Avoid_: buff icon, state bar
 
 **State restriction**:
 An action that a skill state stops: walk, attack, skill or item use. While the state is on, the client refuses that
@@ -399,6 +409,11 @@ _Avoid_: crowd control, disable
 A skill with a bound skill state. The skill is on while the character has that state. A cast turns it on, and a use
 while it is on asks the server to remove the state. The server decides when it is off.
 _Avoid_: active skill (the opposite of a passive skill), buff skill
+
+**Charged slot**:
+An equip slot that a skill state charges, for example slot 7 for the Thunderstorm state, when the item in that slot
+has item type 29. The cell of the slot and the hotbar slots of its item show the white frame of a toggle skill.
+_Avoid_: charge slot, charged item
 
 **Cast**:
 One use of a skill, from the start of its action to its last impact.

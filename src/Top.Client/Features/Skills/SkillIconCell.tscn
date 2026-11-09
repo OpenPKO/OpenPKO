@@ -2,14 +2,16 @@
 
 [ext_resource type="Script" path="res://Features/Skills/SkillIconCell.cs" id="1_cell"]
 [ext_resource type="Script" path="res://UI/CooldownFill.cs" id="2_fill"]
+[ext_resource type="Script" path="res://UI/ToggleFrame.cs" id="3_toggle"]
 
-[node name="SkillIconCell" type="Panel" node_paths=PackedStringArray("Icon", "CooldownFill")]
+[node name="SkillIconCell" type="Panel" node_paths=PackedStringArray("Icon", "CooldownFill", "ToggleFrame")]
 custom_minimum_size = Vector2(44, 44)
 mouse_filter = 1
 theme_type_variation = &"SkillIconCell"
 script = ExtResource("1_cell")
 Icon = NodePath("Mask/Icon")
 CooldownFill = NodePath("Mask/CooldownFill")
+ToggleFrame = NodePath("ToggleFrame")
 
 [node name="Mask" type="Panel" parent="."]
 clip_children = 1
@@ -46,6 +48,18 @@ grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"SkillIconCellCooldown"
 script = ExtResource("2_fill")
+
+[node name="ToggleFrame" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ToggleFrame"
+script = ExtResource("3_toggle")
 
 [node name="Border" type="Panel" parent="."]
 layout_mode = 1

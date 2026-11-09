@@ -12,6 +12,6 @@ namespace Top.Contracts.Tables.Characters
         HelixOut = 8,
         HelixIn = 9,
         Disappear = 10,
-        Cyclone = 11,
+        Tornado = 11,
     }
 }

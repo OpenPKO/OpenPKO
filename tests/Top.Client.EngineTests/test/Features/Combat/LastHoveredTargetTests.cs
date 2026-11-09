@@ -158,6 +158,6 @@ public class LastHoveredTargetTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), WrittenMap.Read(map),
-            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit));
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
     }
 }

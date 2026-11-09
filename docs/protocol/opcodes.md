@@ -177,7 +177,7 @@ of `prototype/godot`.
 | 349 | `CMD_CM_READBOOK_CLOSE` | C→S game | Stop reading. | handled: `CharacterPrl.cpp:660` | sends: `PacketCmd_CS.cpp:759` | no |
 | 509 | `CMD_MC_SYNATTR` | S→C game | Attribute changes of a character. | sent: `FightAble.cpp:932`, `FightAble.cpp:961` | reads: `NetIF.cpp:87` | [yes](attributes.md) |
 | 510 | `CMD_MC_SYNSKILLBAG` | S→C game | Skill bag content. | sent: `Character.cpp:5432` | reads: `NetIF.cpp:88` | [yes](skills.md#skillbagsync-510) |
-| 511 | `CMD_MC_SYNASKILLSTATE` | S→C game | Skill states (buffs and debuffs) of a character. | sent: `FightAble.cpp:1079`, `FightAble.cpp:1105` | reads: `NetIF.cpp:90` | no |
+| 511 | `CMD_MC_SYNASKILLSTATE` | S→C game | Skill states (buffs and debuffs) of a character. | sent: `FightAble.cpp:1079`, `FightAble.cpp:1105` | reads: `NetIF.cpp:90` | [yes](skill-states.md#skillstatesync-511) |
 | 525 | `CMD_MC_CHA_EMOTION` | S→C game | A character shows an emotion. | sent: `EventHandler.cpp:15` | reads: `NetIF.cpp:192` | no |
 | 531 | `CMD_MC_SYNDEFAULTSKILL` | S→C unknown | Default (normal attack) skill. | no sender found | reads: `NetIF.cpp:89` | no |
 | 539 | `CMD_MC_OPENHAIR` | S→C game | Open the barber window. | sent: `CharacterPrl.cpp:2738` | reads: `NetIF.cpp:204` | no |
@@ -358,7 +358,7 @@ of `prototype/godot`.
 | 342 | `CMD_CM_BOAT_BAGSEL` | C→S game | Select a ship whose hold receives goods. | handled: `CharacterPrl.cpp:598` | sends: `PacketCmd_CS.cpp:658` | no |
 | 343 | `CMD_CM_BOAT_SELECT` | C→S game | Select a ship in a dock list. | handled: `CharacterPrl.cpp:581` | sends: `PacketCmd_CS.cpp:636` | [yes](ships.md#boatselect-343) |
 | 344 | `CMD_CM_BOAT_GETINFO` | C→S game | Ask for the attributes of a ship. | handled: `CharacterPrl.cpp:545` | sends: `PacketCmd_CS.cpp:688` | [yes](ships.md#boatinforequest-344) |
-| 532 | `CMD_MC_ADD_ITEM_CHA` | S→C game | Add a ship to the own ship list. | sent: `Character.cpp:5442` | reads: `NetIF.cpp:66` | no |
+| 532 | `CMD_MC_ADD_ITEM_CHA` | S→C game | Add a ship to the own ship list. | sent: `Character.cpp:5442` | reads: `NetIF.cpp:66` | [yes](skill-states.md#additemcha-532), the state list only |
 | 533 | `CMD_MC_DEL_ITEM_CHA` | S→C game | Remove a ship from the own ship list. | sent: `Character.cpp:5452` | reads: `NetIF.cpp:67` | no |
 | 838 | `CMD_MC_CREATEBOAT` | S→C game | Ship construction started, with its attributes. | sent: `CharBoat.cpp:503` | reads: `NetIF.cpp:120` | [yes](ships.md#boatcreateinfo-838) |
 | 839 | `CMD_MC_UPDATEBOAT` | S→C game | Attributes of the ship under construction changed. | sent: `CharBoat.cpp:676` | reads: `NetIF.cpp:121` | [yes](ships.md#boatupdateinfo-839) |

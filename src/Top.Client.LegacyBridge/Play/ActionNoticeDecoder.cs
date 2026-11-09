@@ -61,7 +61,11 @@ namespace Top.Client.LegacyBridge.Play
                 notice.WorldId,
                 notice.Fire.SourceId,
                 notice.Fire.SkillId,
-                ToHitResult(notice.Target),
+                ToHitResult(notice.Target) with
+                {
+                    SkillStates = notice.Target.SkillStates?.States
+                        .Select(state => new CharacterSkillState(state.Id, state.Level)).ToArray(),
+                },
                 notice.Source is { } source ? ToHitResult(source) : null,
                 isCritical: notice.IsCritical,
                 isMissed: notice.IsMissed,
@@ -92,8 +96,7 @@ namespace Top.Client.LegacyBridge.Play
 
         private static HitResult ToHitResult(FightResult result)
         {
-            return new HitResult(result.IsDead, ChangedAttributesMapper.ToChangedAttributes(result.Attributes),
-                result.SkillStates?.States.Select(state => new CharacterSkillState(state.Id, state.Level)).ToArray());
+            return new HitResult(result.IsDead, ChangedAttributesMapper.ToChangedAttributes(result.Attributes));
         }
 
         private static IServerEvent? DecodeMove(uint worldId, MoveInfo move)

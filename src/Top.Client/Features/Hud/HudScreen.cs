@@ -17,6 +17,7 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
+using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -70,6 +71,12 @@ public partial class HudScreen : Screen
     private CharacterInventory? _inventory;
 
     private CharacterState? _player;
+
+    private TextureCache _textureCache = null!;
+
+    private SkillStateList? _mainCharacterStates;
+
+    private StateIconOrder _stateIconOrder = new();
 
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
@@ -214,6 +221,10 @@ public partial class HudScreen : Screen
 
     [Export] public HotbarView HotbarView { get; set; } = null!;
 
+    [Export] public StateIconRow HelpfulStateIcons { get; set; } = null!;
+
+    [Export] public StateIconRow HarmfulStateIcons { get; set; } = null!;
+
     [Export] public BossPanel BossPanel { get; set; } = null!;
 
     [Export] public Toast Toast { get; set; } = null!;
@@ -257,6 +268,7 @@ public partial class HudScreen : Screen
         _rigTable = rigs;
         _itemTable = items;
         _localizer = localizer;
+        _textureCache = textures;
 
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
@@ -278,6 +290,8 @@ public partial class HudScreen : Screen
         BossPanel.Setup(localizer);
         SkillWindow.Setup(skills, skillBag, textures, localizer);
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
+        HelpfulStateIcons.Setup(textures, localizer);
+        HarmfulStateIcons.Setup(textures, localizer);
     }
 
     public override void _Ready()
@@ -454,6 +468,31 @@ public partial class HudScreen : Screen
         }
 
         PartyBlock.Visible = members.Count > 0;
+    }
+
+    public void SetPartyMemberStates(uint characterId, IReadOnlyList<SkillState> states)
+    {
+        if (_partyFrames.TryGetValue(characterId, out var frame))
+        {
+            frame.SetStates(states);
+        }
+    }
+
+    public void SetMainCharacterStates(SkillStateList states)
+    {
+        if (_mainCharacterStates != null)
+        {
+            _mainCharacterStates.Changed -= UpdateStateIcons;
+            _mainCharacterStates.Changed -= UpdateToggledCells;
+        }
+
+        _mainCharacterStates = states;
+        _stateIconOrder = new StateIconOrder();
+        states.Changed += UpdateStateIcons;
+        states.Changed += UpdateToggledCells;
+
+        UpdateStateIcons(null);
+        UpdateToggledCells(null);
     }
 
     public void ShowInventory(CharacterInventory inventory)
@@ -786,6 +825,20 @@ public partial class HudScreen : Screen
         NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, _inventory.Bag[bagSlot]!), anchor);
     }
 
+    private void UpdateStateIcons(SkillStateChange? change)
+    {
+        _stateIconOrder.Change(_mainCharacterStates?.States ?? []);
+        HelpfulStateIcons.SetStates(_stateIconOrder.Helpful);
+        HarmfulStateIcons.SetStates(_stateIconOrder.Harmful);
+    }
+
+    private void UpdateToggledCells(SkillStateChange? change)
+    {
+        HotbarView.SetSkillStates(_mainCharacterStates!);
+        SkillWindow.SetSkillStates(_mainCharacterStates!);
+        InventoryWindow.SetSkillStates(_mainCharacterStates!);
+    }
+
     private void RemoveLeftFrames(IReadOnlyList<PartyRosterMember> members)
     {
         var leftIds = _partyFrames.Keys
@@ -810,8 +863,7 @@ public partial class HudScreen : Screen
         }
 
         frame = PartyFrameScene.Instantiate<PartyFrame>();
-        frame.Setup(_characterTable, _modelFactory, _rigTable, _itemTable,
-            _localizer);
+        frame.Setup(_characterTable, _modelFactory, _rigTable, _itemTable, _textureCache, _localizer);
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;

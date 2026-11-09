@@ -25,8 +25,11 @@
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildWindow.tscn" id="22_ship_build_window"]
 [ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopWindow.tscn" id="23_npc_shop_window"]
 [ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopTradeBox.tscn" id="24_npc_shop_trade_box"]
+[ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="22_state_icon_row"]
+[ext_resource type="PackedScene" path="res://Features/SkillStates/StateIcon.tscn" id="23_state_icon"]
+[ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="24_tooltip"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,6 +64,8 @@ ShipInfoWindow = NodePath("ShipInfoWindow")
 ShipBuildWindow = NodePath("ShipBuildWindow")
 SkillWindow = NodePath("SkillWindow")
 HotbarView = NodePath("HotbarView")
+HelpfulStateIcons = NodePath("StateIcons/Helpful")
+HarmfulStateIcons = NodePath("StateIcons/Harmful")
 BossPanel = NodePath("BossPanel")
 Toast = NodePath("Toast")
 NpcShopWindow = NodePath("NpcShopWindow")
@@ -101,6 +106,49 @@ offset_right = 286.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="StateIcons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = -122.0
+offset_right = 286.0
+offset_bottom = -122.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Helpful" type="HFlowContainer" parent="StateIcons" node_paths=PackedStringArray("Tooltip")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+reverse_fill = true
+script = ExtResource("22_state_icon_row")
+IconScene = ExtResource("23_state_icon")
+Tooltip = NodePath("../../StateTooltip")
+
+[node name="Harmful" type="HFlowContainer" parent="StateIcons" node_paths=PackedStringArray("Tooltip")]
+layout_direction = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+reverse_fill = true
+script = ExtResource("22_state_icon_row")
+IconScene = ExtResource("23_state_icon")
+Tooltip = NodePath("../../StateTooltip")
+
+[node name="StateTooltip" parent="." instance=ExtResource("24_tooltip")]
 
 [node name="FairyFrame" parent="." instance=ExtResource("3_fairy_frame")]
 visible = false

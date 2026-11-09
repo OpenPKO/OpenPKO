@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -81,6 +82,8 @@ public partial class InventoryWindow : WindowFrame
     private CharacterInventory? _inventory;
 
     private CharacterState? _player;
+
+    private SkillStateList _skillStates = new(new SkillStateTable([]));
 
     private EquipmentLayout _equipmentLayout = GearLayout;
 
@@ -378,6 +381,12 @@ public partial class InventoryWindow : WindowFrame
         ShowEquipmentDropHints();
     }
 
+    public void SetSkillStates(SkillStateList states)
+    {
+        _skillStates = states;
+        ShowEquipment();
+    }
+
     public void RejectUnlockCode()
     {
         UnlockForm.RejectCode();
@@ -571,9 +580,12 @@ public partial class InventoryWindow : WindowFrame
 
     private void ShowEquippedItems(List<ItemCell> cells, IReadOnlyList<EquipmentSlot> slots)
     {
+        var chargedSlots = _skillStates.FindChargedSlots(_equipment, _itemTable);
+
         for (var index = 0; index < slots.Count; index++)
         {
             ShowItemIn(cells[index], _equipment[(int)slots[index]]);
+            cells[index].ToggleFrame.Visible = chargedSlots.Contains(slots[index]);
         }
     }
 

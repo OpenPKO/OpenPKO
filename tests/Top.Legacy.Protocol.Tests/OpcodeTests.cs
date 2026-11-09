@@ -28,6 +28,7 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.NotiAction, 508)]
         [TestCase(Opcode.AttributeSync, 509)]
         [TestCase(Opcode.SkillBagSync, 510)]
+        [TestCase(Opcode.SkillStateSync, 511)]
         [TestCase(Opcode.FailedAction, 520)]
         [TestCase(Opcode.PreMoveTime, 536)]
         [TestCase(Opcode.RequestDropRate, 356)]

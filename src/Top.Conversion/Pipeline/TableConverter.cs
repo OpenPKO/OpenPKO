@@ -95,7 +95,7 @@ namespace Top.Conversion.Pipeline
                 projectiles,
                 new ProjectileGroupTableUnit(tables, projectiles),
                 new SkillTableUnit(tables, icons),
-                new SkillStateTableUnit(tables),
+                new SkillStateTableUnit(tables, icons),
                 new FairySkillTableUnit(tables)
             ];
         }

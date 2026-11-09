@@ -738,7 +738,8 @@ public class ParticleSystemPlayback
 
         if (count > 0)
         {
-            _modelEffect!.Emit(_transforms.AsSpan(0, count), _alphas.AsSpan(0, count));
+            _modelEffect!.Emit(_transforms.AsSpan(0, count), _alphas.AsSpan(0, count),
+                _system.BindsToDummy || _system.Billboard);
         }
     }
 

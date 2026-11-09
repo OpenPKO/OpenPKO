@@ -193,6 +193,8 @@ public class CharacterBody
 
     private bool _isHighlighted;
 
+    private float _transparency;
+
     private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
         CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
     {
@@ -350,6 +352,21 @@ public class CharacterBody
         _isHighlighted = isHighlighted;
 
         SetHighlight();
+    }
+
+    public void SetTransparency(float transparency)
+    {
+        _transparency = transparency;
+
+        ApplyTransparency();
+    }
+
+    private void ApplyTransparency()
+    {
+        foreach (var mesh in ListMeshes())
+        {
+            mesh.Transparency = _transparency;
+        }
     }
 
     private void SetHighlight()
@@ -574,6 +591,8 @@ public class CharacterBody
             SetHighlight();
         }
 
+        ApplyTransparency();
+
         Shown?.Invoke();
     }
 
@@ -599,6 +618,8 @@ public class CharacterBody
         {
             SetHighlight();
         }
+
+        ApplyTransparency();
 
         LookShown?.Invoke();
     }

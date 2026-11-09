@@ -1,0 +1,20 @@
+using System.Linq;
+using Top.Contracts.Tables.Skills;
+
+namespace Top.Client.Features.SkillStates;
+
+public class StateRestrictions(SkillStateList states)
+{
+    public bool CanWalk => Allows(StateRestriction.Move);
+
+    public bool CanAttack => Allows(StateRestriction.Attack);
+
+    public bool CanUseSkills => Allows(StateRestriction.Skill);
+
+    public bool CanUseItems => Allows(StateRestriction.UseItem);
+
+    private bool Allows(StateRestriction restriction)
+    {
+        return !states.States.Any(state => state.Entry.Restrictions.Contains(restriction));
+    }
+}

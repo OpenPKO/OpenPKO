@@ -5,13 +5,17 @@
 [ext_resource type="Script" path="res://Features/Characters/NameplateBarGroup.cs" id="3_bar_group"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLevelCircle.cs" id="4_level_circle"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateShipBar.cs" id="5_ship_bar"]
+[ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="6_state_icon_row"]
+[ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="7_small_state_icon"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("StateIconLine", "StateIcons", "GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
+StateIconLine = NodePath("Lines/StateIconLine")
+StateIcons = NodePath("Lines/StateIconLine/StateIcons")
 GuildLine = NodePath("Lines/GuildLine")
 LeaderMark = NodePath("Lines/GuildLine/LeaderMark")
 GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
@@ -34,6 +38,24 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 2
+
+[node name="StateIconLine" type="MarginContainer" parent="Lines"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/margin_bottom = 3
+
+[node name="StateIcons" type="HFlowContainer" parent="Lines/StateIconLine"]
+custom_minimum_size = Vector2(181, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 3
+alignment = 1
+reverse_fill = true
+script = ExtResource("6_state_icon_row")
+IconScene = ExtResource("7_small_state_icon")
 
 [node name="GuildLine" type="HBoxContainer" parent="Lines"]
 visible = false

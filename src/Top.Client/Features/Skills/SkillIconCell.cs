@@ -18,6 +18,8 @@ public partial class SkillIconCell : Panel
 
     [Export] public CooldownFill CooldownFill { get; set; } = null!;
 
+    [Export] public ToggleFrame ToggleFrame { get; set; } = null!;
+
     public override void _Notification(int what)
     {
         if (what == NotificationThemeChanged && Icon is not null)

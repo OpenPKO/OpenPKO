@@ -6,6 +6,7 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
+using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.UI.Localization;
@@ -23,6 +24,8 @@ public partial class PlayerAttack : Node
     private readonly List<IDisposable> _subscriptions = [];
 
     private readonly SkillRepeat _skillRepeat = new();
+
+    private IServerConnection? _connection;
 
     private PredictedMotion? _predictedMotion;
 
@@ -60,7 +63,7 @@ public partial class PlayerAttack : Node
 
     public Character? Target { get; private set; }
 
-    public int DefaultSkillId { get; set; }
+    public int DefaultSkillId => _skillBag.DefaultSkillId;
 
     public ArmedSkill ArmedSkill { get; } = new();
 
@@ -82,6 +85,7 @@ public partial class PlayerAttack : Node
     {
         Release();
 
+        _connection = connection;
         _predictedMotion = predictedMotion;
         _skillTable = skillTable;
         _skillBag = skillBag;
@@ -117,6 +121,7 @@ public partial class PlayerAttack : Node
         }
 
         _predictedMotion = null;
+        _connection = null;
 
         SetProcess(false);
     }
@@ -144,8 +149,13 @@ public partial class PlayerAttack : Node
         var skill = ArmedSkill.Skill!;
         var caster = _predictedMotion!.Character.State;
 
-        return Report(_castCheck.CheckUse(skill, caster)
+        return Report(_castCheck.CheckFireClick(skill, caster)
                       ?? (target != null ? CastCheck.CheckTarget(skill, caster, target.State) : null));
+    }
+
+    public bool CheckAttack()
+    {
+        return Report(_castCheck.CheckAttackRestriction());
     }
 
     public CastArea FindArea(SkillEntry skill)
@@ -173,8 +183,20 @@ public partial class PlayerAttack : Node
     public void UseSkill(int skillId)
     {
         if (_predictedMotion?.Character is not { IsShip: false, IsDead: false } caster
-            || !_skillTable.TryGetById(skillId, out var skill) || skill.Type == SkillType.Passive
-            || !Report(_castCheck.CheckUse(skill, caster.State)))
+            || !_skillTable.TryGetById(skillId, out var skill) || skill.Type == SkillType.Passive)
+        {
+            return;
+        }
+
+        if (caster.SkillStates.HasToggleState(skill))
+        {
+            Log.Info($"turn off skill {skill.Id} of {caster.State.Name}: remove state {skill.Cast.ToggleStateId}");
+            _connection!.Send(new RemoveSkillStateCommand(caster.State.WorldId, skill.Cast.ToggleStateId));
+
+            return;
+        }
+
+        if (!Report(_castCheck.CheckArmPress(skill, caster.State)))
         {
             return;
         }
@@ -258,6 +280,26 @@ public partial class PlayerAttack : Node
 
         End();
         _predictedMotion!.Stop();
+    }
+
+    public void End()
+    {
+        var hadTarget = Target != null;
+
+        Target = null;
+        _isSendDue = false;
+        _isCasting = false;
+        _resumesAttack = false;
+
+        if (hadTarget)
+        {
+            TargetChanged?.Invoke();
+        }
+
+        if (_predictedMotion?.Character is { } character && IsInstanceValid(character))
+        {
+            character.Attack.End();
+        }
     }
 
     public override void _Process(double delta)
@@ -388,7 +430,7 @@ public partial class PlayerAttack : Node
             return false;
         }
 
-        if (_castCheck.CheckUse(skill, caster.State) != null)
+        if (!Report(_castCheck.CheckFireRestriction(skill)) || _castCheck.CheckFireClick(skill, caster.State) != null)
         {
             return false;
         }
@@ -542,26 +584,6 @@ public partial class PlayerAttack : Node
         if (_castCheck.FindCooldown(skill) is { } cooldown)
         {
             _skillBag.CooldownClock.Start(skill.Id, cooldown, DateTime.UtcNow);
-        }
-    }
-
-    private void End()
-    {
-        var hadTarget = Target != null;
-
-        Target = null;
-        _isSendDue = false;
-        _isCasting = false;
-        _resumesAttack = false;
-
-        if (hadTarget)
-        {
-            TargetChanged?.Invoke();
-        }
-
-        if (_predictedMotion?.Character is { } character && IsInstanceValid(character))
-        {
-            character.Attack.End();
         }
     }
 }

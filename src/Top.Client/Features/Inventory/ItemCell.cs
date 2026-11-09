@@ -46,6 +46,8 @@ public partial class ItemCell : Panel
 
     [Export] public Control DropRing { get; set; } = null!;
 
+    [Export] public ToggleFrame ToggleFrame { get; set; } = null!;
+
     public override void _Notification(int what)
     {
         if (what == NotificationThemeChanged && SlotIcon is not null)

@@ -49,7 +49,8 @@ public partial class SkillTooltip : PanelContainer
         MinimumSizeChanged += PlaceBesideCell;
     }
 
-    public void ShowSkill(SkillEntry entry, BagSkill skill, int job, bool isOnShip, Rect2 cell)
+    public void ShowSkill(SkillEntry entry, BagSkill skill, int job, bool isOnShip, Rect2 cell,
+        bool isToggledOn = false)
     {
         var topLevel = SkillBag.FindTopLevel(entry, job);
 
@@ -74,6 +75,13 @@ public partial class SkillTooltip : PanelContainer
         AddText("skill-tooltip.description", entry.Hint.Description);
         AddText("skill-tooltip.effect", entry.Hint.Effect);
         AddText("skill-tooltip.consume", entry.Hint.Cost);
+
+        if (isToggledOn)
+        {
+            AddGap(SectionGap);
+            AddSection(BuildLabel(_localizer.Text("skill-tooltip.toggled-on"), ItemTooltipStyle.DescriptionText,
+                SizeFlags.ExpandFill));
+        }
 
         _cell = cell;
         Show();

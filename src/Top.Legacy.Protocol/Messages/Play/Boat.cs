@@ -8,7 +8,7 @@ namespace Top.Legacy.Protocol.Messages.Play
     public class Boat
     {
         public Boat(ActorCreate actor, byte attributeType, IReadOnlyList<CharacterAttribute> attributes,
-            KitbagSync kitbag, int serverTime, IReadOnlyList<SkillState> skillStates)
+            KitbagSync kitbag, uint serverTime, IReadOnlyList<SkillState> skillStates)
         {
             Actor = actor ?? throw new ArgumentNullException(nameof(actor));
             AttributeType = attributeType;
@@ -26,7 +26,7 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public KitbagSync Kitbag { get; }
 
-        public int ServerTime { get; }
+        public uint ServerTime { get; }
 
         public IReadOnlyList<SkillState> SkillStates { get; }
 
@@ -41,7 +41,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             var attributeType = packet.ReadByte();
             var attributes = CharacterAttribute.ReadList(packet);
             var kitbag = KitbagSync.Read(packet, boatItemIds);
-            var serverTime = packet.ReadInt();
+            var serverTime = packet.ReadUInt();
 
             return new Boat(actor, attributeType, attributes, kitbag, serverTime, SkillState.ReadList(packet));
         }
@@ -57,7 +57,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             packet.WriteByte(AttributeType);
             CharacterAttribute.WriteList(packet, Attributes);
             Kitbag.Write(packet);
-            packet.WriteInt(ServerTime);
+            packet.WriteUInt(ServerTime);
             SkillState.WriteList(packet, SkillStates);
         }
     }

@@ -7,7 +7,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
 {
     public class SkillState
     {
-        public SkillState(byte id, byte level, int duration, int startTime)
+        public SkillState(byte id, byte level, int duration, uint startTime)
         {
             Id = id;
             Level = level;
@@ -21,7 +21,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
 
         public int Duration { get; }
 
-        public int StartTime { get; }
+        public uint StartTime { get; }
 
         public static IReadOnlyList<SkillState> ReadList(PacketReader packet)
         {
@@ -38,7 +38,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
                 var id = packet.ReadByte();
                 var level = packet.ReadByte();
                 var duration = packet.ReadInt();
-                states[i] = new SkillState(id, level, duration, packet.ReadInt());
+                states[i] = new SkillState(id, level, duration, packet.ReadUInt());
             }
 
             return states;
@@ -68,7 +68,7 @@ namespace Top.Legacy.Protocol.Messages.Characters
                 packet.WriteByte(state.Id);
                 packet.WriteByte(state.Level);
                 packet.WriteInt(state.Duration);
-                packet.WriteInt(state.StartTime);
+                packet.WriteUInt(state.StartTime);
             }
         }
     }

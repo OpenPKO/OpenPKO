@@ -4,6 +4,7 @@ using System.Globalization;
 using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
@@ -34,6 +35,8 @@ public partial class HotbarView : Control
     private int? _draggedIndex;
 
     private CharacterState? _player;
+
+    private SkillStateList _skillStates = new(new SkillStateTable([]));
 
     private Func<int>? _hoveredIndexOf;
 
@@ -118,6 +121,12 @@ public partial class HotbarView : Control
         UpdateSlots();
     }
 
+    public void SetSkillStates(SkillStateList states)
+    {
+        _skillStates = states;
+        UpdateSlots();
+    }
+
     private HotbarSlotCell AddSlot(Container row, TextureCache textureCache, string key, Func<int> indexOf)
     {
         var slot = SlotScene.Instantiate<HotbarSlotCell>();
@@ -161,6 +170,7 @@ public partial class HotbarView : Control
         slot.SetDisabled(bagSkill != null && SkillBag.IsDisabled(skill!, bagSkill));
         slot.SetLowMana(bagSkill != null && bagSkill.ManaCost > _player?.Mana);
         slot.SetArmed(_bar.ArmedSlot == index);
+        slot.ToggleFrame.Visible = _bar.IsToggled(index, _skillStates);
     }
 
     private void HoverSlot(HotbarSlotCell? slot, Func<int>? indexOf)
@@ -181,7 +191,8 @@ public partial class HotbarView : Control
         if (_hoveredSlot != null && skill != null && bagSkill != null)
         {
             ItemTooltip.Hide();
-            Tooltip.ShowSkill(skill, bagSkill, _player?.Job ?? 0, IsOnShip, _hoveredSlot.GetGlobalRect());
+            Tooltip.ShowSkill(skill, bagSkill, _player?.Job ?? 0, IsOnShip, _hoveredSlot.GetGlobalRect(),
+                _skillStates.HasToggleState(skill));
         }
         else if (_hoveredSlot != null && item != null && bagItem != null && _player != null)
         {

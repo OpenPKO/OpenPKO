@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Top.Client.Features.Inventory;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
 using Top.Client.Messages.Inventory.Data;
@@ -147,6 +148,17 @@ public class Hotbar
         }
 
         return FindItem(index) is { } item ? _inventory.CooldownLeftOf(item, _skillBag.CooldownClock, now) : 0f;
+    }
+
+    public bool IsToggled(int index, SkillStateList states)
+    {
+        if (FindSkill(index) is { } skill)
+        {
+            return states.HasToggleState(skill);
+        }
+
+        return FindItem(index) is { } item && states.FindChargedSlots(_inventory.Equipment, _items)
+            .Any(slot => _inventory.Equipment[(int)slot]?.ItemId == item.Id);
     }
 
     public void FollowBag(BagSyncType syncType)

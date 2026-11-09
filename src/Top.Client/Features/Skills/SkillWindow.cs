@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
@@ -30,6 +31,8 @@ public partial class SkillWindow : WindowFrame
     private Localizer _localizer = null!;
 
     private CharacterState? _player;
+
+    private SkillStateList _skillStates = new(new SkillStateTable([]));
 
     private SkillRow? _hoveredRow;
 
@@ -139,6 +142,16 @@ public partial class SkillWindow : WindowFrame
         }
     }
 
+    public void SetSkillStates(SkillStateList states)
+    {
+        _skillStates = states;
+
+        if (Visible)
+        {
+            UpdateRows();
+        }
+    }
+
     private void UpdateRows()
     {
         var points = CountTabPoints();
@@ -195,6 +208,7 @@ public partial class SkillWindow : WindowFrame
 
         row.SetSkill(entry, skill, ToLevelText(entry, skill), canUpgrade: points > 0 && skill.Level < topLevel,
             isAtTopLevel);
+        row.IconCell.ToggleFrame.Visible = _skillStates.HasToggleState(entry);
     }
 
     private string ToLevelText(SkillEntry entry, BagSkill skill)
@@ -259,7 +273,7 @@ public partial class SkillWindow : WindowFrame
         }
 
         Tooltip.ShowSkill(_hoveredRow.Entry, _hoveredRow.Skill, _player?.Job ?? 0, IsOnShip,
-            _hoveredRow.GetGlobalRect());
+            _hoveredRow.GetGlobalRect(), _skillStates.HasToggleState(_hoveredRow.Entry));
     }
 
     private record ShownSkill(BagSkill Skill, SkillEntry? Entry);

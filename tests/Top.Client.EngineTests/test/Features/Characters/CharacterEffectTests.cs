@@ -606,7 +606,7 @@ public class CharacterEffectTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), _mapGrid, _renderer,
-            new HitQueue(TimeProvider.System, HitWaitLimit));
+            new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
     }
 
     private static async Task WaitFor(Func<bool> condition)

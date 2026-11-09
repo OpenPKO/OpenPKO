@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.UI.Localization;
@@ -13,6 +14,7 @@ public class CastCheck(
     SkillBag skillBag,
     IReadOnlyList<BagItem?> equipment,
     IReadOnlySet<int> itemSkillIds,
+    StateRestrictions restrictions,
     Func<SkillEntry, CastRefusal?>? checkCooldown = null)
 {
     private const int FirstConchSlot = (int)EquipmentSlot.Necklace;
@@ -21,26 +23,30 @@ public class CastCheck(
 
     public bool IsBankOpen { get; set; }
 
-    public CastRefusal? CheckUse(SkillEntry skill, CharacterState caster)
+    public CastRefusal? CheckArmPress(SkillEntry skill, CharacterState caster)
     {
-        if (IsBankOpen)
+        return CheckSkill(skill, caster,
+            restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.cannot-use")));
+    }
+
+    public CastRefusal? CheckFireClick(SkillEntry skill, CharacterState caster)
+    {
+        return CheckSkill(skill, caster, CheckFireRestriction(skill));
+    }
+
+    public CastRefusal? CheckAttackRestriction()
+    {
+        return restrictions.CanAttack ? null : new CastRefusal(new LocalizedText("skill-check.attack-stopped"));
+    }
+
+    public CastRefusal? CheckFireRestriction(SkillEntry skill)
+    {
+        if (skill.Id == skillBag.DefaultSkillId)
         {
-            return new CastRefusal(new LocalizedText("skill-check.bank-open"));
+            return CheckAttackRestriction();
         }
 
-        if (skillBag.Find(skill.Id) is { } bagSkill)
-        {
-            if (CheckBagSkill(skill, bagSkill, caster) is { } refusal)
-            {
-                return refusal;
-            }
-        }
-        else if (!itemSkillIds.Contains(skill.Id))
-        {
-            return Refuse("skill-check.inactive", skill);
-        }
-
-        return checkCooldown?.Invoke(skill);
+        return restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.skill-stopped"));
     }
 
     public static CastRefusal? CheckForm(SkillEntry skill, bool isOnShip)
@@ -110,6 +116,33 @@ public class CastCheck(
         }
 
         return isPartyMember ? Refuse("skill-check.harmful-on-party", skill) : null;
+    }
+
+    private CastRefusal? CheckSkill(SkillEntry skill, CharacterState caster, CastRefusal? restriction)
+    {
+        if (IsBankOpen)
+        {
+            return new CastRefusal(new LocalizedText("skill-check.cannot-use"));
+        }
+
+        if (restriction != null)
+        {
+            return restriction;
+        }
+
+        if (skillBag.Find(skill.Id) is { } bagSkill)
+        {
+            if (CheckBagSkill(skill, bagSkill, caster) is { } refusal)
+            {
+                return refusal;
+            }
+        }
+        else if (!itemSkillIds.Contains(skill.Id))
+        {
+            return Refuse("skill-check.inactive", skill);
+        }
+
+        return checkCooldown?.Invoke(skill);
     }
 
     private CastRefusal? CheckBagSkill(SkillEntry skill, BagSkill bagSkill, CharacterState caster)

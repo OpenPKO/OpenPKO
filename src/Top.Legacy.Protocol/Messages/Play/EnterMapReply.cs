@@ -18,7 +18,7 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public EnterMapReply(SwitchMap switchMap, bool isAutoLocked, bool isKitbagLocked, int imps,
             ActorCreate actor, short defaultSkillId, byte skillBagType, IReadOnlyList<SkillSlot> skillBag,
-            int serverTime, IReadOnlyList<SkillState> skillStates, byte attributeType,
+            uint serverTime, IReadOnlyList<SkillState> skillStates, byte attributeType,
             IReadOnlyList<CharacterAttribute> attributes, KitbagSync kitbag, IReadOnlyList<ShortcutSlot> shortcuts,
             IReadOnlyList<Boat> boats, uint mainCharacterId)
         {
@@ -80,10 +80,8 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public IReadOnlyList<SkillSlot> SkillBag { get; }
 
-        // TODO: the world UI publishes the server time to time the skill states.
-        public int ServerTime { get; }
+        public uint ServerTime { get; }
 
-        // TODO: the world UI publishes the skill states.
         public IReadOnlyList<SkillState> SkillStates { get; }
 
         // TODO: the world UI publishes the attribute sync type.
@@ -136,7 +134,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             var defaultSkillId = packet.ReadShort();
             var skillBagType = packet.ReadByte();
             var skillBag = SkillSlot.ReadList(packet);
-            var serverTime = packet.ReadInt();
+            var serverTime = packet.ReadUInt();
             var skillStates = SkillState.ReadList(packet);
             var attributeType = packet.ReadByte();
             var attributes = CharacterAttribute.ReadList(packet);
@@ -171,7 +169,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             packet.WriteShort(DefaultSkillId);
             packet.WriteByte(SkillBagType);
             SkillSlot.WriteList(packet, SkillBag);
-            packet.WriteInt(ServerTime);
+            packet.WriteUInt(ServerTime);
             SkillState.WriteList(packet, SkillStates);
             packet.WriteByte(AttributeType);
             CharacterAttribute.WriteList(packet, Attributes);

@@ -51,6 +51,7 @@ namespace Top.Client.LegacyBridge
             AddEncoder<CastSkillOnGroundCommand>(Opcode.BeginAction, (command, packet) =>
                 CastSkillEncoder.Encode(command, IssuePacketId(), packet));
             AddDecoder(Opcode.SkillBagSync, SkillBagSyncDecoder.Decode);
+            AddDecoder(Opcode.SkillStateSync, SkillStateSyncDecoder.Decode);
             AddEncoder<UpgradeSkillCommand>(Opcode.SkillUpgrade, UpgradeSkillEncoder.Encode);
             AddEncoder<SetHotbarSlotCommand>(Opcode.BeginAction, (command, packet) =>
                 SetHotbarSlotEncoder.Encode(command, IssuePacketId(), packet));
@@ -61,6 +62,8 @@ namespace Top.Client.LegacyBridge
                 RestEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<PostureCommand>(Opcode.BeginAction, (command, packet) =>
                 PostureEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<RemoveSkillStateCommand>(Opcode.BeginAction, (command, packet) =>
+                RemoveSkillStateEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<RequestDropRateCommand>(Opcode.RequestDropRate, RequestDropRateEncoder.Encode);
             AddDecoder(Opcode.RequestDropRateReply, DropRateDecoder.Decode);
             AddEncoder<RequestExperienceRateCommand>(Opcode.RequestExperienceRate,
@@ -81,6 +84,7 @@ namespace Top.Client.LegacyBridge
             AddEncoder<ChangeShipBuildCommand>(Opcode.BoatPartUpdate, ChangeShipBuildEncoder.Encode);
             AddEncoder<BuildShipCommand>(Opcode.BoatCreate, BuildShipEncoder.Encode);
             AddEncoder<CancelShipBuildCommand>(Opcode.BoatCancel, CancelShipBuildEncoder.Encode);
+            AddDecoder(Opcode.AddItemCharacter, ShipStateListDecoder.Decode);
             AddEncoder<SyncTemporaryBagCommand>(Opcode.TemporaryKitbagSync, SyncTemporaryBagEncoder.Encode);
             AddDecoder(Opcode.TemporaryKitbagSyncReply, TemporaryBagSyncDecoder.Decode);
             AddEncoder<LockBagCommand>(Opcode.KitbagLock, LockBagEncoder.Encode);

@@ -21,6 +21,7 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -98,6 +99,9 @@ public static class StyleCatalog
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,
         ToastStyle.Build,
+        TooltipStyle.Build,
+        ToggleFrameStyle.Build,
+        StateIconStyle.Build,
         LoadingScreenStyle.Build,
         ZoneLineStyle.Build,
         ZoneBannerStyle.Build,

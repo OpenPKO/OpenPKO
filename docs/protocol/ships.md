@@ -244,8 +244,8 @@ The name is the ship name and a state text, for example `"<name>  [Status\x1AGoo
 - The client knows the state words of the English server text only. A server in another language shows the full name
   and no state.
 - A ship that the player builds after the map entry has no own ship data, so its row shows the Vessel Deed icon. The
-  server sends no packet for a new ship ([Ship add (843)](#ship-add-843)). The client does not read
-  `CMD_MC_ADD_ITEM_CHA`.
+  server sends no packet for a new ship ([Ship add (843)](#ship-add-843)). The client reads only the
+  state list of `CMD_MC_ADD_ITEM_CHA` (see [skill-states.md](skill-states.md#additemcha-532)).
 - The original client keeps the list open when the NPC dialog stays open. We close the NPC dialog and ask the server
   for its first page again when the player cancels the list.
 

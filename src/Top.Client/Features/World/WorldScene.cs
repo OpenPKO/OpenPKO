@@ -25,6 +25,7 @@ using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
@@ -143,9 +144,13 @@ public partial class WorldScene : Node
 
     private SkillTable _skillTable = null!;
 
+    private SkillStateTable _skillStateTable = null!;
+
     private Hotbar _hotbar = null!;
 
     private HitQueue _hitQueue = null!;
+
+    private StateListQueue _stateListQueue = null!;
 
     private Session _session = null!;
 
@@ -192,6 +197,10 @@ public partial class WorldScene : Node
     private PredictedMotion? _predictedMotion;
 
     private Navigator? _navigator;
+
+    private StateRestrictions? _stateRestrictions;
+
+    private bool _canMainCharacterWalk;
 
     private Walkability? _walkability;
 
@@ -271,6 +280,7 @@ public partial class WorldScene : Node
     public override void _Ready()
     {
         _hitQueue = new HitQueue(TimeProvider.System, TimeSpan.FromSeconds(HitWaitLimit));
+        _stateListQueue = new StateListQueue(_hitQueue);
 
         _subscriptions.Add(_connection.Subscribe<PlayEndedEvent>(ReturnToCharacterSelect));
         _subscriptions.Add(_connection.Subscribe<EndPlayFailedEvent>(ReportEndPlayFailure));
@@ -293,6 +303,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterAttributesChangedEvent>(ChangeAttributes));
         _subscriptions.Add(_connection.Subscribe<CharacterCastEvent>(FollowCast));
         _subscriptions.Add(_connection.Subscribe<CharacterHitEvent>(ApplyHit));
+        _subscriptions.Add(_connection.Subscribe<SkillStatesChangedEvent>(changed =>
+            QueueStateList(changed.WorldId, changed.States, SkillStateListType.Full)));
         _subscriptions.Add(_connection.Subscribe<SkillBagChangedEvent>(ChangeSkillBag));
         _subscriptions.Add(_connection.Subscribe<ReviveOfferedEvent>(ShowReviveOffer));
         _subscriptions.Add(_connection.Subscribe<CharacterLookChangedEvent>(ChangeLook));
@@ -483,6 +495,7 @@ public partial class WorldScene : Node
 
             _predictedMotion.Process(delta);
             ShowHits();
+            ApplyQueuedStateLists();
             ShowPickedCharacters();
             UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
@@ -662,6 +675,7 @@ public partial class WorldScene : Node
 
         UpdateHudVisibility();
 
+        _stateListQueue.Clear();
         _characterRegistry.RemoveAll();
         _sceneEventRegistry.RemoveAll();
     }
@@ -690,6 +704,7 @@ public partial class WorldScene : Node
         _areaTable = await tableReader.ReadAreas(cancellationToken);
         _sceneEventTable = await tableReader.ReadSceneEvents(cancellationToken);
         _skillTable = await tableReader.ReadSkills(cancellationToken);
+        _skillStateTable = await tableReader.ReadSkillStates(cancellationToken);
         var questTable = await tableReader.ReadQuests(cancellationToken);
         _npcTable = await tableReader.ReadNpcs(cancellationToken);
         _spawnAreaTable = await tableReader.ReadSpawnAreas(cancellationToken);
@@ -742,7 +757,9 @@ public partial class WorldScene : Node
 
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
             _content.TextureCache, _rigTable, _itemTable, _refineEffectTable, _gemTable, _shipTable, _shipPartTable, Map.Grid,
-            EffectRenderer, _hitQueue);
+            EffectRenderer, _hitQueue, _skillStateTable);
+        _characterRegistry.CharacterAdded += character =>
+            character.SkillStates.Changed += _ => FollowSkillStates(character);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
 
         var player = PlacePlayer(entered);
@@ -791,7 +808,6 @@ public partial class WorldScene : Node
         _inventory.Load(entered);
         _shipCargo.Load(entered);
         _ownShips = entered.Ships;
-        PlayerAttack.DefaultSkillId = entered.SkillBag.DefaultSkillId;
         _skillBag.Change(entered.SkillBag);
         _hotbar.Load(entered.Character.WorldId, entered.HotbarSlots);
 
@@ -807,6 +823,7 @@ public partial class WorldScene : Node
         Map.SetStreamingCenter(mainCharacter.Position);
         BindMainCharacter(mainCharacter);
         Map.CreateMeshesInView(Camera);
+        QueueStateList(player.State.WorldId, entered.SkillStates, SkillStateListType.Full);
 
         Hud.SetPlayer(player.State);
         Hud.SetShip(_ship?.State);
@@ -861,20 +878,25 @@ public partial class WorldScene : Node
             _predictedMotion.PreMoveTime = seconds;
         }
 
-        Camera.Follow(mainCharacter, _inputGate, _worldCursorService);
+        Camera.Follow(mainCharacter.CameraTarget, _inputGate, _worldCursorService);
+        Hud.SetMainCharacterStates(mainCharacter.SkillStates);
 
         var characterPicker = new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId);
+
+        _stateRestrictions = new StateRestrictions(mainCharacter.SkillStates);
+        _canMainCharacterWalk = _stateRestrictions.CanWalk;
 
         // TODO: the bank window sets CastCheck.IsBankOpen.
         PlayerAttack.Setup(_connection, _predictedMotion, _skillTable, _skillBag,
             new CastCheck(_skillBag, _inventory.Equipment,
-                _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(),
+                _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(), _stateRestrictions,
                 skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
             new SceneEventPicker(_sceneEventRegistry, _ship != null),
-            new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService);
+            new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService,
+            _stateRestrictions);
     }
 
     private static async Task WaitForBody(Character character, CancellationToken cancellationToken)
@@ -913,6 +935,7 @@ public partial class WorldScene : Node
         if (appeared.SeeType == SeeType.Switch)
         {
             AddSwitchedCharacter(appeared.Character);
+            QueueStateList(worldId, appeared.SkillStates, SkillStateListType.Full);
 
             return;
         }
@@ -925,6 +948,7 @@ public partial class WorldScene : Node
         _characterRegistry.Remove(worldId);
         _sceneEventRegistry.Remove(worldId);
         _characterRegistry.Add(appeared.Character, _player.State);
+        QueueStateList(worldId, appeared.SkillStates, SkillStateListType.Full);
 
         AddCharacterSceneEvent(appeared);
     }
@@ -1364,7 +1388,6 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && IsOwnCharacter(changed.WorldId))
         {
-            PlayerAttack.DefaultSkillId = changed.DefaultSkillId;
             _skillBag.Change(changed);
         }
     }
@@ -1377,6 +1400,8 @@ public partial class WorldScene : Node
         }
 
         var character = ChangeCharacterAttributes(cast.WorldId, cast.Attributes);
+
+        QueueStateList(cast.WorldId, cast.SkillStates, SkillStateListType.Cast);
 
         if (character != null && !IsMainCharacter(cast.WorldId))
         {
@@ -1459,6 +1484,64 @@ public partial class WorldScene : Node
             : null;
     }
 
+    private void QueueStateList(uint worldId, IReadOnlyList<CharacterSkillState> states, SkillStateListType type)
+    {
+        if (!_isLeaving && IsStandingInWorld() && FindInSight(worldId) != null)
+        {
+            _stateListQueue.Add(worldId, states, type);
+        }
+    }
+
+    private void ApplyQueuedStateLists()
+    {
+        foreach (var queued in _stateListQueue.TakeReady())
+        {
+            FindInSight(queued.WorldId)?.SkillStates.Change(queued.States, queued.Type, DateTime.UtcNow);
+        }
+    }
+
+    private Character? FindInSight(uint worldId)
+    {
+        return _characterRegistry.Find(worldId) is { } character && character.IsInsideTree() ? character : null;
+    }
+
+    private void FollowSkillStates(Character character)
+    {
+        Hud.SetPartyMemberStates(character.State.WorldId, character.SkillStates.States);
+        FollowMainCharacterStates(character);
+    }
+
+    private void FollowMainCharacterStates(Character character)
+    {
+        if (character != _predictedMotion?.Character)
+        {
+            return;
+        }
+
+        var states = character.SkillStates.States.Select(state =>
+            $"{state.Id} {state.Entry.Name} level {state.Level} "
+            + (state.TimeLeft is { } timeLeft ? $"{timeLeft.TotalSeconds:0} s" : "no time"));
+
+        Log.Info($"skill states of {character.State.Name}: [{string.Join(", ", states)}]");
+
+        if (_stateRestrictions!.CanWalk == _canMainCharacterWalk)
+        {
+            return;
+        }
+
+        _canMainCharacterWalk = _stateRestrictions.CanWalk;
+
+        if (_canMainCharacterWalk)
+        {
+            PlayerController.ResumeHeldWalk();
+
+            return;
+        }
+
+        CancelWalkRequests();
+        PlayerController.Halt();
+    }
+
     private void ShowPickedCharacters()
     {
         FindMarkedCharacters();
@@ -1536,6 +1619,11 @@ public partial class WorldScene : Node
         if (result.Attributes.Health is { } health && _party.ChangeHealth(worldId, health))
         {
             RefreshParty();
+        }
+
+        if (result.SkillStates is { } states)
+        {
+            FindInSight(worldId)?.SkillStates.Change(states, SkillStateListType.Hit, DateTime.UtcNow);
         }
 
         // TODO: The GM kill Hp_Endure_Dmg sets the HP to 0 with no SetDie, so a die return has no effect (finding 24
@@ -1695,6 +1783,11 @@ public partial class WorldScene : Node
         }
 
         Hud.ShowParty(_party.Members, _party.IsPlayerLeader);
+
+        foreach (var member in _party.Members)
+        {
+            Hud.SetPartyMemberStates(member.CharacterId, FindInSight(member.CharacterId)?.SkillStates.States ?? []);
+        }
     }
 
     private void ChangeBag(BagChangedEvent changed)
@@ -1775,6 +1868,13 @@ public partial class WorldScene : Node
 
     private void UseBagItem(int source)
     {
+        if (_stateRestrictions is { CanUseItems: false })
+        {
+            Hud.ShowNotice(_localizer.Text("inventory.item-use-stopped"));
+
+            return;
+        }
+
         if (_inventory.FindBagSkillId(source, _itemTable) is { } skillId)
         {
             if (IsStandingInWorld())
@@ -2386,6 +2486,13 @@ public partial class WorldScene : Node
 
     private void StartNavigator(Vector2 target)
     {
+        if (!_stateRestrictions!.CanWalk)
+        {
+            Hud.ShowNotice(_localizer.Text("navigation.walk-stopped"));
+
+            return;
+        }
+
         StandUp();
         StopWalk();
 
@@ -2587,6 +2694,7 @@ public partial class WorldScene : Node
     private void LogOut()
     {
         _skillBag.Clear();
+        ClearSkillStates();
         _router.LeaveServer();
     }
 
@@ -2624,8 +2732,19 @@ public partial class WorldScene : Node
         PlayerAttack.Release();
         Map.Clear();
         _skillBag.Clear();
+        ClearSkillStates();
 
         _connection.Send(new EndPlayCommand());
+    }
+
+    private void ClearSkillStates()
+    {
+        _stateListQueue.Clear();
+
+        foreach (var character in _characterRegistry?.Characters ?? [])
+        {
+            character.SkillStates.Clear();
+        }
     }
 
     private void ReturnToCharacterSelect(PlayEndedEvent ended)

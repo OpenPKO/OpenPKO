@@ -16,6 +16,7 @@ using Top.Client.Features.Inventory;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.World;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
@@ -26,6 +27,8 @@ using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.Party.Data;
+using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -78,6 +81,8 @@ public class WorldSceneTests
     private const uint AttackerId = 99;
 
     private const uint StrangerId = 21;
+
+    private const uint MissingCharacterId = 22;
 
     private const string StrangerName = "Drifter";
 
@@ -210,6 +215,48 @@ public class WorldSceneTests
     private const int SecondBarFirstSlot = 24;
 
     private const int DragSteps = 6;
+
+    private const int StealthStateId = 43;
+
+    private const int ShadowSlashStateId = 45;
+
+    private const int TempestBoostStateId = 29;
+
+    private const int AngelicShieldStateId = 37;
+
+    private const int CrippleStateId = 39;
+
+    private const int EnergyShieldStateId = 83;
+
+    private const float StateIconsOverHotbar = 8f;
+
+    private const int SkillForbiddenStateId = 26;
+
+    private const int AttackForbiddenStateId = 65;
+
+    private const int WaterMineStateId = 16;
+
+    private const string AttackStoppedText = "Unable to use normal attack";
+
+    private const string SkillStoppedText = "Unable to use skill";
+
+    private const string SkillUnusableText = "Unable to use skill!";
+
+    private const string ItemUseStoppedText = "Unable to use item";
+
+    private const string WalkStoppedText = "You are unable to move";
+
+    private const string ToggledOnText = "Active. Use again to turn off.";
+
+    private const int StealthSkillId = 123;
+
+    private const int ReplicateSkillId = 244;
+
+    private const int ThunderstormStateId = 9;
+
+    private const int ThunderCoralItemId = 498;
+
+    private const int Ring1Cell = 3;
 
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
@@ -852,6 +899,676 @@ public class WorldSceneTests
         AssertThat(healthAtHitEvent).IsEqual(health);
         AssertThat(Engine.GetProcessFrames() - hitEventFrame).IsLessEqual(1UL);
         AssertThat(world.Player.State.Health).IsEqual(health - 30);
+    }
+
+    [TestCase]
+    public async Task A_hit_state_block_changes_the_state_list_at_the_hit_after_the_hp_and_a_state_sync_on_the_next_frame()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var bandit = world.Player!.State with
+        {
+            WorldId = BanditId, ControlType = CharacterControlType.Monster, TypeId = BanditTypeId, Name = "Bandit",
+            Position = StartPosition + new System.Numerics.Vector2(1.5f, 0f), Handle = BanditHandle, OwnerId = 0,
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(bandit, SeeType.New, null));
+
+        var banditCharacter = world.CharacterRegistry.Find(BanditId)!;
+
+        await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        var health = world.Player.State.Health;
+        var healthAtStateChange = -1;
+        int[]? statesAtHitEvent = null;
+
+        world.Player.SkillStates.Changed += _ =>
+        {
+            if (healthAtStateChange < 0)
+            {
+                healthAtStateChange = world.Player.State.Health;
+            }
+        };
+        banditCharacter.AnimationEvent += (_, name) =>
+        {
+            if (name == AnimationEvent.Hit && statesAtHitEvent == null)
+            {
+                statesAtHitEvent = ListStateIds(world.Player);
+            }
+        };
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
+            StartPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.PublishHitWithStates(StartPlayerId, BanditId, BareHandSkillId, FightId,
+            [new CharacterSkillState(ShadowSlashStateId, 1)], health - 30);
+        _connection.PublishStateList(StartPlayerId,
+            new CharacterSkillState(ShadowSlashStateId, 1, TimeSpan.FromSeconds(5)),
+            new CharacterSkillState(StealthStateId, 2, TimeSpan.FromSeconds(30)));
+
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(ListStateIds(world.Player)).IsEmpty();
+
+        await WaitUntil(() => world.Player.State.Health != health);
+
+        AssertThat(statesAtHitEvent).IsEmpty();
+        AssertThat(healthAtStateChange).IsEqual(health - 30);
+        AssertThat(ListStateIds(world.Player)).ContainsExactly(ShadowSlashStateId, StealthStateId);
+        AssertThat(world.Player.SkillStates.Find(StealthStateId)!.TimeLeft).IsEqual(TimeSpan.FromSeconds(30));
+
+        _connection.PublishStateList(StartPlayerId);
+
+        AssertThat(ListStateIds(world.Player)).ContainsExactly(ShadowSlashStateId, StealthStateId);
+
+        await WaitForFrames(1);
+
+        AssertThat(ListStateIds(world.Player)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_hud_row_shows_helpful_states_from_the_left_and_harmful_states_from_the_right_over_the_hotbar()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var helpful = world.Hud.HelpfulStateIcons;
+        var harmful = world.Hud.HarmfulStateIcons;
+        var hotbar = world.Hud.HotbarView.GetGlobalRect();
+
+        _connection.PublishStateList(StartPlayerId,
+            new CharacterSkillState(TempestBoostStateId, 1, TimeSpan.FromSeconds(30)),
+            new CharacterSkillState(CrippleStateId, 2, TimeSpan.FromSeconds(8)),
+            new CharacterSkillState(EnergyShieldStateId, 1));
+
+        await WaitUntil(() => AreIconsShown(helpful, 2) && AreIconsShown(harmful, 1));
+        await WaitForFrames(1);
+
+        var tempest = helpful.Icons[0];
+        var energyShield = helpful.Icons[1];
+        var cripple = harmful.Icons[0];
+
+        AssertThat(ListIconStateIds(helpful)).ContainsExactly(TempestBoostStateId, EnergyShieldStateId);
+        AssertThat(ListIconStateIds(harmful)).ContainsExactly(CrippleStateId);
+        AssertThat(tempest.GetGlobalRect().Position.X).IsEqual(hotbar.Position.X);
+        AssertThat(cripple.GetGlobalRect().End.X).IsEqual(hotbar.End.X);
+        AssertThat(tempest.GetGlobalRect().End.Y).IsEqual(hotbar.Position.Y - StateIconsOverHotbar);
+        AssertThat(tempest.Size).IsEqual(new Vector2(32f, 32f));
+        AssertThat(new[] { "29s", "30s" }).Contains(tempest.TimeLabel!.Text);
+        AssertThat(tempest.Border.ThemeTypeVariation).IsEqual(StateIconStyle.Border);
+        AssertThat(tempest.LevelPlate!.Visible).IsFalse();
+        AssertThat(energyShield.TimeLabel!.Text).IsEmpty();
+        AssertThat(energyShield.Fill.Visible).IsFalse();
+        AssertThat(cripple.Border.ThemeTypeVariation).IsEqual(StateIconStyle.HarmfulBorder);
+        AssertThat(cripple.LevelPlate!.Visible).IsTrue();
+        AssertThat(cripple.LevelLabel!.Text).IsEqual("2");
+
+        _connection.PublishStateList(StartPlayerId,
+            new CharacterSkillState(EnergyShieldStateId, 1),
+            new CharacterSkillState(AngelicShieldStateId, 1, TimeSpan.FromSeconds(60)),
+            new CharacterSkillState(CrippleStateId, 2, TimeSpan.FromSeconds(7)),
+            new CharacterSkillState(TempestBoostStateId, 3, TimeSpan.FromSeconds(29)));
+
+        await WaitUntil(() => AreIconsShown(helpful, 3));
+
+        AssertThat(ListIconStateIds(helpful))
+            .ContainsExactly(TempestBoostStateId, EnergyShieldStateId, AngelicShieldStateId);
+        AssertThat(helpful.Icons[0].LevelLabel!.Text).IsEqual("3");
+
+        cripple.EmitSignal(Control.SignalName.MouseEntered);
+
+        var tooltip = harmful.Tooltip!;
+
+        AssertThat(tooltip.Visible).IsTrue();
+        AssertThat(cripple.HoverBorder.Visible).IsTrue();
+        AssertThat(tooltip.TitleLabel.Text).IsEqual("Cripple");
+        AssertThat(tooltip.TextLabel.Text).StartsWith("LV 2 · 0:0").EndsWith(" left");
+
+        cripple.EmitSignal(Control.SignalName.MouseExited);
+
+        AssertThat(tooltip.Visible).IsFalse();
+        AssertThat(cripple.HoverBorder.Visible).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+
+        AssertThat(helpful.Icons).IsEmpty();
+        AssertThat(harmful.Icons).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_party_frame_shows_the_harmful_states_of_a_member_in_sight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMember(StartPlayerId, PlayerName), new PartyMember(StrangerId, StrangerName)]));
+        await WaitForFrames(1);
+
+        var frame = world.Hud.PartyFrames.GetChildren().OfType<PartyFrame>().Single();
+
+        AssertThat(frame.StateIcons.Icons).IsEmpty();
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null)
+        {
+            SkillStates =
+            [
+                new CharacterSkillState(TempestBoostStateId, 1, TimeSpan.FromSeconds(30)),
+                new CharacterSkillState(CrippleStateId, 2, TimeSpan.FromSeconds(8)),
+            ],
+        });
+
+        await WaitUntil(() => AreIconsShown(frame.StateIcons, 1));
+
+        AssertThat(ListIconStateIds(frame.StateIcons)).ContainsExactly(CrippleStateId);
+        AssertThat(frame.StateIcons.Icons[0].Size).IsEqual(new Vector2(20f, 20f));
+        AssertThat(frame.StateIcons.Icons[0].TimeLabel).IsNull();
+
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+
+        AssertThat(frame.StateIcons.Icons).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_plate_under_the_pointer_shows_the_harmful_states_first_and_keeps_its_icons_until_the_list_changes()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null)
+        {
+            SkillStates =
+            [
+                new CharacterSkillState(TempestBoostStateId, 1, TimeSpan.FromSeconds(30)),
+                new CharacterSkillState(CrippleStateId, 2, TimeSpan.FromSeconds(8)),
+            ],
+        });
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(TempestBoostStateId, 1));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+        var plate = stranger.Nameplate;
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(plate.StateIconLine.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, stranger));
+        await WaitUntil(() => AreIconsShown(plate.StateIcons, 2));
+
+        var first = plate.StateIcons.Icons[0];
+
+        AssertThat(plate.StateIconLine.Visible).IsTrue();
+        AssertThat(ListIconStateIds(plate.StateIcons)).ContainsExactly(CrippleStateId, TempestBoostStateId);
+        AssertThat(plate.IsAncestorOf(first)).IsTrue();
+
+        await MoveMouse(world, (PointAt(world, world.Player!) * 2f) - PointAt(world, stranger));
+
+        AssertThat(plate.StateIconLine.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, stranger));
+
+        AssertThat(plate.StateIconLine.Visible).IsTrue();
+        AssertThat(plate.StateIcons.Icons[0]).IsSame(first);
+
+        await MoveMouse(world, PointAt(world, world.Player!));
+
+        AssertThat(world.Player!.Nameplate.StateIconLine.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_state_list_of_a_character_empties_when_it_leaves_sight_and_at_its_death()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = StartPosition + new System.Numerics.Vector2(3f, 0f),
+        };
+        var removed = new List<int>();
+
+        _connection.Publish(new CharacterAppearedEvent(stranger, SeeType.New, null)
+        {
+            SkillStates = [new CharacterSkillState(StealthStateId, 1)],
+        });
+        _connection.PublishStateList(MissingCharacterId, new CharacterSkillState(StealthStateId, 1));
+
+        var strangerCharacter = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitForFrames(1);
+
+        AssertThat(ListStateIds(strangerCharacter)).ContainsExactly(StealthStateId);
+
+        strangerCharacter.SkillStates.Changed += change => removed.AddRange(change.Removed.Select(state => state.Id));
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+
+        AssertThat(removed).ContainsExactly(StealthStateId);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(StealthStateId, 1));
+        await WaitForFrames(1);
+
+        AssertThat(ListStateIds(world.Player)).ContainsExactly(StealthStateId);
+
+        world.Player.Die();
+
+        AssertThat(ListStateIds(world.Player)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_stun_at_the_hit_stops_the_walk_where_the_character_is_and_drops_each_world_click()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var groundPoint = LandPosition + new System.Numerics.Vector2(-4f, 0f);
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
+            LandPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.PublishHitWithStates(StartPlayerId, BanditId, BareHandSkillId, FightId,
+            [new CharacterSkillState(ShadowSlashStateId, 1)]);
+
+        var sentCount = _connection.Sent.Count;
+
+        await WaitForFrames(1);
+
+        AssertThat(world.Player!.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => ListStateIds(world.Player).Length > 0);
+
+        AssertThat(world.Player.Motion.IsMoving).IsFalse();
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        ClickGround(world, groundPoint);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+        _connection.Publish(new ActionFailedEvent(StartPlayerId, 1, ActionFailureReason.Forbidden));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+        AssertThat(world.Player.Motion.IsMoving).IsFalse();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+
+        await MoveMouse(world, PointAtGround(world, groundPoint));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+        await MoveMouse(world, PointAt(world, bandit));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true, isAltPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false, isAltPressed: true);
+
+        AssertThat(world.Hud.IsMonsterInfoOpen).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_stun_from_a_state_sync_ends_the_attack_on_the_next_frame_and_nothing_starts_when_it_goes()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+
+        var sentCount = _connection.Sent.Count;
+
+        _connection.PublishStateList(StartPlayerId,
+            new CharacterSkillState(ShadowSlashStateId, 1, TimeSpan.FromSeconds(5)));
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+
+        await WaitForFrames(1);
+
+        AssertThat(world.PlayerAttack.Target).IsNull();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+    }
+
+    [TestCase]
+    public async Task A_held_button_walk_stops_at_a_stun_and_goes_on_toward_the_pointer_when_the_stun_goes()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var heldPoint = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, heldPoint);
+
+        ClickMouse(world, heldPoint, isPressed: true);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(ShadowSlashStateId, 1));
+        await WaitForFrames(1);
+
+        AssertThat(world.Player!.Motion.IsMoving).IsFalse();
+
+        var stopPosition = new System.Numerics.Vector2(world.Player.Motion.MapPosition.X,
+            world.Player.Motion.MapPosition.Y);
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [LandPosition, stopPosition], MoveStates.Cancel,
+            null));
+        await WaitForSeconds(world.PlayerController.HoldDuration + world.PlayerController.FollowInterval);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+        AssertThat(world.Player.Motion.IsMoving).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(2);
+        AssertThat(_connection.Sent.OfType<MoveCommand>().Last().Path[^1].Y).IsGreater(stopPosition.Y);
+        AssertThat(world.Player.Motion.IsMoving).IsTrue();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(ShadowSlashStateId, 1));
+        await WaitForFrames(1);
+        ClickMouse(world, heldPoint, isPressed: false);
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForSeconds(world.PlayerController.FollowInterval);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(2);
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_seated_character_stays_seated_when_a_stun_comes()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        PressRestKey(world);
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(ShadowSlashStateId, 1));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(ListStateIds(world.Player!)).ContainsExactly(ShadowSlashStateId);
+        AssertThat(world.Player!.State.IsResting).IsTrue();
+        AssertThat(_connection.Sent.OfType<RestCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task An_attack_stop_or_a_skill_stop_refuses_the_click_with_its_message_and_keeps_the_armed_skill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(AttackForbiddenStateId, 1));
+        await WaitForFrames(1);
+        await MoveMouse(world, PointAt(world, bandit));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(AttackStoppedText);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SkillForbiddenStateId, 1));
+        await WaitForFrames(1);
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillStoppedText);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillUnusableText);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Skill);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().SkillId).IsEqual(BreakArmorSkillId);
+    }
+
+    [TestCase]
+    public async Task A_walk_stop_with_an_armed_skill_shows_forbid_on_the_world_and_the_skill_pointer_on_the_hud()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(WaterMineStateId, 1));
+        await WaitForFrames(1);
+        await MoveMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(-4f, 0f)));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+        await MoveMouse(world, Center(world.Hud.HotbarView.MainSlots[0]));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(Input.CursorShape.Arrow, false)).IsEqual(CursorKey.Skill);
+    }
+
+    [TestCase]
+    public async Task A_stun_refuses_an_item_use_and_a_route_walk_and_a_skill_stop_refuses_an_item_with_a_skill()
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId);
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            new BagSync(24, [new BagSlot(0, BuildItem(AppleItemId)), new BagSlot(1, BuildItem(GrenadeItemId))]),
+            entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        });
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(ShadowSlashStateId, 1));
+        await WaitForFrames(1);
+        ToggleInventory(world);
+        DoubleClickBagCell(world, 0);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(ItemUseStoppedText);
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        DoubleClickBagCell(world, 1);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(ItemUseStoppedText);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        world.Hud.EmitSignal(HudScreen.SignalName.MapClicked, new Vector2(LandPosition.X - 20f, LandPosition.Y));
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(WalkStoppedText);
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SkillForbiddenStateId, 1));
+        await WaitForFrames(1);
+        DoubleClickBagCell(world, 1);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillUnusableText);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        DoubleClickBagCell(world, 0);
+
+        AssertThat(_connection.Sent.OfType<UseBagItemCommand>().Single().BagSlot).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_toggle_skill_shows_the_frame_while_on_and_a_use_while_on_sends_only_the_state_removal()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots(
+            [BagSkillAt(StealthSkillId, 1) with { ManaCost = AbovePlayerMana, Cooldown = WillOfSteelCooldown },
+                BagSkillAt(ReplicateSkillId, 1)],
+            new Dictionary<int, HotbarSlot>
+            {
+                [0] = new HotbarSlot(HotbarSlotType.FightSkill, StealthSkillId),
+                [1] = new HotbarSlot(HotbarSlotType.FightSkill, ReplicateSkillId),
+            }));
+        var slots = world.Hud.HotbarView.MainSlots;
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(slots[0].ToggleFrame.Visible).IsFalse();
+
+        _connection.PublishHitWithStates(StartPlayerId, StartPlayerId, StealthSkillId, CastFightId,
+            [new CharacterSkillState(StealthStateId, 1)]);
+        await WaitForFrames(1);
+
+        AssertThat(slots[0].ToggleFrame.Visible).IsTrue();
+        AssertThat(slots[1].ToggleFrame.Visible).IsTrue();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(StealthStateId, 1),
+            new CharacterSkillState(ShadowSlashStateId, 1));
+        await WaitForFrames(1);
+        PressKey(world, Key.F1);
+        PressKey(world, Key.F2);
+        await WaitForFrames(1);
+        ToggleSkillWindow(world);
+        await WaitForFrames(1);
+
+        AssertThat(RowOf(world, StealthSkillId).IconCell.ToggleFrame.Visible).IsTrue();
+
+        DoubleClickRow(world, StealthSkillId);
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<RemoveSkillStateCommand>()
+            .Select(command => (command.WorldId, command.StateId)).ToArray())
+            .IsEqual(new[] { (StartPlayerId, StealthStateId), (StartPlayerId, StealthStateId),
+                (StartPlayerId, StealthStateId) });
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(slots[0].CooldownFill.Visible).IsFalse();
+        AssertThat(slots[0].ToggleFrame.Visible).IsTrue();
+
+        slots[0].EmitSignal(Control.SignalName.MouseEntered);
+
+        AssertThat(world.Hud.HotbarView.Tooltip.Lines.GetChildren().OfType<Label>().Last().Text)
+            .IsEqual(ToggledOnText);
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+
+        AssertThat(slots[0].ToggleFrame.Visible).IsFalse();
+        AssertThat(slots[1].ToggleFrame.Visible).IsFalse();
+        AssertThat(world.Hud.HotbarView.Tooltip.Lines.GetChildren().OfType<Label>().Select(label => label.Text))
+            .NotContains(ToggledOnText);
+    }
+
+    [TestCase]
+    public async Task A_charge_state_frames_the_coral_in_its_equipment_cell_and_the_hotbar_slots_of_that_coral()
+    {
+        var equipment = new BagItem?[CharacterInventory.EquipmentSlotCount];
+        equipment[(int)EquipmentSlot.Ring1] = BuildItem(ThunderCoralItemId);
+        var entered = EnterWithHotbarSlots([], new Dictionary<int, HotbarSlot>
+            {
+                [0] = new HotbarSlot(HotbarSlotType.Item, 2),
+                [1] = new HotbarSlot(HotbarSlotType.Item, 3),
+            },
+            new BagSync(24, [new BagSlot(2, BuildItem(ThunderCoralItemId)), new BagSlot(3, BuildItem(AppleItemId))]));
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            entered.Bag, entered.IsBagLocked, equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+            HotbarSlots = entered.HotbarSlots,
+        });
+        var slots = world.Hud.HotbarView.MainSlots;
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        ToggleInventory(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        var ring = world.Hud.InventoryWindow.RightColumn.GetChild<ItemCell>(Ring1Cell);
+
+        AssertThat(ring.ToggleFrame.Visible).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(ThunderstormStateId, 1));
+        await WaitForFrames(1);
+
+        AssertThat(ring.ToggleFrame.Visible).IsTrue();
+        AssertThat(slots[0].ToggleFrame.Visible).IsTrue();
+        AssertThat(slots[1].ToggleFrame.Visible).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+
+        AssertThat(ring.ToggleFrame.Visible).IsFalse();
+        AssertThat(slots[0].ToggleFrame.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_skill_stop_ends_the_skill_repeat_for_good_with_one_message()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { Cooldown = RepeatCooldown }]));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(3f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true, isShiftPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false, isShiftPressed: true);
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SkillForbiddenStateId, 1));
+        await WaitForFrames(1);
+        EndCast(BreakArmorSkillId, LandPosition);
+
+        await WaitUntil(() => world.Hud.Toast.TextLabel.Text == SkillStoppedText);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillStoppedText);
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForSeconds(RepeatCooldown * 3);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
     }
 
     [TestCase]
@@ -2505,6 +3222,30 @@ public class WorldSceneTests
         AssertThat(world.Hud.PlayerFrame.NameLabel.Text).IsEqual(PlayerName);
     }
 
+    private static int[] ListStateIds(Character character)
+    {
+        return character.SkillStates.States.Select(state => state.Id).ToArray();
+    }
+
+    private static int[] ListIconStateIds(StateIconRow row)
+    {
+        return row.Icons.Select(icon => icon.State.Id).ToArray();
+    }
+
+    private static bool AreIconsShown(StateIconRow row, int count)
+    {
+        return row.Icons.Count == count && row.Icons.All(icon => icon.Visible);
+    }
+
+    private static CharacterState BuildStranger(WorldScene world)
+    {
+        return world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
+            Position = StartPosition + new System.Numerics.Vector2(3f, 0f),
+        };
+    }
+
     private static void AssertCharactersInWorld(WorldScene world, params uint[] worldIds)
     {
         AssertThat(world.Characters.GetChildren().OfType<Character>().Select(character => character.State.WorldId))
@@ -2631,6 +3372,13 @@ public class WorldSceneTests
         {
             await WaitForFrames(1);
         }
+    }
+
+    private async Task WaitForSeconds(double seconds)
+    {
+        var end = Stopwatch.GetTimestamp() + (long)(seconds * Stopwatch.Frequency);
+
+        await WaitUntil(() => Stopwatch.GetTimestamp() > end);
     }
 
     private async Task WaitForFrames(int count)

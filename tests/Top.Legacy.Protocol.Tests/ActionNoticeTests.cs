@@ -554,6 +554,31 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(packet.Remaining, Is.Zero);
         }
 
+        [Test]
+        public void A_skill_source_state_count_above_the_bytes_left_reads_each_missing_byte_as_0_and_skips_id_0()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillSourceAction + StopOnAPoint[..^2] + "03" + "0A" +
+                                                    "02" + "0B"));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.States.Select(state => (state.Id, state.Level)),
+                Is.EqualTo(new[] { ((byte)10, (byte)2), ((byte)11, (byte)0) }));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_skill_source_state_count_below_the_bytes_left_reads_only_the_counted_pairs()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + SkillSourceAction + StopOnAPoint[..^2] + "01" + "0A" +
+                                                    "02" + "0B" + "03"));
+
+            var source = (SkillSourceNotice)ActionNotice.Read(packet);
+
+            Assert.That(source.States.Select(state => (state.Id, state.Level)),
+                Is.EqualTo(new[] { ((byte)10, (byte)2) }));
+        }
+
         [TestCase(PinnedAttackStartHex)]
         [TestCase(PinnedMonsterAttackStartHex)]
         [TestCase(PinnedTargetDeadStopHex)]

@@ -118,6 +118,14 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte GoldAttribute = 8;
         private const uint PinnedFairyWorldId = 4;
 
+        private const string PinnedStealthSyncHex =
+            "0000000F" + "02FC774B" + "01" + "2B" + "01" + "00000015" + "02FC73A7";
+
+        private const string PinnedStealthHitHex =
+            "0000000F" + "00000001" + "04" + "01" + "0001" + "00" + "00" + "00" + "0000000F" + "00032BD1" + "0003EE27" +
+            "0000007B" + "0000000F" + "02002E2F" + "0001" + "03" + "0001" + "02" + "0000009A" +
+            "01" + "02FC73A7" + "01" + "2B" + "01" + "00000015" + "02FC73A7" + "00";
+
         private const string PinnedRegenerationHex =
             "0000000B" + "08" + "0001" + "01" + "00000020";
 
@@ -2117,20 +2125,201 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_skill_target_action_passes_on_the_skill_states_of_a_block_that_has_them()
+        public void A_skill_target_action_passes_on_the_target_states_with_no_time_and_drops_the_source_states()
         {
             Subscribe<CharacterHitEvent>();
             _connection.Connect(Host, Port, true);
-            var source = new FightResult(0, 3, [],
-                new SkillStateSync(500, [new SkillState(10, 2, 3000, 400), new SkillState(11, 1, 0, 400)]));
-            ReceiveSkillTarget(0, null, source);
+            var states = new SkillStateSync(500_000, [new SkillState(10, 2, 30, 499_000), new SkillState(11, 1, 0, 0)]);
+            var source = new FightResult(0, 3, [], states);
+            ReceiveSkillTarget(0, null, source, targetStates: states);
 
             _connection.Drain();
 
             var hit = TakeSingle<CharacterHitEvent>();
-            Assert.That(hit.Target.SkillStates, Is.Null);
-            Assert.That(hit.Source!.SkillStates,
+            Assert.That(hit.Target.SkillStates,
                 Is.EqualTo(new[] { new CharacterSkillState(10, 2), new CharacterSkillState(11, 1) }));
+            Assert.That(hit.Source!.SkillStates, Is.Null);
+        }
+
+        [Test]
+        public void A_skill_target_action_with_no_target_state_block_has_no_target_states()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveSkillTarget(0, null);
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterHitEvent>().Target.SkillStates, Is.Null);
+        }
+
+        [Test]
+        public void A_skill_source_action_with_more_states_than_bytes_passes_on_the_pairs_it_has()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            var body = Pack(packet => new SkillSourceNotice(PinnedWorldId, 42, 7, 90, 0, 1, 28, 1200, 0, 0, default, 0,
+                [], []).Write(packet)).Bytes.ToArray();
+            body[^1] = 3;
+
+            Gate.Listener.OnReceived(Opcode.NotiAction, new PacketReader([.. body, 0x0A, 0x02, 0x0B, 0x01]));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterCastEvent>().SkillStates,
+                Is.EqualTo(new[] { new CharacterSkillState(10, 2), new CharacterSkillState(11, 1) }));
+        }
+
+        [Test]
+        public void A_skill_source_action_with_fewer_states_than_bytes_passes_on_the_counted_pairs()
+        {
+            Subscribe<CharacterCastEvent>();
+            _connection.Connect(Host, Port, true);
+            var body = Pack(packet => new SkillSourceNotice(PinnedWorldId, 42, 7, 90, 0, 1, 28, 1200, 0, 0, default, 0,
+                [], [new SkillStateLevel(10, 2)]).Write(packet)).Bytes.ToArray();
+
+            Gate.Listener.OnReceived(Opcode.NotiAction, new PacketReader([.. body, 0x0B, 0x01]));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterCastEvent>().SkillStates,
+                Is.EqualTo(new[] { new CharacterSkillState(10, 2) }));
+        }
+
+        [Test]
+        public void A_state_sync_with_no_states_reports_an_empty_state_list_of_the_character()
+        {
+            Subscribe<SkillStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveStateSync(500_000);
+
+            _connection.Drain();
+
+            var changed = TakeSingle<SkillStatesChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(CrabWorldId));
+            Assert.That(changed.States, Is.Empty);
+        }
+
+        [Test]
+        public void A_state_sync_reports_each_state_with_its_level_its_time_left_in_whole_seconds_and_its_duration()
+        {
+            Subscribe<SkillStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveStateSync(500_999, new SkillState(43, 1, 30, 490_500), new SkillState(83, 3, 0, 0),
+                new SkillState(45, 2, 5, 400_000));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SkillStatesChangedEvent>().States, Is.EqualTo(new[]
+            {
+                new CharacterSkillState(43, 1, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(30)),
+                new CharacterSkillState(83, 3), new CharacterSkillState(45, 2, TimeSpan.Zero, TimeSpan.FromSeconds(5)),
+            }));
+        }
+
+        [Test]
+        public void A_pinned_stealth_sync_reports_the_seconds_left_of_its_21_seconds()
+        {
+            Subscribe<SkillStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SkillStateSync, Unhex(PinnedStealthSyncHex));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<SkillStatesChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(15));
+            Assert.That(changed.States,
+                Is.EqualTo(new[]
+                {
+                    new CharacterSkillState(43, 1, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(21)),
+                }));
+        }
+
+        [Test]
+        public void A_pinned_stealth_cast_hit_on_the_caster_passes_on_the_state_with_no_time()
+        {
+            Subscribe<CharacterHitEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction, Unhex(PinnedStealthHitHex));
+
+            _connection.Drain();
+
+            var hit = TakeSingle<CharacterHitEvent>();
+            Assert.That(hit.WorldId, Is.EqualTo(15));
+            Assert.That(hit.SkillId, Is.EqualTo(123));
+            Assert.That(hit.Target.SkillStates, Is.EqualTo(new[] { new CharacterSkillState(43, 1) }));
+            Assert.That(hit.Source, Is.Null);
+        }
+
+        [Test]
+        public void A_state_sync_with_one_state_reports_that_state()
+        {
+            Subscribe<SkillStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveStateSync(0xF0000000, new SkillState(43, 1, 30, 0xEFFFFC18));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SkillStatesChangedEvent>().States,
+                Is.EqualTo(new[]
+                {
+                    new CharacterSkillState(43, 1, TimeSpan.FromSeconds(29), TimeSpan.FromSeconds(30)),
+                }));
+        }
+
+        [Test]
+        public void An_enter_map_reply_reports_the_states_of_the_character_and_not_of_its_ships()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            var ship = BuildShip(skillStates: [new SkillState(12, 1, 0, 0)]);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply(ships: [ship],
+                serverTime: 10_000, skillStates: [new SkillState(43, 1, 60, 9_000)]).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<MapEnteredEvent>().SkillStates,
+                Is.EqualTo(new[]
+                {
+                    new CharacterSkillState(43, 1, TimeSpan.FromSeconds(59), TimeSpan.FromSeconds(60)),
+                }));
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_states_of_the_character()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet => BuildCrabBeginSee(serverTime: 10_000,
+                skillStates: [new SkillState(45, 2, 5, 8_000), new SkillState(83, 3, 0, 0)]).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().SkillStates, Is.EqualTo(new[]
+            {
+                new CharacterSkillState(45, 2, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(5)),
+                new CharacterSkillState(83, 3),
+            }));
+        }
+
+        [Test]
+        public void An_own_ship_add_reports_the_state_list_of_the_ship()
+        {
+            Subscribe<SkillStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var ship = BuildShip(serverTime: 10_000, skillStates: [new SkillState(12, 1, 20, 10_000)]);
+            Gate.Listener.OnReceived(Opcode.AddItemCharacter,
+                Pack(packet => new AddItemCharacterNotice(1, ship).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<SkillStatesChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(ShipWorldId));
+            Assert.That(changed.States,
+                Is.EqualTo(new[]
+                {
+                    new CharacterSkillState(12, 1, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20)),
+                }));
         }
 
         [Test]
@@ -2561,6 +2750,21 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(changed.WorldId, Is.EqualTo(CrabWorldId));
             Assert.That(changed.Angle, Is.EqualTo(270));
             Assert.That(changed.IsResting, Is.EqualTo(isResting));
+        }
+
+        [Test]
+        public void A_skill_state_removal_is_sent_as_a_begin_action_stop_state_with_the_state_id()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RemoveSkillStateCommand(PinnedT1WorldId, 43));
+
+            var sent = Gate.Sent.Single();
+            var request = BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            Assert.That(((StopStateRequest)request).StateId, Is.EqualTo(43));
         }
 
         [TestCase(true, 16)]
@@ -4420,10 +4624,11 @@ namespace Top.Client.LegacyBridge.Tests
                 Pack(packet => new FailedActionNotice(1, MoveRequest.Action, reason).Write(packet)));
         }
 
-        private void ReceiveSkillTarget(int fightState, Point? knockBackPosition, FightResult source = null)
+        private void ReceiveSkillTarget(int fightState, Point? knockBackPosition, FightResult source = null,
+            SkillStateSync targetStates = null)
         {
             var target = new FightResult((short)fightState, 3, [new CharacterAttribute(CharacterAttribute.Health, 32)],
-                null);
+                targetStates);
             var fire = new SkillFire(1, PinnedWorldId, new Point(220349, 277825), 25,
                 new Point(unchecked((int)CrabWorldId), 0), 0);
 
@@ -4439,6 +4644,12 @@ namespace Top.Client.LegacyBridge.Tests
                     targetType, targetType == SkillSourceNotice.EntityTarget ? CrabWorldId : 0,
                     new Point(219220, 276700), 0, [new CharacterAttribute(CharacterAttribute.Mana, 80)],
                     [new SkillStateLevel(10, 2)]).Write(packet)));
+        }
+
+        private void ReceiveStateSync(uint serverTime, params SkillState[] states)
+        {
+            Gate.Listener.OnReceived(Opcode.SkillStateSync,
+                Pack(packet => new SkillStateNotice(CrabWorldId, serverTime, states).Write(packet)));
         }
 
         private void ReceiveAttributeSync(byte syncType, params CharacterAttribute[] attributes)
@@ -4548,7 +4759,8 @@ namespace Top.Client.LegacyBridge.Tests
 
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
             KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] ships = null,
-            uint mainCharacterId = 1, SkillSlot[] skillBag = null, ShortcutSlot[] shortcuts = null)
+            uint mainCharacterId = 1, SkillSlot[] skillBag = null, ShortcutSlot[] shortcuts = null,
+            uint serverTime = 0, SkillState[] skillStates = null)
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
                 "Crew", "Yarr", 2, string.Empty, 1, new Point(190261, 284880), 40, 359, 9, true, 0,
@@ -4565,12 +4777,12 @@ namespace Top.Client.LegacyBridge.Tests
             shortcuts ??= Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
 
             return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
-                actor, 28, 0, skillBag ?? Array.Empty<SkillSlot>(), 0, Array.Empty<SkillState>(), 0, attributes,
+                actor, 28, 0, skillBag ?? Array.Empty<SkillSlot>(), serverTime, skillStates ?? [], 0, attributes,
                 new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, ships ?? Array.Empty<Boat>(),
                 mainCharacterId);
         }
 
-        private static Boat BuildShip()
+        private static Boat BuildShip(uint serverTime = 0, SkillState[] skillStates = null)
         {
             var actor = new ActorCreate(302, ShipWorldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
                 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(226000, 282900), 400, 180, 0, true, 0,
@@ -4583,13 +4795,13 @@ namespace Top.Client.LegacyBridge.Tests
                 new CharacterAttribute(CharacterAttribute.MaxHealth, 1000)
             };
 
-            return new Boat(actor, 0, attributes, new KitbagSync(KitbagInit, 0, Array.Empty<KitbagSlot>()), 0,
-                Array.Empty<SkillState>());
+            return new Boat(actor, 0, attributes, new KitbagSync(KitbagInit, 0, Array.Empty<KitbagSlot>()),
+                serverTime, skillStates ?? []);
         }
 
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
             CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0,
-            Face seat = null, LeanInfo lean = null)
+            Face seat = null, LeanInfo lean = null, uint serverTime = 0, SkillState[] skillStates = null)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, 0, 67108867, 5, "Crab",
@@ -4610,7 +4822,7 @@ namespace Top.Client.LegacyBridge.Tests
                 : (short)0;
 
             return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), poseState, lean, seat, 0,
-                attributes, 0, Array.Empty<SkillState>());
+                attributes, serverTime, skillStates ?? []);
         }
 
         private static IEnumerable<TestCaseData> CastAreaCases()

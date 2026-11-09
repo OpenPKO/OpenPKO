@@ -4,7 +4,9 @@ using System.Globalization;
 using Godot;
 using Top.Client.Features.Characters.Portrait;
 using Top.Client.Features.Party;
+using Top.Client.Features.SkillStates;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
@@ -34,15 +36,24 @@ public partial class PartyFrame : Control
 
     [Export] public HudBar ManaBar { get; set; } = null!;
 
+    [Export] public StateIconRow StateIcons { get; set; } = null!;
+
     public void Setup(CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable, ItemTable itemTable,
-        Localizer localizer)
+        TextureCache textureCache, Localizer localizer)
     {
         _localizer = localizer;
+
+        StateIcons.Setup(textureCache);
 
         Portrait.Setup(characterTable, modelFactory, rigTable, itemTable);
 
         _localizer.Bind(LevelLabel, Label.PropertyName.Text, "hud.level",
             () => new Dictionary<string, object> { ["level"] = _level });
+    }
+
+    public void SetStates(IReadOnlyList<SkillState> states)
+    {
+        StateIcons.SetStates(StateIconOrder.SelectPartyStates(states));
     }
 
     public void ShowMember(PartyRosterMember member)

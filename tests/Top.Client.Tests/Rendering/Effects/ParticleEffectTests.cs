@@ -426,6 +426,22 @@ public class ParticleEffectTests
     }
 
     [Test]
+    public void A_billboard_model_effect_gives_its_billboard_parts_no_camera_turn_because_the_shader_adds_it()
+    {
+        _manager.Camera = new Basis(Vector3.Up, Mathf.Pi / 2) * new Basis(Vector3.Right, -Mathf.Pi / 3);
+
+        Start(Single(new ModelEffectDefinition([
+            new SubEffectDefinition([Plane],
+                [new SubEffectKey(1, new Vector3(2, 1, 1), Vector3.Zero, Vector3.Zero, Colors.White)])
+        ]), billboard: true) with { OverLife = Keys(0.5f) });
+        _manager.Step(0.1f);
+
+        var basis = TransformAt(BatchOf(Plane), 0).Basis;
+
+        Assert.That(basis.IsEqualApprox(Basis.FromScale(new Vector3(1, 0.5f, 0.5f))), Is.True, $"{basis}");
+    }
+
+    [Test]
     public void A_system_ends_with_its_model_effect_when_the_effect_does_not_loop()
     {
         Start(Single(ModelEffect(Vector3.Zero, time: 0.5f)));

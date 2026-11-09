@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Top.Client.Messages.Play.Events;
 using Top.Contracts.Tables.Skills;
 
@@ -135,6 +136,16 @@ public class HitQueue(TimeProvider timeProvider, TimeSpan waitLimit)
             ? TimeSpan.FromTicks(Math.Max((long)(skillTime.Ticks * (1 - (waitingCount / LoopShorteningDivisor))),
                 ShortestLoopTime.Ticks))
             : skillTime;
+    }
+
+    public IReadOnlyList<CharacterHitEvent> ListQueued(uint targetId)
+    {
+        return _hits.Where(hit => hit.Hit.WorldId == targetId).Select(hit => hit.Hit).ToArray();
+    }
+
+    public bool IsQueued(CharacterHitEvent hit)
+    {
+        return _hits.Exists(waiting => waiting.Hit == hit);
     }
 
     public IReadOnlyList<CharacterHitEvent> TakeShownHits()

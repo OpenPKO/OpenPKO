@@ -11,7 +11,7 @@ namespace Top.Legacy.Protocol.Messages.Play
         public const short PoseSeat = 2;
 
         public CharacterBeginSee(byte seeType, ActorCreate actor, NpcShow npcShow, short poseState, LeanInfo lean,
-            Face seat, byte attributeType, IReadOnlyList<CharacterAttribute> attributes, int serverTime,
+            Face seat, byte attributeType, IReadOnlyList<CharacterAttribute> attributes, uint serverTime,
             IReadOnlyList<SkillState> skillStates)
         {
             if ((poseState == PoseLean) != (lean != null))
@@ -54,10 +54,8 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public IReadOnlyList<CharacterAttribute> Attributes { get; }
 
-        // TODO: the world UI publishes the server time to time the skill states.
-        public int ServerTime { get; }
+        public uint ServerTime { get; }
 
-        // TODO: the world UI publishes the skill states.
         public IReadOnlyList<SkillState> SkillStates { get; }
 
         public static CharacterBeginSee Read(PacketReader packet)
@@ -75,7 +73,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             var seat = poseState == PoseSeat ? Face.Read(packet) : null;
             var attributeType = packet.ReadByte();
             var attributes = CharacterAttribute.ReadList(packet);
-            var serverTime = packet.ReadInt();
+            var serverTime = packet.ReadUInt();
 
             return new CharacterBeginSee(seeType, actor, npcShow, poseState, lean, seat, attributeType, attributes,
                 serverTime, SkillState.ReadList(packet));
@@ -96,7 +94,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             Seat?.Write(packet);
             packet.WriteByte(AttributeType);
             CharacterAttribute.WriteList(packet, Attributes);
-            packet.WriteInt(ServerTime);
+            packet.WriteUInt(ServerTime);
             SkillState.WriteList(packet, SkillStates);
         }
     }

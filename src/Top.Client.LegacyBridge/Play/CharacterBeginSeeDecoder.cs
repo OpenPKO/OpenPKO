@@ -36,7 +36,10 @@ namespace Top.Client.LegacyBridge.Play
                     _ => character,
                 },
                 (SeeType)appeared.SeeType,
-                SceneEventMapper.ToSceneEvent(appeared.Actor.Event));
+                SceneEventMapper.ToSceneEvent(appeared.Actor.Event))
+            {
+                SkillStates = SkillStateMapper.ToSkillStates(appeared.ServerTime, appeared.SkillStates),
+            };
         }
     }
 }

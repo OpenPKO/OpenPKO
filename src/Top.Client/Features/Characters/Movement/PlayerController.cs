@@ -6,6 +6,7 @@ using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Poses;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
@@ -38,6 +39,8 @@ public partial class PlayerController : Node
 
     private MainCharacterPose _mainCharacterPose = null!;
 
+    private StateRestrictions _stateRestrictions = null!;
+
     private Vector2 _lastTarget;
 
     private double _repeatEnd;
@@ -55,6 +58,8 @@ public partial class PlayerController : Node
     private double _cancelClickEnd;
 
     private bool _isHoldingSkillCursor;
+
+    private bool _resumesHeldWalk;
 
     [Export] public double RepeatWindow { get; set; } = 0.1;
 
@@ -112,7 +117,7 @@ public partial class PlayerController : Node
     public void Setup(Camera3D camera, Node3D worldRoot, MapGrid mapGrid, PredictedMotion predictedMotion,
         InputGate inputGate, CharacterPicker characterPicker, SceneEventPicker sceneEventPicker,
         PostureObjectPicker postureObjectPicker, MainCharacterPose mainCharacterPose,
-        WorldCursorService worldCursorService)
+        WorldCursorService worldCursorService, StateRestrictions stateRestrictions)
     {
         _camera = camera;
         _mapGrid = mapGrid;
@@ -124,8 +129,10 @@ public partial class PlayerController : Node
         _inputGate = inputGate;
         _predictedMotion = predictedMotion;
         _mainCharacterPose = mainCharacterPose;
+        _stateRestrictions = stateRestrictions;
         _lastHoveredTarget = new LastHoveredTarget(HoverWindow, HoverDistance);
         _state = MoveInputState.Idle;
+        _resumesHeldWalk = false;
 
         SkillRangeIndicator.Setup(mapGrid, predictedMotion);
         SetProcess(true);
@@ -138,6 +145,7 @@ public partial class PlayerController : Node
         SetProcessUnhandledInput(false);
 
         _state = MoveInputState.Idle;
+        _resumesHeldWalk = false;
         HoveredCharacter = null;
         HighlightedCharacter = null;
         AimedGroundPoint = null;
@@ -185,16 +193,22 @@ public partial class PlayerController : Node
         }
 
         GetViewport().SetInputAsHandled();
-        PlayerAttack.StopRepeat();
 
         if (press.AltPressed && _characterPicker.Pick(PickRay.From(_camera, press.Position)) is { } inspected
                              && IsMonster(inspected))
         {
+            PlayerAttack.StopRepeat();
             MonsterInfoRequested?.Invoke(inspected);
 
             return;
         }
 
+        if (!_stateRestrictions.CanWalk)
+        {
+            return;
+        }
+
+        PlayerAttack.StopRepeat();
         AttackSign.Clear();
 
         var groundPoint = PickGround(press.Position);
@@ -294,6 +308,33 @@ public partial class PlayerController : Node
         ClickGround(groundPoint);
     }
 
+    public void Halt()
+    {
+        _resumesHeldWalk = _state != MoveInputState.Idle;
+        _state = MoveInputState.Idle;
+
+        MoveTargetMarker.Hide();
+        PlayerAttack.End();
+        _predictedMotion.Halt();
+    }
+
+    public void ResumeHeldWalk()
+    {
+        var resumes = _resumesHeldWalk && _inputGate.IsActionPressed(MoveAction);
+
+        _resumesHeldWalk = false;
+
+        if (!resumes)
+        {
+            return;
+        }
+
+        _state = MoveInputState.FollowingCursor;
+        _stateCountdown = 0;
+
+        FollowCursor(0);
+    }
+
     public override void _Process(double delta)
     {
         HoldSkillCursor();
@@ -327,12 +368,20 @@ public partial class PlayerController : Node
         AimedGroundPoint = null;
         AreaMarker.Clear();
 
-        if (_inputGate.IsBlocked || viewport.GuiGetHoveredControl() != null)
+        if (!IsPointerOnWorld())
         {
             return;
         }
 
         var ray = PickRay.From(_camera, viewport.GetMousePosition());
+
+        if (!_stateRestrictions.CanWalk)
+        {
+            HoveredCharacter = _characterPicker.Pick(ray);
+            _worldCursorService.SetCursor(WorldCursor.Forbid);
+
+            return;
+        }
 
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
@@ -384,7 +433,7 @@ public partial class PlayerController : Node
         {
             HighlightedCharacter = character;
             StoreHoveredMonster(character);
-            _worldCursorService.SetCursor(WorldCursor.Attack);
+            _worldCursorService.SetCursor(SelectCursor(WorldCursor.Attack, _stateRestrictions.CanAttack));
         }
         else if (_postureObjectPicker.Pick(ray) != null)
         {
@@ -449,6 +498,11 @@ public partial class PlayerController : Node
 
     private void Attack(Character target, SkillEntry? skill = null, bool repeats = false)
     {
+        if (skill == null && !PlayerAttack.CheckAttack())
+        {
+            return;
+        }
+
         var now = MeasureNow();
 
         _state = MoveInputState.Idle;
@@ -519,7 +573,18 @@ public partial class PlayerController : Node
         }
 
         _isHoldingSkillCursor = true;
-        _worldCursorService.Hold(WorldCursor.Skill);
+        _worldCursorService.Hold(SelectCursor(WorldCursor.Skill,
+            _stateRestrictions.CanUseSkills && (_stateRestrictions.CanWalk || !IsPointerOnWorld())));
+    }
+
+    private static WorldCursor SelectCursor(WorldCursor cursor, bool isAllowed)
+    {
+        return isAllowed ? cursor : WorldCursor.Forbid;
+    }
+
+    private bool IsPointerOnWorld()
+    {
+        return !_inputGate.IsBlocked && GetViewport().GuiGetHoveredControl() == null;
     }
 
     private void ReleaseSkillCursor()

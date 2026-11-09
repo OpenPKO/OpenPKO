@@ -367,6 +367,29 @@ public class HitQueueTests
     }
 
     [Test]
+    public void The_queued_hits_of_a_target_stay_queued_until_they_are_shown()
+    {
+        var hit = Hit(MonsterId, 90);
+        var otherTarget = Hit(OtherMonsterId, 70);
+
+        _queue.Open(AttackerId, SkillId, HitTrigger.Hit, isCyclic: false);
+        _queue.StartPose(AttackerId, hitEventCount: 1);
+        _queue.Add(hit);
+        _queue.Add(otherTarget);
+
+        Assert.That(_queue.ListQueued(MonsterId), Is.EqualTo(new[] { hit }));
+
+        _queue.ReleaseAtMoment(AttackerId, HitTrigger.Hit);
+
+        Assert.That(_queue.IsQueued(hit), Is.True);
+
+        _queue.TakeShownHits();
+
+        Assert.That(_queue.IsQueued(hit), Is.False);
+        Assert.That(_queue.ListQueued(MonsterId), Is.Empty);
+    }
+
+    [Test]
     public void A_trigger_of_one_attacker_does_not_show_the_results_of_another()
     {
         var hit = Hit(MonsterId, 90, OtherAttackerId);

@@ -185,5 +185,33 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(document.Nodes, Has.None.Matches<GltfNode>(node => node.Name.EndsWith("_lit")),
                 "the original loads it with AddSceneItem, which draws every subset");
         }
+
+        [Test]
+        public void The_dizzy_sway_model_converts_with_its_rotation_loop()
+        {
+            _client.AddModel("item", "lgo/rot.lgo");
+
+            var result = Converter().ConvertAll().Single(unit => unit.Name == "rot.lgo");
+
+            using var stream = File.OpenRead(result.Artifacts.Single().ModelPath);
+            var file = GltfReader.Read(stream);
+            var data = new GltfData(file);
+            var animation = file.Document.Animations.Single();
+            var channel = animation.Channels.Single(channel => channel.Target.Path == "rotation");
+            var sampler = animation.Samplers[channel.Sampler];
+            var times = data.ReadFloats(sampler.Input);
+            var rotations = data.ReadFloats(sampler.Output);
+            var tilts = Enumerable.Range(0, rotations.Length / 4)
+                .Select(key => 2.0 * System.Math.Acos(System.Math.Min(1.0, System.Math.Abs(rotations[(key * 4) + 3])))
+                               * 180.0 / System.Math.PI)
+                .ToArray();
+
+            Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(times, Has.Length.EqualTo(99));
+            Assert.That(times[^1], Is.EqualTo(3.2666667f).Within(0.0001f));
+            Assert.That(tilts, Has.Length.EqualTo(99));
+            Assert.That(tilts[0], Is.EqualTo(0.0).Within(0.01));
+            Assert.That(tilts.Max(), Is.EqualTo(6.0).Within(0.5));
+        }
     }
 }

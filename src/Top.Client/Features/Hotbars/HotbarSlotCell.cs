@@ -33,6 +33,8 @@ public partial class HotbarSlotCell : Panel
 
     [Export] public Label Count { get; set; } = null!;
 
+    [Export] public ToggleFrame ToggleFrame { get; set; } = null!;
+
     public override void _Notification(int what)
     {
         if (what == NotificationThemeChanged && Icon is not null)

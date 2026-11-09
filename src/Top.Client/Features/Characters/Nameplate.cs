@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Godot;
+using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Textures;
 using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Characters;
@@ -45,10 +47,20 @@ public partial class Nameplate : Control
 
     private bool _isBodyShown;
 
+    private SkillStateList? _skillStates;
+
+    private bool _areStateIconsStale;
+
+    private bool _isManaBarShown;
+
     // Copies of Visible and ZIndex skip an engine call in each frame where they do not change.
     private bool _isOnScreen;
 
     private int _zIndex;
+
+    [Export] public Control StateIconLine { get; set; } = null!;
+
+    [Export] public StateIconRow StateIcons { get; set; } = null!;
 
     [Export] public Control GuildLine { get; set; } = null!;
 
@@ -77,6 +89,22 @@ public partial class Nameplate : Control
         }
     }
 
+    public bool IsManaBarShown
+    {
+        get => _isManaBarShown;
+        set
+        {
+            if (value == _isManaBarShown)
+            {
+                return;
+            }
+
+            _isManaBarShown = value;
+
+            ShowRelation();
+        }
+    }
+
     public Vector3 HeadPosition => _target.ToGlobal(_headOffset);
 
     private bool IsTeamLook => _relation is NameplateRelation.Own or NameplateRelation.Team;
@@ -99,6 +127,21 @@ public partial class Nameplate : Control
         {
             NameLabel.AddThemeColorOverride(FontColorName, NameLabel.GetThemeColor(_nameColor, NameplateStyle.Text));
         }
+    }
+
+    public void SetSkillStates(SkillStateList skillStates, TextureCache textureCache)
+    {
+        _skillStates = skillStates;
+        _areStateIconsStale = true;
+
+        StateIcons.Setup(textureCache);
+        skillStates.Changed += _ =>
+        {
+            _areStateIconsStale = true;
+            UpdateStateIcons();
+        };
+
+        UpdateStateIcons();
     }
 
     public void ChangeCharacter(CharacterState character)
@@ -207,7 +250,8 @@ public partial class Nameplate : Control
             LeaderMark.Visible = isLeader;
         }
 
-        BarGroup.ShowRelation(_relation, isLeader);
+        BarGroup.ShowRelation(_relation, isLeader,
+            IsTeamLook || _isManaBarShown);
 
         SetNameColor();
         Arrange();
@@ -248,6 +292,24 @@ public partial class Nameplate : Control
         }
     }
 
+    private void UpdateStateIcons()
+    {
+        if (_skillStates == null)
+        {
+            return;
+        }
+
+        var shouldShowStates = _rule.ShouldShowStates(_character);
+
+        if (shouldShowStates && _areStateIconsStale)
+        {
+            _areStateIconsStale = false;
+            StateIcons.SetStates(StateIconOrder.SelectPlateStates(_skillStates.States));
+        }
+
+        StateIconLine.Visible = shouldShowStates && StateIcons.Icons.Count > 0;
+    }
+
     private void Arrange()
     {
         var shouldShowName = _rule.ShouldShowName(_character);
@@ -260,6 +322,8 @@ public partial class Nameplate : Control
         ShipBar.Visible = shouldShowBarGroup && IsShip;
 
         HasParts = _isBodyShown && (shouldShowName || shouldShowBarGroup);
+
+        UpdateStateIcons();
 
         if (!HasParts)
         {

@@ -7,13 +7,13 @@ namespace Top.Legacy.Protocol.Messages.Play
 {
     public class SkillStateSync
     {
-        public SkillStateSync(int serverTime, IReadOnlyList<SkillState> states)
+        public SkillStateSync(uint serverTime, IReadOnlyList<SkillState> states)
         {
             ServerTime = serverTime;
             States = states ?? throw new ArgumentNullException(nameof(states));
         }
 
-        public int ServerTime { get; }
+        public uint ServerTime { get; }
 
         public IReadOnlyList<SkillState> States { get; }
 
@@ -24,7 +24,7 @@ namespace Top.Legacy.Protocol.Messages.Play
                 return null;
             }
 
-            var serverTime = packet.ReadInt();
+            var serverTime = packet.ReadUInt();
 
             return new SkillStateSync(serverTime, SkillState.ReadList(packet));
         }
@@ -39,7 +39,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             }
 
             packet.WriteByte(1);
-            packet.WriteInt(sync.ServerTime);
+            packet.WriteUInt(sync.ServerTime);
             SkillState.WriteList(packet, sync.States);
         }
     }

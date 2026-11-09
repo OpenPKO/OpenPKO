@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/SkillStates/StateIcon.cs" id="1_icon"]
+
+[node name="StateIcon" type="Panel" node_paths=PackedStringArray("Icon", "Fill", "Border", "HoverBorder", "TimeLabel", "LevelPlate", "LevelLabel")]
+custom_minimum_size = Vector2(32, 32)
+offset_right = 32.0
+offset_bottom = 32.0
+theme_type_variation = &"StateIcon"
+script = ExtResource("1_icon")
+Icon = NodePath("Mask/Icon")
+Fill = NodePath("Mask/Fill")
+Border = NodePath("Border")
+HoverBorder = NodePath("HoverBorder")
+TimeLabel = NodePath("Time")
+LevelPlate = NodePath("LevelPlate")
+LevelLabel = NodePath("LevelPlate/Level")
+
+[node name="Mask" type="Panel" parent="."]
+clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SkillIconCellMask"
+
+[node name="Icon" type="TextureRect" parent="Mask"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Fill" type="Panel" parent="Mask"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"SkillIconCellCooldown"
+
+[node name="Border" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"StateIconBorder"
+
+[node name="HoverBorder" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HoveredStateIconBorder"
+
+[node name="Time" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -29.0
+offset_top = -20.0
+offset_right = -3.0
+offset_bottom = -1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"ItemCellCount"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="LevelPlate" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"HotbarSlotCellKeyPlate"
+
+[node name="Level" type="Label" parent="LevelPlate"]
+layout_mode = 2
+theme_type_variation = &"HotbarSlotCellKey"

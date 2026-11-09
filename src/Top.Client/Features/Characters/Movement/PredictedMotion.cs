@@ -198,6 +198,14 @@ public class PredictedMotion
         }
     }
 
+    public void Halt()
+    {
+        _isSendPending = false;
+        _pendingAttack = null;
+        _motion.Stop();
+        _target = _motion.MapPosition;
+    }
+
     public void Stop()
     {
         _isSendPending = false;

@@ -50,6 +50,10 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string ItemDeleteHex = Header + ItemDeleteAction + "0005";
 
+        private const string StopStateAction = "14";
+
+        private const string StopStealthHex = Header + StopStateAction + "002B";
+
         private const string ShortcutAction = "19";
 
         private const string FightSkill475InSixthSlot = "05" + "02" + "01DB";
@@ -382,6 +386,26 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(request.ActionType, Is.EqualTo(ItemDeleteRequest.Action));
             Assert.That(request.GridId, Is.EqualTo(5));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_stop_state_writes_the_state_id()
+        {
+            var request = new StopStateRequest(1, 1, 43);
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(StopStealthHex)));
+        }
+
+        [Test]
+        public void A_stop_state_names_the_state_id()
+        {
+            var packet = new PacketReader(Hex.Bytes(StopStealthHex));
+
+            var request = (StopStateRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(StopStateRequest.Action));
+            Assert.That(request.StateId, Is.EqualTo(43));
             Assert.That(packet.Remaining, Is.Zero);
         }
 

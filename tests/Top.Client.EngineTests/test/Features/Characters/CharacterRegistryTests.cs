@@ -1758,7 +1758,7 @@ public class CharacterRegistryTests
             await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
             await tables.ReadShipParts(),
             new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
-            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit));
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
     }
 
     private record PlacedPose(Vector2 Position, float Yaw, float Height);

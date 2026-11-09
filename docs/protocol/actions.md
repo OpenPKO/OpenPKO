@@ -52,7 +52,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 17 | [CHANGE_CHA](#change_cha-17) | S→C | yes | **yes** |
 | 18 | [EVENT](#event-18) | C→S | no | – |
 | 19 | FACE | C→S, S→C relay | yes | no |
-| 20 | STOP_STATE | C→S | no | – |
+| 20 | [STOP_STATE](#stop_state-20) | C→S | no | – |
 | 21 | [SKILL_POSE](#face-19-and-skill_pose-21) | C→S, S→C relay | yes | **yes** |
 | 22 | PK_CTRL | C→S and S→C | yes | no |
 | 23 | LOOK_ENERGY | S→C | yes | no |
@@ -172,7 +172,10 @@ A tarType that is not 1 or 2 writes no target fields. The stop after a kill has 
   `TargetId` is set only for tarType 1, `TargetPosition` (metres) for tarType 1 and 2. `FightState` is
   `FightStates` (`src/Top.Client.Messages/Play/Data/FightStates.cs`), a flags type that matches `EFightState`, so a
   state is a bit test: CANCEL with TARGET_DIE has both bits. The attributes go through `ChangedAttributesMapper`. The
-  skill states go to `CharacterSkillState(Id, Level)`.
+  skill states go to `CharacterSkillState(Id, Level)` with no time. A state count larger than the bytes left reads
+  each missing byte as 0, and id 0 is skipped (`SkillStateLevel.ReadList`).
+- `WorldScene.FollowCast` queues the skill states as a `Cast` list of the caster: on the next frame they add and
+  change states and remove nothing (see [skill-states.md](skill-states.md#the-state-list-in-the-client)).
 - `WorldScene.FollowCast` applies the attacker attributes of each cast through `ChangeCharacterAttributes`, as
   `CAttackRepSynchro` does (`NetProtocol.cpp:784-797`, `:829-845`).
 - Each `Character` has one `CharacterAttack` child node: the running attack of that character, with its swing, its hit
@@ -252,9 +255,12 @@ through `g_CTimeSkillMgr`.
   `HitResult(IsDead, Attributes, SkillStates)`; `Source` is `null` when the packet has no source block (a skill on
   itself). `IsDead` is the `enumFSTATE_DIE` bit (`0x0100`, `FightResult.DeadState`) of that side's fight state. The
   knock-back position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same 11
-  ids as AttributeSync. The skill states of each block go to `CharacterSkillState(Id, Level)`, as in SKILL_SRC.
-  `SkillStates` is `null` when the block has no states. No client code reads them yet (the skill states spec). Every
-  SKILL_TAR makes an event, also a miss with no attribute change.
+  ids as AttributeSync. The skill states of the target block go to `CharacterSkillState(Id, Level)` with no time.
+  `Target.SkillStates` is `null` when the packet has no target state block. `Source.SkillStates` is always `null`:
+  the source state block is read and dropped, as the original. Every SKILL_TAR makes an event, also a miss with no
+  attribute change.
+- `WorldScene.ApplyHitResult` applies the target states as a `Hit` list at the hit trigger, after the HP and before the
+  death (see [skill-states.md](skill-states.md#the-state-list-in-the-client)).
 - `WorldScene.ApplyHit` ignores a hit on a character that is not in view, as the original does
   (`NetProtocol.cpp:1018-1023`). It puts each other hit in the hit queue (`HitQueue`) of the attacker. The hit trigger
   of the skill (`impact.trigger`) releases the queue: the pose start, the `hit` animation event, the pose end or the
@@ -316,7 +322,7 @@ through `g_CTimeSkillMgr`.
 **Gaps:**
 
 - The player's own SP change after a cast also comes in AttributeSync ATTACK (`FightAble.cpp:459`).
-- The target and source skill states go to `HitResult.SkillStates`, but no client code reads them yet.
+- The source skill states are read and dropped, as the original. The times of the target states are dropped.
 - The attribute sync type of the target block (always 3, ATTACK) is read and dropped.
 - Target attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
 - `SkillFire` (the skill target pair `lTarInfo1`, `lTarInfo2` and the execution time) is read and dropped, except the
@@ -820,8 +826,8 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 **Our client**
 
 - It sends **MOVE (1)**, **SKILL (2)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
-  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **SKILL_POSE (21)**, **SHORTCUT (25)** and **KITBAGTMP_DRAG
-  (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
+  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **STOP_STATE (20)**, **SKILL_POSE (21)**, **SHORTCUT (25)**
+  and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
   (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
   throw, `ItemUnfixRequest` (`Messages/Play/ItemUnfixRequest.cs`) the unequip, `ItemUseRequest`
@@ -830,7 +836,8 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
   (`Messages/Play/TemporaryKitbagDragRequest.cs`) the take from the temporary bag, `EventRequest`
   (`Messages/Play/EventRequest.cs`) the scene event trigger, `LeanRequest` (`Messages/Play/LeanRequest.cs`) the
   posture ([LEAN](#lean-16)), `SkillPoseRequest` (`Messages/Play/SkillPoseRequest.cs`) the Rest
-  ([SKILL_POSE](#face-19-and-skill_pose-21)), `ShortcutRequest` (`Messages/Play/ShortcutRequest.cs`) the shortcut
+  ([SKILL_POSE](#face-19-and-skill_pose-21)), `StopStateRequest` (`Messages/Play/StopStateRequest.cs`) the state
+  removal ([STOP_STATE](#stop_state-20)), `ShortcutRequest` (`Messages/Play/ShortcutRequest.cs`) the shortcut
   slot ([SHORTCUT](#shortcut-25)). [ITEM_THROW](#item_throw-9),
   [ITEM_UNFIX](#item_unfix-10), [ITEM_USE](#item_use-11), [ITEM_POS](#item_pos-12), [ITEM_DELETE](#item_delete-13),
   [EVENT](#event-18), [KITBAGTMP_DRAG](#kitbagtmp_drag-29) and [SKILL](#skill-2) (`SkillRequest`) have their own
@@ -1403,6 +1410,50 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 - Entity type events and scene events on characters are in [EntityEvent (345)](#entityevent-345).
 - The original blocks a second click on the same event for `DELAY_TIME` (`MouseDown.cpp:653-657`). We have no delay.
 - The hover cursor was not checked live.
+
+### STOP_STATE (20)
+
+**Type:** C→S game, BeginAction 6, action 20. Writer: `StopStateRequest` (`Messages/Play/StopStateRequest.cs`).
+
+**Payload:** `i16 stateId` (`CharacterPrl.cpp:2177`). Original client: `ProCirculateCS.cpp:132-141`.
+
+**Original client.**
+
+- `CSkillCommand::UseCommand` (`UISkillCommand.cpp:103-137`): a use of a toggle skill while it is on (`GetIsActive`:
+  the state list of the main character has `nStateID`, `UIEquipForm.cpp:1666`) sends the state id of the skill. The
+  only check before it is `GetIsUse` (not passive). No SP, cooldown, state restriction or pose.
+- The console commands `unhide` (43), `unshield` (83) and `unstate <id>` (GM keys only) send it
+  (`GameAppMsg.cpp:1400-1426`).
+
+**Server reaction.** `CCharacter::BeginAction` (`CharacterPrl.cpp:2167-2184`):
+
+- No reply when the character has no map, the id has no state row, or the row has `bCanCancel` 0. Only 43, 83, 99,
+  100 and 101 have `bCanCancel` 1 (`isCancelable` in `skill-states.json`).
+- Else `DelSkillState` removes the state with notice: [SkillStateSync 511](skill-states.md#skillstatesync-511) with
+  the new list to the eyeshot. Nothing else: no fight stop and no cooldown change.
+
+**Our client**
+
+- `RemoveSkillStateEncoder` (`src/Top.Client.LegacyBridge/Play/RemoveSkillStateEncoder.cs`) takes
+  `RemoveSkillStateCommand(worldId, stateId)` and writes a `StopStateRequest`. The packet id comes from the same
+  counter as MOVE. Registered at `ServerConnection.Messages.cs:63-64`.
+- The sender is `PlayerAttack.UseSkill` (`PlayerAttack.cs:183-212`): when the skill has a `cast.toggleStateId` and
+  the state list of the main character has that state (`SkillStateList.HasToggleState`), it sends the command with
+  the world id of the main character and returns. It runs before `CastCheck.CheckArmPress`, so the use skips the bank,
+  state restriction, active, SP, energy and cooldown checks, starts no cooldown, plays no pose, keeps the armed skill
+  and the attack. The callers are the hotbar slot key and click (`Hotbar.Use`), the skill window row double click
+  (`WorldScene.UseSkill`) and an item use with a skill (`PlayerAttack.UseSkillItem`).
+- The client changes nothing itself: the toggle frame goes when a state list without the state comes.
+
+**Checked** on 2026-11-06 against the test server with `GM1` (a scratch tool on `Top.Client.Cli`): `cast 123 self`
+gave state 43 in the SKILL_TAR block, then a 511 each second. The client sent `0000000F 00000002 14 002B`, and the
+server sent a 511 with no states 34 ms later.
+
+**Gaps:**
+
+- The `cast` step of `Top.Client.Cli` sends a SKILL action, not STOP_STATE: the CLI has no skill table, so it cannot
+  know the toggle state of a skill.
+- The console commands `unhide`, `unshield` and `unstate` are not ported. The port has no console.
 
 ### SHORTCUT (25)
 

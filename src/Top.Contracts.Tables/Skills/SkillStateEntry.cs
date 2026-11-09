@@ -7,6 +7,7 @@ namespace Top.Contracts.Tables.Skills
         [JsonProperty("name")] public string Name;
         [JsonProperty("description", NullValueHandling = NullValueHandling.Ignore)] public string Description;
         [JsonProperty("isCancelable")] public bool IsCancelable;
+        [JsonProperty("isHarmful")] public bool IsHarmful;
         [JsonProperty("replaceRule")] public StateReplaceRule ReplaceRule;
         [JsonProperty("addScript", NullValueHandling = NullValueHandling.Ignore)] public string AddScript;
         [JsonProperty("repeatInterval", NullValueHandling = NullValueHandling.Ignore)] public float? RepeatInterval;

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/Tooltip.cs" id="1_tooltip"]
+
+[node name="Tooltip" type="PanelContainer" node_paths=PackedStringArray("TitleLabel", "TextLabel")]
+visible = false
+top_level = true
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_type_variation = &"Tooltip"
+script = ExtResource("1_tooltip")
+TitleLabel = NodePath("Lines/Title")
+TextLabel = NodePath("Lines/Text")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Lines"]
+layout_mode = 2
+theme_type_variation = &"TooltipTitle"
+
+[node name="Text" type="Label" parent="Lines"]
+layout_mode = 2
+theme_type_variation = &"TooltipText"

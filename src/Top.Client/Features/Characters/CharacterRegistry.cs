@@ -12,6 +12,7 @@ using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
+using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Features.Characters;
 
@@ -29,7 +30,8 @@ public class CharacterRegistry(
     ShipPartTable shipPartTable,
     MapGrid mapGrid,
     EffectRenderer effectRenderer,
-    HitQueue hitQueue)
+    HitQueue hitQueue,
+    SkillStateTable skillStateTable)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
@@ -52,7 +54,8 @@ public class CharacterRegistry(
     public Character Add(CharacterState state, CharacterState player)
     {
         var character = Character.Create(state, FindEntry(state), modelFactory, textureCache, rigTable, itemTable,
-            refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, hitQueue, player);
+            refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, hitQueue, player,
+            skillStateTable);
 
         characterRoot.AddChild(character);
 
@@ -99,6 +102,7 @@ public class CharacterRegistry(
         }
 
         character.Motion.Stop();
+        character.SkillStates.Clear();
 
         nameplates.Remove(character.Nameplate);
         characterRoot.RemoveChild(character);
@@ -142,6 +146,7 @@ public class CharacterRegistry(
 
     private void Free(Character character)
     {
+        character.SkillStates.Clear();
         CharacterRemoved?.Invoke(character);
 
         nameplates.Remove(character.Nameplate);

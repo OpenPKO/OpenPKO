@@ -40,7 +40,7 @@ show as unreadable text. The code reads clearly.
 | 7 | defaultSkillId | short | |
 | 8 | skillBagType | byte | The server writes `enumSYN_SKILLBAG_INIT` |
 | 9 | skillBag | [SkillSlot](#skillslot) list | |
-| 10 | serverTime | int | Starts the skill-state block |
+| 10 | serverTime | u32 | Starts the skill-state block |
 | 11 | skillStates | [SkillState](#skillstate) list | |
 | 12 | attributeType | byte | |
 | 13 | attributes | [CharacterAttribute](#characterattribute) list | All ids 0-73 |
@@ -131,9 +131,10 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 
 ### Gaps
 
-- Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam,
-  ServerTime, SkillStates, AttributeType, and of each ship the
-  attribute type, the cargo kitbag, the server time and the skill states.
+- Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam, AttributeType, and of each
+  ship the attribute type, the cargo kitbag, the server time and the skill states.
+- ServerTime and SkillStates go to `MapEnteredEvent.SkillStates`, the state list of the player character (see
+  [skill-states.md](skill-states.md)).
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
   (sent at `Character.cpp:7613` and `CharTrade.cpp:2117, 2122`; read at `NetIF.cpp:139`) and from the item-mall buy
@@ -174,7 +175,7 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 | 6 | seat | [Face](#npcshow-leaninfo-face) | Only when poseState is 2 |
 | 7 | attributeType | byte | INIT |
 | 8 | attributes | [CharacterAttribute](#characterattribute) list | **Player:** all ids 0-73 (`FightAble.cpp:1228-1239`). **Monster or NPC:** 5 ids: LV, HP, MXHP, ASPD, MSPD (`FightAble.cpp:1211-1226`) |
-| 9 | serverTime | int | |
+| 9 | serverTime | u32 | |
 | 10 | skillStates | [SkillState](#skillstate) list | |
 
 Server writer: `CCharacter::OnBeginSeen` (`Character.cpp:507-588`).
@@ -243,8 +244,8 @@ Server bytes of a switch BeginSee of a launched ship and of a docked player's ch
   other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
 - A sea login sends no BeginSee of the own ship. The client makes it from EnterMap.
-- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), AttributeType,
-  ServerTime, SkillStates.
+- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), AttributeType.
+- ServerTime and SkillStates go to `CharacterAppearedEvent.SkillStates` (see [skill-states.md](skill-states.md)).
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
   event. A monster sends no Mana, MaxMana or Job, so the
   mapper sets them to 0. ASPD is dropped.
@@ -523,8 +524,9 @@ writing early (`:148-153`), and the rest of the packet is wrong. This is a serve
 
 ### SkillState
 
-`SkillState.cs:26-45`. The caller reads the serverTime int. Then count byte, and count × (id byte, level byte, duration
-int, startTick int). Server: `WriteSkillState` (`FightAble.cpp:1170-1190`).
+`SkillState.cs:26-45`. The caller reads the serverTime u32. Then count byte, and count × (id byte, level byte, duration
+int, startTick u32). Server: `WriteSkillState` (`FightAble.cpp:1170-1190`). See
+[skill-states.md](skill-states.md#the-full-state-list).
 
 ### ShortcutSlot
 
@@ -534,7 +536,7 @@ int, startTick int). Server: `WriteSkillState` (`FightAble.cpp:1170-1190`).
 ### Ship
 
 `Messages/Play/Ship.cs:40-57`. [ActorCreate](#actorcreate), attributeType byte, [CharacterAttribute](#characterattribute)
-list, [KitbagSync](#kitbagsync), serverTime int,
+list, [KitbagSync](#kitbagsync), serverTime u32,
 [SkillState](#skillstate) list.
 
 Server: `WriteItemChaBoat` (`CharacterPacket.cpp:538-545`). The order matches.

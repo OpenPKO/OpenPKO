@@ -36,6 +36,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `cast <skill id> <monster name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
+| `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
+| `stop-state <state id>`            | ask the server to remove the state from the own character (STOP_STATE). Does not wait |
 | `set-hotbar-slot <index> <type> <grid id>` | put a skill or an item on a hotbar slot. The server sends no reply    |
 | `quit`                             | close the connection and end the run                                          |
 
@@ -82,6 +84,20 @@ Rules:
   - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives
     its new level. The server sends no reply to a refused upgrade, so a refusal fails the step at its time limit.
   - The upgrade needs skill points. `&attr 7,<points>` sets the skill points, `&skill <skill id>,1,0` teaches a skill.
+- Skill states
+  - `wait-state` takes the first state list of the own character after the previous wait, as `wait-hit` does. A state
+    list is a 511 (`SkillStatesChangedEvent`), the list of the own character in the map enter (`MapEnteredEvent`) or
+    in a character see (`CharacterAppearedEvent`), or the state block of a hit on the own character
+    (`CharacterHitEvent.Target.SkillStates`). The state block of a cast only adds states, so it does not count.
+  - The server sends a 511 each second for a character with at least one state, and one after each state change with
+    notice. A character with no state gets no 511 each second, so `off` waits for the 511 of the removal.
+  - The result shows the event with the state list, for example `state 43 is on, SkillStatesChangedEvent { WorldId =
+    11, States = [{ Id = 43, Level = 1, TimeLeft = 00:00:30, Duration = 00:00:30 }] } arrived`. An empty `TimeLeft`
+    and `Duration` is a state with no time limit, or a state of a hit block.
+  - `cast` always sends a SKILL action, also for a toggle skill that is on. The CLI has no skill table, so it does
+    not send STOP_STATE as the game client does. Use `stop-state` to turn a toggle skill off.
+  - `stop-state` sends one STOP_STATE and does not wait. The server removes only a state that the player can cancel
+    (43, 83, 99, 100, 101) and then sends a 511. It sends no reply to a refusal. Follow it with `wait-state <id> off`.
 - Hotbar
   - `set-hotbar-slot` sends one hotbar slot and does not wait. Index 0-11 is page 1 of the main bar, 12-23 page 2,
     24-35 the second bar. Type 0 empty, 1 item (grid id = bag slot), 2 fight skill, 3 life skill, 4 sail skill (grid

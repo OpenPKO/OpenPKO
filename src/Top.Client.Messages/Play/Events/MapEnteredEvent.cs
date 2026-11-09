@@ -44,5 +44,7 @@ namespace Top.Client.Messages.Play.Events
         public SkillBagChangedEvent SkillBag { get; init; }
 
         public IReadOnlyList<HotbarSlot> HotbarSlots { get; init; } = [];
+
+        public IReadOnlyList<CharacterSkillState> SkillStates { get; init; } = [];
     }
 }

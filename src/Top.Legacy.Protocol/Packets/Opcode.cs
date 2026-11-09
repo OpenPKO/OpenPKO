@@ -43,6 +43,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort NotiAction = ToClient + 8;
         public const ushort AttributeSync = ToClient + 9;
         public const ushort SkillBagSync = ToClient + 10;
+        public const ushort SkillStateSync = ToClient + 11;
         public const ushort FailedAction = ToClient + 20;
         public const ushort PreMoveTime = ToClient + 36;
         public const ushort DieReturn = ToGame + 10;
@@ -62,6 +63,8 @@ namespace Top.Legacy.Protocol.Packets
 
         public const ushort BoatInfoRequest = RoleToGame + 44;
         public const ushort BoatInfo = RoleToClient + 45;
+
+        public const ushort AddItemCharacter = ToClient + 32;
 
         public const ushort KitbagLock = ToGame + 31;
         public const ushort KitbagUnlock = ToGame + 32;

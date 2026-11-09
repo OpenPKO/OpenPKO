@@ -571,7 +571,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
-        "Gold of the HUD: the party leader, the title of the fairy tip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list.");
+        "Gold of the HUD: the party leader, the title of the fairy tip, the title of the small tooltip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list.");
 
     public static readonly ColorKey HudAccentHover = new(
         "hud.accent.hover",
@@ -763,15 +763,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemCellCooldownBackground = new(
         "item-cell.cooldown.background",
-        "Layer over an item cell, a skill icon cell or a slot of the hotbar while the item or the skill cannot be used again.");
+        "Layer over an item cell, a skill icon cell or a slot of the hotbar while the item or the skill cannot be used again. Also the fill of a state icon that grows from the top as the time of the state runs out.");
 
     public static readonly ColorKey ItemCellCountText = new(
         "item-cell.count.text",
-        "Stack count in the corner of an item cell and of an item slot of the hotbar.");
+        "Stack count in the corner of an item cell and of an item slot of the hotbar, and the time left on a state icon.");
 
     public static readonly ColorKey ItemCellCountShadowColor = new(
         "item-cell.count.shadow",
-        "Color of the shadow under the stack count of an item cell and of an item slot of the hotbar, and under the key of a slot of the hotbar.");
+        "Color of the shadow under the stack count of an item cell and of an item slot of the hotbar, under the key of a slot of the hotbar, and under the time left and the level of a state icon.");
 
     public static readonly ColorKey ItemCellTintFaded = new(
         "item-cell.tint.faded",
@@ -781,17 +781,25 @@ public static class ThemeRegistry
         "item-cell.icon.disabled",
         "Tint over the grey icon of an item that does not work: its time limit has ended, or the server marks it not valid, for example at durability 0 or fairy stamina 0. Also the tint over the grey art of an inactive skill in a skill icon cell and in a slot of the hotbar.");
 
+    public static readonly ColorKey ToggleFrameCorner = new(
+        "toggle-frame.corner",
+        "Four gold corners of the toggle frame inside a slot of the hotbar and a skill icon cell while the toggle skill is on, and inside an equipment cell and the slots of the hotbar with its item while the item is charged. The corners move 1 pixel out and back each 0.1 s.");
+
+    public static readonly ColorKey ToggleFrameCornerShadow = new(
+        "toggle-frame.corner.shadow",
+        "1 pixel dark edge around each corner of the toggle frame.");
+
     public static readonly ColorKey HotbarSlotCellBackground = new(
         "hotbar-slot-cell.background",
-        "Dark fill of a slot of the hotbar, also of an empty slot, and of the page sign of the main bar.");
+        "Dark fill of a slot of the hotbar, also of an empty slot, of the page sign of the main bar and of a state icon.");
 
     public static readonly ColorKey HotbarSlotCellBorder = new(
         "hotbar-slot-cell.border",
-        "Edge of a slot of the hotbar and of the page sign of the main bar.");
+        "Edge of a slot of the hotbar, of the page sign of the main bar and of a helpful state icon.");
 
     public static readonly ColorKey HotbarSlotCellKeyBackground = new(
         "hotbar-slot-cell.key.background",
-        "Plate under the key in the upper left corner of a slot of the hotbar.");
+        "Plate under the key in the upper left corner of a slot of the hotbar, and under the level in the upper left corner of a state icon.");
 
     public static readonly ColorKey HotbarSlotCellBorderArmed = new(
         "hotbar-slot-cell.border.armed",
@@ -809,17 +817,29 @@ public static class ThemeRegistry
         "hotbar-slot-cell.tint.low-mana",
         "Tint over the skill art of a slot of the hotbar when the skill costs more mana than the character has.");
 
+    public static readonly ColorKey StateIconBorderHarmful = new(
+        "state-icon.border.harmful",
+        "Edge of a harmful state icon, 2 px wide.");
+
+    public static readonly ColorKey StateIconBorderHover = new(
+        "state-icon.border.hover",
+        "Edge of a state icon of the HUD under the pointer.");
+
+    public static readonly ColorKey StateIconGlowHover = new(
+        "state-icon.glow.hover",
+        "Glow around a state icon of the HUD under the pointer.");
+
     public static readonly ColorKey ItemTooltipBackground = new(
         "item-tooltip.background",
-        "Background of an item tooltip and of the tip and the layer list of the big map.");
+        "Background of an item tooltip, of the small tooltip, and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipBorder = new(
         "item-tooltip.border",
-        "Border of an item tooltip and of the tip and the layer list of the big map.");
+        "Border of an item tooltip, of the small tooltip, and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextPrimary = new(
         "item-tooltip.text.primary",
-        "Main text in an item tooltip, for example a stat row and the level chip. Also the text of the tip and the layer list of the big map.");
+        "Main text in an item tooltip, for example a stat row and the level chip. Also the text of the small tooltip and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextSecondary = new(
         "item-tooltip.text.secondary",
@@ -1139,11 +1159,11 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey ItemCellRadius = new(
         "radius.item-cell",
-        "Corner radius of item cells, skill icon cells, the slots of the hotbar and their key plates, the page sign of the main bar and the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
+        "Corner radius of item cells, skill icon cells, the slots of the hotbar and their key plates, state icons, the toggle frame, the page sign of the main bar and the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
 
     public static readonly ShapeKey ItemTooltipRadius = new(
         "radius.item-tooltip",
-        "Corner radius of item tooltips and of the tip and the layer list of the big map, in pixels.");
+        "Corner radius of item tooltips, of the small tooltip, and of the tip and the layer list of the big map, in pixels.");
 
     public static readonly ShapeKey ItemTooltipChipRadius = new(
         "radius.item-tooltip.chip",
@@ -1352,9 +1372,10 @@ public static class ThemeRegistry
         BagUnlockFormBackground, BagUnlockFormBorder, DeathWindowNoticeBackground, DeathWindowNoticeBorder,
         LaunchListThumbnailBackground,
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
-        ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled,
+        ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled, ToggleFrameCorner, ToggleFrameCornerShadow,
         HotbarSlotCellBackground, HotbarSlotCellBorder, HotbarSlotCellKeyBackground, HotbarSlotCellBorderArmed,
         HotbarSlotCellGlowArmed, HotbarSlotCellHighlightArmed, HotbarSlotCellTintLowMana,
+        StateIconBorderHarmful, StateIconBorderHover, StateIconGlowHover,
         ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
         ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,

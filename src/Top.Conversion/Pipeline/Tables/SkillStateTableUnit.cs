@@ -7,11 +7,9 @@ using Top.Logging;
 
 namespace Top.Conversion.Pipeline.Tables
 {
-    public class SkillStateTableUnit(ClientTables tables) : ITableUnit
+    public class SkillStateTableUnit(ClientTables tables, IconWriter icons) : ITableUnit
     {
         private const string NoText = "0";
-
-        private const string IconKind = "icons";
 
         private const string IconExtension = ".png";
 
@@ -25,6 +23,12 @@ namespace Top.Conversion.Pipeline.Tables
         [
             StateRestriction.Move, StateRestriction.Attack, StateRestriction.Skill, StateRestriction.Trade,
             StateRestriction.UseItem,
+        ];
+
+        private static readonly HashSet<int> HarmfulIds =
+        [
+            1, 3, 4, 7, 11, 12, 13, 14, 15, 22, 39, 45, 68, 81, 87, 89, 91, 93, 116, 117, 125, 126, 159, 160, 162, 163,
+            176, 177, 178, 179, 183, 184, 188, 189,
         ];
 
         private static readonly Dictionary<int, StateFix> Fixes = new()
@@ -43,7 +47,7 @@ namespace Top.Conversion.Pipeline.Tables
             return tables.SkillStates?.Select(Entry);
         }
 
-        private static SkillStateEntry Entry(SkillEffectRecord row)
+        private SkillStateEntry Entry(SkillEffectRecord row)
         {
             var entry = new SkillStateEntry
             {
@@ -51,6 +55,7 @@ namespace Top.Conversion.Pipeline.Tables
                 Name = row.Name,
                 Description = Text(row.Description),
                 IsCancelable = row.CanCancel,
+                IsHarmful = HarmfulIds.Contains(row.Id),
                 ReplaceRule = (StateReplaceRule)row.AddType,
                 AddScript = Text(row.AddStateScript),
                 RepeatInterval = row.Frequency >= RunsOneTime ? row.Frequency : null,
@@ -108,11 +113,11 @@ namespace Top.Conversion.Pipeline.Tables
             return allowed.Where(restriction => !restriction.Value).Select(restriction => restriction.Key).ToArray();
         }
 
-        private static string[] SelectLevelIconPaths(SkillEffectRecord row)
+        private string[] SelectLevelIconPaths(SkillEffectRecord row)
         {
             var paths = (row.LevelIcons ?? [])
                 .Select(icon => Text(icon) is { } name
-                    ? OutputPaths.TextureContentPath(IconKind, name + IconExtension)
+                    ? icons.Write(name + IconExtension, $"skilleff {row.Id} '{row.Name}'")
                     : null)
                 .ToList();
 

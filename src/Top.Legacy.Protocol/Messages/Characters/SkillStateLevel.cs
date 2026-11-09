@@ -24,15 +24,26 @@ namespace Top.Legacy.Protocol.Messages.Characters
                 throw new ArgumentNullException(nameof(packet));
             }
 
-            var states = new SkillStateLevel[packet.ReadByte()];
+            var count = packet.ReadByte();
+            var states = new List<SkillStateLevel>(count);
 
-            for (var i = 0; i < states.Length; i++)
+            for (var i = 0; i < count; i++)
             {
-                var id = packet.ReadByte();
-                states[i] = new SkillStateLevel(id, packet.ReadByte());
+                var id = ReadByteOrZero(packet);
+                var level = ReadByteOrZero(packet);
+
+                if (id != 0)
+                {
+                    states.Add(new SkillStateLevel(id, level));
+                }
             }
 
             return states;
+        }
+
+        private static byte ReadByteOrZero(PacketReader packet)
+        {
+            return packet.Remaining > 0 ? packet.ReadByte() : (byte)0;
         }
 
         public static void WriteList(PacketWriter packet, IReadOnlyList<SkillStateLevel> states)

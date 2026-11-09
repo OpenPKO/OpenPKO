@@ -38,6 +38,7 @@ namespace Top.Client.LegacyBridge.Play
                     reply.DefaultSkillId, reply.SkillBag),
                 HotbarSlots = reply.Shortcuts.Select(slot => new HotbarSlot((HotbarSlotType)slot.Type, slot.GridId))
                     .ToArray(),
+                SkillStates = SkillStateMapper.ToSkillStates(reply.ServerTime, reply.SkillStates),
             };
         }
 

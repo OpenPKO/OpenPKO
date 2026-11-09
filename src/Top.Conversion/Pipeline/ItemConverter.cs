@@ -47,7 +47,7 @@ namespace Top.Conversion.Pipeline
     {
         public const int Models = 4;
 
-        public static readonly IReadOnlyList<string> SystemModels = ["target.lgo", "targeta.lgo"];
+        public static readonly IReadOnlyList<string> SystemModels = ["target.lgo", "targeta.lgo", "rot.lgo"];
 
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;

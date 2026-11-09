@@ -17,6 +17,8 @@ public class SkillBag
 
     public CooldownClock CooldownClock { get; } = new();
 
+    public int DefaultSkillId { get; private set; }
+
     public static int? FindTopLevel(SkillEntry skill, int job)
     {
         if (skill == null)
@@ -56,6 +58,8 @@ public class SkillBag
             throw new ArgumentNullException(nameof(changed));
         }
 
+        DefaultSkillId = changed.DefaultSkillId;
+
         if (changed.SyncType == SkillBagSyncType.Initial)
         {
             _skills.Clear();
@@ -75,6 +79,7 @@ public class SkillBag
     public void Clear()
     {
         _skills.Clear();
+        DefaultSkillId = 0;
         CooldownClock.Clear();
 
         Changed?.Invoke();

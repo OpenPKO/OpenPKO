@@ -76,7 +76,7 @@ public class ModelEffectPlayback : EffectPlayback
         return true;
     }
 
-    public void Emit(ReadOnlySpan<Transform3D> emitters, ReadOnlySpan<float> alphas)
+    public void Emit(ReadOnlySpan<Transform3D> emitters, ReadOnlySpan<float> alphas, bool isBoundToBones = false)
     {
         var subEffects = _effect.SubEffects;
         var whole = _effect.Rotation?.At(_age) ?? Basis.Identity;
@@ -114,8 +114,10 @@ public class ModelEffectPlayback : EffectPlayback
             for (var j = 0; j < emitters.Length; j++)
             {
                 var emitter = emitters[j];
-                var transform = new Transform3D(keepsBasis ? emitter.Basis * local : Basis.Identity,
-                    emitter * position);
+                var basis = !keepsBasis ? Basis.Identity
+                    : isBillboard && isBoundToBones ? ScaleOf(emitter.Basis) * local
+                    : emitter.Basis * local;
+                var transform = new Transform3D(basis, emitter * position);
                 var color = sample.Color;
 
                 if (alphas[j] < 1)
@@ -126,6 +128,11 @@ public class ModelEffectPlayback : EffectPlayback
                 writer.Write(first + j, in transform, in color, sample.Custom, (float)_age);
             }
         }
+    }
+
+    private static Basis ScaleOf(in Basis basis)
+    {
+        return Basis.FromScale(new Vector3(basis.X.Length(), basis.Y.Length(), basis.Z.Length()));
     }
 
     public void Reserve(int instanceCount)

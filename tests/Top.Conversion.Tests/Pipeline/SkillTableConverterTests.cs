@@ -545,7 +545,7 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(EmittedJson("skill-states.json"), Is.EqualTo(
                 "{\"id\":9,\"name\":\"Thunderstorm\",\"description\":\"Calls a storm\",\"isCancelable\":true,"
-                + "\"replaceRule\":\"equalOrHigherLevel\",\"addScript\":\"State_X_Add\",\"repeatInterval\":1.0,"
+                + "\"isHarmful\":false,\"replaceRule\":\"equalOrHigherLevel\",\"addScript\":\"State_X_Add\",\"repeatInterval\":1.0,"
                 + "\"removeScript\":\"State_X_Rem\",\"restrictions\":[\"move\",\"attack\",\"skill\",\"trade\","
                 + "\"useItem\",\"itemTarget\",\"skillTarget\",\"itemOperations\",\"npcDialog\"],"
                 + "\"makesInvincible\":true,\"visibility\":\"hidden\",\"effect\":{\"effectId\":178,\"dummy\":1},"
@@ -557,10 +557,10 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_state_with_no_values_writes_no_optional_field()
         {
-            Convert(states: [State(3)]);
+            Convert(states: [State(2)]);
 
             Assert.That(EmittedJson("skill-states.json"), Is.EqualTo(
-                "{\"id\":3,\"name\":\"State 3\",\"isCancelable\":false,\"replaceRule\":\"equalOrHigherLevel\","
+                "{\"id\":2,\"name\":\"State 2\",\"isCancelable\":false,\"isHarmful\":false,\"replaceRule\":\"equalOrHigherLevel\","
                 + "\"restrictions\":[],\"makesInvincible\":false,\"actionIds\":[],\"makesDizzy\":false,"
                 + "\"levelIconPaths\":[]}"), "a repeat interval of -1 runs one time, and a state with no ground "
                                              + "columns is no ground state");
@@ -635,6 +635,57 @@ namespace Top.Conversion.Tests.Pipeline
                 "skilleff 96 'State 96': the original client code also hides the character, makes the character "
                 + "dizzy, so the entry does too",
             }));
+        }
+
+        [Test]
+        public void A_state_of_the_harmful_id_list_is_harmful_and_any_other_state_is_not()
+        {
+            Convert(states: [State(39), State(45), State(29), State(5)]);
+
+            var states = Emitted<SkillStateEntry>("skill-states.json");
+
+            Assert.That(states[39].IsHarmful, Is.True);
+            Assert.That(states[45].IsHarmful, Is.True);
+            Assert.That(states[29].IsHarmful, Is.False);
+            Assert.That(states[5].IsHarmful, Is.False);
+        }
+
+        [Test]
+        public void A_state_writes_its_level_icons_under_the_icons_folder()
+        {
+            var png = AddIcon("luck01.png");
+            AddIcon("luck02.png");
+            var state = State(49);
+            state.LevelIcons = ["luck01", "luck02", "0"];
+
+            Assert.That(EmittedState(state).LevelIconPaths,
+                Is.EqualTo(new[] { "textures/icons/luck01.png", "textures/icons/luck02.png" }));
+            Assert.That(File.ReadAllBytes(_client.ConvertedTexture("icons", "luck01.png")), Is.EqualTo(png));
+            Assert.That(File.Exists(_client.ConvertedTexture("icons", "luck02.png")), Is.True);
+        }
+
+        [Test]
+        public void A_long_state_icon_name_keeps_its_full_name()
+        {
+            AddIcon("kissofthefrost.png");
+            var state = State(93);
+            state.LevelIcons = ["kissofthefrost", "0"];
+
+            Assert.That(EmittedState(state).LevelIconPaths, Is.EqualTo(new[] { "textures/icons/kissofthefrost.png" }));
+            Assert.That(File.Exists(_client.ConvertedTexture("icons", "kissofthefrost.png")), Is.True);
+        }
+
+        [Test]
+        public void A_state_icon_with_no_source_file_is_reported_with_its_state()
+        {
+            var state = State(4);
+            state.Name = "Poisoned";
+            state.LevelIcons = ["e0012"];
+
+            EmittedState(state);
+
+            Assert.That(_log.Warnings,
+                Has.Some.Contains("skilleff 4 'Poisoned': no source file for icon e0012"));
         }
 
         [Test]

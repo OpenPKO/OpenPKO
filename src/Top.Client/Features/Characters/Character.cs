@@ -6,6 +6,7 @@ using Godot;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
@@ -154,7 +155,11 @@ public partial class Character : Node3D, IFollowedObject
 
     public CharacterAttack Attack { get; private set; } = null!;
 
+    public SkillStateList SkillStates { get; private set; } = null!;
+
     public Nameplate Nameplate { get; private set; } = null!;
+
+    public Node3D CameraTarget { get; } = new Node3D { Name = nameof(CameraTarget) };
 
     public float HeightOffset { get; set; }
 
@@ -171,7 +176,8 @@ public partial class Character : Node3D, IFollowedObject
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
         GemTable gemTable, ShipTable shipTable, ShipPartTable shipPartTable, MapGrid mapGrid,
-        NameplateLayer nameplates, EffectRenderer effectRenderer, HitQueue hitQueue, CharacterState player)
+        NameplateLayer nameplates, EffectRenderer effectRenderer, HitQueue hitQueue, CharacterState player,
+        SkillStateTable skillStateTable)
     {
         var character = new Character
         {
@@ -188,6 +194,7 @@ public partial class Character : Node3D, IFollowedObject
             _nameplates = nameplates,
             _effectRenderer = effectRenderer,
             _player = player,
+            SkillStates = new SkillStateList(skillStateTable),
         };
 
         character._handItems = RefineSlots.ToDictionary(slot => slot, slot => new HandItem(character, slot));
@@ -215,12 +222,16 @@ public partial class Character : Node3D, IFollowedObject
         character.AddChild(character._body.Root);
 
         character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
+        character.Nameplate.SetSkillStates(character.SkillStates, textureCache);
 
         character.Motion = CharacterMotion.Create(character, mapGrid);
         character.AddChild(character.Motion);
 
         character.Attack = CharacterAttack.Create(character, hitQueue);
         character.AddChild(character.Attack);
+        character.AddChild(character.CameraTarget);
+        character.AddChild(SkillStateLook.Create(character));
+        character.AddChild(SkillStateMotion.Create(character, modelFactory));
 
         character._body.Shown += character.ShowNameplate;
         character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
@@ -360,6 +371,7 @@ public partial class Character : Node3D, IFollowedObject
         State = State with { LifeState = CharacterLifeState.Dying };
 
         Motion.Stop();
+        SkillStates.Clear();
 
         if (!_body.CanPlay(DieAction))
         {
@@ -536,6 +548,21 @@ public partial class Character : Node3D, IFollowedObject
     public void SetHighlighted(bool isHighlighted)
     {
         _body.SetHighlighted(isHighlighted);
+    }
+
+    public void SetTransparency(float transparency)
+    {
+        _body.SetTransparency(transparency);
+    }
+
+    public void TiltBody(Quaternion tilt)
+    {
+        _body.Root.Quaternion = tilt;
+    }
+
+    public void StopEffect(int playId)
+    {
+        _effectRenderer.Manager.Stop(playId);
     }
 
     public void ChangeLook(CharacterLook look)

@@ -44,6 +44,8 @@ public partial class NameplateBarGroup : Control
 
     private NameplateRelation? _relation;
 
+    private bool _hasManaBar;
+
     private float _health;
 
     private float _trail;
@@ -62,7 +64,6 @@ public partial class NameplateBarGroup : Control
 
     [Export] public NameplateLevelCircle LevelCircle { get; set; } = null!;
 
-    private bool IsTeamLook => _relation is NameplateRelation.Own or NameplateRelation.Team;
 
     private bool HasLevelCircle => _relation != NameplateRelation.Monster;
 
@@ -93,11 +94,12 @@ public partial class NameplateBarGroup : Control
         Fills.QueueRedraw();
     }
 
-    public void ShowRelation(NameplateRelation relation, bool isLeader)
+    public void ShowRelation(NameplateRelation relation, bool isLeader, bool hasManaBar)
     {
-        if (relation != _relation)
+        if (relation != _relation || hasManaBar != _hasManaBar)
         {
             _relation = relation;
+            _hasManaBar = hasManaBar;
 
             CustomMinimumSize = MeasureSize();
             LevelCircle.Visible = HasLevelCircle;
@@ -164,7 +166,7 @@ public partial class NameplateBarGroup : Control
 
         var item = GetCanvasItem();
 
-        if (IsTeamLook)
+        if (_hasManaBar)
         {
             DrawTrack(item, HealthBar);
             DrawTrack(item, ManaBar);
@@ -217,7 +219,7 @@ public partial class NameplateBarGroup : Control
 
     private Vector2 MeasureSize()
     {
-        if (IsTeamLook)
+        if (_hasManaBar)
         {
             return new Vector2(RingInset + BarWidth, ManaBar.Area.End.Y + TeamBottomMargin);
         }
@@ -229,7 +231,7 @@ public partial class NameplateBarGroup : Control
 
     private Vector2 MeasureLevelCircleCentre()
     {
-        var centreY = IsTeamLook
+        var centreY = _hasManaBar
             ? (HealthBar.Area.Position.Y + ManaBar.Area.End.Y) / 2f
             : NameplateStyle.LevelCircleRadius;
 
@@ -251,7 +253,7 @@ public partial class NameplateBarGroup : Control
 
         var item = Fills.GetCanvasItem();
 
-        if (IsTeamLook)
+        if (_hasManaBar)
         {
             if (_trail > _health)
             {

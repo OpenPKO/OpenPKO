@@ -243,6 +243,37 @@ namespace Top.Client.Tests.Features.Characters
             Assert.That(NameplateRule.IsTeamLeader(ship), Is.True);
         }
 
+        [TestCase(CharacterControlType.Player)]
+        [TestCase(CharacterControlType.Monster)]
+        public void The_hovered_and_the_attacked_character_show_their_states(CharacterControlType controlType)
+        {
+            var other = CreateCharacter(OtherWorldId, controlType);
+
+            Assert.That(new NameplateRule(Player, false, false, HoveredId: OtherWorldId).ShouldShowStates(other),
+                Is.True);
+            Assert.That(new NameplateRule(Player, false, false, AttackedId: OtherWorldId).ShouldShowStates(other),
+                Is.True);
+        }
+
+        [Test]
+        public void Only_a_hovered_or_attacked_stranger_shows_its_states()
+        {
+            var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId);
+            var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
+            var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
+            var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
+            var marked = new HashSet<uint> { OtherWorldId };
+
+            Assert.That(new NameplateRule(player, false, false, HoveredId: PlayerWorldId).ShouldShowStates(player),
+                Is.False);
+            Assert.That(new NameplateRule(player, false, false, HoveredId: 5).ShouldShowStates(teamMate), Is.False);
+            Assert.That(new NameplateRule(player, false, false, HoveredId: NpcWorldId).ShouldShowStates(npc),
+                Is.False);
+            Assert.That(new NameplateRule(player, true, false).ShouldShowStates(monster), Is.False);
+            Assert.That(new NameplateRule(player, false, false, MarkedIds: marked).ShouldShowStates(monster),
+                Is.False);
+        }
+
         private static CharacterState CreateCharacter(uint worldId, CharacterControlType controlType,
             uint teamLeaderId = 0)
         {
