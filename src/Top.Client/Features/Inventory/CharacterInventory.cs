@@ -343,11 +343,6 @@ public class CharacterInventory
         return FittingSlotsOf(item).Where(slot => _equipment[(int)slot] != null).ToList();
     }
 
-    public int CountInBag(int itemId)
-    {
-        return _bag.Where(item => item?.ItemId == itemId).Sum(item => item!.Count);
-    }
-
     public bool CanAddToBagSlot(int destination, ItemEntry item, ItemTable items)
     {
         return CanChangeBag && IsUsableBagSlot(destination) && RoomInSlotFor(destination, item, items) > 0;

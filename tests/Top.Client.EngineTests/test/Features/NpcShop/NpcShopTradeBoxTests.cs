@@ -22,19 +22,19 @@ public class NpcShopTradeBoxTests
     private static readonly Rect2 Cell = new(100, 100, 44, 44);
 
     [TestCase]
-    public void A_buy_starts_at_1_and_shows_the_price_per_item_and_the_total()
+    public void A_buy_starts_at_the_largest_count_and_shows_the_price_per_item_and_the_total()
     {
         var box = AddBox();
 
         box.OpenBuy(new PreparedBuy(Apple, 2, 7, Apple.Price, 99), 1, 12_345, Cell);
 
         AssertThat(box.IsOpen).IsTrue();
-        AssertThat(box.CountEdit.Text).IsEqual("1");
+        AssertThat(box.CountEdit.Text).IsEqual("99");
         AssertThat(box.PricePerItemAmount.Text).IsEqual("10");
-        AssertThat(box.TotalAmount.Text).IsEqual("10");
+        AssertThat(box.TotalAmount.Text).IsEqual("990");
         AssertThat(box.VerbLabel.Text).IsEqual("Buy");
-        AssertThat(box.LessButton.Disabled).IsTrue();
-        AssertThat(box.MoreButton.Disabled).IsFalse();
+        AssertThat(box.LessButton.Disabled).IsFalse();
+        AssertThat(box.MoreButton.Disabled).IsTrue();
     }
 
     [TestCase]
@@ -44,6 +44,8 @@ public class NpcShopTradeBoxTests
 
         box.OpenBuy(new PreparedBuy(Apple, 2, 7, Apple.Price, 99), 1, 12_345, Cell);
 
+        Press(box, Key.Home);
+        AssertThat(CountOf(box)).IsEqual(1);
         Press(box, Key.Up);
         AssertThat(CountOf(box)).IsEqual(2);
         Press(box, Key.Pageup);
@@ -81,6 +83,7 @@ public class NpcShopTradeBoxTests
 
         box.BuyConfirmed += (shopItemIndex, bagSlot, count) => buys.Add(new Buy(shopItemIndex, bagSlot, count));
         box.OpenBuy(new PreparedBuy(Apple, 2, 7, Apple.Price, 99), 1, 12_345, Cell);
+        Press(box, Key.Home);
         Press(box, Key.Up);
         box.CountEdit.EmitSignal(LineEdit.SignalName.TextSubmitted, box.CountEdit.Text);
 

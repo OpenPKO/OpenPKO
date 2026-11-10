@@ -107,8 +107,8 @@ See [README.md](README.md) for the file path conventions.
 **Client**
 
 - **Click on a shop item:** `NpcShopWindow` emits `ShopItemClicked`. `HudScreen` calls `NpcShopSession.PrepareBuy` and opens
-  `NpcShopTradeBox` next to the shop item cell with the count 1. The largest count is the lowest of gold ÷ price, the stack
-  limit, the room in the bag and 255. The bag slot is the first stack of the same item that has room, else the first
+  `NpcShopTradeBox` next to the shop item cell. The count starts at the largest count: the lowest of gold ÷ price, the
+  stack limit, the room in the bag and 255. The bag slot is the first stack of the same item that has room, else the first
   free slot (`CharacterInventory.FindBagSlotFor`).
 - **Drag of a shop item onto a bag cell:** the bag cell takes the drop when it is free or holds a stack of the same item
   with room (`CharacterInventory.CanAddToBagSlot`). `InventoryWindow` emits `ShopItemDropped` and the trade box opens next

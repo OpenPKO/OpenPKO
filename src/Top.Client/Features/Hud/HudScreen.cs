@@ -501,11 +501,6 @@ public partial class HudScreen : Screen
 
         InventoryWindow.ShowInventory(inventory);
         NpcShopTradeBox.Close();
-
-        if (_npcShop is { IsOpen: true } shop)
-        {
-            NpcShopWindow.ShowShop(shop, inventory);
-        }
     }
 
     public void OpenNpcShop(NpcShopSession shop)
@@ -515,7 +510,7 @@ public partial class HudScreen : Screen
         InventoryWindow.Show();
         InventoryWindow.IsSellingToShop = true;
         NpcShopTradeBox.Close();
-        NpcShopWindow.ShowShop(shop, _inventory);
+        NpcShopWindow.ShowShop(shop);
         NpcShopWindow.ScrollToTop();
         NpcShopWindow.Show();
         NpcShopWindow.ResetSize();
@@ -772,7 +767,7 @@ public partial class HudScreen : Screen
 
         shop.SelectPage(index);
         NpcShopTradeBox.Close();
-        NpcShopWindow.ShowShop(shop, _inventory);
+        NpcShopWindow.ShowShop(shop);
         NpcShopWindow.ScrollToTop();
     }
 

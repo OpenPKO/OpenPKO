@@ -49,8 +49,6 @@ public partial class NpcShopWindow : WindowFrame
 
     private NpcShopSession? _shop;
 
-    private CharacterInventory? _inventory;
-
     private CharacterState? _player;
 
     private ItemCell? _hoveredCell;
@@ -164,10 +162,9 @@ public partial class NpcShopWindow : WindowFrame
         TreeExiting += () => localizer.LanguageChanged -= ShowTooltip;
     }
 
-    public void ShowShop(NpcShopSession shop, CharacterInventory? inventory)
+    public void ShowShop(NpcShopSession shop)
     {
         _shop = shop;
-        _inventory = inventory;
 
         Title = shop.NpcName;
         Note = shop.NpcRole;
@@ -267,7 +264,7 @@ public partial class NpcShopWindow : WindowFrame
 
             if (FindShopItem(index) is { } item)
             {
-                cell.ShowItem(item, _inventory?.CountInBag(item.Id) ?? 0, false);
+                cell.ShowItem(item, 1, false);
                 cell.SetMark(ItemTooltipMapper.RarityOf(item, ItemTooltipMapper.CreateBagItem(item, 1)),
                     _itemTooltipMapper.GemColorOf(item));
             }

@@ -107,7 +107,7 @@ public partial class NpcShopTradeBox : PanelContainer
         _sale = null;
         _gold = gold;
 
-        Open(buy.Item, rarity, buy.PricePerItem, 1, buy.MaximumCount, anchor);
+        Open(buy.Item, rarity, buy.PricePerItem, buy.MaximumCount, buy.MaximumCount, anchor);
     }
 
     public void OpenSale(PreparedSale sale, int? rarity, Rect2 anchor)

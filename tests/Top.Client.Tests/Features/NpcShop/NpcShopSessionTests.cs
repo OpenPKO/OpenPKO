@@ -232,15 +232,6 @@ public class NpcShopSessionTests
     }
 
     [Test]
-    public void The_count_of_an_item_in_the_bag_adds_all_its_stacks()
-    {
-        var inventory = BuildInventory(new BagSlot(1, BuildItem(AppleId, 99)), new BagSlot(6, BuildItem(AppleId, 4)));
-
-        Assert.That(inventory.CountInBag(AppleId), Is.EqualTo(103));
-        Assert.That(inventory.CountInBag(CutlassId), Is.Zero);
-    }
-
-    [Test]
     public void A_shop_closes_when_the_player_moves_away_from_the_npc()
     {
         var shop = OpenShop();

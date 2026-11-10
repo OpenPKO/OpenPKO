@@ -6,14 +6,10 @@ using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.NpcShop;
-using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
-using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Skills;
@@ -26,8 +22,6 @@ namespace Top.Client.EngineTests.Test.Features.NpcShop;
 public class NpcShopWindowTests
 {
     private const string WindowPath = "res://Features/NpcShop/NpcShopWindow.tscn";
-
-    private const uint PlayerId = 11;
 
     private const uint NpcId = 42;
 
@@ -47,7 +41,7 @@ public class NpcShopWindowTests
     [TestCase]
     public void Each_page_with_shop_items_has_a_tab_and_the_first_page_shows()
     {
-        var window = AddWindow(OpenShop([CutlassId], [], [AppleId]), BuildInventory());
+        var window = AddWindow(OpenShop([CutlassId], [], [AppleId]));
 
         AssertThat(window.TabRow.Visible).IsTrue();
         AssertThat(ShownTabs(window).Select(tab => tab.Text)).ContainsExactly("Weapons", "Other");
@@ -58,7 +52,7 @@ public class NpcShopWindowTests
     [TestCase]
     public void A_shop_with_one_page_has_no_tab_row()
     {
-        var window = AddWindow(OpenShop([], [], [AppleId]), BuildInventory());
+        var window = AddWindow(OpenShop([], [], [AppleId]));
 
         AssertThat(window.TabRow.Visible).IsFalse();
     }
@@ -66,7 +60,7 @@ public class NpcShopWindowTests
     [TestCase]
     public void A_page_shows_40_slots_and_the_shop_items_fill_the_first_ones()
     {
-        var window = AddWindow(OpenShop([CutlassId, CutlassId], [], []), BuildInventory());
+        var window = AddWindow(OpenShop([CutlassId, CutlassId], [], []));
 
         AssertThat(ShownCells(window).Count).IsEqual(40);
         AssertThat(ShownCells(window)[1].SlotIcon.Visible).IsFalse();
@@ -76,25 +70,23 @@ public class NpcShopWindowTests
     [TestCase]
     public void A_page_with_more_than_40_shop_items_adds_rows_of_4()
     {
-        var window = AddWindow(OpenShop(Enumerable.Repeat<int?>(CutlassId, 45).ToArray(), [], []),
-            BuildInventory());
+        var window = AddWindow(OpenShop(Enumerable.Repeat<int?>(CutlassId, 45).ToArray(), [], []));
 
         AssertThat(ShownCells(window).Count).IsEqual(48);
     }
 
     [TestCase]
-    public void A_shop_item_cell_shows_the_count_of_that_item_in_the_bag()
+    public void A_shop_item_cell_shows_no_count_because_the_shop_sells_one_item_per_cell()
     {
-        var window = AddWindow(OpenShop([], [], [AppleId]),
-            BuildInventory(new BagSlot(0, BuildItem(AppleId, 50)), new BagSlot(3, BuildItem(AppleId, 6))));
+        var window = AddWindow(OpenShop([], [], [AppleId]));
 
-        AssertThat(ShownCells(window)[0].Count.Text).IsEqual("56");
+        AssertThat(ShownCells(window)[0].Count.Text).IsEqual(string.Empty);
     }
 
     [TestCase]
     public void A_click_on_a_shop_item_asks_to_buy_it_and_a_right_click_buys_one()
     {
-        var window = AddWindow(OpenShop([], [], [AppleId]), BuildInventory());
+        var window = AddWindow(OpenShop([], [], [AppleId]));
         var clicked = new List<int>();
         var quickBuys = new List<int>();
 
@@ -112,7 +104,7 @@ public class NpcShopWindowTests
     [TestCase]
     public async Task A_bag_item_dropped_on_a_shop_cell_asks_to_sell_it_next_to_that_cell()
     {
-        var window = AddWindow(OpenShop([], [], [AppleId]), BuildInventory());
+        var window = AddWindow(OpenShop([], [], [AppleId]));
         var drops = new List<int>();
         var anchors = new List<Rect2>();
 
@@ -132,7 +124,7 @@ public class NpcShopWindowTests
     [TestCase]
     public async Task The_window_shows_its_drop_ring_while_a_bag_item_is_over_it()
     {
-        var window = AddWindow(OpenShop([], [], [AppleId]), BuildInventory());
+        var window = AddWindow(OpenShop([], [], [AppleId]));
 
         await Settle();
 
@@ -228,23 +220,7 @@ public class NpcShopWindowTests
         await ISceneRunner.SyncProcessFrame;
     }
 
-    private static CharacterInventory BuildInventory(params BagSlot[] slots)
-    {
-        var player = new CharacterState(PlayerId, CharacterControlType.Player, 1, "T1",
-            System.Numerics.Vector2.Zero, 0, 0, 0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 20, 20, 0, 0, 0, 5,
-            2_500, 0f, null, null, PlayerId, "T1");
-
-        return new CharacterInventory(new MapEnteredEvent("garner", EnterType.Carry, player,
-            new BagSync(24, slots), false, new BagItem?[CharacterInventory.EquipmentSlotCount], [], player.WorldId));
-    }
-
-    private static BagItem BuildItem(int itemId, int count)
-    {
-        return new BagItem(itemId, 0, count, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0,
-            new Dictionary<CharacterStat, float>());
-    }
-
-    private static NpcShopWindow AddWindow(NpcShopSession shop, CharacterInventory inventory)
+    private static NpcShopWindow AddWindow(NpcShopSession shop)
     {
         var window = GD.Load<PackedScene>(WindowPath).Instantiate<NpcShopWindow>();
         var localizer = new Localizer("en");
@@ -256,7 +232,7 @@ public class NpcShopWindowTests
                 new FairySkillTable([]), new JobTable([]), new CharacterTable([])),
             null!, localizer);
         localizer.BindTree(window);
-        window.ShowShop(shop, inventory);
+        window.ShowShop(shop);
         window.Show();
 
         return AutoFree(window)!;
