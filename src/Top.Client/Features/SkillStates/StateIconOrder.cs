@@ -11,14 +11,9 @@ public class StateIconOrder
 
     public IReadOnlyList<SkillState> Harmful => _states.Where(state => state.Entry.IsHarmful).ToList();
 
-    public static IReadOnlyList<SkillState> SelectPlateStates(IEnumerable<SkillState> states)
+    public static IReadOnlyList<SkillState> SelectRowStates(IEnumerable<SkillState> states)
     {
         return states.Where(HasIcon).OrderBy(state => !state.Entry.IsHarmful).ToList();
-    }
-
-    public static IReadOnlyList<SkillState> SelectPartyStates(IEnumerable<SkillState> states)
-    {
-        return states.Where(state => HasIcon(state) && state.Entry.IsHarmful).ToList();
     }
 
     public void Change(IReadOnlyList<SkillState> states)

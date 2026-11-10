@@ -14,11 +14,19 @@ public static class StateIconStyle
 
     public static readonly StringName HoveredBorder = "HoveredStateIconBorder";
 
+    public static readonly StringName TimePlate = "StateIconTimePlate";
+
     private const int HarmfulBorderWidth = 2;
 
     private const int HoverGlowSize = 6;
 
+    private const int TimePlateMargin = 3;
+
+    private const int TimePlateCornerRadius = 4;
+
     private static readonly StringName PanelType = "Panel";
+
+    private static readonly StringName PanelContainerType = "PanelContainer";
 
     public static void Build(Theme theme, ThemeContext context)
     {
@@ -37,6 +45,15 @@ public static class StateIconStyle
 
         hovered.ShadowColor = context.Get(ThemeRegistry.StateIconGlowHover);
         hovered.ShadowSize = HoverGlowSize;
+
+        var timePlate = StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.HotbarSlotCellKeyBackground),
+            StyleBoxFactory.SquareCorner, TimePlateMargin);
+
+        timePlate.CornerRadiusTopLeft = TimePlateCornerRadius;
+        timePlate.CornerRadiusBottomRight = radius;
+
+        theme.SetTypeVariation(TimePlate, PanelContainerType);
+        theme.SetStylebox("panel", TimePlate, timePlate);
     }
 
     private static StyleBoxFlat AddBorder(Theme theme, StringName name, Color color, int width, int radius)

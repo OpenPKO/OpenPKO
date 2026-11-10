@@ -256,21 +256,37 @@ namespace Top.Client.Tests.Features.Characters
         }
 
         [Test]
-        public void Only_a_hovered_or_attacked_stranger_shows_its_states()
+        public void Show_all_names_shows_the_states_of_strangers_and_team_mates()
         {
             var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId);
             var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
+            var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
+            var rule = new NameplateRule(player, true, false);
+
+            Assert.That(rule.ShouldShowStates(monster), Is.True);
+            Assert.That(rule.ShouldShowStates(teamMate), Is.True);
+            Assert.That(new NameplateRule(player, false, false, HoveredId: 5).ShouldShowStates(teamMate), Is.True);
+        }
+
+        [Test]
+        public void The_own_character_and_npcs_show_no_states()
+        {
+            var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId);
             var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
+
+            Assert.That(new NameplateRule(player, true, false, HoveredId: PlayerWorldId).ShouldShowStates(player),
+                Is.False);
+            Assert.That(new NameplateRule(player, true, false, HoveredId: NpcWorldId).ShouldShowStates(npc),
+                Is.False);
+        }
+
+        [Test]
+        public void A_marked_character_shows_no_states()
+        {
             var monster = CreateCharacter(OtherWorldId, CharacterControlType.Monster);
             var marked = new HashSet<uint> { OtherWorldId };
 
-            Assert.That(new NameplateRule(player, false, false, HoveredId: PlayerWorldId).ShouldShowStates(player),
-                Is.False);
-            Assert.That(new NameplateRule(player, false, false, HoveredId: 5).ShouldShowStates(teamMate), Is.False);
-            Assert.That(new NameplateRule(player, false, false, HoveredId: NpcWorldId).ShouldShowStates(npc),
-                Is.False);
-            Assert.That(new NameplateRule(player, true, false).ShouldShowStates(monster), Is.False);
-            Assert.That(new NameplateRule(player, false, false, MarkedIds: marked).ShouldShowStates(monster),
+            Assert.That(new NameplateRule(Player, false, false, MarkedIds: marked).ShouldShowStates(monster),
                 Is.False);
         }
 

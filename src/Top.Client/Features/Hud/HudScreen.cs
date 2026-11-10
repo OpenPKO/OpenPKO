@@ -864,6 +864,7 @@ public partial class HudScreen : Screen
 
         frame = PartyFrameScene.Instantiate<PartyFrame>();
         frame.Setup(_characterTable, _modelFactory, _rigTable, _itemTable, _textureCache, _localizer);
+        frame.StateIcons.Tooltip = HelpfulStateIcons.Tooltip;
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;

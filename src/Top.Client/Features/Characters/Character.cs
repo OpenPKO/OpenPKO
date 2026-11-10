@@ -729,6 +729,9 @@ public partial class Character : Node3D, IFollowedObject
             {
                 mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             }
+
+            Nameplate.IsBodyShown = false;
+            _effectRenderer.Manager.Stop(this);
         }));
     }
 

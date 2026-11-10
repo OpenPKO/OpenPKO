@@ -767,7 +767,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemCellCountText = new(
         "item-cell.count.text",
-        "Stack count in the corner of an item cell and of an item slot of the hotbar, and the time left on a state icon.");
+        "Stack count in the corner of an item cell and of an item slot of the hotbar.");
 
     public static readonly ColorKey ItemCellCountShadowColor = new(
         "item-cell.count.shadow",
@@ -799,7 +799,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HotbarSlotCellKeyBackground = new(
         "hotbar-slot-cell.key.background",
-        "Plate under the key in the upper left corner of a slot of the hotbar, and under the level in the upper left corner of a state icon.");
+        "Plate under the key in the upper left corner of a slot of the hotbar, and under the level in the upper left corner and the time left in the lower right corner of a state icon.");
 
     public static readonly ColorKey HotbarSlotCellBorderArmed = new(
         "hotbar-slot-cell.border.armed",

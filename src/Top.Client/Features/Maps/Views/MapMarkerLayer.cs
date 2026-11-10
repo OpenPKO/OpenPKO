@@ -17,7 +17,7 @@ public partial class MapMarkerLayer : Control
 
     private const float OutlineWidth = 1.5f;
 
-    private const float PartyMemberRadius = 4f;
+    private const float PartyMemberRadius = 3f;
 
     private const float SideRadius = 3.5f;
 

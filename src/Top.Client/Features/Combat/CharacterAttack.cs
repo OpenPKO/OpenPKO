@@ -54,6 +54,8 @@ public partial class CharacterAttack : Node
 
     public int? FightId { get; private set; }
 
+    public int? LastFightId { get; private set; }
+
     public bool IsRunning => Skill != null;
 
     public bool IsFinishing { get; private set; }
@@ -135,6 +137,7 @@ public partial class CharacterAttack : Node
         }
 
         FightId = fightId;
+        LastFightId = fightId;
         _attackPoint = attackPoint ?? _attackPoint;
         _hitQueue.SetFight(_character.State.WorldId, fightId);
     }

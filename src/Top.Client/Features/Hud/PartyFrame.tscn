@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://Features/Hud/PortraitRing.cs" id="7_ring"]
 [ext_resource type="Script" path="res://Features/Hud/HudNameLabel.cs" id="8_name_label"]
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="9_state_icon_row"]
-[ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="10_small_state_icon"]
+[ext_resource type="PackedScene" path="res://Features/Hud/PartyStateIcon.tscn" id="10_party_state_icon"]
 
 [node name="PartyFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "NameLabel", "LevelLabel", "HealthLabel", "DeadLabel", "HealthBar", "ManaBar", "StateIcons")]
 custom_minimum_size = Vector2(290, 48)
@@ -138,11 +138,11 @@ script = ExtResource("3_bar")
 [node name="StateIcons" type="HFlowContainer" parent="."]
 layout_mode = 0
 offset_left = 296.0
-offset_top = 14.0
+offset_top = 11.0
 offset_right = 696.0
-offset_bottom = 34.0
+offset_bottom = 37.0
 mouse_filter = 2
 theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = 3
 script = ExtResource("9_state_icon_row")
-IconScene = ExtResource("10_small_state_icon")
+IconScene = ExtResource("10_party_state_icon")

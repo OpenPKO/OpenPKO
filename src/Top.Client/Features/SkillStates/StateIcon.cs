@@ -32,6 +32,8 @@ public partial class StateIcon : Panel
 
     [Export] public Control HoverBorder { get; set; } = null!;
 
+    [Export] public Control? TimePlate { get; set; }
+
     [Export] public Label? TimeLabel { get; set; }
 
     [Export] public Control? LevelPlate { get; set; }
@@ -79,7 +81,7 @@ public partial class StateIcon : Panel
             Fill.Visible = fill > 0f;
         }
 
-        if (TimeLabel == null || _localizer == null)
+        if (TimePlate == null || TimeLabel == null || _localizer == null)
         {
             return;
         }
@@ -94,6 +96,7 @@ public partial class StateIcon : Panel
 
         _shownSeconds = seconds;
         TimeLabel.Text = left is { } shown ? _localizer.Text(StateTime.SelectIconText(shown)) : string.Empty;
+        TimePlate.Visible = left != null;
     }
 
     private void SetHovered(bool isHovered)

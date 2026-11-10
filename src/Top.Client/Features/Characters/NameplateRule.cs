@@ -44,8 +44,8 @@ public readonly record struct NameplateRule(
 
     public bool ShouldShowStates(CharacterState character)
     {
-        return (character.WorldId == HoveredId || character.WorldId == AttackedId)
-               && !IsOwnCharacter(character) && !IsTeamMate(character) && !IsNpc(character);
+        return (IsShowAllNamesHeld || character.WorldId == HoveredId || character.WorldId == AttackedId)
+               && !IsOwnCharacter(character) && !IsNpc(character);
     }
 
     // TODO: a PK enemy gets its own relation, with the red name and the red ring on the level circle of the design.

@@ -146,24 +146,15 @@ public class StateIconTests
 
         Assert.That(order.Helpful.Select(state => state.Id), Is.EqualTo(new[] { 29 }));
         Assert.That(order.Harmful.Select(state => state.Id), Is.EqualTo(new[] { 39 }));
-        Assert.That(StateIconOrder.SelectPlateStates(states).Select(state => state.Id), Is.EqualTo(new[] { 39, 29 }));
-        Assert.That(StateIconOrder.SelectPartyStates(states).Select(state => state.Id), Is.EqualTo(new[] { 39 }));
+        Assert.That(StateIconOrder.SelectRowStates(states).Select(state => state.Id), Is.EqualTo(new[] { 39, 29 }));
     }
 
     [Test]
-    public void The_plate_order_is_the_harmful_states_first_then_the_order_of_the_list()
+    public void The_row_order_is_the_harmful_states_first_then_the_order_of_the_list()
     {
         IReadOnlyList<SkillState> states = [Timed(29, false), Timed(39, true), Timed(37, false), Timed(89, true)];
 
-        Assert.That(StateIconOrder.SelectPlateStates(states).Select(state => state.Id),
+        Assert.That(StateIconOrder.SelectRowStates(states).Select(state => state.Id),
             Is.EqualTo(new[] { 39, 89, 29, 37 }));
-    }
-
-    [Test]
-    public void A_party_frame_shows_only_the_harmful_states_in_the_order_of_the_list()
-    {
-        IReadOnlyList<SkillState> states = [Timed(89, true), Timed(29, false), Timed(39, true)];
-
-        Assert.That(StateIconOrder.SelectPartyStates(states).Select(state => state.Id), Is.EqualTo(new[] { 89, 39 }));
     }
 }

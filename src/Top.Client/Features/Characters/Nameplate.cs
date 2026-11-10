@@ -304,7 +304,7 @@ public partial class Nameplate : Control
         if (shouldShowStates && _areStateIconsStale)
         {
             _areStateIconsStale = false;
-            StateIcons.SetStates(StateIconOrder.SelectPlateStates(_skillStates.States));
+            StateIcons.SetStates(StateIconOrder.SelectRowStates(_skillStates.States));
         }
 
         StateIconLine.Visible = shouldShowStates && StateIcons.Icons.Count > 0;

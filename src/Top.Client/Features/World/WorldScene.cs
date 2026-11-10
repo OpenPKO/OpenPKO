@@ -1439,6 +1439,12 @@ public partial class WorldScene : Node
             return;
         }
 
+        if (attacker?.Attack.LastFightId != hit.FightId && !IsMainCharacter(hit.SourceId)
+                                                        && _skillTable.TryGetById(hit.SkillId, out var unseenSkill))
+        {
+            (attacker ?? target).PlayImpact(unseenSkill.Impact, target, target.Motion.MapPosition);
+        }
+
         _hitQueue.Add(hit);
     }
 

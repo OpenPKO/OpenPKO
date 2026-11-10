@@ -43,7 +43,7 @@ public partial class PartyFrame : Control
     {
         _localizer = localizer;
 
-        StateIcons.Setup(textureCache);
+        StateIcons.Setup(textureCache, localizer);
 
         Portrait.Setup(characterTable, modelFactory, rigTable, itemTable);
 
@@ -53,7 +53,7 @@ public partial class PartyFrame : Control
 
     public void SetStates(IReadOnlyList<SkillState> states)
     {
-        StateIcons.SetStates(StateIconOrder.SelectPartyStates(states));
+        StateIcons.SetStates(StateIconOrder.SelectRowStates(states));
     }
 
     public void ShowMember(PartyRosterMember member)
