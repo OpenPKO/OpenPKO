@@ -21,6 +21,6 @@ namespace Top.Contracts.Tables.Skills
         [JsonProperty("makesDizzy")] public bool MakesDizzy;
         [JsonProperty("levelIconPaths")] public string[] LevelIconPaths = new string[0];
         [JsonProperty("chargedEquipSlot", NullValueHandling = NullValueHandling.Ignore)] public int? ChargedEquipSlot;
-        [JsonProperty("ground", NullValueHandling = NullValueHandling.Ignore)] public GroundState Ground;
+        [JsonProperty("areaState", NullValueHandling = NullValueHandling.Ignore)] public AreaState AreaState;
     }
 }

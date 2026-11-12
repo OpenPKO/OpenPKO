@@ -146,6 +146,8 @@ public partial class WorldScene : Node
 
     private SkillStateTable _skillStateTable = null!;
 
+    private AreaStateLook _areaStateLook = null!;
+
     private Hotbar _hotbar = null!;
 
     private HitQueue _hitQueue = null!;
@@ -295,6 +297,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<DockListShownEvent>(ShowDockList));
         _subscriptions.Add(_connection.Subscribe<GroundItemAppearedEvent>(AddGroundItem));
         _subscriptions.Add(_connection.Subscribe<GroundItemDisappearedEvent>(RemoveGroundItem));
+        _subscriptions.Add(_connection.Subscribe<AreaStatesChangedEvent>(ChangeAreaStates));
         _subscriptions.Add(_connection.Subscribe<ActionFailedEvent>(RecoverFromFailedAction));
         _subscriptions.Add(_connection.Subscribe<PreMoveTimeChangedEvent>(ChangePreMoveTime));
         _subscriptions.Add(_connection.Subscribe<DropRateReportedEvent>(reported => Hud.SetDropRate(reported.Rate)));
@@ -676,6 +679,7 @@ public partial class WorldScene : Node
         UpdateHudVisibility();
 
         _stateListQueue.Clear();
+        _areaStateLook.StopAll();
         _characterRegistry.RemoveAll();
         _sceneEventRegistry.RemoveAll();
     }
@@ -705,6 +709,8 @@ public partial class WorldScene : Node
         _sceneEventTable = await tableReader.ReadSceneEvents(cancellationToken);
         _skillTable = await tableReader.ReadSkills(cancellationToken);
         _skillStateTable = await tableReader.ReadSkillStates(cancellationToken);
+        _areaStateLook = AreaStateLook.Create(EffectRenderer, Map, _skillStateTable);
+        AddChild(_areaStateLook);
         var questTable = await tableReader.ReadQuests(cancellationToken);
         _npcTable = await tableReader.ReadNpcs(cancellationToken);
         _spawnAreaTable = await tableReader.ReadSpawnAreas(cancellationToken);
@@ -825,6 +831,11 @@ public partial class WorldScene : Node
         Map.CreateMeshesInView(Camera);
         QueueStateList(player.State.WorldId, entered.SkillStates, SkillStateListType.Full);
 
+        foreach (var (shipId, states) in entered.ShipSkillStates)
+        {
+            QueueStateList(shipId, states, SkillStateListType.Full);
+        }
+
         Hud.SetPlayer(player.State);
         Hud.SetShip(_ship?.State);
         RefreshInventory();
@@ -890,7 +901,7 @@ public partial class WorldScene : Node
         PlayerAttack.Setup(_connection, _predictedMotion, _skillTable, _skillBag,
             new CastCheck(_skillBag, _inventory.Equipment,
                 _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(), _stateRestrictions,
-                skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
+                () => _player!.State, skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
@@ -1242,6 +1253,18 @@ public partial class WorldScene : Node
         if (IsStandingInWorld())
         {
             _sceneEventRegistry.Remove(disappeared.WorldId);
+        }
+    }
+
+    private void ChangeAreaStates(AreaStatesChangedEvent changed)
+    {
+        var cellCorner = new Vector2(changed.CellCorner.X, changed.CellCorner.Y);
+
+        Log.Info($"area states of the cell at {cellCorner}: [{string.Join(", ", changed.StateIds)}]");
+
+        if (IsStandingInWorld())
+        {
+            _areaStateLook.ChangeCell(cellCorner, changed.StateIds);
         }
     }
 
@@ -2212,7 +2235,8 @@ public partial class WorldScene : Node
 
         foreach (var character in _characterRegistry.Characters)
         {
-            if (character != mainCharacter && character != _player && character.IsInsideTree())
+            if (character != mainCharacter && character != _player && character.IsInsideTree()
+                && !(character.IsDead && !character.IsBodyShown))
             {
                 _mapCharacters.Add(new MapCharacter(character.State, character.Motion.MapPosition,
                     _sceneEventRegistry.TryGetById(character.State.WorldId, out _)));
@@ -2746,6 +2770,7 @@ public partial class WorldScene : Node
     private void ClearSkillStates()
     {
         _stateListQueue.Clear();
+        _areaStateLook?.StopAll();
 
         foreach (var character in _characterRegistry?.Characters ?? [])
         {

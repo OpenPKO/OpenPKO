@@ -124,6 +124,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private bool _isDeathEffectPlayed;
 
+    private bool _isFadedOut;
+
     private CharacterState _state = null!;
 
     private PlayRequest? _playing;
@@ -163,7 +165,7 @@ public partial class Character : Node3D, IFollowedObject
 
     public float HeightOffset { get; set; }
 
-    public bool IsBodyShown => _body.IsShown;
+    public bool IsBodyShown => _body.IsShown && !_isFadedOut;
 
     public bool IsShip => Entry.Body?.Kind == CharacterKind.Ship;
 
@@ -730,6 +732,7 @@ public partial class Character : Node3D, IFollowedObject
                 mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             }
 
+            _isFadedOut = true;
             Nameplate.IsBodyShown = false;
             _effectRenderer.Manager.Stop(this);
         }));

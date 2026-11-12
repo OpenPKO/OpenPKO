@@ -37,6 +37,8 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort CharacterEndSee = ToClient + 5;
         public const ushort ItemBeginSee = ToClient + 6;
         public const ushort ItemEndSee = ToClient + 7;
+        public const ushort AreaStateBeginSee = ToClient + 22;
+        public const ushort AreaStateEndSee = ToClient + 23;
 
         public const ushort BeginAction = ToGame + 6;
         public const ushort EndAction = ToGame + 7;

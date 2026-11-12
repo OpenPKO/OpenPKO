@@ -178,7 +178,7 @@ namespace Top.Conversion.Tests.Pipeline
                 + "\"enableScript\":\"Skill_Ssd_On\","
                 + "\"disableScript\":\"Skill_Ssd_Off\",\"target\":{\"type\":\"enemy\",\"terrain\":\"land\","
                 + "\"distance\":6.0,\"area\":{\"kind\":\"area\",\"shape\":\"fan\",\"radius\":4.0,\"angle\":45,"
-                + "\"script\":\"SkillArea_Sector_Ssd\",\"groundStateScript\":\"SkillArea_State_Ssd\"}},"
+                + "\"script\":\"SkillArea_Sector_Ssd\",\"stateScript\":\"SkillArea_State_Ssd\"}},"
                 + "\"cast\":{\"spCost\":\"SkillSp_Ssd\",\"energyCost\":0.0,\"cooldown\":1.5,\"repeats\":false,"
                 + "\"operations\":[],\"toggleStateId\":0,\"script\":\"Skill_Ssd_Begin\",\"actionIds\":[7,8],"
                 + "\"picksRandomAction\":true,\"sounds\":[{\"at\":\"hit\",\"path\":\"music/sound/combat/79.wav\"}],"
@@ -550,7 +550,7 @@ namespace Top.Conversion.Tests.Pipeline
                 + "\"useItem\",\"itemTarget\",\"skillTarget\",\"itemOperations\",\"npcDialog\"],"
                 + "\"makesInvincible\":true,\"visibility\":\"hidden\",\"effect\":{\"effectId\":178,\"dummy\":1},"
                 + "\"hitEffect\":{\"effectId\":7,\"dummy\":8},\"actionIds\":[11],\"makesDizzy\":true,\"levelIconPaths\":[\"textures/icons/s0234.png\",null,"
-                + "\"textures/icons/s0235.png\"],\"chargedEquipSlot\":7,\"ground\":{\"effectId\":292,"
+                + "\"textures/icons/s0235.png\"],\"chargedEquipSlot\":7,\"areaState\":{\"effectId\":292,"
                 + "\"isCenterCellOnly\":false,\"transferTimeScript\":\"State_Xw_Tran\"}}"));
         }
 
@@ -562,8 +562,8 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(EmittedJson("skill-states.json"), Is.EqualTo(
                 "{\"id\":2,\"name\":\"State 2\",\"isCancelable\":false,\"isHarmful\":false,\"replaceRule\":\"equalOrHigherLevel\","
                 + "\"restrictions\":[],\"makesInvincible\":false,\"actionIds\":[],\"makesDizzy\":false,"
-                + "\"levelIconPaths\":[]}"), "a repeat interval of -1 runs one time, and a state with no ground "
-                                             + "columns is no ground state");
+                + "\"levelIconPaths\":[]}"), "a repeat interval of -1 runs one time, and a state with no area state "
+                                             + "columns is no area state");
         }
 
         [Test]
@@ -576,16 +576,16 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
-        public void A_state_sent_only_for_the_center_cell_is_a_ground_state()
+        public void A_state_sent_only_for_the_center_cell_is_an_area_state()
         {
             var state = State(177);
             state.ShowCenterOnly = true;
 
-            var ground = EmittedState(state).Ground;
+            var areaState = EmittedState(state).AreaState;
 
-            Assert.That(ground.IsCenterCellOnly, Is.True);
-            Assert.That(ground.EffectId, Is.Null);
-            Assert.That(ground.TransferTimeScript, Is.Null);
+            Assert.That(areaState.IsCenterCellOnly, Is.True);
+            Assert.That(areaState.EffectId, Is.Null);
+            Assert.That(areaState.TransferTimeScript, Is.Null);
         }
 
         [Test]

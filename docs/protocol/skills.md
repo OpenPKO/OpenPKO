@@ -16,7 +16,7 @@ See [README.md](README.md) for the file path conventions.
 
 | Field | Type | Notes |
 |---|---|---|
-| worldId | u32 | `GetID()` of the main character |
+| worldId | u32 | `GetID()` of the player's character, also on a ship |
 | defaultSkillId | i16 | `m_sDefSkillNo`. `SkillRefresh` sets it from the equipment |
 | syncType | u8 | `enumSYN_SKILLBAG_*` (`CompCommand.h:102-107`): INIT 0, ADD 1, MODI 2 |
 | skills | [SkillSlot](view.md#skillslot) list | Only the changed skills. On a ship, the default skill of the ship comes first |
@@ -65,6 +65,14 @@ The area values (`CastArea`), from the server range search (`SubMap::BeginSearch
 
 EnterMap carries the same block with syncType INIT (`CharacterCmd.cpp:217`).
 
+Every skill bag carries the world id of the player's character, never of a ship: `SynSkillBag` runs on the player's
+character at boarding, at leaving and in the learn and equipment calls (`FightAble.cpp:1660`, `1674-1683`,
+`1715-1718`). The bag holds the land skills and the ship skills. At boarding `SkillRefresh` sets the land skills
+inactive and the ship skills active (`Character.cpp:5170-5255`). The MODI of boarding lists only the changed skills, and
+its first entry is the Cannon Shot (27), the default skill of the ship (`CharacterPacket.cpp:110-139`). The MODI of
+leaving sets the land default skill again. Skill 27 has no icon, so the skill window shows no row for it and it cannot
+go on the hotbar.
+
 Live, 2026-11-02, `GM1`: `&skill 108,1,0` sent ADD with skill 108 (circle, radius 2.1 m, cooldown 5 s), and the
 upgrade to level 2 sent MODI with radius 2.2 m. `&skill 66,1,0` for a skill that the character has sent MODI with an
 empty skill list.
@@ -85,7 +93,6 @@ empty skill list.
 
 **Gaps:**
 
-- The skill bags of other world ids (a ship) are dropped by `WorldScene`. The ship combat spec reads them.
 - sRange[3] is not used by any shape and is dropped. sRange[2] of a square or a circle and sRange[3] of a line and a
   fan are dropped.
 - A shape above 4 gives the area `None` and its values are dropped. A syncType above 2 changes nothing in `SkillBag`,

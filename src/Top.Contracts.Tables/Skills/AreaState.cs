@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Top.Contracts.Tables.Skills
 {
-    public class GroundState
+    public class AreaState
     {
         [JsonProperty("effectId", NullValueHandling = NullValueHandling.Ignore)] public int? EffectId;
         [JsonProperty("isCenterCellOnly")] public bool IsCenterCellOnly;

@@ -109,8 +109,8 @@ The only subset rule is in BeginSee: a non-player sends only LV, HP, MXHP, ASPD 
 | State added: target | `AddSkillState` (`Character.cpp:4597`) | SKILL_STATE | view | MSPD, MXHP, DEF, HP and more |
 | State added: source | `Character.cpp:4603` | ATTACK | view | source changes |
 | State removed | `DelSkillState` (`Character.cpp:4707`) | SKILL_STATE | view | stats go back |
-| Area state on enter or leave | `MgrUnit.cpp:106, 203` | SKILL_STATE | view | state stats |
-| Ground state cell on enter or leave | `StateCell.cpp:44, 88` | SKILL_STATE | view | state stats |
+| Area state on a manager unit, enter or leave | `MgrUnit.cpp:106, 203` | SKILL_STATE | view | state stats |
+| Area state on a state cell, enter or leave | `StateCell.cpp:44, 88` | SKILL_STATE | view | state stats |
 | HP and SP regen, ship supply drain. `cha_timer` runs every 1 s; `Resume` every 5 ticks (`functions.lua:4100-4119`) | `OnScriptTimer` (`CharacterRun.cpp:323`) | AUTO_RESUME | view | HP, SP |
 | Equip or unequip | `Cmd_UseEquipItem` (`CharacterCmd.cpp:914/916`) | ITEM_EQUIP | self + ships | MXHP, MXSP, ATK, DEF, MSPD, ASPD and more |
 | Unfix item | `Cmd_UnfixItem` (`CharacterCmd.cpp:1240/1242`) | ITEM_EQUIP | self + ships | as equip |

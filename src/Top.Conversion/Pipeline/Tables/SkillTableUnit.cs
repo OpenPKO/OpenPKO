@@ -288,7 +288,7 @@ namespace Top.Conversion.Pipeline.Tables
                 Radius = row.Radius / CentimetresPerMetre,
                 Angle = row.Angle,
                 Script = Text(row.SetRangeScript),
-                GroundStateScript = Text(row.RangeStateScript),
+                StateScript = Text(row.RangeStateScript),
             };
         }
 

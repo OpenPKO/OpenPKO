@@ -372,7 +372,8 @@ _Avoid_: magic, spell
 
 **Default skill**:
 The skill that a click on a monster uses. When the equipment changes, the server makes the active skill of type default
-the default skill.
+the default skill. On a ship, the default skill is the ship's cannon skill, and it comes back to the land skill when the
+player leaves the ship.
 _Avoid_: inborn skill (only the legacy enum), normal attack
 
 **Skill state**:
@@ -386,9 +387,10 @@ The skill states of one character in sight, each with its level and, when the se
 packet and the state block of a hit replace the whole list. The state block of a cast only adds and changes states.
 _Avoid_: buff list, state manager
 
-**Ground state**:
+**Area state**:
 A skill state on map cells. It goes to each character on those cells, and stays on that character for a time after the
-character leaves the cells.
+character leaves the cells. The cells are 2 m squares, not an area of the area table.
+_Avoid_: ground state, cell state
 
 **Harmful skill state**:
 A skill state that hurts its character. A fixed list of state ids in the converter marks it, because the legacy data
@@ -466,8 +468,8 @@ One more level of a skill, for skill points. Each click on the upgrade button as
 _Avoid_: skill learn (only for a skill that the character does not have)
 
 **Skill bag**:
-The skills that the server says the main character has, each with its level, its state and the values of its current
-level.
+The skills that the server says the player's character has, each with its level, its state and the values of its
+current level. A ship has no skill bag: at sea, the ship uses the skill bag of its owner.
 _Avoid_: skill list
 
 **Skill points**:

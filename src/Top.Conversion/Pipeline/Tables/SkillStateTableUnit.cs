@@ -79,7 +79,7 @@ namespace Top.Conversion.Pipeline.Tables
                 MakesDizzy = row.ShowDizzy,
                 LevelIconPaths = SelectLevelIconPaths(row),
                 ChargedEquipSlot = row.ChargeLink != NoSlot ? row.ChargeLink : null,
-                Ground = SelectGround(row),
+                AreaState = SelectAreaState(row),
             };
 
             if (Fixes.TryGetValue(row.Id, out var fix))
@@ -129,7 +129,7 @@ namespace Top.Conversion.Pipeline.Tables
             return paths.ToArray();
         }
 
-        private static GroundState SelectGround(SkillEffectRecord row)
+        private static AreaState SelectAreaState(SkillEffectRecord row)
         {
             var transferTimeScript = Text(row.OnTransferScript);
 
@@ -138,7 +138,7 @@ namespace Top.Conversion.Pipeline.Tables
                 return null;
             }
 
-            return new GroundState
+            return new AreaState
             {
                 EffectId = row.AreaEffect != 0 ? row.AreaEffect : null,
                 IsCenterCellOnly = row.ShowCenterOnly,

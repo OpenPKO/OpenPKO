@@ -9,7 +9,7 @@ namespace Top.Contracts.Tables.Skills
         [JsonProperty("radius")] public float Radius;
         [JsonProperty("angle")] public int Angle;
         [JsonProperty("script", NullValueHandling = NullValueHandling.Ignore)] public string Script;
-        [JsonProperty("groundStateScript", NullValueHandling = NullValueHandling.Ignore)]
-        public string GroundStateScript;
+        [JsonProperty("stateScript", NullValueHandling = NullValueHandling.Ignore)]
+        public string StateScript;
     }
 }

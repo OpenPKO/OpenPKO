@@ -23,6 +23,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.CharacterEndSee, 505)]
         [TestCase(Opcode.ItemBeginSee, 506)]
         [TestCase(Opcode.ItemEndSee, 507)]
+        [TestCase(Opcode.AreaStateBeginSee, 522)]
+        [TestCase(Opcode.AreaStateEndSee, 523)]
         [TestCase(Opcode.BeginAction, 6)]
         [TestCase(Opcode.EndAction, 7)]
         [TestCase(Opcode.NotiAction, 508)]

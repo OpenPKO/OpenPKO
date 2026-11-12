@@ -1,7 +1,7 @@
 # Skill states
 
 The skill states of each character in sight: packet 511, the state list of AddItemCha 532, and how the client
-applies the state blocks of EnterMap, BeginSee, SKILL_SRC and SKILL_TAR. The research is
+applies the state blocks of EnterMap, BeginSee, SKILL_SRC and SKILL_TAR, and the area states 522 and 523. The research is
 [How the original syncs and shows skill states](https://github.com/milten21/TalesOfPirates_Private/issues/276#issuecomment-6577245321),
 sections 1 and 2.
 
@@ -29,8 +29,12 @@ duration is 0. The client counts the time left down from the time it gets the li
 
 The full list comes in 511, in EnterMap (the player character, `CharacterCmd.cpp:218`), in BeginSee
 (`Character.cpp:582`), in AddItemCha 532 (`CharacterPacket.cpp:545`) and in the ships of EnterMap
-(`CharacterPacket.cpp:520-545`). The bridge maps all of them except the EnterMap ships:
-`MapEnteredEvent.SkillStates` and `CharacterAppearedEvent.SkillStates` carry the list.
+(`CharacterPacket.cpp:520-545`). The bridge maps all of them with `SkillStateMapper.ToSkillStates`.
+`MapEnteredEvent.SkillStates` carries the list of the player character, `MapEnteredEvent.ShipSkillStates` the list of
+each own ship by ship world id, and `CharacterAppearedEvent.SkillStates` the list of the character in BeginSee. Each
+ship block has its own `serverTime`. The original applies each ship list (`PacketCmd_SC.cpp:266-284`).
+`WorldScene.PlacePlayer` queues each list. Only the ship that is the main character is in sight, so the lists of the
+ships in the dock are dropped.
 
 ## SkillStateSync 511
 
@@ -56,7 +60,7 @@ the owner included (`NotiChgToEyeshot(pk, true)`).
 | `Character.cpp:805` (`SetEquipValid`) | An equipment item becomes valid or not valid, with sync |
 | `CharacterCmd.cpp:901`, `:1039`, `:1227`, `:2252`, `:2897` | Equip, consumable use, unequip, item removal that changes the equipment, item repair |
 | `CharScript.cpp:5639`, `Expand.h:28`, `:69` | Lua `RefreshCha`, `SynLook`, `EquipItem` |
-| `StateCell.cpp:43`, `:87`, `MgrUnit.cpp:105`, `:202` | A character goes into or out of a map cell or a manager unit with ground states |
+| `StateCell.cpp:43`, `:87`, `MgrUnit.cpp:105`, `:202` | A character goes into or out of a map cell or a manager unit with area states |
 
 At death `SetDie` removes all states with no packet (`FightAble.cpp:529-530`). A 511 with no states follows only when
 the death came from `AddSkillState`, `DelSkillState` or the state timer.
@@ -110,7 +114,7 @@ ship in the dock is not in sight, so `WorldScene` drops it.
 
 | Source | Type | Empty list | Time | When |
 |---|---|---|---|---|
-| 511, AddItemCha, EnterMap (the player), BeginSee | `Full`: replaces the list | Clears the list | From the list | Next frame |
+| 511, AddItemCha, EnterMap (the player and its ships), BeginSee | `Full`: replaces the list | Clears the list | From the list | Next frame |
 | SKILL_TAR target block | `Hit`: replaces the list | Changes nothing | Time left and duration kept from the last full list for a known id, none for a new id | At the hit trigger, after the HP and before the death |
 | SKILL_SRC block | `Cast`: adds and changes, removes nothing | Changes nothing | As `Hit` | Next frame |
 
@@ -134,7 +138,6 @@ ship in the dock is not in sight, so `WorldScene` drops it.
 
 **Gaps:**
 
-- The state blocks of the ships in EnterMap are read and dropped (the ship combat spec).
 - The SKILL_TAR source block is read and dropped, as the original.
 
 ## Toggle skills and charge in the client
@@ -180,3 +183,85 @@ Research: [Skill state rules in input](https://github.com/milten21/TalesOfPirate
 - A state that stops only the attack or the skill changes nothing at once: the server ends the fight with SKILL_SRC
   CANCEL 0x80 and `PlayerAttack` ends the attack.
 - A FailedAction ACTFORBID for a refused MOVE or SKILL shows no text, as the original.
+
+## Area states: AStateBeginSee 522 and AStateEndSee 523
+
+Research: [How the original shows area states](https://github.com/milten21/TalesOfPirates_Private/issues/300#issuecomment-6614847788).
+Decision: [Area states in the port](https://github.com/milten21/TalesOfPirates_Private/issues/304#issuecomment-6779388044).
+
+**Type:** S→C game, `CMD_MC_ASTATEBEGINSEE` (`CMD_MC_BASE + 22`, `NetCommand.h:311`), `Opcode.AreaStateBeginSee`, and
+`CMD_MC_ASTATEENDSEE` (`CMD_MC_BASE + 23`, `NetCommand.h:312`), `Opcode.AreaStateEndSee`. Readers: `AreaStateBeginSee`
+and `AreaStateEndSee` (`src/Top.Legacy.Protocol/Messages/Play/`). Decoder: `AreaStateDecoder`
+(`src/Top.Client.LegacyBridge/Play/AreaStateDecoder.cs`). Original client: `SC_AStateBeginSee` and `SC_AStateEndSee`
+(`PacketCmd_SC.cpp:658-706`), `NetAreaStateBeginSee` and `NetAreaStateEndSee` (`NetProtocol.cpp:2606-2680`).
+
+**Payload of 522:**
+
+| Field | Type | Notes |
+|---|---|---|
+| cellX | i16 | Column of the 2 m cell |
+| cellY | i16 | Row of the 2 m cell |
+| count | u8 | Count of the entries, placeholders included |
+| stateId | u8 | State id, a row of `skill-states.json`. 0 = a placeholder: the entry ends here |
+| level | u8 | Only when stateId is not 0 |
+| sourceWorldId | u32 | Only when stateId is not 0. The caster, or 0 for the weather |
+| fightId | u8 | Only when stateId is not 0 |
+
+The last four fields repeat `count` times. The writer is `CSkillState::WriteState` (`SkillState.h:367-390`). It writes
+a placeholder for a state with `IsShowCenter` 1 (`skill-states.json` `areaState.isCenterCellOnly`) on each cell that is
+not the centre cell of the skill area, so a centre-only state comes on one cell only.
+
+The server writes `count` from an `unsigned char` (`SkillState.h:369`) and `sourceWorldId` from an `unsigned long`
+(`SkillState.h:31`, `:385`). The original client reads them into a `char` and a `long` (`PacketCmd_SC.cpp:665`, `:672`,
+`NetProtocol.h:79`, `:613`). Our reader follows the server: u8 and u32.
+
+**Payload of 523:** `i16 cellX`, `i16 cellY`.
+
+The server cell is 200 × 200 cm (`MapRes.cpp:28`), so the cell corner is `cell × 2` m.
+
+**Server.**
+
+| Site | Packet | Situation |
+|---|---|---|
+| `SubMap::NotiStateCellToEyeshot` (`SubMap.cpp:1210-1253`), from `RangeAddState` (`SubMap.cpp:1154`, `:1203`) | 522 | A skill with a range state (`FightAble.cpp:1416-1421`) or the weather (`Weather.cpp:10-32`) adds a state that the cell did not have. To each player focus character in the eyeshot of the cell |
+| `NotiStateCellToEyeshot`, from `CStateCell::StateRun` (`StateCell.cpp:333-336`) | 522 | The count of states on the cell changes, for example a state ends by time. The full new list; count 0 when the last state goes |
+| `CStateCell::StateBeginSeen` (`StateCell.cpp:353-370`), from `CEyeshotCell::EnterEyeshot` (`EyeshotCell.cpp:50-54`) | 522 | A player focus character comes into an eyeshot cell (`SubMap.cpp:766`, `:1462`). Only for a cell with at least one state |
+| `CStateCell::StateEndSeen` (`StateCell.cpp:374-391`), from `CEyeshotCell::OutEyeshot` (`EyeshotCell.cpp:91-95`) | 523 | A player focus character goes out of an eyeshot cell (`SubMap.cpp:868`, `:1456`). Only for a cell with at least one state |
+
+`CMgrUnit::StateBeginSeen` and `StateEndSeen` (`MgrUnitEx.h:300-339`) also write the two packets. They are left out:
+their callers `CMgrUnit::EnterEyeshot` and `OutEyeshot` have no caller.
+
+The weather states are 9 Thunderstorm, 10 Fog and 11 Tornado, in `garner`, `DreamIsland`, `darkblue` and `magicsea`
+(`server/GameServer/resource/<map>/<map>monster_conf.lua`).
+
+**Client.**
+
+- `AreaStateDecoder` gives `AreaStatesChangedEvent(CellCorner, StateIds)` for both packets. `CellCorner` is the
+  cell index × 2, in meters. Placeholders are skipped. 523 gives an empty list.
+- `WorldScene.ChangeAreaStates` writes the game log line `area states of the cell at <corner>: [...]` for each
+  event, and passes the event to `AreaStateLook` (`src/Top.Client/Features/SkillStates/AreaStateLook.cs`).
+- `AreaStateLook` stops all effects of the cell, then starts one looped effect for each different
+  `areaState.effectId` of the states in the list, at the cell centre (corner + 1 m on each axis), at
+  `MapGrid.GroundHeightAt` of that point. States 12 and 144 both have effect 280 and show one effect. A state with no
+  `areaState.effectId` (3, 7, 95, 177) or with no row in `skill-states.json` shows nothing. The effect starts at once and
+  does not wait in `HitQueue`.
+- All cell effects stop at a map change (`WorldScene.ResetWorldState`), at logout and at a character change
+  (`WorldScene.ClearSkillStates`). The client does not wait for 523.
+- The server sends the 522 of the new map after EnterMap: `Cmd_EnterMap` sends EnterMap (`CharacterCmd.cpp:285`),
+  then `SubMap::Enter` (`CharacterCmd.cpp:291`, `SubMap.cpp:766`) sends them. The client pauses the event drain when
+  EnterMap comes (`CharacterSelectScreen.CompleteBeginPlay`, `WorldScene.SwitchMap`) and resumes it after the player
+  stands in the new map, so these 522 are not lost.
+- No client rule reads an area state: no pointer change, no walk stop, no icon, no tooltip. The server puts the state
+  on each character in the cell (`StateCell.cpp:173-196`), and the state list of that character shows it.
+- The original puts the effect 0.5 m from the cell corner (`NetProtocol.cpp:2618-2619`), adds effects with no
+  removal of the old ones, and removes effects only on count 0. The client does not copy this.
+
+**Confirmed live on 2026-11-11** (`GM3` in `Top.Client.Cli`, Healing Spring 122 level 1 cast at (2165, 2778) in
+`garner`): 30 cells (5 columns, 6 rows, corners (2160, 2772) to (2168, 2782)) came in 522. 29 cells gave no state
+id, because the state is centre-only, and the cell with corner (2164, 2778) gave state 2. When the state ended, the centre cell came again in 522 with no state.
+
+**Gaps:**
+
+- The level, the source world id and the fight id of each entry are read and dropped. The original client does not use
+  them for the effect either.
+- `areaState.isCenterCellOnly` is not read: the server sends the placeholders.

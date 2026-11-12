@@ -106,14 +106,14 @@ public partial class EffectRenderer : Node3D
             .Select(contentPath => _models.WarmCache(contentPath, cancellationToken)));
     }
 
-    public async Task<int?> Start(int effectId, Transform3D emitter)
+    public async Task<int?> Start(int effectId, Transform3D emitter, bool? loops = null)
     {
         if (await FindEntry(effectId) is not { } entry || await ReadEffect(entry) is not { } effect)
         {
             return null;
         }
 
-        var id = Manager.Start(effect, emitter, entry.Loops);
+        var id = Manager.Start(effect, emitter, loops ?? entry.Loops);
 
         StartLight(id, entry.LightId);
 

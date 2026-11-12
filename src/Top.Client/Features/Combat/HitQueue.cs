@@ -40,10 +40,17 @@ public class HitQueue(TimeProvider timeProvider, TimeSpan waitLimit)
 
     public void SetFight(uint attackerId, int fightId)
     {
-        if (_attacks.TryGetValue(attackerId, out var attack))
+        if (!_attacks.TryGetValue(attackerId, out var attack))
         {
-            attack.FightId = fightId;
+            return;
         }
+
+        if (attack.FightId is { } fight && fight != fightId && !attack.IsCyclic)
+        {
+            attack.TriggersLeft = null;
+        }
+
+        attack.FightId = fightId;
     }
 
     public void Add(CharacterHitEvent hit)

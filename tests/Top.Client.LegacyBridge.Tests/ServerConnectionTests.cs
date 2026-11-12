@@ -2268,7 +2268,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_enter_map_reply_reports_the_states_of_the_character_and_not_of_its_ships()
+        public void An_enter_map_reply_reports_the_states_of_the_character()
         {
             Subscribe<MapEnteredEvent>();
             _connection.Connect(Host, Port, true);
@@ -2282,6 +2282,30 @@ namespace Top.Client.LegacyBridge.Tests
                 Is.EqualTo(new[]
                 {
                     new CharacterSkillState(43, 1, TimeSpan.FromSeconds(59), TimeSpan.FromSeconds(60)),
+                }));
+        }
+
+        [Test]
+        public void An_enter_map_reply_reports_the_states_of_each_own_ship_by_ship_world_id()
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            var first = BuildShip(serverTime: 10_000, skillStates: [new SkillState(12, 1, 20, 10_000)]);
+            var second = BuildShip(ShipWorldId + 1, 5_000, [new SkillState(45, 2, 0, 0), new SkillState(83, 3, 9, 2_000)]);
+            Gate.Listener.OnReceived(Opcode.EnterMap, Pack(packet => BuildEnterMapReply(ships: [first, second],
+                serverTime: 10_000, skillStates: [new SkillState(43, 1, 60, 9_000)]).Write(packet)));
+
+            _connection.Drain();
+
+            var states = TakeSingle<MapEnteredEvent>().ShipSkillStates;
+            Assert.That(states.Keys, Is.EquivalentTo(new[] { ShipWorldId, ShipWorldId + 1 }));
+            Assert.That(states[ShipWorldId],
+                Is.EqualTo(new[] { new CharacterSkillState(12, 1, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20)) }));
+            Assert.That(states[ShipWorldId + 1],
+                Is.EqualTo(new[]
+                {
+                    new CharacterSkillState(45, 2),
+                    new CharacterSkillState(83, 3, TimeSpan.FromSeconds(6), TimeSpan.FromSeconds(9)),
                 }));
         }
 
@@ -3482,6 +3506,63 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             Assert.That(TakeSingle<GroundItemDisappearedEvent>().WorldId, Is.EqualTo(0xB00028C4));
+        }
+
+        [Test]
+        public void An_area_state_begin_with_no_states_reports_an_empty_cell_at_its_corner_in_meters()
+        {
+            Subscribe<AreaStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.AreaStateBeginSee, Unhex("0457" + "0A2C" + "00"));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<AreaStatesChangedEvent>();
+            Assert.That(changed.CellCorner, Is.EqualTo(new Vector2(2222f, 5208f)));
+            Assert.That(changed.StateIds, Is.Empty);
+        }
+
+        [Test]
+        public void An_area_state_begin_skips_the_placeholder()
+        {
+            Subscribe<AreaStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.AreaStateBeginSee,
+                Unhex("0457" + "0A2C" + "02" + "00" + "02" + "03" + "0000000F" + "07"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<AreaStatesChangedEvent>().StateIds, Is.EqualTo(new[] { 2 }));
+        }
+
+        [Test]
+        public void An_area_state_begin_with_many_states_reports_each_state_id_in_order()
+        {
+            Subscribe<AreaStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.AreaStateBeginSee,
+                Unhex("0010" + "0020" + "03" + "0C" + "01" + "0000000F" + "01" + "90" + "02" + "00000010" + "02"
+                      + "0D" + "05" + "00000011" + "03"));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<AreaStatesChangedEvent>();
+            Assert.That(changed.CellCorner, Is.EqualTo(new Vector2(32f, 64f)));
+            Assert.That(changed.StateIds, Is.EqualTo(new[] { 12, 144, 13 }));
+        }
+
+        [Test]
+        public void An_area_state_end_reports_an_empty_cell_at_its_corner_in_meters()
+        {
+            Subscribe<AreaStatesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.AreaStateEndSee, Unhex("0457" + "0A2C"));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<AreaStatesChangedEvent>();
+            Assert.That(changed.CellCorner, Is.EqualTo(new Vector2(2222f, 5208f)));
+            Assert.That(changed.StateIds, Is.Empty);
         }
 
         [Test]
@@ -4782,9 +4863,9 @@ namespace Top.Client.LegacyBridge.Tests
                 mainCharacterId);
         }
 
-        private static Boat BuildShip(uint serverTime = 0, SkillState[] skillStates = null)
+        private static Boat BuildShip(uint worldId = ShipWorldId, uint serverTime = 0, SkillState[] skillStates = null)
         {
-            var actor = new ActorCreate(302, ShipWorldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
+            var actor = new ActorCreate(302, worldId, 1, "Blackbeard", 0, 33566300, 1, "Swordfish", string.Empty,
                 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(226000, 282900), 400, 180, 0, true, 0,
                 new EntityEvent(1, 1, 0, string.Empty),
                 LookInfo.OfBoat(0, 302, new BoatLook(0, 1, 2, 0, 3, 0, 0)), 0,

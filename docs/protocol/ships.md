@@ -11,6 +11,33 @@ client messages call it a dock (`DockListShownEvent`, `DockShip`).
 The legacy protocol calls the bow a header and the component an equipment (`byHeader`, `byEquipment`). The client
 messages call them bow and component (`ShipBuildPart`, `BuildShipCommand`).
 
+## Ship combat
+
+No packet is only for the ship. The ship attacks and casts with the packets of the land:
+
+- The server sends CHANGE_CHA at boarding first (`FightAble.cpp:1645`), then the skill bag
+  ([SkillBagSync (510)](skills.md#skillbagsync-510), MODI) at `FightAble.cpp:1658-1660`.
+- The skill bag has the world id of the player's character, never of the ship. Its first entry at boarding is the
+  Cannon Shot (27), the default skill of the ship.
+- The caster id is the ship: [BeginAction (6)](actions.md#beginaction-6) [SKILL](actions.md#skill-2) carries the ship
+  world id (`ProCirculateCS.cpp:23-33`), [SKILL_SRC](actions.md#skill_src-3) has the ship id in the header
+  (`FightAble.cpp:584-592`), and [SKILL_TAR](actions.md#skill_tar-4) has the ship id as the source in the body
+  (`FightAble.cpp:818-830`).
+- The SP of the player's character pays the skill cost (`FightAble.cpp:1283-1302`). The SP of the ship is its fuel.
+- The Cannon Shot is an area skill (apply type 2). For an area skill the server reads the two target fields as a map
+  point, not as a world id and a handle (`CharacterCmd.cpp:537-570`, `FightAble.h:161-165`). The original client sends
+  the position of the clicked monster (`STAttack.cpp:570-590`, `625-634`). The server range to a point has no target
+  radius (`FightAble.h:155-160`).
+- The Cannon Shot fires once for each request. The server ends the fight with Stop (`FightAble.cpp:1430-1431`, the only
+  place that sets Stop). A request in the cooldown waits on the server and fires when the cooldown ends
+  (`FightAble.cpp:137-152`, `333-342`).
+
+**Our client:** `PlayerAttack` uses the attack code of the land on a ship. A left click on a live monster fires the
+default skill. For an area skill it sends the position of the monster as the ground point, with the range of the
+caster radius and the skill distance. A Stop counts as a fight, so the attack sends again after each shot. A click on a
+wreck or on an other ship walks to it. `CastCheck` reads the SP of the player's character. A ship swings when it stops,
+with no turn wait, at the normal pose speed.
+
 ## BoatCreateInfo (838)
 
 `CMD_MC_ROLEBASE + 38` (`NetCommand.h:463`). Server to client. Reader: `BoatInfo`

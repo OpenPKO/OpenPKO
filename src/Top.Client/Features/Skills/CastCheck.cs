@@ -15,6 +15,7 @@ public class CastCheck(
     IReadOnlyList<BagItem?> equipment,
     IReadOnlySet<int> itemSkillIds,
     StateRestrictions restrictions,
+    Func<CharacterState> findPlayerCharacter,
     Func<SkillEntry, CastRefusal?>? checkCooldown = null)
 {
     private const int FirstConchSlot = (int)EquipmentSlot.Necklace;
@@ -23,15 +24,15 @@ public class CastCheck(
 
     public bool IsBankOpen { get; set; }
 
-    public CastRefusal? CheckArmPress(SkillEntry skill, CharacterState caster)
+    public CastRefusal? CheckArmPress(SkillEntry skill)
     {
-        return CheckSkill(skill, caster,
+        return CheckSkill(skill,
             restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.cannot-use")));
     }
 
-    public CastRefusal? CheckFireClick(SkillEntry skill, CharacterState caster)
+    public CastRefusal? CheckFireClick(SkillEntry skill)
     {
-        return CheckSkill(skill, caster, CheckFireRestriction(skill));
+        return CheckSkill(skill, CheckFireRestriction(skill));
     }
 
     public CastRefusal? CheckAttackRestriction()
@@ -118,7 +119,7 @@ public class CastCheck(
         return isPartyMember ? Refuse("skill-check.harmful-on-party", skill) : null;
     }
 
-    private CastRefusal? CheckSkill(SkillEntry skill, CharacterState caster, CastRefusal? restriction)
+    private CastRefusal? CheckSkill(SkillEntry skill, CastRefusal? restriction)
     {
         if (IsBankOpen)
         {
@@ -132,7 +133,7 @@ public class CastCheck(
 
         if (skillBag.Find(skill.Id) is { } bagSkill)
         {
-            if (CheckBagSkill(skill, bagSkill, caster) is { } refusal)
+            if (CheckBagSkill(skill, bagSkill) is { } refusal)
             {
                 return refusal;
             }
@@ -145,7 +146,7 @@ public class CastCheck(
         return checkCooldown?.Invoke(skill);
     }
 
-    private CastRefusal? CheckBagSkill(SkillEntry skill, BagSkill bagSkill, CharacterState caster)
+    private CastRefusal? CheckBagSkill(SkillEntry skill, BagSkill bagSkill)
     {
         if (!bagSkill.IsActive)
         {
@@ -163,7 +164,7 @@ public class CastCheck(
             return Refuse("skill-check.no-energy", skill);
         }
 
-        return bagSkill.ManaCost > caster.Mana ? Refuse("skill-check.no-mana", skill) : null;
+        return bagSkill.ManaCost > findPlayerCharacter().Mana ? Refuse("skill-check.no-mana", skill) : null;
     }
 
     private static CastRefusal Refuse(string key, SkillEntry skill)

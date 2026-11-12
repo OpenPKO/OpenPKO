@@ -39,6 +39,7 @@ namespace Top.Client.LegacyBridge.Play
                 HotbarSlots = reply.Shortcuts.Select(slot => new HotbarSlot((HotbarSlotType)slot.Type, slot.GridId))
                     .ToArray(),
                 SkillStates = SkillStateMapper.ToSkillStates(reply.ServerTime, reply.SkillStates),
+                ShipSkillStates = ToShipSkillStates(reply),
             };
         }
 
@@ -52,6 +53,19 @@ namespace Top.Client.LegacyBridge.Play
             }
 
             return cargo;
+        }
+
+        private static IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>> ToShipSkillStates(
+            EnterMapReply reply)
+        {
+            var states = new Dictionary<uint, IReadOnlyList<CharacterSkillState>>();
+
+            foreach (var ship in reply.Boats)
+            {
+                states[ship.Actor.WorldId] = SkillStateMapper.ToSkillStates(ship.ServerTime, ship.SkillStates);
+            }
+
+            return states;
         }
     }
 }

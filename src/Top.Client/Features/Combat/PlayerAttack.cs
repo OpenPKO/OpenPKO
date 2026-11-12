@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Godot;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -129,12 +130,12 @@ public partial class PlayerAttack : Node
     public bool CanAttack([NotNullWhen(true)] Character? character)
     {
         return character is { State.ControlType: CharacterControlType.Monster, IsDead: false }
-               && _predictedMotion?.Character is { IsShip: false, IsDead: false };
+               && _predictedMotion?.Character is { IsDead: false };
     }
 
     public bool CanTarget([NotNullWhen(true)] Character? character)
     {
-        return character != null && _predictedMotion?.Character is { IsShip: false, IsDead: false } caster
+        return character != null && _predictedMotion?.Character is { IsDead: false } caster
                                  && ArmedSkill.CanCastOn(caster.State, character.State);
     }
 
@@ -149,7 +150,7 @@ public partial class PlayerAttack : Node
         var skill = ArmedSkill.Skill!;
         var caster = _predictedMotion!.Character.State;
 
-        return Report(_castCheck.CheckFireClick(skill, caster)
+        return Report(_castCheck.CheckFireClick(skill)
                       ?? (target != null ? CastCheck.CheckTarget(skill, caster, target.State) : null));
     }
 
@@ -182,7 +183,7 @@ public partial class PlayerAttack : Node
 
     public void UseSkill(int skillId)
     {
-        if (_predictedMotion?.Character is not { IsShip: false, IsDead: false } caster
+        if (_predictedMotion?.Character is not { IsDead: false } caster
             || !_skillTable.TryGetById(skillId, out var skill) || skill.Type == SkillType.Passive)
         {
             return;
@@ -196,7 +197,7 @@ public partial class PlayerAttack : Node
             return;
         }
 
-        if (!Report(_castCheck.CheckArmPress(skill, caster.State)))
+        if (!Report(_castCheck.CheckArmPress(skill)))
         {
             return;
         }
@@ -219,7 +220,6 @@ public partial class PlayerAttack : Node
             return;
         }
 
-        // TODO: ship combat casts the ship skill of a skill item on a ship.
         UseSkill(skillId);
     }
 
@@ -247,7 +247,7 @@ public partial class PlayerAttack : Node
 
     public void Cast(SkillEntry skill, Vector2 groundPoint, bool repeats = false)
     {
-        if (_predictedMotion?.Character is not { IsShip: false, IsDead: false } caster)
+        if (_predictedMotion?.Character is not { IsDead: false } caster)
         {
             return;
         }
@@ -388,13 +388,25 @@ public partial class PlayerAttack : Node
         Log.Info($"{(isCast ? "cast" : "attack")} on {target.State.Name} ({target.State.WorldId}) with skill "
                  + $"{skill.Id}");
 
-        if (ArmedSkill.FindCastKind(skill) == CastKind.CasterPosition)
+        SendAttack(predictedMotion, target, skill, groundPoint);
+    }
+
+    private void SendAttack(PredictedMotion predictedMotion, Character target, SkillEntry skill, Vector2? groundPoint)
+    {
+        var castKind = ArmedSkill.FindCastKind(skill);
+
+        if (castKind == CastKind.CasterPosition)
         {
             predictedMotion.CastAtServerPosition(skill.Id);
         }
         else if (groundPoint is { } point)
         {
             predictedMotion.MoveToAttack(point, skill.Id, MeasureRange(null, skill));
+        }
+        else if (castKind == CastKind.Ground)
+        {
+            predictedMotion.MoveToAttack(target.Motion.RemainingPoints.LastOrDefault(target.Motion.MapPosition),
+                skill.Id, MeasureRange(null, skill));
         }
         else
         {
@@ -425,12 +437,12 @@ public partial class PlayerAttack : Node
 
     private bool CanRepeatCast(SkillEntry skill, Character target)
     {
-        if (_predictedMotion is not { Character: { IsShip: false, IsDead: false } caster } predictedMotion)
+        if (_predictedMotion is not { Character: { IsDead: false } caster } predictedMotion)
         {
             return false;
         }
 
-        if (!Report(_castCheck.CheckFireRestriction(skill)) || _castCheck.CheckFireClick(skill, caster.State) != null)
+        if (!Report(_castCheck.CheckFireRestriction(skill)) || _castCheck.CheckFireClick(skill) != null)
         {
             return false;
         }
@@ -494,7 +506,7 @@ public partial class PlayerAttack : Node
         _isSendDue = false;
         _sendGuard.CountSend(now);
 
-        predictedMotion.MoveToAttack(target, skill.Id, MeasureRange(target, skill));
+        SendAttack(predictedMotion, target, skill, null);
 
         return true;
     }
@@ -516,10 +528,13 @@ public partial class PlayerAttack : Node
         predictedMotion.Character.Attack.ChangeFight(cast.FightId,
             cast.TargetPosition is { } targetPosition ? new Vector2(targetPosition.X, targetPosition.Y) : null);
 
-        if (cast.FightState == FightStates.None)
+        if (cast.FightState == FightStates.None || cast.FightState.HasFlag(FightStates.Stop))
         {
             _sendGuard?.CountFight();
+        }
 
+        if (cast.FightState == FightStates.None)
+        {
             return;
         }
 

@@ -132,9 +132,10 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 ### Gaps
 
 - Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam, AttributeType, and of each
-  ship the attribute type, the cargo kitbag, the server time and the skill states.
-- ServerTime and SkillStates go to `MapEnteredEvent.SkillStates`, the state list of the player character (see
-  [skill-states.md](skill-states.md)).
+  ship the attribute type and the cargo kitbag.
+- ServerTime and SkillStates go to `MapEnteredEvent.SkillStates`, the state list of the player character. The
+  server time and the skill states of each ship go to `MapEnteredEvent.ShipSkillStates`, by ship world id (see
+  [skill-states.md](skill-states.md#the-full-state-list)).
 - Imps is the second amount of the original inventory form (`UIEquipForm.cpp:1626-1633`), which the design calls
   crystal. The inventory shows gold only for now. The original also updates the count from `CMD_MC_UPDATEIMP` 611
   (sent at `Character.cpp:7613` and `CharTrade.cpp:2117, 2122`; read at `NetIF.cpp:139`) and from the item-mall buy

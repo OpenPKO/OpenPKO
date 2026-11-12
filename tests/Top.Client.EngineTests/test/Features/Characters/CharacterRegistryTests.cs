@@ -988,6 +988,28 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
+    public async Task A_dead_monster_with_a_fade_out_shows_its_body_until_the_fade_ends()
+    {
+        var registry = await CreateRegistry();
+        var player = CreatePlayerState(LanceTypeId);
+        var monster = await AddShown(registry, CreatePlayerState(WeirdMonsterTypeId, StrangerWorldId), player);
+        var deadline = Stopwatch.GetTimestamp() + (long)(BodySecondsLimit * Stopwatch.Frequency);
+
+        monster.Die();
+        await WaitForFrames(HoldFrames);
+
+        AssertThat(monster.IsBodyShown).IsTrue();
+
+        while (monster.IsBodyShown && Stopwatch.GetTimestamp() < deadline)
+        {
+            await WaitForFrames(1);
+        }
+
+        AssertThat(monster.IsBodyShown).IsFalse();
+        AssertThat(monster.IsInsideTree()).IsTrue();
+    }
+
+    [TestCase]
     public async Task An_arc_carries_the_dead_character_to_its_end()
     {
         var registry = await CreateRegistry();

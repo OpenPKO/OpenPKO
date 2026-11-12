@@ -34,39 +34,39 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 34 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 41 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 36 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 47 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **85** | **51** |
+| **All** | **383** | **386** | **93** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
 | Feature group | Opcodes | Implemented | No sender or handler |
 |---|---|---|---|
 | [Session](#session) | 35 | 21 | 2 |
-| [Map and view](#map-and-view) | 14 | 6 | 2 |
+| [Map and view](#map-and-view) | 14 | 8 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
-| [Combat](#combat) | 4 | 0 | 0 |
-| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 3 | 2 |
+| [Combat](#combat) | 4 | 2 | 0 |
+| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 4 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
 | [NPC trade](#npc-trade) | 14 | 3 | 3 |
 | [Player trade](#player-trade) | 17 | 0 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
-| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 16 | 5 |
-| [Ship](#ship) | 18 | 10 | 3 |
+| [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 17 | 5 |
+| [Ship](#ship) | 18 | 11 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
-| [Team and volunteer list](#team-and-volunteer-list) | 25 | 0 | 2 |
+| [Team and volunteer list](#team-and-volunteer-list) | 25 | 10 | 2 |
 | [Guild](#guild) | 28 | 0 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
 | [Master and apprentice](#master-and-apprentice) | 14 | 0 | 4 |
 | [GM mail](#gm-mail) | 5 | 0 | 0 |
 | [GM tools](#gm-tools) | 7 | 0 | 4 |
-| [Other](#other) | 29 | 0 | 6 |
+| [Other](#other) | 29 | 4 | 6 |
 
 ## Findings
 
@@ -137,8 +137,8 @@ of `prototype/godot`.
 | 506 | `CMD_MC_ITEMBEGINSEE` | S→C game | An item on the ground comes into view. | sent: `Item.cpp:51` | reads: `NetIF.cpp:75` | [yes](view.md#itembeginsee-506) |
 | 507 | `CMD_MC_ITEMENDSEE` | S→C game | An item on the ground goes out of view. | sent: `Item.cpp:72` | reads: `NetIF.cpp:76` | [yes](view.md#itemendsee-507) |
 | 516 | `CMD_MC_ENTERMAP` | S→C game | Enter a map with the full state of the own character. | sent: `CharacterCmd.cpp:36`, `GameAppNet.cpp:514` | reads: `NetIF.cpp:57` | [yes](view.md#entermap-516) |
-| 522 | `CMD_MC_ASTATEBEGINSEE` | S→C game | An area state (map region effect) comes into view. | sent: `MgrUnitEx.h:313`, `StateCell.cpp:366` | reads: `NetIF.cpp:190` | no |
-| 523 | `CMD_MC_ASTATEENDSEE` | S→C game | An area state goes out of view. | sent: `MgrUnitEx.h:334`, `StateCell.cpp:387` | reads: `NetIF.cpp:191` | no |
+| 522 | `CMD_MC_ASTATEBEGINSEE` | S→C game | An area state (map region effect) comes into view. | sent: `SubMap.cpp:1216`, `StateCell.cpp:366` | reads: `NetIF.cpp:190` | [yes](skill-states.md#area-states-astatebeginsee-522-and-astateendsee-523) |
+| 523 | `CMD_MC_ASTATEENDSEE` | S→C game | An area state goes out of view. | sent: `StateCell.cpp:387` | reads: `NetIF.cpp:191` | [yes](skill-states.md#area-states-astatebeginsee-522-and-astateendsee-523) |
 | 538 | `CMD_MC_MAP_MASK` | S→C game | Explored-area mask of a map. | sent: `CharacterPrl.cpp:859` | reads: `NetIF.cpp:201` | no |
 | 541 | `CMD_MC_EVENT_INFO` | S→C game | Event data of an entity in view. | sent: `Entity.cpp:757` | reads: `NetIF.cpp:206` | no |
 | 850 | `CMD_MC_ENTITY_BEGINESEE` | S→C unknown | A map event entity comes into view. | no sender found | does not read | no |

@@ -42,6 +42,8 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.CharacterEndSee, CharacterEndSeeDecoder.Decode);
             AddDecoder(Opcode.ItemBeginSee, ItemBeginSeeDecoder.Decode);
             AddDecoder(Opcode.ItemEndSee, ItemEndSeeDecoder.Decode);
+            AddDecoder(Opcode.AreaStateBeginSee, AreaStateDecoder.DecodeCellStates);
+            AddDecoder(Opcode.AreaStateEndSee, AreaStateDecoder.DecodeCellOutOfSight);
             AddDecoder(Opcode.NotiAction, ActionNoticeDecoder.Decode);
             AddDecoder(Opcode.AttributeSync, AttributeSyncDecoder.Decode);
             AddEncoder<MoveCommand>(Opcode.BeginAction, (command, packet) =>

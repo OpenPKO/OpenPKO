@@ -46,5 +46,8 @@ namespace Top.Client.Messages.Play.Events
         public IReadOnlyList<HotbarSlot> HotbarSlots { get; init; } = [];
 
         public IReadOnlyList<CharacterSkillState> SkillStates { get; init; } = [];
+
+        public IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>> ShipSkillStates { get; init; } =
+            new Dictionary<uint, IReadOnlyList<CharacterSkillState>>();
     }
 }

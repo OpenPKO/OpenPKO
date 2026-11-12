@@ -258,6 +258,28 @@ public class WorldSceneTests
 
     private const int Ring1Cell = 3;
 
+    private const int CannonShotSkillId = 27;
+
+    private const int CannonShotAction = 7;
+
+    private const float CannonShotDistance = 10f;
+
+    private const float CannonShotCooldown = 1f;
+
+    private const float ShortSkillTime = 0.001f;
+
+    private const double NormalCannonPoseSeconds = 0.1;
+
+    private const float SlowTurnRate = 1f;
+
+    private const float HalfTurn = 180f;
+
+    private const uint WreckId = 35;
+
+    private const int WreckHandle = 11;
+
+    private const float ClickGroundTolerance = 2f;
+
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
     private static readonly System.Numerics.Vector2 LandPosition = new System.Numerics.Vector2(2100f, 2600f);
@@ -963,6 +985,24 @@ public class WorldSceneTests
         await WaitForFrames(1);
 
         AssertThat(ListStateIds(world.Player)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Map_entry_on_a_ship_shows_the_state_icons_of_the_ship_over_the_hotbar()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId,
+            shipSkillStates: new Dictionary<uint, IReadOnlyList<CharacterSkillState>>
+            {
+                [StartShipId] = [new CharacterSkillState(TempestBoostStateId, 1, TimeSpan.FromSeconds(30))],
+                [MissingCharacterId] = [new CharacterSkillState(CrippleStateId, 1)],
+            }));
+        var helpful = world.Hud.HelpfulStateIcons;
+
+        await WaitUntil(() => AreIconsShown(helpful, 1));
+
+        AssertThat(ListIconStateIds(helpful)).ContainsExactly(TempestBoostStateId);
+        AssertThat(world.Hud.HarmfulStateIcons.Icons).IsEmpty();
+        AssertThat(ListStateIds(world.CharacterRegistry.Find(StartShipId)!)).ContainsExactly(TempestBoostStateId);
     }
 
     [TestCase]
@@ -2782,6 +2822,314 @@ public class WorldSceneTests
         AssertThat(_connection.Sent.OfType<UseBagItemCommand>()).IsEmpty();
     }
 
+    [TestCase]
+    public async Task Boarding_greys_the_land_skills_a_press_shows_149_and_the_cannon_shot_is_the_default_skill()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots(
+            [BagSkillAt(BareHandSkillId, 1), BagSkillAt(BreakArmorSkillId, 1)],
+            new Dictionary<int, HotbarSlot> { [0] = new HotbarSlot(HotbarSlotType.FightSkill, BreakArmorSkillId) }));
+
+        await Board(world);
+
+        var slot = world.Hud.HotbarView.MainSlots[0];
+
+        await WaitUntil(() => slot.Icon.Texture != null);
+
+        AssertThat(world.PlayerAttack.DefaultSkillId).IsEqual(CannonShotSkillId);
+        AssertThat(slot.Icon.SelfModulate).IsEqual(TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.ItemCellIconDisabled));
+
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Break Armor] cannot be casted");
+
+        ToggleSkillWindow(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(RowOf(world, BreakArmorSkillId).NameLabel.ThemeTypeVariation).IsEqual(SkillRowStyle.DisabledName);
+        AssertThat(world.Hud.SkillWindow.Rows.GetChildren().OfType<SkillRow>().Where(row => row.Visible)
+            .Select(row => row.Skill.Id)).NotContains(CannonShotSkillId);
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, BareHandSkillId,
+        [
+            BagSkillAt(BareHandSkillId, 1), BagSkillAt(BreakArmorSkillId, 1),
+            BagSkillAt(CannonShotSkillId, 1) with { IsActive = false },
+        ]));
+
+        AssertThat(world.PlayerAttack.DefaultSkillId).IsEqual(BareHandSkillId);
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_far_sea_monster_sails_into_cannon_range_and_fires_the_cannon_shot_at_the_sail_end()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+        var monsterPosition = StartPosition - new System.Numerics.Vector2(16f, 0f);
+        var monster = AddMonster(world, BanditId, BanditHandle, "Sea Monster", monsterPosition);
+        var movesAtSwing = new List<bool>();
+
+        await WaitUntil(() => monster.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ship.AnimationEvent += (action, name) =>
+        {
+            if (action == CannonShotAction && name == AnimationEvent.Begin)
+            {
+                movesAtSwing.Add(ship.Motion.IsMoving);
+            }
+        };
+
+        ClickMouse(world, PointAt(world, monster), isPressed: true);
+        ClickMouse(world, PointAt(world, monster), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(cast.WorldId).IsEqual(StartShipId);
+        AssertThat(cast.SkillId).IsEqual(CannonShotSkillId);
+        AssertThat(cast.GroundPoint).IsEqual(monsterPosition);
+        AssertThat(cast.Path[0]).IsEqual(StartPosition);
+        AssertThat(System.Numerics.Vector2.Distance(cast.Path[^1], monsterPosition)).IsLess(PathCellSize);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(ship.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => movesAtSwing.Count > 0);
+
+        var range = ship.Entry.Size.Radius + CannonShotDistance;
+        var stopDistance = ship.Motion.MapPosition.DistanceTo(new Vector2(monsterPosition.X, monsterPosition.Y));
+
+        AssertThat(movesAtSwing).ContainsExactly(false);
+        AssertThat(stopDistance).IsLess(range);
+        AssertThat(stopDistance).IsGreater(range - ServerStepLength);
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task A_ship_fires_the_cannon_shot_again_after_each_shot_that_the_server_ends_with_a_stop()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await Board(world);
+
+        var monsterPosition = StartPosition + new System.Numerics.Vector2(5f, 0f);
+        var monster = AddMonster(world, BanditId, BanditHandle, "Sea Monster", monsterPosition);
+
+        await WaitUntil(() => monster.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ClickMouse(world, PointAt(world, monster), isPressed: true);
+        ClickMouse(world, PointAt(world, monster), isPressed: false);
+
+        for (var shot = 1; shot <= world.PlayerAttack.MaximumSendsWithoutFight + 1; shot++)
+        {
+            var sends = _connection.Sent.OfType<CastSkillOnGroundCommand>().Count();
+
+            _connection.Publish(new CharacterCastEvent(StartShipId, shot, CannonShotSkillId, TimeSpan.Zero, null,
+                monsterPosition, FightStates.Stop, new ChangedAttributes(), []));
+
+            await WaitUntil(() => _connection.Sent.OfType<CastSkillOnGroundCommand>().Count() > sends);
+        }
+
+        var lastSend = _connection.Sent.OfType<CastSkillOnGroundCommand>().Last();
+
+        AssertThat(lastSend.GroundPoint).IsEqual(monsterPosition);
+        AssertThat(world.PlayerAttack.Target).IsSame(monster);
+    }
+
+    [TestCase]
+    public async Task A_ship_plays_the_cannon_pose_for_each_shot_and_shows_its_damage_after_the_pose_begins()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+        var monsterPosition = StartPosition + new System.Numerics.Vector2(5f, 0f);
+        var monster = AddMonster(world, BanditId, BanditHandle, "Sea Monster", monsterPosition);
+        var swings = 0;
+
+        await WaitUntil(() => monster.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ship.AnimationEvent += (action, name) =>
+        {
+            if (action == CannonShotAction && name == AnimationEvent.Begin)
+            {
+                swings++;
+            }
+        };
+
+        ClickMouse(world, PointAt(world, monster), isPressed: true);
+        ClickMouse(world, PointAt(world, monster), isPressed: false);
+
+        for (var shot = 1; shot <= 3; shot++)
+        {
+            var health = monster.State.Health - shot;
+
+            _connection.Publish(new CharacterCastEvent(StartShipId, shot, CannonShotSkillId, TimeSpan.Zero, null,
+                monsterPosition, FightStates.None, new ChangedAttributes(), []));
+            _connection.Publish(new CharacterHitEvent(BanditId, StartShipId, CannonShotSkillId,
+                new HitResult(IsDead: false, new ChangedAttributes { Health = health }), null, isCritical: false,
+                isMissed: false, knockBackPosition: null) { FightId = shot });
+
+            await WaitUntil(() => monster.State.Health == health);
+
+            AssertThat(swings).IsEqual(shot);
+
+            _connection.Publish(new CharacterCastEvent(StartShipId, shot, CannonShotSkillId, TimeSpan.Zero, null,
+                monsterPosition, FightStates.Stop, new ChangedAttributes(), []));
+        }
+    }
+
+    [TestCase]
+    public async Task A_click_from_a_ship_on_a_wreck_or_on_another_ship_sails_to_it_and_fires_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+        var wreckPosition = StartPosition - new System.Numerics.Vector2(6f, 0f);
+        var otherShipPosition = StartPosition - new System.Numerics.Vector2(14f, 0f);
+
+        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        {
+            WorldId = WreckId, ControlType = CharacterControlType.MonsterDeadShip, Name = "Wreck",
+            Position = wreckPosition, Handle = WreckHandle, OwnerId = 0, ShipLook = null,
+        }, SeeType.New, null));
+        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, OwnerName = StrangerName,
+            Position = otherShipPosition,
+        }, SeeType.New, null));
+
+        var wreck = world.CharacterRegistry.Find(WreckId)!;
+        var otherShip = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => wreck.IsBodyShown && otherShip.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        foreach (var target in new[] { wreck, otherShip })
+        {
+            var bodyPoint = PointAt(world, target);
+
+            await MoveMouse(world, bodyPoint);
+            world.PlayerController._Process(0);
+
+            AssertThat(world.PlayerController.HoveredCharacter).IsSame(target);
+            AssertThat(new GroundPicker(world.Map.Grid, world.WorldRoot)
+                .TryPick(world.Camera, bodyPoint, out var groundPoint)).IsTrue();
+
+            ClickMouse(world, bodyPoint, isPressed: true);
+            ClickMouse(world, bodyPoint, isPressed: false);
+
+            var move = _connection.Sent.OfType<MoveCommand>().Last();
+
+            AssertThat(move.WorldId).IsEqual(StartShipId);
+            AssertThat(new Vector2(move.Path[^1].X, move.Path[^1].Y).DistanceTo(groundPoint))
+                .IsLess(ClickGroundTolerance);
+            AssertThat(world.PlayerAttack.Target).IsNull();
+
+            _connection.Publish(new CharacterMovedEvent(StartShipId, move.Path, MoveStates.Arrive, null));
+        }
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(2);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_ship_fires_while_it_still_turns_and_plays_the_cannon_pose_at_the_normal_speed()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world, ShortSkillTime);
+        var monster = AddMonster(world, BanditId, BanditHandle, "Sea Monster",
+            StartPosition + new System.Numerics.Vector2(5f, 0f));
+        var poses = new List<PoseEvent>();
+        var turnsAtSwing = new List<bool>();
+
+        await WaitUntil(() => monster.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        ship.AnimationEvent += (action, name) =>
+        {
+            if (action != CannonShotAction)
+            {
+                return;
+            }
+
+            poses.Add(new PoseEvent(action, name, AnimationClock.Now));
+
+            if (name == AnimationEvent.Begin)
+            {
+                turnsAtSwing.Add(ship.Motion.IsTurning);
+            }
+        };
+
+        ship.Motion.TurnRate = SlowTurnRate;
+        ship.Motion.TurnTo(ship.Motion.Yaw + HalfTurn);
+        ClickMouse(world, PointAt(world, monster), isPressed: true);
+        ClickMouse(world, PointAt(world, monster), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>().Single().SkillId).IsEqual(CannonShotSkillId);
+
+        await WaitUntil(() => poses.Any(pose => pose.Name == AnimationEvent.End));
+
+        var begin = poses.First(pose => pose.Name == AnimationEvent.Begin);
+        var end = poses.First(pose => pose.Name == AnimationEvent.End);
+
+        AssertThat(turnsAtSwing.FirstOrDefault()).IsTrue();
+        AssertThat(end.Seconds - begin.Seconds).IsGreater(NormalCannonPoseSeconds);
+    }
+
+    [TestCase]
+    public async Task A_ship_skill_with_an_sp_cost_checks_the_sp_of_the_player_character_and_not_the_ship_fuel()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots(
+            [BagSkillAt(BareHandSkillId, 1), BagSkillAt(CannonShotSkillId, 1)],
+            new Dictionary<int, HotbarSlot> { [0] = new HotbarSlot(HotbarSlotType.FightSkill, CannonShotSkillId) }));
+
+        await Board(world, cannonShotManaCost: HealManaCost);
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = 0 }));
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = HealManaCost - 1 }));
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Cannon Shot]");
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = HealManaCost }));
+        PressKey(world, Key.F1);
+
+        var castPoint = PointAtGround(world, StartPosition + new System.Numerics.Vector2(5f, 0f));
+
+        ClickMouse(world, castPoint, isPressed: true);
+        ClickMouse(world, castPoint, isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(cast.WorldId).IsEqual(StartShipId);
+        AssertThat(cast.SkillId).IsEqual(CannonShotSkillId);
+    }
+
+    private async Task<Character> Board(WorldScene world, float cannonShotCooldown = CannonShotCooldown,
+        int cannonShotManaCost = 0)
+    {
+        var ship = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId).Ships[0];
+
+        _connection.Publish(new CharacterAppearedEvent(ship, SeeType.Switch, null));
+        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartShipId));
+        _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, CannonShotSkillId,
+        [
+            BagSkillAt(CannonShotSkillId, 1) with { Cooldown = cannonShotCooldown, ManaCost = cannonShotManaCost },
+            BagSkillAt(BareHandSkillId, 1) with { IsActive = false },
+            BagSkillAt(BreakArmorSkillId, 1) with { IsActive = false },
+        ]));
+
+        var shipCharacter = world.CharacterRegistry.Find(StartShipId)!;
+
+        await WaitUntil(() => shipCharacter.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return shipCharacter;
+    }
+
     private static void ToggleInventory(WorldScene world)
     {
         world.GetViewport().PushInput(new InputEventAction { Action = InventoryAction, Pressed = true });
@@ -3305,7 +3653,8 @@ public class WorldSceneTests
     }
 
     private static MapEnteredEvent Enter(string mapName, uint playerId, uint shipId, System.Numerics.Vector2 position,
-        uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null)
+        uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null,
+        IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
@@ -3318,6 +3667,7 @@ public class WorldSceneTests
             [ship], mainCharacterId)
         {
             SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, BareHandSkillId, skills ?? []),
+            ShipSkillStates = shipSkillStates ?? new Dictionary<uint, IReadOnlyList<CharacterSkillState>>(),
         };
     }
 

@@ -40,6 +40,8 @@ public partial class CharacterAttack : Node
 
     private bool _hasSwung;
 
+    private bool _isNextSwingDue;
+
     private SwingPhase _phase;
 
     private bool _isHitPlayed;
@@ -110,7 +112,8 @@ public partial class CharacterAttack : Node
         {
             End();
         }
-        else if (isSwingDue && _phase == SwingPhase.None && !_character.Motion.IsMoving && !isTurning)
+        else if (isSwingDue && (_phase == SwingPhase.None || (_isNextSwingDue && _phase == SwingPhase.Ended))
+                 && !_character.Motion.IsMoving && (_character.IsShip || !isTurning))
         {
             Swing(MeasureSkillTime());
         }
@@ -136,6 +139,7 @@ public partial class CharacterAttack : Node
             return;
         }
 
+        _isNextSwingDue |= FightId is { } fight && fight != fightId && !Skill!.Cast.Repeats;
         FightId = fightId;
         LastFightId = fightId;
         _attackPoint = attackPoint ?? _attackPoint;
@@ -199,6 +203,7 @@ public partial class CharacterAttack : Node
         _skillTime = null;
         _isServerEnded = false;
         _hasSwung = false;
+        _isNextSwingDue = false;
         _phase = SwingPhase.None;
         _nextActionIndex = 0;
         IsFinishing = false;
@@ -231,6 +236,7 @@ public partial class CharacterAttack : Node
 
         _phase = SwingPhase.Ended;
         _hasSwung = true;
+        _isNextSwingDue = false;
 
         if (isFirstSwing)
         {
@@ -246,8 +252,8 @@ public partial class CharacterAttack : Node
             : skill.Cast.PicksRandomAction ? actionIds[Random.Shared.Next(actionIds.Length)]
             : actionIds[_nextActionIndex++ % actionIds.Length];
 
-        _character.Swing(_action, skill.Cast.Repeats && actionIds.Length == 1 ? PlayMode.Loop : PlayMode.Once, time,
-            skill.Cast.Repeats ? 0f : NormalSpeed);
+        _character.Swing(_action, skill.Cast.Repeats && actionIds.Length == 1 ? PlayMode.Loop : PlayMode.Once,
+            _character.IsShip ? TimeSpan.Zero : time, skill.Cast.Repeats ? 0f : NormalSpeed);
     }
 
     private void FollowPose(int action, string name)
