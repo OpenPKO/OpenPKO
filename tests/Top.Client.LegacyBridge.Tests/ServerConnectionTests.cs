@@ -118,6 +118,8 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte GoldAttribute = 8;
         private const uint PinnedFairyWorldId = 4;
 
+        private const string PinnedSennaStateChangeHex = "B00028DC" + "02";
+
         private const string PinnedStealthSyncHex =
             "0000000F" + "02FC774B" + "01" + "2B" + "01" + "00000015" + "02FC73A7";
 
@@ -1624,6 +1626,42 @@ namespace Top.Client.LegacyBridge.Tests
             var character = TakeSingle<CharacterAppearedEvent>().Character;
             Assert.That(character.NpcType, Is.EqualTo(7));
             Assert.That(character.Side, Is.EqualTo(2));
+        }
+
+        [TestCase((byte)0, NpcQuestMark.None)]
+        [TestCase((byte)1, NpcQuestMark.New)]
+        [TestCase((byte)2, NpcQuestMark.Ready)]
+        [TestCase((byte)4, NpcQuestMark.InProgress)]
+        [TestCase((byte)8, NpcQuestMark.None)]
+        [TestCase((byte)3, NpcQuestMark.Ready)]
+        [TestCase((byte)6, NpcQuestMark.Ready)]
+        [TestCase((byte)5, NpcQuestMark.New)]
+        [TestCase((byte)12, NpcQuestMark.InProgress)]
+        [TestCase((byte)15, NpcQuestMark.Ready)]
+        public void An_appear_packet_reports_the_quest_mark_of_the_highest_npc_state_bit(byte npcState,
+            NpcQuestMark mark)
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(npcState: npcState).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.QuestMark, Is.EqualTo(mark));
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_gm_level()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(gmLevel: 99).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.GmLevel, Is.EqualTo(99));
         }
 
         [Test]
@@ -4109,6 +4147,39 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_pinned_npc_state_change_reports_the_ready_quest_mark_of_the_npc()
+        {
+            Subscribe<NpcQuestMarkChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NpcStateChange, Unhex(PinnedSennaStateChangeHex));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<NpcQuestMarkChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(2_952_800_476u));
+            Assert.That(changed.Mark, Is.EqualTo(NpcQuestMark.Ready));
+        }
+
+        [TestCase((byte)0, NpcQuestMark.None)]
+        [TestCase((byte)1, NpcQuestMark.New)]
+        [TestCase((byte)4, NpcQuestMark.InProgress)]
+        [TestCase((byte)8, NpcQuestMark.None)]
+        [TestCase((byte)5, NpcQuestMark.New)]
+        [TestCase((byte)7, NpcQuestMark.Ready)]
+        public void An_npc_state_change_reports_the_quest_mark_of_the_highest_state_bit(byte npcState,
+            NpcQuestMark mark)
+        {
+            Subscribe<NpcQuestMarkChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NpcStateChange,
+                Pack(packet => new NpcStateChange(42, npcState).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<NpcQuestMarkChangedEvent>().Mark, Is.EqualTo(mark));
+        }
+
+        [Test]
         public void A_trigger_action_of_another_kind_reports_nothing()
         {
             Subscribe<QuestProgressChangedEvent>();
@@ -4882,10 +4953,11 @@ namespace Top.Client.LegacyBridge.Tests
 
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
             CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0,
-            Face seat = null, LeanInfo lean = null, uint serverTime = 0, SkillState[] skillStates = null)
+            Face seat = null, LeanInfo lean = null, uint serverTime = 0, SkillState[] skillStates = null,
+            byte npcState = 0, byte gmLevel = 0)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
-            var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, 0, 67108867, 5, "Crab",
+            var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, gmLevel, 67108867, 5, "Crab",
                 string.Empty, 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(219220, 276700), 40, 90,
                 0, false, side, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
                 look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), 0,
@@ -4902,7 +4974,7 @@ namespace Top.Client.LegacyBridge.Tests
                 : lean != null ? CharacterBeginSee.PoseLean
                 : (short)0;
 
-            return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, 0), poseState, lean, seat, 0,
+            return new CharacterBeginSee(SeenNew, actor, new NpcShow(npcType, npcState), poseState, lean, seat, 0,
                 attributes, serverTime, skillStates ?? []);
         }
 

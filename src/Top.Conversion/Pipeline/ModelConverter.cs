@@ -45,7 +45,7 @@ namespace Top.Conversion.Pipeline
             _translucency = translucency ?? new TextureTranslucency();
         }
 
-        public ModelArtifact Convert(string modelPath, bool hasLitSubset = true)
+        public ModelArtifact Convert(string modelPath, bool hasLitSubset = true, bool isUnlit = false)
         {
             if (_memo.TryGet(modelPath, out var already))
             {
@@ -111,7 +111,7 @@ namespace Top.Conversion.Pipeline
                 (stage, cutoff) => _translucency.IsTranslucent(textureDir, stage, cutoff);
             var objects = isObject ? new[] { obj } : model.GeometryObjects;
             var file = isObject
-                ? BuildObject(obj, name, kind, hasLitSubset, uriPrefix, isTranslucent)
+                ? BuildObject(obj, name, kind, hasLitSubset, isUnlit, uriPrefix, isTranslucent)
                 : GltfExport.Model(name, model, uriPrefix, isTranslucent);
 
             var packaged = packaging.Write(file, objects, textureDir);
@@ -187,7 +187,7 @@ namespace Top.Conversion.Pipeline
             return artifact;
         }
 
-        private GltfFile BuildObject(GeometryObject obj, string name, string kind, bool hasLitSubset,
+        private GltfFile BuildObject(GeometryObject obj, string name, string kind, bool hasLitSubset, bool isUnlit,
             string uriPrefix, Func<TextureStage, float, bool> isTranslucent)
         {
             // The original loads an effect mesh as an item of no character, so no body type skeleton binds to it.
@@ -198,7 +198,7 @@ namespace Top.Conversion.Pipeline
             return skeleton != null
                 ? GltfExport.Object(name, obj, skeleton, uriPrefix, isTranslucent)
                 : GltfExport.Object(name, obj, uriPrefix, kind == ContentKind.Item && hasLitSubset ? 1 : null,
-                    isTranslucent);
+                    isTranslucent, isUnlit);
         }
 
         private BoneAnimation LoadSkeleton(string modelName)

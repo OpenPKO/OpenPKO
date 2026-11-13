@@ -144,8 +144,8 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
   [KITBAG](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30).
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
-- The mapper drops all attributes except the 11 it maps. It also drops these actor fields: GmLevel, Motto,
-  Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for ships BoatLook.PoseId, Body,
+- The mapper drops all attributes except the 11 it maps. GmLevel goes to `CharacterState.GmLevel`. It also drops
+  these actor fields: Motto, Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for ships BoatLook.PoseId, Body,
   Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`.
 - **Login at sea:** `WorldScene.PlaceLaunchedShip` makes the player's character from `Actor` and takes it out of the
   tree. Then it makes the ship in `Ships` that matches `MainCharacterId`, and the movement and the camera bind to the
@@ -205,7 +205,10 @@ The server sends it only to the character that the player controls (`Character.c
 ### Our handling
 
 `CharacterBeginSeeDecoder` (`Play/CharacterBeginSeeDecoder.cs`) returns
-`CharacterAppearedEvent(ToCharacterState(Actor, Attributes) with { NpcType = NpcShow.NpcType }, (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
+`CharacterAppearedEvent(ToCharacterState(Actor, Attributes) with { NpcType = NpcShow.NpcType, QuestMark = NpcQuestMarkMapper.ToQuestMark(NpcShow.NpcState) }, (SeeType)SeeType, SceneEventMapper.ToSceneEvent(Actor.Event))`.
+`NpcShow.NpcState` is the mission state of a talk NPC for the player who sees it (`CTalkNpc::MissionProc`,
+`Character.cpp:537-545`). The bits and their quest mark are in [quests.md](quests.md#npc-state-change-825). The
+head mark of the character shows the quest mark, or the GM mark when `Actor.GmLevel` is not 0.
 `Actor.Side` goes to `CharacterState.Side`. A seat block (poseState 2) sets `CharacterState.IsResting` when its pose
 is 16 (`RestPoseMapper.IsResting`) and replaces `CharacterState.Angle` with the seat angle. The server writes the
 seat only for a character in Rest (`Character.cpp:566-570`), and it keeps the seat pose only for pose 16
@@ -245,7 +248,7 @@ Server bytes of a switch BeginSee of a launched ship and of a docked player's ch
   other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
   (`NetProtocol.cpp:505-521`).
 - A sea login sends no BeginSee of the own ship. The client makes it from EnterMap.
-- Read and dropped (each has a TODO): NpcShow.NpcState (the mission state), AttributeType.
+- Read and dropped (each has a TODO): AttributeType.
 - ServerTime and SkillStates go to `CharacterAppearedEvent.SkillStates` (see [skill-states.md](skill-states.md)).
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
   event. A monster sends no Mana, MaxMana or Job, so the

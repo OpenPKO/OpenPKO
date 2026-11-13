@@ -19,7 +19,7 @@ public partial class AttackSign : Node3D
 
     [Export] public float AnimationSpeed { get; set; } = 2f;
 
-    [Export] public float NameplateClearance { get; set; } = 0.6f;
+    [Export] public float MarkOffset { get; set; } = 0.6f;
 
     [Export] public Node3D Crystal { get; set; } = null!;
 
@@ -71,7 +71,7 @@ public partial class AttackSign : Node3D
     private void Follow(Character monster)
     {
         GlobalPosition = monster.GlobalPosition;
-        Crystal.Position = Vector3.Up * (monster.Entry.Size.Height + NameplateClearance);
+        Crystal.Position = Vector3.Up * (monster.Entry.Size.Height + MarkOffset);
     }
 
     private async void LoadCrystal(ModelFactory modelFactory)

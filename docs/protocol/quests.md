@@ -7,10 +7,10 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 ## Summary
 
 - This file covers the quest page of the NPC dialog (301 with the mission sub-command 322, and 827), the quest log
-  (325, 326, 327 and 828 to 832) and the quest progress (826).
+  (325, 326, 327 and 828 to 832), the quest progress (826) and the quest mark of an NPC (825).
 - The client uses the term "quest" (`GLOSSARY.md`). The protocol layer keeps the legacy name "mission".
-- The readers and the writers are pinned on bytes built by hand from the C++ source and the Lua scripts. No capture
-  from the server pins them yet.
+- The readers and the writers are pinned on bytes built by hand from the C++ source and the Lua scripts. Only the
+  825 reader is pinned on a capture from the server.
 - The legacy client has no quest tracking panel. `QuestCard` is new port UI from the design canvas.
 - Not in scope, because they do nothing in the legacy game: 822 (`CMD_MC_MISSION`, the client handler is commented
   out, `NetProtocol.cpp:1589-1592`), 824 (`CMD_MC_MISSIONTALK`, no sender), `CS_MissionTalk` (no caller) and
@@ -330,3 +330,45 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - The other trigger kinds are dropped. They carry no objective.
 - Two quests that need the same item or monster both get the count. The server counts each trigger separately, so
   the counts can differ. The next 829 corrects them.
+
+---
+
+## NPC state change (825)
+
+**Types**
+
+- Reader: `NpcStateChange` (`Messages/Mission/NpcStateChange.cs`) through `NpcStateChangeDecoder`
+  (`src/Top.Client.LegacyBridge/Quests/NpcStateChangeDecoder.cs`).
+
+**Payload**
+
+- `u32` NPC world id, `u8` NPC state. Confirmed against `SC_NpcStateChange` (`PacketCmd_SC.cpp:1936-1942`) and pinned
+  on a capture from the test server.
+- The state is a bit mask (`RoleCommon.h:71-74`): 1 `ROLE_MIS_ACCEPT` (a quest to accept), 2 `ROLE_MIS_DELIVERY` (a
+  quest to turn in), 4 `ROLE_MIS_PENDING` (a quest in progress), 8 `ROLE_MIS_IGNORE` (a quest that the NPC does not
+  show). The same byte comes in `NpcShow.NpcState` of a [BeginSee](view.md#npcshow-leaninfo-face).
+
+**Server**
+
+- `CCharacter::ResetMissionState` (`Character.cpp:2165-2182`) is the only writer. It clears the mission state of the
+  NPC, runs the `NpcState` Lua function of the NPC again (`CTalkNpc::MissionProc`, `NPC.cpp:297-334`) and sends the
+  new state to the player only.
+- Lua calls it through `RefreshMissionState` (`MissionSdk.lua:2419-2424`):
+  - When the dialog of a talk NPC opens: the first page of a talk page request (`NpcSdk.lua:1369-1370`).
+  - After the player accepts a quest (`MissionSdk.lua:1436`) and after the player turns in a quest
+    (`MissionSdk.lua:1654`). A world quest sends nothing.
+  - From an NPC dialog function `RefreshMissionState` (`NpcSdk.lua:621-622`).
+
+**Client**
+
+- `NpcQuestMarkMapper` maps the bit mask to one `NpcQuestMark`, in this order: 2 to `Ready`, 1 to `New`, 4 to
+  `InProgress`, all else (0 and 8) to `None`. The original client picks the model in the same order
+  (`CCharacter::setNpcState`, `Character.cpp:2016-2056`).
+- `NpcStateChangeDecoder` returns `NpcQuestMarkChangedEvent`. `WorldScene.ChangeQuestMark` gives the mark to the
+  character with that world id (`Character.ChangeQuestMark`), and ignores an NPC that is not in view.
+- `HeadMark` shows the model of the mark over the nameplate: `sighyellow`, `sighgreen` or `sighgray`. A GM mark from
+  `CharacterState.GmLevel` (`gm`, or `hd` for GM levels 21 to 30) wins over the quest mark.
+
+**Gaps**
+
+- None known.

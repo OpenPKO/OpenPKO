@@ -23,7 +23,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
 | [npc-dialog.md](npc-dialog.md) | RequestTalk 301 with TalkPage 302 and FunctionItem 303, TalkPage 801, FunctionPage 802, CloseTalk 803 |
 | [npc-shop.md](npc-shop.md) | TradePage 805, RequestTrade 308 with TradeItem 309 (buy and sale) |
-| [quests.md](quests.md) | RequestTalk 301 with Mission 322, MissionPage 827, MissionLog 325/828, MissionLogInfo 326/829, MissionLogClear 327/831, MissionLogChange 830, MissionLogAdd 832, TriggerAction 826 |
+| [quests.md](quests.md) | RequestTalk 301 with Mission 322, MissionPage 827, MissionLog 325/828, MissionLogInfo 326/829, MissionLogClear 327/831, MissionLogChange 830, MissionLogAdd 832, TriggerAction 826, NpcStateChange 825 |
 | [rates.md](rates.md) | RequestDropRate 356/623, RequestExperienceRate 357/624 |
 | [opcodes.md](opcodes.md) | Inventory of all 383 opcodes: server status, original client status, our status, feature group |
 

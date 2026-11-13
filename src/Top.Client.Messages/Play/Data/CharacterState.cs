@@ -97,6 +97,10 @@ namespace Top.Client.Messages.Play.Data
 
         public int NpcType { get; init; }
 
+        public NpcQuestMark QuestMark { get; init; }
+
+        public int GmLevel { get; init; }
+
         public int Side { get; init; }
 
         public int Handle { get; init; }

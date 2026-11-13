@@ -84,6 +84,7 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.MissionLogRequest, 325)]
         [TestCase(Opcode.MissionLogInfoRequest, 326)]
         [TestCase(Opcode.MissionLogClearRequest, 327)]
+        [TestCase(Opcode.NpcStateChange, 825)]
         [TestCase(Opcode.TriggerAction, 826)]
         [TestCase(Opcode.MissionPage, 827)]
         [TestCase(Opcode.MissionLog, 828)]

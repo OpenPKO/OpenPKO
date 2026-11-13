@@ -332,6 +332,20 @@ _Avoid_: mission log, journal
 One thing that a quest needs: an item count, a kill count or a text.
 _Avoid_: need (only the legacy name)
 
+**Head mark**:
+The 3D model that turns over the nameplate of a character: a GM mark or a quest mark, never both. The GM mark wins.
+It shows whether the nameplate shows or not.
+_Avoid_: NPC state item, sign
+
+**Quest mark**:
+The head mark of an NPC that shows its quest state for the player: yellow when a quest is ready to turn in, green
+when a new quest is available, gray when a quest is in progress. Only the server changes it.
+_Avoid_: mission state, sigh
+
+**GM mark**:
+The head mark of a character with a GM level, also the own character. GM levels 21 to 30 show the event GM model
+(legacy `hd.lgo`). The other levels show the GM model.
+
 **Server notice**:
 A text that the server sends as it is, not localized: a system message (517) or a notice (860). The client shows it
 as a toast.

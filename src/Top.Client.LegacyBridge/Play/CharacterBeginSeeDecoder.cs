@@ -1,4 +1,5 @@
 using System;
+using Top.Client.LegacyBridge.Quests;
 using Top.Client.Messages;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -19,7 +20,8 @@ namespace Top.Client.LegacyBridge.Play
             var appeared = CharacterBeginSee.Read(packet);
             var character = CharacterStateMapper.ToCharacterState(appeared.Actor, appeared.Attributes) with
             {
-                NpcType = appeared.NpcShow.NpcType
+                NpcType = appeared.NpcShow.NpcType,
+                QuestMark = NpcQuestMarkMapper.ToQuestMark(appeared.NpcShow.NpcState),
             };
 
             return new CharacterAppearedEvent(

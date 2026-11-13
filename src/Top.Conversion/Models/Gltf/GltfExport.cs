@@ -70,9 +70,9 @@ namespace Top.Conversion.Models.Gltf
         }
 
         public static GltfFile Object(string name, GeometryObject obj, string textureUriPrefix = null,
-            int? litSubset = null, Func<TextureStage, float, bool> isTextureTranslucent = null)
+            int? litSubset = null, Func<TextureStage, float, bool> isTextureTranslucent = null, bool isUnlit = false)
         {
-            var builder = new ModelGltfBuilder(name, textureUriPrefix, litSubset, isTextureTranslucent);
+            var builder = new ModelGltfBuilder(name, textureUriPrefix, litSubset, isTextureTranslucent, isUnlit);
 
             builder.AddObject(obj);
 

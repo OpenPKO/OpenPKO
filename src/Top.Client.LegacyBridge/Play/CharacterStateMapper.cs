@@ -55,6 +55,7 @@ namespace Top.Client.LegacyBridge.Play
             {
                 Side = actor.Side,
                 Handle = actor.Handle,
+                GmLevel = actor.GmLevel,
                 AttackTime = values.AttackTime ?? TimeSpan.Zero,
                 SkillPoints = values.SkillPoints ?? 0,
                 LifeSkillPoints = values.LifeSkillPoints ?? 0,

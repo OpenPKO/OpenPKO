@@ -336,6 +336,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<QuestLogRemovedEvent>(RemoveQuest));
         _subscriptions.Add(_connection.Subscribe<QuestDetailsShownEvent>(ShowQuestDetails));
         _subscriptions.Add(_connection.Subscribe<QuestProgressChangedEvent>(ChangeQuestProgress));
+        _subscriptions.Add(_connection.Subscribe<NpcQuestMarkChangedEvent>(ChangeQuestMark));
 
         _floatingOrigin = new FloatingOrigin(WorldRoot);
 
@@ -2317,6 +2318,16 @@ public partial class WorldScene : Node
     {
         _connection.Send(_questLog.Add(added));
         RefreshQuestLog();
+    }
+
+    private void ChangeQuestMark(NpcQuestMarkChangedEvent changed)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        _characterRegistry.Find(changed.WorldId)?.ChangeQuestMark(changed.Mark);
     }
 
     private void ChangeQuestState(QuestLogStateChangedEvent changed)

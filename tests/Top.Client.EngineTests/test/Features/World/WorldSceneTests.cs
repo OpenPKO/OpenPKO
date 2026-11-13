@@ -32,6 +32,7 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Quests.Events;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
@@ -1678,6 +1679,69 @@ public class WorldSceneTests
 
         AssertThat(world.Player.IsDead).IsFalse();
         AssertThat(world.Player.State.Health).IsEqual(health);
+    }
+
+    [TestCase]
+    public async Task An_npc_head_mark_shows_the_quest_mark_model_and_changes_with_the_npc_state()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            ControlType = CharacterControlType.Npc, QuestMark = NpcQuestMark.New,
+        }, SeeType.New, null));
+        var npc = world.CharacterRegistry.Find(StrangerId)!;
+        var mark = npc.HeadMark;
+
+        await WaitUntil(() => mark.GetChildCount() == 1);
+
+        AssertThat(mark.ModelPath).IsEqual("models/item/sighgreen.glb");
+        AssertThat(mark.GetParent()).IsSame(npc);
+        AssertThat(mark.Position.Y).IsEqualApprox(npc.Entry.Size.Height + 0.6f, 0.001f);
+
+        _connection.Publish(new NpcQuestMarkChangedEvent(StrangerId, NpcQuestMark.Ready));
+        _connection.Publish(new NpcQuestMarkChangedEvent(MissingCharacterId, NpcQuestMark.New));
+
+        AssertThat(mark.ModelPath).IsEqual("models/item/sighyellow.glb");
+        await WaitUntil(() => mark.GetChildCount() == 1 && !mark.GetChild(0).IsQueuedForDeletion());
+
+        _connection.Publish(new NpcQuestMarkChangedEvent(StrangerId, NpcQuestMark.None));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(mark.ModelPath).IsNull();
+        AssertThat(mark.GetChildCount()).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_head_mark_keeps_its_upright_turn_when_the_character_turns()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            ControlType = CharacterControlType.Npc, QuestMark = NpcQuestMark.InProgress, Angle = 90,
+        }, SeeType.New, null));
+        var npc = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => npc.HeadMark.GetChildCount() == 1);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(npc.HeadMark.ModelPath).IsEqual("models/item/sighgray.glb");
+        AssertThat(npc.HeadMark.GlobalBasis.IsEqualApprox(Basis.Identity)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_own_gm_character_shows_the_gm_mark_over_its_quest_mark()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            gmLevel: 99));
+        var player = world.Player!;
+
+        await WaitUntil(() => player.HeadMark.GetChildCount() == 1);
+
+        AssertThat(player.HeadMark.ModelPath).IsEqual("models/item/gm.glb");
+
+        player.ChangeQuestMark(NpcQuestMark.Ready);
+
+        AssertThat(player.HeadMark.ModelPath).IsEqual("models/item/gm.glb");
     }
 
     [TestCase]
@@ -3654,11 +3718,11 @@ public class WorldSceneTests
 
     private static MapEnteredEvent Enter(string mapName, uint playerId, uint shipId, System.Numerics.Vector2 position,
         uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null,
-        IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null)
+        IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null, int gmLevel = 0)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
-            PlayerName) { AttackTime = AttackTime };
+            PlayerName) { AttackTime = AttackTime, GmLevel = gmLevel };
         var ship = new CharacterState(shipId, CharacterControlType.Player, Ship01TypeId, ShipName, position, 0, 0, 0, 0,
             string.Empty, string.Empty, 0, 1, 2400, 2400, 900, 900, 0, 0, 0, 0, 0, 4.8f, null,
             new ShipLook(ShipId, BowPartId, 0), playerId, PlayerName);

@@ -113,6 +113,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort MissionLogRequest = RoleToGame + 25;
         public const ushort MissionLogInfoRequest = RoleToGame + 26;
         public const ushort MissionLogClearRequest = RoleToGame + 27;
+        public const ushort NpcStateChange = RoleToClient + 25;
         public const ushort TriggerAction = RoleToClient + 26;
         public const ushort MissionPage = RoleToClient + 27;
         public const ushort MissionLog = RoleToClient + 28;

@@ -33,12 +33,12 @@ namespace Top.Conversion.Models.Gltf
         private int _helperIndex;
 
         public ModelGltfBuilder(string name, string textureUriPrefix = null, int? litSubset = null,
-            Func<TextureStage, float, bool> isTextureTranslucent = null)
+            Func<TextureStage, float, bool> isTextureTranslucent = null, bool isUnlit = false)
         {
             _gltf = new GltfBuilder(name, Generator);
             _name = name;
             _meshes = new MeshWriter(_gltf,
-                new MaterialWriter(_gltf, name, textureUriPrefix, isTextureTranslucent), litSubset);
+                new MaterialWriter(_gltf, name, textureUriPrefix, isTextureTranslucent, isUnlit), litSubset);
             _skeletons = new SkeletonWriter(_gltf);
         }
 

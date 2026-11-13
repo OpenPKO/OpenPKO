@@ -338,7 +338,7 @@ of `prototype/godot`.
 | 822 | `CMD_MC_MISSION` | S→C game | NPC quest list page. | sent: `MisSdk/NpcSdk.lua:333` | reads: `NetIF.cpp:91` | no |
 | 823 | `CMD_MC_MISSIONLIST` | S→C unknown | Quest list. | no sender found | does not read | no |
 | 824 | `CMD_MC_MISSIONTALK` | S→C unknown | Quest dialogue. | no sender found | does not read | no |
-| 825 | `CMD_MC_NPCSTATECHG` | S→C game | Quest marker state of an NPC. | sent: `Character.cpp:2177` | reads: `NetIF.cpp:98` | no |
+| 825 | `CMD_MC_NPCSTATECHG` | S→C game | Quest marker state of an NPC. | sent: `Character.cpp:2177` | reads: `NetIF.cpp:98` | [yes](quests.md#npc-state-change-825) |
 | 826 | `CMD_MC_TRIGGER_ACTION` | S→C game | Quest trigger progress, for example a kill count. | sent: `Mission.cpp:661`, `Mission.cpp:808` | reads: `NetIF.cpp:103` | [yes](quests.md#trigger-action-826) |
 | 827 | `CMD_MC_MISPAGE` | S→C game | Quest page: text, needs and rewards. | sent: `MisSdk/MissionSdk.lua:1924`, `MisSdk/MissionSdk.lua:2062` | reads: `NetIF.cpp:92` | [yes](quests.md#quest-page-827) |
 | 828 | `CMD_MC_MISLOG` | S→C game | Quest log. | sent: `Mission.cpp:1625` | reads: `NetIF.cpp:93` | [yes](quests.md#quest-log-828) |

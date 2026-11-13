@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Top.Contracts.Assets.Models.Extras;
 using Top.Conversion.Gltf;
 using Top.Conversion.Pipeline;
 using Top.Legacy.Tables;
@@ -184,6 +186,42 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
             Assert.That(document.Nodes, Has.None.Matches<GltfNode>(node => node.Name.EndsWith("_lit")),
                 "the original loads it with AddSceneItem, which draws every subset");
+        }
+
+        [TestCase("sighyellow.lgo")]
+        [TestCase("sighgreen.lgo")]
+        [TestCase("sighgray.lgo")]
+        [TestCase("gm.lgo")]
+        [TestCase("hd.lgo")]
+        public void A_head_mark_model_converts_with_unlit_materials(string fileName)
+        {
+            _client.AddModel("item", "lgo/01010021.lgo", fileName);
+
+            var result = Converter().ConvertAll().Single(unit => unit.Name == fileName);
+
+            using var stream = File.OpenRead(result.Artifacts.Single().ModelPath);
+            var materials = GltfReader.Read(stream).Document.Materials;
+
+            Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(materials, Is.Not.Empty);
+            Assert.That(materials.Select(material =>
+                    MaterialExtras.TryRead((JObject)material.Extras, out var extras) && !extras.RenderState.Lit),
+                Is.All.True);
+        }
+
+        [Test]
+        public void The_attack_sign_crystal_keeps_the_lighting_of_its_source_materials()
+        {
+            _client.AddModel("item", "lgo/01010021.lgo", "targeta.lgo");
+
+            var result = Converter().ConvertAll().Single(unit => unit.Name == "targeta.lgo");
+
+            using var stream = File.OpenRead(result.Artifacts.Single().ModelPath);
+            var materials = GltfReader.Read(stream).Document.Materials;
+
+            Assert.That(materials.Select(material =>
+                    MaterialExtras.TryRead((JObject)material.Extras, out var extras) && extras.RenderState.Lit),
+                Is.EqualTo(new[] { true, false }));
         }
 
         [Test]

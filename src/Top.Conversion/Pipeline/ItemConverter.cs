@@ -47,7 +47,11 @@ namespace Top.Conversion.Pipeline
     {
         public const int Models = 4;
 
-        public static readonly IReadOnlyList<string> SystemModels = ["target.lgo", "targeta.lgo", "rot.lgo"];
+        public static readonly IReadOnlyList<string> HeadMarkModels =
+            ["sighyellow.lgo", "sighgreen.lgo", "sighgray.lgo", "gm.lgo", "hd.lgo"];
+
+        public static readonly IReadOnlyList<string> SystemModels =
+            ["target.lgo", "targeta.lgo", "rot.lgo", .. HeadMarkModels];
 
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;
@@ -95,7 +99,8 @@ namespace Top.Conversion.Pipeline
 
         private ItemResult ConvertSystemModel(string fileName)
         {
-            var artifact = _models.Convert(_settings.Source.Model(ContentKind.Item, fileName), hasLitSubset: false);
+            var artifact = _models.Convert(_settings.Source.Model(ContentKind.Item, fileName), hasLitSubset: false,
+                isUnlit: HeadMarkModels.Contains(fileName));
 
             return new ItemResult(0, fileName, artifact?.Outcome ?? ConversionOutcome.Failed, false, [],
                 artifact == null ? [] : [artifact]);

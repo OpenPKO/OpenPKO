@@ -138,6 +138,7 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.MissionLogClear, QuestLogClearDecoder.Decode);
             AddDecoder(Opcode.MissionLogAdd, QuestLogAddDecoder.Decode);
             AddDecoder(Opcode.TriggerAction, TriggerActionDecoder.Decode);
+            AddDecoder(Opcode.NpcStateChange, NpcStateChangeDecoder.Decode);
             AddDecoder(Opcode.SystemInfo, SystemInfoDecoder.Decode);
             AddDecoder(Opcode.ScreenNotice, ScreenNoticeDecoder.Decode);
         }

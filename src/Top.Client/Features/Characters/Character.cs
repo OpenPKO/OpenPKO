@@ -161,6 +161,8 @@ public partial class Character : Node3D, IFollowedObject
 
     public Nameplate Nameplate { get; private set; } = null!;
 
+    public HeadMark HeadMark { get; private set; } = null!;
+
     public Node3D CameraTarget { get; } = new Node3D { Name = nameof(CameraTarget) };
 
     public float HeightOffset { get; set; }
@@ -234,6 +236,9 @@ public partial class Character : Node3D, IFollowedObject
         character.AddChild(character.CameraTarget);
         character.AddChild(SkillStateLook.Create(character));
         character.AddChild(SkillStateMotion.Create(character, modelFactory));
+
+        character.HeadMark = HeadMark.Create(character, modelFactory);
+        character.AddChild(character.HeadMark);
 
         character._body.Shown += character.ShowNameplate;
         character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
@@ -622,6 +627,11 @@ public partial class Character : Node3D, IFollowedObject
     public void ChangePlayer(CharacterState player)
     {
         _player = player;
+    }
+
+    public void ChangeQuestMark(NpcQuestMark mark)
+    {
+        State = State with { QuestMark = mark };
     }
 
     public void ChangeTeamLeader(uint teamLeaderId)
