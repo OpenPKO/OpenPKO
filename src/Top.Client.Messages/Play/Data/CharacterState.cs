@@ -103,6 +103,8 @@ namespace Top.Client.Messages.Play.Data
 
         public int Side { get; init; }
 
+        public PlayerKillingFlags PlayerKilling { get; init; }
+
         public int Handle { get; init; }
 
         public TimeSpan AttackTime { get; init; }

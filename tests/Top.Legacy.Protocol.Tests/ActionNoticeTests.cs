@@ -52,6 +52,8 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string LeanAction = "10";
 
+        private const string PkControlAction = "16";
+
         private const string LeanOnAWallFacingNorth = "00" + "0000001F" + "00000000" + "0000044C" + "000007D0" + "0000007D";
 
         private const string PinnedLaunchChangeHex = "00000014" + "00000005" + "11" + "B0003364";
@@ -383,6 +385,29 @@ namespace Top.Legacy.Protocol.Tests
         public void A_lean_action_writes_back_the_bytes_it_was_read_from(string body)
         {
             var bytes = Hex.Bytes(Header + LeanAction + body);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_pk_control_action_carries_the_player_killing_bits()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + PkControlAction + "02"));
+
+            var notice = (PkControlNotice)ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(4));
+            Assert.That(notice.PkControl, Is.EqualTo(2));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_pk_control_action_writes_back_the_bytes_it_was_read_from()
+        {
+            var bytes = Hex.Bytes(Header + PkControlAction + "05");
             var packet = new PacketWriter();
 
             ActionNotice.Read(new PacketReader(bytes)).Write(packet);

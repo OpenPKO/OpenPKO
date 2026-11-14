@@ -26,7 +26,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `wait-actor <name> [timeout]`      | wait until the actor is in sight. Ends at once when it is already in sight    |
 | `wait-event <EventName> [timeout]` | wait for a server event by its type name, such as `PartyInvitedEvent`         |
 | `sleep <seconds>`                  | wait a fixed time. `sleep 0` is permitted                                     |
-| `accept`, `decline`                | answer the open party invite                                                  |
+| `accept`, `decline`                | answer the newest open invite: a party invite or a fight invite               |
 | `invite <name>`                    | invite the character with that name to the party                              |
 | `leave`                            | leave the party. Fails when the character is in no party                      |
 | `kick <name>`                      | kick the party member with that name. Fails when another member leads         |
@@ -35,6 +35,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
 | `cast <skill id> <monster name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
+| `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
 | `stop-state <state id>`            | ask the server to remove the state from the own character (STOP_STATE). Does not wait |
@@ -51,7 +52,10 @@ Rules:
   - `move`, `teleport` and `use` wait for the reply to what they send. An event of the same type from before the
     step does not count. So after a step that causes the same event, wait for that event first: for example, put
     `wait-event BagChangedEvent` between a `&make` and a `use`.
-  - `accept` and `decline` use up their invite and all older invites.
+  - `accept` and `decline` answer the newest open invite, a party invite (`PartyInvitedEvent`) or a fight invite
+    (`FightInvitedEvent`). They use up that invite and all older invites of both kinds. A party invite ends when the
+    server cancels it. A fight invite stays open until a step answers it, a newer invite comes, or the client logs in
+    again.
 - Steps that do not wait
   - `invite` and `say` send and do not wait. The server tells about a refusal only with a system message, and the
     client does not decode system messages. To know the result, wait for an event: `PartyChangedEvent` when the other
@@ -78,6 +82,13 @@ Rules:
     SKILL_SRC with fight state `NoExpend` when the SP or the energy is too low.
   - `wait-hit` takes the first hit after the previous `wait-event` or `wait-hit`, as `wait-event` does. `attack` uses
     up the hit that kills, so after a one-hit kill `wait-hit` on that actor waits for its time limit.
+  - `fight` sends one fight ask with the world id and the handle of the player and does not check the ask. The server
+    checks the fight area, the 6 m distance, the Medal of Valor and the open invites. It tells a refusal only with a
+    server notice, for example "Please invite in designated range". Wait for `ServerNoticeReceivedEvent`.
+  - An ask that the server accepts gives a `FightInvitedEvent` to the inviter too. The server starts the fight only
+    when all players answer yes, the inviter included. The game client answers yes for the inviter by itself; the CLI
+    does not. After `fight`, run `wait-event FightInvitedEvent` and `accept`. Then `wait-event MapEnteredEvent`
+    waits for the map change to `teampk`.
   - A name is one word. A step cannot name an actor with a space in its name, such as `Forest Spirit`.
   - `&summon` in a town gives no monster. Teleport out of town first.
 - Skills

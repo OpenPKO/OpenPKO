@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 36 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 47 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 38 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 49 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **93** | **51** |
+| **All** | **383** | **386** | **97** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -48,7 +48,7 @@ of `prototype/godot`.
 | [Session](#session) | 35 | 21 | 2 |
 | [Map and view](#map-and-view) | 14 | 8 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
-| [Combat](#combat) | 4 | 2 | 0 |
+| [Combat](#combat) | 4 | 3 | 0 |
 | [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 4 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
@@ -60,7 +60,7 @@ of `prototype/godot`.
 | [Ship](#ship) | 18 | 11 | 3 |
 | [Chat](#chat) | 27 | 1 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
-| [Team and volunteer list](#team-and-volunteer-list) | 25 | 10 | 2 |
+| [Team and volunteer list](#team-and-volunteer-list) | 25 | 13 | 2 |
 | [Guild](#guild) | 28 | 0 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
 | [Master and apprentice](#master-and-apprentice) | 14 | 0 | 4 |
@@ -162,7 +162,7 @@ of `prototype/godot`.
 | 10 | `CMD_CM_DIE_RETURN` | C→S game | After death, choose to revive or return to the town. | handled: `CharacterPrl.cpp:317` | sends: `PacketCmd_CS.cpp:286` | [yes](respawn.md#diereturn-10) |
 | 94 | `CMD_CM_PK_CTRL` | C→S game | Turn PK mode on or off. | handled: `CharacterPrl.cpp:1882` | never sends | no |
 | 535 | `CMD_MC_QUERY_RELIVE` | S→C game | Ask the dead player to accept a revive. | sent: `Character.cpp:671` | reads: `NetIF.cpp:197` | [yes](respawn.md#queryrelive-535) |
-| 542 | `CMD_MC_SIDE_INFO` | S→C game | Side (faction) of a character in view. | sent: `Character.cpp:5496` | reads: `NetIF.cpp:207` | no |
+| 542 | `CMD_MC_SIDE_INFO` | S→C game | Side (faction) of a character in view. | sent: `Character.cpp:5496` | reads: `NetIF.cpp:207` | [yes](view.md#sideinfo-542) |
 
 ## Character: attributes, skills, look
 
@@ -419,8 +419,8 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 21 | `CMD_CM_TEAM_FIGHT_ASK` | C→S game | Challenge another team to a team fight. | handled: `CharacterPrl.cpp:880` | sends: `PacketCmd_CS.cpp:779` | no |
-| 22 | `CMD_CM_TEAM_FIGHT_ASR` | C→S game | Accept or refuse a team fight. | handled: `CharacterPrl.cpp:888` | sends: `PacketCmd_CS.cpp:789` | no |
+| 21 | `CMD_CM_TEAM_FIGHT_ASK` | C→S game | Challenge another team to a team fight. | handled: `CharacterPrl.cpp:880` | sends: `PacketCmd_CS.cpp:779` | [yes](party.md#team-fight-ask-21) |
+| 22 | `CMD_CM_TEAM_FIGHT_ASR` | C→S game | Accept or refuse a team fight. | handled: `CharacterPrl.cpp:888` | sends: `PacketCmd_CS.cpp:789` | [yes](party.md#team-fight-answer-22) |
 | 61 | `CMD_CM_VOLUNTER_LIST` | C→S game | Ask for one page of the volunteer (party search) list. | handled: `CharacterPrl.cpp:1287` | sends: `PacketCmd_CS.cpp:1035` | no |
 | 62 | `CMD_CM_VOLUNTER_ADD` | C→S game | Add self to the volunteer list. | handled: `CharacterPrl.cpp:1316` | sends: `PacketCmd_CS.cpp:1044` | no |
 | 63 | `CMD_CM_VOLUNTER_DEL` | C→S game | Remove self from the volunteer list. | handled: `CharacterPrl.cpp:1323` | sends: `PacketCmd_CS.cpp:1053` | no |
@@ -429,7 +429,7 @@ of `prototype/godot`.
 | 66 | `CMD_CM_VOLUNTER_ASR` | C→S game | Accept or refuse a volunteer invite. | handled: `CharacterPrl.cpp:1378` | sends: `PacketCmd_CS.cpp:1077` | no |
 | 519 | `CMD_MC_TEAM` | S→C game | HP, SP and look of a team member. | sent: `Player.cpp:420` | reads: `NetIF.cpp:185` | [yes](party.md#party-member-vitals-519) |
 | 524 | `CMD_MC_TLEADER_ID` | S→C game | Team leader id of a character. | sent: `Player.cpp:441` | reads: `NetIF.cpp:186` | [yes](party.md#party-leader-notice-524) |
-| 543 | `CMD_MC_TEAM_FIGHT_ASK` | S→C game | Another team challenges you to a team fight. | sent: `CharacterCmd.cpp:2384` | reads: `NetIF.cpp:209` | no |
+| 543 | `CMD_MC_TEAM_FIGHT_ASK` | S→C game | Another team challenges you to a team fight. | sent: `CharacterCmd.cpp:2384` | reads: `NetIF.cpp:209` | [yes](party.md#team-fight-ask-notice-543) |
 | 581 | `CMD_MC_VOLUNTER_LIST` | S→C game | One page of the volunteer list. | sent: `CharacterPrl.cpp:1301` | reads: `NetIF.cpp:243` | no |
 | 582 | `CMD_MC_VOLUNTER_STATE` | S→C game | Own volunteer state. | sent: `Character.cpp:6887` | reads: `NetIF.cpp:244` | no |
 | 583 | `CMD_MC_VOLUNTER_SEL` | S→C unknown | Result of a volunteer selection. | no sender found | does not read | no |

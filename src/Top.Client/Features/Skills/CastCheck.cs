@@ -50,6 +50,11 @@ public class CastCheck(
         return restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.skill-stopped"));
     }
 
+    public CastRefusal? CheckCooldown(SkillEntry skill)
+    {
+        return checkCooldown?.Invoke(skill);
+    }
+
     public static CastRefusal? CheckForm(SkillEntry skill, bool isOnShip)
     {
         if (skill.IsShipSkill == isOnShip)
@@ -73,7 +78,6 @@ public class CastCheck(
     public static CastRefusal? CheckTarget(SkillEntry skill, CharacterState caster, CharacterState target)
     {
         var isCaster = target.WorldId == caster.WorldId;
-        var isPartyMember = caster.TeamLeaderId > 0 && caster.TeamLeaderId == target.TeamLeaderId;
 
         if (skill.Target.Type == SkillTargetType.PlayerDead)
         {
@@ -92,7 +96,7 @@ public class CastCheck(
             case SkillTargetType.Self:
                 return isCaster ? null : Refuse("skill-check.self-only", skill);
             case SkillTargetType.Team:
-                return isCaster || isPartyMember ? null : Refuse("skill-check.party-only", skill);
+                return isCaster || IsPartyMember(caster, target) ? null : Refuse("skill-check.party-only", skill);
             // TODO: the life skill target checks of the original (messages 155-158 and 167).
             default:
                 if (target.ControlType is >= CharacterControlType.MonsterTree
@@ -111,12 +115,42 @@ public class CastCheck(
                 : null;
         }
 
-        if (isCaster)
+        return FindHarmfulRefusal(caster, target) is { } key ? Refuse(key, skill) : null;
+    }
+
+    public static bool IsPlayerKillingEnemy(CharacterState attacker, CharacterState target)
+    {
+        return target is { ControlType: CharacterControlType.Player, IsDead: false }
+               && FindHarmfulRefusal(attacker, target) == null;
+    }
+
+    private static bool IsPartyMember(CharacterState caster, CharacterState target)
+    {
+        return caster.TeamLeaderId > 0 && caster.TeamLeaderId == target.TeamLeaderId;
+    }
+
+    private static string? FindHarmfulRefusal(CharacterState caster, CharacterState target)
+    {
+        if (target.WorldId == caster.WorldId)
         {
-            return Refuse("skill-check.harmful-on-self", skill);
+            return "skill-check.harmful-on-self";
         }
 
-        return isPartyMember ? Refuse("skill-check.harmful-on-party", skill) : null;
+        if (IsPartyMember(caster, target) || (caster.Side != 0 && caster.Side == target.Side))
+        {
+            return "skill-check.harmful-on-party";
+        }
+
+        if (caster.PlayerKilling == PlayerKillingFlags.None)
+        {
+            return target.ControlType == CharacterControlType.Player ? "skill-check.harmful-on-player" : null;
+        }
+
+        var isGuildMate = caster.GuildId > 0 && caster.GuildId == target.GuildId;
+
+        return isGuildMate && (caster.PlayerKilling & PlayerKillingFlags.Guild) == 0
+            ? "skill-check.harmful-on-guild"
+            : null;
     }
 
     private CastRefusal? CheckSkill(SkillEntry skill, CastRefusal? restriction)
@@ -143,7 +177,7 @@ public class CastCheck(
             return Refuse("skill-check.inactive", skill);
         }
 
-        return checkCooldown?.Invoke(skill);
+        return CheckCooldown(skill);
     }
 
     private CastRefusal? CheckBagSkill(SkillEntry skill, BagSkill bagSkill)

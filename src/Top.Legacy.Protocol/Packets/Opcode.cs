@@ -39,6 +39,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort ItemEndSee = ToClient + 7;
         public const ushort AreaStateBeginSee = ToClient + 22;
         public const ushort AreaStateEndSee = ToClient + 23;
+        public const ushort SideInfo = ToClient + 42;
 
         public const ushort BeginAction = ToGame + 6;
         public const ushort EndAction = ToGame + 7;
@@ -92,6 +93,10 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort PartyRefuse = ToGroup + 3;
         public const ushort PartyLeave = ToGroup + 4;
         public const ushort PartyKick = ToGroup + 5;
+
+        public const ushort TeamFightAsk = ToGame + 21;
+        public const ushort TeamFightAnswer = ToGame + 22;
+        public const ushort TeamFightAskNotice = ToClient + 43;
 
         public const ushort RequestDropRate = RoleToGame + 56;
         public const ushort RequestDropRateReply = ToClient + 123;

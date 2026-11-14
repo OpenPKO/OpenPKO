@@ -265,6 +265,7 @@ public partial class Nameplate : Control
         {
             NameplateRelation.Team => NameplateStyle.TeamName,
             NameplateRelation.Npc => NameplateStyle.NpcName,
+            NameplateRelation.Enemy => NameplateStyle.EnemyName,
             NameplateRelation.Monster =>
                 NameplateStyle.FindLevelColorName(SelectLevelColor(_character.Level - _rule.Player.Level)),
             _ => null

@@ -17,6 +17,8 @@ public static class WindowStyle
 
     public static readonly StringName Footer = "WindowFooter";
 
+    public static readonly StringName Divider = "WindowDivider";
+
     public static readonly StringName Text = "WindowText";
 
     public static readonly StringName SecondaryText = "SecondaryWindowText";
@@ -45,6 +47,8 @@ public static class WindowStyle
 
     private static readonly StringName PanelContainerType = "PanelContainer";
 
+    private static readonly StringName PanelType = "Panel";
+
     private static readonly StringName LabelType = "Label";
 
     public static void Build(Theme theme, ThemeContext context)
@@ -62,6 +66,10 @@ public static class WindowStyle
 
         theme.SetTypeVariation(Footer, PanelContainerType);
         theme.SetStylebox("panel", Footer, CreateFooterStyleBox(context));
+
+        theme.SetTypeVariation(Divider, PanelType);
+        theme.SetStylebox("panel", Divider,
+            StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.WindowDivider), StyleBoxFactory.SquareCorner));
 
         theme.SetTypeVariation(Title, LabelType);
         theme.SetFont("font", Title, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));

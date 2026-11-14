@@ -54,12 +54,19 @@ namespace Top.Client.LegacyBridge.Play
                 actor.CommunityName)
             {
                 Side = actor.Side,
+                PlayerKilling = ToPlayerKilling(actor.PkControl),
                 Handle = actor.Handle,
                 GmLevel = actor.GmLevel,
                 AttackTime = values.AttackTime ?? TimeSpan.Zero,
                 SkillPoints = values.SkillPoints ?? 0,
                 LifeSkillPoints = values.LifeSkillPoints ?? 0,
             };
+        }
+
+        public static PlayerKillingFlags ToPlayerKilling(byte pkControl)
+        {
+            return (PlayerKillingFlags)pkControl
+                   & (PlayerKillingFlags.Own | PlayerKillingFlags.Map | PlayerKillingFlags.Guild);
         }
 
         public static CharacterLook? ToCharacterLook(LookInfo look)

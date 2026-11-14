@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Combat/PlayerMenu.cs" id="1_menu"]
+
+[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton")]
+visible = false
+top_level = true
+custom_minimum_size = Vector2(150, 0)
+theme_type_variation = &"DropdownMenu"
+script = ExtResource("1_menu")
+TargetNameLabel = NodePath("Rows/TargetName")
+DuelButton = NodePath("Rows/Duel")
+PartyFightButton = NodePath("Rows/PartyFight")
+PartyInviteButton = NodePath("Rows/PartyInvite")
+LeavePartyButton = NodePath("Rows/LeaveParty")
+KickButton = NodePath("Rows/Kick")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TargetName" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"PlayerMenuTargetName"
+
+[node name="DividerMargin" type="MarginContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="Divider" type="Panel" parent="Rows/DividerMargin"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="Duel" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Duel"
+metadata/text_key = "player-menu.duel"
+alignment = 0
+
+[node name="PartyFight" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Party fight"
+metadata/text_key = "player-menu.party-fight"
+alignment = 0
+
+[node name="PartyInvite" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Party invite"
+metadata/text_key = "player-menu.party-invite"
+alignment = 0
+
+[node name="LeaveParty" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Leave party"
+metadata/text_key = "player-menu.leave-party"
+alignment = 0
+
+[node name="Kick" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Kick"
+metadata/text_key = "player-menu.kick"
+alignment = 0

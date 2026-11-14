@@ -34,6 +34,10 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
     public IReadOnlyList<int> ModelIds => file.ModelIds;
     public IReadOnlyList<int> EffectIds => file.EffectIds;
 
+    public bool IsPlayerKillingOn { get; set; }
+
+    private ZoneRule FightRule => IsPlayerKillingOn ? ZoneRule.PlayerKilling : ZoneRule.Battle;
+
     public float HeightAt(float x, float y)
     {
         var tileX = (int)Math.Floor(x);
@@ -101,10 +105,9 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
         return (RegionAt(tileX, tileY) & NotFightRegion) != 0;
     }
 
-    // TODO: Return PlayerKilling outside a safe zone on a map where the server turns on PK (MapCanPK).
     public ZoneRule ZoneRuleAt(int tileX, int tileY)
     {
-        return (TileAt(tileX, tileY).Region & NotFightRegion) != 0 ? ZoneRule.Safe : ZoneRule.Battle;
+        return (TileAt(tileX, tileY).Region & NotFightRegion) != 0 ? ZoneRule.Safe : FightRule;
     }
 
     public ZoneRule? FindAreaRule(byte areaId)
@@ -112,7 +115,7 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
         return file.AreaRules[areaId] switch
         {
             AreaRule.Safe => ZoneRule.Safe,
-            AreaRule.Battle => ZoneRule.Battle,
+            AreaRule.Battle => FightRule,
             _ => null
         };
     }

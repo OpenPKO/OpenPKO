@@ -40,6 +40,7 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.EndPlayReply, EndPlayDecoder.Decode);
             AddDecoder(Opcode.CharacterBeginSee, CharacterBeginSeeDecoder.Decode);
             AddDecoder(Opcode.CharacterEndSee, CharacterEndSeeDecoder.Decode);
+            AddDecoder(Opcode.SideInfo, SideInfoDecoder.Decode);
             AddDecoder(Opcode.ItemBeginSee, ItemBeginSeeDecoder.Decode);
             AddDecoder(Opcode.ItemEndSee, ItemEndSeeDecoder.Decode);
             AddDecoder(Opcode.AreaStateBeginSee, AreaStateDecoder.DecodeCellStates);
@@ -116,6 +117,9 @@ namespace Top.Client.LegacyBridge
             AddEncoder<InviteToPartyCommand>(Opcode.PartyInviteRequest, InviteToPartyEncoder.Encode);
             AddEncoder<LeavePartyCommand>(Opcode.PartyLeave, LeavePartyEncoder.Encode);
             AddEncoder<KickPartyMemberCommand>(Opcode.PartyKick, KickPartyMemberEncoder.Encode);
+            AddEncoder<FightAskCommand>(Opcode.TeamFightAsk, FightAskEncoder.Encode);
+            AddDecoder(Opcode.TeamFightAskNotice, FightInviteDecoder.Decode);
+            AddEncoder<FightAnswerCommand>(Opcode.TeamFightAnswer, FightAnswerEncoder.Encode);
             AddEncoder<SayCommand>(Opcode.Say, SayEncoder.Encode);
             AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
             AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);

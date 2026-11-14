@@ -6,4 +6,4 @@
 custom_minimum_size = Vector2(26, 26)
 offset_right = 26.0
 offset_bottom = 26.0
-mouse_filter = 0
+mouse_filter = 1

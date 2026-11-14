@@ -43,6 +43,10 @@ public class CastCheckTests
 
     private const int AttackForbidden = 65;
 
+    private const int SideId = 2;
+
+    private const int GuildId = 7;
+
     private BagItem?[] _equipment = null!;
 
     private SkillBag _skillBag = null!;
@@ -364,7 +368,6 @@ public class CastCheckTests
     [TestCase(SkillTargetType.Team, true, CharacterControlType.Player, false, TeamLeaderId)]
     [TestCase(SkillTargetType.Enemy, false, CharacterControlType.Monster, false, 0u)]
     [TestCase(SkillTargetType.All, true, CharacterControlType.Player, false, 0u)]
-    [TestCase(SkillTargetType.All, false, CharacterControlType.Player, false, 0u)]
     public void A_right_target_passes_the_target_checks(SkillTargetType targetType, bool isHelpful,
         CharacterControlType controlType, bool isDead, uint teamLeaderId)
     {
@@ -372,6 +375,106 @@ public class CastCheckTests
         var target = Character(controlType, isDead) with { TeamLeaderId = teamLeaderId };
 
         Assert.That(CastCheck.CheckTarget(Skill(targetType, isHelpful), caster, target), Is.Null);
+    }
+
+    [Test]
+    public void A_harmful_skill_on_a_character_of_the_same_side_fails_as_on_a_party_member()
+    {
+        var caster = Caster() with { Side = SideId, PlayerKilling = PlayerKillingFlags.Map, GuildId = GuildId };
+        var target = Character(CharacterControlType.Player) with { Side = SideId, GuildId = GuildId };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
+            "skill-check.harmful-on-party");
+    }
+
+    [Test]
+    public void A_harmful_skill_on_a_party_member_fails_before_the_side_check()
+    {
+        var caster = Caster() with { TeamLeaderId = TeamLeaderId, Side = SideId };
+        var member = Character(CharacterControlType.Player) with { TeamLeaderId = TeamLeaderId, Side = SideId + 1 };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
+            "skill-check.harmful-on-party");
+    }
+
+
+    [TestCase(PlayerKillingFlags.Own)]
+    [TestCase(PlayerKillingFlags.Map)]
+    public void A_harmful_skill_on_a_guild_mate_fails_while_the_attacker_has_a_flag_and_no_guild_flag(
+        PlayerKillingFlags flags)
+    {
+        var caster = Caster() with { PlayerKilling = flags, GuildId = GuildId };
+        var target = Character(CharacterControlType.Player) with { GuildId = GuildId };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
+            "skill-check.harmful-on-guild");
+    }
+
+    [Test]
+    public void A_harmful_skill_on_a_guild_mate_passes_while_the_attacker_has_the_guild_flag()
+    {
+        var caster = Caster() with
+        {
+            PlayerKilling = PlayerKillingFlags.Map | PlayerKillingFlags.Guild, GuildId = GuildId
+        };
+        var target = Character(CharacterControlType.Player) with { GuildId = GuildId };
+
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target), Is.Null);
+    }
+
+    [Test]
+    public void Side_0_and_guild_id_0_are_no_side_and_no_guild()
+    {
+        var caster = Caster() with { PlayerKilling = PlayerKillingFlags.Map };
+        var target = Character(CharacterControlType.Player);
+
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target), Is.Null);
+    }
+
+    [TestCase(false, TestName = "{m}(player)")]
+    [TestCase(true, TestName = "{m}(ship of a player)")]
+    public void A_harmful_skill_on_a_player_fails_while_the_attacker_has_no_player_killing_flag(bool isShip)
+    {
+        var target = Character(CharacterControlType.Player) with
+        {
+            ShipLook = isShip ? new ShipLook(1, 0, 0) : null,
+        };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), target),
+            "skill-check.harmful-on-player");
+    }
+
+    [Test]
+    public void The_default_skill_on_a_player_fails_while_the_attacker_has_no_player_killing_flag()
+    {
+        AssertRefusal(CastCheck.CheckTarget(DefaultSkill(), Caster(), Character(CharacterControlType.Player)),
+            "skill-check.harmful-on-player", hasName: false);
+    }
+
+    [TestCase(PlayerKillingFlags.Own)]
+    [TestCase(PlayerKillingFlags.Map)]
+    [TestCase(PlayerKillingFlags.Guild)]
+    public void A_harmful_skill_on_a_player_passes_while_the_attacker_has_a_player_killing_flag(PlayerKillingFlags flags)
+    {
+        var caster = Caster() with { PlayerKilling = flags };
+
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, Character(CharacterControlType.Player)),
+            Is.Null);
+    }
+
+    [Test]
+    public void The_player_checks_read_the_flags_of_the_attacker_and_not_of_the_target()
+    {
+        var flagged = Character(CharacterControlType.Player) with
+        {
+            PlayerKilling = PlayerKillingFlags.Own | PlayerKillingFlags.Map | PlayerKillingFlags.Guild,
+        };
+        var unflagged = Character(CharacterControlType.Player);
+        var caster = Caster() with { PlayerKilling = PlayerKillingFlags.Map };
+
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), flagged),
+            "skill-check.harmful-on-player");
+        Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, unflagged), Is.Null);
     }
 
     [Test]

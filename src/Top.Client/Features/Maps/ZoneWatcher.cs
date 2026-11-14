@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Top.Client.Messages.Play.Data;
 using Top.Contracts.Tables.World;
 
 namespace Top.Client.Features.Maps;
@@ -42,14 +43,36 @@ public class ZoneWatcher(MapEntry map, MapGrid mapGrid, DestinationLookup lookup
             return;
         }
 
-        if (isNewArea && map.ShowsAreaNames)
+        if (isNewArea)
         {
-            AreaAnnounced?.Invoke(lookup.FindAt(mapPoint));
+            Announce(lookup.FindAt(mapPoint));
         }
 
         if (isNewRule)
         {
             RuleChanged?.Invoke(rule);
+        }
+    }
+
+    public void ChangePlayerKilling(PlayerKillingFlags flags, Vector2 mapPoint)
+    {
+        var isOn = (flags & PlayerKillingFlags.Map) != 0;
+
+        if (isOn == mapGrid.IsPlayerKillingOn)
+        {
+            return;
+        }
+
+        mapGrid.IsPlayerKillingOn = isOn;
+
+        Announce(lookup.FindAt(mapPoint));
+    }
+
+    private void Announce(Destination destination)
+    {
+        if (map.ShowsAreaNames || destination.ZoneRule == ZoneRule.PlayerKilling)
+        {
+            AreaAnnounced?.Invoke(destination);
         }
     }
 

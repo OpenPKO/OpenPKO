@@ -25,7 +25,6 @@ namespace Top.Legacy.Protocol.Messages.Play
 
         public string MapName { get; }
 
-        // TODO: teams publish the team flag.
         public bool CanTeam { get; }
 
         public bool IsRefused => Code != SuccessCode;

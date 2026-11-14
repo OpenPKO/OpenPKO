@@ -16,7 +16,6 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 446.0
 offset_bottom = 96.0
-mouse_filter = 2
 script = ExtResource("1_frame")
 Ring = NodePath("Portrait")
 Portrait = NodePath("Portrait/Character")
@@ -184,6 +183,7 @@ metadata/text_key = "hud.dead"
 [node name="HealthBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"HudHealthBar"
 script = ExtResource("4_health_bar")
 Tip = NodePath("Tip")
@@ -221,6 +221,7 @@ text = "0 / 0"
 [node name="ManaBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"HudManaBar"
 script = ExtResource("3_bar")
 Tip = NodePath("Tip")

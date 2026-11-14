@@ -18,7 +18,6 @@ anchors_preset = 0
 offset_right = 290.0
 offset_bottom = 48.0
 size_flags_horizontal = 0
-mouse_filter = 2
 script = ExtResource("1_frame")
 Ring = NodePath("Portrait")
 Portrait = NodePath("Portrait/Character")

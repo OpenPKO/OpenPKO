@@ -371,8 +371,8 @@ also shows the word CRITICAL over the target.
 _Avoid_: hit number, floating text
 
 **Attack**:
-The repeated hits with the default skill on one monster, from one click until a stop. The character walks into attack
-range, and the server repeats the hit.
+The repeated hits with the default skill on one monster or one PK enemy, from one click until a stop. The character
+walks into attack range, and the server repeats the hit.
 _Avoid_: trace attack (only the legacy name), auto attack (see skill repeat)
 
 **Attack range**:

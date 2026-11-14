@@ -100,6 +100,29 @@ public class ArmedSkillTests
         Assert.That(Armed(SkillTargetType.Enemy).CanCastOn(Caster(), Caster()), Is.False);
     }
 
+    [TestCase(false, TestName = "{m}(player)")]
+    [TestCase(true, TestName = "{m}(ship of a player)")]
+    public void A_skill_on_an_enemy_takes_a_pk_enemy(bool isShip)
+    {
+        var caster = Caster() with { PlayerKilling = PlayerKillingFlags.Map };
+        var target = Character(CharacterControlType.Player) with { ShipLook = isShip ? new ShipLook(1, 0, 0) : null };
+
+        Assert.That(Armed(SkillTargetType.Enemy).CanCastOn(caster, target), Is.True);
+    }
+
+    [Test]
+    public void A_skill_on_an_enemy_does_not_take_a_player_that_is_not_a_pk_enemy()
+    {
+        var caster = Caster() with { PlayerKilling = PlayerKillingFlags.Map, TeamLeaderId = TeamLeaderId };
+        var member = Character(CharacterControlType.Player) with { TeamLeaderId = TeamLeaderId };
+        var dead = Character(CharacterControlType.Player, isDead: true);
+
+        Assert.That(Armed(SkillTargetType.Enemy).CanCastOn(Caster(), Character(CharacterControlType.Player)),
+            Is.False);
+        Assert.That(Armed(SkillTargetType.Enemy).CanCastOn(caster, member), Is.False);
+        Assert.That(Armed(SkillTargetType.Enemy).CanCastOn(caster, dead), Is.False);
+    }
+
     [TestCase(TeamLeaderId, false, true)]
     [TestCase(TeamLeaderId, true, false)]
     [TestCase(0u, false, false)]

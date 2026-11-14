@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Combat/FightInviteWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Combat/FightInviteWindowRow.tscn" id="3_row"]
+[ext_resource type="Script" path="res://Features/Combat/FightInviteTimer.cs" id="4_timer"]
+
+[node name="FightInviteWindow" node_paths=PackedStringArray("CloseButton", "Timer", "SecondsLabel", "InviterRows", "TargetRows", "DeclineButton", "AcceptButton", "CancelButton") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(420, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Timer = NodePath("Layout/Body/Layout/Divider/Timer")
+SecondsLabel = NodePath("Layout/Body/Layout/Divider/Timer/Center/Layout/Seconds")
+InviterRows = NodePath("Layout/Body/Layout/InviterRows")
+TargetRows = NodePath("Layout/Body/Layout/TargetRows")
+DeclineButton = NodePath("Layout/Body/Layout/Footer/Actions/Decline")
+AcceptButton = NodePath("Layout/Body/Layout/Footer/Actions/Accept")
+CancelButton = NodePath("Layout/Body/Layout/Footer/Actions/Cancel")
+RowScene = ExtResource("3_row")
+
+[node name="Spacer" type="Control" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InviterRows" type="VBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Divider" type="HBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Before" type="Panel" parent="Layout/Body/Layout/Divider"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="Timer" type="Control" parent="Layout/Body/Layout/Divider"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FightInviteWindowTimer"
+script = ExtResource("4_timer")
+
+[node name="Center" type="CenterContainer" parent="Layout/Body/Layout/Divider/Timer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Layout/Divider/Timer/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Versus" type="Label" parent="Layout/Body/Layout/Divider/Timer/Center/Layout"]
+layout_mode = 2
+theme_type_variation = &"FightInviteWindowVersus"
+text = "VS"
+horizontal_alignment = 1
+metadata/text_key = "fight-invite.versus"
+
+[node name="Seconds" type="Label" parent="Layout/Body/Layout/Divider/Timer/Center/Layout"]
+layout_mode = 2
+theme_type_variation = &"FightInviteWindowSeconds"
+horizontal_alignment = 1
+
+[node name="After" type="Panel" parent="Layout/Body/Layout/Divider"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="TargetRows" type="VBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Footer" type="MarginContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/margin_top = 10
+
+[node name="Actions" type="HBoxContainer" parent="Layout/Body/Layout/Footer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Decline" type="Button" parent="Layout/Body/Layout/Footer/Actions"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Decline"
+metadata/text_key = "party.invite.decline"
+
+[node name="Accept" type="Button" parent="Layout/Body/Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "Accept"
+metadata/text_key = "party.invite.accept"
+
+[node name="Cancel" type="Button" parent="Layout/Body/Layout/Footer/Actions"]
+visible = false
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Cancel"
+metadata/text_key = "common.cancel"

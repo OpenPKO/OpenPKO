@@ -129,10 +129,15 @@ the default skill for the `attack` step (`PlayState.DefaultSkillId`).
 bag, at each EnterMap: a skill slot whose skill is not in the skill bag, or an item slot whose bag cell is empty,
 shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for it.
 
+`EnterMapDecoder` gives the canTeam byte of the SwitchMap body as `MapEnteredEvent.CanParty`. Lua sets it for each
+map with `MapCanTeam` (`server/GameServer/resource/teampk/ctrl.lua:11` gives 1,
+`server/GameServer/resource/garner2/ctrl.lua:11` gives 0). `WorldScene.PlacePlayer` keeps it at each EnterMap, and the
+player menu opens only while it is on (see [party.md](party.md#team-fight-ask-21)).
+
 ### Gaps
 
-- Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, CanTeam, AttributeType, and of each
-  ship the attribute type and the cargo kitbag.
+- Read and then dropped (each has a TODO): IsAutoLocked, Imps, IsNewCharacter, AttributeType, and of each ship the
+  attribute type and the cargo kitbag.
 - ServerTime and SkillStates go to `MapEnteredEvent.SkillStates`, the state list of the player character. The
   server time and the skill states of each ship go to `MapEnteredEvent.ShipSkillStates`, by ship world id (see
   [skill-states.md](skill-states.md#the-full-state-list)).
@@ -145,8 +150,12 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
 - The mapper drops all attributes except the 11 it maps. GmLevel goes to `CharacterState.GmLevel`. It also drops
-  these actor fields: Motto, Icon, StallName, Radius, IsPlayer, EntityEvent, PkControl, AppendLooks, and for ships BoatLook.PoseId, Body,
-  Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`.
+  these actor fields: Motto, Icon, StallName, Radius, IsPlayer, EntityEvent, AppendLooks, and for ships BoatLook.PoseId,
+  Body, Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`, PkControl to
+  `CharacterState.PlayerKilling` (see [ActorCreate](#actorcreate)).
+- The server writes the EnterMap actor before `pCMap->Enter` (`CharacterCmd.cpp:291`), and `SubMap::Add` sets the
+  Map and Guild bits of the new map only then (`SubMap.cpp:378-383`). So these two bits are off in EnterMap. The bits
+  of the new map come in a [PK_CTRL](actions.md#pk_ctrl-22) notice right after it (`CharacterCmd.cpp:293`).
 - **Login at sea:** `WorldScene.PlaceLaunchedShip` makes the player's character from `Actor` and takes it out of the
   tree. Then it makes the ship in `Ships` that matches `MainCharacterId`, and the movement and the camera bind to the
   ship. The loading screen and the zone use the ship position.
@@ -209,7 +218,8 @@ The server sends it only to the character that the player controls (`Character.c
 `NpcShow.NpcState` is the mission state of a talk NPC for the player who sees it (`CTalkNpc::MissionProc`,
 `Character.cpp:537-545`). The bits and their quest mark are in [quests.md](quests.md#npc-state-change-825). The
 head mark of the character shows the quest mark, or the GM mark when `Actor.GmLevel` is not 0.
-`Actor.Side` goes to `CharacterState.Side`. A seat block (poseState 2) sets `CharacterState.IsResting` when its pose
+`Actor.Side` goes to `CharacterState.Side` and `Actor.PkControl` to `CharacterState.PlayerKilling`. A seat block
+(poseState 2) sets `CharacterState.IsResting` when its pose
 is 16 (`RestPoseMapper.IsResting`) and replaces `CharacterState.Angle` with the seat angle. The server writes the
 seat only for a character in Rest (`Character.cpp:566-570`), and it keeps the seat pose only for pose 16
 (`CharacterPrl.cpp:2537-2555`). A lean block (poseState 1) with state 0 sets `CharacterState.Posture`: the pose
@@ -309,6 +319,50 @@ The subscriber is `WorldScene.RemoveCharacter`. If the world is not ready, it ig
 - The original client also closes an open booth and clears the target frame when the target leaves view
   (`PacketCmd_SC.cpp:606-620`). We have no booth or target UI yet. New UI must handle this.
 - No field is skipped.
+
+---
+
+## SideInfo (542)
+
+`CMD_MC_SIDE_INFO` (`CMD_MC_BASE + 42`). Server to client.
+
+**Reader:** `SideInfo.Read` (`src/Top.Legacy.Protocol/Messages/Characters/SideInfo.cs`). Decoder `SideInfoDecoder`
+(`src/Top.Client.LegacyBridge/Play/SideInfoDecoder.cs`).
+
+**Payload:** worldId u32, side u8. Server writer: `CCharacter::SynSideInfo` (`Character.cpp:5493-5500`), with
+`WriteSideInfo` (`CharacterPacket.cpp:96-99`). Original client: `SC_SynSideInfo` (`PacketCmd_SC.cpp:2596-2603`),
+then `NetChaSideInfo` (`NetProtocol.cpp:2828-2834`).
+
+**To:** eyeshot.
+
+### When the server sends it
+
+`CCharacter::SetSideID` (`Character.cpp:712-719`) sends it only when the side changes. Callers:
+
+| Situation | Path | Character |
+|---|---|---|
+| A Lua script sets a side | `SetChaSideID` (`Expand.h:4502-4540`) | the character of the call. The repo scripts call it only for monsters: `guildwar01.lua` to `guildwar03.lua`, `secretgarden01.lua`, `secretgarden02.lua`, `forge.lua:4248-4372`, `ItemEffect.lua:3747-3775` |
+| Launch a ship | `SkillPopBoat` (`FightAble.cpp:1622`): the ship takes the side of the player's character before it enters the map | the ship |
+| Dock | `SkillOutBoat` (`FightAble.cpp:1697`): the player's character takes the side of the ship before it enters the map | the player's character |
+
+The side is also in each [ActorCreate](#actorcreate) (field 22).
+
+### Our handling
+
+- `SideInfoDecoder` returns `SideChangedEvent(worldId, side)`.
+- `WorldScene.ChangeSide` writes the game log line `side of <world id>: <side>`. It sets `CharacterState.Side` of the
+  character in the registry (`Character.ChangeSide`). For the player's own character, every nameplate and character
+  takes the new player state (`CharacterRegistry.ChangePlayer`).
+- `CastCheck.CheckTarget` refuses a harmful skill and the default skill on a character with the side of the attacker,
+  when that side is above 0, with message 164 (see [PK_CTRL](actions.md#pk_ctrl-22)).
+- The minimap marker kinds read the side (`MapViewModel.PlaceMarkers`).
+
+### Gaps
+
+- A notice for a character that is not in view is dropped. The character gets its side from the next BeginSee.
+- At a launch and a dock the side changes before the character enters the map. The notice goes to the eyeshot of the
+  controlled character (`Entity.cpp:176-190`) before the BeginSee of the new character, so the client drops it. The
+  side then comes in that BeginSee.
 
 ---
 
@@ -437,11 +491,15 @@ all markers (`WorldScene.ResetWorldState`).
 | 19 | angle | short | |
 | 20 | teamLeaderId | uint | |
 | 21 | isPlayer | byte | |
-| 22 | side | byte | |
+| 22 | side | byte | `CharacterState.Side`. Changes come in [SideInfo (542)](#sideinfo-542) |
 | 23 | event | [EntityEvent](#entityevent) | |
 | 24 | look | [LookInfo](#lookinfo) | |
-| 25 | pkControl | byte | |
+| 25 | pkControl | byte | `CharacterState.PlayerKilling`. Changes come in [PK_CTRL](actions.md#pk_ctrl-22) |
 | 26 | appendLooks | [AppendLook](#appendlook) | |
+
+pkControl is the player killing flags of the character (`WritePKCtrl`, `CharacterPacket.cpp:91-94`): bit 0 Own (in
+PK, the self switch), bit 1 Map (gymkhana, from `MapCanPK` of the map), bit 2 Guild (guild PK, map type 3). Bits 3-7
+are not used, and `CharacterStateMapper.ToPlayerKilling` drops them.
 
 ### EntityEvent
 

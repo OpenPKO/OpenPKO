@@ -121,7 +121,8 @@ memory rows do not include the memory of the driver. To read all the dedicated G
 ## Top.Client.Cli
 
 `Top.Client.Cli` is a scripted second player on the live server. It runs a scenario file: log in, walk, wait for
-actors and events, party actions, chat and GM commands, item use, attacks on monsters (`attack`, `wait-hit`), skill
+actors and events, party actions, chat and GM commands, item use, attacks on monsters (`attack`, `wait-hit`), a duel
+or party fight ask to a player in sight (`fight duel|party <name>`), skill
 casts on a monster, on self or on a ground point (`cast <skill id> <monster name | self | x,y>`), skill upgrades
 (`upgrade-skill`), skill states of the own character (`wait-state <state id> <on|off>`), hotbar slots
 (`set-hotbar-slot <index> <type> <grid id>`). Use it for flows that need a second

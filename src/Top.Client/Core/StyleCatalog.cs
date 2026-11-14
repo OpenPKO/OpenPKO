@@ -110,6 +110,8 @@ public static class StyleCatalog
         NpcListWindowStyle.Build,
         NpcListRowStyle.Build,
         MonsterInfoWindowStyle.Build,
+        PlayerMenuStyle.Build,
+        FightInviteWindowStyle.Build,
         MapMarkerStyle.Build,
         AttackSignStyle.Build,
         SkillRangeIndicatorStyle.Build,

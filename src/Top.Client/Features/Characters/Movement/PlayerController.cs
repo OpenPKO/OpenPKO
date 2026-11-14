@@ -55,7 +55,9 @@ public partial class PlayerController : Node
 
     private double _stateCountdown;
 
-    private double _cancelClickEnd;
+    private double _shortClickEnd;
+
+    private Vector2 _rightPressPosition;
 
     private bool _isHoldingSkillCursor;
 
@@ -71,7 +73,9 @@ public partial class PlayerController : Node
 
     [Export] public float HoverDistance { get; set; } = 2.3f;
 
-    [Export] public double CancelClickDuration { get; set; } = 0.2;
+    [Export] public double ShortClickDuration { get; set; } = 0.2;
+
+    [Export] public float ShortClickDistance { get; set; } = 4f;
 
     [Export] public MoveTargetMarker MoveTargetMarker { get; set; } = null!;
 
@@ -107,6 +111,8 @@ public partial class PlayerController : Node
     public event Action<Vector2>? RestClicked;
 
     public event Action<Character>? MonsterInfoRequested;
+
+    public event Action<Character, Vector2>? PlayerMenuRequested;
 
     public override void _Ready()
     {
@@ -166,7 +172,7 @@ public partial class PlayerController : Node
 
         if (click.ButtonIndex == MouseButton.Right)
         {
-            CancelSkillOnShortClick(click.Pressed);
+            FollowRightButton(click);
         }
 
         if (click is not { Pressed: true } press)
@@ -232,19 +238,21 @@ public partial class PlayerController : Node
         }
 
         var ray = PickRay.From(_camera, press.Position);
+        var isForced = IsForcedAttack(press.CtrlPressed, press.ShiftPressed);
 
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
-            if (_characterPicker.Pick(ray) is { } skillTarget && PlayerAttack.CanTarget(skillTarget))
+            if (_characterPicker.Pick(ray) is { } skillTarget
+                && (isForced ? CanForceCast(armedSkill, skillTarget) : PlayerAttack.CanTarget(skillTarget)))
             {
-                if (PlayerAttack.CheckCast(skillTarget))
+                if (isForced ? PlayerAttack.CheckCooldown(armedSkill) : PlayerAttack.CheckCast(skillTarget))
                 {
-                    Attack(skillTarget, armedSkill, press.ShiftPressed);
+                    Attack(skillTarget, armedSkill, press.ShiftPressed, isForced);
                 }
             }
             else if (ArmedSkill.FindCastKind(armedSkill) == CastKind.Ground && groundPoint is { } castPoint)
             {
-                if (PlayerAttack.CheckCast(null))
+                if (isForced ? PlayerAttack.CheckCooldown(armedSkill) : PlayerAttack.CheckCast(null))
                 {
                     CastOnGround(armedSkill, castPoint, press.ShiftPressed);
                 }
@@ -268,6 +276,27 @@ public partial class PlayerController : Node
         }
 
         var character = _characterPicker.Pick(ray);
+
+        if (isForced && PlayerAttack.CanForceAttack(character))
+        {
+            if (PlayerAttack.CheckCooldown(PlayerAttack.DefaultSkill))
+            {
+                Attack(character, isForced: true);
+            }
+
+            return;
+        }
+
+        if (isForced && PlayerAttack.DefaultSkill is { } defaultSkill
+                     && ArmedSkill.FindCastKind(defaultSkill) == CastKind.Ground && groundPoint is { } forcedPoint)
+        {
+            if (PlayerAttack.CheckCooldown(defaultSkill))
+            {
+                CastOnGround(defaultSkill, forcedPoint, repeats: false);
+            }
+
+            return;
+        }
 
         if (PlayerAttack.CanAttack(character))
         {
@@ -383,12 +412,16 @@ public partial class PlayerController : Node
             return;
         }
 
+        var isForced = IsForcedAttack(Input.IsKeyPressed(Key.Ctrl), Input.IsKeyPressed(Key.Shift));
+
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
-            var skillTarget = _characterPicker.Pick(ray) is { } picked && PlayerAttack.CanCast(picked) ? picked : null;
+            var picked = _characterPicker.Pick(ray);
+            var isForcedTarget = isForced && CanForceCast(armedSkill, picked);
+            var skillTarget = isForcedTarget || PlayerAttack.CanCast(picked) ? picked : null;
 
             HoveredCharacter = skillTarget;
-            HighlightedCharacter = skillTarget;
+            HighlightedCharacter = isForcedTarget ? null : skillTarget;
 
             if (skillTarget == null && ArmedSkill.FindCastKind(armedSkill) == CastKind.Ground)
             {
@@ -418,16 +451,20 @@ public partial class PlayerController : Node
 
         HoveredCharacter = character;
 
-        if (character is { State.ControlType: CharacterControlType.Npc })
-        {
-            HighlightedCharacter = character;
-            _worldCursorService.SetCursor(WorldCursor.Chat);
-        }
-        else if (Input.IsKeyPressed(Key.Alt) && IsMonster(character))
+        if (Input.IsKeyPressed(Key.Alt) && IsMonster(character))
         {
             HighlightedCharacter = character;
             StoreHoveredMonster(character);
             _worldCursorService.SetCursor(WorldCursor.Search);
+        }
+        else if (isForced && PlayerAttack.CanForceAttack(character))
+        {
+            _worldCursorService.SetCursor(WorldCursor.Attack);
+        }
+        else if (character is { State.ControlType: CharacterControlType.Npc })
+        {
+            HighlightedCharacter = character;
+            _worldCursorService.SetCursor(WorldCursor.Chat);
         }
         else if (PlayerAttack.CanAttack(character))
         {
@@ -481,6 +518,16 @@ public partial class PlayerController : Node
         return character is { State.ControlType: CharacterControlType.Monster };
     }
 
+    private static bool IsForcedAttack(bool isCtrlPressed, bool isShiftPressed)
+    {
+        return isCtrlPressed && !isShiftPressed;
+    }
+
+    private bool CanForceCast(SkillEntry skill, [NotNullWhen(true)] Character? target)
+    {
+        return ArmedSkill.FindCastKind(skill) == CastKind.Character && PlayerAttack.CanForceAttack(target);
+    }
+
     private void StoreHoveredMonster(Character monster)
     {
         if (!PlayerAttack.CanAttack(monster))
@@ -496,9 +543,9 @@ public partial class PlayerController : Node
         return Time.GetTicksMsec() / 1000.0;
     }
 
-    private void Attack(Character target, SkillEntry? skill = null, bool repeats = false)
+    private void Attack(Character target, SkillEntry? skill = null, bool repeats = false, bool isForced = false)
     {
-        if (skill == null && !PlayerAttack.CheckAttack())
+        if (skill == null && !isForced && !PlayerAttack.CheckAttack())
         {
             return;
         }
@@ -521,11 +568,11 @@ public partial class PlayerController : Node
 
         if (skill != null)
         {
-            PlayerAttack.Cast(skill, target, repeats);
+            PlayerAttack.Cast(skill, target, repeats, isForced);
         }
         else
         {
-            PlayerAttack.Start(target);
+            PlayerAttack.Start(target, isForced);
         }
     }
 
@@ -549,17 +596,40 @@ public partial class PlayerController : Node
         MoveToClick(groundPoint);
     }
 
-    private void CancelSkillOnShortClick(bool isPressed)
+    private void FollowRightButton(InputEventMouseButton click)
     {
         var now = MeasureNow();
 
-        if (isPressed)
+        if (click.Pressed)
         {
-            _cancelClickEnd = now + CancelClickDuration;
+            _shortClickEnd = now + ShortClickDuration;
+            _rightPressPosition = click.Position;
+
+            return;
         }
-        else if (now <= _cancelClickEnd)
+
+        var isShortClick = now <= _shortClickEnd
+                           && click.Position.DistanceTo(_rightPressPosition) <= ShortClickDistance;
+
+        _shortClickEnd = double.NegativeInfinity;
+
+        if (!isShortClick)
+        {
+            return;
+        }
+
+        if (PlayerAttack.ArmedSkill.Skill != null)
         {
             PlayerAttack.ArmedSkill.Cancel();
+
+            return;
+        }
+
+        if (!_predictedMotion.Character.IsShip
+            && _characterPicker.PickWithMainCharacter(PickRay.From(_camera, click.Position)) is
+                { State.ControlType: CharacterControlType.Player, IsShip: false } player)
+        {
+            PlayerMenuRequested?.Invoke(player, click.Position);
         }
     }
 

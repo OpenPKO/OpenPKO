@@ -25,6 +25,8 @@ public partial class NameplateLayer : CanvasLayer
 
     private CharacterState? _player;
 
+    private Character? _mainCharacter;
+
     private bool _isShowAllNamesHeld;
 
     private bool _isShowTeamNamesHeld;
@@ -40,7 +42,7 @@ public partial class NameplateLayer : CanvasLayer
     [Export] public PackedScene NameplateScene { get; set; } = null!;
 
     private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld,
-        _hovered?.State.WorldId, _attacked?.State.WorldId, _markedIds);
+        _hovered?.State.WorldId, _attacked?.State.WorldId, _markedIds, _mainCharacter?.State);
 
     public void Setup(Camera3D camera, InputGate inputGate, Localizer localizer)
     {
@@ -112,6 +114,13 @@ public partial class NameplateLayer : CanvasLayer
     public void ChangePlayer(CharacterState player)
     {
         _player = player;
+
+        ChangeRule();
+    }
+
+    public void ChangeMainCharacter(Character mainCharacter)
+    {
+        _mainCharacter = mainCharacter;
 
         ChangeRule();
     }

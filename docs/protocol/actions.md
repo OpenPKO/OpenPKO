@@ -22,7 +22,7 @@ then looks up the body reader for the action type (`ActionNotice.cs:9-17`). Each
 subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), SKILL_SRC (3,
 `SkillSourceNotice`), SKILL_TAR (4, `SkillTargetNotice`), LOOK (5, `LookNotice`), KITBAG (6, `KitbagNotice`),
 ITEM_FAILED (15, `ItemFailedNotice`), LEAN (16, `LeanNotice`), CHANGE_CHA (17, `ChangeCharacterNotice`), SKILL_POSE
-(21, `SkillPoseNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
+(21, `SkillPoseNotice`), PK_CTRL (22, `PkControlNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
 For all other types the body is not read and the result is an `UnreadActionNotice`, `ActionNoticeDecoder.Decode`
 returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 
@@ -54,7 +54,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 19 | FACE | C→S, S→C relay | yes | no |
 | 20 | [STOP_STATE](#stop_state-20) | C→S | no | – |
 | 21 | [SKILL_POSE](#face-19-and-skill_pose-21) | C→S, S→C relay | yes | **yes** |
-| 22 | PK_CTRL | C→S and S→C | yes | no |
+| 22 | [PK_CTRL](#pk_ctrl-22) | C→S and S→C | yes | **yes** |
 | 23 | LOOK_ENERGY | S→C | yes | no |
 | 24 | TEMP | C→S, S→C relay | yes | no |
 | 25 | [SHORTCUT](#shortcut-25) | C→S | the writer `SynShortcut` exists (`Character.cpp:5308`) with **no call site** | – |
@@ -784,7 +784,50 @@ client: `PacketCmd_SC.cpp:3580-3593`.
 (`CharacterPrl.cpp:2575`); `SetEnterGymkhana` (`Character.cpp:5541`); board a ship (`FightAble.cpp:1662`); leave a ship
 (`FightAble.cpp:1722`).
 
-**Our client:** not read, dropped.
+- Enter map: `SubMap::Add` sets the gymkhana bit from `MapCanPK` of the map and the guild bit for map type 3
+  (`SubMap.cpp:378-383`). `SubMap::Delete` clears both at map leave (`SubMap.cpp:448-451`). The bits do not change
+  inside a map (`AreaChange` has the PK code commented out, `Character.cpp:5523-5530`). EnterMap has no PK byte, so the
+  main character gets its bits from this notice, which the server sends right after `AfterPlyEnterMap`.
+- Board and leave: the ship has its own bits. The server sends the notice for the ship at board and for the character
+  at leave, after the [CHANGE_CHA](#change_cha-17) notice.
+- The original client never sends `CMD_CM_PK_CTRL` or BeginAction PK_CTRL (`CS_PKCtrl` is commented out,
+  `PacketCmd_CS.cpp:1199-1205`), so bit 0 is on only when the saved character row has it (`GameDB.cpp:321`).
+- The same byte is in each [ActorCreate](view.md#actorcreate).
+
+**Our client:**
+
+- `PkControlNotice` (`src/Top.Legacy.Protocol/Messages/Play/PkControlNotice.cs`) reads the byte.
+  `ActionNoticeDecoder` makes `PlayerKillingChangedEvent(worldId, flags)`. `CharacterStateMapper.ToPlayerKilling`
+  gives `PlayerKillingFlags` Own (bit 0), Map (bit 1) and Guild (bit 2).
+- `WorldScene.ChangePlayerKilling` writes the game log line `player killing flags of <world id>: <flags>`. It sets
+  `CharacterState.PlayerKilling` of the character in the registry (`Character.ChangePlayerKilling`). For the player's
+  own character, every nameplate and character takes the new player state (`CharacterRegistry.ChangePlayer`).
+- Then it gives the flags of the main character (the player's character on land, the ship at sea) to
+  `ZoneWatcher.ChangePlayerKilling`. When the Map flag changes, `MapGrid.IsPlayerKillingOn` changes, and the zone
+  banner shows the destination at the main character again. While the Map flag is on, `MapGrid.ZoneRuleAt` and
+  `MapGrid.FindAreaRule` give `ZoneRule.PlayerKilling` in place of `Battle`. Safe stays safe.
+- On a map that shows no area names, for example `teampk`, `ZoneWatcher` shows the zone banner only for a destination
+  with `ZoneRule.PlayerKilling`. This applies to a change of the Map flag and to a new area.
+- `CastCheck.CheckTarget` reads the flags of the attacker (the main character) for a harmful skill and the default
+  skill, never the flags of the target, in the order of `IsAttack` (`sources/Client/src/IsSkillUse.cpp:194-227`): the
+  main character (163), the same team leader (164), the same side above 0 (164, from
+  [SideInfo](view.md#sideinfo-542)), then with a flag and no Guild flag the same guild id above 0
+  (`skill-check.harmful-on-guild`, a new text: the original sets no message), and with no flag a player or a
+  player's ship (166).
+- Checked live on 2026-11-12 with two CLI clients (GM2, GM3): on `garner` the notice after the map entry has no flag.
+  On `PKmap` it has Map. A player in view sees a player who enters `PKmap` first in a BeginSee with no flag, then in
+  this notice with Map. A player who is on `PKmap` already comes in a BeginSee with Map.
+
+**Gaps:**
+
+- Bits 3-7 are dropped. The original client also keeps only bits 0-2 (`NetProtocol.cpp:2735-2741`).
+- A notice for a character that is not in view is dropped. The character gets its bits from the next BeginSee.
+- The original hides a mount while the character has a PK bit (`sources/Client/src/Character.cpp:62`). The port
+  draws no mounts.
+- The original shows the name of a player with a PK bit at all times, in red or green
+  (`sources/Client/src/UIHeadSay.cpp:397`, `:486-497`). The port does not: Spec: PvP removes this rule.
+- On a map that shows no area names, the original shows no zone text (`IsShowSwitch`,
+  `sources/Client/src/WorldScene.cpp:287`). The port shows the PK zone banner there: Spec: PvP adds this rule.
 
 ### LOOK_ENERGY (23)
 

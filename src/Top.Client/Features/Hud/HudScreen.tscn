@@ -28,8 +28,10 @@
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="22_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/SkillStates/StateIcon.tscn" id="23_state_icon"]
 [ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="24_tooltip"]
+[ext_resource type="PackedScene" path="res://Features/Combat/PlayerMenu.tscn" id="25_player_menu"]
+[ext_resource type="PackedScene" path="res://Features/Combat/FightInviteWindow.tscn" id="26_fight_invite_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast", "PlayerMenu", "FightInviteWindow")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,6 +72,8 @@ BossPanel = NodePath("BossPanel")
 Toast = NodePath("Toast")
 NpcShopWindow = NodePath("NpcShopWindow")
 NpcShopTradeBox = NodePath("NpcShopTradeBox")
+PlayerMenu = NodePath("PlayerMenu")
+FightInviteWindow = NodePath("FightInviteWindow")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
 layout_mode = 0
@@ -313,8 +317,22 @@ layout_mode = 1
 [node name="LaunchListWindow" parent="." instance=ExtResource("13_launch_list_window")]
 layout_mode = 1
 
+[node name="FightInviteWindow" parent="." instance=ExtResource("26_fight_invite_window")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Toast" parent="." instance=ExtResource("7_toast")]
 layout_mode = 1
 
 [node name="NpcShopTradeBox" parent="." instance=ExtResource("24_npc_shop_trade_box")]
+layout_mode = 0
+
+[node name="PlayerMenu" parent="." instance=ExtResource("25_player_menu")]
 layout_mode = 0

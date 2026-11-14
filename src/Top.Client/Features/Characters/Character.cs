@@ -641,6 +641,20 @@ public partial class Character : Node3D, IFollowedObject
         Nameplate.ChangeCharacter(State);
     }
 
+    public void ChangePlayerKilling(PlayerKillingFlags flags)
+    {
+        State = State with { PlayerKilling = flags };
+
+        Nameplate.ChangeCharacter(State);
+    }
+
+    public void ChangeSide(int side)
+    {
+        State = State with { Side = side };
+
+        Nameplate.ChangeCharacter(State);
+    }
+
     public void ChangeShipLook(ShipLook look)
     {
         if (!IsShip)

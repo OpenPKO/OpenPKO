@@ -243,7 +243,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WindowDivider = new(
         "window.divider",
-        "Line above the footer of a window.");
+        "Line above the footer of a window, the line under the target name of the player menu, and the lines at the two sides of the timer ring of the fight invite.");
 
     public static readonly ColorKey WindowShadowColor = new(
         "window.shadow",
@@ -444,6 +444,10 @@ public static class ThemeRegistry
     public static readonly ColorKey WorldTextNpc = new(
         "world.text.npc",
         "Name of an NPC on a nameplate.");
+
+    public static readonly ColorKey WorldTextEnemy = new(
+        "world.text.enemy",
+        "Name of a PK enemy on a nameplate and the ring of its level circle.");
 
     public static readonly ColorKey WorldTextOutline = new(
         "world.text.outline",
@@ -672,6 +676,18 @@ public static class ThemeRegistry
     public static readonly ColorKey HudInviteMeterBackground = new(
         "hud.invite.meter.background",
         "Time that has passed on an invite.");
+
+    public static readonly ColorKey FightInviteWindowTimerTrack = new(
+        "fight-invite-window.timer.track",
+        "Timer ring of the fight invite, where the time has passed.");
+
+    public static readonly ColorKey FightInviteWindowTimerFill = new(
+        "fight-invite-window.timer.fill",
+        "Time left on the timer ring of the fight invite.");
+
+    public static readonly ColorKey FightInviteWindowLevelBackground = new(
+        "fight-invite-window.level.background",
+        "Plate behind the level of a member on the fight invite.");
 
     public static readonly ColorKey HudBarTrail = new(
         "hud.bar.trail",
@@ -1356,7 +1372,7 @@ public static class ThemeRegistry
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
         SceneTextShadowColor, SceneTextSmallShadowColor,
-        WorldTextTeam, WorldTextNpc, WorldTextOutline, WorldBarBackground, WorldBarBorder,
+        WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder,
         GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
         HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
@@ -1366,6 +1382,7 @@ public static class ThemeRegistry
         HudBarTrack, HudBarTrackExperience, HudBarHighlight, HudFairyOrbInner, HudFairyOrbOuter, HudFairyOrbRing,
         HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteTextPrimary, HudInviteTextSecondary, HudInviteTextTertiary,
         HudInviteDeclineText, HudInviteDeclineBackgroundHover, HudInviteMeterFill, HudInviteMeterBackground,
+        FightInviteWindowTimerTrack, FightInviteWindowTimerFill, FightInviteWindowLevelBackground,
         HudBarTrail, Mana, Experience,
         TextTertiary, TextMarkupNpc, TextMarkupPlace, TextMarkupItem, TextMarkupTarget, TextMarkupMuted, TextLink,
         InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,

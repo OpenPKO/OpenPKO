@@ -4,6 +4,7 @@ public enum NameplateRelation
 {
     Own,
     Team,
+    Enemy,
     Player,
     Monster,
     Npc

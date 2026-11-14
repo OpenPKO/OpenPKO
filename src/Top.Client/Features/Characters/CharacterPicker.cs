@@ -9,6 +9,12 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
 {
     public Character? Pick(PickRay ray)
     {
+        return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters, MeasureOtherBounds,
+            MeasureDanger);
+    }
+
+    public Character? PickWithMainCharacter(PickRay ray)
+    {
         return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters, MeasureBounds, MeasureDanger);
     }
 
@@ -27,9 +33,14 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
         };
     }
 
+    private Aabb? MeasureOtherBounds(Character character)
+    {
+        return character.State.WorldId == mainCharacterId ? null : MeasureBounds(character);
+    }
+
     private Aabb? MeasureBounds(Character character)
     {
-        if (character.State.WorldId == mainCharacterId || !character.IsBodyShown || !character.IsInsideTree())
+        if (!character.IsBodyShown || !character.IsInsideTree())
         {
             return null;
         }

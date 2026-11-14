@@ -33,6 +33,9 @@ public static class NameplateAtlas
 
     public static readonly Rect2 LeaderLevelCircle = new(LevelCircle.End.X + Gap, 0f, LevelCircleSize * LevelCircleScale);
 
+    public static readonly Rect2 EnemyLevelCircle = new(LeaderLevelCircle.End.X + Gap, 0f,
+        LevelCircleSize * LevelCircleScale);
+
     private const string LevelDigits = "0123456789";
 
     private const int Padding = 1;
@@ -56,19 +59,19 @@ public static class NameplateAtlas
         HealthTrack, HealthEdge, ManaTrack, ManaEdge, PlayerPlate, PlayerPlateInside, MonsterPlate, MonsterPlateInside
     ];
 
-    public static NameplateAtlasTexture Create(LevelCircleColors normal, LevelCircleColors leader, Font levelFont,
-        int levelFontSize)
+    public static NameplateAtlasTexture Create(LevelCircleColors normal, LevelCircleColors leader,
+        LevelCircleColors enemy, Font levelFont, int levelFontSize)
     {
         var fontSize = levelFontSize * LevelCircleScale;
         var glyphs = ShapeDigits(levelFont, fontSize);
-        var width = (int)LeaderLevelCircle.End.X;
+        var width = (int)EnemyLevelCircle.End.X;
 
         foreach (var glyph in glyphs)
         {
             width += Gap + (int)glyph.Source.Size.X;
         }
 
-        var image = Image.CreateEmpty(width, (int)LeaderLevelCircle.End.Y, false, Image.Format.Rgba8);
+        var image = Image.CreateEmpty(width, (int)EnemyLevelCircle.End.Y, false, Image.Format.Rgba8);
 
         foreach (var capsule in Capsules)
         {
@@ -77,10 +80,11 @@ public static class NameplateAtlas
 
         PaintLevelCircle(image, LevelCircle, normal);
         PaintLevelCircle(image, LeaderLevelCircle, leader);
+        PaintLevelCircle(image, EnemyLevelCircle, enemy);
 
         var texture = new NameplateAtlasTexture
         {
-            Digits = CopyDigits(image, glyphs, (int)LeaderLevelCircle.End.X + Gap),
+            Digits = CopyDigits(image, glyphs, (int)EnemyLevelCircle.End.X + Gap),
             Ascent = levelFont.GetAscent(fontSize),
             Descent = levelFont.GetDescent(fontSize)
         };

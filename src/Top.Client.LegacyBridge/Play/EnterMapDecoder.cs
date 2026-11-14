@@ -36,6 +36,7 @@ namespace Top.Client.LegacyBridge.Play
             {
                 SkillBag = SkillBagMapper.ToSkillBagChangedEvent(reply.Actor.WorldId, reply.SkillBagType,
                     reply.DefaultSkillId, reply.SkillBag),
+                CanParty = reply.SwitchMap.CanTeam,
                 HotbarSlots = reply.Shortcuts.Select(slot => new HotbarSlot((HotbarSlotType)slot.Type, slot.GridId))
                     .ToArray(),
                 SkillStates = SkillStateMapper.ToSkillStates(reply.ServerTime, reply.SkillStates),

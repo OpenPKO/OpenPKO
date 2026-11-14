@@ -108,7 +108,7 @@ public partial class NameplateBarGroup : Control
             Fills.QueueRedraw();
         }
 
-        LevelCircle.SetCentre(MeasureLevelCircleCentre(), isLeader);
+        LevelCircle.SetCentre(MeasureLevelCircleCentre(), SelectLevelCircle(relation, isLeader));
     }
 
     public void SetLevel(int level)
@@ -175,6 +175,16 @@ public partial class NameplateBarGroup : Control
         {
             DrawTrack(item, HasLevelCircle ? PlayerPlate : MonsterPlate);
         }
+    }
+
+    private static Rect2 SelectLevelCircle(NameplateRelation relation, bool isLeader)
+    {
+        if (isLeader)
+        {
+            return NameplateAtlas.LeaderLevelCircle;
+        }
+
+        return relation == NameplateRelation.Enemy ? NameplateAtlas.EnemyLevelCircle : NameplateAtlas.LevelCircle;
     }
 
     private static float MeasureFill(float ratio, float width, bool startsUnderRing)

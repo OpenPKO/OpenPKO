@@ -34,6 +34,8 @@ namespace Top.Client.LegacyBridge.Play
                     RestPoseMapper.IsResting(notice.Pose)),
                 LeanNotice { State: LeanNotice.LeaningState } notice => new CharacterPostureChangedEvent(
                     notice.WorldId, PostureMapper.ToPosture(notice.Pose, notice.Angle, notice.Position, notice.Height)),
+                PkControlNotice notice => new PlayerKillingChangedEvent(notice.WorldId,
+                    CharacterStateMapper.ToPlayerKilling(notice.PkControl)),
                 _ => null,
             };
         }

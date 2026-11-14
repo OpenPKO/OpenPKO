@@ -25,7 +25,7 @@ namespace Top.Client.Tests.Features.Maps
             _mapFile.Chunks[0, 0] = new MapChunk(ChunkSize);
         }
 
-        private DestinationLookup CreateLookup()
+        private DestinationLookup CreateLookup(bool isPlayerKillingOn = false)
         {
             var map = new MapEntry { Id = 1, Name = "garner", DisplayName = "Ascaron" };
             var areas = new AreaTable([
@@ -34,7 +34,10 @@ namespace Top.Client.Tests.Features.Maps
                 new AreaEntry { Id = 3 }
             ]);
 
-            return new DestinationLookup(map, areas, WrittenMap.Read(_mapFile), mapName => $"{mapName} Sea Region");
+            var mapGrid = WrittenMap.Read(_mapFile);
+            mapGrid.IsPlayerKillingOn = isPlayerKillingOn;
+
+            return new DestinationLookup(map, areas, mapGrid, mapName => $"{mapName} Sea Region");
         }
 
         [Test]
@@ -128,6 +131,20 @@ namespace Top.Client.Tests.Features.Maps
             var destination = CreateLookup().FindAt(new Vector2(1.5f, 2.5f));
 
             Assert.That(destination, Is.EqualTo(new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Safe)));
+        }
+
+        [TestCase(LandRegion, AreaRule.None, ZoneRule.PlayerKilling)]
+        [TestCase(LandRegion | NotFightRegion, AreaRule.None, ZoneRule.Safe)]
+        [TestCase(LandRegion | NotFightRegion, AreaRule.Battle, ZoneRule.PlayerKilling)]
+        [TestCase(LandRegion, AreaRule.Safe, ZoneRule.Safe)]
+        public void A_battle_zone_is_a_player_killing_zone_while_player_killing_is_on(int region, AreaRule areaRule,
+            ZoneRule zoneRule)
+        {
+            SetTile(1, 2, area: 2, region);
+            _mapFile.AreaRules[2] = areaRule;
+            var lookup = CreateLookup(isPlayerKillingOn: true);
+
+            Assert.That(lookup.FindAt(new Vector2(1.5f, 2.5f)).ZoneRule, Is.EqualTo(zoneRule));
         }
 
         private void SetTile(int tileX, int tileY, byte area, int region)

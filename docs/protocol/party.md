@@ -5,7 +5,8 @@ See [README.md](README.md) for the file path conventions.
 ## Summary
 
 - This file covers the party invite flow (5001, 5003, 6002, 6003), the invite request, leave and kick (6001, 6004,
-  6005), the member list (5002), the member vitals (519) and the leader id (524).
+  6005), the member list (5002), the member vitals (519), the leader id (524), the fight ask (21), the fight invite
+  (543) and the fight answer (22).
 - The invite readers and writers are pinned on bytes built by hand from the confirmed C++ source. The 5002, 519 and 524
   readers are pinned on bytes captured from the local server on 2026-09-27: `T1` (account one) and `Observer2` (account
   two) joined, left, were kicked and the leader left.
@@ -153,9 +154,17 @@ See [README.md](README.md) for the file path conventions.
 **Client**
 
 - **Invite, leave, kick:** `InviteToPartyCommand(CharacterName)`, `LeavePartyCommand` and
-  `KickPartyMemberCommand(MemberId)`. Only `Top.Client.Cli` sends them now: the `invite <name>`, `leave` and
-  `kick <name>` steps. `kick` takes the member id from the last `PartyChangedEvent` member list. The game client has no
-  UI action that sends them yet.
+  `KickPartyMemberCommand(MemberId)`. `Top.Client.Cli` sends them with the `invite <name>`, `leave` and
+  `kick <name>` steps. `kick` takes the member id from the last `PartyChangedEvent` member list.
+- **Player menu:** the Party invite entry of `PlayerMenu` sends `InviteToPartyCommand` with the target name
+  (`WorldScene.InviteToParty`). Below level 8 it shows `party.invite.low-level` (string 866) and sends nothing. The
+  Leave party entry sends `LeavePartyCommand`. It shows when the main character has a party and the target has the
+  same team leader id, the main character included. The Kick entry sends `KickPartyMemberCommand` with the member id.
+  The menu shows only the entries that the player can use now. With no entry, it does not open. It opens only when
+  `MapEnteredEvent.CanParty` is on, from three places:
+  - a short right click on a player on land in the world, the main character included;
+  - a right click on the own portrait (`PlayerFrame`): only Leave party, only in a party;
+  - a right click on the portrait of a party member (`PartyFrame`): only Kick, only for the party leader.
 - **The original client** sends 6001 from the player menu of a character in view (`UIStartForm.cpp:1365-1377`) and
   from the chat member menu (`UIChat.cpp:1148`, `:1203`, `:1256`). It sends 6004 from the player menu
   (`UIStartForm.cpp:1381-1385`), from the chat member menu (`UIChat.cpp:1112`) and from the menu of the player's own
@@ -169,8 +178,8 @@ See [README.md](README.md) for the file path conventions.
 
 - The 517 system message that tells the inviter why an invite was refused has no decoder. A refused invite looks the
   same as an invite that is open.
-- Our senders do not check the `CanTeam` map flag (it is read and dropped, see [view.md](view.md)), the level 8 rule of
-  the player menu, or the 16-byte name limit. The server does not check the map flag or the level either.
+- The `invite` step of `Top.Client.Cli` does not check the `CanTeam` map flag or the level 8 rule. No sender checks
+  the 16-byte name limit. The server does not check the map flag or the level either.
 - A leave or a kick that the server ignores sends nothing back. `Top.Client.Cli` checks the party itself before it
   sends: it refuses a `leave` or a `kick` with no party, and a `kick` when another member leads the party.
 
@@ -309,3 +318,160 @@ See [README.md](README.md) for the file path conventions.
 **Gaps**
 
 - A notice for a character not in view is dropped; the character state gets its leader id from the next begin-see.
+
+---
+
+## Team fight ask (21)
+
+**Type**
+
+- C→S game, opcode 21 (`CMD_CM_TEAM_FIGHT_ASK`). Writer: `TeamFightAskRequest`
+  (`Messages/Play/TeamFightAskRequest.cs`) through `FightAskEncoder`.
+
+**Payload**
+
+- `i8` type (`enumFIGHT_TEAM` 1 party fight, `enumFIGHT_MONOMER` 2 duel, `CompCommand.h:321-322`), `u32` target world
+  id, `u32` target handle. Confirmed against the client send (`PacketCmd_CS.cpp:776-784`, `CS_TeamFightAsk`) and the
+  server read (`CharacterPrl.cpp:880-886`).
+- Checked live on 2026-11-12 with two `Top.Client.Cli` players on `garner`: out of the fight area a duel gave 00019
+  "Please invite in designated range". In the fight area (2216, 2887) a party fight with no party gave 00025 "Not in
+  party mode", and a duel with no Medal of Valor gave the Lua notice "Does not possess Medal of Valor. Unable to
+  participate in challenge." So the server finds the target by the world id and the handle, and reads the type.
+
+**Server**
+
+- `CCharacter::Cmd_FightAsk` (`CharacterCmd.cpp:2277-2380`) checks in this order. Each refusal is a system notice
+  (517, see [chat.md](chat.md#system-message-517)) to the inviter, with the `GM_CHARACTERCMD_CPP_*` text:
+  - 00016 "Map does not process PK request, or relative map not initiated ": no fight map entry (`teampk`).
+  - 00017 "Invalid Target !": the world id and the handle name no character.
+  - 00018 "Dead status, can no operate": the inviter or the target is dead.
+  - 00019 "Please invite in designated range": the inviter is not on a tile with `enumAREA_TYPE_FIGHT_ASK`.
+  - 00020 "Target not in the invited range!": the target is not on such a tile.
+  - 00021 "NPC!": the inviter or the target is not a player.
+  - 00022 "Exceed invited range!": the target is more than 6 m away.
+  - 00023 "Already have other invitations", 00024 "Target already has other invitation": an open challenge.
+  - Type 1: 00025 "Not in party mode", 00026 "Target not in party mode". The server does not check that the inviter or
+    the target leads its party.
+  - Type 2: 00027 "No single PK in the same party".
+  - Lua `check_can_enter_teampk` for the inviter (its own message) and for the target (00028 "Refuse the invitation").
+- Else the server sends [SC_TeamFightAsk (543)](#team-fight-ask-notice-543) to both sides and starts the 30 s
+  challenge timer.
+
+**Client**
+
+- `FightAskCommand(Kind, TargetWorldId, TargetHandle)` with `FightKind.PartyFight` (1) or `FightKind.Duel` (2).
+- The Duel and Party fight entries of `PlayerMenu` send it with the world id and the handle of the target
+  (`WorldScene`, `Hud.FightRequested`). The client does no other check.
+- `Top.Client.Cli` sends it with the `fight duel|party <name>` step, for the nearest living character of that name in
+  sight.
+- **The original client** sends it from the player menu, entries `M VS M` (769) and `1 VS 1` (770)
+  (`UIStartForm.cpp:1422-1433`), with `getAttachID()` and `lTag` of the target.
+
+**Gaps**
+
+- The Party fight entry does not check the stall of the inviter or the target: the client does not know the stall state.
+
+---
+
+## Team fight ask notice (543)
+
+**Type**
+
+- S→C game, opcode 543 (`CMD_MC_TEAM_FIGHT_ASK`). Reader: `TeamFightAskNotice` with `TeamFightMember`
+  (`Messages/Play/TeamFightAskNotice.cs`, `Messages/Play/TeamFightMember.cs`). Decoder: `FightInviteDecoder`
+  (`src/Top.Client.LegacyBridge/Play/FightInviteDecoder.cs`).
+
+**Payload**
+
+- The members of side 1, then the members of side 2, then `i8` side 1 count and `i8` side 2 count as the last two
+  bytes. A member is `string` name, `i8` level, `string` class name (`g_GetJobName`), `u16` fight count, `u16`
+  victory count. Side 1 is the inviter and the members of its party, the inviter first. Side 2 is the target and the
+  members of its party, the target first.
+- The reader takes the two counts from the end of the packet first, as the original client does with
+  `ReverseReadChar` (`PacketCmd_SC.cpp:2384-2404`, `SC_TeamFightAsk`). Then it reads the members in order. Bytes
+  between the last member and the counts throw `InvalidDataException`.
+- The counts come from the party size, so each side has 5 rows at most. The original form has 5 rows for each side
+  (`MEM_NUM`, `UIPKDialog.h:40-43`).
+- The fight count and the victory count come from the Lua functions `Get_ItemAttr_Join` and `Get_ItemAttr_Win` (the
+  Medal of Valor). With no such function the server writes 0.
+- The packet has no fight kind.
+- Checked live on 2026-11-12 with two `Top.Client.Cli` players, GM2 (level 8, Newbie) and GM3 (level 2, Cleric), both
+  with a Medal of Valor, in the fight area of `garner`. After `fight duel GM3` both got `FightInvitedEvent` with GM2
+  on the inviter side and GM3 on the target side, the right levels and classes, and 0 fights and 0 wins. A Decline of
+  GM3 gave GM2 the notice "GM3Cancel PK request". After a second ask both answered yes, and both got `MapEnteredEvent`
+  for `teampk` and a PK_CTRL with the Map and Guild flags.
+
+**Server**
+
+- `CCharacter::Cmd_FightAsk` (`CharacterCmd.cpp:2383-2536`) is the only writer. It writes the packet after all
+  checks of [Team fight ask (21)](#team-fight-ask-21) pass:
+  - Duel (type 2): to the inviter and to the target (`ReflectINFof` of both). Each side has one row.
+  - Party fight (type 1): to all members of both parties (`SENDTOCLIENT2`) and again to the inviter and the target. A
+    member with an open challenge (00023), off the fight area (00029 "Not in the range, can not accept invitation" on
+    the inviter side, 00019 on the target side) or refused by `check_can_enter_teampk` gets a notice or nothing and no
+    row. The packet still goes to that member, so a member can get an invite without its own row.
+- The server starts a 30 s timer for each player with a row (`StartChallengeTimer`, `Player.h:119`). At the end
+  `CPlayer::Run` sends the notice "Invite time out!" (`GM_PLAYER_CPP_00014`, `Player.cpp:1198-1207`) and clears the
+  challenge.
+
+**Client**
+
+- `FightInviteDecoder` returns `FightInvitedEvent(InviterSide, TargetSide)` with `FightMember(Name, Level, ClassName,
+  FightCount, WinCount)` rows.
+- `WorldScene.OpenFightInvite` writes the game log line `fight invite of <inviter side names> against <target side
+  names>`. The main character is the inviter when the first row of the inviter side has the name of the player's
+  character. The inviter's client sends [Team fight answer (22)](#team-fight-answer-22) yes at once.
+- The fight kind: the inviter takes the kind of its last `FightAskCommand`. An invited player sees Duel when each side
+  has one row, else Party fight.
+- `FightInviteWindow` (`Features/Combat`) opens in the centre of the screen and replaces an open invite. It shows both
+  sides, the inviter side on the left, and counts down from 30 s. An invited player answers with Accept or Decline;
+  Close, Esc and the end of the time send Decline. The inviter sees no buttons. The window also closes on the map change
+  and on the death of the main character, with no answer.
+- `Top.Client.Cli` keeps the newest open invite, party or fight, for the `accept` and `decline` steps.
+- **The original client** (`stNetTeamFightAsk::Exec`, `NetProtocol.cpp:2836-2872`) drops the packet with no answer on
+  `garner` when the main character is out of the tile box x 2194-2239, y 2872-2902. Our client has no such check: the
+  server checks the area.
+
+**Gaps**
+
+- A party fight where only the two leaders pass the server checks has one row on each side. An invited player sees
+  Duel.
+- The client counts the 30 s from the arrival of the packet. The server notice "Invite time out!" comes at about the
+  same time.
+
+---
+
+## Team fight answer (22)
+
+**Type**
+
+- C→S game, opcode 22 (`CMD_CM_TEAM_FIGHT_ASR`). Writer: `TeamFightAnswerRequest`
+  (`Messages/Play/TeamFightAnswerRequest.cs`) through `FightAnswerEncoder`.
+
+**Payload**
+
+- `i8` answer: 1 yes, 0 no. The server reads `answer != 0` (`CharacterPrl.cpp:888-893`). The original client writes
+  the same (`PacketCmd_CS.cpp:786-791`, `CS_TeamFightAnswer`).
+
+**Server**
+
+- `CCharacter::Cmd_FightAnswer` (`CharacterCmd.cpp:2539-2771`):
+  - No open challenge: 00030 "No invitation". The inviter or the target is gone or has no challenge: 00031 "Invitation
+    no longer exist". The player has no row: 00032 "Not within invitation".
+  - No: the notice "<name>Cancel PK request" (00033) goes to the inviter and, for a party fight, to both parties. The
+    challenge ends. No packet ends the invite window.
+  - Yes: the server counts the answers. The inviter counts too, so the inviter must answer. When all players with a row
+    said yes, it takes a free `teampk` copy (00034, 00035 "No free space, try later", 00036 "Space request full, try
+    later") and checks each player again: alive (00037), in the fight area (00038), still in the party (00039) or in
+    the invite (00040). With no player left on one side: 00041 "No one from the opposition can enter PK!". Else
+    `begin_enter_teampk` moves each player to the copy with a normal map change.
+
+**Client**
+
+- `FightAnswerCommand(IsAccepted)`. `FightInviteWindow` sends it through `Hud.FightInviteAnswered`: Accept sends yes;
+  Decline, Close, Esc and the end of the time send no. The inviter's client sends yes when the invite arrives.
+- `Top.Client.Cli` sends it with the `accept` and `decline` steps when the newest open invite is a fight invite.
+
+**Gaps**
+
+- The answer names no invite. The server takes the open challenge of the player.

@@ -76,6 +76,8 @@ public partial class WorldScene : Node
 
     private const float ArcDistanceStep = 0.1f;
 
+    private const int PartyInviteLevel = 8;
+
     private static readonly StringName InventoryAction = "inventory";
 
     private static readonly StringName QuestLogAction = "quest_log";
@@ -218,6 +220,10 @@ public partial class WorldScene : Node
 
     private bool _isLeaving;
 
+    private bool _canParty;
+
+    private FightKind? _askedFightKind;
+
     [Signal]
     public delegate void PlayerDiedEventHandler();
 
@@ -318,6 +324,9 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PartyChangedEvent>(ChangeParty));
         _subscriptions.Add(_connection.Subscribe<PartyMemberVitalsChangedEvent>(ChangePartyMemberVitals));
         _subscriptions.Add(_connection.Subscribe<CharacterTeamLeaderChangedEvent>(ChangeTeamLeader));
+        _subscriptions.Add(_connection.Subscribe<PlayerKillingChangedEvent>(ChangePlayerKilling));
+        _subscriptions.Add(_connection.Subscribe<SideChangedEvent>(ChangeSide));
+        _subscriptions.Add(_connection.Subscribe<FightInvitedEvent>(OpenFightInvite));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
         _subscriptions.Add(_connection.Subscribe<ShipInfoReceivedEvent>(OpenShipInfo));
         _subscriptions.Add(_connection.Subscribe<ShipBuildStartedEvent>(OpenShipBuild));
@@ -398,6 +407,13 @@ public partial class WorldScene : Node
         Hud.ShipBuildCancelled += CancelShipBuild;
         Hud.MapClicked += WalkToMapPoint;
         Hud.MonsterInfoRequested += monsterId => OpenMonsterInfo(_characterTable[monsterId]);
+        Hud.FightRequested += AskToFight;
+        Hud.FightInviteAnswered += isAccepted => _connection.Send(new FightAnswerCommand(isAccepted));
+        Hud.PartyInviteRequested += InviteToParty;
+        Hud.PartyLeaveRequested += () => _connection.Send(new LeavePartyCommand());
+        Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
+        Hud.OwnMenuRequested += OpenOwnMenu;
+        Hud.PartyMemberMenuRequested += OpenPartyMemberMenu;
 
         PlayerDied += ShowDeathPrompt;
 
@@ -407,6 +423,7 @@ public partial class WorldScene : Node
         PlayerController.TargetClicked += ClickTarget;
         PlayerAttack.CastRefused += text => Hud.ShowNotice(_localizer.Text(text));
         PlayerController.MonsterInfoRequested += monster => OpenMonsterInfo(monster.Entry);
+        PlayerController.PlayerMenuRequested += OpenPlayerMenu;
         PlayerController.PostureObjectClicked += ClickPostureObject;
         PlayerController.RestClicked += TurnInRest;
 
@@ -658,6 +675,7 @@ public partial class WorldScene : Node
         CancelWalkRequests();
 
         Hud.CloseWindows();
+        Hud.CloseFightInvite();
         Hud.HideZoneBanner();
         GameMenu.Dismiss();
 
@@ -676,6 +694,7 @@ public partial class WorldScene : Node
         _player = null;
         _ship = null;
         _mainCharacterSwitch = null;
+        _askedFightKind = null;
 
         UpdateHudVisibility();
 
@@ -815,6 +834,7 @@ public partial class WorldScene : Node
         _inventory.Load(entered);
         _shipCargo.Load(entered);
         _ownShips = entered.Ships;
+        _canParty = entered.CanParty;
         _skillBag.Change(entered.SkillBag);
         _hotbar.Load(entered.Character.WorldId, entered.HotbarSlots);
 
@@ -891,6 +911,7 @@ public partial class WorldScene : Node
         }
 
         Camera.Follow(mainCharacter.CameraTarget, _inputGate, _worldCursorService);
+        Nameplates.ChangeMainCharacter(mainCharacter);
         Hud.SetMainCharacterStates(mainCharacter.SkillStates);
 
         var characterPicker = new CharacterPicker(_characterRegistry, mainCharacter.State.WorldId);
@@ -1013,6 +1034,11 @@ public partial class WorldScene : Node
         if (!IsStandingInWorld())
         {
             return;
+        }
+
+        if (Hud.PlayerMenuTargetId == worldId)
+        {
+            Hud.ClosePlayerMenu();
         }
 
         if (disappeared.SeeType == SeeType.Switch)
@@ -1695,6 +1721,8 @@ public partial class WorldScene : Node
 
         CloseNpcDialog();
         CancelWalkRequests();
+        Hud.ClosePlayerMenu();
+        Hud.CloseFightInvite();
         PlayerController.Release();
         PlayerAttack.Release();
 
@@ -1786,10 +1814,48 @@ public partial class WorldScene : Node
         }
 
         _characterRegistry.Find(changed.WorldId)?.ChangeTeamLeader(changed.TeamLeaderId);
+        ChangeNameplateRule(changed.WorldId);
+    }
 
-        if (IsOwnCharacter(changed.WorldId))
+    private void ChangePlayerKilling(PlayerKillingChangedEvent changed)
+    {
+        Log.Info($"player killing flags of {changed.WorldId}: {changed.Flags}");
+
+        if (!IsStandingInWorld())
         {
-            _characterRegistry.ChangePlayer(_player.State);
+            return;
+        }
+
+        _characterRegistry.Find(changed.WorldId)?.ChangePlayerKilling(changed.Flags);
+        ChangeNameplateRule(changed.WorldId);
+
+        var mainCharacter = _predictedMotion.Character;
+
+        _zoneWatcher?.ChangePlayerKilling(mainCharacter.State.PlayerKilling, mainCharacter.Motion.MapPosition);
+    }
+
+    private void ChangeSide(SideChangedEvent changed)
+    {
+        Log.Info($"side of {changed.WorldId}: {changed.Side}");
+
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        _characterRegistry.Find(changed.WorldId)?.ChangeSide(changed.Side);
+        ChangeNameplateRule(changed.WorldId);
+    }
+
+    private void ChangeNameplateRule(uint worldId)
+    {
+        if (IsOwnCharacter(worldId))
+        {
+            _characterRegistry.ChangePlayer(_player!.State);
+        }
+        else if (IsMainCharacter(worldId))
+        {
+            Nameplates.ChangeMainCharacter(_predictedMotion!.Character);
         }
     }
 
@@ -2056,6 +2122,82 @@ public partial class WorldScene : Node
         RefreshInvites();
     }
 
+    private void OpenPlayerMenu(Character target, Vector2 position)
+    {
+        if (_canParty && IsStandingInWorld())
+        {
+            Hud.OpenPlayerMenu(_player.State, target.State, position);
+        }
+    }
+
+    private void OpenOwnMenu(Vector2 position)
+    {
+        if (_canParty && IsStandingInWorld())
+        {
+            Hud.OpenPlayerMenu(_player.State, _player.State, position);
+        }
+    }
+
+    private void OpenPartyMemberMenu(uint characterId, Vector2 position)
+    {
+        if (_canParty && IsStandingInWorld()
+            && _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is { } member)
+        {
+            Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, position);
+        }
+    }
+
+    private void AskToFight(FightKind kind, uint targetId, int targetHandle)
+    {
+        _askedFightKind = kind;
+
+        Log.Info($"fight ask {kind} to {targetId}");
+        _connection.Send(new FightAskCommand(kind, targetId, targetHandle));
+    }
+
+    private void OpenFightInvite(FightInvitedEvent invited)
+    {
+        Log.Info($"fight invite of {string.Join(", ", invited.InviterSide.Select(member => member.Name))} "
+                 + $"against {string.Join(", ", invited.TargetSide.Select(member => member.Name))}");
+
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var playerName = _player.State.Name;
+        var isInviter = invited.InviterSide.FirstOrDefault()?.Name == playerName;
+        var kindByMemberCount = invited is { InviterSide.Count: 1, TargetSide.Count: 1 }
+            ? FightKind.Duel
+            : FightKind.PartyFight;
+        var kind = isInviter ? _askedFightKind ?? kindByMemberCount : kindByMemberCount;
+
+        if (isInviter)
+        {
+            _askedFightKind = null;
+            _connection.Send(new FightAnswerCommand(true));
+        }
+
+        Hud.OpenFightInvite(invited, kind, isInviter, playerName);
+    }
+
+    private void InviteToParty(string characterName)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (_player.State.Level < PartyInviteLevel)
+        {
+            Hud.ShowNotice(_localizer.Text("party.invite.low-level"));
+
+            return;
+        }
+
+        _connection.Send(new InviteToPartyCommand(characterName));
+    }
+
     private void ToggleRest()
     {
         var mainCharacter = _predictedMotion!.Character;
@@ -2296,6 +2438,7 @@ public partial class WorldScene : Node
 
     private void ShowServerNotice(ServerNoticeReceivedEvent received)
     {
+        Log.Info($"server notice: {received.Text}");
         Hud.ShowNotice(received.Text);
 
         if (_npcDialog.StopWaiting())
@@ -2670,6 +2813,10 @@ public partial class WorldScene : Node
         else if (GameMenu.IsOpen)
         {
             GameMenu.Dismiss();
+        }
+        else if (Hud.IsFightInviteOpen)
+        {
+            Hud.DeclineFightInvite();
         }
         else if (Hud.IsNpcShopTradeBoxOpen)
         {

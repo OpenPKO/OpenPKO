@@ -27,6 +27,7 @@ using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
@@ -67,6 +68,8 @@ public class WorldSceneTests
 
     private const string OtherMapName = "magicsea";
 
+    private const string PlayerKillingMapName = "teampk";
+
     private const string PlayerName = "Sailor";
 
     private const string ShipName = "Seawind";
@@ -86,6 +89,16 @@ public class WorldSceneTests
     private const uint MissingCharacterId = 22;
 
     private const string StrangerName = "Drifter";
+
+    private const int StrangerHandle = 12;
+
+    private const uint NpcId = 36;
+
+    private const float PlayerMenuMinimumWidth = 150f;
+
+    private const float FightInviteWindowWidth = 420f;
+
+    private const string LowLevelInviteText = "Characters below Lv 8 are not allowed to send party invitation";
 
     private const uint BanditId = 31;
 
@@ -140,6 +153,8 @@ public class WorldSceneTests
     private const int BreakArmorSkillId = 222;
 
     private const int HealSkillId = 97;
+
+    private const int FallenPharaohSkillId = 22;
 
     private const int HealManaCost = 50;
 
@@ -281,6 +296,8 @@ public class WorldSceneTests
 
     private const float ClickGroundTolerance = 2f;
 
+    private const string FontColorName = "font_color";
+
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
     private static readonly System.Numerics.Vector2 LandPosition = new System.Numerics.Vector2(2100f, 2600f);
@@ -288,6 +305,8 @@ public class WorldSceneTests
     private static readonly System.Numerics.Vector2 SameMapPosition = new System.Numerics.Vector2(2350f, 2950f);
 
     private static readonly System.Numerics.Vector2 OtherMapPosition = new System.Numerics.Vector2(60f, 2900f);
+
+    private static readonly System.Numerics.Vector2 PlayerKillingMapPosition = new System.Numerics.Vector2(44f, 21f);
 
     private static readonly int[] BareHandActions = [7, 8, 9];
 
@@ -596,6 +615,55 @@ public class WorldSceneTests
         _connection.Publish(new CharacterRestChangedEvent(StrangerId, 90, isResting: false));
 
         AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.IsResting).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Player_killing_and_side_notices_change_the_state_of_that_character()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+        _connection.Publish(new PlayerKillingChangedEvent(StrangerId,
+            PlayerKillingFlags.Map | PlayerKillingFlags.Guild));
+        _connection.Publish(new SideChangedEvent(StrangerId, 2));
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Own));
+
+        AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.PlayerKilling)
+            .IsEqual(PlayerKillingFlags.Map | PlayerKillingFlags.Guild);
+        AssertThat(world.CharacterRegistry.Find(StrangerId)!.State.Side).IsEqual(2);
+        AssertThat(world.Player!.State.PlayerKilling).IsEqual(PlayerKillingFlags.Own);
+    }
+
+    [TestCase]
+    public async Task The_map_flag_of_the_main_character_shows_the_zone_banner_with_the_player_killing_zone()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+
+        var banner = world.Hud.ZoneBanner;
+        await WaitUntil(() => banner.Visible);
+
+        AssertThat(banner.Visible).IsTrue();
+        AssertThat(banner.Title.Text).IsEqual("Belmont Plains");
+        AssertThat(banner.TopLine.ThemeTypeVariation).IsEqual(ZoneBannerStyle.PlayerKillingLine);
+    }
+
+    [TestCase]
+    public async Task The_map_flag_of_the_main_character_shows_the_player_killing_zone_banner_on_a_map_that_shows_no_area_names()
+    {
+        var world = await EnterWorld(EnterOnFoot(PlayerKillingMapName, StartPlayerId, StartShipId,
+            PlayerKillingMapPosition));
+        var banner = world.Hud.ZoneBanner;
+
+        AssertThat(banner.Visible).IsFalse();
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId,
+            PlayerKillingFlags.Map | PlayerKillingFlags.Guild));
+        await WaitUntil(() => banner.Visible);
+
+        AssertThat(banner.Visible).IsTrue();
+        AssertThat(banner.TopLine.ThemeTypeVariation).IsEqual(ZoneBannerStyle.PlayerKillingLine);
     }
 
     [TestCase]
@@ -1855,6 +1923,705 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task A_player_is_a_pk_enemy_with_the_map_flag_and_the_attack_on_it_stops_when_it_joins_the_party()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = AddNearStranger(world);
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, stranger));
+
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(stranger.Nameplate.NameLabel.GetThemeColor(FontColorName))
+            .IsEqual(TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.WorldTextEnemy));
+
+        ClickMouse(world, PointAt(world, stranger), isPressed: true);
+        ClickMouse(world, PointAt(world, stranger), isPressed: false);
+
+        var attack = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(attack.SkillId).IsEqual(BareHandSkillId);
+        AssertThat(attack.TargetId).IsEqual(StrangerId);
+        AssertThat(world.PlayerAttack.Target).IsSame(stranger);
+        AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+
+        for (var fight = 1; fight <= 2; fight++)
+        {
+            var sends = _connection.Sent.OfType<CastSkillCommand>().Count();
+
+            _connection.Publish(new CharacterCastEvent(StartPlayerId, fight, BareHandSkillId, AttackTime, null, null,
+                FightStates.Stop, new ChangedAttributes(), []));
+
+            await WaitUntil(() => _connection.Sent.OfType<CastSkillCommand>().Count() > sends);
+        }
+
+        var sendsBeforeParty = _connection.Sent.OfType<CastSkillCommand>().Count();
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, 3, BareHandSkillId, AttackTime, null, null,
+            FightStates.Stop, new ChangedAttributes(), []));
+
+        await WaitUntil(() => world.PlayerAttack.Target == null);
+
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(sendsBeforeParty);
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_player_is_not_a_pk_enemy_with_no_flag_and_a_click_on_it_walks_to_the_ground_under_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Position = LandPosition + new System.Numerics.Vector2(3f, 0f),
+        }, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        var bodyPoint = PointAt(world, stranger);
+
+        await MoveMouse(world, bodyPoint);
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HoveredCharacter).IsSame(stranger);
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+        AssertThat(stranger.Nameplate.NameLabel.HasThemeColorOverride(FontColorName)).IsFalse();
+        AssertThat(new GroundPicker(world.Map.Grid, world.WorldRoot)
+            .TryPick(world.Camera, bodyPoint, out var groundPoint)).IsTrue();
+
+        ClickMouse(world, bodyPoint, isPressed: true);
+        ClickMouse(world, bodyPoint, isPressed: false);
+
+        var move = _connection.Sent.OfType<MoveCommand>().Last();
+
+        AssertThat(move.WorldId).IsEqual(StartPlayerId);
+        AssertThat(new Vector2(move.Path[^1].X, move.Path[^1].Y).DistanceTo(groundPoint))
+            .IsLess(ClickGroundTolerance);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_harmful_skill_on_a_player_with_no_player_killing_flag_shows_166_and_sends_nothing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(FallenPharaohSkillId, 1)]));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        world.PlayerAttack.UseSkill(FallenPharaohSkillId);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(FallenPharaohSkillId);
+
+        ClickMouse(world, PointAt(world, stranger), isPressed: true);
+        ClickMouse(world, PointAt(world, stranger), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text)
+            .IsEqual("Not in PK Zone. Unable to cast [Fallen Pharaoh] on other players");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(FallenPharaohSkillId);
+    }
+
+    [TestCase]
+    public async Task A_short_right_click_on_another_player_opens_the_player_menu_and_a_duel_click_sends_the_fight_ask()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+        var point = PointAt(world, stranger);
+
+        RightClickMouse(world, point);
+        await WaitForFrames(1);
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.GlobalPosition).IsEqual(point);
+        AssertThat(menu.Size.X).IsGreaterEqual(PlayerMenuMinimumWidth);
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Party invite");
+
+        await ClickControl(world, menu.DuelButton);
+
+        AssertThat(_connection.Sent.OfType<FightAskCommand>())
+            .ContainsExactly(new FightAskCommand(FightKind.Duel, StrangerId, StrangerHandle));
+        AssertThat(menu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_player_menu_shows_party_fight_for_two_leaders_party_invite_for_a_leader_or_no_party_and_leave_party_in_one_party()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Party fight", "Party invite");
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Leave party");
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, AttackerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, 0));
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel");
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, AttackerId));
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.LeavePartyButton);
+
+        AssertThat(_connection.Sent.OfType<LeavePartyCommand>().Count()).IsEqual(1);
+        AssertThat(menu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_short_right_click_on_the_main_character_opens_only_leave_party_and_only_in_a_party()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, stranger));
+        RightClickMouse(world, PointAt(world, world.Player!));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu with no party").IsFalse();
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, AttackerId));
+        RightClickMouse(world, PointAt(world, world.Player!));
+        await WaitForFrames(1);
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(PlayerName);
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party");
+
+        await ClickControl(world, menu.LeavePartyButton);
+
+        AssertThat(_connection.Sent.OfType<LeavePartyCommand>().Count()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task A_right_click_on_the_own_portrait_opens_only_leave_party_and_only_in_a_party()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var menu = world.Hud.PlayerMenu;
+        var portrait = world.Hud.PlayerFrame.Ring;
+
+        await ClickControl(world, portrait, MouseButton.Right);
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu with no party").IsFalse();
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        await ClickControl(world, portrait, MouseButton.Right);
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.GlobalPosition).IsEqual(Center(portrait));
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party");
+
+        await ClickControl(world, menu.LeavePartyButton);
+
+        AssertThat(_connection.Sent.OfType<LeavePartyCommand>().Count()).IsEqual(1);
+        AssertThat(menu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_right_click_on_a_member_portrait_opens_kick_only_for_the_party_leader()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+        [
+            new PartyMember(AttackerId, "Barracuda"), new PartyMember(StartPlayerId, PlayerName),
+            new PartyMember(StrangerId, StrangerName),
+        ]));
+        await WaitForFrames(1);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu for a member who is not the leader").IsFalse();
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Left, "Barracuda",
+            [new PartyMember(StartPlayerId, PlayerName), new PartyMember(StrangerId, StrangerName)]));
+        await WaitForFrames(1);
+        var portrait = FrameOf(world, StrangerName).Ring;
+
+        await ClickControl(world, portrait, MouseButton.Right);
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.GlobalPosition).IsEqual(Center(portrait));
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Kick");
+
+        await ClickControl(world, menu.KickButton);
+
+        AssertThat(_connection.Sent.OfType<KickPartyMemberCommand>().Select(command => command.MemberId))
+            .ContainsExactly(StrangerId);
+        AssertThat(menu.Visible).IsFalse();
+    }
+
+    private static IEnumerable<string> VisibleEntryTexts(PlayerMenu menu)
+    {
+        return menu.DuelButton.GetParent().GetChildren().OfType<Button>().Where(entry => entry.Visible)
+            .Select(entry => entry.Text);
+    }
+
+    private static PartyFrame FrameOf(WorldScene world, string name)
+    {
+        return world.Hud.PartyFrames.GetChildren().OfType<PartyFrame>().Single(frame => frame.NameLabel.Text == name);
+    }
+
+    [TestCase]
+    public async Task No_player_menu_opens_on_a_monster_an_npc_the_main_character_a_map_with_no_party_or_at_sea()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = NpcId, ControlType = CharacterControlType.Npc, Name = "Trader", OwnerId = 0,
+            Position = StartPosition + new System.Numerics.Vector2(-1.5f, 0f),
+        }, SeeType.New, null));
+
+        var npc = world.CharacterRegistry.Find(NpcId)!;
+        var menu = world.Hud.PlayerMenu;
+
+        await WaitUntil(() => bandit.IsBodyShown && npc.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        foreach (var character in new[] { bandit, npc, world.Player! })
+        {
+            RightClickMouse(world, PointAt(world, character));
+
+            AssertThat(menu.Visible).OverrideFailureMessage($"menu on {character.State.Name}").IsFalse();
+        }
+
+        await SwitchMap(world, Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            canParty: false));
+
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu on a map with no party").IsFalse();
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        var ship = await Board(world);
+
+        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        {
+            WorldId = RaiderId, Name = "Corsair", OwnerId = RaiderId, OwnerName = "Corsair",
+            Position = StartPosition - new System.Numerics.Vector2(14f, 0f),
+        }, SeeType.New, null));
+
+        var otherShip = world.CharacterRegistry.Find(RaiderId)!;
+
+        await WaitUntil(() => otherShip.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        RightClickMouse(world, PointAt(world, otherShip));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu at sea").IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_short_right_click_with_an_armed_skill_only_cancels_the_skill_and_the_next_one_opens_the_player_menu()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.PlayerMenu.Visible).IsFalse();
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_party_invite_below_level_8_shows_the_message_and_from_level_8_sends_the_invite()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.PartyInviteButton);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(LowLevelInviteText);
+        AssertThat(_connection.Sent.OfType<InviteToPartyCommand>()).IsEmpty();
+        AssertThat(menu.Visible).IsFalse();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = 8 }));
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.PartyInviteButton);
+
+        AssertThat(_connection.Sent.OfType<InviteToPartyCommand>().Single().CharacterName).IsEqual(StrangerName);
+    }
+
+    [TestCase]
+    public async Task The_player_menu_closes_on_esc_a_click_out_of_it_the_target_out_of_sight_the_death_and_the_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, stranger));
+        world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+        AssertThat(menu.Visible).OverrideFailureMessage("open after esc").IsFalse();
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        var outside = menu.GetGlobalRect().End + new Vector2(20f, 20f);
+
+        world.GetViewport().PushInput(MouseButtonAt(outside, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(outside, isPressed: false), true);
+
+        AssertThat(menu.Visible).OverrideFailureMessage("open after a click out of it").IsFalse();
+
+        RightClickMouse(world, PointAt(world, stranger));
+        _connection.Publish(new CharacterHitEvent(StartPlayerId, AttackerId, 0,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("open after the death").IsFalse();
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        RightClickMouse(world, PointAt(world, stranger));
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("open after the target left sight").IsFalse();
+
+        stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).IsTrue();
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("open after the map change").IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_fight_invite_shows_both_sides_with_the_inviter_side_first_and_the_main_character_in_the_accent()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(InviteToPartyFight());
+        await WaitForFrames(1);
+
+        AssertThat(window.Visible).IsTrue();
+        AssertThat(window.Size.X).IsEqual(FightInviteWindowWidth);
+        AssertThat(window.GetGlobalRect().GetCenter().DistanceTo(world.Hud.GetGlobalRect().GetCenter()))
+            .IsLess(1f);
+        AssertThat(window.Title).IsEqual("Party fight");
+        AssertThat(window.SecondsLabel.Text).IsEqual("30s");
+        AssertThat(RowTexts(window.InviterRows)).ContainsExactly("45 Barracuda Champion 12/30", "45 Seawind Cleric 7/19");
+        AssertThat(RowTexts(window.TargetRows)).ContainsExactly("32 Sailor Herbalist 3/8", "18 Ed Swordsman 0/0");
+        AssertThat(NameLabelOf(window.InviterRows, 0).ThemeTypeVariation).IsEqual(FightInviteWindowStyle.Name);
+        AssertThat(NameLabelOf(window.TargetRows, 0).ThemeTypeVariation)
+            .IsEqual(FightInviteWindowStyle.MainCharacterName);
+        AssertThat(window.AcceptButton.Visible).IsTrue();
+        AssertThat(window.DeclineButton.Visible).IsTrue();
+        AssertThat(window.CloseButton.Visible).IsTrue();
+        AssertThat(window.CancelButton.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Accept_on_a_fight_invite_sends_yes_and_closes_the_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(InviteToDuel());
+        await WaitForFrames(1);
+        await ClickControl(world, window.AcceptButton);
+
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(true));
+        AssertThat(window.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Decline_close_and_esc_on_a_fight_invite_send_no_and_close_the_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        foreach (var answer in new Func<Task>[]
+                 {
+                     () => ClickControl(world, window.DeclineButton),
+                     () => ClickControl(world, window.CloseButton),
+                     () =>
+                     {
+                         world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+                         return Task.CompletedTask;
+                     },
+                 })
+        {
+            _connection.Publish(InviteToDuel());
+            await WaitForFrames(1);
+            await answer();
+
+            AssertThat(window.Visible).IsFalse();
+        }
+
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(false),
+            new FightAnswerCommand(false), new FightAnswerCommand(false));
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_fight_invite_counts_down_from_30_seconds_and_at_0_sends_no_and_closes()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(InviteToDuel());
+        await WaitForFrames(1);
+        window._Process(17.5);
+
+        AssertThat(window.SecondsLabel.Text).IsEqual("13s");
+        AssertThat(window.Visible).IsTrue();
+
+        window._Process(12.5);
+
+        AssertThat(window.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(false));
+    }
+
+    [TestCase]
+    public async Task A_second_fight_invite_replaces_the_open_one()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(InviteToPartyFight());
+        await WaitForFrames(1);
+        window._Process(10);
+        _connection.Publish(InviteToDuel());
+        await WaitForFrames(1);
+
+        AssertThat(window.Title).IsEqual("Duel");
+        AssertThat(window.SecondsLabel.Text).IsEqual("30s");
+        AssertThat(RowTexts(window.InviterRows)).ContainsExactly("45 Barracuda Champion 12/30");
+        AssertThat(RowTexts(window.TargetRows)).ContainsExactly("32 Sailor Herbalist 3/8");
+        AssertThat(NameLabelOf(window.TargetRows, 0).ThemeTypeVariation)
+            .IsEqual(FightInviteWindowStyle.MainCharacterDuelName);
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_inviter_sends_yes_at_once_and_sees_the_kind_of_its_ask_with_cancel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, world.Hud.PlayerMenu.PartyFightButton);
+        _connection.Publish(new FightInvitedEvent([new FightMember(PlayerName, 32, "Herbalist", 8, 3)],
+            [new FightMember(StrangerName, 40, "Hunter", 5, 2)]));
+        await WaitForFrames(1);
+
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(true));
+        AssertThat(window.Visible).IsTrue();
+        AssertThat(window.Title).IsEqual("Party fight");
+        AssertThat(NameLabelOf(window.InviterRows, 0).ThemeTypeVariation)
+            .IsEqual(FightInviteWindowStyle.MainCharacterName);
+        AssertThat(window.AcceptButton.Visible).IsFalse();
+        AssertThat(window.DeclineButton.Visible).IsFalse();
+        AssertThat(window.CloseButton.Visible).IsTrue();
+        AssertThat(window.CancelButton.Visible).IsTrue();
+
+        window._Process(30);
+
+        AssertThat(window.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(true));
+    }
+
+    [TestCase]
+    public async Task Cancel_close_and_esc_of_the_inviter_send_no_and_close_the_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+        var invite = new FightInvitedEvent([new FightMember(PlayerName, 32, "Herbalist", 8, 3)],
+            [new FightMember("Barracuda", 45, "Champion", 30, 12)]);
+
+        foreach (var answer in new Func<Task>[]
+                 {
+                     () => ClickControl(world, window.CancelButton),
+                     () => ClickControl(world, window.CloseButton),
+                     () =>
+                     {
+                         world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+                         return Task.CompletedTask;
+                     },
+                 })
+        {
+            _connection.Publish(invite);
+            await WaitForFrames(1);
+            await answer();
+
+            AssertThat(window.Visible).IsFalse();
+        }
+
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).ContainsExactly(new FightAnswerCommand(true),
+            new FightAnswerCommand(false), new FightAnswerCommand(true), new FightAnswerCommand(false),
+            new FightAnswerCommand(true), new FightAnswerCommand(false));
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_inviter_takes_the_kind_of_its_ask_for_one_invite_and_not_after_a_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var window = world.Hud.FightInviteWindow;
+        var invite = new FightInvitedEvent([new FightMember(PlayerName, 32, "Herbalist", 8, 3)],
+            [new FightMember(StrangerName, 40, "Hunter", 5, 2)]);
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+        await AskToPartyFight(world, stranger);
+        _connection.Publish(invite);
+        await WaitForFrames(1);
+
+        AssertThat(window.Title).IsEqual("Party fight");
+
+        _connection.Publish(invite);
+        await WaitForFrames(1);
+
+        AssertThat(window.Title).OverrideFailureMessage("the kind of the ask on a second invite").IsEqual("Duel");
+
+        window._Process(30);
+        await AskToPartyFight(world, stranger);
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(invite);
+        await WaitForFrames(1);
+
+        AssertThat(window.Title).OverrideFailureMessage("the kind of the ask after the map change").IsEqual("Duel");
+    }
+
+    [TestCase]
+    public async Task The_fight_invite_closes_on_the_death_of_the_main_character_and_on_the_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.FightInviteWindow;
+
+        _connection.Publish(InviteToDuel());
+        _connection.Publish(new CharacterHitEvent(StartPlayerId, AttackerId, 0,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null));
+
+        AssertThat(window.Visible).OverrideFailureMessage("open after the death").IsFalse();
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(InviteToDuel());
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(window.Visible).OverrideFailureMessage("open after the map change").IsFalse();
+        AssertThat(_connection.Sent.OfType<FightAnswerCommand>()).IsEmpty();
+    }
+
+    private static FightInvitedEvent InviteToDuel()
+    {
+        return new FightInvitedEvent([new FightMember("Barracuda", 45, "Champion", 30, 12)],
+            [new FightMember(PlayerName, 32, "Herbalist", 8, 3)]);
+    }
+
+    private static FightInvitedEvent InviteToPartyFight()
+    {
+        return new FightInvitedEvent(
+            [new FightMember("Barracuda", 45, "Champion", 30, 12), new FightMember("Seawind", 45, "Cleric", 19, 7)],
+            [new FightMember(PlayerName, 32, "Herbalist", 8, 3), new FightMember("Ed", 18, "Swordsman", 0, 0)]);
+    }
+
+    private async Task AskToPartyFight(WorldScene world, Character target)
+    {
+        RightClickMouse(world, PointAt(world, target));
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+
+        await ClickControl(world, world.Hud.PlayerMenu.PartyFightButton);
+    }
+
+    private static IEnumerable<string> RowTexts(Container rows)
+    {
+        return rows.GetChildren().OfType<Control>().Where(row => row.Visible)
+            .Select(row => string.Join(" ", row.GetChildren().OfType<Label>().Select(label => label.Text)));
+    }
+
+    private static Label NameLabelOf(Container rows, int index)
+    {
+        return rows.GetChild<FightInviteWindowRow>(index).NameLabel;
+    }
+
+    private async Task<Character> AddStranger(WorldScene world, System.Numerics.Vector2 position)
+    {
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, OwnerName = StrangerName,
+            Handle = StrangerHandle, Position = position,
+        }, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return stranger;
+    }
+
+    private static void RightClickMouse(WorldScene world, Vector2 position)
+    {
+        ClickRightMouse(world, isPressed: true, position);
+        ClickRightMouse(world, isPressed: false, position);
+    }
+
+    [TestCase]
     public async Task Alt_click_on_a_monster_opens_its_info_with_the_server_rates_and_does_not_attack()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -2236,7 +3003,7 @@ public class WorldSceneTests
     }
 
     private static void ClickMouse(WorldScene world, Vector2 position, bool isPressed, bool isAltPressed = false,
-        bool isShiftPressed = false)
+        bool isShiftPressed = false, bool isCtrlPressed = false)
     {
         if (isPressed)
         {
@@ -2250,7 +3017,7 @@ public class WorldSceneTests
         world.PlayerController._UnhandledInput(new InputEventMouseButton
         {
             ButtonIndex = MouseButton.Left, Pressed = isPressed, Position = position, GlobalPosition = position,
-            AltPressed = isAltPressed, ShiftPressed = isShiftPressed
+            AltPressed = isAltPressed, ShiftPressed = isShiftPressed, CtrlPressed = isCtrlPressed
         });
     }
 
@@ -3095,6 +3862,42 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task A_click_from_a_ship_with_the_map_flag_on_a_pk_enemy_ship_fires_the_cannon_shot()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+        var enemyPosition = StartPosition - new System.Numerics.Vector2(6f, 0f);
+
+        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, OwnerName = StrangerName,
+            Position = enemyPosition,
+        }, SeeType.New, null));
+        _connection.Publish(new PlayerKillingChangedEvent(StartShipId, PlayerKillingFlags.Map));
+
+        var enemyShip = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => enemyShip.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, enemyShip));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+        AssertThat(enemyShip.Nameplate.NameLabel.GetThemeColor(FontColorName))
+            .IsEqual(TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.WorldTextEnemy));
+
+        ClickMouse(world, PointAt(world, enemyShip), isPressed: true);
+        ClickMouse(world, PointAt(world, enemyShip), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(cast.WorldId).IsEqual(StartShipId);
+        AssertThat(cast.SkillId).IsEqual(CannonShotSkillId);
+        AssertThat(cast.GroundPoint).IsEqual(enemyPosition);
+        AssertThat(world.PlayerAttack.Target).IsSame(enemyShip);
+    }
+
+    [TestCase]
     public async Task A_ship_fires_while_it_still_turns_and_plays_the_cannon_pose_at_the_normal_speed()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -3563,6 +4366,230 @@ public class WorldSceneTests
         AssertThat(sign.Ring.Modulate.IsEqualApprox(new Color("0037ff", 0.7f))).IsTrue();
     }
 
+    [TestCase]
+    public async Task Ctrl_shows_the_attack_pointer_on_an_npc_and_on_a_player_with_no_mouse_move_and_no_tint()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var npc = AddNpc(world, StartPosition + new System.Numerics.Vector2(-1.5f, 0f));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => npc.IsBodyShown);
+        await MoveMouse(world, PointAt(world, npc));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Chat);
+
+        try
+        {
+            await HoldCtrl(isPressed: true);
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+            AssertThat(world.PlayerController.HoveredCharacter).IsSame(npc);
+            AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
+            AssertThat(npc.Nameplate.BarGroup.Visible).IsFalse();
+
+            await HoldCtrl(isPressed: false);
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Chat);
+
+            await MoveMouse(world, PointAt(world, stranger));
+            _cursorService.EndFrame();
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+
+            await HoldCtrl(isPressed: true);
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+            AssertThat(world.PlayerController.HoveredCharacter).IsSame(stranger);
+            AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
+            AssertThat(stranger.Nameplate.BarGroup.Visible).IsTrue();
+        }
+        finally
+        {
+            await HoldCtrl(isPressed: false);
+        }
+    }
+
+    [TestCase]
+    public async Task Ctrl_click_on_an_npc_sends_the_attack_with_no_dialog_and_no_new_send_after_the_stop()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var npc = AddNpc(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => npc.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        CtrlClickMouse(world, PointAt(world, npc));
+        await WaitForFrames(SceneChangeFrames);
+
+        var attack = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(attack.SkillId).IsEqual(BareHandSkillId);
+        AssertThat(attack.TargetId).IsEqual(NpcId);
+        AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsSame(npc);
+        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+
+        EndCast(BareHandSkillId, LandPosition);
+        await WaitUntil(() => world.PlayerAttack.Target == null);
+
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+
+        CtrlClickMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, -4f)));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task Ctrl_click_with_too_little_sp_casts_the_armed_skill_on_a_player_that_is_not_a_pk_enemy()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1) with { ManaCost = HealManaCost }]));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        ToggleSkillWindow(world);
+        DoubleClickRow(world, BreakArmorSkillId);
+        ToggleSkillWindow(world);
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Mana = HealManaCost - 1 }));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        CtrlClickMouse(world, PointAt(world, stranger));
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(BreakArmorSkillId);
+        AssertThat(cast.TargetId).IsEqual(StrangerId);
+        AssertThat(world.PlayerAttack.Target).IsSame(stranger);
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Ctrl_click_at_sea_fires_the_cannon_shot_at_the_point_and_sends_nothing_while_it_cools_down()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await Board(world, cannonShotCooldown: BreakArmorCooldown);
+
+        var point = StartPosition + new System.Numerics.Vector2(5f, 0f);
+
+        CtrlClickMouse(world, PointAtGround(world, point));
+
+        var cast = _connection.Sent.OfType<CastSkillOnGroundCommand>().Single();
+
+        AssertThat(cast.WorldId).IsEqual(StartShipId);
+        AssertThat(cast.SkillId).IsEqual(CannonShotSkillId);
+        AssertThat(System.Numerics.Vector2.Distance(cast.GroundPoint, point)).IsLess(ClickGroundTolerance);
+
+        _connection.Publish(new CharacterCastEvent(StartShipId, CastFightId, CannonShotSkillId, TimeSpan.Zero, null,
+            null, FightStates.Stop, new ChangedAttributes(), []));
+        await WaitUntil(() => world.SkillBag.CooldownClock.IsRunning(CannonShotSkillId, DateTime.UtcNow));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(CannonShotSkillId, DateTime.UtcNow)).IsTrue();
+
+        CtrlClickMouse(world, PointAtGround(world, point));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Ctrl_click_on_a_character_while_the_default_skill_cools_down_sends_nothing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BareHandSkillId, 1) with { Cooldown = BreakArmorCooldown }]));
+        var npc = AddNpc(world, LandPosition + new System.Numerics.Vector2(-1.5f, 0f));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => npc.IsBodyShown);
+
+        CtrlClickMouse(world, PointAt(world, npc));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().TargetId).IsEqual(NpcId);
+
+        EndCast(BareHandSkillId, LandPosition);
+        await WaitUntil(() => world.PlayerAttack.Target == null);
+
+        AssertThat(world.SkillBag.CooldownClock.IsRunning(BareHandSkillId, DateTime.UtcNow)).IsTrue();
+
+        world.Hud.Toast.TextLabel.Text = string.Empty;
+        CtrlClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Bare Hand is not ready");
+    }
+
+    [TestCase]
+    public async Task Ctrl_click_while_a_state_stops_the_walk_sends_nothing_and_the_pointer_stays_forbid()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var npc = AddNpc(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await WaitUntil(() => npc.IsBodyShown && world.Player!.IsBodyShown);
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(WaterMineStateId, 1));
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, npc));
+
+        try
+        {
+            await HoldCtrl(isPressed: true);
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Forbid);
+
+            CtrlClickMouse(world, PointAt(world, npc));
+            await WaitForFrames(SceneChangeFrames);
+
+            AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+            AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>()).IsEmpty();
+            AssertThat(world.PlayerAttack.Target).IsNull();
+        }
+        finally
+        {
+            await HoldCtrl(isPressed: false);
+        }
+    }
+
+    private static void CtrlClickMouse(WorldScene world, Vector2 position)
+    {
+        ClickMouse(world, position, isPressed: true, isCtrlPressed: true);
+        ClickMouse(world, position, isPressed: false, isCtrlPressed: true);
+    }
+
+    private Character AddNpc(WorldScene world, System.Numerics.Vector2 position)
+    {
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = NpcId, ControlType = CharacterControlType.Npc, Name = "Trader", OwnerId = 0,
+            Position = position,
+        }, SeeType.New, null));
+
+        return world.CharacterRegistry.Find(NpcId)!;
+    }
+
+    private async Task HoldCtrl(bool isPressed)
+    {
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Ctrl, Pressed = isPressed });
+
+        await WaitForFrames(1);
+    }
+
     private static Vector2 PointAtGround(WorldScene world, System.Numerics.Vector2 mapPoint)
     {
         return world.Camera.UnprojectPosition(
@@ -3607,11 +4634,11 @@ public class WorldSceneTests
             });
     }
 
-    private static void ClickRightMouse(WorldScene world, bool isPressed)
+    private static void ClickRightMouse(WorldScene world, bool isPressed, Vector2 position = default)
     {
         world.PlayerController._UnhandledInput(new InputEventMouseButton
         {
-            ButtonIndex = MouseButton.Right, Pressed = isPressed,
+            ButtonIndex = MouseButton.Right, Pressed = isPressed, Position = position, GlobalPosition = position,
         });
     }
 
@@ -3656,6 +4683,16 @@ public class WorldSceneTests
             WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId,
             Position = StartPosition + new System.Numerics.Vector2(3f, 0f),
         };
+    }
+
+    private Character AddNearStranger(WorldScene world)
+    {
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Position = StartPosition + new System.Numerics.Vector2(1.5f, 0f),
+        }, SeeType.New, null));
+
+        return world.CharacterRegistry.Find(StrangerId)!;
     }
 
     private static void AssertCharactersInWorld(WorldScene world, params uint[] worldIds)
@@ -3718,7 +4755,8 @@ public class WorldSceneTests
 
     private static MapEnteredEvent Enter(string mapName, uint playerId, uint shipId, System.Numerics.Vector2 position,
         uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null,
-        IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null, int gmLevel = 0)
+        IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null, int gmLevel = 0,
+        bool canParty = true)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
@@ -3732,6 +4770,7 @@ public class WorldSceneTests
         {
             SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, BareHandSkillId, skills ?? []),
             ShipSkillStates = shipSkillStates ?? new Dictionary<uint, IReadOnlyList<CharacterSkillState>>(),
+            CanParty = canParty,
         };
     }
 

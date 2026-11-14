@@ -30,7 +30,7 @@ public class StepExecutor : IDisposable
 
         _session.AddState(new PlayState(_session));
         _session.AddState(new SightState(_session));
-        _session.AddState(new PartyInviteState(_session));
+        _session.AddState(new InviteState(_session));
         _session.AddState(new PartyState(_session));
         _session.AddState(new ChatState(sayInterval));
     }
@@ -120,6 +120,7 @@ public class StepExecutor : IDisposable
         registry.Add<AttackStep>();
         registry.Add<CastStep>();
         registry.Add<WaitHitStep>();
+        registry.Add<FightStep>();
         registry.Add<UpgradeSkillStep>();
         registry.Add<WaitStateStep>();
         registry.Add<StopStateStep>();

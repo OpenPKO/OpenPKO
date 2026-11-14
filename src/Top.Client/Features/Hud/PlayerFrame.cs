@@ -19,6 +19,8 @@ public partial class PlayerFrame : Control
 
     private Localizer _localizer = null!;
 
+    [Signal] public delegate void MenuRequestedEventHandler(Vector2 position);
+
     [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
@@ -89,6 +91,16 @@ public partial class PlayerFrame : Control
     {
         _isLeader = isLeader;
         SetRing();
+    }
+
+    public override void _GuiInput(InputEvent received)
+    {
+        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } click)
+        {
+            AcceptEvent();
+
+            EmitSignal(SignalName.MenuRequested, click.GlobalPosition);
+        }
     }
 
     private void SetRing()

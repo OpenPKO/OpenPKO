@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using NUnit.Framework;
 using Top.Client.Features.Maps;
+using Top.Client.Messages.Play.Data;
 using Top.Contracts.Assets.Maps;
 using Top.Contracts.Tables.World;
 
@@ -102,6 +103,61 @@ namespace Top.Client.Tests.Features.Maps
             Assert.That(_announced,
                 Is.EqualTo(new[] { new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Battle) }));
             Assert.That(_ruleChanges, Is.EqualTo(new[] { ZoneRule.Battle }));
+        }
+
+        [Test]
+        public void A_change_of_the_map_flag_shows_the_banner_again_with_the_new_rule()
+        {
+            SetTile(1, 1, area: 2, LandRegion);
+            _mapFile.AreaRules[2] = AreaRule.Battle;
+            var watcher = CreateWatcher(showsAreaNames: true);
+            var point = new Vector2(1.5f, 1.5f);
+            watcher.CheckZoneAt(point);
+
+            watcher.ChangePlayerKilling(PlayerKillingFlags.Map, point);
+            watcher.ChangePlayerKilling(PlayerKillingFlags.Map | PlayerKillingFlags.Guild, point);
+            watcher.ChangePlayerKilling(PlayerKillingFlags.Own, point);
+
+            Assert.That(_announced, Is.EqualTo(new[]
+            {
+                new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.PlayerKilling),
+                new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.Battle),
+            }));
+        }
+
+        [Test]
+        public void A_change_of_the_map_flag_shows_only_the_player_killing_banner_on_a_map_that_does_not_show_area_names()
+        {
+            SetTile(1, 1, area: 2, LandRegion);
+            var watcher = CreateWatcher(showsAreaNames: false);
+            var point = new Vector2(1.5f, 1.5f);
+            watcher.CheckZoneAt(point);
+
+            watcher.ChangePlayerKilling(PlayerKillingFlags.Map, point);
+            watcher.ChangePlayerKilling(PlayerKillingFlags.None, point);
+
+            Assert.That(_announced, Is.EqualTo(new[]
+            {
+                new Destination("Andes Forest Haven", ZoneType.Field, ZoneRule.PlayerKilling),
+            }));
+        }
+
+        [Test]
+        public void A_new_area_with_the_map_flag_shows_only_the_player_killing_banner_on_a_map_that_does_not_show_area_names()
+        {
+            SetTile(1, 1, area: 1, LandRegion);
+            SetTile(2, 1, area: 2, LandRegion | NotFightRegion);
+            SetTile(3, 1, area: 1, LandRegion);
+            var watcher = CreateWatcher(showsAreaNames: false);
+            watcher.CheckZoneAt(new Vector2(1.5f, 1.5f));
+            watcher.ChangePlayerKilling(PlayerKillingFlags.Map, new Vector2(1.5f, 1.5f));
+            _announced.Clear();
+
+            watcher.CheckZoneAt(new Vector2(2.5f, 1.5f));
+            watcher.CheckZoneAt(new Vector2(3.5f, 1.5f));
+
+            Assert.That(_announced,
+                Is.EqualTo(new[] { new Destination("Argent City", ZoneType.City, ZoneRule.PlayerKilling) }));
         }
 
         private ZoneWatcher CreateWatcher(bool showsAreaNames)

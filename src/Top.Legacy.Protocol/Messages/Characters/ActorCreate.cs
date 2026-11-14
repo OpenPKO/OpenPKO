@@ -112,7 +112,6 @@ namespace Top.Legacy.Protocol.Messages.Characters
         // TODO: building a player character out of equipment parts publishes the look.
         public LookInfo Look { get; }
 
-        // TODO: the world UI publishes the PK flags.
         public byte PkControl { get; }
 
         // TODO: building a player character out of equipment parts publishes the append looks.

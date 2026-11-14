@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Top.Client.Features.Skills;
 using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters;
@@ -10,7 +11,8 @@ public readonly record struct NameplateRule(
     bool IsShowTeamNamesHeld,
     uint? HoveredId = null,
     uint? AttackedId = null,
-    IReadOnlySet<uint>? MarkedIds = null)
+    IReadOnlySet<uint>? MarkedIds = null,
+    CharacterState? MainCharacter = null)
 {
     public bool ShouldShowName(CharacterState character)
     {
@@ -48,7 +50,6 @@ public readonly record struct NameplateRule(
                && !IsOwnCharacter(character) && !IsNpc(character);
     }
 
-    // TODO: a PK enemy gets its own relation, with the red name and the red ring on the level circle of the design.
     public NameplateRelation RelationOf(CharacterState character)
     {
         if (IsOwnCharacter(character))
@@ -59,6 +60,11 @@ public readonly record struct NameplateRule(
         if (IsTeamMate(character))
         {
             return NameplateRelation.Team;
+        }
+
+        if (CastCheck.IsPlayerKillingEnemy(MainCharacter ?? Player, character))
+        {
+            return NameplateRelation.Enemy;
         }
 
         return character.ControlType switch

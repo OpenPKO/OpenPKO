@@ -711,6 +711,20 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(TakeSingle<MapEnteredEvent>().EnterType, Is.EqualTo(expected));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void An_enter_map_reply_reports_the_party_flag_of_the_map(bool canTeam)
+        {
+            Subscribe<MapEnteredEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.EnterMap,
+                Pack(packet => BuildEnterMapReply(canTeam: canTeam).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<MapEnteredEvent>().CanParty, Is.EqualTo(canTeam));
+        }
+
         [Test]
         public void A_second_enter_map_reply_after_the_first_entry_reports_the_new_map()
         {
@@ -1662,6 +1676,50 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             Assert.That(TakeSingle<CharacterAppearedEvent>().Character.GmLevel, Is.EqualTo(99));
+        }
+
+        [TestCase((byte)0x00, PlayerKillingFlags.None)]
+        [TestCase((byte)0x01, PlayerKillingFlags.Own)]
+        [TestCase((byte)0x02, PlayerKillingFlags.Map)]
+        [TestCase((byte)0x04, PlayerKillingFlags.Guild)]
+        [TestCase((byte)0xFB, PlayerKillingFlags.Own | PlayerKillingFlags.Map, TestName = "{m}(bits 3-7 not used)")]
+        public void An_appear_packet_reports_the_player_killing_flags(byte pkControl, PlayerKillingFlags flags)
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(pkControl: pkControl).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.PlayerKilling, Is.EqualTo(flags));
+        }
+
+        [Test]
+        public void A_pk_control_action_reports_the_new_player_killing_flags_of_the_character()
+        {
+            Subscribe<PlayerKillingChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new PkControlNotice(PinnedT1WorldId, 42, 0x06).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<PlayerKillingChangedEvent>(),
+                Is.EqualTo(new PlayerKillingChangedEvent(PinnedT1WorldId,
+                    PlayerKillingFlags.Map | PlayerKillingFlags.Guild)));
+        }
+
+        [Test]
+        public void A_side_info_reports_the_new_side_of_the_character()
+        {
+            Subscribe<SideChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SideInfo, Pack(packet => new SideInfo(CrabWorldId, 2).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SideChangedEvent>(), Is.EqualTo(new SideChangedEvent(CrabWorldId, 2)));
         }
 
         [Test]
@@ -3692,6 +3750,76 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(PartyInviteRequest.Read(new PacketReader(sent.Payload)).InvitedName, Is.EqualTo("Anne"));
         }
 
+        [TestCase(FightKind.PartyFight, (byte)1)]
+        [TestCase(FightKind.Duel, (byte)2)]
+        public void A_fight_ask_is_sent_as_the_team_fight_ask_with_the_kind_and_the_target(FightKind kind, byte type)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new FightAskCommand(kind, CrabWorldId, 67108867));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.TeamFightAsk));
+            Assert.That(sent.Payload, Is.EqualTo(new[] { type, 0xB0, 0x00, 0x28, 0xCA, 0x04, 0x00, 0x00, 0x03 }));
+        }
+
+        [Test]
+        public void A_team_fight_ask_reports_a_fight_invite_with_the_name_level_class_fights_and_wins_of_each_side()
+        {
+            Subscribe<FightInvitedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TeamFightAskNotice, Pack(packet => new TeamFightAskNotice(
+                [new TeamFightMember("Barracuda", 45, "Champion", 30, 12)],
+                [new TeamFightMember("Marlin", 100, "Herbalist", ushort.MaxValue, ushort.MaxValue)]).Write(packet)));
+
+            _connection.Drain();
+
+            var invited = TakeSingle<FightInvitedEvent>();
+            Assert.That(invited.InviterSide, Is.EqualTo(new[] { new FightMember("Barracuda", 45, "Champion", 30, 12) }));
+            Assert.That(invited.TargetSide,
+                Is.EqualTo(new[] { new FightMember("Marlin", 100, "Herbalist", 65535, 65535) }));
+        }
+
+        [TestCase(3, 2)]
+        [TestCase(5, 5)]
+        public void A_team_fight_ask_puts_the_first_count_of_members_on_the_inviter_side(int inviterCount,
+            int targetCount)
+        {
+            Subscribe<FightInvitedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TeamFightAskNotice, Pack(packet =>
+                new TeamFightAskNotice(BuildFightMembers("Inviter", inviterCount), BuildFightMembers("Target", targetCount))
+                    .Write(packet)));
+
+            _connection.Drain();
+
+            var invited = TakeSingle<FightInvitedEvent>();
+            Assert.That(invited.InviterSide.Select(member => member.Name),
+                Is.EqualTo(Enumerable.Range(1, inviterCount).Select(index => $"Inviter{index}")));
+            Assert.That(invited.TargetSide.Select(member => member.Name),
+                Is.EqualTo(Enumerable.Range(1, targetCount).Select(index => $"Target{index}")));
+        }
+
+        [TestCase(true, (byte)1)]
+        [TestCase(false, (byte)0)]
+        public void A_fight_answer_is_sent_as_the_team_fight_answer_with_one_for_yes(bool isAccepted, byte answer)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new FightAnswerCommand(isAccepted));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.TeamFightAnswer));
+            Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
+        }
+
+        private static TeamFightMember[] BuildFightMembers(string prefix, int count)
+        {
+            return Enumerable.Range(1, count)
+                .Select(index => new TeamFightMember($"{prefix}{index}", 40, "Champion", 0, 0))
+                .ToArray();
+        }
+
         [Test]
         public void A_leave_party_is_sent_as_the_party_leave_packet_with_no_body()
         {
@@ -4912,7 +5040,7 @@ namespace Top.Client.LegacyBridge.Tests
         private static EnterMapReply BuildEnterMapReply(byte enterType = EnteredByCarry, LookInfo look = null,
             KitbagSlot[] kitbag = null, bool isKitbagLocked = false, string mapName = "garner", Boat[] ships = null,
             uint mainCharacterId = 1, SkillSlot[] skillBag = null, ShortcutSlot[] shortcuts = null,
-            uint serverTime = 0, SkillState[] skillStates = null)
+            uint serverTime = 0, SkillState[] skillStates = null, bool canTeam = true)
         {
             var actor = new ActorCreate(4, 1, 1, "Blackbeard", 0, 33566253, 1, "Blackbeard", string.Empty, 1, 12,
                 "Crew", "Yarr", 2, string.Empty, 1, new Point(190261, 284880), 40, 359, 9, true, 0,
@@ -4928,7 +5056,7 @@ namespace Top.Client.LegacyBridge.Tests
             };
             shortcuts ??= Enumerable.Repeat(new ShortcutSlot(0, 0), ShortcutSlot.Count).ToArray();
 
-            return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, true), false, isKitbagLocked, 0,
+            return new EnterMapReply(SwitchMap.Entered(enterType, false, mapName, canTeam), false, isKitbagLocked, 0,
                 actor, 28, 0, skillBag ?? Array.Empty<SkillSlot>(), serverTime, skillStates ?? [], 0, attributes,
                 new KitbagSync(KitbagInit, 24, kitbag ?? Array.Empty<KitbagSlot>()), shortcuts, ships ?? Array.Empty<Boat>(),
                 mainCharacterId);
@@ -4954,13 +5082,13 @@ namespace Top.Client.LegacyBridge.Tests
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
             CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0,
             Face seat = null, LeanInfo lean = null, uint serverTime = 0, SkillState[] skillStates = null,
-            byte npcState = 0, byte gmLevel = 0)
+            byte npcState = 0, byte gmLevel = 0, byte pkControl = 0)
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, gmLevel, 67108867, 5, "Crab",
                 string.Empty, 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(219220, 276700), 40, 90,
                 0, false, side, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
-                look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), 0,
+                look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), pkControl,
                 Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());
             attributes ??= new[]
             {

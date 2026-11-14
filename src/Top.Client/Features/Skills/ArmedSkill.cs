@@ -38,7 +38,8 @@ public class ArmedSkill
 
         return skill.Target.Type switch
         {
-            SkillTargetType.Enemy => !target.IsDead && target.ControlType == CharacterControlType.Monster,
+            SkillTargetType.Enemy => target is { IsDead: false, ControlType: CharacterControlType.Monster }
+                                     || CastCheck.IsPlayerKillingEnemy(caster, target),
             SkillTargetType.Team => !target.IsDead && (isCaster || IsTeamMember(caster, target)),
             SkillTargetType.PlayerDead => target.IsDead && target.ControlType == CharacterControlType.Player,
             SkillTargetType.ExceptSelf => !isCaster && IsLiveCharacter(target),

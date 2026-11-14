@@ -16,9 +16,13 @@ namespace Top.Client.Features.Hud;
 
 public partial class PartyFrame : Control
 {
+    private uint _characterId;
+
     private int _level;
 
     private Localizer _localizer = null!;
+
+    [Signal] public delegate void MenuRequestedEventHandler(uint characterId, Vector2 position);
 
     [Export] public PortraitRing Ring { get; set; } = null!;
 
@@ -65,6 +69,8 @@ public partial class PartyFrame : Control
         var mana = Math.Clamp(vitals?.Mana ?? 0, 0, maxMana);
         var isDead = vitals != null && health == 0;
 
+        _characterId = member.CharacterId;
+
         NameLabel.Text = member.Name;
         NameLabel.IsDead = isDead;
 
@@ -90,5 +96,15 @@ public partial class PartyFrame : Control
 
         HealthBar.UpdateAmount(health, maxHealth);
         ManaBar.UpdateAmount(isDead ? 0 : mana, maxMana);
+    }
+
+    public override void _GuiInput(InputEvent received)
+    {
+        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } click)
+        {
+            AcceptEvent();
+
+            EmitSignal(SignalName.MenuRequested, _characterId, click.GlobalPosition);
+        }
     }
 }

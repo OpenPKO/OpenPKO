@@ -66,6 +66,8 @@ public partial class PlayerAttack : Node
 
     public int DefaultSkillId => _skillBag.DefaultSkillId;
 
+    public SkillEntry? DefaultSkill => _skillTable.TryGetById(DefaultSkillId, out var skill) ? skill : null;
+
     public ArmedSkill ArmedSkill { get; } = new();
 
     public override void _Ready()
@@ -129,8 +131,15 @@ public partial class PlayerAttack : Node
 
     public bool CanAttack([NotNullWhen(true)] Character? character)
     {
-        return character is { State.ControlType: CharacterControlType.Monster, IsDead: false }
-               && _predictedMotion?.Character is { IsDead: false };
+        return character is { IsDead: false } && _predictedMotion?.Character is { IsDead: false } attacker
+               && (character.State.ControlType == CharacterControlType.Monster
+                   || CastCheck.IsPlayerKillingEnemy(attacker.State, character.State));
+    }
+
+    public bool CanForceAttack([NotNullWhen(true)] Character? character)
+    {
+        return character is { IsDead: false } && _predictedMotion?.Character is { IsDead: false } attacker
+                                              && character != attacker;
     }
 
     public bool CanTarget([NotNullWhen(true)] Character? character)
@@ -159,14 +168,19 @@ public partial class PlayerAttack : Node
         return Report(_castCheck.CheckAttackRestriction());
     }
 
+    public bool CheckCooldown(SkillEntry? skill)
+    {
+        return skill != null && Report(_castCheck.CheckCooldown(skill));
+    }
+
     public CastArea FindArea(SkillEntry skill)
     {
         return _skillBag.Find(skill.Id)?.Area ?? CastArea.None;
     }
 
-    public void Start(Character target)
+    public void Start(Character target, bool isForced = false)
     {
-        if (!CanAttack(target))
+        if (!(isForced ? CanForceAttack(target) : CanAttack(target)))
         {
             return;
         }
@@ -223,13 +237,13 @@ public partial class PlayerAttack : Node
         UseSkill(skillId);
     }
 
-    public void Cast(SkillEntry skill, Character target, bool repeats = false)
+    public void Cast(SkillEntry skill, Character target, bool repeats = false, bool isForced = false)
     {
         ArmedSkill.Cancel();
 
         if (skill.Id == DefaultSkillId)
         {
-            Start(target);
+            Start(target, isForced);
 
             return;
         }
@@ -488,6 +502,13 @@ public partial class PlayerAttack : Node
 
     private bool ContinueAttack(Character target, PredictedMotion predictedMotion, SkillEntry skill)
     {
+        if (!CanAttack(target))
+        {
+            Log.Info($"the attack on {target.State.Name} stopped, because the target cannot be attacked now");
+
+            return false;
+        }
+
         if (_sendGuard!.IsSpent)
         {
             Log.Info($"the attack on {target.State.Name} stopped after {MaximumSendsWithoutFight} new sends with no "

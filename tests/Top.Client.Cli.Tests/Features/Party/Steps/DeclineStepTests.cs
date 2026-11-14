@@ -4,6 +4,8 @@ using NUnit.Framework;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Messages.Play.Events;
 
 namespace Top.Client.Cli.Tests.Features.Party.Steps;
 
@@ -20,5 +22,23 @@ public class DeclineStepTests : ScenarioTest
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
         Assert.That(Connection.Sent.OfType<DeclineInviteCommand>().Single().InviterId, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void Decline_answers_no_to_the_open_fight_invite()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+        [
+            CreateEnteredMap("Observer", Vector2.Zero),
+            new FightInvitedEvent([new FightMember("GM1", 45, "Champion", 0, 0)],
+                [new FightMember("Observer", 40, "Herbalist", 0, 0)]),
+        ]);
+
+        var exitCode = Run("play Observer", "decline");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        Assert.That(Connection.Sent.OfType<FightAnswerCommand>().Single(), Is.EqualTo(new FightAnswerCommand(false)));
+        Assert.That(Output.ToString(), Does.Contain("line 2: decline: done, declined the fight invite of GM1"));
     }
 }

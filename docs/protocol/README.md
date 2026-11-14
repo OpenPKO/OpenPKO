@@ -11,7 +11,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | File | Packets |
 |---|---|
 | [session.md](session.md) | ServerPublicKey 943, PrivateKey 355, Ping 515/15, CheckPing 537/17, GroupPing 5022/6022, Login 431/931, Logout 432, DeleteCharacter 436/936, CreateSecondPassword 346/941, ChangeSecondPassword 347/942, BeginPlay 433/933, EndPlay 434/934 |
-| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
+| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, SideInfo 542, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
 | [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with SKILL 2, EVENT 18 and STOP_STATE 20), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509 |
 | [skills.md](skills.md) | SkillBagSync 510, SkillUpgrade 11 |
@@ -20,7 +20,7 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | [ships.md](ships.md) | BoatCreateInfo 838, BoatPartUpdate 339, BoatUpdateInfo 839, BoatCreate 338, BoatCancel 340, Ship add 843 (not sent), BerthList 841, BoatLaunch 341, BoatSelect 343, BoatInfoRequest 344, BoatInfo 845 |
 | [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553 |
 | [chat.md](chat.md) | Say 1, SystemInfo 517, ScreenNotice 860 |
-| [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524 |
+| [party.md](party.md) | PartyInvite 5001, PartyRefresh 5002, PartyInviteCancel 5003, PartyInviteRequest 6001, PartyAccept 6002, PartyRefuse 6003, PartyLeave 6004, PartyKick 6005, PartyMemberVitals 519, PartyLeaderNotice 524, TeamFightAsk 21, TeamFightAskNotice 543, TeamFightAnswer 22 |
 | [npc-dialog.md](npc-dialog.md) | RequestTalk 301 with TalkPage 302 and FunctionItem 303, TalkPage 801, FunctionPage 802, CloseTalk 803 |
 | [npc-shop.md](npc-shop.md) | TradePage 805, RequestTrade 308 with TradeItem 309 (buy and sale) |
 | [quests.md](quests.md) | RequestTalk 301 with Mission 322, MissionPage 827, MissionLog 325/828, MissionLogInfo 326/829, MissionLogClear 327/831, MissionLogChange 830, MissionLogAdd 832, TriggerAction 826, NpcStateChange 825 |
@@ -105,3 +105,4 @@ These are defects or missing behaviour with a visible effect. The files give the
 | 33 | The "Trade" option of a shop NPC sends a trade page (805) of trade type 1 (`TRADE_BUY`), not 0. The server sends no result of a buy or a sale (806 and 809 have no sender): the bag sync, the gold sync and a system notice are the result, and a refusal is only a system notice. The server ignores the bag slot of a buy and pushes the items to the first stacks and free slots. | [npc-shop.md](npc-shop.md#trade-page-805) |
 | 34 | The eyeshot SKILL_SRC writer writes the count of the changed states and then all states (`FightAble.cpp:648-665`, the change check is commented out). The original client replaces its state list with the first pairs, so states go away for up to 1 s, or reads missing bytes as 0. The client only adds and changes states from SKILL_SRC, and reads a missing byte as 0. | [skill-states.md](skill-states.md#the-state-blocks-of-skill_src-and-skill_tar) |
 | 35 | The original client puts an area state effect 0.5 m from the corner of its 2 m cell, adds the effects of each new list over the old ones, and removes effects only when a cell has no state left. The client shows one effect for each different effect id at the cell centre and replaces the cell effects at each list. | [skill-states.md](skill-states.md#area-states-astatebeginsee-522-and-astateendsee-523) |
+| 36 | No packet ends a fight invite. A Decline and the time-out come only as system notices 517 ("<name>Cancel PK request", "Invite time out!"). The fight invite window counts its own 30 s, and the window of the inviter stays open after a Decline of another player. The packet has no fight kind, so an invited player sees Duel for a party fight where each side has one row. | [party.md](party.md#team-fight-ask-notice-543) |

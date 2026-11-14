@@ -9,21 +9,21 @@ public partial class NameplateLevelCircle : Control
 
     private Vector2 _centre;
 
-    private bool _isLeader;
+    private Rect2 _circle = NameplateAtlas.LevelCircle;
 
     private int? _level;
 
     private string _levelText = string.Empty;
 
-    public void SetCentre(Vector2 centre, bool isLeader)
+    public void SetCentre(Vector2 centre, Rect2 circle)
     {
-        if (centre == _centre && isLeader == _isLeader)
+        if (centre == _centre && circle == _circle)
         {
             return;
         }
 
         _centre = centre;
-        _isLeader = isLeader;
+        _circle = circle;
 
         QueueRedraw();
     }
@@ -46,8 +46,7 @@ public partial class NameplateLevelCircle : Control
         var atlas = (NameplateAtlasTexture)GetThemeIcon(NameplateStyle.AtlasName);
 
         DrawTextureRectRegion(atlas,
-            new Rect2(_centre - NameplateAtlas.LevelCircleCentre, NameplateAtlas.LevelCircleSize),
-            _isLeader ? NameplateAtlas.LeaderLevelCircle : NameplateAtlas.LevelCircle);
+            new Rect2(_centre - NameplateAtlas.LevelCircleCentre, NameplateAtlas.LevelCircleSize), _circle);
 
         var width = 0f;
 

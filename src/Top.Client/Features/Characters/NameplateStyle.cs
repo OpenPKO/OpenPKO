@@ -30,6 +30,8 @@ public static class NameplateStyle
 
     public static readonly StringName NpcName = "npc";
 
+    public static readonly StringName EnemyName = "enemy";
+
     public static readonly StringName LevelHighestName = "level_highest";
 
     public static readonly StringName LevelHigherName = "level_higher";
@@ -100,6 +102,8 @@ public static class NameplateStyle
 
     private const int OutlineSize = 3;
 
+    private const float EnemyHaloOpacity = 0.4f;
+
     private static readonly StringName ControlType = "Control";
 
     public static void Build(Theme theme, ThemeContext context)
@@ -122,6 +126,7 @@ public static class NameplateStyle
         theme.SetConstant("outline_size", Text, OutlineSize);
         theme.SetColor(TeamName, Text, context.Get(ThemeRegistry.WorldTextTeam));
         theme.SetColor(NpcName, Text, context.Get(ThemeRegistry.WorldTextNpc));
+        theme.SetColor(EnemyName, Text, context.Get(ThemeRegistry.WorldTextEnemy));
         theme.SetColor(LevelHighestName, Text, context.Get(ThemeRegistry.LevelHighest));
         theme.SetColor(LevelHigherName, Text, context.Get(ThemeRegistry.LevelHigher));
         theme.SetColor(LevelHighName, Text, context.Get(ThemeRegistry.LevelHigh));
@@ -142,11 +147,13 @@ public static class NameplateStyle
     {
         var shadow = context.Get(ThemeRegistry.HudShadow);
         var disc = context.Get(ThemeRegistry.HudPortraitBackground);
+        var enemy = context.Get(ThemeRegistry.WorldTextEnemy);
         var atlas = NameplateAtlas.Create(
             new NameplateAtlas.LevelCircleColors(shadow, context.Get(ThemeRegistry.HudPortraitHalo),
                 context.Get(ThemeRegistry.HudPortraitBorder), disc),
             new NameplateAtlas.LevelCircleColors(shadow, context.Get(ThemeRegistry.HudPortraitHaloLeader),
                 context.Get(ThemeRegistry.HudAccent), disc),
+            new NameplateAtlas.LevelCircleColors(shadow, new Color(enemy, EnemyHaloOpacity), enemy, disc),
             context.Get(ThemeRegistry.Caps, FontWeight.Bold), LevelFontSize);
 
         theme.SetTypeVariation(BarGroup, ControlType);

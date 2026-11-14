@@ -5,11 +5,49 @@ using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Messages.Play.Events;
 
 namespace Top.Client.Cli.Tests.Features.Party.Steps;
 
 public class AcceptStepTests : ScenarioTest
 {
+    [Test]
+    public void Accept_answers_yes_to_a_fight_invite_that_came_after_a_party_invite()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+            [CreateEnteredMap("Observer", Vector2.Zero), new PartyInvitedEvent(7, "T1"), InviteToDuel("GM1")]);
+
+        var exitCode = Run("play Observer", "accept");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        Assert.That(Connection.Sent.OfType<FightAnswerCommand>().Single(), Is.EqualTo(new FightAnswerCommand(true)));
+        Assert.That(Connection.Sent.OfType<AcceptInviteCommand>(), Is.Empty);
+        Assert.That(Output.ToString(), Does.Contain("line 2: accept: done, accepted the fight invite of GM1"));
+    }
+
+    [Test]
+    public void Accept_answers_a_party_invite_that_came_after_a_fight_invite()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+            [CreateEnteredMap("Observer", Vector2.Zero), InviteToDuel("GM1"), new PartyInvitedEvent(7, "T1")]);
+
+        var exitCode = Run("play Observer", "accept", "accept");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
+        Assert.That(Connection.Sent.OfType<AcceptInviteCommand>().Single().InviterId, Is.EqualTo(7));
+        Assert.That(Connection.Sent.OfType<FightAnswerCommand>(), Is.Empty);
+        Assert.That(Output.ToString(), Does.Contain("line 3: accept: failed, no invite is open"));
+    }
+
+    private static FightInvitedEvent InviteToDuel(string inviterName)
+    {
+        return new FightInvitedEvent([new FightMember(inviterName, 45, "Champion", 0, 0)],
+            [new FightMember("Observer", 40, "Herbalist", 0, 0)]);
+    }
+
     [Test]
     public void Accept_answers_the_open_party_invite()
     {
@@ -37,7 +75,7 @@ public class AcceptStepTests : ScenarioTest
         var exitCode = Run("play Observer", "accept");
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
-        Assert.That(Output.ToString(), Does.Contain("line 2: accept: failed, no party invite is open"));
+        Assert.That(Output.ToString(), Does.Contain("line 2: accept: failed, no invite is open"));
         Assert.That(Connection.Sent.OfType<AcceptInviteCommand>(), Is.Empty);
     }
 

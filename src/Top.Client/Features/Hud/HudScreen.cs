@@ -21,6 +21,7 @@ using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Messages.Play.Events;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
@@ -169,6 +170,20 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void MonsterInfoRequestedEventHandler(int monsterId);
 
+    [Signal] public delegate void FightRequestedEventHandler(FightKind kind, uint targetId, int targetHandle);
+
+    [Signal] public delegate void PartyInviteRequestedEventHandler(string targetName);
+
+    [Signal] public delegate void PartyLeaveRequestedEventHandler();
+
+    [Signal] public delegate void PartyKickRequestedEventHandler(uint memberId);
+
+    [Signal] public delegate void OwnMenuRequestedEventHandler(Vector2 position);
+
+    [Signal] public delegate void PartyMemberMenuRequestedEventHandler(uint characterId, Vector2 position);
+
+    [Signal] public delegate void FightInviteAnsweredEventHandler(bool isAccepted);
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
     [Export] public ShipFrame ShipFrame { get; set; } = null!;
@@ -233,6 +248,14 @@ public partial class HudScreen : Screen
 
     [Export] public NpcShopTradeBox NpcShopTradeBox { get; set; } = null!;
 
+    [Export] public PlayerMenu PlayerMenu { get; set; } = null!;
+
+    [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
+
+    public uint? PlayerMenuTargetId => PlayerMenu.TargetId;
+
+    public bool IsFightInviteOpen => FightInviteWindow.Visible;
+
     public bool IsNpcShopOpen => NpcShopWindow.IsOpen;
 
     public bool IsNpcShopTradeBoxOpen => NpcShopTradeBox.IsOpen;
@@ -281,6 +304,7 @@ public partial class HudScreen : Screen
         MapWindow.Setup(localizer, settings);
         NpcListWindow.Setup(localizer);
         MonsterInfoWindow.Setup(localizer, items, itemTooltipMapper, textures);
+        FightInviteWindow.Setup(localizer);
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
         LaunchListWindow.Setup(characters, modelFactory, rigs, ships, shipParts, items, textures, localizer);
@@ -369,6 +393,13 @@ public partial class HudScreen : Screen
         SkillWindow.SkillUpgradeRequested += skillId => EmitSignal(SignalName.SkillUpgradeRequested, skillId);
         SkillWindow.SkillUseRequested += skillId => EmitSignal(SignalName.SkillUseRequested, skillId);
         HotbarView.SlotRefused += text => Toast.ShowMessage(text);
+        PlayerMenu.FightRequested += (kind, targetId, targetHandle) =>
+            EmitSignal(SignalName.FightRequested, Variant.From(kind), targetId, targetHandle);
+        PlayerMenu.PartyInviteRequested += targetName => EmitSignal(SignalName.PartyInviteRequested, targetName);
+        PlayerMenu.PartyLeaveRequested += () => EmitSignal(SignalName.PartyLeaveRequested);
+        PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
+        PlayerFrame.MenuRequested += position => EmitSignal(SignalName.OwnMenuRequested, position);
+        FightInviteWindow.Answered += isAccepted => EmitSignal(SignalName.FightInviteAnswered, isAccepted);
     }
 
     public void SetPlayer(CharacterState player)
@@ -646,6 +677,36 @@ public partial class HudScreen : Screen
         MonsterInfoWindow.Hide();
     }
 
+    public void OpenPlayerMenu(CharacterState player, CharacterState target, Vector2 position)
+    {
+        PlayerMenu.Open(player, target, position);
+    }
+
+    public void OpenPartyMemberMenu(PartyRosterMember member, bool isPlayerLeader, Vector2 position)
+    {
+        PlayerMenu.OpenMember(member, isPlayerLeader, position);
+    }
+
+    public void ClosePlayerMenu()
+    {
+        PlayerMenu.Close();
+    }
+
+    public void OpenFightInvite(FightInvitedEvent invite, FightKind kind, bool isInviter, string mainCharacterName)
+    {
+        FightInviteWindow.Open(invite, kind, isInviter, mainCharacterName);
+    }
+
+    public void DeclineFightInvite()
+    {
+        FightInviteWindow.Decline();
+    }
+
+    public void CloseFightInvite()
+    {
+        FightInviteWindow.Close();
+    }
+
     public void SetBoss(Character? boss)
     {
         BossPanel.SetBoss(boss);
@@ -738,6 +799,7 @@ public partial class HudScreen : Screen
         CloseMap();
         CloseNpcList();
         CloseSkillWindow();
+        ClosePlayerMenu();
     }
 
     public void ShowInvites(IReadOnlyList<PendingInvite> invites)
@@ -860,6 +922,8 @@ public partial class HudScreen : Screen
         frame = PartyFrameScene.Instantiate<PartyFrame>();
         frame.Setup(_characterTable, _modelFactory, _rigTable, _itemTable, _textureCache, _localizer);
         frame.StateIcons.Tooltip = HelpfulStateIcons.Tooltip;
+        frame.MenuRequested += (memberId, position) =>
+            EmitSignal(SignalName.PartyMemberMenuRequested, memberId, position);
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;

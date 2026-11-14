@@ -18,6 +18,8 @@ namespace Top.Client.Tests.Features.Characters
 
         private const uint ShipWorldId = 2147483656;
 
+        private const int GuildId = 7;
+
         private static readonly CharacterState Player = CreateCharacter(PlayerWorldId, CharacterControlType.Player);
 
         [Test]
@@ -189,6 +191,48 @@ namespace Top.Client.Tests.Features.Characters
             var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
 
             Assert.That(rule.RelationOf(teamMate), Is.EqualTo(NameplateRelation.Team));
+        }
+
+        [Test]
+        public void A_pk_enemy_has_the_enemy_relation_and_a_party_member_keeps_the_team_relation()
+        {
+            var player = CreateCharacter(PlayerWorldId, CharacterControlType.Player, LeaderWorldId) with
+            {
+                PlayerKilling = PlayerKillingFlags.Map,
+            };
+            var rule = new NameplateRule(player, false, false);
+
+            Assert.That(rule.RelationOf(CreateCharacter(OtherWorldId, CharacterControlType.Player)),
+                Is.EqualTo(NameplateRelation.Enemy));
+            Assert.That(rule.RelationOf(CreateShip(ShipWorldId, OtherWorldId)), Is.EqualTo(NameplateRelation.Enemy));
+            Assert.That(rule.RelationOf(CreateCharacter(5, CharacterControlType.Player, LeaderWorldId)),
+                Is.EqualTo(NameplateRelation.Team));
+        }
+
+        [Test]
+        public void A_guild_mate_has_the_player_relation_while_the_guild_flag_is_off()
+        {
+            var player = Player with { PlayerKilling = PlayerKillingFlags.Map, GuildId = GuildId };
+            var guildMate = CreateCharacter(OtherWorldId, CharacterControlType.Player) with { GuildId = GuildId };
+
+            Assert.That(new NameplateRule(player, false, false).RelationOf(guildMate),
+                Is.EqualTo(NameplateRelation.Player));
+            var guildFlaggedPlayer = player with { PlayerKilling = PlayerKillingFlags.Map | PlayerKillingFlags.Guild };
+            Assert.That(new NameplateRule(guildFlaggedPlayer, false, false).RelationOf(guildMate),
+                Is.EqualTo(NameplateRelation.Enemy));
+        }
+
+        [Test]
+        public void At_sea_the_enemy_relation_reads_the_flags_of_the_ship()
+        {
+            var flaggedShip = CreateShip(ShipWorldId, PlayerWorldId) with { PlayerKilling = PlayerKillingFlags.Map };
+            var otherShip = CreateShip(ShipWorldId + 1, OtherWorldId);
+            var flaggedPlayer = Player with { PlayerKilling = PlayerKillingFlags.Map };
+
+            Assert.That(new NameplateRule(Player, false, false, MainCharacter: flaggedShip).RelationOf(otherShip),
+                Is.EqualTo(NameplateRelation.Enemy));
+            Assert.That(new NameplateRule(flaggedPlayer, false, false, MainCharacter: CreateShip(ShipWorldId,
+                PlayerWorldId)).RelationOf(otherShip), Is.EqualTo(NameplateRelation.Player));
         }
 
         [TestCase(CharacterControlType.Player, NameplateRelation.Player)]

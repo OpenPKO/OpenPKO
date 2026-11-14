@@ -19,6 +19,7 @@ namespace Top.Legacy.Protocol.Messages.Play
                 [ChangeCharacterNotice.Action] = ChangeCharacterNotice.ReadBody,
                 [SkillPoseNotice.Action] = SkillPoseNotice.ReadBody,
                 [LeanNotice.Action] = LeanNotice.ReadBody,
+                [PkControlNotice.Action] = PkControlNotice.ReadBody,
             };
 
         protected ActionNotice(uint worldId, uint packetId)
