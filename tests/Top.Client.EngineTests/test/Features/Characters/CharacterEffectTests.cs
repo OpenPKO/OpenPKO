@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
@@ -594,7 +595,7 @@ public class CharacterEffectTests
         {
             NameplateScene = GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn")
         };
-        var camera = new Camera3D();
+        var camera = new FollowCamera();
 
         _root.AddChild(camera);
         _root.AddChild(nameplates);

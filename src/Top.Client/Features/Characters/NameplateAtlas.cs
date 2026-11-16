@@ -6,37 +6,25 @@ namespace Top.Client.Features.Characters;
 
 public static class NameplateAtlas
 {
-    public const int LevelCircleScale = 2;
+    public const int DigitScale = 2;
 
-    public static readonly AtlasCapsule HealthTrack = AtlasCapsule.Filled(0, 8);
+    public static readonly AtlasBox Box = AtlasBox.Rounded(0, 4, true, true);
 
-    public static readonly AtlasCapsule HealthEdge = AtlasCapsule.Ring(HealthTrack, 8);
+    public static readonly AtlasBox SmallBox = AtlasBox.Rounded(Box, 2, true, true);
 
-    public static readonly AtlasCapsule ManaTrack = AtlasCapsule.Filled(HealthEdge, 5);
+    public static readonly AtlasBox Inside = AtlasBox.Rounded(SmallBox, 3, true, true);
 
-    public static readonly AtlasCapsule ManaEdge = AtlasCapsule.Ring(ManaTrack, 5);
+    public static readonly AtlasBox TopInside = AtlasBox.Rounded(Inside, 3, true, false);
 
-    public static readonly AtlasCapsule PlayerPlate = AtlasCapsule.Filled(ManaEdge, 10);
+    public static readonly AtlasBox BottomInside = AtlasBox.Rounded(TopInside, 3, false, true);
 
-    public static readonly AtlasCapsule PlayerPlateInside = AtlasCapsule.Filled(PlayerPlate, 8);
+    public static readonly AtlasBox SmallInside = AtlasBox.Rounded(BottomInside, 2, true, true);
 
-    public static readonly AtlasCapsule MonsterPlate = AtlasCapsule.Filled(PlayerPlateInside, 6);
-
-    public static readonly AtlasCapsule MonsterPlateInside = AtlasCapsule.Filled(MonsterPlate, 4);
-
-    public static readonly Vector2 LevelCircleCentre = new(LevelCircleExtent, LevelCircleExtent);
-
-    public static readonly Vector2 LevelCircleSize = new(2 * LevelCircleExtent, (2 * LevelCircleExtent) + ShadowOffset);
-
-    public static readonly Rect2 LevelCircle = new(MonsterPlateInside.Region.End.X + Padding + Gap, 0f,
-        LevelCircleSize * LevelCircleScale);
-
-    public static readonly Rect2 LeaderLevelCircle = new(LevelCircle.End.X + Gap, 0f, LevelCircleSize * LevelCircleScale);
-
-    public static readonly Rect2 EnemyLevelCircle = new(LeaderLevelCircle.End.X + Gap, 0f,
-        LevelCircleSize * LevelCircleScale);
+    public static readonly AtlasBox CellBox = AtlasBox.Rounded(SmallInside, 3, true, true);
 
     private const string LevelDigits = "0123456789";
+
+    private const int BoxScale = 2;
 
     private const int Padding = 1;
 
@@ -44,47 +32,32 @@ public static class NameplateAtlas
 
     private const int Samples = 4;
 
-    private const float HaloRadius = NameplateStyle.LevelCircleRadius + 1.5f;
+    private static readonly AtlasBox[] Boxes = [Box, SmallBox, Inside, TopInside, BottomInside, SmallInside, CellBox];
 
-    private const float DiscRadius = NameplateStyle.LevelCircleRadius - 1.5f;
-
-    private const float ShadowOffset = 2f;
-
-    private const float ShadowSize = 4f;
-
-    private const int LevelCircleExtent = NameplateStyle.LevelCircleRadius + 6;
-
-    private static readonly AtlasCapsule[] Capsules =
-    [
-        HealthTrack, HealthEdge, ManaTrack, ManaEdge, PlayerPlate, PlayerPlateInside, MonsterPlate, MonsterPlateInside
-    ];
-
-    public static NameplateAtlasTexture Create(LevelCircleColors normal, LevelCircleColors leader,
-        LevelCircleColors enemy, Font levelFont, int levelFontSize)
+    public static NameplateAtlasTexture Create(Font levelFont, int levelFontSize)
     {
-        var fontSize = levelFontSize * LevelCircleScale;
+        var fontSize = levelFontSize * DigitScale;
         var glyphs = ShapeDigits(levelFont, fontSize);
-        var width = (int)EnemyLevelCircle.End.X;
+        var digitStart = (int)CellBox.PaddedRegion.End.X + Gap;
+        var width = digitStart;
+        var height = (int)Box.PaddedRegion.End.Y;
 
         foreach (var glyph in glyphs)
         {
             width += Gap + (int)glyph.Source.Size.X;
+            height = Math.Max(height, (int)glyph.Source.Size.Y);
         }
 
-        var image = Image.CreateEmpty(width, (int)EnemyLevelCircle.End.Y, false, Image.Format.Rgba8);
+        var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
 
-        foreach (var capsule in Capsules)
+        foreach (var box in Boxes)
         {
-            PaintCapsule(image, capsule);
+            PaintBox(image, box);
         }
-
-        PaintLevelCircle(image, LevelCircle, normal);
-        PaintLevelCircle(image, LeaderLevelCircle, leader);
-        PaintLevelCircle(image, EnemyLevelCircle, enemy);
 
         var texture = new NameplateAtlasTexture
         {
-            Digits = CopyDigits(image, glyphs, (int)EnemyLevelCircle.End.X + Gap),
+            Digits = CopyDigits(image, glyphs, digitStart),
             Ascent = levelFont.GetAscent(fontSize),
             Descent = levelFont.GetDescent(fontSize)
         };
@@ -147,56 +120,21 @@ public static class NameplateAtlas
         return digits;
     }
 
-    private static void PaintCapsule(Image image, AtlasCapsule capsule)
+    private static void PaintBox(Image image, AtlasBox box)
     {
-        var region = capsule.Region;
+        var region = box.Region;
 
         for (var y = 0; y < (int)region.Size.Y; y++)
         {
             for (var x = 0; x < (int)region.Size.X; x++)
             {
-                var coverage = MeasureCoverage(x, y, 1f, point => IsInCapsule(point, region.Size));
-
-                if (capsule.IsRing)
-                {
-                    coverage -= MeasureCoverage(x, y, 1f,
-                        point => IsInCapsule(point - Vector2.One, region.Size - (2f * Vector2.One)));
-                }
-
                 image.SetPixel((int)region.Position.X + x, (int)region.Position.Y + y,
-                    new Color(1f, 1f, 1f, Mathf.Max(coverage, 0f)));
+                    new Color(1f, 1f, 1f, MeasureCoverage(x, y, point => IsInBox(point / BoxScale, box))));
             }
         }
     }
 
-    private static void PaintLevelCircle(Image image, Rect2 region, LevelCircleColors colors)
-    {
-        const float scale = LevelCircleScale;
-
-        var centre = LevelCircleCentre;
-        var shadowCentre = centre + new Vector2(0f, ShadowOffset);
-
-        for (var y = 0; y < (int)region.Size.Y; y++)
-        {
-            for (var x = 0; x < (int)region.Size.X; x++)
-            {
-                var point = (new Vector2(x, y) + new Vector2(0.5f, 0.5f)) / scale;
-                var shadowDistance =
-                    Mathf.Max(point.DistanceTo(shadowCentre) - NameplateStyle.LevelCircleRadius, 0f);
-                var shadowFade = 1f - Mathf.Clamp(shadowDistance / ShadowSize, 0f, 1f);
-                var color = new Color(colors.Shadow, colors.Shadow.A * shadowFade * shadowFade);
-
-                color = Blend(color, colors.Halo, MeasureCoverage(x, y, scale, IsInCircle(centre, HaloRadius)));
-                color = Blend(color, colors.Ring,
-                    MeasureCoverage(x, y, scale, IsInCircle(centre, NameplateStyle.LevelCircleRadius)));
-                color = Blend(color, colors.Disc, MeasureCoverage(x, y, scale, IsInCircle(centre, DiscRadius)));
-
-                image.SetPixel((int)region.Position.X + x, (int)region.Position.Y + y, color);
-            }
-        }
-    }
-
-    private static float MeasureCoverage(int x, int y, float scale, Func<Vector2, bool> isInside)
+    private static float MeasureCoverage(int x, int y, Func<Vector2, bool> isInside)
     {
         var inside = 0;
 
@@ -204,9 +142,7 @@ public static class NameplateAtlas
         {
             for (var sampleX = 0; sampleX < Samples; sampleX++)
             {
-                var point = new Vector2(x + ((sampleX + 0.5f) / Samples), y + ((sampleY + 0.5f) / Samples)) / scale;
-
-                if (isInside(point))
+                if (isInside(new Vector2(x + ((sampleX + 0.5f) / Samples), y + ((sampleY + 0.5f) / Samples))))
                 {
                     inside++;
                 }
@@ -216,75 +152,84 @@ public static class NameplateAtlas
         return (float)inside / (Samples * Samples);
     }
 
-    private static bool IsInCapsule(Vector2 point, Vector2 size)
+    private static bool IsInBox(Vector2 point, AtlasBox box)
     {
-        var radius = size.Y / 2f;
-        var nearest = new Vector2(Mathf.Clamp(point.X, radius, size.X - radius), radius);
+        var size = box.Region.Size / BoxScale;
+        var radius = box.Radius;
+        var cornerX = Mathf.Max(Mathf.Max(radius - point.X, point.X - (size.X - radius)), 0f);
+        var cornerY = Mathf.Max(box.IsTopRounded ? radius - point.Y : 0f,
+            box.IsBottomRounded ? point.Y - (size.Y - radius) : 0f);
 
-        return point.DistanceTo(nearest) <= radius;
+        return cornerX <= 0f || cornerY <= 0f || (cornerX * cornerX) + (cornerY * cornerY) <= radius * radius;
     }
-
-    private static Func<Vector2, bool> IsInCircle(Vector2 centre, float radius)
-    {
-        return point => point.DistanceTo(centre) <= radius;
-    }
-
-    private static Color Blend(Color under, Color over, float coverage)
-    {
-        var alpha = over.A * coverage;
-        var outAlpha = alpha + (under.A * (1f - alpha));
-
-        if (outAlpha <= 0f)
-        {
-            return Colors.Transparent;
-        }
-
-        var rgb = ((ToVector(over) * alpha) + (ToVector(under) * under.A * (1f - alpha))) / outAlpha;
-
-        return new Color(rgb.X, rgb.Y, rgb.Z, outAlpha);
-    }
-
-    private static Vector3 ToVector(Color color)
-    {
-        return new Vector3(color.R, color.G, color.B);
-    }
-
-    public record LevelCircleColors(Color Shadow, Color Halo, Color Ring, Color Disc);
 
     private record DigitGlyph(Image Page, Rect2 Source, Vector2 Offset, float Advance);
 
-    public record AtlasCapsule(Rect2 Region, int Margin, bool IsRing)
+    public record AtlasBox(Rect2 Region, int Radius, bool IsTopRounded, bool IsBottomRounded)
     {
-        public Rect2 PaddedRegion => Region.Grow(Padding);
+        public Rect2 PaddedRegion => Region.Grow(Padding * BoxScale);
 
-        public int PaddedMargin => Margin + Padding;
-
-        public static Rect2 Pad(Rect2 rect)
+        public void Draw(Rid item, Rid atlas, Rect2 rect, Color color)
         {
-            return rect.Grow(Padding);
+            DrawSlices(item, atlas, rect, color, true);
         }
 
-        public static Rect2 PadLeft(Rect2 rect)
+        public void DrawSquareEnd(Rid item, Rid atlas, Rect2 rect, Color color)
         {
-            return rect.GrowIndividual(Padding, Padding, 0f, Padding);
+            DrawSlices(item, atlas, rect, color, false);
         }
 
-        public static AtlasCapsule Filled(AtlasCapsule previous, int height)
+        private void DrawSlices(Rid item, Rid atlas, Rect2 rect, Color color, bool isEndRounded)
         {
-            return Filled((int)previous.Region.End.X + Padding + Gap, height);
+            var side = Radius + Padding;
+            var top = (IsTopRounded ? Radius : 0) + Padding;
+            var bottom = (IsBottomRounded ? Radius : 0) + Padding;
+            var end = isEndRounded ? side : 0;
+            var target = rect.GrowIndividual(Padding, Padding, isEndRounded ? Padding : 0f, Padding);
+            var source = PaddedRegion;
+            var sourceEnd = isEndRounded ? source.End.X : source.Position.X + ((side + 1) * BoxScale);
+            float[] targetColumns = [target.Position.X, target.Position.X + side, target.End.X - end, target.End.X];
+            float[] targetRows = [target.Position.Y, target.Position.Y + top, target.End.Y - bottom, target.End.Y];
+            float[] sourceColumns =
+                [source.Position.X, source.Position.X + (side * BoxScale), sourceEnd - (end * BoxScale), sourceEnd];
+            float[] sourceRows =
+            [
+                source.Position.Y, source.Position.Y + (top * BoxScale), source.End.Y - (bottom * BoxScale),
+                source.End.Y
+            ];
+
+            for (var row = 0; row < 3; row++)
+            {
+                for (var column = 0; column < 3; column++)
+                {
+                    var width = targetColumns[column + 1] - targetColumns[column];
+                    var height = targetRows[row + 1] - targetRows[row];
+
+                    if (width <= 0f || height <= 0f)
+                    {
+                        continue;
+                    }
+
+                    RenderingServer.CanvasItemAddTextureRectRegion(item,
+                        new Rect2(targetColumns[column], targetRows[row], width, height), atlas,
+                        new Rect2(sourceColumns[column], sourceRows[row],
+                            sourceColumns[column + 1] - sourceColumns[column], sourceRows[row + 1] - sourceRows[row]),
+                        color, false, true);
+                }
+            }
         }
 
-        public static AtlasCapsule Filled(int x, int height)
+        public static AtlasBox Rounded(AtlasBox previous, int radius, bool isTopRounded, bool isBottomRounded)
         {
-            return new AtlasCapsule(new Rect2(x + Padding, Padding, height + 2, height), (height + 1) / 2, false);
+            return Rounded((int)previous.PaddedRegion.End.X + Gap, radius, isTopRounded, isBottomRounded);
         }
 
-        public static AtlasCapsule Ring(AtlasCapsule previous, int innerHeight)
+        public static AtlasBox Rounded(int x, int radius, bool isTopRounded, bool isBottomRounded)
         {
-            var height = innerHeight + 2;
+            var size = ((2 * radius) + 1) * BoxScale;
+            var padding = Padding * BoxScale;
 
-            return new AtlasCapsule(new Rect2(previous.Region.End.X + (2 * Padding) + Gap, Padding, height + 2, height),
-                (height + 1) / 2, true);
+            return new AtlasBox(new Rect2(x + padding, padding, size, size), radius, isTopRounded, isBottomRounded);
         }
     }
 }

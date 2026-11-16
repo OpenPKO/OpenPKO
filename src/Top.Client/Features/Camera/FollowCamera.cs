@@ -101,6 +101,8 @@ public partial class FollowCamera : Camera3D
         _worldCursorService?.Release();
     }
 
+    public float Zoom => _pose.Zoom;
+
     public void YawBy(float radians)
     {
         _pose.YawBy(radians);

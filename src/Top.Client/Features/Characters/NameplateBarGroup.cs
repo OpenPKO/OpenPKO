@@ -5,19 +5,27 @@ namespace Top.Client.Features.Characters;
 
 public partial class NameplateBarGroup : Control
 {
-    private const float BarWidth = 96f;
+    private const float TopMargin = 2f;
 
-    private const float RingInset = 8f;
-
-    private const float FillStart = 12f;
-
-    private const float TopMargin = 3f;
-
-    private const float TeamBottomMargin = 3f;
-
-    private const float BarSeparation = 3f;
 
     private const float EdgeWidth = 1f;
+
+    private const float HealthHeight = 9f;
+
+    private const float ManaHeight = 3f;
+
+    private const float MonsterHealthHeight = 4f;
+
+    private const float LevelCellOverlap = 4f;
+
+    private const float FillStart = LevelCellOverlap - EdgeWidth;
+
+    private const float HealthWidth = 85f;
+
+
+
+    private const float MonsterHealthWidth = 82f;
+
 
     private const float HighTierRatio = 0.5f;
 
@@ -27,24 +35,13 @@ public partial class NameplateBarGroup : Control
 
     private const double TrailFollowSeconds = 0.8;
 
-    private static readonly Bar HealthBar = new(new Rect2(RingInset, TopMargin, BarWidth,
-        NameplateAtlas.HealthTrack.Region.Size.Y), NameplateAtlas.HealthTrack, NameplateAtlas.HealthEdge);
-
-    private static readonly Bar ManaBar = new(new Rect2(RingInset, HealthBar.Area.End.Y + BarSeparation, BarWidth,
-        NameplateAtlas.ManaTrack.Region.Size.Y), NameplateAtlas.ManaTrack, NameplateAtlas.ManaEdge);
-
-    private static readonly Bar PlayerPlate = new(new Rect2(RingInset,
-            NameplateStyle.LevelCircleRadius - (NameplateAtlas.PlayerPlate.Region.Size.Y / 2f), BarWidth,
-            NameplateAtlas.PlayerPlate.Region.Size.Y).Grow(-EdgeWidth), NameplateAtlas.PlayerPlateInside,
-        NameplateAtlas.PlayerPlate);
-
-    private static readonly Bar MonsterPlate = new(new Rect2(0f, TopMargin, BarWidth,
-        NameplateAtlas.MonsterPlate.Region.Size.Y).Grow(-EdgeWidth), NameplateAtlas.MonsterPlateInside,
-        NameplateAtlas.MonsterPlate);
-
     private NameplateRelation? _relation;
 
     private bool _hasManaBar;
+
+    private int? _level;
+
+    private Layout? _layout;
 
     private float _health;
 
@@ -58,14 +55,13 @@ public partial class NameplateBarGroup : Control
 
     private BarColors _colors;
 
-    private Rid _atlas;
+    private NameplateAtlasTexture? _atlas;
 
     [Export] public Control Fills { get; set; } = null!;
 
-    [Export] public NameplateLevelCircle LevelCircle { get; set; } = null!;
+    [Export] public NameplateLevelCell LevelCell { get; set; } = null!;
 
-
-    private bool HasLevelCircle => _relation != NameplateRelation.Monster;
+    private bool HasLevelCell => _relation != NameplateRelation.Monster;
 
     public override void _Ready()
     {
@@ -81,7 +77,7 @@ public partial class NameplateBarGroup : Control
             return;
         }
 
-        _atlas = GetThemeIcon(NameplateStyle.AtlasName).GetRid();
+        _atlas = (NameplateAtlasTexture)GetThemeIcon(NameplateStyle.AtlasName);
         _colors = new BarColors(
             GetThemeColor(NameplateStyle.TrackName),
             GetThemeColor(NameplateStyle.EdgeName),
@@ -91,29 +87,35 @@ public partial class NameplateBarGroup : Control
             GetThemeColor(NameplateStyle.LowName),
             GetThemeColor(NameplateStyle.ManaName));
 
-        Fills.QueueRedraw();
+        Arrange();
     }
 
-    public void ShowRelation(NameplateRelation relation, bool isLeader, bool hasManaBar)
+    public void ShowRelation(NameplateRelation relation, bool hasManaBar)
     {
-        if (relation != _relation || hasManaBar != _hasManaBar)
+        if (relation == _relation && hasManaBar == _hasManaBar)
         {
-            _relation = relation;
-            _hasManaBar = hasManaBar;
-
-            CustomMinimumSize = MeasureSize();
-            LevelCircle.Visible = HasLevelCircle;
-
-            QueueRedraw();
-            Fills.QueueRedraw();
+            return;
         }
 
-        LevelCircle.SetCentre(MeasureLevelCircleCentre(), SelectLevelCircle(relation, isLeader));
+        _relation = relation;
+        _hasManaBar = hasManaBar;
+
+        LevelCell.Visible = HasLevelCell;
+
+        Arrange();
     }
 
     public void SetLevel(int level)
     {
-        LevelCircle.SetLevel(level);
+        if (level == _level)
+        {
+            return;
+        }
+
+        _level = level;
+        LevelCell.SetLevel(level);
+
+        Arrange();
     }
 
     public void ShowAmounts(float health, float mana)
@@ -159,161 +161,118 @@ public partial class NameplateBarGroup : Control
 
     public override void _Draw()
     {
-        if (_relation == null)
+        if (_layout == null || _atlas == null)
         {
             return;
         }
 
         var item = GetCanvasItem();
+        var atlas = _atlas.GetRid();
 
-        if (_hasManaBar)
-        {
-            DrawTrack(item, HealthBar);
-            DrawTrack(item, ManaBar);
-        }
-        else
-        {
-            DrawTrack(item, HasLevelCircle ? PlayerPlate : MonsterPlate);
-        }
+        _layout.Shape.Draw(item, atlas, _layout.Box, _colors.Edge);
+        _layout.Health.Shape.Draw(item, atlas, _layout.Health.Area, _colors.Track);
+        _layout.Mana?.Shape.Draw(item, atlas, _layout.Mana.Area, _colors.Track);
     }
 
-    private static Rect2 SelectLevelCircle(NameplateRelation relation, bool isLeader)
+    private Layout ArrangeMonster()
     {
-        if (isLeader)
-        {
-            return NameplateAtlas.LeaderLevelCircle;
-        }
+        var box = new Rect2(0f, TopMargin, MonsterHealthWidth + (2f * EdgeWidth),
+            MonsterHealthHeight + (2f * EdgeWidth));
 
-        return relation == NameplateRelation.Enemy ? NameplateAtlas.EnemyLevelCircle : NameplateAtlas.LevelCircle;
+        return new Layout(box, NameplateAtlas.SmallBox, new Bar(box.Grow(-EdgeWidth), NameplateAtlas.SmallInside),
+            null);
     }
 
-    private static float MeasureFill(float ratio, float width, bool startsUnderRing)
+    private Layout ArrangeWithLevelCell()
+    {
+        var cellWidth = LevelCell.MeasureWidth(_atlas);
+        var insideHeight = _hasManaBar ? HealthHeight + EdgeWidth + ManaHeight : HealthHeight;
+        var box = new Rect2(cellWidth - LevelCellOverlap,
+            TopMargin + ((NameplateLevelCell.Height - insideHeight) / 2f) - EdgeWidth,
+            HealthWidth + (2f * EdgeWidth), insideHeight + (2f * EdgeWidth));
+        var inside = box.Position + new Vector2(EdgeWidth, EdgeWidth);
+        var health = new Bar(new Rect2(inside, HealthWidth, HealthHeight),
+            _hasManaBar ? NameplateAtlas.TopInside : NameplateAtlas.Inside);
+        var mana = _hasManaBar
+            ? new Bar(new Rect2(inside.X, inside.Y + HealthHeight + EdgeWidth, HealthWidth, ManaHeight),
+                NameplateAtlas.BottomInside)
+            : null;
+
+        LevelCell.SetArea(new Rect2(0f, TopMargin, cellWidth, NameplateLevelCell.Height));
+
+        return new Layout(box, NameplateAtlas.Box, health, mana);
+    }
+
+    private void Arrange()
+    {
+        if (_relation == null)
+        {
+            return;
+        }
+
+        _layout = HasLevelCell ? ArrangeWithLevelCell() : ArrangeMonster();
+
+        CustomMinimumSize = new Vector2(_layout.Box.End.X,
+            HasLevelCell ? TopMargin + NameplateLevelCell.Height : _layout.Box.End.Y);
+
+        QueueRedraw();
+        Fills.QueueRedraw();
+    }
+
+    private float MeasureFill(float ratio, Bar bar)
     {
         if (ratio <= 0f)
         {
             return 0f;
         }
 
-        return Mathf.Round(startsUnderRing ? FillStart + ((width - FillStart) * ratio) : width * ratio);
-    }
+        var width = bar.Area.Size.X;
+        var fill = HasLevelCell ? FillStart + ((width - FillStart) * ratio) : width * ratio;
 
-    private static void DrawCapsule(Rid item, Rid atlas, Rect2 rect, NameplateAtlas.AtlasCapsule capsule,
-        Color color)
-    {
-        var margin = new Vector2(capsule.PaddedMargin, 0f);
-
-        RenderingServer.CanvasItemAddNinePatch(item, NameplateAtlas.AtlasCapsule.Pad(rect), capsule.PaddedRegion,
-            atlas, margin, margin,
-            RenderingServer.NinePatchAxisMode.Stretch, RenderingServer.NinePatchAxisMode.Stretch, true, color);
-    }
-
-    private static void DrawSquareEnd(Rid item, Rid atlas, Rect2 rect, NameplateAtlas.AtlasCapsule capsule,
-        Color color)
-    {
-        var region = capsule.Region;
-        var paddedRect = NameplateAtlas.AtlasCapsule.PadLeft(rect);
-
-        if (rect.Size.X <= capsule.Margin)
-        {
-            RenderingServer.CanvasItemAddTextureRectRegion(item, paddedRect, atlas,
-                NameplateAtlas.AtlasCapsule.PadLeft(new Rect2(region.Position, rect.Size)), color);
-
-            return;
-        }
-
-        RenderingServer.CanvasItemAddNinePatch(item, paddedRect,
-            NameplateAtlas.AtlasCapsule.PadLeft(new Rect2(region.Position, capsule.Margin + 1, region.Size.Y)), atlas,
-            new Vector2(capsule.PaddedMargin, 0f), Vector2.Zero,
-            RenderingServer.NinePatchAxisMode.Stretch, RenderingServer.NinePatchAxisMode.Stretch, true, color);
-    }
-
-    private Vector2 MeasureSize()
-    {
-        if (_hasManaBar)
-        {
-            return new Vector2(RingInset + BarWidth, ManaBar.Area.End.Y + TeamBottomMargin);
-        }
-
-        return HasLevelCircle
-            ? new Vector2(RingInset + BarWidth, 2f * NameplateStyle.LevelCircleRadius)
-            : new Vector2(BarWidth, MonsterPlate.Area.End.Y + EdgeWidth);
-    }
-
-    private Vector2 MeasureLevelCircleCentre()
-    {
-        var centreY = _hasManaBar
-            ? (HealthBar.Area.Position.Y + ManaBar.Area.End.Y) / 2f
-            : NameplateStyle.LevelCircleRadius;
-
-        return new Vector2(NameplateStyle.LevelCircleRadius, centreY);
-    }
-
-    private void DrawTrack(Rid item, Bar bar)
-    {
-        DrawCapsule(item, _atlas, bar.Area.Grow(EdgeWidth), bar.Edge, _colors.Edge);
-        DrawCapsule(item, _atlas, bar.Area, bar.Track, _colors.Track);
+        return Mathf.Max(Mathf.Round(fill), bar.Shape.Radius + 1);
     }
 
     private void DrawFills()
     {
-        if (_relation == null)
+        if (_layout == null || _atlas == null)
         {
             return;
         }
 
         var item = Fills.GetCanvasItem();
 
-        if (_hasManaBar)
-        {
-            if (_trail > _health)
-            {
-                DrawRoundSpan(item, HealthBar, _trail, _colors.Trail);
-            }
-
-            DrawRoundSpan(item, HealthBar, _health, SelectTierColor());
-            DrawRoundSpan(item, ManaBar, _mana, _colors.Mana);
-
-            return;
-        }
-
-        var plate = HasLevelCircle ? PlayerPlate : MonsterPlate;
-
         if (_trail > _health)
         {
-            DrawSquareSpan(item, plate, _trail, _colors.Trail);
+            DrawSpan(item, _layout.Health, _trail, _colors.Trail);
         }
 
-        DrawSquareSpan(item, plate, _health, SelectTierColor());
-    }
+        DrawSpan(item, _layout.Health, _health, SelectTierColor());
 
-    private void DrawRoundSpan(Rid item, Bar bar, float ratio, Color color)
-    {
-        var width = MeasureFill(ratio, bar.Area.Size.X, true);
-
-        if (width > 0f)
+        if (_layout.Mana != null)
         {
-            DrawCapsule(item, _atlas, new Rect2(bar.Area.Position, width, bar.Area.Size.Y), bar.Track, color);
+            DrawSpan(item, _layout.Mana, _mana, _colors.Mana);
         }
     }
 
-    private void DrawSquareSpan(Rid item, Bar plate, float ratio, Color color)
+    private void DrawSpan(Rid item, Bar bar, float ratio, Color color)
     {
-        var width = MeasureFill(ratio, plate.Area.Size.X, HasLevelCircle);
+        var width = MeasureFill(ratio, bar);
 
         if (width <= 0f)
         {
             return;
         }
 
-        var span = new Rect2(plate.Area.Position, width, plate.Area.Size.Y);
+        var span = new Rect2(bar.Area.Position, width, bar.Area.Size.Y);
+        var atlas = _atlas!.GetRid();
 
-        if (span.End.X > plate.Area.End.X - plate.Track.Margin)
+        if (span.End.X > bar.Area.End.X - bar.Shape.Radius)
         {
-            DrawCapsule(item, _atlas, span, plate.Track, color);
+            bar.Shape.Draw(item, atlas, span, color);
         }
         else
         {
-            DrawSquareEnd(item, _atlas, span, plate.Track, color);
+            bar.Shape.DrawSquareEnd(item, atlas, span, color);
         }
     }
 
@@ -355,5 +314,7 @@ public partial class NameplateBarGroup : Control
         Color Low,
         Color Mana);
 
-    private record Bar(Rect2 Area, NameplateAtlas.AtlasCapsule Track, NameplateAtlas.AtlasCapsule Edge);
+    private record Bar(Rect2 Area, NameplateAtlas.AtlasBox Shape);
+
+    private record Layout(Rect2 Box, NameplateAtlas.AtlasBox Shape, Bar Health, Bar? Mana);
 }

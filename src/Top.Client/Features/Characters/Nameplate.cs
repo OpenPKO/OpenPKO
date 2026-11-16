@@ -39,7 +39,7 @@ public partial class Nameplate : Control
 
     private StringName? _nameColor;
 
-    private bool? _isTeamGuildShown;
+    private bool? _isShipGuildShown;
 
     private bool _isLeaderShown;
 
@@ -61,8 +61,6 @@ public partial class Nameplate : Control
     [Export] public Control StateIconLine { get; set; } = null!;
 
     [Export] public StateIconRow StateIcons { get; set; } = null!;
-
-    [Export] public Control GuildLine { get; set; } = null!;
 
     [Export] public Control LeaderMark { get; set; } = null!;
 
@@ -184,10 +182,11 @@ public partial class Nameplate : Control
         ShowRelation();
     }
 
-    public void MoveTo(Vector2 point, int zIndex)
+    public void MoveTo(Vector2 point, int zIndex, float scale)
     {
         Position = point;
-        RenderingServer.CanvasItemSetTransform(GetCanvasItem(), new Transform2D(0f, point));
+        RenderingServer.CanvasItemSetTransform(GetCanvasItem(),
+            new Transform2D(0f, new Vector2(scale, scale), 0f, point));
 
         if (zIndex != _zIndex)
         {
@@ -232,26 +231,17 @@ public partial class Nameplate : Control
     {
         _relation = _rule.RelationOf(_character);
 
-        var isLeader = IsTeamLook && NameplateRule.IsTeamLeader(_character);
-
-        var isTeamGuild = IsTeamLook && !IsShip;
-
-        if (isTeamGuild != _isTeamGuildShown)
+        if (IsShip != _isShipGuildShown)
         {
-            _isTeamGuildShown = isTeamGuild;
+            _isShipGuildShown = IsShip;
 
-            GuildLabel.ThemeTypeVariation = isTeamGuild ? NameplateStyle.TeamGuildText : NameplateStyle.GuildText;
-            GuildLabel.Uppercase = !isTeamGuild;
+            GuildLabel.ThemeTypeVariation = IsShip ? NameplateStyle.ShipGuildText : NameplateStyle.GuildText;
+            GuildLabel.Uppercase = IsShip;
         }
 
-        if (isLeader != _isLeaderShown)
-        {
-            _isLeaderShown = isLeader;
-            LeaderMark.Visible = isLeader;
-        }
+        _isLeaderShown = IsTeamLook && NameplateRule.IsTeamLeader(_character);
 
-        BarGroup.ShowRelation(_relation, isLeader,
-            IsTeamLook || _isManaBarShown);
+        BarGroup.ShowRelation(_relation, IsTeamLook || _isManaBarShown);
 
         SetNameColor();
         Arrange();
@@ -316,7 +306,8 @@ public partial class Nameplate : Control
         var shouldShowName = _rule.ShouldShowName(_character);
         var shouldShowBarGroup = _rule.ShouldShowHealth(_character) && _healthRatio > 0f;
 
-        GuildLine.Visible = shouldShowName && _character.GuildName.Length > 0;
+        GuildLabel.Visible = shouldShowName && _character.GuildName.Length > 0;
+        LeaderMark.Visible = shouldShowName && _isLeaderShown;
         NameLabel.Visible = shouldShowName;
         ShipNameLabel.Visible = shouldShowName && IsShip;
         BarGroup.Visible = shouldShowBarGroup && !IsShip;

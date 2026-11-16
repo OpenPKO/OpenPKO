@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
@@ -170,7 +171,7 @@ public class CharacterRegistryTests
 
     private Node3D _characterRoot = null!;
 
-    private Camera3D _camera = null!;
+    private FollowCamera _camera = null!;
 
     private EffectRenderer _effectRenderer = null!;
 
@@ -1761,7 +1762,7 @@ public class CharacterRegistryTests
             NameplateScene = GD.Load<PackedScene>("res://Features/Characters/Nameplate.tscn")
         })!;
 
-        _camera = AutoFree(new Camera3D())!;
+        _camera = AutoFree(new FollowCamera())!;
 
         _characterRoot.AddChild(_camera);
         _characterRoot.AddChild(nameplates);

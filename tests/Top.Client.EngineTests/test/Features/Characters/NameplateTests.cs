@@ -15,6 +15,8 @@ public class NameplateTests
 
     private const uint PlayerWorldId = 20;
 
+    private const uint MonsterWorldId = 30;
+
     private const uint ShipWorldId = 0xB0003364;
 
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
@@ -33,7 +35,7 @@ public class NameplateTests
 
         var nameplate = AddNameplate(ship, player);
 
-        AssertThat(nameplate.GuildLine.Visible).IsTrue();
+        AssertThat(nameplate.GuildLabel.Visible).IsTrue();
         AssertThat(nameplate.NameLabel.Text).IsEqual("Seawind");
         AssertThat(nameplate.NameLabel.Visible).IsTrue();
         AssertThat(nameplate.ShipNameLabel.Text).IsEqual("Black Pearl");
@@ -54,6 +56,32 @@ public class NameplateTests
         AssertThat(nameplate.BarGroup.Visible).IsTrue();
         AssertThat(nameplate.ShipBar.Visible).IsFalse();
         AssertThat(nameplate.ShipNameLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void The_own_character_has_the_level_cell_and_the_health_and_mana_bars_next_to_it()
+    {
+        var player = CreateCharacter(PlayerWorldId, "Seawind", null);
+
+        var nameplate = AddNameplate(player, player);
+
+        AssertThat(nameplate.BarGroup.LevelCell.Visible).IsTrue();
+        AssertThat(nameplate.BarGroup.CustomMinimumSize).IsEqual(new Vector2(103f, 19f));
+    }
+
+    [TestCase]
+    public void A_monster_has_a_thin_bar_and_no_level_cell()
+    {
+        var player = CreateCharacter(PlayerWorldId, "Seawind", null);
+        var monster = CreateCharacter(MonsterWorldId, "Wild Boar", null) with
+        {
+            ControlType = CharacterControlType.Monster
+        };
+
+        var nameplate = AddNameplate(monster, player);
+
+        AssertThat(nameplate.BarGroup.LevelCell.Visible).IsFalse();
+        AssertThat(nameplate.BarGroup.CustomMinimumSize).IsEqual(new Vector2(84f, 8f));
     }
 
     private static CharacterState CreateCharacter(uint worldId, string name, ShipLook? shipLook)

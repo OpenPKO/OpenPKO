@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Camera;
 using Top.Client.EngineTests.Test.Features.Maps;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
@@ -50,7 +51,7 @@ public class LastHoveredTargetTests
     {
         _root = AutoFree(new Node3D())!;
 
-        var camera = new Camera3D();
+        var camera = new FollowCamera();
 
         _root.AddChild(camera);
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_root);
@@ -136,7 +137,7 @@ public class LastHoveredTargetTests
             string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, worldId, "Tester");
     }
 
-    private async Task<CharacterRegistry> CreateRegistry(Camera3D camera)
+    private async Task<CharacterRegistry> CreateRegistry(FollowCamera camera)
     {
         var content = TestContent.ServerContent;
         var tables = content.TableReader;

@@ -447,11 +447,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WorldTextEnemy = new(
         "world.text.enemy",
-        "Name of a PK enemy on a nameplate and the ring of its level circle.");
+        "Name of a PK enemy on a nameplate.");
 
     public static readonly ColorKey WorldTextOutline = new(
         "world.text.outline",
-        "Outline around the texts of a nameplate, so that they stay readable over a bright ground.");
+        "Outline around the texts of a nameplate, so that they stay readable over a bright ground. Also the edge of the bars of a nameplate, the line between them and the outline of the team leader crown.");
 
     public static readonly ColorKey WorldBarBackground = new(
         "world.bar.background",
@@ -459,7 +459,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WorldBarBorder = new(
         "world.bar.border",
-        "Dark edge around the bars of a nameplate, the plate under its health bar and the shadow of the team leader crown.");
+        "Dark edge around the durability bar in the nameplate of a ship.");
 
     public static readonly ColorKey GroundMarkHarmful = new(
         "ground-mark.harmful",
@@ -503,7 +503,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HealthLow = new(
         "data.health.low",
-        "Health bar at low health on the HUD and on a nameplate, the health bar of a monster on a nameplate, the text DEAD and the jewel of the team leader crown.");
+        "Health bar at low health on the HUD and on a nameplate, the health bar of a monster on a nameplate and the text DEAD.");
 
     public static readonly ColorKey LevelHighest = new(
         "data.level.highest",
@@ -571,7 +571,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudFrameBackground = new(
         "hud.frame.background",
-        "Color of the background behind the player frame, a party frame, the fairy frame and the ship frame at sea. The background fades out to the right. Also the outline of the team leader crown on a nameplate.");
+        "Color of the background behind the player frame, a party frame, the fairy frame and the ship frame at sea. The background fades out to the right.");
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
@@ -587,15 +587,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudShadow = new(
         "hud.shadow",
-        "Shadow under the portrait ring, the level circle of a nameplate, an invite card, the map button of the minimap and the zoom and layers buttons of the big map.");
+        "Shadow under the portrait ring, an invite card, the map button of the minimap and the zoom and layers buttons of the big map.");
 
     public static readonly ColorKey HudPortraitBackground = new(
         "hud.portrait.background",
-        "Disc behind a portrait, the level hexagon and the level circle of a nameplate, the north mark and the map button of the minimap, and the zoom and layers buttons of the big map.");
+        "Disc behind a portrait, the level hexagon, the level cell of a nameplate, the north mark and the map button of the minimap, and the zoom and layers buttons of the big map.");
 
     public static readonly ColorKey HudPortraitBorder = new(
         "hud.portrait.border",
-        "Border of the portrait disc, of the level hexagon and of the level circle of a nameplate.");
+        "Border of the portrait disc and of the level hexagon.");
 
     public static readonly ColorKey HudPortraitBackgroundDead = new(
         "hud.portrait.background.dead",
@@ -607,11 +607,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudPortraitHalo = new(
         "hud.portrait.halo",
-        "Halo around a portrait and around the level circle of a nameplate.");
+        "Halo around a portrait.");
 
     public static readonly ColorKey HudPortraitHaloLeader = new(
         "hud.portrait.halo.leader",
-        "Halo around the portrait of a party leader and around the level circle of the team leader on a nameplate.");
+        "Halo around the portrait of a party leader.");
 
     public static readonly ColorKey HudBarTrack = new(
         "hud.bar.track",

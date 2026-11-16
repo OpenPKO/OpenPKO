@@ -6,6 +6,7 @@ using GdUnit4;
 using Godot;
 using Top.Client.Core;
 using Top.Client.EngineTests.Test.Features.Maps;
+using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
@@ -53,13 +54,13 @@ public class PostureObjectPickerTests
 
     private Node3D _root = null!;
 
-    private Camera3D _camera = null!;
+    private FollowCamera _camera = null!;
 
     [BeforeTest]
     public void AddRoot()
     {
         _root = AutoFree(new Node3D())!;
-        _camera = new Camera3D();
+        _camera = new FollowCamera();
 
         _root.AddChild(_camera);
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_root);

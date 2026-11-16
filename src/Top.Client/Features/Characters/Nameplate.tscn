@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://Features/Characters/Nameplate.cs" id="1_script"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="2_leader_mark"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateBarGroup.cs" id="3_bar_group"]
-[ext_resource type="Script" path="res://Features/Characters/NameplateLevelCircle.cs" id="4_level_circle"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateLevelCell.cs" id="4_level_cell"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateShipBar.cs" id="5_ship_bar"]
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="6_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="7_small_state_icon"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("StateIconLine", "StateIcons", "GuildLine", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("StateIconLine", "StateIcons", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
@@ -16,10 +16,9 @@ mouse_filter = 2
 script = ExtResource("1_script")
 StateIconLine = NodePath("Lines/StateIconLine")
 StateIcons = NodePath("Lines/StateIconLine/StateIcons")
-GuildLine = NodePath("Lines/GuildLine")
-LeaderMark = NodePath("Lines/GuildLine/LeaderMark")
-GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
-NameLabel = NodePath("Lines/NameLabel")
+LeaderMark = NodePath("Lines/NameLine/LeaderMark")
+GuildLabel = NodePath("Lines/GuildLabel")
+NameLabel = NodePath("Lines/NameLine/NameLabel")
 BarGroup = NodePath("Lines/BarGroup")
 ShipBar = NodePath("Lines/ShipBar")
 ShipNameLabel = NodePath("Lines/ShipNameLabel")
@@ -57,34 +56,34 @@ reverse_fill = true
 script = ExtResource("6_state_icon_row")
 IconScene = ExtResource("7_small_state_icon")
 
-[node name="GuildLine" type="HBoxContainer" parent="Lines"]
+[node name="GuildLabel" type="Label" parent="Lines"]
 visible = false
+layout_mode = 2
+theme_type_variation = &"GuildNameplateText"
+horizontal_alignment = 1
+
+[node name="NameLine" type="HBoxContainer" parent="Lines"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
-[node name="LeaderMark" type="Control" parent="Lines/GuildLine"]
+[node name="LeaderMark" type="Control" parent="Lines/NameLine"]
 visible = false
-custom_minimum_size = Vector2(13, 11)
+custom_minimum_size = Vector2(11, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"NameplateLeaderMark"
 script = ExtResource("2_leader_mark")
 
-[node name="GuildLabel" type="Label" parent="Lines/GuildLine"]
-layout_mode = 2
-theme_type_variation = &"GuildNameplateText"
-uppercase = true
-
-[node name="NameLabel" type="Label" parent="Lines"]
+[node name="NameLabel" type="Label" parent="Lines/NameLine"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"NameplateText"
 horizontal_alignment = 1
 
-[node name="BarGroup" type="Control" parent="Lines" node_paths=PackedStringArray("Fills", "LevelCircle")]
+[node name="BarGroup" type="Control" parent="Lines" node_paths=PackedStringArray("Fills", "LevelCell")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
@@ -92,7 +91,7 @@ mouse_filter = 2
 theme_type_variation = &"NameplateBarGroup"
 script = ExtResource("3_bar_group")
 Fills = NodePath("Fills")
-LevelCircle = NodePath("LevelCircle")
+LevelCell = NodePath("LevelCell")
 
 [node name="Fills" type="Control" parent="Lines/BarGroup"]
 layout_mode = 1
@@ -103,7 +102,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="LevelCircle" type="Control" parent="Lines/BarGroup"]
+[node name="LevelCell" type="Control" parent="Lines/BarGroup"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -111,8 +110,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"NameplateLevelCircle"
-script = ExtResource("4_level_circle")
+theme_type_variation = &"NameplateLevelCell"
+script = ExtResource("4_level_cell")
 
 [node name="ShipBar" type="Control" parent="Lines"]
 visible = false

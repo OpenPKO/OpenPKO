@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Camera;
 using Top.Client.Messages.Play.Data;
 using Top.Client.UI.Localization;
 
@@ -17,7 +18,7 @@ public partial class NameplateLayer : CanvasLayer
 
     private readonly List<Nameplate> _nameplates = [];
 
-    private Camera3D _camera = null!;
+    private FollowCamera _camera = null!;
 
     private InputGate _inputGate = null!;
 
@@ -41,10 +42,12 @@ public partial class NameplateLayer : CanvasLayer
 
     [Export] public PackedScene NameplateScene { get; set; } = null!;
 
+    [Export] public float NearScale { get; set; } = 1.5f;
+
     private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld,
         _hovered?.State.WorldId, _attacked?.State.WorldId, _markedIds, _mainCharacter?.State);
 
-    public void Setup(Camera3D camera, InputGate inputGate, Localizer localizer)
+    public void Setup(FollowCamera camera, InputGate inputGate, Localizer localizer)
     {
         _camera = camera;
         _inputGate = inputGate;
@@ -154,7 +157,12 @@ public partial class NameplateLayer : CanvasLayer
     {
         var view = _camera.GlobalTransform;
 
-        Move(nameplate, view, -view.Basis.Z, _camera.Near);
+        Move(nameplate, view, -view.Basis.Z, _camera.Near, MeasureScale());
+    }
+
+    private float MeasureScale()
+    {
+        return Mathf.Lerp(NearScale, 1f, _camera.Zoom);
     }
 
     private static int ToZIndex(float depth)
@@ -211,14 +219,15 @@ public partial class NameplateLayer : CanvasLayer
         var view = _camera.GlobalTransform;
         var forward = -view.Basis.Z;
         var near = _camera.Near;
+        var scale = MeasureScale();
 
         foreach (var nameplate in _nameplates)
         {
-            Move(nameplate, view, forward, near);
+            Move(nameplate, view, forward, near, scale);
         }
     }
 
-    private void Move(Nameplate nameplate, Transform3D view, Vector3 forward, float near)
+    private void Move(Nameplate nameplate, Transform3D view, Vector3 forward, float near, float scale)
     {
         if (!nameplate.HasParts)
         {
@@ -235,6 +244,6 @@ public partial class NameplateLayer : CanvasLayer
             return;
         }
 
-        nameplate.MoveTo(_camera.UnprojectPosition(head), ToZIndex(depth));
+        nameplate.MoveTo(_camera.UnprojectPosition(head), ToZIndex(depth), scale);
     }
 }
