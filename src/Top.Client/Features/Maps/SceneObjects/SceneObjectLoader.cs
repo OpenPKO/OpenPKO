@@ -24,6 +24,9 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
     public IEnumerable<PlacedPostureObject> PostureObjects =>
         _loadedChunks.Values.SelectMany(loaded => loaded.PostureObjects);
 
+    public IEnumerable<FadingSceneObject> FadingObjects =>
+        _loadedChunks.Values.SelectMany(loaded => loaded.FadingObjects);
+
     public void Initialize(MapGrid mapGrid, SceneObjectFactory sceneObjectFactory)
     {
         _mapGrid = mapGrid;
@@ -40,7 +43,7 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         }
 
         var loaded = new LoadedChunk(new Node3D { Name = $"chunk_{chunk.X}_{chunk.Y}" },
-            new CancellationTokenSource(), new List<PlacedPostureObject>());
+            new CancellationTokenSource(), new List<PlacedPostureObject>(), new List<FadingSceneObject>());
 
         AddChild(loaded.Group);
 
@@ -143,10 +146,16 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         instance.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(placement.Yaw), 0f);
 
         loaded.Group.AddChild(instance);
+
+        if (_sceneObjectFactory.FindFade(placement.Id) is { } fade
+            && FadingSceneObject.Create(instance, fade) is { } fading)
+        {
+            loaded.FadingObjects.Add(fading);
+        }
     }
 
     private record LoadedChunk(Node3D Group, CancellationTokenSource Cancellation,
-        List<PlacedPostureObject> PostureObjects);
+        List<PlacedPostureObject> PostureObjects, List<FadingSceneObject> FadingObjects);
 
     private record ReadyPlacement(LoadedChunk Chunk, MapPlacement Placement);
 }

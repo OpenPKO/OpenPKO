@@ -750,6 +750,23 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_fade_row_with_a_count_and_no_ids_fades_the_first_count_meshes()
+        {
+            var countOnly = Row(430, "nml-bd163.lmo");
+            countOnly.FadeObjSeq = new int[7];
+
+            var listed = Row(440, "Tree01.lgo");
+            listed.FadeObjSeq = [0, 2, 5];
+
+            Run(Converter(rows: [countOnly, listed]));
+
+            var entries = Emitted();
+
+            Assert.That(((FadeEntry)entries[0]).Fade.MeshIndices, Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6 }));
+            Assert.That(((FadeEntry)entries[1]).Fade.MeshIndices, Is.EqualTo(new[] { 0, 2, 5 }));
+        }
+
+        [Test]
         public void A_point_light_carries_the_keys_of_its_light_animation()
         {
             var light = new SceneObjectInfoRecord

@@ -5,6 +5,7 @@ using Top.Contracts.Assets.Models;
 using Top.Conversion.Models.Characters;
 using Top.Conversion.Gltf;
 using Top.Logging;
+using Top.Legacy.MindPower;
 using Top.Legacy.MindPower.Animation;
 using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables.Custom;
@@ -118,7 +119,20 @@ namespace Top.Conversion.Models.Gltf
             }
         }
 
-        public void AddObjects(GeometryObject[] objects, Helper[] helpers)
+        public void AddSceneModel(SceneModel model)
+        {
+            var nodes = AddObjects(model.GeometryObjects, model.Helpers);
+
+            for (var i = 0; i < nodes.Length; i++)
+            {
+                if (!_skinnedGeometry.Contains(model.GeometryObjects[i]))
+                {
+                    AddBoundingBoxes(model.GeometryObjects[i], nodes[i]);
+                }
+            }
+        }
+
+        private GltfNodeRef[] AddObjects(GeometryObject[] objects, Helper[] helpers)
         {
             var nodes = AddGeometry(objects);
 
@@ -139,6 +153,8 @@ namespace Top.Conversion.Models.Gltf
                     BoneTracks.Convert(entry.Skeleton), 0, entry.Skeleton.FrameCount - 1,
                     Naming.Geometry(entry.Object.Id));
             }
+
+            return nodes;
         }
 
         private static Helper[] HelpersOf(GeometryObject obj)
@@ -218,6 +234,29 @@ namespace Top.Conversion.Models.Gltf
             }
 
             return nodes;
+        }
+
+        private void AddBoundingBoxes(GeometryObject obj, GltfNodeRef node)
+        {
+            foreach (var box in obj.Helper?.BoundingBoxes ?? Array.Empty<BoundingBox>())
+            {
+                var boxNode = _gltf.AddNode(Naming.BoundingBox(box.Id));
+
+                Axis.Place(boxNode, BoxPlacement(box, obj.LocalMatrix));
+                node.AddChild(boxNode);
+            }
+        }
+
+        private static Matrix4x4 BoxPlacement(BoundingBox box, Matrix4x4 geometryMatrix)
+        {
+            var world = box.Matrix * geometryMatrix;
+            var engineScale = new Vector3(
+                new Vector3(world.M11, world.M12, world.M13).Length(),
+                new Vector3(world.M21, world.M22, world.M23).Length(),
+                new Vector3(world.M31, world.M32, world.M33).Length());
+            var size = Vector3.Abs(box.BoxExtents) * engineScale * 2f;
+
+            return Matrix4x4.CreateScale(size) * Matrix4x4.CreateTranslation(box.BoxCenter) * box.Matrix;
         }
 
         private void AddHelpers(Helper[] helpers)

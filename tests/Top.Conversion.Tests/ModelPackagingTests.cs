@@ -94,7 +94,7 @@ namespace Top.Conversion.Tests
 
             using var fs = File.OpenRead(result.ModelPath);
             var file = GltfReader.Read(fs);
-            Assert.That(file.Document.Nodes.Count, Is.EqualTo(23));
+            Assert.That(file.Document.Nodes.Count, Is.EqualTo(45));
         }
 
         [Test]

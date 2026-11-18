@@ -53,7 +53,7 @@ namespace Top.Conversion.Models.Gltf
             var builder = new ModelGltfBuilder(name, textureUriPrefix,
                 isTextureTranslucent: isTextureTranslucent);
 
-            builder.AddObjects(model.GeometryObjects, model.Helpers);
+            builder.AddSceneModel(model);
 
             return builder.Build();
         }

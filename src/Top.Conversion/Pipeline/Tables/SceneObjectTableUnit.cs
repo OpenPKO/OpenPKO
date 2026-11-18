@@ -129,7 +129,10 @@ namespace Top.Conversion.Pipeline.Tables
             {
                 SceneObjectKind.Model when row.FadeObjSeq.Length > 0 => new FadeEntry
                 {
-                    Fade = new SceneObjectFade { MeshIndices = row.FadeObjSeq, MinOpacity = row.FadeCoefficient },
+                    Fade = new SceneObjectFade
+                    {
+                        MeshIndices = FadeMeshIndices(row.FadeObjSeq), MinOpacity = row.FadeCoefficient,
+                    },
                 },
                 SceneObjectKind.PointLight => new PointLightEntry
                 {
@@ -163,6 +166,13 @@ namespace Top.Conversion.Pipeline.Tables
             entry.UsesTerrainColor = row.ShadeFlag;
 
             return entry;
+        }
+
+        // Rows 430, 515, 517, 519 and 520 keep only the count, and the legacy reader fills the IDs with 0. In their models
+        // primitives 0 to count - 1 are the roof block, so the count names the first meshes.
+        private static int[] FadeMeshIndices(int[] ids)
+        {
+            return ids.All(id => id == 0) ? Enumerable.Range(0, ids.Length).ToArray() : ids;
         }
 
         private record PostureHelper(PostureKind Posture, Matrix4x4 Matrix);

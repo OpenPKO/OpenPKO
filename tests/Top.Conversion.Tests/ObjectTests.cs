@@ -67,6 +67,42 @@ namespace Top.Conversion.Tests
         }
 
         [Test]
+        public void Helper_bounding_boxes_become_empty_child_nodes_of_their_geometry()
+        {
+            var obj = Fixtures.MakeObject(id: 3, parentId: uint.MaxValue);
+            obj.Helper = new Helper
+            {
+                BoundingBoxes =
+                [
+                    new BoundingBox
+                    {
+                        Id = 6,
+                        BoxCenter = new Vector3(1f, 2f, 3f),
+                        BoxExtents = new Vector3(1f, -2f, 0.5f),
+                        Matrix = Matrix4x4.CreateScale(2f),
+                    }
+                ],
+            };
+            var model = new SceneModel { GeometryObjects = [obj], Helpers = [] };
+
+            var doc = GltfExport.Model("roof", model).Document;
+            var geometry = doc.Nodes.Find(n => n.Name == "geom_3");
+            var box = doc.Nodes.Find(n => n.Name == "bounds_6");
+
+            Assert.That(box, Is.Not.Null);
+            Assert.That(geometry.Children, Is.EqualTo(new[] { doc.Nodes.IndexOf(box) }));
+            Assert.That(box.Mesh, Is.Null);
+            Assert.That(box.Extras, Is.Null);
+            Assert.That(box.Matrix, Is.EqualTo(new[]
+            {
+                8f, 0f, 0f, 0f,
+                0f, 4f, 0f, 0f,
+                0f, 0f, 16f, 0f,
+                2f, 6f, 4f, 1f,
+            }), "the size is the extents twice scaled, and up lands in glTF y");
+        }
+
+        [Test]
         public void Degenerate_normals_are_replaced()
         {
             var obj = Fixtures.MakeObject(id: 8, parentId: uint.MaxValue);

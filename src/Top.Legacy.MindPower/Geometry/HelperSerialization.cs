@@ -1,4 +1,5 @@
 using System.IO;
+using System.Numerics;
 
 namespace Top.Legacy.MindPower.Geometry
 {
@@ -8,6 +9,8 @@ namespace Top.Legacy.MindPower.Geometry
     /// </summary>
     internal static class HelperSerialization
     {
+        private const uint OldBoxVersion = 0x1001;
+
         internal static Helper ReadHelper(this BinaryReader r, uint version)
         {
             var helper = new Helper();
@@ -31,12 +34,12 @@ namespace Top.Legacy.MindPower.Geometry
 
             if ((helper.Type & HelperType.Mesh) != 0)
             {
-                helper.Meshes = LoadHelperMeshes(r, (int)r.ReadUInt32());
+                helper.Meshes = LoadHelperMeshes(r, (int)r.ReadUInt32(), version);
             }
 
             if ((helper.Type & HelperType.BoundingBox) != 0)
             {
-                helper.BoundingBoxes = LoadBoundingBoxes(r, (int)r.ReadUInt32());
+                helper.BoundingBoxes = LoadBoundingBoxes(r, (int)r.ReadUInt32(), version);
             }
 
             if ((helper.Type & HelperType.BoundingSphere) != 0)
@@ -71,13 +74,13 @@ namespace Top.Legacy.MindPower.Geometry
             if ((helper.Type & HelperType.Mesh) != 0)
             {
                 w.Write((uint)helper.Meshes.Length);
-                WriteMeshes(w, helper.Meshes);
+                WriteMeshes(w, helper.Meshes, version);
             }
 
             if ((helper.Type & HelperType.BoundingBox) != 0)
             {
                 w.Write((uint)helper.BoundingBoxes.Length);
-                WriteBoundingBoxes(w, helper.BoundingBoxes);
+                WriteBoundingBoxes(w, helper.BoundingBoxes, version);
             }
 
             if ((helper.Type & HelperType.BoundingSphere) != 0)
@@ -127,7 +130,7 @@ namespace Top.Legacy.MindPower.Geometry
             return result;
         }
 
-        private static HelperMesh[] LoadHelperMeshes(BinaryReader r, int count)
+        private static HelperMesh[] LoadHelperMeshes(BinaryReader r, int count, uint version)
         {
             var result = new HelperMesh[count];
 
@@ -139,8 +142,7 @@ namespace Top.Legacy.MindPower.Geometry
                 result[i].Name = r.ReadFixedString(32);
                 result[i].State = r.ReadUInt32();
                 result[i].Matrix = GeometryObjectSerialization.RowMajor(r.ReadMatrix44Raw());
-                result[i].BoxCenter = r.ReadVector3();
-                result[i].BoxExtents = r.ReadVector3();
+                (result[i].BoxCenter, result[i].BoxExtents) = ReadBox(r, version);
                 var vertexNum = r.ReadUInt32();
                 var faceNum = r.ReadUInt32();
                 result[i].Vertices = r.ReadVec3Array((int)vertexNum);
@@ -175,15 +177,14 @@ namespace Top.Legacy.MindPower.Geometry
             return results;
         }
 
-        private static BoundingBox[] LoadBoundingBoxes(BinaryReader r, int count)
+        private static BoundingBox[] LoadBoundingBoxes(BinaryReader r, int count, uint version)
         {
             var result = new BoundingBox[count];
 
             for (var i = 0; i < count; i++)
             {
                 result[i].Id = r.ReadUInt32();
-                result[i].BoxCenter = r.ReadVector3();
-                result[i].BoxExtents = r.ReadVector3();
+                (result[i].BoxCenter, result[i].BoxExtents) = ReadBox(r, version);
                 result[i].Matrix = GeometryObjectSerialization.RowMajor(r.ReadMatrix44Raw());
             }
 
@@ -237,7 +238,7 @@ namespace Top.Legacy.MindPower.Geometry
             }
         }
 
-        private static void WriteMeshes(BinaryWriter w, HelperMesh[] meshes)
+        private static void WriteMeshes(BinaryWriter w, HelperMesh[] meshes, uint version)
         {
             foreach (var m in meshes)
             {
@@ -247,8 +248,7 @@ namespace Top.Legacy.MindPower.Geometry
                 w.WriteFixedString(m.Name, 32);
                 w.Write(m.State);
                 w.WriteMatrix44(m.Matrix);
-                w.Write(m.BoxCenter);
-                w.Write(m.BoxExtents);
+                WriteBox(w, m.BoxCenter, m.BoxExtents, version);
                 w.Write((uint)m.Vertices.Length);
                 w.Write((uint)m.Faces.Length);
                 w.WriteVec3Array(m.Vertices);
@@ -275,15 +275,35 @@ namespace Top.Legacy.MindPower.Geometry
             }
         }
 
-        private static void WriteBoundingBoxes(BinaryWriter w, BoundingBox[] boxes)
+        private static void WriteBoundingBoxes(BinaryWriter w, BoundingBox[] boxes, uint version)
         {
             foreach (var b in boxes)
             {
                 w.Write(b.Id);
-                w.Write(b.BoxCenter);
-                w.Write(b.BoxExtents);
+                WriteBox(w, b.BoxCenter, b.BoxExtents, version);
                 w.WriteMatrix44(b.Matrix);
             }
+        }
+
+        private static (Vector3 Center, Vector3 Extents) ReadBox(BinaryReader r, uint version)
+        {
+            var center = r.ReadVector3();
+            var extents = r.ReadVector3();
+
+            if (version > OldBoxVersion)
+            {
+                return (center, extents);
+            }
+
+            var half = extents / 2f;
+
+            return (center + half, half);
+        }
+
+        private static void WriteBox(BinaryWriter w, Vector3 center, Vector3 extents, uint version)
+        {
+            w.Write(version > OldBoxVersion ? center : center - extents);
+            w.Write(version > OldBoxVersion ? extents : extents * 2f);
         }
 
         private static void WriteBoundingSpheres(BinaryWriter w, BoundingSphere[] spheres)

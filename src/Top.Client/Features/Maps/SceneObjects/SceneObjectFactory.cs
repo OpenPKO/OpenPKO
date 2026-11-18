@@ -28,6 +28,11 @@ public class SceneObjectFactory(SceneObjectTable sceneObjectTable, ModelFactory 
             : null;
     }
 
+    public SceneObjectFade? FindFade(int id)
+    {
+        return sceneObjectTable.TryGetById(id, out var entry) && entry is FadeEntry fadeEntry ? fadeEntry.Fade : null;
+    }
+
     public bool TryMeasurePosture(int id, [NotNullWhen(true)] out PostureEntry? posture, out Aabb bounds)
     {
         posture = sceneObjectTable.TryGetById(id, out var entry) ? entry as PostureEntry : null;

@@ -567,6 +567,7 @@ public partial class WorldScene : Node
                 _predictedMotion.IsMoving));
 
             Map.SetStreamingCenter(mainCharacter.Position);
+            FadeSceneObjects(mainCharacter.GlobalPosition, delta);
             EffectRenderer.Manager.ShowCentre = EffectRenderer.ToLocal(mainCharacter.GlobalPosition);
         }
     }
@@ -584,6 +585,14 @@ public partial class WorldScene : Node
         if (what == NotificationPredelete)
         {
             ReleaseSubscriptions();
+        }
+    }
+
+    private void FadeSceneObjects(Vector3 mainCharacterPosition, double delta)
+    {
+        foreach (var fading in Map.SceneObjects.FadingObjects)
+        {
+            fading.Update(mainCharacterPosition, delta);
         }
     }
 

@@ -19,6 +19,16 @@ public class SceneObjectLoaderTests
 
     private const int Lamp06 = 405;
 
+    private const int HarborBuilding = 449;
+
+    private const string HarborBuildingModel = "models/scene/by-bd041.glb";
+
+    private const double FadeSeconds = 1.4;
+
+    private static readonly Vector3 Inside = MapSpace.ToWorld(8f, 8f, 0f);
+
+    private static readonly Vector3 Outside = MapSpace.ToWorld(100f, 100f, 0f);
+
     private const int IcicleCastle = 168;
 
     private const string IcicleCastleModel = "models/scene/bl-bd013.glb";
@@ -73,6 +83,89 @@ public class SceneObjectLoaderTests
 
         AssertThat(loader.GetChildren()).IsEmpty();
         AssertThat(log.Errors).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_fade_building_has_one_empty_box_node_under_each_primitive_after_import()
+    {
+        var modelFactory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
+
+        await modelFactory.ImportSceneObject(HarborBuildingModel, ImportLevel.Needed);
+
+        var building = AutoFree(modelFactory.InstantiateSceneObject(HarborBuildingModel)!)!;
+        var boxes = building.FindChildren("bounds_*", owned: false);
+
+        AssertThat(boxes).IsNotEmpty();
+        AssertThat(boxes.All(box => box.GetClass() == nameof(Node3D) && box.GetParent() is MeshInstance3D)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_fade_meshes_of_a_building_fade_out_to_only_their_shadow_under_the_character_and_come_back()
+    {
+        var loader = await LoadPlaced(HarborBuilding, HarborBuildingModel);
+        var instance = ListInstances(loader).Cast<Node3D>().Single();
+        var fading = loader.FadingObjects.Single();
+        var roof = (MeshInstance3D)instance.FindChild("geom_16", owned: false);
+        var wall = (MeshInstance3D)instance.FindChild("geom_0", owned: false);
+
+        fading.Update(Inside, FadeSeconds / 2);
+
+        AssertThat(roof.Transparency).IsEqualApprox(0.5f, 0.001f);
+        AssertThat(roof.CastShadow).IsEqual(GeometryInstance3D.ShadowCastingSetting.On);
+
+        fading.Update(Inside, FadeSeconds / 2);
+
+        AssertThat(roof.CastShadow).IsEqual(GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+        AssertThat(wall.CastShadow).IsEqual(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(wall.Transparency).IsEqual(0f);
+
+        fading.Update(Outside, FadeSeconds);
+
+        AssertThat(roof.CastShadow).IsEqual(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(roof.Transparency).IsEqual(0f);
+    }
+
+    [TestCase]
+    public async Task Fading_meshes_draw_their_surfaces_in_order_and_solid_meshes_get_their_own_materials_back()
+    {
+        var loader = await LoadPlaced(HarborBuilding, HarborBuildingModel);
+        var instance = ListInstances(loader).Cast<Node3D>().Single();
+        var fading = loader.FadingObjects.Single();
+        var roof = (MeshInstance3D)instance.FindChild("geom_16", owned: false);
+        var surfaces = Enumerable.Range(0, roof.Mesh.GetSurfaceCount()).ToList();
+
+        fading.Update(Inside, FadeSeconds / 2);
+
+        AssertThat(surfaces.Count).IsGreater(1);
+        AssertThat(surfaces.All(surface => roof.GetActiveMaterial(surface).RenderPriority == surface)).IsTrue();
+
+        fading.Update(Outside, FadeSeconds);
+
+        AssertThat(surfaces.All(surface => roof.GetSurfaceOverrideMaterial(surface) == null)).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_scene_object_with_no_fade_list_is_not_a_fading_object()
+    {
+        var loader = await LoadPlaced(IcicleCastle, IcicleCastleModel);
+
+        AssertThat(ListInstances(loader)).HasSize(1);
+        AssertThat(loader.FadingObjects).IsEmpty();
+    }
+
+    private static async Task<SceneObjectLoader> LoadPlaced(int id, string model)
+    {
+        var modelFactory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
+        var loader = await CreateLoader(
+            WrittenMap.Read(CreateMap(new MapPlacement { Kind = PlacementKind.Model, Id = id, X = 8f, Y = 8f })),
+            modelFactory);
+
+        loader.Load(Vector2I.Zero);
+
+        await modelFactory.ImportSceneObject(model, ImportLevel.Needed);
+        await WaitFrames(3);
+
+        return loader;
     }
 
     private static MapPlacement CreateIcicleCastle()

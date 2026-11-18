@@ -11,6 +11,7 @@ namespace Top.Contracts.Assets.Models
         private const string GeometryPrefix = "geom_";
         private const string DummyPrefix = "dummy_";
         private const string HelperPrefix = "helper_";
+        private const string BoundingBoxPrefix = "bounds_";
         private const string LitShellSuffix = "_lit";
         private const string SkeletonSuffix = "_skeleton";
 
@@ -63,6 +64,13 @@ namespace Top.Contracts.Assets.Models
         {
             return name.StartsWith(HelperPrefix, StringComparison.Ordinal);
         }
+
+        public static string BoundingBox(uint boxId)
+        {
+            return BoundingBoxPrefix + boxId;
+        }
+
+        public static string BoundingBoxPattern => BoundingBoxPrefix + "*";
 
         public static string Material(string modelName, uint objectId, int subset)
         {

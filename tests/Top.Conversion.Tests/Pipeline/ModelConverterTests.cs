@@ -130,7 +130,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(artifact.TexturePaths, Has.Some.EndsWith("010022.png"));
 
             using var stream = File.OpenRead(artifact.ModelPath);
-            Assert.That(GltfReader.Read(stream).Document.Nodes, Has.Count.EqualTo(23));
+            Assert.That(GltfReader.Read(stream).Document.Nodes, Has.Count.EqualTo(45));
         }
 
         [Test]

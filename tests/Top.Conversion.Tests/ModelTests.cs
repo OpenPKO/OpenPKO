@@ -24,8 +24,9 @@ namespace Top.Conversion.Tests
             var file = GltfExport.Model("by-bd015", model);
             var doc = file.Document;
 
-            Assert.That(doc.Nodes.Count, Is.EqualTo(23));
+            Assert.That(doc.Nodes.Count, Is.EqualTo(45));
             Assert.That(doc.Nodes.Count(n => n.Name.StartsWith("geom_")), Is.EqualTo(22));
+            Assert.That(doc.Nodes.Count(n => n.Name.StartsWith("bounds_")), Is.EqualTo(22));
             Assert.That(doc.Nodes.Count(n => n.Name == "helper_block_0"), Is.EqualTo(1));
             Assert.That(doc.Meshes.Count, Is.EqualTo(23));
             Assert.That(doc.Scenes[0].Nodes.Count, Is.EqualTo(23), "all by-bd015 nodes are roots");
