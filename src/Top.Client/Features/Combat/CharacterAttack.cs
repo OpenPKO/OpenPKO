@@ -20,6 +20,8 @@ public partial class CharacterAttack : Node
     {
         [RigAnimationEvent.Begin] = new PoseMoment(HitTrigger.Begin, CastEvent.Begin),
         [RigAnimationEvent.Hit] = new PoseMoment(HitTrigger.Hit, CastEvent.Hit),
+        [RigAnimationEvent.Mine] = new PoseMoment(HitTrigger.Hit, CastEvent.Hit),
+        [RigAnimationEvent.Gather] = new PoseMoment(HitTrigger.Hit, CastEvent.Hit),
         [RigAnimationEvent.End] = new PoseMoment(HitTrigger.End, CastEvent.End),
     };
 
@@ -344,6 +346,11 @@ public partial class CharacterAttack : Node
         if (target != null)
         {
             PlayCast(skill, moment.CastEvent, target);
+        }
+
+        if (moment.Trigger == HitTrigger.Hit && _character.State.ControlType == CharacterControlType.Player)
+        {
+            target?.PlayHitPose();
         }
     }
 

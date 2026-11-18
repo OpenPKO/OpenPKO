@@ -72,6 +72,8 @@ public static class NameplateStyle
 
     public static readonly StringName ManaName = "mana";
 
+    public static readonly StringName ResourceName = "resource";
+
     public static readonly StringName LevelName = "level";
 
     public static readonly StringName BackgroundName = "background";
@@ -159,6 +161,7 @@ public static class NameplateStyle
         theme.SetColor(MiddleName, BarGroup, context.Get(ThemeRegistry.HealthMiddle));
         theme.SetColor(LowName, BarGroup, context.Get(ThemeRegistry.HealthLow));
         theme.SetColor(ManaName, BarGroup, context.Get(ThemeRegistry.Mana));
+        theme.SetColor(ResourceName, BarGroup, context.Get(ThemeRegistry.WorldResource));
 
         theme.SetTypeVariation(ShipBar, ControlType);
         theme.SetColor(TrackName, ShipBar, context.Get(ThemeRegistry.WorldBarBackground));

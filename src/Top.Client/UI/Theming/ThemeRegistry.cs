@@ -461,6 +461,10 @@ public static class ThemeRegistry
         "world.bar.border",
         "Dark edge around the durability bar in the nameplate of a ship.");
 
+    public static readonly ColorKey WorldResource = new(
+        "world.resource",
+        "Bar fill and kind word on the nameplate of a resource or a building.");
+
     public static readonly ColorKey GroundMarkHarmful = new(
         "ground-mark.harmful",
         "Red of a mark on the ground for a harmful skill: the attack sign ring for a harmful skill or the default skill, and the area marker of a harmful area skill.");
@@ -480,6 +484,10 @@ public static class ThemeRegistry
     public static readonly ColorKey AttackSignRingHelpful = new(
         "attack-sign.ring.helpful",
         "Ring on the ground under a character after a click with a helpful skill on it.");
+
+    public static readonly ColorKey AttackSignRingResource = new(
+        "attack-sign.ring.resource",
+        "Ring on the ground under a resource after a click with a life skill on it.");
 
     public static readonly ColorKey SkillRangeIndicatorEdge = new(
         "skill-range-indicator.edge",
@@ -1372,8 +1380,8 @@ public static class ThemeRegistry
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
         SceneTextShadowColor, SceneTextSmallShadowColor,
-        WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder,
-        GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
+        WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder, WorldResource,
+        GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, AttackSignRingResource, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
         HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,

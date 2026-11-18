@@ -248,6 +248,19 @@ namespace Top.Client.Tests.Features.Characters
             Assert.That(rule.RelationOf(other), Is.EqualTo(relation));
         }
 
+        [TestCase(CharacterControlType.MonsterTree)]
+        [TestCase(CharacterControlType.MonsterMine)]
+        [TestCase(CharacterControlType.MonsterFish)]
+        [TestCase(CharacterControlType.MonsterDeadShip)]
+        [TestCase(CharacterControlType.MonsterRepairable)]
+        public void A_resource_and_a_building_have_the_resource_relation(CharacterControlType controlType)
+        {
+            var rule = new NameplateRule(Player, false, false);
+            var resource = CreateCharacter(OtherWorldId, controlType);
+
+            Assert.That(rule.RelationOf(resource), Is.EqualTo(NameplateRelation.Resource));
+        }
+
         [Test]
         public void Only_the_character_with_its_own_team_leader_id_is_a_team_leader()
         {

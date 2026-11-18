@@ -40,6 +40,25 @@ public class CastStepTests : ScenarioTest
     }
 
     [Test]
+    public void Cast_on_a_resource_sends_the_skill_with_the_ids_of_the_resource()
+    {
+        var appeared = Appear(CrabId, "Fir");
+        EnterWith(new CharacterAppearedEvent(appeared.Character with
+        {
+            ControlType = CharacterControlType.MonsterTree, Position = CrabPosition, Handle = CrabHandle,
+        }, appeared.SeeType, appeared.SceneEvent));
+        Connection.ReplyTo<CastSkillCommand>(command => [Cast(command.SkillId, FightStates.None)]);
+
+        var exitCode = Run("play Observer", "cast 200 Fir 1");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        var cast = Connection.Sent.OfType<CastSkillCommand>().Single();
+        Assert.That(cast.SkillId, Is.EqualTo(200));
+        Assert.That(cast.TargetId, Is.EqualTo(CrabId));
+        Assert.That(cast.TargetHandle, Is.EqualTo(CrabHandle));
+    }
+
+    [Test]
     public void Cast_on_self_sends_the_caster_ids_and_two_equal_points_at_the_caster()
     {
         EnterWith();

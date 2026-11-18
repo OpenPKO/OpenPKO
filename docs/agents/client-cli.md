@@ -33,7 +33,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `say <text...>`                    | say the rest of the line in local chat, also a GM command                     |
 | `use <bag slot> [timeout]`         | use or equip the item in the bag slot. Bag slots start at 0                   |
 | `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
-| `cast <skill id> <monster name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
+| `cast <skill id> <character name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
+| `gather <resource name> [timeout]` | gather from the nearest living resource of that name until the gather stops |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
 | `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
@@ -74,10 +75,18 @@ Rules:
   - The skill is the default skill of the last map entry or skill bag sync.
   - `cast` sends one skill action and ends at the first SKILL_SRC of that skill, with its fight state in the result.
     A FailedAction or a walk that stops out of attack range fails it. The target picks the cast kind:
-    - a monster name: the nearest living actor of that name, its ids, and a path from the own position to it.
+    - a monster, resource or building name: the nearest living actor of that name, its ids, and a path from the own
+      position to it.
     - `self`: the own ids and a path of two equal points at the own position.
     - `x,y` in meters, with no space: a ground point, and a path from the own position to it. For an area skill with
       range 0, give the own position, as the `entered` or `moved` result shows it.
+  - `gather` takes the skill from the kind of the resource: tree 200, ore 201, fish swarm 231, wreck 232. It sends
+    one skill action. The server then casts the skill again after each cooldown until the gather stops. The step
+    ends at the death of the resource, at a hit that does not change the health of the resource, at a FailedAction
+    and at a SKILL_SRC with a fail flag. After a hit with no health change it sends a stop, because the server does
+    not stop by itself. The result gives the stop reason, the health of the resource and the count of hits, for
+    example `Fir died, health 0 after 10 hits`. An actor that is not a tree, an ore, a fish swarm or a wreck fails
+    the step.
   - The step does not check the skill. Use `&skill <skill id>,<level>,0` to teach it first. The server sends
     SKILL_SRC with fight state `NoExpend` when the SP or the energy is too low.
   - `wait-hit` takes the first hit after the previous `wait-event` or `wait-hit`, as `wait-event` does. `attack` uses
@@ -89,7 +98,7 @@ Rules:
     when all players answer yes, the inviter included. The game client answers yes for the inviter by itself; the CLI
     does not. After `fight`, run `wait-event FightInvitedEvent` and `accept`. Then `wait-event MapEnteredEvent`
     waits for the map change to `teampk`.
-  - A name is one word. A step cannot name an actor with a space in its name, such as `Forest Spirit`.
+  - Put a name with a space in double quotes: `gather "Iron Ore"`. `say` sends its full text, quotes included.
   - `&summon` in a town gives no monster. Teleport out of town first.
 - Skills
   - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives

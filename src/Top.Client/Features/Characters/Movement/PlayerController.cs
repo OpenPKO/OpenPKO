@@ -243,7 +243,9 @@ public partial class PlayerController : Node
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
             if (_characterPicker.Pick(ray) is { } skillTarget
-                && (isForced ? CanForceCast(armedSkill, skillTarget) : PlayerAttack.CanTarget(skillTarget)))
+                && (isForced
+                    ? CanForceCast(armedSkill, skillTarget)
+                    : PlayerAttack.CanTarget(skillTarget) || IsCheckedLifeTarget(armedSkill, skillTarget)))
             {
                 if (isForced ? PlayerAttack.CheckCooldown(armedSkill) : PlayerAttack.CheckCast(skillTarget))
                 {
@@ -301,6 +303,16 @@ public partial class PlayerController : Node
         if (PlayerAttack.CanAttack(character))
         {
             Attack(character);
+
+            return;
+        }
+
+        if (character != null && PlayerAttack.FindLifeSkill(character) is { } lifeSkill)
+        {
+            if (PlayerAttack.CheckCast(lifeSkill, character))
+            {
+                CastLifeSkill(character, lifeSkill);
+            }
 
             return;
         }
@@ -472,6 +484,11 @@ public partial class PlayerController : Node
             StoreHoveredMonster(character);
             _worldCursorService.SetCursor(SelectCursor(WorldCursor.Attack, _stateRestrictions.CanAttack));
         }
+        else if (character != null && PlayerAttack.FindLifeSkill(character) != null)
+        {
+            HighlightedCharacter = character;
+            _worldCursorService.SetCursor(SelectCursor(WorldCursor.Attack, _stateRestrictions.CanUseSkills));
+        }
         else if (_postureObjectPicker.Pick(ray) != null)
         {
             _worldCursorService.SetCursor(WorldCursor.Active);
@@ -518,6 +535,23 @@ public partial class PlayerController : Node
         return character is { State.ControlType: CharacterControlType.Monster };
     }
 
+    private static bool IsCheckedLifeTarget(SkillEntry skill, Character target)
+    {
+        return ArmedSkill.FindCastKind(skill) == CastKind.Character && target.LifeTarget != null;
+    }
+
+    private static AttackSignRing SelectRing(SkillEntry? skill, Character target)
+    {
+        if (skill?.IsHelpful == true)
+        {
+            return AttackSignRing.Helpful;
+        }
+
+        return skill != null && target.LifeTarget == skill.Target.Type
+            ? AttackSignRing.Resource
+            : AttackSignRing.Harmful;
+    }
+
     private static bool IsForcedAttack(bool isCtrlPressed, bool isShiftPressed)
     {
         return isCtrlPressed && !isShiftPressed;
@@ -552,11 +586,7 @@ public partial class PlayerController : Node
 
         var now = MeasureNow();
 
-        _state = MoveInputState.Idle;
-
-        MoveTargetMarker.Hide();
-        AttackSign.ShowOn(target, skill?.IsHelpful == true);
-        EmitSignal(SignalName.TargetClicked);
+        MarkClickedTarget(target, skill ?? PlayerAttack.DefaultSkill);
 
         if (skill == null && target == _lastAttackTarget && now <= _attackRepeatEnd)
         {
@@ -574,6 +604,21 @@ public partial class PlayerController : Node
         {
             PlayerAttack.Start(target, isForced);
         }
+    }
+
+    private void CastLifeSkill(Character target, SkillEntry skill)
+    {
+        MarkClickedTarget(target, skill);
+        PlayerAttack.Cast(skill, target, repeats: true);
+    }
+
+    private void MarkClickedTarget(Character target, SkillEntry? skill)
+    {
+        _state = MoveInputState.Idle;
+
+        MoveTargetMarker.Hide();
+        AttackSign.ShowOn(target, SelectRing(skill, target));
+        EmitSignal(SignalName.TargetClicked);
     }
 
     private void CastOnGround(SkillEntry skill, Vector2 groundPoint, bool repeats)

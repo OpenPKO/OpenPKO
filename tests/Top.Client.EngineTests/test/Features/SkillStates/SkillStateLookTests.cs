@@ -317,7 +317,7 @@ public class SkillStateLookTests
     private async Task<WorldScene> EnterWorld()
     {
         var player = new CharacterState(PlayerId, CharacterControlType.Player, LanceTypeId, "Sailor", StartPosition,
-            0, 0, 0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
+            0, CharacterLifeState.Idle, 0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
             "Sailor") { AttackTime = AttackTime };
         var ship = new CharacterState(ShipId, CharacterControlType.Player, Ship01TypeId, "Seawind", StartPosition, 0,
             0, 0, 0, string.Empty, string.Empty, 0, 1, 2400, 2400, 900, 900, 0, 0, 0, 0, 0, 4.8f, null,

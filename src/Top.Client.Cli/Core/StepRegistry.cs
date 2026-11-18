@@ -15,11 +15,13 @@ public class StepRegistry
 
     private const int HelpColumnGap = 2;
 
+    private const char Quote = '"';
+
     private readonly OrderedDictionary<string, StepDefinition> _definitions = [];
 
     public void Add<TStep>() where TStep : IParsableStep<TStep>
     {
-        var words = SplitWords(TStep.Usage, int.MaxValue);
+        var words = SplitArguments(TStep.Usage, int.MaxValue);
         var parameters = words.Skip(1).ToArray();
         var requiredCount = parameters.Count(parameter => parameter.StartsWith(RequiredMark, StringComparison.Ordinal));
         var optionalCount = parameters.Count(parameter => parameter.StartsWith(OptionalMark, StringComparison.Ordinal));
@@ -47,7 +49,7 @@ public class StepRegistry
 
     public IStep Parse(string line)
     {
-        var words = SplitWords(line, 2);
+        var words = SplitArguments(line, 2);
 
         if (words.Length == 0)
         {
@@ -59,7 +61,7 @@ public class StepRegistry
             throw new StepFailedException($"unknown step '{words[0]}'");
         }
 
-        var arguments = words.Length > 1 ? SplitWords(words[1], definition.ArgumentLimit) : [];
+        var arguments = words.Length > 1 ? SplitArguments(words[1], definition.ArgumentLimit) : [];
 
         if (arguments.Length < definition.MinimumCount || arguments.Length > definition.MaximumCount)
         {
@@ -69,9 +71,51 @@ public class StepRegistry
         return definition.Parse(new StepArguments(arguments));
     }
 
-    private static string[] SplitWords(string text, int limit)
+    private static string[] SplitArguments(string text, int limit)
     {
-        return text.Split((char[]?)null, limit, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var arguments = new List<string>();
+        var index = 0;
+
+        while (index < text.Length)
+        {
+            if (char.IsWhiteSpace(text[index]))
+            {
+                index++;
+                continue;
+            }
+
+            if (arguments.Count == limit - 1)
+            {
+                arguments.Add(text[index..].TrimEnd());
+                break;
+            }
+
+            if (text[index] == Quote)
+            {
+                var end = text.IndexOf(Quote, index + 1);
+
+                if (end < 0)
+                {
+                    throw new StepFailedException($"the quote at {index} has no end");
+                }
+
+                arguments.Add(text[(index + 1)..end]);
+                index = end + 1;
+                continue;
+            }
+
+            var wordEnd = index;
+
+            while (wordEnd < text.Length && !char.IsWhiteSpace(text[wordEnd]))
+            {
+                wordEnd++;
+            }
+
+            arguments.Add(text[index..wordEnd]);
+            index = wordEnd;
+        }
+
+        return [.. arguments];
     }
 
     private record StepDefinition(string Usage, string Description, int MinimumCount, int MaximumCount,

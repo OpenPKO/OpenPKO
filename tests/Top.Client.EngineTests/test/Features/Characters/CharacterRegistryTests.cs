@@ -875,7 +875,8 @@ public class CharacterRegistryTests
         var player = CreatePlayerState(LanceTypeId);
 
         var crowd = Enumerable.Range(1, StandingCrowdSize)
-            .Select(worldId => registry.Add(CreatePlayerState(LanceTypeId, (uint)worldId), player))
+            .Select(worldId => registry.Add(
+                CreatePlayerState(LanceTypeId, (uint)worldId) with { LifeState = CharacterLifeState.Idle }, player))
             .ToList();
 
         foreach (var character in crowd)

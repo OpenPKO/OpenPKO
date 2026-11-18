@@ -16,10 +16,10 @@ public class CastStep(int skillId, string target, Vector2? groundPoint, TimeSpan
 
     private const MoveStates MoveStopFailures = MoveStates.Block | MoveStates.NoTarget | MoveStates.CannotMove;
 
-    public static string Usage => "cast <skill id> <monster name | self | x,y> [timeout]";
+    public static string Usage => "cast <skill id> <character name | self | x,y> [timeout]";
 
-    public static string Description => "cast the skill on the nearest living monster, on self or on a ground point " +
-        "and wait for its skill source";
+    public static string Description => "cast the skill on the nearest living monster, resource or building, on self " +
+        "or on a ground point and wait for its skill source";
 
     public static CastStep Parse(StepArguments arguments)
     {

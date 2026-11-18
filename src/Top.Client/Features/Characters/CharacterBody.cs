@@ -195,6 +195,8 @@ public class CharacterBody
 
     private float _transparency;
 
+    private float _fadeOpacity = 1f;
+
     private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
         CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
     {
@@ -361,11 +363,18 @@ public class CharacterBody
         ApplyTransparency();
     }
 
+    public void SetFadeOpacity(float opacity)
+    {
+        _fadeOpacity = opacity;
+
+        ApplyTransparency();
+    }
+
     private void ApplyTransparency()
     {
         foreach (var mesh in ListMeshes())
         {
-            mesh.Transparency = _transparency;
+            mesh.Transparency = 1f - ((1f - _transparency) * _fadeOpacity);
         }
     }
 

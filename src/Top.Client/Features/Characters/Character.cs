@@ -6,6 +6,7 @@ using Godot;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
@@ -42,6 +43,16 @@ public partial class Character : Node3D, IFollowedObject
 
     private const int FallDownAction = 39;
 
+    private const int TreeShakeAction = 7;
+
+    private const int OreMiddleAction = 10;
+
+    private const int OreLowAction = 11;
+
+    private const float OreHighShare = 0.67f;
+
+    private const float OreLowShare = 0.33f;
+
     private const int NoEffect = 0;
 
     public const int NoDummy = -1;
@@ -58,7 +69,9 @@ public partial class Character : Node3D, IFollowedObject
 
     private const float LegacyFramesPerSecond = 30f;
 
-    private const float FadeOutPerFrame = 0.03f;
+    private const float FadePerFrame = 0.03f;
+
+    private const float FadeSeconds = 1f / FadePerFrame / LegacyFramesPerSecond;
 
     private const float FastRiseMetersPerFrame = 0.25f;
 
@@ -173,6 +186,8 @@ public partial class Character : Node3D, IFollowedObject
 
     public bool IsDead => State.IsDead;
 
+    public SkillTargetType? LifeTarget => CastCheck.FindLifeTarget(State.ControlType);
+
     // TODO: read a boss flag or a boss table when the server has one; until then the table HP marks a boss.
     public bool IsBoss => Entry.ControlType == ControlType.Monster && Entry.Level > 0 &&
                           Entry.Stats.Hp >= BossHealthThreshold;
@@ -223,6 +238,14 @@ public partial class Character : Node3D, IFollowedObject
             }
         };
         character._body.AnimationEvent += (_, name) => character.PlayAnimationEventEffects(name);
+        character._body.AnimationEvent += (action, name) =>
+        {
+            if (action == TreeShakeAction && name == RigAnimationEvent.End
+                                          && character.State.ControlType == CharacterControlType.MonsterTree)
+            {
+                character.PlayAction(WaitingAction, PlayMode.Loop, character.Motion.Crossfade);
+            }
+        };
         character.AddChild(character._body.Root);
 
         character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
@@ -264,12 +287,17 @@ public partial class Character : Node3D, IFollowedObject
         {
             ShowPosture(posture, blend: 0f);
         }
+        else if (State.ControlType == CharacterControlType.MonsterMine)
+        {
+            PlayDamagePose(blend: 0f);
+        }
         else
         {
             PlayAction(WaitingAction, PlayMode.Loop);
         }
 
         PlaySpawnEffect();
+        PlaySpawnTransitions();
         StartEffects();
     }
 
@@ -397,6 +425,14 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
+    public void PlayHitPose()
+    {
+        if (State.ControlType == CharacterControlType.MonsterTree)
+        {
+            PlayAction(TreeShakeAction, PlayMode.Once, Motion.Crossfade);
+        }
+    }
+
     public void Swing(int action, PlayMode mode, TimeSpan time, float minimumSpeed)
     {
         if (IsDead)
@@ -476,7 +512,10 @@ public partial class Character : Node3D, IFollowedObject
 
     public int CountHitEvents(int action)
     {
-        return _body.CountEvents(SelectPose(action), RigAnimationEvent.Hit);
+        var pose = SelectPose(action);
+
+        return _body.CountEvents(pose, RigAnimationEvent.Hit) + _body.CountEvents(pose, RigAnimationEvent.Mine) +
+               _body.CountEvents(pose, RigAnimationEvent.Gather);
     }
 
     // TODO: Play the cast sounds (cast.sounds) at their events, once the client plays sounds.
@@ -622,6 +661,11 @@ public partial class Character : Node3D, IFollowedObject
         {
             RefreshLowHpEffect();
         }
+
+        if (changed.Health != null && State.ControlType == CharacterControlType.MonsterMine)
+        {
+            PlayDamagePose(Motion.Crossfade);
+        }
     }
 
     public void ChangePlayer(CharacterState player)
@@ -677,6 +721,20 @@ public partial class Character : Node3D, IFollowedObject
         PlayAction(posture.Action, PlayMode.Loop, blend);
     }
 
+    private void PlayDamagePose(float blend)
+    {
+        var share = (float)State.Health / State.MaxHealth;
+
+        if (share > OreHighShare)
+        {
+            PlayAction(WaitingAction, PlayMode.Loop, blend);
+        }
+        else
+        {
+            PlayAction(share >= OreLowShare ? OreMiddleAction : OreLowAction, PlayMode.Once, blend);
+        }
+    }
+
     private void Play(int action, PlayMode mode, float blend = 0f, float speed = 1f, float duration = 0f,
         float minimumSpeed = 0f)
     {
@@ -711,8 +769,8 @@ public partial class Character : Node3D, IFollowedObject
         tween.TweenCallback(Callable.From(PlayDeathTransitions));
     }
 
-    // TODO: Play the other transitions (sink, helix, disappear, cyclone) and the spawn transitions. A fast sink moves
-    // nothing in the reference build, because the height offset starts at 0.
+    // TODO: Play the other death and spawn transitions (sink, helix, disappear, cyclone). A fast sink moves nothing in
+    // the reference build, because the height offset starts at 0.
     private void PlayDeathTransitions()
     {
         foreach (var transition in Entry.Transitions.Death)
@@ -746,7 +804,7 @@ public partial class Character : Node3D, IFollowedObject
 
         foreach (var mesh in meshes)
         {
-            tween.TweenProperty(mesh, TransparencyPath, 1f, 1f / FadeOutPerFrame / LegacyFramesPerSecond);
+            tween.TweenProperty(mesh, TransparencyPath, 1f, FadeSeconds);
         }
 
         tween.Chain().TweenCallback(Callable.From(() =>
@@ -792,6 +850,32 @@ public partial class Character : Node3D, IFollowedObject
             _ = _effectRenderer.Start(Entry.Effects.SpawnEffectId,
                 new Transform3D(Basis.Identity, _effectRenderer.ToLocal(GlobalPosition)));
         }
+    }
+
+    private void PlaySpawnTransitions()
+    {
+        if (State.LifeState != CharacterLifeState.Spawning || !Entry.Transitions.Spawn.Contains(Transition.FadeIn))
+        {
+            return;
+        }
+
+        _body.SetFadeOpacity(0f);
+
+        if (_body.IsShown)
+        {
+            FadeIn();
+        }
+        else
+        {
+            _body.Shown += FadeIn;
+        }
+    }
+
+    private void FadeIn()
+    {
+        _body.Shown -= FadeIn;
+
+        CreateTween().TweenMethod(Callable.From<float>(_body.SetFadeOpacity), 0f, 1f, FadeSeconds);
     }
 
     private async void StartEffects()

@@ -7,5 +7,6 @@ public enum NameplateRelation
     Enemy,
     Player,
     Monster,
-    Npc
+    Npc,
+    Resource
 }

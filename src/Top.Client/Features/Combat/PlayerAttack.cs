@@ -96,6 +96,7 @@ public partial class PlayerAttack : Node
 
         _subscriptions.Add(connection.Subscribe<CharacterCastEvent>(FollowFight));
         _subscriptions.Add(connection.Subscribe<ActionFailedEvent>(FollowFailedAction));
+        _subscriptions.Add(connection.Subscribe<CharacterHitEvent>(FollowHit));
         predictedMotion.AttackWalkEnded += FollowWalkEnd;
         predictedMotion.Character.Attack.SwingStarted += StartCooldown;
 
@@ -132,6 +133,7 @@ public partial class PlayerAttack : Node
     public bool CanAttack([NotNullWhen(true)] Character? character)
     {
         return character is { IsDead: false } && _predictedMotion?.Character is { IsDead: false } attacker
+               && !IsLifeSkill(DefaultSkill)
                && (character.State.ControlType == CharacterControlType.Monster
                    || CastCheck.IsPlayerKillingEnemy(attacker.State, character.State));
     }
@@ -156,7 +158,11 @@ public partial class PlayerAttack : Node
 
     public bool CheckCast(Character? target)
     {
-        var skill = ArmedSkill.Skill!;
+        return CheckCast(ArmedSkill.Skill!, target);
+    }
+
+    public bool CheckCast(SkillEntry skill, Character? target)
+    {
         var caster = _predictedMotion!.Character.State;
 
         return Report(_castCheck.CheckFireClick(skill)
@@ -193,6 +199,25 @@ public partial class PlayerAttack : Node
         {
             StartDefaultAttack(target);
         }
+    }
+
+    public SkillEntry? FindLifeSkill(Character target)
+    {
+        if (target is not { IsDead: false, LifeTarget: { } lifeTarget })
+        {
+            return null;
+        }
+
+        if (DefaultSkill is { } defaultSkill && defaultSkill.Target.Type == lifeTarget)
+        {
+            return defaultSkill;
+        }
+
+        return lifeTarget == SkillTargetType.Repair
+            ? null
+            : _skillBag.Skills.Where(bagSkill => bagSkill.IsActive)
+                .Select(bagSkill => _skillTable.TryGetById(bagSkill.Id, out var skill) ? skill : null)
+                .FirstOrDefault(skill => skill?.Target.Type == lifeTarget);
     }
 
     public void UseSkill(int skillId)
@@ -241,7 +266,7 @@ public partial class PlayerAttack : Node
     {
         ArmedSkill.Cancel();
 
-        if (skill.Id == DefaultSkillId)
+        if (skill.Id == DefaultSkillId && target.LifeTarget == null)
         {
             Start(target, isForced);
 
@@ -364,6 +389,12 @@ public partial class PlayerAttack : Node
         }
 
         return refusal == null;
+    }
+
+    private static bool IsLifeSkill(SkillEntry? skill)
+    {
+        return skill?.Target.Type is SkillTargetType.Tree or SkillTargetType.Mine or SkillTargetType.Fish
+            or SkillTargetType.Salvage or SkillTargetType.Repair;
     }
 
     private static double MeasureNow()
@@ -587,6 +618,21 @@ public partial class PlayerAttack : Node
 
             FinishRefusedCast();
         }
+    }
+
+    private void FollowHit(CharacterHitEvent hit)
+    {
+        if (Target is not { } target || hit.WorldId != target.State.WorldId
+            || hit.SourceId != _predictedMotion?.Character.State.WorldId || hit.Target.Attributes.Health != null
+            || target.LifeTarget == null)
+        {
+            return;
+        }
+
+        Log.Info($"the gather on {target.State.Name} stopped, because a hit did not change its health");
+
+        StopRepeat();
+        Stop();
     }
 
     private void FinishRefusedCast()

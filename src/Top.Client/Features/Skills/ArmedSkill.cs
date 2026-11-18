@@ -44,7 +44,8 @@ public class ArmedSkill
             SkillTargetType.PlayerDead => target.IsDead && target.ControlType == CharacterControlType.Player,
             SkillTargetType.ExceptSelf => !isCaster && IsLiveCharacter(target),
             SkillTargetType.Repair or SkillTargetType.Tree or SkillTargetType.Mine or SkillTargetType.Fish
-                or SkillTargetType.Salvage => false,
+                or SkillTargetType.Salvage => !target.IsDead
+                                              && CastCheck.FindLifeTarget(target.ControlType) == skill.Target.Type,
             _ => IsLiveCharacter(target),
         };
     }

@@ -67,6 +67,11 @@ public readonly record struct NameplateRule(
             return NameplateRelation.Enemy;
         }
 
+        if (CastCheck.FindLifeTarget(character.ControlType) is not null)
+        {
+            return NameplateRelation.Resource;
+        }
+
         return character.ControlType switch
         {
             CharacterControlType.Npc => NameplateRelation.Npc,

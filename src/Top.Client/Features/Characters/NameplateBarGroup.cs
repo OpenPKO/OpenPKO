@@ -61,7 +61,7 @@ public partial class NameplateBarGroup : Control
 
     [Export] public NameplateLevelCell LevelCell { get; set; } = null!;
 
-    private bool HasLevelCell => _relation != NameplateRelation.Monster;
+    private bool HasLevelCell => _relation is not (NameplateRelation.Monster or NameplateRelation.Resource);
 
     public override void _Ready()
     {
@@ -85,7 +85,8 @@ public partial class NameplateBarGroup : Control
             GetThemeColor(NameplateStyle.HighName),
             GetThemeColor(NameplateStyle.MiddleName),
             GetThemeColor(NameplateStyle.LowName),
-            GetThemeColor(NameplateStyle.ManaName));
+            GetThemeColor(NameplateStyle.ManaName),
+            GetThemeColor(NameplateStyle.ResourceName));
 
         Arrange();
     }
@@ -283,6 +284,11 @@ public partial class NameplateBarGroup : Control
             return _colors.Low;
         }
 
+        if (_relation == NameplateRelation.Resource)
+        {
+            return _colors.Resource;
+        }
+
         return _health > HighTierRatio ? _colors.High
             : _health > LowTierRatio ? _colors.Middle
             : _colors.Low;
@@ -312,7 +318,8 @@ public partial class NameplateBarGroup : Control
         Color High,
         Color Middle,
         Color Low,
-        Color Mana);
+        Color Mana,
+        Color Resource);
 
     private record Bar(Rect2 Area, NameplateAtlas.AtlasBox Shape);
 

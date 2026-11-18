@@ -294,9 +294,43 @@ public class WorldSceneTests
 
     private const int WreckHandle = 11;
 
+    private const uint OreId = 42;
+
+    private const int OreHandle = 15;
+
+    private const int CrystalOreTypeId = 208;
+
+    private const int ResourceMaxHealth = 10;
+
+    private const int TreeShakeAction = 7;
+
+    private const int OreMiddlePoseAction = 10;
+
+    private const int OreLowPoseAction = 11;
+
     private const float ClickGroundTolerance = 2f;
 
     private const string FontColorName = "font_color";
+
+    private const int WoodcuttingSkillId = 200;
+
+    private const int MiningSkillId = 201;
+
+    private const int RepairSkillId = 254;
+
+    private const int SalvageSkillId = 232;
+
+    private const int PineTreeTypeId = 207;
+
+    private const int BlueBaseTypeId = 728;
+
+    private const uint TreeId = 37;
+
+    private const int TreeHandle = 13;
+
+    private const uint BuildingId = 38;
+
+    private const int BuildingHandle = 14;
 
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
@@ -990,6 +1024,111 @@ public class WorldSceneTests
         AssertThat(healthAtHitEvent).IsEqual(health);
         AssertThat(Engine.GetProcessFrames() - hitEventFrame).IsLessEqual(1UL);
         AssertThat(world.Player.State.Health).IsEqual(health - 30);
+    }
+
+    [TestCase]
+    public async Task A_swing_of_another_player_on_a_tree_shakes_the_tree_at_the_hit_key_with_no_hit_and_the_tree_waits_again()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(0f, 1.5f));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+        var strangerActions = ListStartedActions(stranger);
+        var startedActions = ListStartedActions(tree);
+
+        _connection.Publish(new CharacterCastEvent(StrangerId, FightId, WoodcuttingSkillId, AttackTime, TreeId,
+            tree.State.Position, FightStates.None, new ChangedAttributes(), []));
+
+        await WaitUntil(() => strangerActions.Count > 0);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(startedActions).NotContains(TreeShakeAction);
+
+        await WaitUntil(() => startedActions.Contains(TreeShakeAction));
+
+        AssertThat(tree.State.Health).IsEqual(ResourceMaxHealth);
+
+        await WaitUntil(() => startedActions.SkipWhile(action => action != TreeShakeAction).Count() > 1);
+
+        AssertThat(startedActions.SkipWhile(action => action != TreeShakeAction).Skip(1).First())
+            .IsIn(WaitingAction, FightWaitingAction);
+    }
+
+    [TestCase]
+    public async Task A_hit_that_takes_an_ore_to_half_health_plays_the_middle_ore_pose()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await AddStranger(world, StartPosition + new System.Numerics.Vector2(0f, 1.5f));
+
+        var ore = await AddResource(world, OreId, OreHandle, CrystalOreTypeId, CharacterControlType.MonsterMine);
+        var startedActions = ListStartedActions(ore);
+
+        _connection.Publish(new CharacterCastEvent(StrangerId, FightId, MiningSkillId, AttackTime, OreId,
+            ore.State.Position, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(OreId, StrangerId, MiningSkillId,
+            new HitResult(IsDead: false, new ChangedAttributes { Health = 5 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+
+        AssertThat(startedActions).NotContains(OreMiddlePoseAction);
+
+        await WaitUntil(() => ore.State.Health != ResourceMaxHealth);
+
+        AssertThat(startedActions).Contains(OreMiddlePoseAction);
+    }
+
+    [TestCase]
+    public async Task A_hit_on_a_tree_from_a_monster_does_not_shake_the_tree()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(0f, 1.5f));
+
+        await WaitUntil(() => bandit.IsBodyShown);
+
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+        var startedActions = ListStartedActions(tree);
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, TreeId,
+            tree.State.Position, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(TreeId, BanditId, BareHandSkillId,
+            new HitResult(IsDead: false, new ChangedAttributes { Health = ResourceMaxHealth - 1 }), null,
+            isCritical: false, isMissed: false, knockBackPosition: null) { FightId = FightId });
+
+        await WaitUntil(() => tree.State.Health != ResourceMaxHealth);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(startedActions).NotContains(TreeShakeAction);
+    }
+
+    [TestCase]
+    public async Task An_ore_that_comes_into_sight_at_low_health_shows_the_low_ore_pose()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ore = await AddResource(world, OreId, OreHandle, CrystalOreTypeId, CharacterControlType.MonsterMine,
+            health: 2, waitsForBody: false);
+        var startedActions = ListStartedActions(ore);
+
+        await WaitUntil(() => ore.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(startedActions).Contains(OreLowPoseAction);
+        AssertThat(startedActions).NotContains(WaitingAction, FightWaitingAction);
+    }
+
+    [TestCase]
+    public async Task A_resource_that_comes_into_sight_in_the_spawn_state_fades_in()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree,
+            lifeState: CharacterLifeState.Spawning, waitsForBody: false);
+
+        await WaitUntil(() => tree.IsBodyShown);
+
+        AssertThat(BodyMeshes(tree).Max(mesh => mesh.Transparency)).IsGreater(0.5f);
+
+        await WaitUntil(() => BodyMeshes(tree).All(mesh => mesh.Transparency == 0f));
+
+        AssertThat(BodyMeshes(tree).All(mesh => mesh.Transparency == 0f)).IsTrue();
     }
 
     [TestCase]
@@ -2038,6 +2177,393 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task An_armed_woodcutting_click_on_a_tree_casts_200_on_the_tree_also_as_the_default_skill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1)], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        world.PlayerAttack.UseSkill(WoodcuttingSkillId);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, tree));
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(tree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(WoodcuttingSkillId);
+        AssertThat(cast.TargetId).IsEqual(TreeId);
+        AssertThat(world.PlayerAttack.Target).IsSame(tree);
+        AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ffb84d", 0.7f))).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_hovered_tree_shows_the_resource_plate_with_a_white_name_and_no_guild_line()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+        var plate = tree.Nameplate;
+
+        await MoveMouse(world, (PointAt(world, world.Player!) * 2f) - PointAt(world, tree));
+
+        AssertThat(plate.NameLabel.Visible).IsFalse();
+
+        await MoveMouse(world, PointAt(world, tree));
+
+        AssertThat(plate.NameLabel.Visible).IsTrue();
+        AssertThat(plate.NameLabel.Text).IsEqual($"Resource {TreeId}");
+        AssertThat(plate.NameLabel.HasThemeColorOverride(FontColorName)).IsFalse();
+        AssertThat(plate.GuildLabel.Visible).IsFalse();
+        AssertThat(plate.BarGroup.Visible).IsTrue();
+        AssertThat(plate.BarGroup.LevelCell.Visible).IsFalse();
+        AssertThat(plate.BarGroup.CustomMinimumSize).IsEqual(new Vector2(84f, 8f));
+        AssertThat(plate.BarGroup.GetThemeColor(NameplateStyle.ResourceName)).IsEqual(new Color("ffb84d"));
+        AssertThat(world.Hud.BossPanel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task An_armed_mining_click_on_a_tree_shows_158_and_sends_nothing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(MiningSkillId, 1)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        world.PlayerAttack.UseSkill(MiningSkillId);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Mining] can only be used to mine");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(MiningSkillId);
+    }
+
+    [TestCase]
+    public async Task An_armed_repair_click_on_a_building_casts_254_on_the_building()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(RepairSkillId, 1)], defaultSkillId: RepairSkillId));
+        var building = await AddResource(world, BuildingId, BuildingHandle, BlueBaseTypeId,
+            CharacterControlType.MonsterRepairable);
+
+        world.PlayerAttack.UseSkill(RepairSkillId);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, building), isPressed: true);
+        ClickMouse(world, PointAt(world, building), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(RepairSkillId);
+        AssertThat(cast.TargetId).IsEqual(BuildingId);
+        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("0037ff", 0.7f))).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_tree_under_the_pointer_shows_the_attack_pointer_and_the_highlight_only_with_woodcutting_as_the_default_skill()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1)], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        await MoveMouse(world, PointAt(world, tree));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(tree);
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, BareHandSkillId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { IsActive = false }]));
+        await WaitForFrames(SceneChangeFrames);
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
+    }
+
+    [TestCase]
+    public async Task With_woodcutting_as_the_default_skill_a_monster_and_a_dead_tree_show_the_normal_pointer_and_a_monster_click_walks()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1)], defaultSkillId: WoodcuttingSkillId));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(0f, 3f));
+
+        await WaitUntil(() => bandit.IsBodyShown);
+
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree,
+            StartPosition + new System.Numerics.Vector2(6f, 0f), health: 0, lifeState: CharacterLifeState.Dying);
+
+        foreach (var target in new[] { bandit, tree })
+        {
+            await MoveMouse(world, PointAt(world, target));
+            _cursorService.EndFrame();
+            world.PlayerController._Process(0);
+
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+        }
+
+        await MoveMouse(world, PointAt(world, bandit));
+        world.PlayerController.MoveTargetMarker.Hide();
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_tree_casts_woodcutting_one_time_and_the_server_gather_goes_on_with_no_new_send()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown }], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(WoodcuttingSkillId);
+        AssertThat(cast.TargetId).IsEqual(TreeId);
+        AssertThat(cast.TargetHandle).IsEqual(TreeHandle);
+        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ffb84d", 0.7f))).IsTrue();
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+
+        for (var health = 9; health >= 8; health--)
+        {
+            PublishGatherHit(health);
+            await WaitForSeconds(RepeatCooldown * 1.5);
+
+            AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+            AssertThat(world.PlayerAttack.Target).IsSame(tree);
+        }
+
+        PublishGatherHit(0, isDead: true);
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WoodcuttingSkillId, TimeSpan.Zero, null,
+            null, FightStates.TargetDead, new ChangedAttributes(), []));
+        await WaitForSeconds(RepeatCooldown * 1.5);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_tree_or_a_building_with_no_matching_default_skill_walks_to_the_ground_under_it()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(MiningSkillId, 1), BagSkillAt(RepairSkillId, 1)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree,
+            StartPosition + new System.Numerics.Vector2(6f, 0f));
+        var building = await AddResource(world, BuildingId, BuildingHandle, BlueBaseTypeId,
+            CharacterControlType.MonsterRepairable, StartPosition - new System.Numerics.Vector2(8f, 0f));
+
+        foreach (var target in new[] { tree, building })
+        {
+            var bodyPoint = PointAt(world, target);
+
+            await MoveMouse(world, bodyPoint);
+            _cursorService.EndFrame();
+            world.PlayerController._Process(0);
+
+            AssertThat(world.PlayerController.HoveredCharacter).IsSame(target);
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+
+            world.PlayerController.MoveTargetMarker.Hide();
+            ClickMouse(world, bodyPoint, isPressed: true);
+            ClickMouse(world, bodyPoint, isPressed: false);
+
+            AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsTrue();
+            AssertThat(world.PlayerAttack.Target).IsNull();
+        }
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task An_alt_click_on_a_tree_opens_no_monster_info_window()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true, isAltPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false, isAltPressed: true);
+
+        AssertThat(world.Hud.IsMonsterInfoOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_tree_in_the_woodcutting_cooldown_shows_not_ready_and_sends_nothing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown * 10 }], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        world.SkillBag.CooldownClock.Start(WoodcuttingSkillId, RepeatCooldown * 10, DateTime.UtcNow);
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Woodcutting is not ready");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_gather_hit_with_no_health_change_stops_the_gather()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown }], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+        PublishGatherHit(null);
+        await WaitForSeconds(RepeatCooldown * 1.5);
+
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_walk_click_during_a_gather_stops_it()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown }], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+        PublishGatherHit(9);
+        ClickGround(world, StartPosition + new System.Numerics.Vector2(-4f, 0f));
+        await WaitForSeconds(RepeatCooldown * 1.5);
+
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_click_from_a_ship_on_a_wreck_with_salvage_active_casts_salvage_from_the_ship()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, CannonShotSkillId,
+            [BagSkillAt(SalvageSkillId, 1)]));
+
+        var wreck = await AddWreck(world, ship);
+
+        await MoveMouse(world, PointAt(world, wreck));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+
+        ClickMouse(world, PointAt(world, wreck), isPressed: true);
+        ClickMouse(world, PointAt(world, wreck), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.WorldId).IsEqual(StartShipId);
+        AssertThat(cast.SkillId).IsEqual(SalvageSkillId);
+        AssertThat(cast.TargetId).IsEqual(WreckId);
+        AssertThat(world.PlayerAttack.Target).IsSame(wreck);
+    }
+
+    [TestCase]
+    public async Task A_skill_source_that_ends_a_gather_fight_sends_no_new_cast_after_a_click_or_a_shift_click()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown }], defaultSkillId: WoodcuttingSkillId));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        ClickMouse(world, PointAt(world, tree), isPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false);
+        await EndGatherFight();
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
+
+        world.PlayerAttack.UseSkill(WoodcuttingSkillId);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, tree), isPressed: true, isShiftPressed: true);
+        ClickMouse(world, PointAt(world, tree), isPressed: false, isShiftPressed: true);
+        await EndGatherFight();
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(2);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_click_from_a_ship_on_a_wreck_with_salvage_inactive_walks_and_sends_no_cast()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await Board(world);
+
+        _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, CannonShotSkillId,
+            [BagSkillAt(SalvageSkillId, 1) with { IsActive = false }]));
+
+        var wreck = await AddWreck(world, ship);
+
+        world.PlayerController.MoveTargetMarker.Hide();
+        ClickMouse(world, PointAt(world, wreck), isPressed: true);
+        ClickMouse(world, PointAt(world, wreck), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsTrue();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    private async Task EndGatherFight()
+    {
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
+            null));
+        PublishGatherHit(9);
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WoodcuttingSkillId, TimeSpan.Zero, null,
+            null, FightStates.Stop, new ChangedAttributes(), []));
+        await WaitForSeconds(RepeatCooldown * 2.5);
+    }
+
+    private async Task<Character> AddWreck(WorldScene world, Character ship)
+    {
+        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        {
+            WorldId = WreckId, ControlType = CharacterControlType.MonsterDeadShip, Name = "Wreck",
+            Position = StartPosition - new System.Numerics.Vector2(6f, 0f), Handle = WreckHandle, OwnerId = 0,
+            ShipLook = null,
+        }, SeeType.New, null));
+
+        var wreck = world.CharacterRegistry.Find(WreckId)!;
+
+        await WaitUntil(() => wreck.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return wreck;
+    }
+
+    private void PublishGatherHit(int? health, bool isDead = false)
+    {
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WoodcuttingSkillId,
+            TimeSpan.FromSeconds(RepeatCooldown), TreeId, null, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(TreeId, StartPlayerId, WoodcuttingSkillId,
+            new HitResult(isDead, new ChangedAttributes { Health = health }), null, isCritical: false,
+            isMissed: false, null) { FightId = CastFightId });
+    }
+    [TestCase]
     public async Task A_short_right_click_on_another_player_opens_the_player_menu_and_a_duel_click_sends_the_fight_ask()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -2992,6 +3518,51 @@ public class WorldSceneTests
         _connection.Publish(new CharacterAppearedEvent(monster, SeeType.New, null));
 
         return world.CharacterRegistry.Find(worldId)!;
+    }
+
+    private async Task<Character> AddResource(WorldScene world, uint worldId, int handle, int typeId,
+        CharacterControlType controlType, System.Numerics.Vector2? position = null, int health = ResourceMaxHealth,
+        CharacterLifeState lifeState = CharacterLifeState.Idle, bool waitsForBody = true)
+    {
+        var resource = world.Player!.State with
+        {
+            WorldId = worldId, ControlType = controlType, TypeId = typeId, Name = $"Resource {worldId}",
+            Position = position ?? StartPosition + new System.Numerics.Vector2(1.5f, 0f), Handle = handle, OwnerId = 0,
+            Health = health, MaxHealth = ResourceMaxHealth, LifeState = lifeState,
+        };
+
+        _connection.Publish(new CharacterAppearedEvent(resource, SeeType.New, null));
+
+        var character = world.CharacterRegistry.Find(worldId)!;
+
+        if (waitsForBody)
+        {
+            await WaitUntil(() => character.IsBodyShown && world.Player!.IsBodyShown);
+            await WaitForFrames(SceneChangeFrames);
+        }
+
+        return character;
+    }
+
+    private static List<int> ListStartedActions(Character character)
+    {
+        var startedActions = new List<int>();
+
+        character.AnimationEvent += (action, name) =>
+        {
+            if (name == AnimationEvent.Begin)
+            {
+                startedActions.Add(action);
+            }
+        };
+
+        return startedActions;
+    }
+
+    private static IEnumerable<GeometryInstance3D> BodyMeshes(Character character)
+    {
+        return character.GetNode("Body").FindChildren("*", nameof(GeometryInstance3D), owned: false)
+            .Cast<GeometryInstance3D>();
     }
 
     private static void ClickGround(WorldScene world, System.Numerics.Vector2 mapPoint)
@@ -4756,7 +5327,7 @@ public class WorldSceneTests
     private static MapEnteredEvent Enter(string mapName, uint playerId, uint shipId, System.Numerics.Vector2 position,
         uint mainCharacterId, IReadOnlyList<BagSkill>? skills = null,
         IReadOnlyDictionary<uint, IReadOnlyList<CharacterSkillState>>? shipSkillStates = null, int gmLevel = 0,
-        bool canParty = true)
+        bool canParty = true, int defaultSkillId = BareHandSkillId)
     {
         var player = new CharacterState(playerId, CharacterControlType.Player, LanceTypeId, PlayerName, position, 0, 0,
             0, 0, string.Empty, string.Empty, 0, 1, 100, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, null, null, 1,
@@ -4768,7 +5339,7 @@ public class WorldSceneTests
         return new MapEnteredEvent(mapName, EnterType.Edge, player, new BagSync(null, []), isBagLocked: false, [],
             [ship], mainCharacterId)
         {
-            SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, BareHandSkillId, skills ?? []),
+            SkillBag = new SkillBagChangedEvent(playerId, SkillBagSyncType.Initial, defaultSkillId, skills ?? []),
             ShipSkillStates = shipSkillStates ?? new Dictionary<uint, IReadOnlyList<CharacterSkillState>>(),
             CanParty = canParty,
         };

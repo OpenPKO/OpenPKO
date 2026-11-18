@@ -15,7 +15,7 @@ public partial class AttackSign : Node3D
 
     private const string RingTexturePath = "textures/effect/range.png";
 
-    private Character? _monster;
+    private Character? _target;
 
     [Export] public float AnimationSpeed { get; set; } = 2f;
 
@@ -37,20 +37,24 @@ public partial class AttackSign : Node3D
         LoadRing(textures);
     }
 
-    public void ShowOn(Character monster, bool isHelpful)
+    public void ShowOn(Character target, AttackSignRing ring)
     {
-        _monster = monster;
-        Ring.Modulate = ThemeDB.GetProjectTheme().GetColor(
-            isHelpful ? AttackSignStyle.HelpfulRingName : AttackSignStyle.HarmfulRingName, AttackSignStyle.Type);
+        _target = target;
+        Ring.Modulate = ThemeDB.GetProjectTheme().GetColor(ring switch
+        {
+            AttackSignRing.Helpful => AttackSignStyle.HelpfulRingName,
+            AttackSignRing.Resource => AttackSignStyle.ResourceRingName,
+            _ => AttackSignStyle.HarmfulRingName
+        }, AttackSignStyle.Type);
 
-        Follow(monster);
+        Follow(target);
         Show();
         SetProcess(true);
     }
 
     public void Clear()
     {
-        _monster = null;
+        _target = null;
 
         Hide();
         SetProcess(false);
@@ -58,20 +62,20 @@ public partial class AttackSign : Node3D
 
     public override void _Process(double delta)
     {
-        if (_monster is not { } monster || !IsInstanceValid(monster) || !monster.IsInsideTree() || monster.IsDead)
+        if (_target is not { } target || !IsInstanceValid(target) || !target.IsInsideTree() || target.IsDead)
         {
             Clear();
 
             return;
         }
 
-        Follow(monster);
+        Follow(target);
     }
 
-    private void Follow(Character monster)
+    private void Follow(Character target)
     {
-        GlobalPosition = monster.GlobalPosition;
-        Crystal.Position = Vector3.Up * (monster.Entry.Size.Height + MarkOffset);
+        GlobalPosition = target.GlobalPosition;
+        Crystal.Position = Vector3.Up * (target.Entry.Size.Height + MarkOffset);
     }
 
     private async void LoadCrystal(ModelFactory modelFactory)

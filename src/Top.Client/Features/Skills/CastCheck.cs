@@ -22,6 +22,15 @@ public class CastCheck(
 
     private const int LastConchSlot = (int)EquipmentSlot.Ring2;
 
+    private static readonly Dictionary<SkillTargetType, string> LifeTargetRefusalKeys = new()
+    {
+        [SkillTargetType.Tree] = "skill-check.tree-only",
+        [SkillTargetType.Mine] = "skill-check.mine-only",
+        [SkillTargetType.Fish] = "skill-check.fish-only",
+        [SkillTargetType.Salvage] = "skill-check.salvage-only",
+        [SkillTargetType.Repair] = "skill-check.cannot-repair",
+    };
+
     public bool IsBankOpen { get; set; }
 
     public CastRefusal? CheckArmPress(SkillEntry skill)
@@ -91,13 +100,17 @@ public class CastCheck(
             return Refuse("skill-check.dead-target", skill);
         }
 
+        if (skill.Target.Type is { } targetType && LifeTargetRefusalKeys.TryGetValue(targetType, out var lifeTargetKey))
+        {
+            return FindLifeTarget(target.ControlType) == targetType ? null : Refuse(lifeTargetKey, skill);
+        }
+
         switch (skill.Target.Type)
         {
             case SkillTargetType.Self:
                 return isCaster ? null : Refuse("skill-check.self-only", skill);
             case SkillTargetType.Team:
                 return isCaster || IsPartyMember(caster, target) ? null : Refuse("skill-check.party-only", skill);
-            // TODO: the life skill target checks of the original (messages 155-158 and 167).
             default:
                 if (target.ControlType is >= CharacterControlType.MonsterTree
                     and <= CharacterControlType.MonsterDeadShip)
@@ -117,6 +130,16 @@ public class CastCheck(
 
         return FindHarmfulRefusal(caster, target) is { } key ? Refuse(key, skill) : null;
     }
+
+    public static SkillTargetType? FindLifeTarget(CharacterControlType controlType) => controlType switch
+    {
+        CharacterControlType.MonsterTree => SkillTargetType.Tree,
+        CharacterControlType.MonsterMine => SkillTargetType.Mine,
+        CharacterControlType.MonsterFish => SkillTargetType.Fish,
+        CharacterControlType.MonsterDeadShip => SkillTargetType.Salvage,
+        CharacterControlType.MonsterRepairable => SkillTargetType.Repair,
+        _ => null,
+    };
 
     public static bool IsPlayerKillingEnemy(CharacterState attacker, CharacterState target)
     {

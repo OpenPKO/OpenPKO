@@ -1510,8 +1510,9 @@ public partial class WorldScene : Node
         foreach (var hit in _hitQueue.TakeShownHits())
         {
             var target = _characterRegistry.Find(hit.WorldId);
+            var attacker = _characterRegistry.Find(hit.SourceId);
 
-            ShowDamageNumbers(DamageNumber.ListForHit(hit, target?.State, _characterRegistry.Find(hit.SourceId)?.State,
+            ShowDamageNumbers(DamageNumber.ListForHit(hit, target?.State, attacker?.State,
                 _predictedMotion!.Character.State.WorldId));
 
             if (hit.IsCritical)

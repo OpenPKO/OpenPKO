@@ -185,7 +185,21 @@ public class ArmedSkillTests
     [TestCase(SkillTargetType.Fish, CharacterControlType.MonsterFish)]
     [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterDeadShip)]
     [TestCase(SkillTargetType.Repair, CharacterControlType.MonsterRepairable)]
-    public void A_life_skill_takes_no_character(SkillTargetType targetType, CharacterControlType controlType)
+    public void A_life_skill_takes_a_live_target_of_its_control_type(SkillTargetType targetType,
+        CharacterControlType controlType)
+    {
+        Assert.That(Armed(targetType).CanCastOn(Caster(), Character(controlType)), Is.True);
+        Assert.That(Armed(targetType).CanCastOn(Caster(), Character(controlType, isDead: true)), Is.False);
+    }
+
+    [TestCase(SkillTargetType.Tree, CharacterControlType.MonsterMine)]
+    [TestCase(SkillTargetType.Mine, CharacterControlType.MonsterTree)]
+    [TestCase(SkillTargetType.Fish, CharacterControlType.MonsterDeadShip)]
+    [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterFish)]
+    [TestCase(SkillTargetType.Repair, CharacterControlType.Monster)]
+    [TestCase(SkillTargetType.Tree, CharacterControlType.Player)]
+    public void A_life_skill_does_not_take_a_target_of_another_control_type(SkillTargetType targetType,
+        CharacterControlType controlType)
     {
         Assert.That(Armed(targetType).CanCastOn(Caster(), Character(controlType)), Is.False);
     }

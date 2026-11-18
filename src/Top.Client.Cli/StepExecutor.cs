@@ -119,6 +119,7 @@ public class StepExecutor : IDisposable
         registry.Add<UseStep>();
         registry.Add<AttackStep>();
         registry.Add<CastStep>();
+        registry.Add<GatherStep>();
         registry.Add<WaitHitStep>();
         registry.Add<FightStep>();
         registry.Add<UpgradeSkillStep>();

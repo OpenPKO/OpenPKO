@@ -501,6 +501,18 @@ An item that casts a skill when the player uses it. It does not use the item use
 A skill of a fairy item. It is not in the skill bag, and the player does not cast it.
 _Avoid_: elf skill (only the legacy name)
 
+**Life skill**:
+A skill that shows in the Life tab of the skill window, for example a skill that gathers from a resource, the Repair
+skill or Set Stall. Life skills use their own skill points.
+
+**Resource**:
+A tree, an ore, a fish swarm or a wreck that a life skill gathers from. Its HP is the number of gathers left. A
+building that the Repair skill repairs is not a resource.
+_Avoid_: node, resource node
+
+**Gather**:
+One cast of a life skill on a resource.
+
 **Hotbar**:
 The slots that the player fills with skills and items, in two bars: the main bar and the second bar. A key or a click on a
 slot uses its skill or item.

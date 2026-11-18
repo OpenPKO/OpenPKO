@@ -346,6 +346,64 @@ public class CastCheckTests
         AssertRefusal(CastCheck.CheckTarget(skill, Caster(), Character(controlType, isDead)), key);
     }
 
+    [TestCase(CharacterControlType.MonsterTree, SkillTargetType.Tree)]
+    [TestCase(CharacterControlType.MonsterMine, SkillTargetType.Mine)]
+    [TestCase(CharacterControlType.MonsterFish, SkillTargetType.Fish)]
+    [TestCase(CharacterControlType.MonsterDeadShip, SkillTargetType.Salvage)]
+    [TestCase(CharacterControlType.MonsterRepairable, SkillTargetType.Repair)]
+    [TestCase(CharacterControlType.Monster, null)]
+    [TestCase(CharacterControlType.Player, null)]
+    [TestCase(CharacterControlType.Npc, null)]
+    [TestCase(CharacterControlType.PlayerPet, null)]
+    public void A_resource_or_a_building_has_the_life_target_of_its_control_type(CharacterControlType controlType,
+        SkillTargetType? lifeTarget)
+    {
+        Assert.That(CastCheck.FindLifeTarget(controlType), Is.EqualTo(lifeTarget));
+    }
+
+    [TestCase(SkillTargetType.Tree, CharacterControlType.MonsterTree)]
+    [TestCase(SkillTargetType.Mine, CharacterControlType.MonsterMine)]
+    [TestCase(SkillTargetType.Fish, CharacterControlType.MonsterFish)]
+    [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterDeadShip)]
+    [TestCase(SkillTargetType.Repair, CharacterControlType.MonsterRepairable)]
+    public void A_life_skill_on_its_resource_or_building_passes(SkillTargetType targetType,
+        CharacterControlType controlType)
+    {
+        Assert.That(CastCheck.CheckTarget(Skill(targetType), Caster(), Character(controlType)), Is.Null);
+        Assert.That(CastCheck.CheckTarget(Skill(targetType, isHelpful: true), Caster(), Character(controlType)),
+            Is.Null);
+    }
+
+    [TestCase(SkillTargetType.Tree, CharacterControlType.MonsterMine, "skill-check.tree-only")]
+    [TestCase(SkillTargetType.Mine, CharacterControlType.MonsterTree, "skill-check.mine-only")]
+    [TestCase(SkillTargetType.Fish, CharacterControlType.MonsterDeadShip, "skill-check.fish-only")]
+    [TestCase(SkillTargetType.Salvage, CharacterControlType.MonsterFish, "skill-check.salvage-only")]
+    [TestCase(SkillTargetType.Repair, CharacterControlType.MonsterTree, "skill-check.cannot-repair")]
+    [TestCase(SkillTargetType.Tree, CharacterControlType.Monster, "skill-check.tree-only")]
+    [TestCase(SkillTargetType.Repair, CharacterControlType.Player, "skill-check.cannot-repair")]
+    public void A_life_skill_on_a_wrong_target_fails_with_its_message(SkillTargetType targetType,
+        CharacterControlType controlType, string key)
+    {
+        AssertRefusal(CastCheck.CheckTarget(Skill(targetType), Caster(), Character(controlType)), key);
+    }
+
+    [Test]
+    public void A_life_skill_on_a_dead_resource_fails_with_the_dead_target_message()
+    {
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.Tree), Caster(),
+            Character(CharacterControlType.MonsterTree, isDead: true)), "skill-check.dead-target");
+    }
+
+    [TestCase(CharacterControlType.MonsterTree)]
+    [TestCase(CharacterControlType.MonsterMine)]
+    [TestCase(CharacterControlType.MonsterFish)]
+    [TestCase(CharacterControlType.MonsterDeadShip)]
+    public void A_fight_skill_on_a_resource_fails_with_the_wrong_target_message(CharacterControlType controlType)
+    {
+        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.Enemy), Caster(), Character(controlType)),
+            "skill-check.wrong-target");
+    }
+
     [Test]
     public void A_harmful_skill_on_the_main_character_fails_before_the_party_check()
     {
