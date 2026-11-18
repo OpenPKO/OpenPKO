@@ -5,12 +5,17 @@ namespace Top.Client.Messages.Play.Events
 {
     public class GroundItemAppearedEvent : IServerEvent
     {
-        public GroundItemAppearedEvent(uint worldId, int handle, int itemId, Vector2 position, SceneEvent? sceneEvent)
+        public GroundItemAppearedEvent(uint worldId, int handle, int itemId, Vector2 position, int angle, int count,
+            GroundItemAppearType appearType, uint sourceId, SceneEvent? sceneEvent)
         {
             WorldId = worldId;
             Handle = handle;
             ItemId = itemId;
             Position = position;
+            Angle = angle;
+            Count = count;
+            AppearType = appearType;
+            SourceId = sourceId;
             SceneEvent = sceneEvent;
         }
 
@@ -21,6 +26,14 @@ namespace Top.Client.Messages.Play.Events
         public int ItemId { get; }
 
         public Vector2 Position { get; }
+
+        public int Angle { get; }
+
+        public int Count { get; }
+
+        public GroundItemAppearType AppearType { get; }
+
+        public uint SourceId { get; }
 
         public SceneEvent? SceneEvent { get; }
     }

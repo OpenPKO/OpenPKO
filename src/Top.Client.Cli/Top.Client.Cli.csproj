@@ -4,8 +4,12 @@
     <RootNamespace>Top.Client.Cli</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="ContentFolder" Value="$([System.IO.Path]::GetFullPath('$(ArtifactsPath)/content'))" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Top.Client.LegacyBridge\Top.Client.LegacyBridge.csproj" />
     <ProjectReference Include="..\Top.Client.Messages\Top.Client.Messages.csproj" />
+    <ProjectReference Include="..\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
     <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
   </ItemGroup>
 </Project>

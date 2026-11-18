@@ -29,8 +29,6 @@ public class CharacterInventory
 
     private const int RingItemType = 26;
 
-    private const int QuestItemType = 42;
-
     private const int TargetItemType = 66;
 
     private const int SkillItemType = 71;
@@ -539,7 +537,7 @@ public class CharacterInventory
             return SortCategory.Material;
         }
 
-        if (item.TypeId == QuestItemType)
+        if (item.IsQuestItem)
         {
             return SortCategory.Quest;
         }

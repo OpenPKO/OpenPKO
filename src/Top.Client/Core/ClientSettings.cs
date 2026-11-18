@@ -15,6 +15,8 @@ public class ClientSettings
 
     private readonly HashSet<MapLayer> _mapLayers = [.. Enum.GetValues<MapLayer>()];
 
+    private readonly HashSet<int> _filteredItemIds = [];
+
     private string? _savedLanguageId;
 
     public ClientSettings(string path)
@@ -29,6 +31,8 @@ public class ClientSettings
     public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
 
     public IReadOnlySet<MapLayer> MapLayers => _mapLayers;
+
+    public IReadOnlySet<int> FilteredItemIds => _filteredItemIds;
 
     public void ChangeTheme(string id)
     {
@@ -58,11 +62,25 @@ public class ClientSettings
         Save();
     }
 
+    public void AddFilteredItem(int itemId)
+    {
+        _filteredItemIds.Add(itemId);
+
+        Save();
+    }
+
+    public void RemoveFilteredItem(int itemId)
+    {
+        _filteredItemIds.Remove(itemId);
+
+        Save();
+    }
+
     private void Save()
     {
         try
         {
-            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers]));
+            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds]));
         }
         catch (IOException exception)
         {
@@ -96,6 +114,11 @@ public class ClientSettings
                 _mapLayers.Clear();
                 _mapLayers.UnionWith(mapLayers);
             }
+
+            if (saved?.FilteredItemIds is { } filteredItemIds)
+            {
+                _filteredItemIds.UnionWith(filteredItemIds);
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -103,5 +126,6 @@ public class ClientSettings
         }
     }
 
-    private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers);
+    private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
+        IReadOnlyList<int>? FilteredItemIds);
 }

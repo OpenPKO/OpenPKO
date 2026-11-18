@@ -61,6 +61,8 @@ namespace Top.Client.LegacyBridge
             AddEncoder<StopMoveCommand>(Opcode.EndAction, StopMoveEncoder.Encode);
             AddEncoder<TriggerSceneEventCommand>(Opcode.BeginAction, (command, packet) =>
                 TriggerSceneEventEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<PickUpItemCommand>(Opcode.BeginAction, (command, packet) =>
+                PickUpItemEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<RestCommand>(Opcode.BeginAction, (command, packet) =>
                 RestEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<PostureCommand>(Opcode.BeginAction, (command, packet) =>

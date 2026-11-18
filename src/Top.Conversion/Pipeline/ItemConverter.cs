@@ -11,17 +11,19 @@ namespace Top.Conversion.Pipeline
 {
     /// <summary>
     /// An iteminfo unit. The item's identity plus the module each player
-    /// model wears or holds it as.
+    /// model wears or holds it as, and the model it shows on the ground.
     /// </summary>
     public class ItemResult : UnitResult
     {
         public ItemResult(int id, string name, ConversionOutcome outcome, bool wearable,
-            IReadOnlyList<string> modules, IReadOnlyList<ModelArtifact> moduleArtifacts)
+            IReadOnlyList<string> modules, IReadOnlyList<ModelArtifact> moduleArtifacts,
+            ModelArtifact groundModelArtifact = null)
             : base(id, name, outcome)
         {
             Wearable = wearable;
             Modules = modules;
             ModuleArtifacts = moduleArtifacts;
+            GroundModelArtifact = groundModelArtifact;
         }
 
         /// <summary>
@@ -33,13 +35,17 @@ namespace Top.Conversion.Pipeline
 
         public IReadOnlyList<ModelArtifact> ModuleArtifacts { get; }
 
-        public override IEnumerable<ModelArtifact> Artifacts => ModuleArtifacts.Where(artifact => artifact != null);
+        public ModelArtifact GroundModelArtifact { get; }
+
+        public override IEnumerable<ModelArtifact> Artifacts =>
+            ModuleArtifacts.Append(GroundModelArtifact).Where(artifact => artifact != null);
     }
 
     /// <summary>
     /// Converts iteminfo units. An item names up to one module per player
     /// model, wearables live under the client's character models and held
-    /// items under its item models, with a fallback to the other folder.
+    /// items under its item models, with a fallback to the other folder. A
+    /// full item run also converts the ground model of each item.
     /// It also converts the system item
     /// models that the original client loads by file name, with no lit subset.
     /// </summary>
@@ -113,6 +119,7 @@ namespace Top.Conversion.Pipeline
             var wearable = ItemModules.IsWearable(item.Type);
             var modules = new string[Models];
             var artifacts = new ModelArtifact[Models];
+            var groundArtifact = model == null ? ConvertGroundModel(item) : null;
 
             for (var i = 0; i < Models; i++)
             {
@@ -126,7 +133,8 @@ namespace Top.Conversion.Pipeline
             {
                 Log.Warning($"item {item.Id} '{item.Name}' has no models for any model");
 
-                return new ItemResult(item.Id, item.Name, ConversionOutcome.Skipped, wearable, modules, artifacts);
+                return new ItemResult(item.Id, item.Name, groundArtifact?.Outcome ?? ConversionOutcome.Skipped,
+                    wearable, modules, artifacts, groundArtifact);
             }
 
             if (model != null && ModuleFor(modules, model.Value) == null)
@@ -146,7 +154,20 @@ namespace Top.Conversion.Pipeline
                 artifacts[i] = ConvertModule(item, wearable, modules[i]);
             }
 
-            return new ItemResult(item.Id, item.Name, Outcome(artifacts), wearable, modules, artifacts);
+            return new ItemResult(item.Id, item.Name, Outcome([.. artifacts, groundArtifact]), wearable, modules,
+                artifacts, groundArtifact);
+        }
+
+        private ModelArtifact ConvertGroundModel(ItemInfoRecord item)
+        {
+            if (!ItemModules.TryGetGroundModule(item, out var module))
+            {
+                return null;
+            }
+
+            var path = _settings.Source.Model(ContentKind.Item, module + ".lgo");
+
+            return File.Exists(path) ? _models.Convert(path) : null;
         }
 
         private static string ModuleFor(IReadOnlyList<string> modules, int model)

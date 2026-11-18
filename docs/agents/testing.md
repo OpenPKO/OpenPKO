@@ -124,10 +124,8 @@ memory rows do not include the memory of the driver. To read all the dedicated G
 actors and events, party actions, chat and GM commands, item use, attacks on monsters (`attack`, `wait-hit`), a duel
 or party fight ask to a player in sight (`fight duel|party <name>`), skill
 casts on a monster, a resource, a building, on self or on a ground point
-(`cast <skill id> <character name | self | x,y>`), gathers from a resource (`gather <resource name>`), skill upgrades
-(`upgrade-skill`), skill states of the own character (`wait-state <state id> <on|off>`), hotbar slots
-(`set-hotbar-slot <index> <type> <grid id>`). Use it for flows that need a second
-player and for GM setup of a character.
+(`cast <skill id> <character name | self | x,y>`), gathers from a resource (`gather <resource name>`), ground item
+picks (`pick-up <item name>`, `pick-up-all`), skill upgrades
 
 ```sh
 dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>

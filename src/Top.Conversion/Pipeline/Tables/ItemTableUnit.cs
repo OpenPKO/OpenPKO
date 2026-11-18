@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Top.Contracts;
 using Top.Contracts.Tables;
@@ -16,7 +17,8 @@ namespace Top.Conversion.Pipeline.Tables
     /// body type is the rig of the main characters on that model.
     /// Worn items are skinned body parts on the slots 0 to 4, or apparel on
     /// the slots 19 to 23 shown over them; held items ride the rig dummy
-    /// named by their hand slot. Any other item has no model paths.
+    /// named by their hand slot. Any other item has no model paths. Every
+    /// item can also have a ground model, from module column 0.
     /// Every item also carries each field that the original client or server
     /// reads, in metres, seconds and fractions. The -1 that means "any" and
     /// the -2 that pads the legacy lists are left out. The energy column is
@@ -24,7 +26,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// other types. Values that no code reads are dropped, and values the
     /// data gets wrong are reported.
     /// </summary>
-    public class ItemTableUnit(ClientTables tables, IconWriter icons) : ITableUnit
+    public class ItemTableUnit(ClientTables tables, IconWriter icons, SourcePaths source) : ITableUnit
     {
         private const int BodySlotCount = 5;
         private const int ApparelSlotOffset = 19;
@@ -96,6 +98,7 @@ namespace Top.Conversion.Pipeline.Tables
                     : icons.Write(item.Icon + ".png", $"item {item.Id} '{item.Name}'"),
                 TypeId = type,
                 ModelPaths = SelectModelPaths(item, slots, playerRigIds),
+                GroundModelPath = SelectGroundModelPath(item),
                 Price = item.Price,
                 MaxStackSize = item.PileMax,
                 CanTrade = item.Tradeable,
@@ -363,6 +366,33 @@ namespace Top.Conversion.Pipeline.Tables
             }
 
             return modelPaths;
+        }
+
+        private string SelectGroundModelPath(ItemInfoRecord item)
+        {
+            if (!ItemModules.TryGetGroundModule(item, out var module))
+            {
+                WarnOfPickableItem(item, "has no ground model");
+
+                return null;
+            }
+
+            if (!File.Exists(source.Model(ContentKind.Item, module + ".lgo")))
+            {
+                WarnOfPickableItem(item, $"has no ground model file {module}.lgo");
+
+                return null;
+            }
+
+            return OutputPaths.ModelContentPath(ContentKind.Item, module);
+        }
+
+        private static void WarnOfPickableItem(ItemInfoRecord item, string problem)
+        {
+            if (item.Pickable)
+            {
+                Log.Warning($"item {item.Id} '{item.Name}' {problem}, it does not show on the ground");
+            }
         }
 
         private static bool IsBodySlot(int slot)

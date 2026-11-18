@@ -83,7 +83,7 @@ namespace Top.Conversion.Pipeline
                 new SceneEventTableUnit(tables),
                 new CharacterTableUnit(tables),
                 new JobTableUnit(),
-                new ItemTableUnit(tables, icons),
+                new ItemTableUnit(tables, icons, settings.Source),
                 new ItemTypeTableUnit(),
                 new ItemPrefixTableUnit(tables),
                 new GemTableUnit(tables),

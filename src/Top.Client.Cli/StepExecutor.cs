@@ -5,6 +5,8 @@ using Top.Client.Cli.Core;
 using Top.Client.Cli.Features.Chat;
 using Top.Client.Cli.Features.Chat.Steps;
 using Top.Client.Cli.Features.Combat.Steps;
+using Top.Client.Cli.Features.GroundItems;
+using Top.Client.Cli.Features.GroundItems.Steps;
 using Top.Client.Cli.Features.Inventory.Steps;
 using Top.Client.Cli.Features.Party;
 using Top.Client.Cli.Features.Party.Steps;
@@ -24,12 +26,14 @@ public class StepExecutor : IDisposable
 
     private readonly StepRegistry _registry = CreateStepRegistry();
 
-    public StepExecutor(IServerConnection connection, ServerAccount account, TimeSpan sayInterval)
+    public StepExecutor(IServerConnection connection, ServerAccount account, TimeSpan sayInterval,
+        string contentFolder)
     {
         _session = new ScenarioSession(connection, account);
 
         _session.AddState(new PlayState(_session));
         _session.AddState(new SightState(_session));
+        _session.AddState(new GroundItemState(_session, contentFolder));
         _session.AddState(new InviteState(_session));
         _session.AddState(new PartyState(_session));
         _session.AddState(new ChatState(sayInterval));
@@ -121,6 +125,8 @@ public class StepExecutor : IDisposable
         registry.Add<CastStep>();
         registry.Add<GatherStep>();
         registry.Add<WaitHitStep>();
+        registry.Add<PickUpStep>();
+        registry.Add<PickUpAllStep>();
         registry.Add<FightStep>();
         registry.Add<UpgradeSkillStep>();
         registry.Add<WaitStateStep>();

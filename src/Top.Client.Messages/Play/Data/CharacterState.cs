@@ -119,5 +119,8 @@ namespace Top.Client.Messages.Play.Data
 
         public bool IsDead => LifeState is CharacterLifeState.Dying or CharacterLifeState.Reviving
             or CharacterLifeState.Dead;
+
+        public bool IsResource => ControlType is >= CharacterControlType.MonsterTree
+            and <= CharacterControlType.MonsterDeadShip;
     }
 }

@@ -40,7 +40,7 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 5 | LOOK | S→C (the C→S handler is commented out, `CharacterPrl.cpp:2443-2460`) | yes | **yes** |
 | 6 | KITBAG | S→C | yes | **yes** |
 | 7 | SKILLBAG | – | no. The skill bag goes in `CMD_MC_SYNSKILLBAG` (`Character.cpp:5429-5437`) | – |
-| 8 | ITEM_PICK | C→S | no | – |
+| 8 | [ITEM_PICK](#item_pick-8) | C→S | no | – |
 | 9 | [ITEM_THROW](#item_throw-9) | C→S | no | – |
 | 10 | ITEM_UNFIX | C→S | no | – |
 | 11 | ITEM_USE | C→S | no | – |
@@ -868,11 +868,12 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
 
 **Our client**
 
-- It sends **MOVE (1)**, **SKILL (2)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**, **ITEM_POS (12)**,
-  **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **STOP_STATE (20)**, **SKILL_POSE (21)**, **SHORTCUT (25)**
-  and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
+- It sends **MOVE (1)**, **SKILL (2)**, **ITEM_PICK (8)**, **ITEM_THROW (9)**, **ITEM_UNFIX (10)**, **ITEM_USE (11)**,
+  **ITEM_POS (12)**, **ITEM_DELETE (13)**, **LEAN (16)**, **EVENT (18)**, **STOP_STATE (20)**, **SKILL_POSE (21)**,
+  **SHORTCUT (25)** and **KITBAGTMP_DRAG (29)**. `BeginActionRequest` (`Messages/Play/BeginActionRequest.cs`)
   writes the header, and each action type has its own subclass that writes the body: `MoveRequest`
-  (`Messages/Play/MoveRequest.cs`) writes the path, `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
+  (`Messages/Play/MoveRequest.cs`) writes the path, `ItemPickRequest` (`Messages/Play/ItemPickRequest.cs`) the pick
+  up ([ITEM_PICK](#item_pick-8)), `ItemThrowRequest` (`Messages/Play/ItemThrowRequest.cs`) the
   throw, `ItemUnfixRequest` (`Messages/Play/ItemUnfixRequest.cs`) the unequip, `ItemUseRequest`
   (`Messages/Play/ItemUseRequest.cs`) the equip, `ItemMoveRequest` (`Messages/Play/ItemMoveRequest.cs`) the item move,
   `ItemDeleteRequest` (`Messages/Play/ItemDeleteRequest.cs`) the delete, `TemporaryKitbagDragRequest`
@@ -1097,9 +1098,8 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
 
 **Gaps:**
 
-- The drop position is the character's own position. The original drops 1 m toward the mouse. The client reads 506
-  but shows only items with a scene event ([ItemBeginSee](view.md#itembeginsee-506)), so the thrown item is not shown
-  on the ground, and nothing picks it up (ITEM_PICK (8) is out of scope).
+- The drop position is the character's own position. The original drops 1 m toward the mouse. The thrown item shows
+  on the ground ([ItemBeginSee](view.md#itembeginsee-506)), and [ITEM_PICK](#item_pick-8) picks it up again.
 - The client position is the predicted one. A throw sent while the character walks can be more than 3.5 m from the
   server position and gets DISTANCE. The first windowed run met this.
 - A refused throw is shown in the HUD toast. A drag of an item that `CanThrowBagItem` refuses shows nothing.
@@ -1109,6 +1109,90 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
   experience (system messages 517 "After trade, ship level becomes 1").
 - An equipped item cannot be thrown. ITEM_UNFIX with grid -2 is not sent.
 - AREA is not checked by the client: the drop position is the character's own, which is always the same area.
+
+### ITEM_PICK (8)
+
+**Payload:** `u32 itemWorldId, i32 itemHandle` (`CharacterPrl.cpp:2234-2243`). Original client:
+`ProCirculateCS.cpp:159-169`. worldId in the header is the main character: the ship while the player sails.
+
+**Original client.** All sends check `IsPick` of the item record and use `defPICKUP_DISTANCE` = 700 cm
+(`Libraries/common/include/CompCommand.h:454`).
+
+- Hover: `HitSceneItemText` (`Scene.cpp:725-745`) tests the ground items before the characters
+  (`WorldScene.cpp:945-967`). An item that can be picked up shows `stPick`. Any other item shows the default cursor,
+  and a click on it is a ground click.
+- Click: `CMouseDown::ActPickItem` (`MouseDown.cpp:599-635`) walks onto the item and adds `CPickState`.
+  `CPickState::_Start` (`STNpcTalk.cpp:91-103`) sends when the walk ends within 700 cm of the item.
+- Ctrl+A: `CMouseDown::PickItem` (`MouseDown.cpp:129-140`) calls `CWorldScene::PickItem` (`WorldScene.cpp:1966-1996`).
+  It sends one ITEM_PICK for each shown item that can be picked up within 700 cm of the server position, or 800 cm
+  while the character moves. It shows "Obtain [n] item(s)" (string 195) when it sends one or more.
+- Ctrl+Shift+A also turns auto pick on or off, with the system message "Item Auto-Grab: On" or "Off" (strings 792,
+  793, `WorldScene.cpp:1274-1282`). While it is on, `CWorldScene::_FrameMove` runs `PickItem` every 10 s
+  (`WorldScene.cpp:540-547`), with no message.
+
+**Our client**
+
+- `PickUpItemEncoder` (`src/Top.Client.LegacyBridge/Play/PickUpItemEncoder.cs`) takes
+  `PickUpItemCommand(worldId, itemWorldId, itemHandle)` and writes an `ItemPickRequest`. The packet id comes from the
+  same counter as MOVE. Registered in `ServerConnection.Messages.cs`.
+- The only sender is `WorldScene.PickUpGroundItem`. It answers the `PickUpRequested` signal of
+  `GroundItemCollector` (`src/Top.Client/Features/GroundItems/GroundItemCollector.cs`), with the world id of the main
+  character: the ship while the player sails, so the item goes into the cargo.
+- Hover: `PlayerController.ShowWorldHover` tests the ground items after the scene events and before the characters.
+  `GroundItemSpawner.Pick` uses `BoundsPicker` with the box of the model bounds, at least 0.5 m on each axis. An item
+  that waits for its source is hidden and is not found. An item that can be picked up shows `pick`. Any other item
+  shows `normal`, and a click on it is a ground click, as in the original.
+- Click: `PlayerController` emits `GroundItemClicked`. `WorldScene.ClickGroundItem` cancels the other walk requests
+  and calls `GroundItemCollector.Collect`. A character that stands within 7 m gets the pick at once. Else the
+  collector asks for a walk onto the item (`WalkRequested`, `PredictedMotion.MoveTo`), and sends one pick when the
+  walk ends (`PredictedMotion.IsMoving` is false) within 7 m. When the item goes from the ground before that, nothing
+  is sent. A click on the ground, a character, an NPC, a scene event, a posture object or the map cancels the pick.
+- Ctrl+A (input action `pick_up_all`): `GroundItemCollector.CollectAll` sends one pick for each item of
+  `GroundItemSpawner.FindPickable` within 7 m of the predicted position, or 8 m while the character moves. It skips
+  items that wait for their source and items that cannot be picked up. It shows no count message.
+- Ctrl+Shift+A (input action `auto_pick`) runs pick-all, then turns auto pick on or off with the toast "Auto pick is
+  on" or "Auto pick is off". While it is on, the `AutoPickTimer` (10 s) of the collector runs pick-all.
+- `Top.Client.Cli` sends it with the steps `pick-up <item name>` and `pick-up-all`.
+
+**Server reaction.** `Cmd_PickupItem` (`CharacterCmd.cpp:1260-1434`). Each failure is ITEM_FAILED
+([ITEM_FAILED (15)](#item_failed-15)), shown in the HUD toast:
+
+- STATE when item actions are not allowed (`:1262-1263`).
+- NONE when the item is not a live entity, not an item, or not in the item table (`:1265-1273`), and for a kitbag
+  error that is not a full bag (`:1360`).
+- UNPICKUP when the item record does not allow a pick up (`:1275-1276`).
+- KBLOCK when the map is missing (`:1281-1282`), the kitbag is locked, the bag has the security-code lock, or the
+  character reads a book (`:1300-1308`).
+- AREA when the item is on land and the character is at sea (`:1283-1285`). DISTANCE when the item is at sea and the
+  character is not on a ship (`:1291-1292`).
+- On a ship, the item goes into the cargo of the ship, or into the bag of the player when the record says so
+  (`chPickTo`, `:1289-1297`).
+- PROTECT when the item belongs to another player and that player is in no party, or in another party
+  (`:1310-1325`).
+- UNUSE, with a system notice, when a ship deed comes to a player who has the most ships (`:1328-1336`).
+- DISTANCE when the item is more than 700 cm from the server position of the character (`:1340-1341`).
+- KBFULL when nothing fits in the bag (`:1347-1356`). When only part of a stack fits, the rest stays on the ground.
+- Success: a system message to the party (`:1407-1425`), the item leaves the map ([ItemEndSee](view.md#itemendsee-507)
+  to the eyeshot) when all of it was taken, and a KITBAG NotiAction with sync type PICK to the character that holds
+  the bag (`SynKitbagNew(enumSYN_KITBAG_PICK)`, `:1430`): the player, or the ship for the cargo.
+
+**Checked** on 2026-11-17 on the test server, in garner near (2233, 2601), with `GM1` in the editor and `GM2` in
+`Top.Client.Cli`. `&make <id>,1,0,0` of `GM2` put the items on the ground:
+
+- CLI: `pick-up Apple` from 1.5 m, and from 12 m with a walk first, and `pick-up-all` with two items. Each pick gave
+  ItemEndSee, then KITBAG with sync type PICK.
+- Client: a click on an Apple 12.8 m away walked `GM1` to it and picked it up. Ctrl+A picked up two Short Swords in
+  range (bag 33 to 35). Ctrl+Shift+A showed "Auto pick is on", and a Short Sword made near `GM1` went into the bag
+  within 5 s. A click on the loot of a Sleepy Snail that `GM2` killed walked `GM1` to it and showed "This item is
+  protected".
+
+**Gaps:**
+
+- The original measures pick-all from the server position. We measure from the predicted position, so a pick-all
+  while the character walks can get DISTANCE.
+- The original blocks a second click on the same item for `DELAY_TIME` (`MouseDown.cpp:613-622`). We have no delay.
+- The original shows a pick sign at the item after a click (`MouseDown.cpp:628-630`). We show only the click ring.
+- No live check yet of the pick from a ship into the cargo.
 
 ### ITEM_UNFIX (10)
 

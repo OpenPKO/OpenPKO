@@ -3565,6 +3565,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(appeared.Handle, Is.EqualTo(0x03000000));
             Assert.That(appeared.ItemId, Is.EqualTo(193));
             Assert.That(appeared.Position, Is.EqualTo(new Vector2(1786.14f, 2646.96f)));
+            Assert.That(appeared.Angle, Is.EqualTo(-7575));
             Assert.That(appeared.SceneEvent, Is.EqualTo(new SceneEvent(1, string.Empty)));
         }
 
@@ -3578,6 +3579,21 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             Assert.That(TakeSingle<GroundItemAppearedEvent>().SceneEvent, Is.Null);
+        }
+
+        [Test]
+        public void A_dropped_item_reports_its_appear_type_its_source_and_its_count()
+        {
+            Subscribe<GroundItemAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemBeginSee, Unhex(PinnedDroppedAppleHex));
+
+            _connection.Drain();
+
+            var appeared = TakeSingle<GroundItemAppearedEvent>();
+            Assert.That(appeared.AppearType, Is.EqualTo(GroundItemAppearType.Throw));
+            Assert.That(appeared.SourceId, Is.EqualTo(0xB00027CA));
+            Assert.That(appeared.Count, Is.EqualTo(3));
         }
 
         [Test]
@@ -3677,6 +3693,24 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(triggered.TargetId, Is.EqualTo(0xB00028C4));
             Assert.That(triggered.TargetHandle, Is.EqualTo(0x03000000));
             Assert.That(triggered.EventId, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_pick_up_is_sent_as_a_begin_action_item_pick_with_the_world_id_and_the_handle_of_the_item()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new PickUpItemCommand(PinnedT1WorldId, 0xB00027CA, 0x0300002A));
+
+            var sent = Gate.Sent.Single();
+            var request = BeginActionRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.PacketId, Is.EqualTo(1));
+            Assert.That(request.ActionType, Is.EqualTo(8));
+            var picked = (ItemPickRequest)request;
+            Assert.That(picked.ItemWorldId, Is.EqualTo(0xB00027CA));
+            Assert.That(picked.ItemHandle, Is.EqualTo(0x0300002A));
         }
 
         [Test]

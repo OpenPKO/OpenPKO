@@ -3193,6 +3193,13 @@ public class WorldSceneTests
 
         AssertThat(FirstChanceText(window)).IsEqual("100.00%");
 
+        var firstCheck = window.LootCells.GetChild(0).GetChild<CheckBox>(1);
+
+        window.LootCells.GetChild(0).GetChild<Control>(0).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+
+        AssertThat(firstCheck.ButtonPressed).IsFalse();
+
         await MoveMouse(world, PointAt(world, raider));
 
         AssertThat(window.Title).IsEqual("Bandit");
@@ -3488,7 +3495,7 @@ public class WorldSceneTests
 
     private static string FirstChanceText(MonsterInfoWindow window)
     {
-        return window.LootCells.GetChild(0).GetChild<Label>(1).Text;
+        return window.LootCells.GetChild(0).GetChild<CheckBox>(1).Text;
     }
 
     private static Vector2 PointAt(WorldScene world, Character character)

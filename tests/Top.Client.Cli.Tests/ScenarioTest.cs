@@ -26,11 +26,23 @@ public abstract class ScenarioTest
 
     protected StringWriter Output { get; private set; }
 
+    protected string ContentFolder { get; private set; }
+
     [SetUp]
     public void CreateConnection()
     {
         Connection = new FakeServerConnection();
         Output = new StringWriter();
+        ContentFolder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+    }
+
+    [TearDown]
+    public void DeleteContentFolder()
+    {
+        if (Directory.Exists(ContentFolder))
+        {
+            Directory.Delete(ContentFolder, recursive: true);
+        }
     }
 
     protected int Run(params string[] lines)
@@ -42,7 +54,7 @@ public abstract class ScenarioTest
 
     protected StepExecutor CreateExecutor()
     {
-        return new StepExecutor(Connection, Account, SayInterval);
+        return new StepExecutor(Connection, Account, SayInterval, ContentFolder);
     }
 
     protected void ReplyToLogIn(params string[] characterNames)

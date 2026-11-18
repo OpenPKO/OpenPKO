@@ -11,6 +11,7 @@ namespace Top.Legacy.Protocol.Messages.Play
             {
                 [MoveRequest.Action] = MoveRequest.ReadBody,
                 [SkillRequest.Action] = SkillRequest.ReadBody,
+                [ItemPickRequest.Action] = ItemPickRequest.ReadBody,
                 [ItemThrowRequest.Action] = ItemThrowRequest.ReadBody,
                 [ItemUnfixRequest.Action] = ItemUnfixRequest.ReadBody,
                 [ItemUseRequest.Action] = ItemUseRequest.ReadBody,

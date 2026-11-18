@@ -43,12 +43,12 @@ public static class ModelShaderBuilder
 
     public static Shader ResolveShader(RenderState state, Skinning skinning)
     {
-        return ResolveShader(state, skinning, isScrolled: false);
+        return ResolveShader(new ShaderVariant(state, skinning, IsScrolled: false));
     }
 
-    private static Shader ResolveShader(RenderState state, Skinning skinning, bool isScrolled)
+    private static Shader ResolveShader(ShaderVariant variant)
     {
-        var code = BuildCode(state, skinning, isScrolled);
+        var code = BuildCode(variant);
 
         lock (Variants)
         {
@@ -60,7 +60,7 @@ public static class ModelShaderBuilder
             var shader = new Shader { Code = code };
 
             Variants[code] = shader;
-            States[shader] = new ShaderVariant(state, skinning, isScrolled);
+            States[shader] = variant;
 
             return shader;
         }
@@ -68,7 +68,12 @@ public static class ModelShaderBuilder
 
     public static Shader? ResolveShader(Shader variant, Skinning skinning)
     {
-        return FindVariant(variant) is { } known ? ResolveShader(known.State, skinning, known.IsScrolled) : null;
+        return FindVariant(variant) is { } known ? ResolveShader(known with { Skinning = skinning }) : null;
+    }
+
+    public static Shader? ResolveHighlightShader(Shader variant)
+    {
+        return FindVariant(variant) is { } known ? ResolveShader(known with { IsHighlighted = true }) : null;
     }
 
     public static Shader? ResolveLightShader(Shader variant)
@@ -94,7 +99,7 @@ public static class ModelShaderBuilder
             Transparency = TransparencyMode.Additive,
         };
 
-        return ResolveShader(light, known.Skinning, isScrolled: true);
+        return ResolveShader(known with { State = light, IsScrolled = true });
     }
 
     public static bool DescribeVariant(Shader variant, Resource target)
@@ -137,8 +142,9 @@ public static class ModelShaderBuilder
         }
     }
 
-    private static string BuildCode(RenderState state, Skinning skinning, bool isScrolled)
+    private static string BuildCode(ShaderVariant variant)
     {
+        var state = variant.State;
         var modes = new List<string> { SelectCullMode(state.Cull) };
         var defines = new List<string>();
 
@@ -184,12 +190,17 @@ public static class ModelShaderBuilder
             defines.Add("TOP_UV_ANIMATED");
         }
 
-        if (isScrolled)
+        if (variant.IsScrolled)
         {
             defines.Add("TOP_UV_SCROLL");
         }
 
-        switch (skinning)
+        if (variant.IsHighlighted)
+        {
+            defines.Add("TOP_HIGHLIGHT");
+        }
+
+        switch (variant.Skinning)
         {
             case Skinning.Skinned:
                 defines.Add("TOP_SKINNED");
@@ -280,7 +291,7 @@ public static class ModelShaderBuilder
         Log.Warning($"blend {source}/{destination} has no Godot render mode");
     }
 
-    private record ShaderVariant(RenderState State, Skinning Skinning, bool IsScrolled);
+    private record ShaderVariant(RenderState State, Skinning Skinning, bool IsScrolled, bool IsHighlighted = false);
 
     private static string SelectCullMode(FaceCulling cull)
     {

@@ -371,7 +371,7 @@ The side is also in each [ActorCreate](#actorcreate) (field 22).
 `CMD_MC_ITEMBEGINSEE` (`NetCommand.h`). Server to client.
 
 **Reader:** `ItemBeginSee.Read` (`Messages/Play/ItemBeginSee.cs:41-60`). Decoder `ItemBeginSeeDecoder`, registered at
-`ServerConnection.Messages.cs:39`.
+`ServerConnection.Messages.cs:44`.
 
 ### Payload
 
@@ -384,11 +384,16 @@ The side is also in each [ActorCreate](#actorcreate) (field 22).
 | 5 | y | int | Centimetres |
 | 6 | angle | short | |
 | 7 | count | short | |
-| 8 | appearType | byte | `EItemAppearType`: 1 natural, 2 throw, 3 monster drop (`CompCommand.h`) |
-| 9 | sourceId | int | The entity that threw or dropped the item |
+| 8 | appearType | byte | `EItemAppearType` (`CompCommand.h`): 0 monster loot or a resource, 1 throw, 2 natural. Only the first see has the spawn type, see below |
+| 9 | sourceId | int | World id of the character that threw the item or of the monster or resource that dropped it. 0 for a portal |
 | 10 | event | [EntityEvent](#entityevent) | Event id 0: the item has no scene event |
 
 Server writer: `CItem::OnBeginSeen` (`Item.cpp:48-67`), sent to self.
+
+`SubMap::ItemSpawn` (`SubMap.cpp:118-171`) sets the spawn type and the source, puts the item on the map (`Enter`, which
+sends this packet to each player in view), then sets the spawn type to natural (`SubMap.cpp:156`). So only the
+players in view at the spawn get the real type. A player who sees the item later gets natural, with the same source
+id. The yaw is random: `rand() / 360` (`SubMap.cpp:146`).
 
 ### When the server sends it
 
@@ -401,19 +406,49 @@ enters it or walks near it, and every new item near the player.
 | **Static portal.** Every row of `<map>swhmap.txt` is an item with event id `lEventID` (1 land, 4 sea) when the map opens. Touch type range, exec type static map entry | `CMapSwitchEntitySpawn::Load` (`EntitySpawn.cpp:193-225`) from `SubMap.cpp:98` | portal, name empty |
 | **Dynamic portal.** Lua `config_entry` sets the item (`SetMapEntryEntiID(entry, 2492, 4)`, `server/GameServer/resource/darkswamp/entry.lua`). Exec type dynamic map entry | `GameAppNet.cpp:1951-1970` | portal, name from `SetMapEntryEventName`, for example "Dark Swamp" |
 | An item thrown by a player | `Cmd_ThrowItem` (`CharacterCmd.cpp:1581`), unequip to the ground (`:1175`), trade and bag overflow (`Character.cpp:3420, 3495, 3646`, `CharTrade.cpp:1677, 1767`) | none |
-| Monster loot | `FightAble.cpp:2079, 2217, 2285` | none |
+| Monster loot, from the Lua `Check_Baoliao` chances | `CFightAble::ItemCount` (`FightAble.cpp:2217, 2285`) from `EventCalculate.cpp:52, 171` | none |
+| An item from a gathered resource (tree, ore, fish, wreck), from the Lua `Check_SpawnResource` | `CFightAble::SpawnResource` (`FightAble.cpp:2079`), type monster loot | none |
 | GM `&make` to the ground | `CharacterSuperCmd.cpp:763` | none |
 
 A captured static portal (the first row of `garnerswhmap.txt`):
 `B00028C4 03000000 000000C1 0002B9B6 000409F8 E269 0001 02 00000000 B00028C4 02 0001 000100`. Pinned in
 `ItemBeginSeeTests` and `ServerConnectionTests`.
 
+**Confirmed live on 2026-11-17** (`GM2` and `GM1` in `Top.Client.Cli`, garner near (2230, 2598)):
+
+- `GM2` killed a Mystic Shrub 75. Both players got the loot Shriveled Leaf 1573 with appear type 0 (monster loot), the
+  source id of the shrub and count 1. The item packet came before the SKILL_TAR hit that killed the shrub.
+- `GM1` went out of view and came back. It got the same item with appear type 2 (natural) and the same source id.
+- `GM2` sent `&make 183,3,0,0`. `GM1` got the item with appear type 1 (throw), the world id of `GM2` as the source and
+  count 3.
+
 ### Our handling
 
 `ItemBeginSeeDecoder` (`Play/ItemBeginSeeDecoder.cs`) returns `GroundItemAppearedEvent(WorldId, Handle, ItemId,
-Position in metres, SceneEvent)`. `SceneEvent` is `null` for event id 0, else `SceneEvent(eventId & 0x0FFF, name)`.
+Position in metres, Angle, Count, AppearType, SourceId, SceneEvent)`. `Angle` is the yaw in degrees.
+`AppearType` is `GroundItemAppearType` (`Monster`, `Throw`, `Natural`), a cast of the byte. `SourceId` is the source
+as a `uint` world id. `SceneEvent` is `null` for event id 0, else `SceneEvent(eventId & 0x0FFF, name)`. The
+`Top.Client.Cli` event log shows all of these fields.
 
-The subscriber is `WorldScene.AddGroundItem` (`WorldScene.cs:632-650`). In the world, an item with a scene event
+An item with no scene event goes to `GroundItemSpawner.Spawn` (`Features/GroundItems/GroundItemSpawner.cs`), with the
+source character when it is in sight. The spawner skips an item that the item table does not have, or that has no
+ground model (`groundModelPath`, from module column 0 of `iteminfo.txt`), with a warning, as the original does. A
+`GroundItem` shows the ground model at the ground height of the position (0 at sea, `CSceneItem::_UpdatePos`), with
+the yaw from the packet, and plays the ground effect of the item (the `ground` effect, `sAreaEffect`) in a loop while
+it shows. How the item comes, as in `NetCreateItem` (`NetProtocol.cpp:1380-1414`):
+
+| Appear type and source | What the item does |
+|---|---|
+| Monster, the source is alive and is not a resource | Hidden until the source starts to die (`Character.Die`, as `CReadyDieState::_Died` runs `ExecDied`) or leaves the tree, then flies |
+| Monster from a resource (tree, ore, fish, wreck), or Throw | Flies at once |
+| Natural, or no source in sight | Shows at once with no arc |
+
+The arc copies `CArcTrack` (`arctrack.cpp`) with the values of `CMonsterItem::Exec` (`Actor.cpp:388-417`): speed
+3.5 rad/s and height 5 m. It starts at the feet of the source. At the angle `a`, the height above the start is
+`5 sin(a)` and the share of the horizontal path is `(1 - cos a) / 2`. The flight ends at a share of 0.9 (714 ms),
+where the item moves to its ground point. The peak is at 449 ms.
+
+The subscriber is `WorldScene.AddGroundItem` (`WorldScene.cs:1289-1313`). In the world, an item with a scene event
 becomes a `SceneEventSpot` with its row of `tables/scene-events.json` (`SceneEventTable`, converted from
 `objevent.txt`). `SceneEventRegistry.Add` places a `SceneEventMarker`: a ring on the ground and the event name above
 it. A scene event id that the table does not have logs a warning. How the player uses it: see
@@ -421,12 +456,13 @@ it. A scene event id that the table does not have logs a warning. How the player
 
 ### Gaps
 
-- An item with no scene event (loot, thrown items) is decoded and not shown. Nothing picks it up.
+- A ground item with a scene event, for example a portal, shows no item name. The pick up of a ground item is in
+  [ITEM_PICK (8)](actions.md#item_pick-8).
 - The marker is a placeholder ring. The original shows the born effect of the event row (468 land, 494 sea) and no
   item model. The client renders no effects yet.
 - The top 4 bits of the event id (the entity state of an ENTITY type event, `Event.cpp:116`) are dropped. Portals
   are ACTION type events, where the original client reads no state.
-- angle, count, appearType and sourceId are dropped.
+- No field is dropped.
 - `CMD_MC_EVENT_INFO` 541, which renames the event of an item in view (`MapEntry.cpp:44-53`), is not read. A dynamic
   portal that is renamed while in view keeps its old name.
 
@@ -453,8 +489,8 @@ After a portal trigger, the server sends ItemEndSee for the portal before the En
 ### Our handling
 
 `ItemEndSeeDecoder` (`Play/ItemEndSeeDecoder.cs`) returns `GroundItemDisappearedEvent(WorldId)`. The subscriber
-`WorldScene.RemoveGroundItem` (`WorldScene.cs:652-658`) calls `SceneEventRegistry.Remove`. A map switch also clears
-all markers (`WorldScene.ResetWorldState`).
+`WorldScene.RemoveGroundItem` (`WorldScene.cs:1315-1322`) calls `SceneEventRegistry.Remove` and
+`GroundItemSpawner.Despawn`. A map switch also clears all markers and ground items (`WorldScene.ResetWorldState`).
 
 ### Gaps
 

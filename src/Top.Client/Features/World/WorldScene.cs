@@ -11,6 +11,7 @@ using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
+using Top.Client.Features.GroundItems;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -89,6 +90,10 @@ public partial class WorldScene : Node
     private static readonly StringName SkillWindowAction = "skill_window";
 
     private static readonly StringName RestAction = "rest";
+
+    private static readonly StringName PickUpAllAction = "pick_up_all";
+
+    private static readonly StringName AutoPickAction = "auto_pick";
 
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
@@ -243,6 +248,10 @@ public partial class WorldScene : Node
 
     [Export] public Node3D SceneEvents { get; set; } = null!;
 
+    [Export] public GroundItemSpawner GroundItems { get; set; } = null!;
+
+    [Export] public GroundItemCollector GroundItemCollector { get; set; } = null!;
+
     [Export] public PackedScene SceneEventMarkerScene { get; set; } = null!;
 
     [Export] public HudScreen Hud { get; set; } = null!;
@@ -378,6 +387,7 @@ public partial class WorldScene : Node
         Hud.BagItemDeleteRequested += DeleteBagItem;
         Hud.BagItemThrowRequested += ThrowBagItem;
         Hud.SkillUpgradeRequested += skillId => _connection.Send(new UpgradeSkillCommand(skillId));
+        Hud.LootFilterChanged += ChangeLootFilter;
         Hud.SkillUseRequested += UseSkill;
         Hud.NpcDialogCloseRequested += CloseNpcDialog;
         Hud.NpcDialogOptionSelected += index => RunNpcDialogStep(_npcDialog.SelectOption(index));
@@ -426,6 +436,11 @@ public partial class WorldScene : Node
         PlayerController.PlayerMenuRequested += OpenPlayerMenu;
         PlayerController.PostureObjectClicked += ClickPostureObject;
         PlayerController.RestClicked += TurnInRest;
+        PlayerController.GroundItemClicked += ClickGroundItem;
+
+        GroundItemCollector.WalkRequested += WalkToGroundItem;
+        GroundItemCollector.PickUpRequested += PickUpGroundItem;
+        GroundItemCollector.AutoPickTimer.Timeout += PickUpAllGroundItems;
 
         LoadingScreen.VisibilityChanged += UpdateHudVisibility;
         LoadingScreen.FadedOut += ShowZoneBanner;
@@ -494,6 +509,18 @@ public partial class WorldScene : Node
 
             ToggleRest();
         }
+        else if (inputEvent.IsActionPressed(AutoPickAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            ToggleAutoPick();
+        }
+        else if (inputEvent.IsActionPressed(PickUpAllAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            PickUpAllGroundItems();
+        }
         else if (!GameMenu.IsOpen && HotbarKeys.FindSlot(inputEvent, GetViewport(), _hotbar) is { } slot)
         {
             GetViewport().SetInputAsHandled();
@@ -518,6 +545,9 @@ public partial class WorldScene : Node
             ShowHits();
             ApplyQueuedStateLists();
             ShowPickedCharacters();
+            GroundItems.ShowNames(PlayerController.HoveredGroundItem,
+                _inputGate.IsActionPressed(InputActionName.ShowAllNames));
+            GroundItemCollector.Update(_predictedMotion);
             UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
             _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
@@ -702,6 +732,8 @@ public partial class WorldScene : Node
         _areaStateLook.StopAll();
         _characterRegistry.RemoveAll();
         _sceneEventRegistry.RemoveAll();
+        GroundItemCollector.Cancel();
+        GroundItems.DespawnAll();
     }
 
     private void FailMapEntry(string mapName, Exception exception)
@@ -787,6 +819,8 @@ public partial class WorldScene : Node
         _characterRegistry.CharacterAdded += character =>
             character.SkillStates.Changed += _ => FollowSkillStates(character);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
+        GroundItems.Setup(_itemTable, _content.ModelFactory, EffectRenderer, Map.Grid, _localizer,
+            _settings.FilteredItemIds);
 
         var player = PlacePlayer(entered);
 
@@ -899,6 +933,8 @@ public partial class WorldScene : Node
             mainCharacter.Entry.Movement.Terrain);
 
         var pathfinder = new Pathfinder(walkability);
+
+        GroundItemCollector.Cancel();
 
         _predictedMotion = new PredictedMotion(mainCharacter, _connection, pathfinder);
         _navigator = new Navigator(Map.Grid, mainCharacter.Entry.Movement.Terrain, pathfinder);
@@ -1257,9 +1293,15 @@ public partial class WorldScene : Node
 
     private void AddGroundItem(GroundItemAppearedEvent appeared)
     {
-        // TODO: Show ground items with no scene event, such as loot and thrown items.
-        if (!IsStandingInWorld() || appeared.SceneEvent is not { } sceneEvent)
+        if (!IsStandingInWorld())
         {
+            return;
+        }
+
+        if (appeared.SceneEvent is not { } sceneEvent)
+        {
+            GroundItems.Spawn(appeared, FindInSight(appeared.SourceId));
+
             return;
         }
 
@@ -1280,6 +1322,7 @@ public partial class WorldScene : Node
         if (IsStandingInWorld())
         {
             _sceneEventRegistry.Remove(disappeared.WorldId);
+            GroundItems.Despawn(disappeared.WorldId);
         }
     }
 
@@ -2317,6 +2360,7 @@ public partial class WorldScene : Node
             StandUp();
             StopNavigator();
             _sceneEventRequest.Cancel();
+            GroundItemCollector.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
                 ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
         }
@@ -2332,6 +2376,7 @@ public partial class WorldScene : Node
         StandUp();
         StopNavigator();
         _npcDialogRequest.Cancel();
+        GroundItemCollector.Cancel();
 
         var mainCharacter = _predictedMotion.Character;
 
@@ -2395,6 +2440,68 @@ public partial class WorldScene : Node
         StopNavigator();
         _npcDialogRequest.Cancel();
         _sceneEventRequest.Cancel();
+        GroundItemCollector.Cancel();
+    }
+
+    private void ClickGroundItem(uint worldId)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        StandUp();
+        CancelWalkRequests();
+        GroundItemCollector.Collect(worldId, _predictedMotion);
+    }
+
+    private void WalkToGroundItem(Vector2 groundPoint)
+    {
+        if (IsStandingInWorld())
+        {
+            _predictedMotion.MoveTo(groundPoint);
+        }
+    }
+
+    private void PickUpGroundItem(uint worldId, int handle)
+    {
+        if (IsStandingInWorld())
+        {
+            _connection.Send(new PickUpItemCommand(_predictedMotion.Character.State.WorldId, worldId, handle));
+        }
+    }
+
+    private void PickUpAllGroundItems()
+    {
+        if (IsStandingInWorld())
+        {
+            GroundItemCollector.CollectAll(_predictedMotion);
+        }
+    }
+
+    private void ChangeLootFilter(int itemId, bool isShown)
+    {
+        if (isShown)
+        {
+            _settings.RemoveFilteredItem(itemId);
+        }
+        else
+        {
+            _settings.AddFilteredItem(itemId);
+        }
+
+        GroundItems.ApplyLootFilter();
+    }
+
+    private void ToggleAutoPick()
+    {
+        PickUpAllGroundItems();
+
+        GroundItemCollector.IsAutoPickOn = !GroundItemCollector.IsAutoPickOn;
+
+        Hud.ShowNotice(_localizer.Text(GroundItemCollector.IsAutoPickOn
+            ? "ground-items.auto-pick-on"
+            : "ground-items.auto-pick-off"));
     }
 
     private void ShowNpcDialogPage(NpcDialogPageShownEvent shown)

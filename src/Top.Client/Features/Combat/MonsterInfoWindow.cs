@@ -20,13 +20,15 @@ public partial class MonsterInfoWindow : WindowFrame
 
     private const float PercentPerFraction = 100f;
 
-    private const float CellColumnWidth = 54f;
+    private const float CellColumnWidth = 58f;
 
     private const int CellGap = 4;
 
     private const int RowGap = 12;
 
     private static readonly StringName SeparationName = "separation";
+
+    private readonly List<LootCheck> _lootChecks = [];
 
     private Localizer _localizer = null!;
 
@@ -35,6 +37,8 @@ public partial class MonsterInfoWindow : WindowFrame
     private ItemTooltipMapper _itemTooltipMapper = null!;
 
     private TextureCache _textures = null!;
+
+    private IReadOnlySet<int> _filteredItemIds = new HashSet<int>();
 
     private CharacterState? _player;
 
@@ -60,6 +64,9 @@ public partial class MonsterInfoWindow : WindowFrame
 
     [Export] public PackedScene ItemCellScene { get; set; } = null!;
 
+    [Signal]
+    public delegate void LootFilterChangedEventHandler(int itemId, bool isShown);
+
     public override void _Ready()
     {
         base._Ready();
@@ -69,12 +76,13 @@ public partial class MonsterInfoWindow : WindowFrame
     }
 
     public void Setup(Localizer localizer, ItemTable items, ItemTooltipMapper itemTooltipMapper,
-        TextureCache textures)
+        TextureCache textures, IReadOnlySet<int> filteredItemIds)
     {
         _localizer = localizer;
         _items = items;
         _itemTooltipMapper = itemTooltipMapper;
         _textures = textures;
+        _filteredItemIds = filteredItemIds;
 
         Tooltip.Setup(localizer);
     }
@@ -127,8 +135,10 @@ public partial class MonsterInfoWindow : WindowFrame
         Tooltip.Hide();
         AddRows(StatRows, info.Stats);
         AddRows(BehaviourRows, info.Behaviour);
+        _lootChecks.Clear();
         SetCells(LootCells, info.Loot);
         SetCells(QuestLootCells, questLoot);
+        ApplyLootFilter();
 
         QuestLootSection.Visible = questLoot.Count > 0;
     }
@@ -179,10 +189,11 @@ public partial class MonsterInfoWindow : WindowFrame
             var item = lootItem.Item;
             var column = new VBoxContainer { CustomMinimumSize = new Vector2(CellColumnWidth, 0f) };
             var cell = ItemCellScene.Instantiate<ItemCell>();
-            var chance = new Label
+            var chance = new CheckBox
             {
-                ThemeTypeVariation = MonsterInfoWindowStyle.Chance,
-                HorizontalAlignment = HorizontalAlignment.Center,
+                ThemeTypeVariation = MonsterInfoWindowStyle.LootCheckBox,
+                FocusMode = FocusModeEnum.None,
+                SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 Text = _localizer.Text(ChanceKey,
                     new Dictionary<string, object> { ["percent"] = lootItem.Chance * PercentPerFraction }),
             };
@@ -198,6 +209,36 @@ public partial class MonsterInfoWindow : WindowFrame
             cell.SetMark(null, _itemTooltipMapper.GemColorOf(item));
             cell.MouseEntered += () => ShowTooltip(item, cell);
             cell.MouseExited += Tooltip.Hide;
+            cell.GuiInput += received => ToggleByClick(cell, chance, received);
+            chance.Toggled += isShown => ChangeLootFilter(item.Id, isShown);
+            _lootChecks.Add(new LootCheck(item.Id, cell, chance));
+        }
+    }
+
+    private static void ToggleByClick(ItemCell cell, CheckBox check, InputEvent received)
+    {
+        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            cell.AcceptEvent();
+
+            check.ButtonPressed = !check.ButtonPressed;
+        }
+    }
+
+    private void ChangeLootFilter(int itemId, bool isShown)
+    {
+        EmitSignal(SignalName.LootFilterChanged, itemId, isShown);
+        ApplyLootFilter();
+    }
+
+    private void ApplyLootFilter()
+    {
+        foreach (var check in _lootChecks)
+        {
+            var isShown = !_filteredItemIds.Contains(check.ItemId);
+
+            check.CheckBox.SetPressedNoSignal(isShown);
+            check.Cell.SetFaded(!isShown);
         }
     }
 
@@ -210,4 +251,6 @@ public partial class MonsterInfoWindow : WindowFrame
 
         Tooltip.ShowItem(_itemTooltipMapper.Map(item, _player, DateTimeOffset.UtcNow), [], cell.GetGlobalRect());
     }
+
+    private record LootCheck(int ItemId, ItemCell Cell, CheckBox CheckBox);
 }

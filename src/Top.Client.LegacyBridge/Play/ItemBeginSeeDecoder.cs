@@ -1,5 +1,6 @@
 using System;
 using Top.Client.Messages;
+using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Packets;
@@ -18,7 +19,9 @@ namespace Top.Client.LegacyBridge.Play
             var seen = ItemBeginSee.Read(packet);
 
             return new GroundItemAppearedEvent(seen.WorldId, seen.Handle, seen.ItemId,
-                MapPointMapper.ToMapPoint(seen.Position), SceneEventMapper.ToSceneEvent(seen.Event));
+                MapPointMapper.ToMapPoint(seen.Position), seen.Angle, seen.Count,
+                (GroundItemAppearType)seen.AppearType, unchecked((uint)seen.SourceId),
+                SceneEventMapper.ToSceneEvent(seen.Event));
         }
     }
 }

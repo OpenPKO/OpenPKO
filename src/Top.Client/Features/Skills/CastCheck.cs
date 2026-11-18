@@ -112,8 +112,7 @@ public class CastCheck(
             case SkillTargetType.Team:
                 return isCaster || IsPartyMember(caster, target) ? null : Refuse("skill-check.party-only", skill);
             default:
-                if (target.ControlType is >= CharacterControlType.MonsterTree
-                    and <= CharacterControlType.MonsterDeadShip)
+                if (target.IsResource)
                 {
                     return Refuse("skill-check.wrong-target", skill);
                 }

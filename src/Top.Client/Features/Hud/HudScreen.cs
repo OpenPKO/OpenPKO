@@ -160,6 +160,8 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void SkillUpgradeRequestedEventHandler(int skillId);
 
+    [Signal] public delegate void LootFilterChangedEventHandler(int itemId, bool isShown);
+
     [Signal] public delegate void SkillUseRequestedEventHandler(int skillId);
 
     [Signal] public delegate void CargoItemSplitRequestedEventHandler(int source, int count, int destination);
@@ -303,7 +305,7 @@ public partial class HudScreen : Screen
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
         NpcListWindow.Setup(localizer);
-        MonsterInfoWindow.Setup(localizer, items, itemTooltipMapper, textures);
+        MonsterInfoWindow.Setup(localizer, items, itemTooltipMapper, textures, settings.FilteredItemIds);
         FightInviteWindow.Setup(localizer);
         ZoneBanner.Setup(localizer);
         DeathWindow.Setup(localizer);
@@ -391,6 +393,8 @@ public partial class HudScreen : Screen
         NpcListWindow.CloseRequested += CloseNpcList;
         NpcListWindow.MonsterInfoRequested += monsterId => EmitSignal(SignalName.MonsterInfoRequested, monsterId);
         SkillWindow.SkillUpgradeRequested += skillId => EmitSignal(SignalName.SkillUpgradeRequested, skillId);
+        MonsterInfoWindow.LootFilterChanged += (itemId, isShown) =>
+            EmitSignal(SignalName.LootFilterChanged, itemId, isShown);
         SkillWindow.SkillUseRequested += skillId => EmitSignal(SignalName.SkillUseRequested, skillId);
         HotbarView.SlotRefused += text => Toast.ShowMessage(text);
         PlayerMenu.FightRequested += (kind, targetId, targetHandle) =>

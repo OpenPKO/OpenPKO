@@ -36,6 +36,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `cast <skill id> <character name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
 | `gather <resource name> [timeout]` | gather from the nearest living resource of that name until the gather stops |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
+| `pick-up <item name> [timeout]`    | walk to the nearest ground item of that name when it is more than 7 m away, pick it up and wait for the bag change |
+| `pick-up-all`                      | send a pick for each ground item with no scene event in 7 m. Does not wait    |
 | `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
@@ -124,6 +126,16 @@ Rules:
     id = skill id). The server does not check the type or the grid id.
   - The server sends the slots only in EnterMap. To see a slot, log in again and read the `MapEnteredEvent`
     `HotbarSlots`. The event text shows the first 8 slots only.
+- Ground items
+  - The client keeps the ground items in sight from `GroundItemAppearedEvent` and `GroundItemDisappearedEvent`. A map
+    entry clears them.
+  - `pick-up` finds the item name in `artifacts/content/tables/items.json`, so it needs converted content. The other
+    steps do not read it. A walk is a `move` to the item position and fails as `move` fails. The pick then waits
+    for the bag change of the own character, or fails with the reason of an item failure, for example `Protected`
+    for the loot of another party or `TooFar`.
+  - `pick-up-all` sends from the own position and does not check the item table, so the server refuses an item that
+    cannot be picked up. Follow it with `wait-event BagChangedEvent` for each pick.
+  - Loot is protected for the party of the killer. Kill with the account that picks up, or with a party member.
 - Party: `leave` and `kick` use the member list of the last `PartyChangedEvent`. `kick` sends the member's world id
   from that list.
 - File mode run: the client checks all lines before it connects. Each step prints `line <n>: <step>: done, <result>` or

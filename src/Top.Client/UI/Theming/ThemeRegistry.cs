@@ -455,7 +455,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WorldBarBackground = new(
         "world.bar.background",
-        "Empty part of the durability bar in the nameplate of a ship.");
+        "Empty part of the durability bar in the nameplate of a ship, and the box behind the name of an item on the ground.");
 
     public static readonly ColorKey WorldBarBorder = new(
         "world.bar.border",
@@ -539,7 +539,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudText = new(
         "hud.text",
-        "Main text of the HUD: names, health numbers and the text of tips. Also the name and the level on a nameplate.");
+        "Main text of the HUD: names, health numbers and the text of tips. Also the name and the level on a nameplate, and the count on the name of an item on the ground.");
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
@@ -711,7 +711,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey TextTertiary = new(
         "text.tertiary",
-        "Third text on windows, for example the slot count of a bag and a tab of the inventory that is not selected.");
+        "Third text on windows, for example the slot count of a bag, a tab of the inventory that is not selected and the chance of a filtered item in the monster info window.");
 
     public static readonly ColorKey TextMarkupNpc = new(
         "text.markup.npc",
@@ -935,31 +935,31 @@ public static class ThemeRegistry
 
     public static readonly ColorKey RarityWhite = new(
         "data.rarity.white",
-        "Name of a common item in its tooltip, and the name of a blocked bag slot.");
+        "Name of a common item in its tooltip and on the ground, and the name of a blocked bag slot.");
 
     public static readonly ColorKey RarityGrey = new(
         "data.rarity.grey",
-        "Name of an item of the lowest rarity in its tooltip.");
+        "Name of an item of the lowest rarity in its tooltip and on the ground.");
 
     public static readonly ColorKey RarityGreen = new(
         "data.rarity.green",
-        "Name of a green rarity item in its tooltip, and the mark on its item cell.");
+        "Name of a green rarity item in its tooltip and on the ground, and the mark on its item cell.");
 
     public static readonly ColorKey RarityPurple = new(
         "data.rarity.purple",
-        "Name of a purple rarity item in its tooltip, and the mark on its item cell.");
+        "Name of a purple rarity item in its tooltip and on the ground, and the mark on its item cell.");
 
     public static readonly ColorKey RarityRedOrange = new(
         "data.rarity.red-orange",
-        "Name of a red-orange rarity item in its tooltip, and the mark on its item cell.");
+        "Name of a red-orange rarity item in its tooltip and on the ground, and the mark on its item cell.");
 
     public static readonly ColorKey RarityGold = new(
         "data.rarity.gold",
-        "Name of a gold rarity item in its tooltip, and the mark on its item cell.");
+        "Name of a gold rarity item in its tooltip and on the ground, and the mark on its item cell.");
 
     public static readonly ColorKey QuestItem = new(
         "data.quest-item",
-        "Name of a quest item in its tooltip.");
+        "Name of a quest item in its tooltip and on the ground.");
 
     public static readonly ColorKey CardBackground = new(
         "card.background",

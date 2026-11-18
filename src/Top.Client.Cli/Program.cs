@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using Top.Client.LegacyBridge;
 using Top.Logging;
 
@@ -30,11 +32,18 @@ internal static class Program
 
         Log.Writer = new ConsoleLog();
 
-        using var executor = new StepExecutor(new ServerConnection(), arguments.Account, arguments.SayInterval);
+        using var executor = new StepExecutor(new ServerConnection(), arguments.Account, arguments.SayInterval,
+            ReadContentFolder());
 
         return arguments.IsLive
             ? new LiveListener(executor, arguments.LivePort, Console.Out).RunAsync().GetAwaiter().GetResult()
             : ScenarioRunner.Run(File.ReadAllText(arguments.ScenarioPath), executor, Console.Out);
+    }
+
+    private static string ReadContentFolder()
+    {
+        return typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .First(attribute => attribute.Key == "ContentFolder").Value!;
     }
 
     private static int ReportBadArguments(string error)

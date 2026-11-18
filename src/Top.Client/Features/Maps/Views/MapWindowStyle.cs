@@ -1,4 +1,3 @@
-using System.Globalization;
 using Godot;
 using Top.Client.Features.Characters;
 using Top.Client.UI;
@@ -96,8 +95,6 @@ public static class MapWindowStyle
 
     private const int LayersIconHeight = 10;
 
-    private const int CheckSize = 14;
-
     private const string LayersIconShapes =
         "<rect width='11' height='2' rx='1' fill='#ffffff'/>"
         + "<rect y='4' width='11' height='2' rx='1' fill='#ffffff'/>"
@@ -107,9 +104,6 @@ public static class MapWindowStyle
 
     private static readonly string[] HoverIconColorNames =
         ["icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"];
-
-    private static readonly string[] CheckBoxStateNames =
-        ["normal", "pressed", "hover", "hover_pressed", "disabled", "focus"];
 
     private static readonly StringName ControlType = "Control";
 
@@ -209,27 +203,14 @@ public static class MapWindowStyle
         LabelStyleFactory.Add(theme, LayersHeading, label, context.Get(ThemeRegistry.Caps, FontWeight.Bold),
             LayersHeadingFontSize);
 
-        var empty = StyleBoxFactory.CreateEmpty();
-
         theme.SetTypeVariation(LayerCheckBox, CheckBoxType);
+        theme.SetColor("checkbox_checked_color", LayerCheckBox, accent);
+        theme.SetColor("checkbox_unchecked_color", LayerCheckBox, label);
         theme.SetFont("font", LayerCheckBox, context.Get(ThemeRegistry.Body, FontWeight.Medium));
         theme.SetFontSize("font_size", LayerCheckBox, LayerFontSize);
         ButtonStates.SetTextColors(theme, LayerCheckBox, rest: text, hover: text,
             disabled: context.Get(ThemeRegistry.SceneTextDisabled));
         theme.SetConstant("h_separation", LayerCheckBox, LayerCheckSeparation);
-
-        foreach (var state in CheckBoxStateNames)
-        {
-            theme.SetStylebox(state, LayerCheckBox, empty);
-        }
-
-        theme.SetIcon("checked", LayerCheckBox, CreateIcon(CheckSize, CheckSize,
-            $"<rect width='14' height='14' rx='3' {Fill(accent)}/>"
-            + $"<path d='M4 7.2 6.2 9.4 10.2 4.8' fill='none' {Stroke(context.Get(ThemeRegistry.HudAccentText))}"
-            + " stroke-width='2'/>"));
-        theme.SetIcon("unchecked", LayerCheckBox, CreateIcon(CheckSize, CheckSize,
-            $"<rect x='0.75' y='0.75' width='12.5' height='12.5' rx='2.25' fill='none' {Stroke(label)}"
-            + " stroke-width='1.5'/>"));
     }
 
     private static void SetIconColors(Theme theme, StringName type, string[] names, Color color)
@@ -248,18 +229,6 @@ public static class MapWindowStyle
             $"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}'>{shapes}</svg>");
 
         return ImageTexture.CreateFromImage(image);
-    }
-
-    private static string Fill(Color color)
-    {
-        return string.Create(CultureInfo.InvariantCulture,
-            $"fill='#{color.ToHtml(false)}' fill-opacity='{color.A}'");
-    }
-
-    private static string Stroke(Color color)
-    {
-        return string.Create(CultureInfo.InvariantCulture,
-            $"stroke='#{color.ToHtml(false)}' stroke-opacity='{color.A}'");
     }
 
     private static void BuildAreaLabels(Theme theme, ThemeContext context)

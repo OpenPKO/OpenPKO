@@ -8,7 +8,8 @@ namespace Top.Legacy.Tables.Custom
     /// model + 1 of the five module columns names the .lgo the client
     /// uses for player framework 0-3 - a skinned wearable part for
     /// equipment, an item mesh for held weapons. "0" or blank means the
-    /// item has no model for that framework. The body column lists the
+    /// item has no model for that framework. Column 0 names the model the
+    /// item shows on the ground. The body column lists the
     /// frameworks that may equip the item by the same model + 1 index, and
     /// -1 as its first value means all of them.
     /// </summary>
@@ -16,16 +17,30 @@ namespace Top.Legacy.Tables.Custom
     {
         private const int AnyFramework = -1;
 
+        private const int GroundColumn = 0;
+
         public static bool TryGetModule(ItemInfoRecord item, int model, out string module)
         {
             module = null;
 
-            if (item?.Modules == null || model < 0 || model + 1 >= item.Modules.Length)
+            return model >= 0 && TryGetColumn(item, model + 1, out module);
+        }
+
+        public static bool TryGetGroundModule(ItemInfoRecord item, out string module)
+        {
+            return TryGetColumn(item, GroundColumn, out module);
+        }
+
+        private static bool TryGetColumn(ItemInfoRecord item, int column, out string module)
+        {
+            module = null;
+
+            if (item?.Modules == null || column >= item.Modules.Length)
             {
                 return false;
             }
 
-            var value = item.Modules[model + 1];
+            var value = item.Modules[column];
 
             if (string.IsNullOrEmpty(value) || value == "0")
             {

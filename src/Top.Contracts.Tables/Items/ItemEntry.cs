@@ -6,11 +6,14 @@ namespace Top.Contracts.Tables.Items
 {
     public class ItemEntry : TableEntry
     {
+        private const int QuestItemTypeId = 42;
+
         [JsonProperty("name")] public string Name;
         [JsonProperty("description")] public string Description;
         [JsonProperty("iconPath")] public string IconPath;
         [JsonProperty("typeId")] public int TypeId;
         [JsonProperty("modelPaths")] public Dictionary<int, string> ModelPaths;
+        [JsonProperty("groundModelPath", NullValueHandling = NullValueHandling.Ignore)] public string GroundModelPath;
         [JsonProperty("price")] public int Price;
         [JsonProperty("maxStackSize")] public int MaxStackSize;
         [JsonProperty("canTrade")] public bool CanTrade;
@@ -36,6 +39,8 @@ namespace Top.Contracts.Tables.Items
         [JsonProperty("use")] public ItemUse Use;
         [JsonProperty("effects")] public ItemEffect[] Effects = new ItemEffect[0];
         [JsonProperty("mount", NullValueHandling = NullValueHandling.Ignore)] public ItemMount Mount;
+
+        [JsonIgnore] public bool IsQuestItem => TypeId == QuestItemTypeId;
 
         public string ModelPathFor(int rigId)
         {

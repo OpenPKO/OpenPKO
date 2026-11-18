@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Combat;
+using Top.Client.Features.GroundItems;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Poses;
 using Top.Client.Features.SceneEvents;
@@ -88,7 +89,11 @@ public partial class PlayerController : Node
     [Export] public AreaMarker AreaMarker { get; set; } = null!;
     [Export] public SkillRangeIndicator SkillRangeIndicator { get; set; } = null!;
 
+    [Export] public GroundItemSpawner GroundItems { get; set; } = null!;
+
     public Character? HoveredCharacter { get; private set; }
+
+    public GroundItem? HoveredGroundItem { get; private set; }
 
     public Vector2? AimedGroundPoint { get; private set; }
 
@@ -99,6 +104,9 @@ public partial class PlayerController : Node
 
     [Signal]
     public delegate void SceneEventClickedEventHandler(uint worldId);
+
+    [Signal]
+    public delegate void GroundItemClickedEventHandler(uint worldId);
 
     [Signal]
     public delegate void TargetClickedEventHandler();
@@ -153,6 +161,7 @@ public partial class PlayerController : Node
         _state = MoveInputState.Idle;
         _resumesHeldWalk = false;
         HoveredCharacter = null;
+        HoveredGroundItem = null;
         HighlightedCharacter = null;
         AimedGroundPoint = null;
 
@@ -273,6 +282,24 @@ public partial class PlayerController : Node
 
             PlayerAttack.Stop();
             EmitSignal(SignalName.SceneEventClicked, sceneEvent.Spot.WorldId);
+
+            return;
+        }
+
+        if (GroundItems.Pick(ray, press.Position) is { } groundItem)
+        {
+            if (!groundItem.IsPickable)
+            {
+                ClickGround(groundPoint);
+
+                return;
+            }
+
+            _state = MoveInputState.Idle;
+
+            PlayerAttack.Stop();
+            MoveTargetMarker.Hide();
+            EmitSignal(SignalName.GroundItemClicked, groundItem.WorldId);
 
             return;
         }
@@ -405,6 +432,7 @@ public partial class PlayerController : Node
         var viewport = GetViewport();
 
         HoveredCharacter = null;
+        HoveredGroundItem = null;
         HighlightedCharacter = null;
         AimedGroundPoint = null;
         AreaMarker.Clear();
@@ -455,6 +483,18 @@ public partial class PlayerController : Node
         if (_sceneEventPicker.Pick(ray) is { } sceneEvent)
         {
             _worldCursorService.SetCursor(sceneEvent.Cursor);
+
+            return;
+        }
+
+        if (GroundItems.Pick(ray, viewport.GetMousePosition()) is { } groundItem)
+        {
+            HoveredGroundItem = groundItem;
+
+            if (groundItem.IsPickable)
+            {
+                _worldCursorService.SetCursor(WorldCursor.Pick);
+            }
 
             return;
         }

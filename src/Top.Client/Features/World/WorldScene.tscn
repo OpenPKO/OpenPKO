@@ -18,14 +18,19 @@
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="10_busy"]
 [ext_resource type="PackedScene" path="res://Features/Hud/ZoneLine.tscn" id="11_zone_line"]
 [ext_resource type="PackedScene" path="res://Features/SceneEvents/SceneEventMarker.tscn" id="12_scene_event"]
+[ext_resource type="Script" path="res://Features/GroundItems/GroundItemSpawner.cs" id="18_ground_items"]
+[ext_resource type="PackedScene" path="res://Features/GroundItems/GroundItem.tscn" id="19_ground_item"]
+[ext_resource type="Script" path="res://Features/GroundItems/GroundItemCollector.cs" id="20_ground_item_collector"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "PlayerController", "PlayerAttack", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "GroundItems", "GroundItemCollector", "PlayerController", "PlayerAttack", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
 Camera = NodePath("WorldRoot/FollowCamera")
 Characters = NodePath("WorldRoot/Characters")
 SceneEvents = NodePath("WorldRoot/SceneEvents")
+GroundItems = NodePath("WorldRoot/GroundItems")
+GroundItemCollector = NodePath("GroundItemCollector")
 PlayerController = NodePath("PlayerController")
 PlayerAttack = NodePath("PlayerAttack")
 Nameplates = NodePath("Nameplates")
@@ -51,6 +56,10 @@ StartFov = 32.0
 [node name="Characters" type="Node3D" parent="WorldRoot" unique_id=251340809]
 
 [node name="SceneEvents" type="Node3D" parent="WorldRoot"]
+
+[node name="GroundItems" type="Node3D" parent="WorldRoot"]
+script = ExtResource("18_ground_items")
+ItemScene = ExtResource("19_ground_item")
 
 [node name="MoveTargetMarker" type="Node3D" parent="WorldRoot"]
 visible = false
@@ -78,7 +87,7 @@ script = ExtResource("16_area")
 
 [node name="SkillRangeIndicator" parent="WorldRoot" instance=ExtResource("17_skill_range_indicator")]
 
-[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign", "SkillRangeIndicator", "AreaMarker")]
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign", "SkillRangeIndicator", "AreaMarker", "GroundItems")]
 script = ExtResource("5_player")
 MoveTargetMarker = NodePath("../WorldRoot/MoveTargetMarker")
 ClickRing = NodePath("../WorldRoot/ClickRing")
@@ -86,6 +95,15 @@ PlayerAttack = NodePath("../PlayerAttack")
 AttackSign = NodePath("../WorldRoot/AttackSign")
 SkillRangeIndicator = NodePath("../WorldRoot/SkillRangeIndicator")
 AreaMarker = NodePath("../WorldRoot/AreaMarker")
+GroundItems = NodePath("../WorldRoot/GroundItems")
+
+[node name="GroundItemCollector" type="Node" parent="." node_paths=PackedStringArray("Spawner", "AutoPickTimer")]
+script = ExtResource("20_ground_item_collector")
+Spawner = NodePath("../WorldRoot/GroundItems")
+AutoPickTimer = NodePath("AutoPickTimer")
+
+[node name="AutoPickTimer" type="Timer" parent="GroundItemCollector"]
+wait_time = 10.0
 
 [node name="PlayerAttack" type="Node" parent="."]
 script = ExtResource("14_attack")

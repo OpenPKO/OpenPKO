@@ -31,8 +31,6 @@ public class ItemTooltipMapper(
 
     private const int LastRankedType = 27;
 
-    private const int QuestItemType = 42;
-
     private const int WingType = 44;
 
     private const int GemType = 49;
@@ -233,7 +231,7 @@ public class ItemTooltipMapper(
         return new ItemDescription(
             Name: isApparel ? item.Name : NameOf(item, instance, forge),
             Rarity: RarityOf(item, instance),
-            IsQuestItem: item.TypeId == QuestItemType,
+            IsQuestItem: item.IsQuestItem,
             GemColor: GemColorOf(item),
             Level: level,
             ApparelSlotLine: apparelSlotLine,

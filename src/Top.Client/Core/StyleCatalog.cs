@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
+using Top.Client.Features.GroundItems;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -81,6 +82,7 @@ public static class StyleCatalog
         CharacterSelectStyle.Build,
         StandNameplateStyle.Build,
         NameplateStyle.Build,
+        GroundItemStyle.Build,
         InventoryWindowStyle.Build,
         NpcShopWindowStyle.Build,
         NpcShopTradeBoxStyle.Build,
