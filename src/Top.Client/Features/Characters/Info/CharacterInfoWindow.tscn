@@ -1,0 +1,460 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Characters/Info/CharacterInfoWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="3_section_header"]
+[ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="4_tooltip"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip_group"]
+
+[node name="CharacterInfoWindow" node_paths=PackedStringArray("CloseButton", "NameValue", "JobValue", "GuildValue", "LevelValue", "ExperienceValue", "HealthValue", "ManaValue", "RebirthLevelValue", "RebirthExperienceValue", "SkillPointsValue", "StatPointsValue", "FameValue", "BaseStats", "AttackStats", "DefenseStats", "VitalityStats", "LineTooltip", "StatTooltip") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(320, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+NameValue = NodePath("Layout/Body/Content/Lines/NameLine/Name/Value")
+JobValue = NodePath("Layout/Body/Content/Lines/JobLine/Job/Value")
+GuildValue = NodePath("Layout/Body/Content/Lines/GuildLine/Guild/Value")
+LevelValue = NodePath("Layout/Body/Content/Lines/LevelLine/Level/Value")
+ExperienceValue = NodePath("Layout/Body/Content/Lines/LevelLine/Experience/Value")
+HealthValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Health/Value")
+ManaValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Mana/Value")
+RebirthLevelValue = NodePath("Layout/Body/Content/Lines/RebirthLine/RebirthLevel/Value")
+RebirthExperienceValue = NodePath("Layout/Body/Content/Lines/RebirthLine/RebirthExperience/Value")
+SkillPointsValue = NodePath("Layout/Body/Content/Lines/PointsLine/SkillPoints/Value")
+StatPointsValue = NodePath("Layout/Body/Content/Lines/PointsLine/StatPoints/Value")
+FameValue = NodePath("Layout/Body/Content/Lines/FameLine/Fame/Value")
+BaseStats = NodePath("Layout/Body/Content/BaseStats")
+AttackStats = NodePath("Layout/Body/Content/AttackStats")
+DefenseStats = NodePath("Layout/Body/Content/DefenseStats")
+VitalityStats = NodePath("Layout/Body/Content/VitalityStats")
+LineTooltip = NodePath("LineTooltip")
+StatTooltip = NodePath("StatTooltip")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Character"
+metadata/text_key = "character-info.title"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Content" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Lines" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="NameLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Name" type="HBoxContainer" parent="Layout/Body/Content/Lines/NameLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/NameLine/Name"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Name"
+metadata/text_key = "character-info.name"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/NameLine/Name"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"NameCharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="JobLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Job" type="HBoxContainer" parent="Layout/Body/Content/Lines/JobLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/JobLine/Job"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Job"
+metadata/text_key = "character-info.job"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/JobLine/Job"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="GuildLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Guild" type="HBoxContainer" parent="Layout/Body/Content/Lines/GuildLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/GuildLine/Guild"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Guild"
+metadata/text_key = "character-info.guild"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/GuildLine/Guild"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="LevelLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Level" type="HBoxContainer" parent="Layout/Body/Content/Lines/LevelLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/LevelLine/Level"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Level"
+metadata/text_key = "character-info.level"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/LevelLine/Level"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Experience" type="HBoxContainer" parent="Layout/Body/Content/Lines/LevelLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/LevelLine/Experience"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "EXP"
+metadata/text_key = "character-info.experience"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/LevelLine/Experience"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ExperienceCharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="VitalsLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Health" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Health"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "HP"
+metadata/text_key = "character-info.health"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Health"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HealthCharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Mana" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Mana"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "SP"
+metadata/text_key = "character-info.mana"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Mana"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ManaCharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="RebirthLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="RebirthLevel" type="HBoxContainer" parent="Layout/Body/Content/Lines/RebirthLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/RebirthLine/RebirthLevel"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Rebirth"
+metadata/text_key = "character-info.rebirth-level"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/RebirthLine/RebirthLevel"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="RebirthExperience" type="HBoxContainer" parent="Layout/Body/Content/Lines/RebirthLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/RebirthLine/RebirthExperience"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Rebirth EXP"
+metadata/text_key = "character-info.rebirth-experience"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/RebirthLine/RebirthExperience"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="PointsLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="SkillPoints" type="HBoxContainer" parent="Layout/Body/Content/Lines/PointsLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/PointsLine/SkillPoints"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Skill points"
+metadata/text_key = "character-info.skill-points"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/PointsLine/SkillPoints"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="StatPoints" type="HBoxContainer" parent="Layout/Body/Content/Lines/PointsLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/PointsLine/StatPoints"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Stat points"
+metadata/text_key = "character-info.stat-points"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/PointsLine/StatPoints"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="FameLine" type="HBoxContainer" parent="Layout/Body/Content/Lines"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Fame" type="HBoxContainer" parent="Layout/Body/Content/Lines/FameLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/FameLine/Fame"]
+layout_mode = 2
+theme_type_variation = &"CharacterInfoLineKey"
+text = "Fame"
+metadata/text_key = "character-info.fame"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/FameLine/Fame"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CharacterInfoLineValue"
+text = "0"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Spacer" type="Control" parent="Layout/Body/Content/Lines/FameLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="StatsHeader" type="HBoxContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" parent="Layout/Body/Content/StatsHeader" instance=ExtResource("3_section_header")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = "Stats"
+metadata/text_key = "character-info.section.stats"
+
+[node name="Divider" type="Panel" parent="Layout/Body/Content/StatsHeader"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="BaseStats" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="AttackHeader" type="HBoxContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" parent="Layout/Body/Content/AttackHeader" instance=ExtResource("3_section_header")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = "Attack"
+metadata/text_key = "character-info.section.attack"
+
+[node name="Divider" type="Panel" parent="Layout/Body/Content/AttackHeader"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="AttackStats" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="DefenseHeader" type="HBoxContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" parent="Layout/Body/Content/DefenseHeader" instance=ExtResource("3_section_header")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = "Defense"
+metadata/text_key = "character-info.section.defense"
+
+[node name="Divider" type="Panel" parent="Layout/Body/Content/DefenseHeader"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="DefenseStats" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="VitalityHeader" type="HBoxContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" parent="Layout/Body/Content/VitalityHeader" instance=ExtResource("3_section_header")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = "Vitality"
+metadata/text_key = "character-info.section.vitality"
+
+[node name="Divider" type="Panel" parent="Layout/Body/Content/VitalityHeader"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="VitalityStats" type="VBoxContainer" parent="Layout/Body/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="LineTooltip" parent="." instance=ExtResource("4_tooltip")]
+
+[node name="StatTooltip" parent="." instance=ExtResource("5_item_tooltip_group")]
+layout_mode = 2

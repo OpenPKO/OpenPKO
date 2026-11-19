@@ -208,7 +208,7 @@ the kill had state TARGET_DIE, stop state 1 and tarType 0. No attack start in th
 **Gaps:**
 
 - angle, stopState and execTime are read and dropped.
-- Attacker attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
+- Attacker attributes other than the ids that `ChangedAttributesMapper` maps (see [attributes.md](attributes.md#our-handling)) are dropped.
 - The swing of the main character starts on the click, not on SKILL_SRC.
 - A cast with no target character (tarType 2) plays the swing but no cast effect and no hit effect.
 
@@ -254,7 +254,7 @@ through `g_CTimeSkillMgr`.
   IsCritical, IsMissed, KnockBackPosition)`. `FightId` comes from the packet. `Target` and `Source` are
   `HitResult(IsDead, Attributes, SkillStates)`; `Source` is `null` when the packet has no source block (a skill on
   itself). `IsDead` is the `enumFSTATE_DIE` bit (`0x0100`, `FightResult.DeadState`) of that side's fight state. The
-  knock-back position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same 11
+  knock-back position is in metres (`MapPointMapper`). The attributes go through `ChangedAttributesMapper`, the same
   ids as AttributeSync. The skill states of the target block go to `CharacterSkillState(Id, Level)` with no time.
   `Target.SkillStates` is `null` when the packet has no target state block. `Source.SkillStates` is always `null`:
   the source state block is read and dropped, as the original. Every SKILL_TAR makes an event, also a miss with no
@@ -324,7 +324,7 @@ through `g_CTimeSkillMgr`.
 - The player's own SP change after a cast also comes in AttributeSync ATTACK (`FightAble.cpp:459`).
 - The source skill states are read and dropped, as the original. The times of the target states are dropped.
 - The attribute sync type of the target block (always 3, ATTACK) is read and dropped.
-- Target attributes other than the 11 ids of `ChangedAttributesMapper` are dropped.
+- Target attributes other than the ids that `ChangedAttributesMapper` maps (see [attributes.md](attributes.md#our-handling)) are dropped.
 - `SkillFire` (the skill target pair `lTarInfo1`, `lTarInfo2` and the execution time) is read and dropped, except the
   fight id, the source id, the source position and the skill id.
 - Damage numbers, crit text, miss text, hit effects, knock-back motion and the death effect (`sDieEff`), the fly-off arc

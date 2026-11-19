@@ -112,7 +112,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const byte AlreadyActing = 1;
         private const byte TaskSync = 4;
         private const ushort UnreadMissionList = 823;
-        private const byte BaseMoveSpeed = 69;
+        private const byte TitleAttribute = 3;
         private const uint PinnedWorldId = 11;
         private const byte KitbagInit = 0;
         private const byte SkillBagModify = 2;
@@ -2724,6 +2724,30 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0x00, 0x57, 0x01 }));
         }
 
+        [TestCase(CharacterStat.Strength, 0x19)]
+        [TestCase(CharacterStat.Accuracy, 0x1A)]
+        [TestCase(CharacterStat.Agility, 0x1B)]
+        [TestCase(CharacterStat.Constitution, 0x1C)]
+        [TestCase(CharacterStat.Spirit, 0x1D)]
+        public void A_spent_stat_point_is_sent_as_an_attribute_reassign_of_one_point_to_the_stat(CharacterStat stat,
+            byte attributeId)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SpendStatPointCommand(stat));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.AttributeReassign));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0x01, 0x00, attributeId, 0x00, 0x00, 0x00, 0x01 }));
+        }
+
+        [TestCase(CharacterStat.Hp)]
+        [TestCase(CharacterStat.MinAttack)]
+        public void A_stat_point_spent_on_a_stat_that_is_not_a_base_stat_is_refused(CharacterStat stat)
+        {
+            Assert.That(() => new SpendStatPointCommand(stat), Throws.TypeOf<ArgumentOutOfRangeException>());
+        }
+
         [Test]
         public void A_hotbar_slot_is_sent_as_a_begin_action_shortcut_with_the_slot_index_the_type_and_the_grid_id()
         {
@@ -2784,6 +2808,93 @@ namespace Top.Client.LegacyBridge.Tests
 
             Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
                 Is.EqualTo(new ChangedAttributes { SkillPoints = 7, LifeSkillPoints = 3 }));
+        }
+
+        [Test]
+        public void An_attribute_sync_reports_the_stat_points_the_fame_and_the_rebirth()
+        {
+            Subscribe<CharacterAttributesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAttributeSync(TaskSync, new CharacterAttribute(CharacterAttribute.StatPoints, 4),
+                new CharacterAttribute(CharacterAttribute.Fame, 128),
+                new CharacterAttribute(CharacterAttribute.RebirthLevel, 2),
+                new CharacterAttribute(CharacterAttribute.RebirthExperience, 3_000_000_000));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+                Is.EqualTo(new ChangedAttributes
+                {
+                    StatPoints = 4, Fame = 128, RebirthLevel = 2, RebirthExperience = 3_000_000_000,
+                }));
+        }
+
+        [Test]
+        public void An_attribute_sync_reports_the_stats_and_the_base_stats()
+        {
+            Subscribe<CharacterAttributesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAttributeSync(TaskSync, new CharacterAttribute(25, 60), new CharacterAttribute(27, 17),
+                new CharacterAttribute(42, 900), new CharacterAttribute(46, 9), new CharacterAttribute(50, 48),
+                new CharacterAttribute(52, 22), new CharacterAttribute(71, 4), new CharacterAttribute(72, 300));
+
+            _connection.Drain();
+
+            var attributes = TakeSingle<CharacterAttributesChangedEvent>().Attributes;
+            Assert.That(attributes.Stats, Is.EquivalentTo(new Dictionary<CharacterStat, int>
+            {
+                [CharacterStat.Strength] = 60, [CharacterStat.Agility] = 17, [CharacterStat.AttackSpeed] = 900,
+                [CharacterStat.PhysicalResist] = 9,
+            }));
+            Assert.That(attributes.BaseStats, Is.EquivalentTo(new Dictionary<CharacterStat, int>
+            {
+                [CharacterStat.Strength] = 48, [CharacterStat.Agility] = 22, [CharacterStat.PhysicalResist] = 4,
+            }));
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_stats_of_the_character()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            var attributes = new[]
+            {
+                new CharacterAttribute(CharacterAttribute.StatPoints, 3),
+                new CharacterAttribute(CharacterAttribute.Fame, 50),
+                new CharacterAttribute(CharacterAttribute.RebirthLevel, 1),
+                new CharacterAttribute(CharacterAttribute.RebirthExperience, 77),
+                new CharacterAttribute(33, 198),
+                new CharacterAttribute(58, 142),
+            };
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(attributes: attributes).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.StatPoints, Is.EqualTo(3));
+            Assert.That(character.Fame, Is.EqualTo(50));
+            Assert.That(character.RebirthLevel, Is.EqualTo(1));
+            Assert.That(character.RebirthExperience, Is.EqualTo(77));
+            Assert.That(character.Stats,
+                Is.EquivalentTo(new Dictionary<CharacterStat, int> { [CharacterStat.MinAttack] = 198 }));
+            Assert.That(character.BaseStats,
+                Is.EquivalentTo(new Dictionary<CharacterStat, int> { [CharacterStat.MinAttack] = 142 }));
+        }
+
+        [Test]
+        public void An_appear_packet_with_no_stats_reports_empty_stats()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee, Pack(packet =>
+                BuildCrabBeginSee(attributes: [new CharacterAttribute(CharacterAttribute.Level, 3)]).Write(packet)));
+
+            _connection.Drain();
+
+            var character = TakeSingle<CharacterAppearedEvent>().Character;
+            Assert.That(character.Stats, Is.Empty);
+            Assert.That(character.BaseStats, Is.Empty);
         }
 
         [Test]
@@ -3495,7 +3606,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             var changed = TakeSingle<CharacterAttributesChangedEvent>();
             Assert.That(changed.Reason, Is.EqualTo(AttributeChangeReason.Quest), "a GM experience grant");
-            Assert.That(changed.Attributes, Is.EqualTo(new ChangedAttributes
+            Assert.That(changed.Attributes with { Stats = null, BaseStats = null }, Is.EqualTo(new ChangedAttributes
             {
                 Level = 80,
                 Health = 2115,
@@ -3506,7 +3617,14 @@ namespace Top.Client.LegacyBridge.Tests
                 LevelThreshold = 3_924_326_032,
                 NextLevelThreshold = 4_176_709_541,
                 SkillPoints = 113,
+                StatPoints = 250,
             }), "the server sends the thresholds of levels 99 and 100 with the level held at 80");
+            Assert.That(changed.Attributes.Stats, Is.EquivalentTo(new Dictionary<CharacterStat, int>
+            {
+                [CharacterStat.Hp] = 2115, [CharacterStat.Sp] = 260, [CharacterStat.HitRate] = 168,
+                [CharacterStat.DodgeRate] = 168, [CharacterStat.HpRecovery] = 25,
+            }));
+            Assert.That(changed.Attributes.BaseStats, Is.EquivalentTo(changed.Attributes.Stats));
         }
 
         [Test]
@@ -3518,8 +3636,14 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+            var attributes = TakeSingle<CharacterAttributesChangedEvent>().Attributes;
+            Assert.That(attributes with { Stats = null, BaseStats = null },
                 Is.EqualTo(new ChangedAttributes { Job = 1, MaxHealth = 140 }));
+            Assert.That(attributes.Stats, Is.EquivalentTo(new Dictionary<CharacterStat, int>
+            {
+                [CharacterStat.Hp] = 140, [CharacterStat.Defense] = 5, [CharacterStat.HpRecovery] = 3,
+            }));
+            Assert.That(attributes.BaseStats, Is.EquivalentTo(attributes.Stats));
         }
 
         [Test]
@@ -3531,8 +3655,12 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+            var attributes = TakeSingle<CharacterAttributesChangedEvent>().Attributes;
+            Assert.That(attributes with { Stats = null, BaseStats = null },
                 Is.EqualTo(new ChangedAttributes { MoveSpeed = 6f }), "600 cm/s in the packet");
+            Assert.That(attributes.Stats,
+                Is.EquivalentTo(new Dictionary<CharacterStat, int> { [CharacterStat.MoveSpeed] = 600 }));
+            Assert.That(attributes.BaseStats, Is.EquivalentTo(attributes.Stats));
         }
 
         [Test]
@@ -3544,7 +3672,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             _connection.Drain();
 
-            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes,
+            Assert.That(TakeSingle<CharacterAttributesChangedEvent>().Attributes with { Stats = null },
                 Is.EqualTo(new ChangedAttributes { AttackTime = TimeSpan.FromMilliseconds(1250) }),
                 "1250 ms in the packet");
         }
@@ -3577,7 +3705,7 @@ namespace Top.Client.LegacyBridge.Tests
         {
             Subscribe<CharacterAttributesChangedEvent>();
             _connection.Connect(Host, Port, true);
-            ReceiveAttributeSync(TaskSync, new CharacterAttribute(BaseMoveSpeed, 600));
+            ReceiveAttributeSync(TaskSync, new CharacterAttribute(TitleAttribute, 600));
 
             _connection.Drain();
 

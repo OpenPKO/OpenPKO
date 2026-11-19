@@ -92,6 +92,8 @@ public partial class WorldScene : Node
 
     private static readonly StringName SkillWindowAction = "skill_window";
 
+    private static readonly StringName CharacterInfoAction = "character_info";
+
     private static readonly StringName RestAction = "rest";
 
     private static readonly StringName PickUpAllAction = "pick_up_all";
@@ -394,6 +396,7 @@ public partial class WorldScene : Node
         Hud.BagItemDeleteRequested += DeleteBagItem;
         Hud.BagItemThrowRequested += ThrowBagItem;
         Hud.SkillUpgradeRequested += skillId => _connection.Send(new UpgradeSkillCommand(skillId));
+        Hud.StatPointSpendRequested += stat => _connection.Send(new SpendStatPointCommand(stat));
         Hud.LootFilterChanged += ChangeLootFilter;
         Hud.SkillUseRequested += UseSkill;
         Hud.NpcDialogCloseRequested += CloseNpcDialog;
@@ -511,6 +514,12 @@ public partial class WorldScene : Node
             GetViewport().SetInputAsHandled();
 
             Hud.ToggleSkillWindow();
+        }
+        else if (inputEvent.IsActionPressed(CharacterInfoAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            Hud.ToggleCharacterInfoWindow();
         }
         else if (inputEvent.IsActionPressed(RestAction) && !GameMenu.IsOpen)
         {
@@ -3022,6 +3031,10 @@ public partial class WorldScene : Node
         else if (Hud.IsSkillWindowOpen)
         {
             Hud.CloseSkillWindow();
+        }
+        else if (Hud.IsCharacterInfoOpen)
+        {
+            Hud.CloseCharacterInfoWindow();
         }
         else if (Hud.IsInventoryOpen)
         {

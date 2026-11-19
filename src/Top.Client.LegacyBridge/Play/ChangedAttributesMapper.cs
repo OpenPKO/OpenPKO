@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Top.Client.Messages.Play.Data;
+using Top.Contracts;
 using Top.Legacy.Protocol.Messages.Characters;
 
 namespace Top.Client.LegacyBridge.Play
 {
     public static class ChangedAttributesMapper
     {
+        private static readonly int StatCount = Enum.GetValues<CharacterStat>().Length;
+
         public static ChangedAttributes ToChangedAttributes(IReadOnlyList<CharacterAttribute> attributes)
         {
             if (attributes == null)
@@ -15,9 +18,20 @@ namespace Top.Client.LegacyBridge.Play
             }
 
             var changed = new ChangedAttributes();
+            Dictionary<CharacterStat, int>? stats = null;
+            Dictionary<CharacterStat, int>? baseStats = null;
 
             foreach (var attribute in attributes)
             {
+                if (ToStat(attribute.Id, CharacterAttribute.Strength) is { } stat)
+                {
+                    (stats ??= [])[stat] = (int)attribute.Value;
+                }
+                else if (ToStat(attribute.Id, CharacterAttribute.BaseStrength) is { } baseStat)
+                {
+                    (baseStats ??= [])[baseStat] = (int)attribute.Value;
+                }
+
                 changed = attribute.Id switch
                 {
                     CharacterAttribute.Level => changed with { Level = (int)attribute.Value },
@@ -26,6 +40,10 @@ namespace Top.Client.LegacyBridge.Play
                     CharacterAttribute.Mana => changed with { Mana = (int)attribute.Value },
                     CharacterAttribute.MaxMana => changed with { MaxMana = (int)attribute.Value },
                     CharacterAttribute.Job => changed with { Job = (int)attribute.Value },
+                    CharacterAttribute.Fame => changed with { Fame = (int)attribute.Value },
+                    CharacterAttribute.StatPoints => changed with { StatPoints = (int)attribute.Value },
+                    CharacterAttribute.RebirthLevel => changed with { RebirthLevel = (int)attribute.Value },
+                    CharacterAttribute.RebirthExperience => changed with { RebirthExperience = attribute.Value },
                     CharacterAttribute.Experience => changed with { Experience = attribute.Value },
                     CharacterAttribute.LevelThreshold => changed with { LevelThreshold = attribute.Value },
                     CharacterAttribute.NextLevelThreshold => changed with { NextLevelThreshold = attribute.Value },
@@ -45,7 +63,14 @@ namespace Top.Client.LegacyBridge.Play
                 };
             }
 
-            return changed;
+            return changed with { Stats = stats, BaseStats = baseStats };
+        }
+
+        private static CharacterStat? ToStat(byte attributeId, byte firstId)
+        {
+            var index = attributeId - firstId;
+
+            return index >= 0 && index < StatCount ? (CharacterStat)index : null;
         }
     }
 }

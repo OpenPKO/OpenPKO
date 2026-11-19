@@ -129,6 +129,7 @@ public class StepExecutor : IDisposable
         registry.Add<PickUpAllStep>();
         registry.Add<FightStep>();
         registry.Add<UpgradeSkillStep>();
+        registry.Add<SpendStatPointStep>();
         registry.Add<WaitStateStep>();
         registry.Add<StopStateStep>();
         registry.Add<SetHotbarSlotStep>();

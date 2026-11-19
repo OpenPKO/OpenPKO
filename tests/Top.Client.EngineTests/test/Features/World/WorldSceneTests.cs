@@ -144,6 +144,8 @@ public class WorldSceneTests
 
     private const string SkillWindowAction = "skill_window";
 
+    private const string CharacterInfoAction = "character_info";
+
     private const int TempestBladeSkillId = 240;
 
     private const int WillOfSteelSkillId = 63;
@@ -4027,6 +4029,55 @@ public class WorldSceneTests
         world.GetViewport().PushInput(new InputEventAction { Action = SkillWindowAction, Pressed = true });
 
         AssertThat(world.Hud.IsSkillWindowOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_character_info_key_opens_the_character_info_window_that_shows_each_attribute_sync_and_closes_with_all_windows()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId));
+
+        world.GetViewport().PushInput(new InputEventAction { Action = CharacterInfoAction, Pressed = true });
+
+        AssertThat(world.Hud.IsCharacterInfoOpen).IsTrue();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.PointReassign,
+            new ChangedAttributes
+            {
+                StatPoints = 4,
+                Stats = new Dictionary<CharacterStat, int> { [CharacterStat.Strength] = 12 },
+                BaseStats = new Dictionary<CharacterStat, int> { [CharacterStat.Strength] = 10 },
+            }));
+
+        AssertThat(world.Hud.CharacterInfoWindow.StatPointsValue.Text).IsEqual("4");
+        AssertThat(((Label)world.Hud.CharacterInfoWindow.BaseStats.GetChild(0).GetChild(2)).Text).IsEqual("+2");
+
+        world.GetViewport().PushInput(new InputEventAction { Action = CharacterInfoAction, Pressed = true });
+
+        AssertThat(world.Hud.IsCharacterInfoOpen).IsFalse();
+
+        world.GetViewport().PushInput(new InputEventAction { Action = CharacterInfoAction, Pressed = true });
+        world.Hud.CloseWindows();
+
+        AssertThat(world.Hud.IsCharacterInfoOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_spend_point_button_of_a_base_stat_sends_one_point_to_that_stat()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId));
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.PointReassign,
+            new ChangedAttributes { StatPoints = 1 }));
+        world.GetViewport().PushInput(new InputEventAction { Action = CharacterInfoAction, Pressed = true });
+
+        var agilityButton = world.Hud.CharacterInfoWindow.BaseStats.GetChild(1).GetChild(4).GetChild<Button>(0);
+
+        AssertThat(agilityButton.Visible).IsTrue();
+
+        agilityButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<SpendStatPointCommand>().Select(command => command.Stat))
+            .ContainsExactly(CharacterStat.Agility);
     }
 
     [TestCase]

@@ -11,16 +11,22 @@ namespace Top.Legacy.Protocol.Messages.Characters
         public const byte Health = 1;
         public const byte Mana = 2;
         public const byte Job = 4;
+        public const byte Fame = 5;
+        public const byte StatPoints = 6;
         public const byte SkillPoints = 7;
         public const byte Gold = 8;
+        public const byte RebirthLevel = 11;
         public const byte LifeSkillPoints = 13;
         public const byte Experience = 15;
         public const byte NextLevelThreshold = 16;
         public const byte LevelThreshold = 17;
+        public const byte RebirthExperience = 19;
+        public const byte Strength = 25;
         public const byte MaxHealth = 31;
         public const byte MaxMana = 32;
         public const byte AttackSpeed = 42;
         public const byte MoveSpeed = 44;
+        public const byte BaseStrength = 50;
 
         private const byte LastExperienceId = 24;
 

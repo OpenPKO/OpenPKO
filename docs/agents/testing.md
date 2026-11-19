@@ -125,7 +125,7 @@ actors and events, party actions, chat and GM commands, item use, attacks on mon
 or party fight ask to a player in sight (`fight duel|party <name>`), skill
 casts on a monster, a resource, a building, on self or on a ground point
 (`cast <skill id> <character name | self | x,y>`), gathers from a resource (`gather <resource name>`), ground item
-picks (`pick-up <item name>`, `pick-up-all`), skill upgrades
+picks (`pick-up <item name>`, `pick-up-all`), skill upgrades and stat point spends (`spend-stat-point <stat>`).
 
 ```sh
 dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>

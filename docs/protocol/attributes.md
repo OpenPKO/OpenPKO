@@ -1,4 +1,4 @@
-# AttributeSync (509)
+# AttributeSync (509) and AttributeReassign (8)
 
 `CMD_MC_SYNATTR` = `CMD_MC_BASE + 9` (`NetCommand.h:301`). Server to client. Our constant is `Opcode.AttributeSync`
 (`src/Top.Legacy.Protocol/Packets/Opcode.cs:41`).
@@ -6,7 +6,7 @@
 See [README.md](README.md) for the file path conventions.
 
 The server sends this packet from 72 live call sites. It carries a sync type and the attributes that changed. Our
-client maps 14 of the 74 attribute ids and ignores the sync type.
+client maps 58 of the 74 attribute ids and ignores the sync type.
 
 ## Payload
 
@@ -170,7 +170,7 @@ The original client reads the block at `PacketCmd_SC.cpp:245, 276` (`SC_EnterMap
 attributes. If no mapped id changed, it returns `null` and no event goes out (`:25`). Otherwise it publishes
 `CharacterAttributesChangedEvent(WorldId, Reason, Attributes)`.
 
-**Mapped ids** (`ChangedAttributesMapper.cs:52-66`, constants in `CharacterAttribute.cs:10-19`):
+**Mapped ids** (`ChangedAttributesMapper.cs`, constants in `CharacterAttribute.cs`):
 
 | Id | Field | Conversion |
 |---|---|---|
@@ -178,16 +178,25 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | 1 HP | `Health` | int |
 | 2 SP | `Mana` | int |
 | 4 JOB | `Job` | int |
+| 5 FAME | `Fame` | int |
+| 6 AP | `StatPoints` | int. The points to add to the base stats |
 | 7 TP | `SkillPoints` | int. The skill points of fight and sail skills |
 | 8 GD | `Gold` | long |
+| 11 SAILLV | `RebirthLevel` | int. The client of this build shows it as the rebirth level (`preperty.clu:72-76`) |
 | 13 LIFETP | `LifeSkillPoints` | int. The skill points of life skills |
 | 15 CEXP | `Experience` | long (uint on the wire) |
 | 16 NLEXP | `NextLevelThreshold` | long |
 | 17 CLEXP | `LevelThreshold` | long |
+| 19 CSAILEXP | `RebirthExperience` | long (uint on the wire). Shown as the rebirth EXP (`preperty.clu:78-82`) |
+| 25-46 STR … PDEF | `Stats[CharacterStat]` | int, id - 25 is the `CharacterStat` value. The final value with equipment and states |
+| 50-71 BSTR … BPDEF | `BaseStats[CharacterStat]` | int, id - 50 is the `CharacterStat` value. The value with no equipment and no states |
 | 31 MXHP | `MaxHealth` | int |
 | 32 MXSP | `MaxMana` | int |
 | 42 ASPD | `AttackTime` | `TimeSpan` from milliseconds (the time of one attack) |
 | 44 MSPD | `MoveSpeed` | `MoveSpeedMapper.ToMoveSpeed` (÷100, cm/s to m/s) |
+
+Ids 31, 32, 42 and 44 also go into `Stats`. `Stats` and `BaseStats` hold only the ids of the packet, so
+`Character.ChangeAttributes` merges them into the old values.
 
 **Subscriber.** `WorldScene.ChangeAttributes` (`WorldScene.cs:89, 300-328`):
 
@@ -196,7 +205,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    merges the fields that are not null into `State`. `Nameplate.ChangeCharacter` (`Nameplate.cs:58-84`) updates the
    name text (monster `Lv` or `???`) and the HP label, bar and color.
 3. For the own character: `Hud.ShowPlayer`, then `PlayerFrame.ShowCharacter` (`PlayerFrame.cs:51-95`) shows level, job
-   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs.
+   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs. `CharacterInfoWindow.SetPlayer`
+   shows the new values when the character info window is open.
 4. If `MoveSpeed` is present: `PredictedMotion.ChangeSpeed` (`PredictedMotion.cs:108`) for the own character,
    `CharacterMotion.ChangeSpeed` (`CharacterMotion.cs:117`) for others.
 5. If the type is not `Initial` and the character is alive with HP ≤ 0, `WorldScene.KillCharacter` makes it die. For
@@ -223,14 +233,11 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 ## Gaps
 
 1. **Ignored ids.** The server sends these and the decoder drops them:
-   - 3 TITLE, 5 FAME, 6 AP, 9 SPRI, 10 CHATYPE, 11 SAILLV, 12 LIFELV, 14 BOAT_BERTH
-   - 18-24 sail and life EXP
-   - 25-30 STR…LUK, 33 MNATK, 34 MXATK, 35 DEF, 36 HIT, 37 FLEE, 38 MF, 39 CRT, 40 HREC, 41 SREC, 43 ADIS,
-     45 COL, 46 PDEF, 47-49 ship values
-   - 50-73 base values
+   - 3 TITLE, 9 SPRI, 10 CHATYPE, 12 LIFELV, 14 BOAT_BERTH
+   - 18, 20-24 sail and life EXP other than CSAILEXP
+   - 47-49 ship values, 72-73 ship base values
 
-   Credit and FAME syncs, and AP after level up or reassign make no event. The
-   TODO at `ChangedAttributesMapper.cs:67` records this.
+   The TODO in `ChangedAttributesMapper.cs` records this.
 2. **ASPD (42) is read but used only for the main character.** `PlayerAttack` plays the swing of the main character in
    `CharacterState.AttackTime`. BeginSee sends it for every monster, and the swing of other characters uses the skill
    time of SKILL_SRC.
@@ -250,3 +257,48 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
    `CharacterHitEvent` (see [actions.md](actions.md#skill_tar-4)).
 10. **Server behaviour to know** (not our defects): `RectifyAttr` does not send an SP-only clamp
     (`FightAble.cpp:472-492`). The guild disband sync sends nothing (`GameAppNet.cpp:1531`).
+
+## AttributeReassign (8)
+
+`CMD_CM_SYNATTR` = `CMD_CM_BASE + 8` (`NetCommand.h:78`). Client to server.
+
+**Type:** C→S game. Writer: `AttributeReassignRequest` (`src/Top.Legacy.Protocol/Messages/Play/AttributeReassignRequest.cs`).
+Encoder: `SpendStatPointEncoder` (`src/Top.Client.LegacyBridge/Play/SpendStatPointEncoder.cs`), from
+`SpendStatPointCommand(Stat)`. Our constant is `Opcode.AttributeReassign`.
+
+**Payload.** Original client: `CProCirculate::SynBaseAttribute` (`ProCirculateCS.cpp:527-561`), from the "+" buttons
+of the character window (`CStateMgr::MainMouseDown`, `UIStateForm.cpp:372-427`). Each click sends one stat with the
+value 1. The original client sends at once, with no confirm, no local change and no lock. It sends nothing when AP is
+0 or less. The LUK button is commented out.
+
+| Field | Type | Notes |
+|---|---|---|
+| count | u8 | The number of pairs. Our encoder writes 1 |
+| id, value (repeated) | i16, i32 | The attribute id from 25 STR to 30 LUK, and the points to add. Our encoder writes the `CharacterStat` value + 25 and 1 |
+
+**Server** (`CharacterPrl.cpp:674-677`, `CCharacter::Cmd_ReassignAttr`, `CharacterCmd.cpp:2016-2075`). No answer packet.
+
+| Situation | Server reaction |
+|---|---|
+| count is 0 or less, or more than 6 | System notice "Redistribute attribute quantity error " (`CharacterCmd.cpp:2022-2027`) |
+| An id outside STR to LUK | The pair is skipped, its value is not read (`:2045-2046`) |
+| A value below 0 | System notice "wrong attribute assignment scheme" (`:2049-2053`, `:2059-2063`) |
+| A value above the room to the maximum of the base stat | The value is cut to that room (`:2054-2055`) |
+| The sum of the values is more than AP | System notice "wrong attribute assignment scheme" (`:2059-2063`) |
+| Valid | AP goes down by the sum, each base stat goes up, `AttrRecheck` runs, then `SyncBoatAttr(REASSIGN)` and `SynAttr(REASSIGN)` (`:2065-2074`): an [AttributeSync](#attributesync-509-and-attributereassign-8) to view with AP, the base stats, the final stats and the derived stats |
+
+- The loop reads `count + 1` pairs (`for (char i = 0; i <= chAttrNum; i++)`, `:2042`). `RPacket::ReadShort` and
+  `ReadLong` return 0 past the end of the packet (`Libraries/Server/sdk/src/Packet.cpp:462-485`). The extra pair has id
+  0, outside STR to LUK, and the loop skips it. A packet with one pair more than the count would add that pair too.
+
+**Client.** The "+" of each base stat row of the character info window (`CharacterInfoWindow.AddSpendPointButton`) emits
+`StatPointSpendRequested`. `HudScreen` passes it on, and `WorldScene` sends `SpendStatPointCommand`. The buttons show
+only while `StatPoints` is more than 0, and keep their space at 0. The window changes only at the next AttributeSync.
+The `spend-stat-point` step of `Top.Client.Cli` sends the same command and waits for the REASSIGN sync with the stat.
+
+**Gaps:**
+
+- A refusal comes only as a system notice. The client does not know that the spend failed. Two quick clicks with 1 AP
+  send two packets, and the second gets the notice, as in the original.
+- The command takes only one stat with 1 point. The packet can carry up to 6 pairs with any value.
+- `SpendStatPointCommand` accepts LUK, as the server does. The window has no LUK row, as the original.

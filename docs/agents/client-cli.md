@@ -40,6 +40,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `pick-up-all`                      | send a pick for each ground item with no scene event in 7 m. Does not wait    |
 | `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
+| `spend-stat-point <str\|agi\|con\|spr\|acc> [timeout]` | spend one stat point on the base stat and wait for the reassign sync |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
 | `stop-state <state id>`            | ask the server to remove the state from the own character (STOP_STATE). Does not wait |
 | `set-hotbar-slot <index> <type> <grid id>` | put a skill or an item on a hotbar slot. The server sends no reply    |
@@ -106,6 +107,11 @@ Rules:
   - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives
     its new level. The server sends no reply to a refused upgrade, so a refusal fails the step at its time limit.
   - The upgrade needs skill points. `&attr 7,<points>` sets the skill points, `&skill <skill id>,1,0` teaches a skill.
+- Stat points
+  - `spend-stat-point` sends one point to the base stat and waits for the AttributeSync REASSIGN of the own character
+    that holds the base stat. The result gives the new base value and the stat points left. The server sends no reply
+    to a refused spend, only a system notice, so a refusal fails the step at its time limit.
+  - The spend needs stat points. `&attr 6,<points>` sets the stat points.
 - Skill states
   - `wait-state` takes the first state list of the own character after the previous wait, as `wait-hit` does. A state
     list is a 511 (`SkillStatesChangedEvent`), the list of the own character in the map enter (`MapEnteredEvent`) or

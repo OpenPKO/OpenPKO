@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Top.Client.Messages.Play.Data;
+using Top.Contracts;
 using Top.Legacy.Protocol.Messages.Characters;
 
 namespace Top.Client.LegacyBridge.Play
@@ -60,6 +62,12 @@ namespace Top.Client.LegacyBridge.Play
                 AttackTime = values.AttackTime ?? TimeSpan.Zero,
                 SkillPoints = values.SkillPoints ?? 0,
                 LifeSkillPoints = values.LifeSkillPoints ?? 0,
+                StatPoints = values.StatPoints ?? 0,
+                Fame = values.Fame ?? 0,
+                RebirthLevel = values.RebirthLevel ?? 0,
+                RebirthExperience = values.RebirthExperience ?? 0,
+                Stats = values.Stats ?? ReadOnlyDictionary<CharacterStat, int>.Empty,
+                BaseStats = values.BaseStats ?? ReadOnlyDictionary<CharacterStat, int>.Empty,
             };
         }
 

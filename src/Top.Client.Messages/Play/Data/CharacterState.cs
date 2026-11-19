@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Numerics;
+using Top.Contracts;
 
 namespace Top.Client.Messages.Play.Data
 {
@@ -112,6 +115,20 @@ namespace Top.Client.Messages.Play.Data
         public int SkillPoints { get; init; }
 
         public int LifeSkillPoints { get; init; }
+
+        public int StatPoints { get; init; }
+
+        public int Fame { get; init; }
+
+        public int RebirthLevel { get; init; }
+
+        public long RebirthExperience { get; init; }
+
+        public IReadOnlyDictionary<CharacterStat, int> Stats { get; init; } =
+            ReadOnlyDictionary<CharacterStat, int>.Empty;
+
+        public IReadOnlyDictionary<CharacterStat, int> BaseStats { get; init; } =
+            ReadOnlyDictionary<CharacterStat, int>.Empty;
 
         public bool IsResting { get; init; }
 

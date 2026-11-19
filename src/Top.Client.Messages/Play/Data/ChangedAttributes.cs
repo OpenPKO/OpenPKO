@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Top.Contracts;
 
 namespace Top.Client.Messages.Play.Data
 {
@@ -28,8 +30,20 @@ namespace Top.Client.Messages.Play.Data
 
         public int? LifeSkillPoints { get; init; }
 
+        public int? StatPoints { get; init; }
+
+        public int? Fame { get; init; }
+
+        public int? RebirthLevel { get; init; }
+
+        public long? RebirthExperience { get; init; }
+
         public float? MoveSpeed { get; init; }
 
         public TimeSpan? AttackTime { get; init; }
+
+        public IReadOnlyDictionary<CharacterStat, int>? Stats { get; init; }
+
+        public IReadOnlyDictionary<CharacterStat, int>? BaseStats { get; init; }
     }
 }

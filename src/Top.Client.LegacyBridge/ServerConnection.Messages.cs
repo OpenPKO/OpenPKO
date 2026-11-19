@@ -60,6 +60,7 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.SkillBagSync, SkillBagSyncDecoder.Decode);
             AddDecoder(Opcode.SkillStateSync, SkillStateSyncDecoder.Decode);
             AddEncoder<UpgradeSkillCommand>(Opcode.SkillUpgrade, UpgradeSkillEncoder.Encode);
+            AddEncoder<SpendStatPointCommand>(Opcode.AttributeReassign, SpendStatPointEncoder.Encode);
             AddEncoder<SetHotbarSlotCommand>(Opcode.BeginAction, (command, packet) =>
                 SetHotbarSlotEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<StopMoveCommand>(Opcode.EndAction, StopMoveEncoder.Encode);

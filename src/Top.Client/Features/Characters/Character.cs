@@ -653,6 +653,12 @@ public partial class Character : Node3D, IFollowedObject
             AttackTime = changed.AttackTime ?? State.AttackTime,
             SkillPoints = changed.SkillPoints ?? State.SkillPoints,
             LifeSkillPoints = changed.LifeSkillPoints ?? State.LifeSkillPoints,
+            StatPoints = changed.StatPoints ?? State.StatPoints,
+            Fame = changed.Fame ?? State.Fame,
+            RebirthLevel = changed.RebirthLevel ?? State.RebirthLevel,
+            RebirthExperience = changed.RebirthExperience ?? State.RebirthExperience,
+            Stats = MergeStats(State.Stats, changed.Stats),
+            BaseStats = MergeStats(State.BaseStats, changed.BaseStats),
         };
 
         Nameplate.ChangeCharacter(State);
@@ -711,6 +717,24 @@ public partial class Character : Node3D, IFollowedObject
         State = State with { ShipLook = look };
 
         _body.ShowParts(ShipParts.Select(look, _shipTable, _shipPartTable));
+    }
+
+    private static IReadOnlyDictionary<CharacterStat, int> MergeStats(IReadOnlyDictionary<CharacterStat, int> stats,
+        IReadOnlyDictionary<CharacterStat, int>? changed)
+    {
+        if (changed == null)
+        {
+            return stats;
+        }
+
+        var merged = new Dictionary<CharacterStat, int>(stats);
+
+        foreach (var (stat, value) in changed)
+        {
+            merged[stat] = value;
+        }
+
+        return merged;
     }
 
     private void ShowPosture(CharacterPosture posture, float blend)

@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://Features/Combat/BossPanel.tscn" id="18_boss_panel"]
 [ext_resource type="PackedScene" path="res://Features/Combat/MonsterInfoWindow.tscn" id="19_monster_info_window"]
 [ext_resource type="PackedScene" path="res://Features/Skills/SkillWindow.tscn" id="20_skill_window"]
+[ext_resource type="PackedScene" path="res://Features/Characters/Info/CharacterInfoWindow.tscn" id="27_character_info_window"]
 [ext_resource type="PackedScene" path="res://Features/Hotbars/HotbarView.tscn" id="21_hotbar"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildWindow.tscn" id="22_ship_build_window"]
 [ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopWindow.tscn" id="23_npc_shop_window"]
@@ -32,7 +33,7 @@
 [ext_resource type="PackedScene" path="res://Features/Combat/FightInviteWindow.tscn" id="26_fight_invite_window"]
 [ext_resource type="PackedScene" path="res://Features/Repair/RepairConfirmPopup.tscn" id="27_repair_confirm_popup"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -66,6 +67,7 @@ LaunchListWindow = NodePath("LaunchListWindow")
 ShipInfoWindow = NodePath("ShipInfoWindow")
 ShipBuildWindow = NodePath("ShipBuildWindow")
 SkillWindow = NodePath("SkillWindow")
+CharacterInfoWindow = NodePath("CharacterInfoWindow")
 HotbarView = NodePath("HotbarView")
 HelpfulStateIcons = NodePath("StateIcons/Helpful")
 HarmfulStateIcons = NodePath("StateIcons/Harmful")
@@ -309,6 +311,12 @@ visible = false
 layout_mode = 0
 offset_left = 400.0
 offset_top = 160.0
+
+[node name="CharacterInfoWindow" parent="." instance=ExtResource("27_character_info_window")]
+visible = false
+layout_mode = 0
+offset_left = 40.0
+offset_top = 140.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
 layout_mode = 1

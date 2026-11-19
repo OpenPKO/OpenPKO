@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 38 | 13 (no handler found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 39 | 13 (no handler found) |
 | Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 49 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **97** | **51** |
+| **All** | **383** | **386** | **98** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -49,7 +49,7 @@ of `prototype/godot`.
 | [Map and view](#map-and-view) | 14 | 8 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 3 | 0 |
-| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 4 | 2 |
+| [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 5 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
@@ -168,7 +168,7 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 8 | `CMD_CM_SYNATTR` | C→S game | Spend attribute points on the six base stats. | handled: `CharacterPrl.cpp:674` | sends: `ProCirculateCS.cpp:538` | no |
+| 8 | `CMD_CM_SYNATTR` | C→S game | Spend attribute points on the six base stats. | handled: `CharacterPrl.cpp:674` | sends: `ProCirculateCS.cpp:538` | [yes](attributes.md#attributereassign-8) |
 | 9 | `CMD_CM_SYNSKILLBAG` | C→S game | Sync the skill bag. | no handler found | never sends | no |
 | 11 | `CMD_CM_SKILLUPGRADE` | C→S game | Upgrade a learned skill by one level. | handled: `CharacterPrl.cpp:679` | sends: `ProCirculateCS.cpp:577` | [yes](skills.md#skillupgrade-11) |
 | 16 | `CMD_CM_REFRESH_DATA` | C→S game | Ask the server to send the attributes of an own character again. | handled: `CharacterPrl.cpp:701` | sends: `ProCirculateCS.cpp:567` | no |

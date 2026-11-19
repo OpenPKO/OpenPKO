@@ -10,9 +10,13 @@ public partial class ItemTooltipGroup : HBoxContainer
 
     private const float LowerScreenShare = 0.55f;
 
+    private const string PointerOffsetSetting = "display/mouse_cursor/tooltip_position_offset";
+
     private readonly List<ItemTooltip> _equippedTooltips = [];
 
     private Rect2 _cell;
+
+    private Vector2 _pointerOffset;
 
     private Localizer _localizer = null!;
 
@@ -31,6 +35,7 @@ public partial class ItemTooltipGroup : HBoxContainer
 
     public override void _Ready()
     {
+        _pointerOffset = ProjectSettings.GetSetting(PointerOffsetSetting).AsVector2();
         MinimumSizeChanged += PlaceBesideCell;
     }
 
@@ -40,6 +45,21 @@ public partial class ItemTooltipGroup : HBoxContainer
         HoveredTooltip.ShowItem(description);
         ShowEquippedItems(equippedItems);
         Place(cell);
+    }
+
+    public void ShowItemAtPointer(ItemDescription description, Vector2 pointer)
+    {
+        HoveredTooltip.ShowItem(description);
+        ShowEquippedItems([]);
+        Show();
+        MoveTo(pointer);
+    }
+
+    public void MoveTo(Vector2 pointer)
+    {
+        _cell = new Rect2(pointer, _pointerOffset);
+
+        PlaceBesideCell();
     }
 
     public void ShowBlockedSlot(Rect2 cell)

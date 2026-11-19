@@ -52,6 +52,7 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort SkillStateSync = ToClient + 11;
         public const ushort FailedAction = ToClient + 20;
         public const ushort PreMoveTime = ToClient + 36;
+        public const ushort AttributeReassign = ToGame + 8;
         public const ushort DieReturn = ToGame + 10;
         public const ushort SkillUpgrade = ToGame + 11;
         public const ushort QueryRelive = ToClient + 35;

@@ -114,7 +114,9 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 - WorldId, ControlType, TypeId (from `ActorCreate.CharacterId`, which is the server's `GetCat()`), Name, Position,
   Angle, ExistState (as `LifeState`), TeamLeaderId, guild id, name, motto and permission
 - Level, HP, MaxHP, MP, MaxMP, Job, Exp, the two level thresholds, Gold, MoveSpeed, the attack time (ASPD), and the
-  skill points TP and LIFETP (`CharacterState.SkillPoints`, `LifeSkillPoints`) (`ChangedAttributesMapper.cs`)
+  skill points TP and LIFETP (`CharacterState.SkillPoints`, `LifeSkillPoints`), the stat points AP
+  (`StatPoints`), FAME, the rebirth level SAILLV and rebirth EXP CSAILEXP, and the final and base stats 25-46 and
+  50-71 (`Stats`, `BaseStats`) (`ChangedAttributesMapper.cs`)
 - the character look (hair, 34 item ids, fairy) or the ship look (BoatId, Header, Engine)
 - the handle (`CharacterState.Handle`). A skill on the character sends it back
   ([SKILL](actions.md#skill-2)).

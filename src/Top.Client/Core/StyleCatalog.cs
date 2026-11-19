@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Characters.Info;
 using Top.Client.Features.Combat;
 using Top.Client.Features.GroundItems;
 using Top.Client.Features.Inventory;
@@ -101,6 +102,7 @@ public static class StyleCatalog
         DeathWindowStyle.Build,
         LaunchListStyle.Build,
         ShipInfoStyle.Build,
+        CharacterInfoStyle.Build,
         ShipBuildStyle.Build,
         ItemCellStyle.Build,
         SkillIconCellStyle.Build,

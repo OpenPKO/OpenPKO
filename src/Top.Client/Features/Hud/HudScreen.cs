@@ -4,6 +4,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Characters.Info;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -29,6 +30,7 @@ using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Content;
+using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Quests;
@@ -165,6 +167,8 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void SkillUpgradeRequestedEventHandler(int skillId);
 
+    [Signal] public delegate void StatPointSpendRequestedEventHandler(CharacterStat stat);
+
     [Signal] public delegate void LootFilterChangedEventHandler(int itemId, bool isShown);
 
     [Signal] public delegate void SkillUseRequestedEventHandler(int skillId);
@@ -245,6 +249,8 @@ public partial class HudScreen : Screen
 
     [Export] public SkillWindow SkillWindow { get; set; } = null!;
 
+    [Export] public CharacterInfoWindow CharacterInfoWindow { get; set; } = null!;
+
     [Export] public HotbarView HotbarView { get; set; } = null!;
 
     [Export] public StateIconRow HelpfulStateIcons { get; set; } = null!;
@@ -295,6 +301,8 @@ public partial class HudScreen : Screen
 
     public bool IsSkillWindowOpen => SkillWindow.Visible;
 
+    public bool IsCharacterInfoOpen => CharacterInfoWindow.Visible;
+
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
         ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar, Localizer localizer,
@@ -331,6 +339,7 @@ public partial class HudScreen : Screen
         ShipBuildWindow.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         BossPanel.Setup(localizer);
         SkillWindow.Setup(skills, skillBag, textures, localizer);
+        CharacterInfoWindow.Setup(jobs, localizer);
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
         HelpfulStateIcons.Setup(textures, localizer);
         HarmfulStateIcons.Setup(textures, localizer);
@@ -413,6 +422,8 @@ public partial class HudScreen : Screen
         NpcListWindow.CloseRequested += CloseNpcList;
         NpcListWindow.MonsterInfoRequested += monsterId => EmitSignal(SignalName.MonsterInfoRequested, monsterId);
         SkillWindow.SkillUpgradeRequested += skillId => EmitSignal(SignalName.SkillUpgradeRequested, skillId);
+        CharacterInfoWindow.StatPointSpendRequested += stat =>
+            EmitSignal(SignalName.StatPointSpendRequested, Variant.From(stat));
         MonsterInfoWindow.LootFilterChanged += (itemId, isShown) =>
             EmitSignal(SignalName.LootFilterChanged, itemId, isShown);
         SkillWindow.SkillUseRequested += skillId => EmitSignal(SignalName.SkillUseRequested, skillId);
@@ -441,6 +452,7 @@ public partial class HudScreen : Screen
         MonsterInfoWindow.SetPlayer(player);
         BossPanel.SetPlayer(player);
         SkillWindow.SetPlayer(player);
+        CharacterInfoWindow.SetPlayer(player);
         HotbarView.SetPlayer(player);
 
         Stack.Position = new Vector2(Stack.Position.X, FairyFrame.Visible
@@ -895,6 +907,16 @@ public partial class HudScreen : Screen
         SkillWindow.Hide();
     }
 
+    public void ToggleCharacterInfoWindow()
+    {
+        CharacterInfoWindow.Visible = !CharacterInfoWindow.Visible;
+    }
+
+    public void CloseCharacterInfoWindow()
+    {
+        CharacterInfoWindow.Hide();
+    }
+
     public void CloseWindows()
     {
         GetViewport().GuiCancelDrag();
@@ -909,6 +931,7 @@ public partial class HudScreen : Screen
         CloseMap();
         CloseNpcList();
         CloseSkillWindow();
+        CloseCharacterInfoWindow();
         ClosePlayerMenu();
     }
 

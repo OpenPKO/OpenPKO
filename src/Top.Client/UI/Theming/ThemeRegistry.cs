@@ -27,7 +27,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey StatusError = new(
         "status.error",
-        "Error text on windows, for example a requirement that the character does not meet.");
+        "Error text on windows, for example a requirement that the character does not meet. Also a bonus of less than 0 in the character info window.");
 
     public static readonly ColorKey StatusWarning = new(
         "status.warning",
@@ -103,11 +103,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey AccentNormal = new(
         "accent.normal",
-        "The background of the one primary action in a view: the primary button.");
+        "The background of the one primary action in a view, the primary button, and the icon of the spend point button of the character info window.");
 
     public static readonly ColorKey AccentHover = new(
         "accent.hover",
-        "Background of a primary button under the pointer and while it is pressed.");
+        "Background of a primary button, and the icon of the spend point button of the character info window, under the pointer and while it is pressed.");
 
     public static readonly ColorKey AccentDisabled = new(
         "accent.disabled",
@@ -243,7 +243,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WindowDivider = new(
         "window.divider",
-        "Line above the footer of a window, the line under the target name of the player menu, and the lines at the two sides of the timer ring of the fight invite.");
+        "Line above the footer of a window, the line under the target name of the player menu, and the lines at the two sides of the timer ring of the fight invite, and the line after each section header of the character info window.");
 
     public static readonly ColorKey WindowShadowColor = new(
         "window.shadow",
@@ -515,7 +515,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HealthHigh = new(
         "data.health.high",
-        "Health bar at more than half health on the HUD and on a nameplate.");
+        "Health bar at more than half health on the HUD and on a nameplate, and the HP of the character info window.");
 
     public static readonly ColorKey HealthMiddle = new(
         "data.health.middle",
@@ -715,11 +715,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey Mana = new(
         "data.mana",
-        "Mana bar of the HUD and of a nameplate.");
+        "Mana bar of the HUD and of a nameplate, and the SP of the character info window.");
 
     public static readonly ColorKey Experience = new(
         "data.experience",
-        "Experience line and experience percent of the HUD.");
+        "Experience line and experience percent of the HUD, and the EXP percent of the character info window.");
 
     public static readonly ColorKey TextTertiary = new(
         "text.tertiary",
@@ -891,7 +891,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipTextBonus = new(
         "item-tooltip.text.bonus",
-        "Bonus rows in an item tooltip.");
+        "Bonus rows in an item tooltip, and a bonus of more than 0 in the character info window.");
 
     public static readonly ColorKey ItemTooltipTextWarning = new(
         "item-tooltip.text.warning",
