@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Lobby/Create/Widgets/CharacterDescriptionRow.cs" id="1_row"]
+
+[node name="CharacterDescriptionRow" type="PanelContainer" node_paths=PackedStringArray("PortraitNameLabel", "ModelView", "ModelStand", "ModelCamera", "NameLabel", "TextLabel")]
+custom_minimum_size = Vector2(960, 0)
+offset_right = 960.0
+mouse_filter = 2
+theme_type_variation = &"CharacterDescriptionRow"
+script = ExtResource("1_row")
+PortraitNameLabel = NodePath("Layout/Portrait/Name")
+ModelView = NodePath("Layout/Portrait/ModelView")
+ModelStand = NodePath("Layout/Portrait/ModelView/Viewport/ModelStand")
+ModelCamera = NodePath("Layout/Portrait/ModelView/Viewport/ModelCamera")
+NameLabel = NodePath("Layout/Lines/Name")
+TextLabel = NodePath("Layout/Lines/Text")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Portrait" type="PanelContainer" parent="Layout"]
+clip_contents = true
+custom_minimum_size = Vector2(96, 112)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"CharacterDescriptionRowPortrait"
+
+[node name="Name" type="Label" parent="Layout/Portrait"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_type_variation = &"CharacterDescriptionRowPortraitName"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+uppercase = true
+
+[node name="ModelView" type="SubViewportContainer" parent="Layout/Portrait"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Layout/Portrait/ModelView"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(96, 112)
+
+[node name="ModelStand" type="Node3D" parent="Layout/Portrait/ModelView/Viewport"]
+
+[node name="ModelCamera" type="Camera3D" parent="Layout/Portrait/ModelView/Viewport"]
+fov = 30.0
+
+[node name="Lines" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Layout/Lines"]
+layout_mode = 2
+theme_type_variation = &"CharacterDescriptionRowName"
+
+[node name="Text" type="Label" parent="Layout/Lines"]
+custom_minimum_size = Vector2(836, 0)
+layout_mode = 2
+theme_type_variation = &"CharacterDescriptionRowText"
+autowrap_mode = 3

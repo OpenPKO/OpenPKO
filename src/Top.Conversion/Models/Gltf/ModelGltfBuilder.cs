@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Top.Contracts.Assets.Models;
 using Top.Conversion.Models.Characters;
@@ -157,6 +158,154 @@ namespace Top.Conversion.Models.Gltf
             return nodes;
         }
 
+        public void AddSceneTree(SceneTree tree)
+        {
+            var nodes = new Dictionary<uint, SceneNode>();
+
+            foreach (var node in tree.Nodes)
+            {
+                nodes[node.Handle] = node;
+            }
+
+            var placed = new Dictionary<uint, GltfNodeRef>();
+            var children = new List<PlacedChild>();
+
+            foreach (var node in tree.Nodes)
+            {
+                switch (node.Data)
+                {
+                    case SceneDummy dummy when node.ParentHandle != SceneNode.NoHandle:
+                        placed[node.Handle] = AddSceneDummy(dummy);
+                        children.Add(new PlacedChild(node.ParentHandle, placed[node.Handle]));
+
+                        break;
+                    case BoneAnimation skeleton:
+                        AddSceneSkeleton(node, skeleton, tree.Nodes, children);
+
+                        break;
+                    case GeometryObject geometry when !IsUnderSkeleton(node, nodes):
+                        placed[node.Handle] = AddSceneObject(geometry);
+                        children.Add(new PlacedChild(node.ParentHandle, placed[node.Handle]));
+
+                        break;
+                    case Helper:
+                        Log.Warning($"helper node {node.Id} of the scene tree is skipped");
+
+                        break;
+                }
+            }
+
+            foreach (var child in children)
+            {
+                if (placed.TryGetValue(child.ParentHandle, out var parent))
+                {
+                    parent.AddChild(child.Node);
+                }
+                else
+                {
+                    child.Node.AsRoot();
+                }
+            }
+        }
+
+        private static bool IsUnderSkeleton(SceneNode node, Dictionary<uint, SceneNode> nodes)
+        {
+            return nodes.TryGetValue(node.ParentHandle, out var parent) && parent.Data is BoneAnimation;
+        }
+
+        private GltfNodeRef AddSceneDummy(SceneDummy dummy)
+        {
+            var name = Naming.Dummy(dummy.Id);
+            var node = _gltf.AddNode(name);
+            var track = dummy.Animation is { Frames.Length: > 0 } animation
+                ? DecomposeMatrixFrames(animation.Frames, $"dummy {dummy.Id}")
+                : null;
+
+            if (track != null && Matrix4x4.Decompose(Axis.ToGltf(dummy.Local),
+                    out var scale, out var rotation, out var translation))
+            {
+                node.WithTrs(translation, rotation, scale);
+            }
+            else
+            {
+                Axis.Place(node, dummy.Local);
+            }
+
+            if (track != null)
+            {
+                AddMatrixAnimation(track, node, 0, track.Length - 1, name);
+            }
+
+            return node;
+        }
+
+        private GltfNodeRef AddSceneObject(GeometryObject geometry)
+        {
+            var name = Naming.Geometry(geometry.Id);
+            var meshes = _meshes.Add(geometry, name);
+            var node = _gltf.AddNode(name).WithMesh(meshes.Mesh);
+
+            PlaceNode(geometry, node, skinned: false);
+
+            if (meshes.LitMesh != null)
+            {
+                node.AddChild(_gltf.AddNode(Naming.LitShell(name)).WithMesh(meshes.LitMesh));
+            }
+
+            AddMatrixAnimation(geometry, node);
+            AddHelpers(HelpersOf(geometry));
+
+            return node;
+        }
+
+        private void AddSceneSkeleton(SceneNode controller, BoneAnimation skeleton, SceneNode[] treeNodes,
+            List<PlacedChild> children)
+        {
+            var parts = treeNodes
+                .Where(node => node.ParentHandle == controller.Handle && node.Data is GeometryObject)
+                .Select(node => (GeometryObject)node.Data)
+                .ToList();
+
+            if (parts.Count == 0)
+            {
+                Log.Warning($"bone controller {controller.Id} of the scene tree has no primitive, skipped");
+
+                return;
+            }
+
+            var name = Naming.Geometry(parts[0].Id);
+            var container = _gltf.AddNode(Naming.SkeletonContainer(name));
+            var boneNodes = _skeletons.AddSkeleton(skeleton, container);
+            var skin = _skeletons.AddSkin(skeleton, boneNodes, name);
+
+            _skeletons.AddDummies(skeleton, boneNodes);
+            children.Add(new PlacedChild(controller.ParentHandle, container));
+
+            foreach (var part in parts)
+            {
+                var partName = Naming.Geometry(part.Id);
+                var attributes = HasBlendData(part.Mesh) ? _meshes.AddSkinAttributes(part.Mesh) : null;
+                var node = _gltf.AddNode(partName).WithMesh(_meshes.Add(part, partName, attributes).Mesh);
+
+                if (attributes != null)
+                {
+                    node.WithSkin(skin);
+                }
+                else
+                {
+                    Log.Warning($"part {part.Id} of bone controller {controller.Id} carries no blend data, " +
+                                "mesh stays rigid");
+                    Axis.Place(node, part.LocalMatrix);
+                }
+
+                children.Add(new PlacedChild(controller.ParentHandle, node));
+                AddHelpers(HelpersOf(part));
+            }
+
+            _skeletons.AddBoneAnimation(skeleton, boneNodes, BoneTracks.Convert(skeleton), 0,
+                skeleton.FrameCount - 1, name);
+        }
+
         private static Helper[] HelpersOf(GeometryObject obj)
         {
             return obj.Helper == null ? NoHelpers : new[] { obj.Helper };
@@ -288,11 +437,11 @@ namespace Top.Conversion.Models.Gltf
         {
             var frames = MatrixFrames(obj);
 
-            if (frames == null)
-            {
-                return null;
-            }
+            return frames == null ? null : DecomposeMatrixFrames(frames, $"object {obj.Id}");
+        }
 
+        private static MatrixTrack DecomposeMatrixFrames(Matrix4x4[] frames, string owner)
+        {
             var track = new MatrixTrack(frames.Length);
             var previous = Quaternion.Identity;
 
@@ -301,7 +450,7 @@ namespace Top.Conversion.Models.Gltf
                 if (!Matrix4x4.Decompose(Axis.ToGltf(frames[i]),
                         out var scale, out var rotation, out var translation))
                 {
-                    Log.Warning($"matrix animation on object {obj.Id} is not TRS-decomposable, skipped");
+                    Log.Warning($"matrix animation on {owner} is not TRS-decomposable, skipped");
 
                     return null;
                 }
@@ -475,6 +624,8 @@ namespace Top.Conversion.Models.Gltf
 
             public Vector3[] Scales { get; }
         }
+
+        private record PlacedChild(uint ParentHandle, GltfNodeRef Node);
 
         private class SkinnedObject
         {

@@ -7,5 +7,6 @@ public record CharacterSelectPayload(
     IReadOnlyList<CharacterSlot> Characters,
     int SlotCap,
     bool HasSecurityCode,
-    string? EntryFailureText = null
+    string? EntryFailureText = null,
+    int? SelectedIndex = null
 );

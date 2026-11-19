@@ -31,6 +31,8 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.CreateSecondPasswordReply, CreateSecurityCodeDecoder.Decode);
             AddEncoder<ChangeSecurityCodeCommand>(Opcode.ChangeSecondPassword, ChangeSecurityCodeEncoder.Encode);
             AddDecoder(Opcode.ChangeSecondPasswordReply, ChangeSecurityCodeDecoder.Decode);
+            AddEncoder<CreateCharacterCommand>(Opcode.CreateCharacter, CreateCharacterEncoder.Encode);
+            AddDecoder(Opcode.CreateCharacterReply, CreateCharacterDecoder.Decode);
             AddEncoder<DeleteCharacterCommand>(Opcode.DeleteCharacter, DeleteCharacterEncoder.Encode);
             AddDecoder(Opcode.DeleteCharacterReply, DeleteCharacterDecoder.Decode);
             AddDecoder(Opcode.BeginPlayReply, BeginPlayDecoder.Decode);

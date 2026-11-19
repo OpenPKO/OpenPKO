@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Lobby/Create/Widgets/CharacterArea.cs" id="1_area"]
+
+[node name="CharacterArea" type="Button"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CharacterArea"
+script = ExtResource("1_area")

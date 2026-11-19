@@ -40,6 +40,8 @@ public partial class CharacterSelectScreen : Screen
 
     private bool _hasSelection;
 
+    private bool _hasFreeSlot;
+
     private bool _isLeaving;
 
     private int _deletingIndex;
@@ -99,6 +101,9 @@ public partial class CharacterSelectScreen : Screen
     public delegate void DeleteRequestedEventHandler();
 
     [Signal]
+    public delegate void CreateRequestedEventHandler();
+
+    [Signal]
     public delegate void CharacterDeletedEventHandler(int characterIndex);
 
     [Signal]
@@ -146,6 +151,7 @@ public partial class CharacterSelectScreen : Screen
         }
 
         PrimaryButton.Pressed += PressPrimary;
+        CreateButton.Pressed += RequestCreate;
         LogOutButton.Pressed += Leave;
         SecurityCodeButton.Pressed += OpenChangeCode;
         FirstCodeForm.CreateRequested += CreateSecurityCode;
@@ -235,6 +241,7 @@ public partial class CharacterSelectScreen : Screen
     public void ShowActions(bool hasSelection, bool hasFreeSlot, bool hasCharacters)
     {
         _hasSelection = hasSelection;
+        _hasFreeSlot = hasFreeSlot;
 
         _localizer.Bind(PrimaryButton, Button.PropertyName.Text,
             hasSelection || !hasFreeSlot ? "lobby.enter-world" : "lobby.create-character");
@@ -297,12 +304,29 @@ public partial class CharacterSelectScreen : Screen
 
     private void PressPrimary()
     {
-        if (!_hasSelection || PrimaryButton.Disabled)
+        if (PrimaryButton.Disabled)
         {
             return;
         }
 
-        EmitSignal(SignalName.EnterRequested);
+        if (_hasSelection)
+        {
+            EmitSignal(SignalName.EnterRequested);
+        }
+        else
+        {
+            RequestCreate();
+        }
+    }
+
+    private void RequestCreate()
+    {
+        if (_state != State.Select || !_hasFreeSlot || _isLeaving)
+        {
+            return;
+        }
+
+        EmitSignal(SignalName.CreateRequested);
     }
 
     private void LinkActions()

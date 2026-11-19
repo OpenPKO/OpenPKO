@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Top.Client.Features.Characters;
@@ -19,8 +18,6 @@ public partial class CharacterStand : StaticBody3D
     private const int ShowAction = 2;
 
     private const uint DefaultLayers = 1;
-
-    private static readonly StringName AmbientTint = "ambient_tint";
 
     private static readonly Color Lit = new Color(1f, 1f, 1f);
 
@@ -206,7 +203,8 @@ public partial class CharacterStand : StaticBody3D
             return;
         }
 
-        DuplicateMeshesAndMaterials(body.Root);
+        CharacterBody.OwnMaterials(body.Root, body.Root.FindChildren("*", nameof(MeshInstance3D), owned: false)
+            .OfType<MeshInstance3D>());
         ApplyLighting(_skin.AlbedoColor, _layers);
     }
 
@@ -227,56 +225,9 @@ public partial class CharacterStand : StaticBody3D
         {
             geometry.Layers = layers;
 
-            if (geometry is MeshInstance3D { Mesh: { } mesh })
+            if (geometry is MeshInstance3D mesh)
             {
-                SetAmbientTint(mesh, ambientTint);
-            }
-        }
-    }
-
-    private static void DuplicateMeshesAndMaterials(Node root)
-    {
-        var materialCopies = new Dictionary<Material, Material>();
-
-        foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), owned: false)
-                     .OfType<MeshInstance3D>()
-                     .Where(candidate => candidate.Mesh != null))
-        {
-            var mesh = (Mesh)instance.Mesh.Duplicate();
-
-            for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
-            {
-                if (mesh.SurfaceGetMaterial(surface) is not { } material)
-                {
-                    continue;
-                }
-
-                if (!materialCopies.TryGetValue(material, out var copy))
-                {
-                    copy = (Material)material.Duplicate();
-                    materialCopies[material] = copy;
-                }
-
-                mesh.SurfaceSetMaterial(surface, copy);
-            }
-
-            instance.Mesh = mesh;
-        }
-
-        // The material animation players cached the shared materials when the body entered the tree.
-        foreach (var mixer in root.FindChildren("*", nameof(AnimationMixer), owned: false).OfType<AnimationMixer>())
-        {
-            mixer.ClearCaches();
-        }
-    }
-
-    private static void SetAmbientTint(Mesh mesh, Vector3 tint)
-    {
-        for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
-        {
-            if (mesh.SurfaceGetMaterial(surface) is ShaderMaterial material)
-            {
-                material.SetShaderParameter(AmbientTint, tint);
+                CharacterBody.SetAmbientTint(mesh, ambientTint);
             }
         }
     }

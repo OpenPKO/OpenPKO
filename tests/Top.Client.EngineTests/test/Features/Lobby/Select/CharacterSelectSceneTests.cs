@@ -34,6 +34,8 @@ public class CharacterSelectSceneTests
 
     private const int SlotCap = 3;
 
+    private const string CreationSceneModelPath = "models/scene/login03.glb";
+
     private const string CapsuleName = "Capsule";
 
     private const double LoadSecondsLimit = 120;
@@ -159,6 +161,30 @@ public class CharacterSelectSceneTests
 
         AssertThat(firstFrame).IsEqual(new[] { StandShows.Body, StandShows.Nothing, StandShows.Nothing });
         AssertThat(log.Messages.Count(message => message.StartsWith("logged in to"))).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task The_creation_scene_loads_into_memory_while_the_select_screen_has_a_free_slot()
+    {
+        var content = CreateColdContent();
+        var router = CreateRouter(content);
+
+        await LogInAndOpenSelect(router, CreateSlot(LanceTypeId));
+        await WaitUntil(() => IsCreationSceneInMemory(content));
+
+        AssertThat(IsCreationSceneInMemory(content)).IsTrue();
+    }
+
+    private static bool IsCreationSceneInMemory(ServerContent content)
+    {
+        if (content.ModelFactory.Instantiate(CreationSceneModelPath) is not { } model)
+        {
+            return false;
+        }
+
+        model.Free();
+
+        return true;
     }
 
     private static async Task AssertDefaultPartsInMemory(ServerContent content)

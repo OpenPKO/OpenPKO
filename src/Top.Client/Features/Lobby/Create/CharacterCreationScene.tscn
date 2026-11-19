@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Lobby/Create/CharacterCreationScene.cs" id="1_scene"]
+[ext_resource type="PackedScene" path="res://Features/Lobby/Create/CharacterCreationScreen.tscn" id="2_screen"]
+
+[node name="CharacterCreationScene" type="Node" node_paths=PackedStringArray("Screen", "Camera", "WorldRoot")]
+script = ExtResource("1_scene")
+Screen = NodePath("Ui/Root/CharacterCreationScreen")
+Camera = NodePath("WorldRoot/Camera")
+WorldRoot = NodePath("WorldRoot")
+
+[node name="Ambient" type="ShaderGlobalsOverride" parent="."]
+params/ambient_ground_color = Vector3(1, 1, 1)
+params/ambient_horizon_color = Vector3(1, 1, 1)
+params/ambient_sky_color = Vector3(1, 1, 1)
+
+[node name="WorldRoot" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="WorldRoot"]
+transform = Transform3D(0.908231, 0.00345322, -0.418455, 0, 0.999966, 0.00825203, 0.418469, -0.00749475, 0.9082, -32.713, 7.006, 71.002)
+keep_aspect = 0
+fov = 50.0
+near = 1.0
+far = 2000.0
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CharacterCreationScreen" parent="Ui/Root" instance=ExtResource("2_screen")]
+layout_mode = 1

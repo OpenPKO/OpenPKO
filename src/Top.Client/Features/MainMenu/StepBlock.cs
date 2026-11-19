@@ -18,6 +18,8 @@ public partial class StepBlock : VBoxContainer
 
     private Tween? _change;
 
+    private bool _slides;
+
     [Signal]
     public delegate void AcceptRequestedEventHandler();
 
@@ -73,7 +75,7 @@ public partial class StepBlock : VBoxContainer
         Subtitle.Visible = true;
     }
 
-    public void ShowPage(Control page)
+    public void ShowPage(Control page, bool slides = true)
     {
         if (page == _page)
         {
@@ -94,14 +96,23 @@ public partial class StepBlock : VBoxContainer
             page.Visible = true;
         }
 
-        Pages.ClipContents = true;
+        _slides = slides;
+        Pages.ClipContents = slides;
 
         _change = CreateTween().SetParallel();
 
         _change.TweenProperty(page, "modulate:a", 1f, FadeSeconds);
-        _change.TweenProperty(Pages, "custom_minimum_size:y", MeasurePage(page), ResizeSeconds)
-            .SetTrans(Tween.TransitionType.Cubic)
-            .SetEase(Tween.EaseType.Out);
+
+        if (slides)
+        {
+            _change.TweenProperty(Pages, "custom_minimum_size:y", MeasurePage(page), ResizeSeconds)
+                .SetTrans(Tween.TransitionType.Cubic)
+                .SetEase(Tween.EaseType.Out);
+        }
+        else
+        {
+            Pages.CustomMinimumSize = new Vector2(0f, MeasurePage(page));
+        }
 
         if (leaving is not null)
         {
@@ -124,7 +135,7 @@ public partial class StepBlock : VBoxContainer
 
     private void FitPages()
     {
-        if (_change is not null)
+        if (_change is not null && _slides)
         {
             return;
         }

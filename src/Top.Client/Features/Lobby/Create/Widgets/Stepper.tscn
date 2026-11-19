@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Lobby/Create/Widgets/Stepper.cs" id="1_stepper"]
+
+[node name="Stepper" type="VBoxContainer" node_paths=PackedStringArray("Label", "ValueLabel", "PreviousButton", "NextButton")]
+custom_minimum_size = Vector2(292, 0)
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_stepper")
+Label = NodePath("Label")
+ValueLabel = NodePath("Box/Row/Value")
+PreviousButton = NodePath("Box/Row/Previous")
+NextButton = NodePath("Box/Row/Next")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"StepperLabel"
+uppercase = true
+
+[node name="Box" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Stepper"
+
+[node name="Row" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Previous" type="Button" parent="Box/Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"StepperButton"
+text = "chevron_left"
+metadata/tooltip_key = "lobby.creation.stepper.previous"
+
+[node name="Value" type="Label" parent="Box/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StepperValue"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+uppercase = true
+
+[node name="Next" type="Button" parent="Box/Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"StepperButton"
+text = "chevron_right"
+metadata/tooltip_key = "lobby.creation.stepper.next"

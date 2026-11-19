@@ -6,6 +6,8 @@ using Top.Client.Features.GroundItems;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Lobby.Create;
+using Top.Client.Features.Lobby.Create.Widgets;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Features.MainMenu;
@@ -81,6 +83,13 @@ public static class StyleCatalog
         ServerLineStyle.Build,
         CharacterSelectStyle.Build,
         StandNameplateStyle.Build,
+        CharacterCreationStyle.Build,
+        RoundIconButtonStyle.Build,
+        StepperStyle.Build,
+        ClassTreeStyle.Build,
+        CityAreaStyle.Build,
+        CharacterDescriptionRowStyle.Build,
+        CharacterAreaStyle.Build,
         NameplateStyle.Build,
         GroundItemStyle.Build,
         InventoryWindowStyle.Build,

@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Godot;
+using Top.Client.Features.Lobby.Create;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
@@ -27,6 +28,8 @@ public class SceneRouter(
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
     private const string CharacterSelectScenePath = "res://Features/Lobby/Select/CharacterSelectScene.tscn";
+
+    private const string CharacterCreationScenePath = "res://Features/Lobby/Create/CharacterCreationScene.tscn";
 
     private const string WorldScenePath = "res://Features/World/WorldScene.tscn";
 
@@ -59,6 +62,12 @@ public class SceneRouter(
     {
         GoTo<CharacterSelectScene>(CharacterSelectScenePath,
             scene => scene.Setup(session, connection, content, this, payload, localizer));
+    }
+
+    public void GoToCharacterCreation(CharacterSelectPayload returnPayload)
+    {
+        GoTo<CharacterCreationScene>(CharacterCreationScenePath,
+            scene => scene.Setup(session, connection, content, this, returnPayload, localizer));
     }
 
     public void GoToWorld(WorldPayload payload)

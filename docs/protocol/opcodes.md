@@ -100,7 +100,7 @@ of `prototype/godot`.
 | 432 | `CMD_CM_LOGOUT` | C→S gate → group | Log out. | handled: `ToClient.cpp:284`, `ToClient.cpp:447` | sends: `ProCirculateCS.cpp:468` | [yes](session.md#logout-432-client-to-server) |
 | 433 | `CMD_CM_BGNPLAY` | C→S gate → group | Enter the world with the selected character. | handled: `ToClient.cpp:448`, `ToClient.cpp:703` | sends: `ProCirculateCS.cpp:475` | [yes](session.md#beginplay-433--beginplayreply-933) |
 | 434 | `CMD_CM_ENDPLAY` | C→S gate → group | Leave the world to character selection. | handled: `ToClient.cpp:449`, `ToClient.cpp:706` | sends: `ProCirculateCS.cpp:484` | [yes](session.md#endplay-434--endplayreply-934) |
-| 435 | `CMD_CM_NEWCHA` | C→S gate → group | Create a character. | handled: `ToClient.cpp:450`, `ToClient.cpp:709` | sends: `ProCirculateCS.cpp:491` | no |
+| 435 | `CMD_CM_NEWCHA` | C→S gate → group | Create a character. | handled: `ToClient.cpp:450`, `ToClient.cpp:709` | sends: `ProCirculateCS.cpp:491` | [yes](session.md#createcharacter-435--createcharacterreply-935) |
 | 436 | `CMD_CM_DELCHA` | C→S gate → group | Delete a character. | handled: `ToClient.cpp:451`, `ToClient.cpp:712` | sends: `ProCirculateCS.cpp:503` | [yes](session.md#deletecharacter-436--deletecharacterreply-936) |
 | 437 | `CMD_CM_CANCELEXIT` | C→S game | Stop the exit countdown. | handled: `CharacterPrl.cpp:292` | sends: `PacketCmd_CS.cpp:82` | no |
 | 438 | `CMD_CM_REGISTER` | C→S gate → group | Register a new account. | handled: `ToClient.cpp:454`, `ToClient.cpp:721` | never sends | no |
@@ -111,7 +111,7 @@ of `prototype/godot`.
 | 932 | `CMD_MC_LOGOUT` | S→C unknown | Logout result. | no sender found | does not read | no |
 | 933 | `CMD_MC_BGNPLAY` | S→C gate | Result of entering the world. | sent: `ToClient.cpp:975`, `ToClient.cpp:993` | reads: `NetIF.cpp:58` | [yes](session.md#beginplay-433--beginplayreply-933) |
 | 934 | `CMD_MC_ENDPLAY` | S→C gate | Result of leaving the world, with the character list. | sent: `ToClient.cpp:1074`, `ToClient.cpp:1108` | reads: `NetIF.cpp:59` | [yes](session.md#endplay-434--endplayreply-934) |
-| 935 | `CMD_MC_NEWCHA` | S→C game, gate | Result of character creation. | sent: `ToClient.cpp:1172`, `ToClient.cpp:1195` | reads: `NetIF.cpp:60` | no |
+| 935 | `CMD_MC_NEWCHA` | S→C game, gate | Result of character creation. | sent: `ToClient.cpp:1172`, `ToClient.cpp:1195` | reads: `NetIF.cpp:60` | [yes](session.md#createcharacter-435--createcharacterreply-935) |
 | 936 | `CMD_MC_DELCHA` | S→C gate | Result of character deletion. | sent: `ToClient.cpp:1249`, `ToClient.cpp:1264` | reads: `NetIF.cpp:61` | [yes](session.md#deletecharacter-436--deletecharacterreply-936) |
 | 937 | `CMD_MC_STARTEXIT` | S→C game | Start the exit countdown. | sent: `CharacterRun.cpp:210` | reads: `NetIF.cpp:133` | no |
 | 938 | `CMD_MC_CANCELEXIT` | S→C game | Stop the exit countdown. | sent: `CharacterRun.cpp:228` | reads: `NetIF.cpp:134` | no |

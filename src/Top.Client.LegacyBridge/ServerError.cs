@@ -14,9 +14,15 @@ namespace Top.Client.LegacyBridge
         private const int EnterFailed = 8;
         private const int EnterPositionIllegal = 9;
 
+        private const int InvalidData = 520;
         private const int GroupServerLinkError = 521;
         private const int AccountServerFailure = 522;
         private const int InvalidCharacter = 524;
+        private const int TooManyCharacters = 525;
+        private const int CharacterNameTaken = 526;
+        private const int InvalidBirthplace = 527;
+        private const int CharacterNameTooLong = 528;
+        private const int InvalidCharacterName = 531;
         private const int GuildLeader = 530;
         private const int ServerBusy = 532;
         private const int WrongSecurityCode = 534;
@@ -51,9 +57,15 @@ namespace Top.Client.LegacyBridge
                 VersionMismatch => ServerErrorCode.VersionMismatch,
                 EnterFailed => ServerErrorCode.EnterFailed,
                 EnterPositionIllegal => ServerErrorCode.EnterPositionIllegal,
+                InvalidData => ServerErrorCode.InvalidData,
                 GroupServerLinkError => ServerErrorCode.GroupServerLinkError,
                 AccountServerFailure => ServerErrorCode.AccountServerFailure,
                 InvalidCharacter => ServerErrorCode.InvalidCharacter,
+                TooManyCharacters => ServerErrorCode.TooManyCharacters,
+                CharacterNameTaken => ServerErrorCode.CharacterNameTaken,
+                InvalidBirthplace => ServerErrorCode.InvalidBirthplace,
+                CharacterNameTooLong => ServerErrorCode.CharacterNameTooLong,
+                InvalidCharacterName => ServerErrorCode.InvalidCharacterName,
                 GuildLeader => ServerErrorCode.GuildLeader,
                 ServerBusy => ServerErrorCode.ServerBusy,
                 WrongSecurityCode => ServerErrorCode.WrongSecurityCode,

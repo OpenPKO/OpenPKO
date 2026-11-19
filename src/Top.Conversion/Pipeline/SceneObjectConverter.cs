@@ -31,6 +31,10 @@ namespace Top.Conversion.Pipeline
     /// </summary>
     public class SceneObjectConverter
     {
+        public const int SceneTreeId = 0;
+
+        private const string SceneTreeExtension = ".lxo";
+
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;
         private readonly ModelConverter _models;
@@ -62,11 +66,28 @@ namespace Top.Conversion.Pipeline
                 .Where(record => !string.IsNullOrEmpty(record.Name))
                 .ToList() ?? new List<SceneObjectInfoRecord>();
 
-            return Batch.Run(rows,
-                row => $"scene object {row.Id}",
-                row => Convert(row.Id, row.Name),
-                row => new SceneObjectResult(row.Id, row.Name, ConversionOutcome.Failed, null),
+            var trees = ListSceneTrees();
+            var units = rows.Select(row => new SceneUnit(row.Id, row.Name))
+                .Concat(trees.Select(fileName => new SceneUnit(SceneTreeId, fileName)))
+                .ToList();
+
+            return Batch.Run(units,
+                unit => unit.Id == SceneTreeId ? $"scene tree '{unit.FileName}'" : $"scene object {unit.Id}",
+                unit => Convert(unit.Id, unit.FileName),
+                unit => new SceneObjectResult(unit.Id, unit.FileName, ConversionOutcome.Failed, null),
                 progress, cancellation);
+        }
+
+        private IReadOnlyList<string> ListSceneTrees()
+        {
+            var folder = _settings.Source.Model(ContentKind.Scene, string.Empty);
+
+            return Directory.Exists(folder)
+                ? Directory.EnumerateFiles(folder, "*" + SceneTreeExtension)
+                    .Select(Path.GetFileName)
+                    .OrderBy(fileName => fileName, StringComparer.OrdinalIgnoreCase)
+                    .ToList()
+                : [];
         }
 
         public int TypeIdOf(string fileName)
@@ -96,5 +117,7 @@ namespace Top.Conversion.Pipeline
                 ? new SceneObjectResult(id, fileName, ConversionOutcome.Failed, null)
                 : new SceneObjectResult(id, fileName, artifact.Outcome, artifact);
         }
+
+        private record SceneUnit(int Id, string FileName);
     }
 }

@@ -101,7 +101,9 @@ public class CharacterBody
 
     private static readonly StringName Highlight = "highlight";
 
-    private static readonly Vector3 HighlightBrightness = new Vector3(0.3f, 0.3f, 0.3f);
+    private static readonly StringName AmbientTint = "ambient_tint";
+
+    public static readonly Vector3 HighlightBrightness = new Vector3(0.3f, 0.3f, 0.3f);
 
     private static readonly StringName[] RigidRows = ["rigid_row0", "rigid_row1", "rigid_row2"];
 
@@ -385,6 +387,56 @@ public class CharacterBody
         foreach (var mesh in ListMeshes())
         {
             mesh.SetInstanceShaderParameter(Highlight, highlight);
+        }
+    }
+
+    public static void OwnMaterials(Node animatedRoot, IEnumerable<MeshInstance3D> instances)
+    {
+        var materialCopies = new Dictionary<Material, Material>();
+
+        foreach (var instance in instances.Where(candidate => candidate.Mesh != null))
+        {
+            var mesh = (Mesh)instance.Mesh.Duplicate();
+
+            for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+            {
+                if (mesh.SurfaceGetMaterial(surface) is not { } material)
+                {
+                    continue;
+                }
+
+                if (!materialCopies.TryGetValue(material, out var copy))
+                {
+                    copy = (Material)material.Duplicate();
+                    materialCopies[material] = copy;
+                }
+
+                mesh.SurfaceSetMaterial(surface, copy);
+            }
+
+            instance.Mesh = mesh;
+        }
+
+        foreach (var mixer in animatedRoot.FindChildren("*", nameof(AnimationMixer), owned: false)
+                     .OfType<AnimationMixer>())
+        {
+            mixer.ClearCaches();
+        }
+    }
+
+    public static void SetAmbientTint(MeshInstance3D instance, Vector3 tint)
+    {
+        if (instance.Mesh is not { } mesh)
+        {
+            return;
+        }
+
+        for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+        {
+            if (mesh.SurfaceGetMaterial(surface) is ShaderMaterial material)
+            {
+                material.SetShaderParameter(AmbientTint, tint);
+            }
         }
     }
 

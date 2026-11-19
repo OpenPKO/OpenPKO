@@ -14,7 +14,7 @@ using Top.Legacy.MindPower.Geometry;
 namespace Top.Conversion.Pipeline
 {
     /// <summary>
-    /// Converts a client model (.lmo scene or .lgo object) to a packaged glTF
+    /// Converts a client model (.lmo scene, .lxo scene tree or .lgo object) to a packaged glTF
     /// under the output kind folder. A skinned .lgo object binds to the
     /// skeleton of the body type that wears it in the item table. When no body
     /// type or more than one body type wears it, the first four characters of its name
@@ -80,9 +80,11 @@ namespace Top.Conversion.Pipeline
             Log.Info($"converting {kind} model '{name}'");
 
             var isObject = modelPath.EndsWith(".lgo", StringComparison.OrdinalIgnoreCase);
+            var isTree = modelPath.EndsWith(".lxo", StringComparison.OrdinalIgnoreCase);
 
             SceneModel model = null;
             GeometryObject obj = null;
+            SceneTree tree = null;
 
             try
             {
@@ -91,6 +93,10 @@ namespace Top.Conversion.Pipeline
                 if (isObject)
                 {
                     obj = LgoFile.Read(stream).Object;
+                }
+                else if (isTree)
+                {
+                    tree = LxoFile.Read(stream).Tree;
                 }
                 else
                 {
@@ -109,9 +115,11 @@ namespace Top.Conversion.Pipeline
             var textureDir = _settings.Source.TextureDir(kind);
             Func<TextureStage, float, bool> isTranslucent =
                 (stage, cutoff) => _translucency.IsTranslucent(textureDir, stage, cutoff);
-            var objects = isObject ? new[] { obj } : model.GeometryObjects;
-            var file = isObject
-                ? BuildObject(obj, name, kind, hasLitSubset, isUnlit, uriPrefix, isTranslucent)
+            var objects = isObject ? new[] { obj }
+                : isTree ? tree.Nodes.Select(node => node.Data).OfType<GeometryObject>().ToArray()
+                : model.GeometryObjects;
+            var file = isObject ? BuildObject(obj, name, kind, hasLitSubset, isUnlit, uriPrefix, isTranslucent)
+                : isTree ? GltfExport.SceneTree(name, tree, uriPrefix, isTranslucent)
                 : GltfExport.Model(name, model, uriPrefix, isTranslucent);
 
             var packaged = packaging.Write(file, objects, textureDir);

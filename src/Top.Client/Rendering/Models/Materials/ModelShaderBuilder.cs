@@ -114,6 +114,11 @@ public static class ModelShaderBuilder
         return true;
     }
 
+    public static bool IsBlended(Shader variant)
+    {
+        return FindVariant(variant) is { State.Blended: true };
+    }
+
     public static bool IsAdditive(Shader variant)
     {
         return FindVariant(variant) is { State: { Blended: true } state }

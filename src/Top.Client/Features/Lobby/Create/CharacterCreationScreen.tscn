@@ -1,0 +1,472 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Lobby/Create/CharacterCreationScreen.cs" id="1_screen"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="2_block"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="3_page"]
+[ext_resource type="PackedScene" path="res://Features/Lobby/Create/Widgets/CharacterDescriptionRow.tscn" id="4_character_row"]
+[ext_resource type="PackedScene" path="res://Features/Lobby/Create/Widgets/CharacterArea.tscn" id="5_character_area"]
+[ext_resource type="PackedScene" path="res://Features/Lobby/Create/Widgets/Stepper.tscn" id="6_stepper"]
+[ext_resource type="Script" path="res://Features/Lobby/Create/Widgets/ClassTree.cs" id="7_class_tree"]
+[ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="11_busy"]
+[ext_resource type="Script" path="res://UI/VersionLabel.cs" id="12_version"]
+[ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="13_toast"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="14_message_popup"]
+
+[node name="CharacterCreationScreen" type="Control" node_paths=PackedStringArray("Dim", "MenuScrim", "Intro", "CharacterRows", "IntroExitButton", "StartButton", "Block", "BlockTitle", "PickPage", "PickExitButton", "PathsPage", "ClassTree", "PathsCancelButton", "ContinueButton", "LookPage", "NameEdit", "HairStepper", "FaceStepper", "LookBackButton", "ChooseCityButton", "CityPage", "CityBackButton", "ConfirmPage", "StartQuestion", "ConfirmCancelButton", "ConfirmButton", "CreatingPage", "CreatingLabel", "TurnControls", "TurnLeftButton", "TurnRightButton", "FaceFrontButton", "TurnInfoLabel", "TurnDetailLabel", "ModelPanel", "DragArea", "ModelViewport", "ModelStand", "ModelCamera", "CityMap", "CharacterAreaLayer", "Toast", "MessagePopup")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_screen")
+Dim = NodePath("Dim")
+MenuScrim = NodePath("MenuScrim")
+Intro = NodePath("Intro")
+CharacterRows = NodePath("Intro/Rows")
+CharacterRowScene = ExtResource("4_character_row")
+IntroExitButton = NodePath("Intro/Actions/Exit")
+StartButton = NodePath("Intro/Actions/Start")
+Block = NodePath("Block")
+BlockTitle = NodePath("Block/Header/Title")
+PickPage = NodePath("Block/Pages/Pick")
+PickExitButton = NodePath("Block/Pages/Pick/Actions/Exit")
+PathsPage = NodePath("Block/Pages/Paths")
+ClassTree = NodePath("Block/Pages/Paths/Body/ClassTree")
+PathsCancelButton = NodePath("Block/Pages/Paths/Actions/Cancel")
+ContinueButton = NodePath("Block/Pages/Paths/Actions/Continue")
+LookPage = NodePath("Block/Pages/Look")
+NameEdit = NodePath("Block/Pages/Look/Body/Fields/Name/Edit")
+HairStepper = NodePath("Block/Pages/Look/Body/Fields/Steppers/Hair")
+FaceStepper = NodePath("Block/Pages/Look/Body/Fields/Steppers/Face")
+LookBackButton = NodePath("Block/Pages/Look/Actions/Back")
+ChooseCityButton = NodePath("Block/Pages/Look/Actions/ChooseCity")
+CityPage = NodePath("Block/Pages/City")
+CityBackButton = NodePath("Block/Pages/City/Actions/Back")
+ConfirmPage = NodePath("Block/Pages/Confirm")
+StartQuestion = NodePath("Block/Pages/Confirm/Body/Question")
+ConfirmCancelButton = NodePath("Block/Pages/Confirm/Actions/Cancel")
+ConfirmButton = NodePath("Block/Pages/Confirm/Actions/Confirm")
+CreatingPage = NodePath("Block/Pages/Creating")
+CreatingLabel = NodePath("Block/Pages/Creating/Actions/Line/Text")
+TurnControls = NodePath("TurnControls")
+TurnLeftButton = NodePath("TurnControls/Row/TurnLeft")
+TurnRightButton = NodePath("TurnControls/Row/TurnRight")
+FaceFrontButton = NodePath("TurnControls/FaceFront")
+TurnInfoLabel = NodePath("TurnControls/Row/Info/Text")
+TurnDetailLabel = NodePath("TurnControls/Row/Info/Detail")
+ModelPanel = NodePath("ModelPanel")
+DragArea = NodePath("DragArea")
+ModelViewport = NodePath("DragArea/Viewport")
+ModelStand = NodePath("DragArea/Viewport/ModelStand")
+ModelCamera = NodePath("DragArea/Viewport/ModelCamera")
+CityMap = NodePath("CityMap")
+CharacterAreaLayer = NodePath("CharacterAreaLayer")
+CharacterAreaScene = ExtResource("5_character_area")
+Toast = NodePath("Toast")
+MessagePopup = NodePath("MessagePopup")
+
+[node name="Dim" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CreationDim"
+
+[node name="MenuScrim" type="Panel" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1040.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CreationMenuScrim"
+
+[node name="ModelPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 290.0
+offset_top = -350.0
+offset_right = 710.0
+offset_bottom = 370.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CreationModelPanel"
+
+[node name="DragArea" type="SubViewportContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 290.0
+offset_top = -350.0
+offset_right = 710.0
+offset_bottom = 294.0
+grow_vertical = 2
+mouse_default_cursor_shape = 6
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="DragArea"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(420, 644)
+render_target_update_mode = 0
+
+[node name="ModelStand" type="Node3D" parent="DragArea/Viewport"]
+
+[node name="ModelCamera" type="Camera3D" parent="DragArea/Viewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)
+fov = 34.0
+
+[node name="CharacterAreaLayer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CityMap" type="Control" parent="."]
+visible = false
+custom_minimum_size = Vector2(886, 702)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 120.0
+offset_top = -351.0
+offset_right = 1006.0
+offset_bottom = 351.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TurnControls" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 290.0
+offset_top = -350.0
+offset_right = 710.0
+offset_bottom = 370.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="TurnControls"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -68.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TurnLeft" type="Button" parent="TurnControls/Row"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RoundIconButton"
+text = "replay"
+
+[node name="Info" type="VBoxContainer" parent="TurnControls/Row"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Text" type="Label" parent="TurnControls/Row/Info"]
+layout_mode = 2
+theme_type_variation = &"TurnInfo"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Detail" type="Label" parent="TurnControls/Row/Info"]
+layout_mode = 2
+theme_type_variation = &"TurnInfoDetail"
+horizontal_alignment = 1
+
+[node name="TurnRight" type="Button" parent="TurnControls/Row"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"RoundIconButton"
+text = "refresh"
+
+[node name="FaceFront" type="Button" parent="TurnControls"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -56.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 56.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallRoundIconButton"
+text = "restart_alt"
+
+[node name="Intro" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480.0
+offset_right = 480.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="Title" type="Label" parent="Intro"]
+layout_mode = 2
+theme_type_variation = &"TitleSceneText"
+text = "Characters of Ascaron"
+horizontal_alignment = 1
+metadata/text_key = "lobby.creation.title"
+
+[node name="Rows" type="VBoxContainer" parent="Intro"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Actions" type="HBoxContainer" parent="Intro"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="Exit" type="Button" parent="Intro/Actions"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "EXIT"
+metadata/text_key = "lobby.creation.exit"
+
+[node name="Start" type="Button" parent="Intro/Actions"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "START YOUR JOURNEY"
+metadata/text_key = "lobby.creation.start"
+
+[node name="Block" parent="." instance=ExtResource("2_block")]
+visible = false
+layout_mode = 1
+offset_top = -120.0
+offset_bottom = -120.0
+
+[node name="ServerLine" parent="Block/Header" index="0"]
+visible = false
+
+[node name="Title" parent="Block/Header" index="1"]
+custom_minimum_size = Vector2(600, 0)
+autowrap_mode = 3
+
+[node name="Subtitle" parent="Block/Header" index="2"]
+custom_minimum_size = Vector2(600, 0)
+theme_type_variation = &"SecondarySceneText"
+autowrap_mode = 3
+
+[node name="Pick" parent="Block/Pages" instance=ExtResource("3_page")]
+layout_mode = 1
+
+[node name="Exit" type="Button" parent="Block/Pages/Pick/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "EXIT"
+metadata/text_key = "lobby.creation.exit"
+
+[node name="Paths" parent="Block/Pages" instance=ExtResource("3_page")]
+visible = false
+layout_mode = 1
+
+[node name="ClassTree" type="Control" parent="Block/Pages/Paths/Body" index="0"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7_class_tree")
+
+[node name="Cancel" type="Button" parent="Block/Pages/Paths/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "CANCEL"
+metadata/text_key = "lobby.creation.cancel"
+
+[node name="Continue" type="Button" parent="Block/Pages/Paths/Actions" index="1"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "CONTINUE"
+metadata/text_key = "lobby.creation.continue"
+
+[node name="Look" parent="Block/Pages" instance=ExtResource("3_page")]
+visible = false
+layout_mode = 1
+
+[node name="Fields" type="VBoxContainer" parent="Block/Pages/Look/Body" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Name" type="VBoxContainer" parent="Block/Pages/Look/Body/Fields"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Block/Pages/Look/Body/Fields/Name"]
+layout_mode = 2
+theme_type_variation = &"SceneFieldLabel"
+text = "Character name"
+uppercase = true
+metadata/text_key = "lobby.creation.name"
+
+[node name="Edit" type="LineEdit" parent="Block/Pages/Look/Body/Fields/Name"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"SceneField"
+max_length = 16
+metadata/placeholder_key = "lobby.creation.name-placeholder"
+
+[node name="Steppers" type="HBoxContainer" parent="Block/Pages/Look/Body/Fields"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Hair" parent="Block/Pages/Look/Body/Fields/Steppers" instance=ExtResource("6_stepper")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" parent="Block/Pages/Look/Body/Fields/Steppers/Hair" index="0"]
+text = "Hairstyle"
+metadata/text_key = "lobby.creation.hairstyle"
+
+[node name="Face" parent="Block/Pages/Look/Body/Fields/Steppers" instance=ExtResource("6_stepper")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" parent="Block/Pages/Look/Body/Fields/Steppers/Face" index="0"]
+text = "Face"
+metadata/text_key = "lobby.creation.face"
+
+[node name="Back" type="Button" parent="Block/Pages/Look/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "BACK"
+metadata/text_key = "lobby.creation.back"
+
+[node name="ChooseCity" type="Button" parent="Block/Pages/Look/Actions" index="1"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+disabled = true
+text = "CHOOSE CITY"
+metadata/text_key = "lobby.creation.choose-city"
+
+[node name="City" parent="Block/Pages" instance=ExtResource("3_page")]
+visible = false
+layout_mode = 1
+
+[node name="Back" type="Button" parent="Block/Pages/City/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "BACK"
+metadata/text_key = "lobby.creation.back"
+
+[node name="Confirm" parent="Block/Pages" instance=ExtResource("3_page")]
+visible = false
+layout_mode = 1
+
+[node name="Question" type="RichTextLabel" parent="Block/Pages/Confirm/Body" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StartQuestion"
+bbcode_enabled = true
+fit_content = true
+
+[node name="Cancel" type="Button" parent="Block/Pages/Confirm/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "CANCEL"
+metadata/text_key = "lobby.creation.cancel"
+
+[node name="Confirm" type="Button" parent="Block/Pages/Confirm/Actions" index="1"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "CONFIRM"
+metadata/text_key = "lobby.creation.confirm"
+
+[node name="Creating" parent="Block/Pages" instance=ExtResource("3_page")]
+visible = false
+layout_mode = 1
+
+[node name="Line" type="HBoxContainer" parent="Block/Pages/Creating/Actions" index="0"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Busy" parent="Block/Pages/Creating/Actions/Line" instance=ExtResource("11_busy")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Text" type="Label" parent="Block/Pages/Creating/Actions/Line"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SceneText"
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_bottom = -28.0
+grow_vertical = 0
+theme_type_variation = &"MonoSecondarySceneText"
+script = ExtResource("12_version")
+
+[node name="Toast" parent="." instance=ExtResource("13_toast")]
+layout_mode = 1
+
+[node name="MessagePopup" parent="." instance=ExtResource("14_message_popup")]
+visible = false
+
+[editable path="Block"]
+[editable path="Block/Pages/Pick"]
+[editable path="Block/Pages/Paths"]
+[editable path="Block/Pages/Look"]
+[editable path="Block/Pages/Look/Body/Fields/Steppers/Hair"]
+[editable path="Block/Pages/Look/Body/Fields/Steppers/Face"]
+[editable path="Block/Pages/City"]
+[editable path="Block/Pages/Confirm"]
+[editable path="Block/Pages/Creating"]

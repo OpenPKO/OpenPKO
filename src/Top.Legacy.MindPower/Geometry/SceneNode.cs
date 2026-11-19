@@ -6,6 +6,8 @@ namespace Top.Legacy.MindPower.Geometry
     /// </summary>
     public class SceneNode
     {
+        public const uint NoHandle = uint.MaxValue;
+
         public SceneNodeType Type;
         public uint Handle;
         public uint Id;

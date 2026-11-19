@@ -23,7 +23,7 @@ From `NetRetCode.h`:
 | Group | Codes |
 |---|---|
 | Gate | 1 NETEXCP, 2 NOTSELCHA, 3 NOTPLAY, 4 NOTARRIVE, 5 TOOMANYPLY, 7 VER_ERROR |
-| Group | 521 INERR, 522 NETEXCP, 524 INVALIDCHA, 529 KICKUSER, 530 ISGLDLEADER, 532 SERVERBUSY, 534 INVALID_PW2, 538 MULTICHA, 550 BADBOY |
+| Group | 520 INVALIDDAT, 521 INERR, 522 NETEXCP, 524 INVALIDCHA, 525 TOMAXCHA, 526 SAMECHANAME, 527 INVALIDBIRTH, 528 TOOBIGCHANM, 529 KICKUSER, 530 ISGLDLEADER, 531 ERRCHANAME, 532 SERVERBUSY, 534 INVALID_PW2, 538 MULTICHA, 550 BADBOY |
 | Account | 1001 INVALIDUSER, 1002 INVALIDPWD, 1006 BANUSER, 1007 PBANUSER, 1100 UNKNOWN, 1104 ONLINE, 1105 SAVING, 1107 DISCONN, 1108 UNKNOWNCMD, 1109 TLSWRONG |
 
 `src/Top.Client.LegacyBridge/ServerError.cs` gives the text. Codes 6, 529, 1007 and 1100 can occur in these packets
@@ -204,6 +204,58 @@ HasSecondPassword = the account has a stored second password and the account row
   - The gate `ToClient::OnDisconnect` (`ToClient.cpp:251-259`) calls `CM_LOGOUT` on socket close. The server clean-up
     is the same.
 - **Gaps:** none in effect. The TCP close comes before the server clean-up.
+
+## CreateCharacter (435) / CreateCharacterReply (935)
+
+- **Types:** `CreateCharacterRequest` (`Messages/Account/CreateCharacterRequest.cs`) through
+  `CreateCharacterEncoder`; `CreateCharacterReply` (`Messages/Account/CreateCharacterReply.cs`) through
+  `CreateCharacterDecoder` (`Account/CreateCharacterDecoder.cs`).
+- **Payload:**
+  - Request: `string` character name, `string` birthplace, `i32` character type id (1 to 4), `i32` hair item id,
+    `i32` face item id. This is the same as the original (`CS_NewCha`, `PacketCmd_CS.cpp:108-111`;
+    `CProCirculate::NewCha`, `ProCirculateCS.cpp:488-498`). The original sends the city name of its string table
+    (`GetCityName`, `CreateChaScene.cpp:706-718`), and the group looks it up in its birthplace list, so the
+    birthplace is the English city name of the server, not a localized text.
+  - Reply: `u16` code.
+- **Server:** the gate `CM_NEWCHA` (`ToClient.cpp:1180-1232`) passes the request to the group `TP_NEWCHA`
+  (`GroupServerAppServ.cpp:1665-1880`). The gate forwards the group code unchanged.
+  - The group birthplace list maps "Argent City", "Shaitan City" and "Icicle Castle" to the maps garner, magicsea and
+    darkblue (`GroupServerApp.cpp:230-232`, names in `server/GroupServer/en_US.txt:111-113`).
+  - The group accepts a hair id only in the row of the type: 2000 to 2007 (type 1), 2062 to 2069 (type 2), 2124 to
+    2131 (type 3), 2291 to 2294 (type 4), and a face id from 2554 to 2561 (`:1755-1793`).
+
+| Code | Built by | Cause |
+|---|---|---|
+| 0 | group | row inserted. The group also refreshes the other sessions of the account (`RefreshClients`, `:1873`). |
+| 1 | gate | packet older than 30 s, or the group did not answer. The gate then disconnects (`ToClient.cpp:1206-1212`, `:1225-1231`). |
+| 2 | gate | client is not in character selection, or has no group address (`:1192-1197`) |
+| 520 | group | type id out of 1 to 4, hair or face id out of the row of the type, or the look does not convert (`GroupServerAppServ.cpp:1760-1827`) |
+| 521 | group | a character is in play, or no name (`:1668-1671`, `:1690-1693`) |
+| 525 | group | the account has the maximum number of characters (`:1675-1679`) |
+| 526 | group | the name is in use (`:1830-1844`) |
+| 527 | group | the birthplace is not in the list, is 30 bytes or longer, or has a `/` (`:1727-1751`) |
+| 528 | group | the name is longer than 16 bytes (`:1694-1697`) |
+| 531 | group | the name is not letters and digits, or the name filter refuses it (`:1698-1702`). |
+| 529 | group | player pointer does not match (`GroupServerAppServ.cpp:131-136`). The gate then disconnects (`ToClient.cpp:1218-1221`). |
+
+- **Client:**
+  - **Send:** CREATE on character select, or CREATE CHARACTER when no character is selected, emits
+    `CreateRequested`. `CharacterSelectScene.GoToCreation` opens `CharacterCreationScene`. CONFIRM on the confirm step
+    calls `CharacterCreationScreen.Confirm`, which sends the `CreateCharacterCommand` of `CharacterCreationFlow.Create`
+    and shows the busy line.
+  - **Code 0:** `CharacterCreatedEvent` goes to `CharacterCreationScreen.CompleteCreation`. The scene goes back to
+    character select with the new character added at the end of the list and selected. The client builds the new
+    row itself: the server sends no new character list to this session.
+  - **Other codes:** `CreateCharacterFailedEvent` goes to `ReportCreationFailure`. It shows the popup "Character not
+    created" with the localized text of the code. 526 goes back to the look step, so that the player can change the
+    name, as the original (`NewChaError`, `CreateChaScene.cpp:1888-1916`). Other codes go back to the confirm step.
+  - Both handlers return early unless the flow is in the creating step.
+- **Gaps:**
+  - When the group cannot read the new row back after the insert, it writes 0 and then 521 (`:1846-1854`). We read
+    only the first code and report the character as created, although the client list then has a row that the
+    server list does not have.
+  - Code 529 has no text.
+  - `PC_REFRESH_SELECT` (5418), which other sessions of the account get, has no decoder.
 
 ## DeleteCharacter (436) / DeleteCharacterReply (936)
 

@@ -23,6 +23,9 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort EndPlay = CharacterToGame + 4;
         public const ushort EndPlayReply = CharacterToClient + 4;
 
+        public const ushort CreateCharacter = CharacterToGame + 5;
+        public const ushort CreateCharacterReply = CharacterToClient + 5;
+
         public const ushort DeleteCharacter = CharacterToGame + 6;
         public const ushort DeleteCharacterReply = CharacterToClient + 6;
 

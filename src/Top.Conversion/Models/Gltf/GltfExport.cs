@@ -58,6 +58,17 @@ namespace Top.Conversion.Models.Gltf
             return builder.Build();
         }
 
+        public static GltfFile SceneTree(string name, SceneTree tree, string textureUriPrefix = null,
+            Func<TextureStage, float, bool> isTextureTranslucent = null)
+        {
+            var builder = new ModelGltfBuilder(name, textureUriPrefix,
+                isTextureTranslucent: isTextureTranslucent);
+
+            builder.AddSceneTree(tree);
+
+            return builder.Build();
+        }
+
         public static GltfFile RigidPart(string name, GeometryObject part, IReadOnlyList<ClipRange> clips,
             string textureUriPrefix = null, Func<TextureStage, float, bool> isTextureTranslucent = null)
         {

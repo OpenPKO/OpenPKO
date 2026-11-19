@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
+using Top.Client.Features.Lobby.Create;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Data;
@@ -32,6 +33,8 @@ public partial class CharacterSelectScene : Node
     private Transform3D _restingCamera;
 
     private CharacterStand? _selected;
+
+    private int? _characterToSelect;
 
     private Session _session = null!;
 
@@ -66,6 +69,7 @@ public partial class CharacterSelectScene : Node
         _localizer = localizer;
 
         _characters.AddRange(payload.Characters);
+        _characterToSelect = payload.SelectedIndex;
     }
 
     public static async Task LoadFiles(ServerContent content, IReadOnlyList<CharacterSlot> characters,
@@ -177,12 +181,18 @@ public partial class CharacterSelectScene : Node
         CharacterSelectScreen.NameplateFadeRequested += FadeNameplates;
         CharacterSelectScreen.DeleteRequested += OpenDelete;
         CharacterSelectScreen.CharacterDeleted += RemoveCharacter;
+        CharacterSelectScreen.CreateRequested += GoToCreation;
 
         CharacterSelectScreen.Setup(_connection, _session.CurrentAccountName ?? string.Empty, _session.CurrentServer,
             _payload.HasSecurityCode, _payload.EntryFailureText, _localizer);
 
         ShowActions();
         ShowCharacters(0);
+
+        if (_characters.Count < _payload.SlotCap)
+        {
+            _ = CharacterCreationScene.LoadFiles(_content, _cancellationTokenSource.Token);
+        }
     }
 
     public override void _Process(double delta)
@@ -256,6 +266,18 @@ public partial class CharacterSelectScene : Node
                 _stands[index].Clear();
             }
         }
+
+        SelectPayloadCharacter();
+    }
+
+    private void SelectPayloadCharacter()
+    {
+        if (_characterToSelect is { } index && index >= 0 && index < _stands.Count)
+        {
+            SelectStand(_stands[index]);
+        }
+
+        _characterToSelect = null;
     }
 
     private void ShowPlaceholders(int firstIndex)
@@ -271,6 +293,8 @@ public partial class CharacterSelectScene : Node
                 _stands[index].Clear();
             }
         }
+
+        SelectPayloadCharacter();
     }
 
     private void BeginPlay()
@@ -310,6 +334,17 @@ public partial class CharacterSelectScene : Node
 
         ShowActions();
         ShowCharacters(characterIndex);
+    }
+
+    private void GoToCreation()
+    {
+        _router.GoToCharacterCreation(_payload with
+        {
+            Characters = _characters.ToList(),
+            HasSecurityCode = true,
+            EntryFailureText = null,
+            SelectedIndex = null,
+        });
     }
 
     private void GoToWorld()

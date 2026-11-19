@@ -12,6 +12,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.BeginPlayReply, 933)]
         [TestCase(Opcode.EndPlay, 434)]
         [TestCase(Opcode.EndPlayReply, 934)]
+        [TestCase(Opcode.CreateCharacter, 435)]
+        [TestCase(Opcode.CreateCharacterReply, 935)]
         [TestCase(Opcode.DeleteCharacter, 436)]
         [TestCase(Opcode.DeleteCharacterReply, 936)]
         [TestCase(Opcode.CreateSecondPassword, 346)]

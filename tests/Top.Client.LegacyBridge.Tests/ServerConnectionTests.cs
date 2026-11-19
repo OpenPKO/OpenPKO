@@ -627,6 +627,52 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_create_character_is_sent_as_the_new_character_packet_with_the_name_city_and_look()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CreateCharacterCommand("Kestrel", "Argent City", 1, 2003, 2556));
+
+            var sent = Gate.Sent.Single();
+            var request = CreateCharacterRequest.Read(new PacketReader(sent.Payload));
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CreateCharacter));
+            Assert.That(request.CharacterName, Is.EqualTo("Kestrel"));
+            Assert.That(request.Birthplace, Is.EqualTo("Argent City"));
+            Assert.That(request.TypeId, Is.EqualTo(1));
+            Assert.That(request.HairId, Is.EqualTo(2003));
+            Assert.That(request.FaceId, Is.EqualTo(2556));
+        }
+
+        [Test]
+        public void A_create_character_the_server_accepts_reports_the_character_created()
+        {
+            Subscribe<CharacterCreatedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CreateCharacterReply,
+                Pack(packet => new CreateCharacterReply(0).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered.Single(), Is.InstanceOf<CharacterCreatedEvent>());
+        }
+
+        [TestCase(526, ServerErrorCode.CharacterNameTaken)]
+        [TestCase(525, ServerErrorCode.TooManyCharacters)]
+        [TestCase(2, ServerErrorCode.NotSelectingCharacter)]
+        [TestCase(UnknownFailure, ServerErrorCode.Unknown)]
+        public void A_create_character_the_server_refuses_reports_its_code(int code, ServerErrorCode errorCode)
+        {
+            Subscribe<CreateCharacterFailedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CreateCharacterReply,
+                Pack(packet => new CreateCharacterReply((ushort)code).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CreateCharacterFailedEvent>().Code, Is.EqualTo(errorCode));
+        }
+
+        [Test]
         public void A_delete_character_is_sent_as_the_delete_character_packet_with_the_index_and_the_code()
         {
             _connection.Connect(Host, Port, true);

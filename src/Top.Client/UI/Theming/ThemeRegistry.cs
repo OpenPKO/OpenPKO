@@ -331,7 +331,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneRowBorder = new(
         "scene.row.border",
-        "Border of list rows and of the search field on scenes.");
+        "Border of list rows and of the search field on scenes. Also the border of the character portraits and of the model panel in character creation.");
 
     public static readonly ColorKey SceneRowBorderDashed = new(
         "scene.row.border.dashed",
@@ -347,7 +347,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneRowBackground = new(
         "scene.row.background",
-        "Background of a list row on a scene, for example a server row. Also the plates of the clock, the coordinates and the area name on the minimap, and the plate of the cursor coordinates on the big map.");
+        "Background of a list row on a scene, for example a server row. Also the plates of the clock, the coordinates and the area name on the minimap, and the plate of the cursor coordinates on the big map, the character portraits and the model panel in character creation.");
 
     public static readonly ColorKey SceneRowBackgroundSelected = new(
         "scene.row.background.selected",
@@ -428,6 +428,18 @@ public static class ThemeRegistry
     public static readonly ColorKey SceneStandNameplateBorderFaded = new(
         "scene.stand-nameplate.border.faded",
         "Border of the nameplates of the other characters while a form is open on the character select screen.");
+
+    public static readonly ColorKey SceneAccentRing = new(
+        "scene.accent.ring",
+        "Dotted lines of the class tree on the character creation screen that lead from a class to its advanced classes.");
+
+    public static readonly ColorKey SceneRoundButtonBorder = new(
+        "scene.round-button.border",
+        "Edge of a round icon button on scenes, for example the turn buttons of the character creation screen.");
+
+    public static readonly ColorKey SceneCharacterDescriptionRowDivider = new(
+        "scene.character-description-row.divider",
+        "Line under each character row of the race intro on the character creation screen.");
 
     public static readonly ColorKey SceneTextShadowColor = new(
         "scene.text.shadow",
@@ -1195,7 +1207,7 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey RowRadius = new(
         "radius.row",
-        "Corner radius of list rows, the delete question under a row, the action row at the end of a list and the search field, in pixels.");
+        "Corner radius of list rows, the delete question under a row, the action row at the end of a list, the search field and the model panel in character creation, in pixels.");
 
     public static readonly ShapeKey RowButtonRadius = new(
         "radius.row-button",
@@ -1379,6 +1391,7 @@ public static class ThemeRegistry
         SceneFormBackground, SceneFormBorder, SceneFormFieldBackground, SceneFormFieldBorder,
         SceneStandNameplateBackground, SceneStandNameplateBackgroundSelected, SceneStandNameplateBackgroundFaded,
         SceneStandNameplateBorder, SceneStandNameplateBorderSelected, SceneStandNameplateBorderFaded,
+        SceneAccentRing, SceneRoundButtonBorder, SceneCharacterDescriptionRowDivider,
         SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder, WorldResource,
         GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, AttackSignRingResource, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
