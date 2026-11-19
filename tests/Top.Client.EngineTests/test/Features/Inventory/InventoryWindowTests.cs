@@ -157,6 +157,60 @@ public class InventoryWindowTests
         AssertThat(moves).IsEmpty();
     }
 
+    [TestCase]
+    public async Task In_repair_a_drag_of_a_bag_item_moves_nothing()
+    {
+        var window = AddWindow(BuildInventory());
+        var moves = new List<SlotPair>();
+
+        window.IsRepairing = true;
+        window.BagItemMoveRequested += (source, destination) => moves.Add(new SlotPair(source, destination));
+        await Settle();
+
+        await Drag(BagCellAt(window, 0), Center(BagCellAt(window, 5)));
+
+        AssertThat(moves).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task In_repair_a_left_click_asks_a_repair_of_a_filled_cell_only()
+    {
+        var window = AddWindow(BuildInventory());
+        var repairs = new List<RepairRequest>();
+
+        window.IsRepairing = true;
+        window.ItemRepairRequested += (place, slot) => repairs.Add(new RepairRequest(place, slot));
+        await Settle();
+
+        Press(BagCellAt(window, 0), MouseButton.Left);
+        Press(BagCellAt(window, 5), MouseButton.Left);
+
+        AssertThat(repairs).ContainsExactly(new RepairRequest(ItemPlace.Bag, 0));
+    }
+
+    [TestCase]
+    public async Task In_repair_a_right_click_and_a_double_click_open_no_item_menu_and_use_nothing()
+    {
+        var window = AddWindow(BuildInventory());
+        var equips = new List<int>();
+
+        window.IsRepairing = true;
+        window.BagItemEquipRequested += equips.Add;
+        await Settle();
+
+        Press(BagCellAt(window, 0), MouseButton.Right);
+        BagCellAt(window, 0).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, DoubleClick = true });
+
+        AssertThat(window.ItemMenu.Visible).IsFalse();
+        AssertThat(equips).IsEmpty();
+    }
+
+    private static void Press(Control cell, MouseButton button)
+    {
+        cell.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = button, Pressed = true });
+    }
+
     private static ItemCell BagCellAt(InventoryWindow window, int slot)
     {
         return window.BagGrid.GetChild<ItemCell>(slot);
@@ -304,4 +358,6 @@ public class InventoryWindowTests
     }
 
     private record SlotPair(int First, int Second);
+
+    private record RepairRequest(ItemPlace Place, int Slot);
 }

@@ -14,6 +14,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Repair;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
@@ -25,6 +26,7 @@ using Top.Client.Messages.Play.Events;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
+using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Content;
 using Top.Contracts.Tables.Characters;
@@ -70,6 +72,9 @@ public partial class HudScreen : Screen
     private NpcShopSession? _npcShop;
 
     private CharacterInventory? _inventory;
+    private WorldCursorService _worldCursorService = null!;
+    private readonly RepairState _repair = new();
+    private bool _isRepairAnswerPending;
 
     private CharacterState? _player;
 
@@ -170,6 +175,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void MapClickedEventHandler(Vector2 mapPoint);
 
+    [Signal] public delegate void ItemRepairRequestedEventHandler(ItemPlace place, int slot);
+
+    [Signal] public delegate void ItemRepairAnsweredEventHandler(bool isAccepted);
+
     [Signal] public delegate void MonsterInfoRequestedEventHandler(int monsterId);
 
     [Signal] public delegate void FightRequestedEventHandler(FightKind kind, uint targetId, int targetHandle);
@@ -254,6 +263,8 @@ public partial class HudScreen : Screen
 
     [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
 
+    [Export] public RepairConfirmPopup RepairConfirmPopup { get; set; } = null!;
+
     public uint? PlayerMenuTargetId => PlayerMenu.TargetId;
 
     public bool IsFightInviteOpen => FightInviteWindow.Visible;
@@ -263,6 +274,8 @@ public partial class HudScreen : Screen
     public bool IsNpcShopTradeBoxOpen => NpcShopTradeBox.IsOpen;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
+
+    public bool IsRepairing => _repair.IsActive;
 
     public bool IsNpcDialogOpen => NpcDialogWindow.Visible;
 
@@ -285,8 +298,9 @@ public partial class HudScreen : Screen
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
         ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar, Localizer localizer,
-        ClientSettings settings)
+        ClientSettings settings, WorldCursorService worldCursorService)
     {
+        _worldCursorService = worldCursorService;
         _jobTable = jobs;
         _characterTable = characters;
         _modelFactory = modelFactory;
@@ -302,6 +316,7 @@ public partial class HudScreen : Screen
             rigs);
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcShopTradeBox.Setup(localizer);
+        RepairConfirmPopup.Setup(localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -346,6 +361,10 @@ public partial class HudScreen : Screen
         InventoryWindow.BagItemThrowRequested += (source, count) =>
             EmitSignal(SignalName.BagItemThrowRequested, source, count);
         InventoryWindow.BagItemSellRequested += (source, cell) => OpenSale(source, cell);
+        InventoryWindow.ItemRepairRequested += RequestItemRepair;
+        InventoryWindow.VisibilityChanged += DeclineRepairOnBagClose;
+        RepairConfirmPopup.Confirmed += () => AnswerRepair(true);
+        RepairConfirmPopup.Closed += () => AnswerRepair(false);
         InventoryWindow.ShopItemDropped += (shopItemIndex, destination, cell) =>
             OpenBuy(shopItemIndex, destination, cell);
         NpcShopWindow.CloseRequested += CloseNpcShop;
@@ -471,6 +490,7 @@ public partial class HudScreen : Screen
 
     public void OpenShipBuild(ShipBuildDraft draft)
     {
+        EndRepair();
         ShipBuildWindow.Open(draft);
     }
 
@@ -531,6 +551,82 @@ public partial class HudScreen : Screen
         UpdateToggledCells(null);
     }
 
+    public override void _Input(InputEvent received)
+    {
+        if (!_repair.IsActive || received is not InputEventMouseButton { Pressed: true } click)
+        {
+            return;
+        }
+
+        var isOverControl = GetViewport().GuiGetHoveredControl() != null;
+
+        if (!RepairState.EndsOnPress(click.ButtonIndex, isOverControl))
+        {
+            return;
+        }
+
+        EndRepair();
+
+        if (click.ButtonIndex == MouseButton.Right && isOverControl)
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_repair.IsActive && !_worldCursorService.IsHolding)
+        {
+            _worldCursorService.Hold(WorldCursor.Repair);
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        EndRepair();
+    }
+
+    public void StartRepair()
+    {
+        _repair.Start(InventoryWindow.Visible);
+
+        CloseNpcShop();
+        InventoryWindow.IsRepairing = true;
+        InventoryWindow.Show();
+        _worldCursorService.Hold(WorldCursor.Repair);
+    }
+
+    public void EndRepair()
+    {
+        var end = _repair.End();
+
+        if (!end.IsEnded)
+        {
+            return;
+        }
+
+        InventoryWindow.IsRepairing = false;
+        _worldCursorService.Release();
+
+        if (end.ClosesBag)
+        {
+            InventoryWindow.Hide();
+        }
+    }
+
+    public void ConfirmRepair(string itemName, int gold)
+    {
+        if (!InventoryWindow.Visible)
+        {
+            EmitSignal(SignalName.ItemRepairAnswered, false);
+
+            return;
+        }
+
+        _isRepairAnswerPending = true;
+        RepairConfirmPopup.Open(itemName, gold);
+    }
+
     public void ShowInventory(CharacterInventory inventory)
     {
         _inventory = inventory;
@@ -541,6 +637,8 @@ public partial class HudScreen : Screen
 
     public void OpenNpcShop(NpcShopSession shop)
     {
+        EndRepair();
+
         _npcShop = shop;
 
         InventoryWindow.Show();
@@ -583,6 +681,11 @@ public partial class HudScreen : Screen
 
     public void ShowNpcDialog(NpcDialog dialog)
     {
+        if (dialog.IsOpen)
+        {
+            EndRepair();
+        }
+
         NpcDialogWindow.ShowDialog(dialog);
     }
 
@@ -724,6 +827,7 @@ public partial class HudScreen : Screen
 
     public void ShowLaunchList(uint npcId, DockListType listType, IReadOnlyList<LaunchListEntry> entries)
     {
+        EndRepair();
         LaunchListWindow.Open(npcId, listType, entries);
     }
 
@@ -795,6 +899,7 @@ public partial class HudScreen : Screen
     {
         GetViewport().GuiCancelDrag();
 
+        EndRepair();
         CloseNpcShop();
         CloseInventory();
         CloseQuestWindow();
@@ -874,6 +979,49 @@ public partial class HudScreen : Screen
             NpcShopTradeBox.Close();
             EmitSignal(SignalName.NpcShopBuyRequested, shopItemIndex, buy.BagSlot, 1);
         }
+    }
+
+    private void AnswerRepair(bool isAccepted)
+    {
+        if (!_isRepairAnswerPending)
+        {
+            return;
+        }
+
+        _isRepairAnswerPending = false;
+        EmitSignal(SignalName.ItemRepairAnswered, isAccepted);
+    }
+
+    private void DeclineRepairOnBagClose()
+    {
+        if (InventoryWindow.Visible || !_isRepairAnswerPending)
+        {
+            return;
+        }
+
+        RepairConfirmPopup.Hide();
+        AnswerRepair(false);
+    }
+
+    private void RequestItemRepair(ItemPlace place, int slot)
+    {
+        var items = place == ItemPlace.Equipment ? _inventory?.Equipment : _inventory?.Bag;
+
+        if (items == null || slot < 0 || slot >= items.Count || items[slot] is not { } instance
+            || !_itemTable.TryGetById(instance.ItemId, out var item))
+        {
+            return;
+        }
+
+        if (!RepairState.CanRepair(item))
+        {
+            Toast.ShowMessage(_localizer.Text("repair.unable",
+                new Dictionary<string, object> { ["name"] = item.Name }));
+
+            return;
+        }
+
+        EmitSignal(SignalName.ItemRepairRequested, Variant.From(place), slot);
     }
 
     private void OpenSale(int bagSlot, Rect2 anchor)

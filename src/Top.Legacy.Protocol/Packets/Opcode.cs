@@ -101,6 +101,11 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort TeamFightAnswer = ToGame + 22;
         public const ushort TeamFightAskNotice = ToClient + 43;
 
+        public const ushort ItemRepairAsk = ToGame + 23;
+        public const ushort ItemRepairAnswer = ToGame + 24;
+        public const ushort ItemRepairAskNotice = ToClient + 44;
+        public const ushort BeginItemRepair = ToClient + 46;
+
         public const ushort RequestDropRate = RoleToGame + 56;
         public const ushort RequestDropRateReply = ToClient + 123;
         public const ushort RequestExperienceRate = RoleToGame + 57;

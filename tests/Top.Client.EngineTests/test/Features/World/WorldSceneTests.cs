@@ -34,6 +34,8 @@ using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.Messages.Quests.Events;
+using Top.Client.Messages.Repair.Commands;
+using Top.Client.Messages.Repair.Events;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
@@ -530,6 +532,253 @@ public class WorldSceneTests
         AssertThat(world.Hud.IsNpcShopOpen).IsFalse();
         AssertThat(world.Hud.IsInventoryOpen).IsTrue();
         AssertThat(world.Hud.InventoryWindow.IsSellingToShop).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_repair_start_opens_the_bag_and_holds_the_repair_cursor_and_esc_ends_both()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+
+        AssertThat(world.Hud.IsRepairing).IsTrue();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+        AssertThat(_cursorService.Resolve(Input.CursorShape.Arrow, false)).IsEqual(CursorKey.Repair);
+
+        world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
+
+        AssertThat(world.Hud.IsRepairing).IsFalse();
+        AssertThat(world.Hud.IsInventoryOpen).IsFalse();
+        AssertThat(_cursorService.IsHolding).IsFalse();
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_repair_cursor_comes_back_after_the_hold_of_another_cursor_ends()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        _cursorService.Hold(WorldCursor.Skill);
+        _cursorService.Release();
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.IsRepairing).IsTrue();
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Repair);
+    }
+
+    [TestCase]
+    public async Task A_repair_end_leaves_open_the_bag_that_was_open_at_the_start()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        ToggleInventory(world);
+        _connection.Publish(new ItemRepairStartedEvent());
+        world.Hud.EndRepair();
+
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.IsRepairing).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_left_click_on_a_bag_item_in_repair_asks_the_price_and_the_confirm_sends_yes()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        ClickBagCell(world, 0);
+
+        AssertThat(_connection.Sent.OfType<RepairBagItemCommand>().Single())
+            .IsEqual(new RepairBagItemCommand(StartPlayerId, world.Player!.State.Handle, 0));
+
+        _connection.Publish(new ItemRepairRequestedEvent("Short Sword", 1250));
+
+        var popup = world.Hud.RepairConfirmPopup;
+        AssertThat(popup.Visible).IsTrue();
+        AssertThat(popup.MessageLabel.Text).IsEqual("Repair Short Sword?");
+        AssertThat(popup.PriceAmount.Text).IsEqual("1,250");
+
+        popup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<AnswerItemRepairCommand>().Single())
+            .IsEqual(new AnswerItemRepairCommand(true));
+        AssertThat(world.Hud.IsRepairing).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_tooltip_of_a_bag_item_compares_no_equipped_item_in_repair()
+    {
+        var entered = EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        var equipment = new BagItem?[CharacterInventory.EquipmentSlotCount];
+
+        equipment[(int)EquipmentSlot.RightHand] = BuildItem(ShortSwordItemId);
+
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            entered.Bag, entered.IsBagLocked, equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        });
+        var inventory = world.Hud.InventoryWindow;
+        var cell = inventory.BagGrid.GetChild<ItemCell>(0);
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        cell.EmitSignal(Control.SignalName.MouseEntered);
+
+        AssertThat(inventory.Tooltip.Visible).IsTrue();
+        AssertThat(inventory.Tooltip.EquippedTooltips.Visible).IsFalse();
+
+        world.Hud.EndRepair();
+        world.Hud.ToggleInventory();
+        cell.EmitSignal(Control.SignalName.MouseEntered);
+
+        AssertThat(inventory.Tooltip.EquippedTooltips.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_cancel_of_the_repair_price_sends_no()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        ClickBagCell(world, 0);
+        _connection.Publish(new ItemRepairRequestedEvent("Short Sword", 40));
+        world.Hud.RepairConfirmPopup.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<AnswerItemRepairCommand>().Single())
+            .IsEqual(new AnswerItemRepairCommand(false));
+    }
+
+    [TestCase]
+    public async Task A_repair_price_with_the_bag_closed_sends_no()
+    {
+        await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ItemRepairRequestedEvent("Short Sword", 40));
+
+        AssertThat(_connection.Sent.OfType<AnswerItemRepairCommand>().Single())
+            .IsEqual(new AnswerItemRepairCommand(false));
+    }
+
+    [TestCase]
+    public async Task A_bag_close_with_the_repair_price_open_sends_no_one_time()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        ClickBagCell(world, 0);
+        _connection.Publish(new ItemRepairRequestedEvent("Short Sword", 40));
+        world.Hud.CloseInventory();
+
+        AssertThat(world.Hud.RepairConfirmPopup.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<AnswerItemRepairCommand>().Single())
+            .IsEqual(new AnswerItemRepairCommand(false));
+    }
+
+    [TestCase]
+    public async Task A_left_click_on_an_equipped_item_in_repair_asks_with_the_equipment_slot()
+    {
+        var entered = EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition);
+        var equipment = new BagItem?[CharacterInventory.EquipmentSlotCount];
+
+        equipment[(int)EquipmentSlot.RightHand] = BuildItem(ShortSwordItemId);
+
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            entered.Bag, entered.IsBagLocked, equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        });
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        world.Hud.InventoryWindow.RightColumn.GetChild<ItemCell>(0).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+
+        AssertThat(_connection.Sent.OfType<RepairEquippedItemCommand>().Single().Slot)
+            .IsEqual(EquipmentSlot.RightHand);
+    }
+
+    [TestCase]
+    public async Task A_left_click_on_a_consumable_in_repair_shows_that_it_cannot_be_repaired_and_asks_nothing()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(AppleItemId))));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        ClickBagCell(world, 0);
+
+        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Unable to repair Apple!");
+        AssertThat(_connection.Sent.OfType<RepairBagItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_right_click_on_a_bag_item_in_repair_ends_the_repair_and_opens_no_item_menu()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        await WaitForFrames(1);
+
+        var cell = world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0).GetGlobalRect().GetCenter();
+
+        world.GetViewport().PushInput(new InputEventMouseMotion { Position = cell, GlobalPosition = cell }, true);
+        await WaitForFrames(HoverFrames);
+        world.GetViewport().PushInput(MouseButtonAt(cell, isPressed: true, MouseButton.Right), true);
+        world.GetViewport().PushInput(MouseButtonAt(cell, isPressed: false, MouseButton.Right), true);
+
+        AssertThat(world.Hud.IsRepairing).IsFalse();
+        AssertThat(world.Hud.InventoryWindow.ItemMenu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_left_click_on_the_world_ends_the_repair()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        await WaitForFrames(1);
+
+        var point = new Vector2(8f, world.GetViewport().GetVisibleRect().Size.Y / 2f);
+
+        world.GetViewport().PushInput(new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
+        await WaitForFrames(HoverFrames);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: false), true);
+
+        AssertThat(world.Hud.IsRepairing).IsFalse();
+        AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    [TestCase]
+    public async Task An_npc_window_and_a_map_change_end_the_repair()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+
+        AssertThat(world.Hud.IsRepairing).IsFalse();
+        AssertThat(world.Hud.InventoryWindow.IsSellingToShop).IsTrue();
+
+        _connection.Publish(new ItemRepairStartedEvent());
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(world.Hud.IsRepairing).IsFalse();
+        AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    private static MapEnteredEvent EnterWithBag(params BagSlot[] slots)
+    {
+        var entered = EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition);
+
+        return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, new BagSync(24, slots),
+            entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        };
+    }
+
+    private static void ClickBagCell(WorldScene world, int slot)
+    {
+        world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
     }
 
     [TestCase]

@@ -21,6 +21,7 @@ using Top.Client.Features.MainMenu.Servers.Widgets;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Repair;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
@@ -95,6 +96,7 @@ public static class StyleCatalog
         InventoryWindowStyle.Build,
         NpcShopWindowStyle.Build,
         NpcShopTradeBoxStyle.Build,
+        RepairConfirmPopupStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,

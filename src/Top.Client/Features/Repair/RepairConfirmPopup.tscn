@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="1_confirm"]
+[ext_resource type="Script" path="res://Features/Repair/RepairConfirmPopup.cs" id="2_script"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="3_gold"]
+
+[node name="RepairConfirmPopup" node_paths=PackedStringArray("PriceAmount") instance=ExtResource("1_confirm")]
+script = ExtResource("2_script")
+PriceAmount = NodePath("Center/Frame/Layout/Body/Layout/Price/Amount")
+
+[node name="Price" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Price"]
+layout_mode = 2
+theme_type_variation = &"WindowText"
+metadata/text_key = "repair.confirm.fees"
+
+[node name="Coin" type="TextureRect" parent="Center/Frame/Layout/Body/Layout/Price"]
+texture_filter = 4
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Center/Frame/Layout/Body/Layout/Price"]
+layout_mode = 2
+theme_type_variation = &"RepairConfirmPopupPrice"

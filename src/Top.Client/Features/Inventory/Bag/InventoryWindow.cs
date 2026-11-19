@@ -131,6 +131,8 @@ public partial class InventoryWindow : WindowFrame
 
     private Action? _confirmItemAction;
 
+    private bool _isRepairing;
+
     private int? _menuBagSlot;
 
     private double _turnHoldSeconds;
@@ -185,6 +187,9 @@ public partial class InventoryWindow : WindowFrame
 
     [Signal]
     public delegate void ShopItemDroppedEventHandler(int shopItemIndex, int destination, Rect2 cell);
+
+    [Signal]
+    public delegate void ItemRepairRequestedEventHandler(ItemPlace place, int slot);
 
     [Export] public Button CloseButton { get; set; } = null!;
 
@@ -257,6 +262,16 @@ public partial class InventoryWindow : WindowFrame
     [Export] public BaseButton TurnRightButton { get; set; } = null!;
 
     public bool IsSellingToShop { get; set; }
+
+    public bool IsRepairing
+    {
+        get => _isRepairing;
+        set
+        {
+            _isRepairing = value;
+            ShowTooltip();
+        }
+    }
 
     public override void _Ready()
     {
@@ -733,7 +748,7 @@ public partial class InventoryWindow : WindowFrame
 
     private Variant DragBagItem(int slot)
     {
-        if (_inventory == null || !_inventory.CanMoveBagItemFrom(slot))
+        if (IsRepairing || _inventory == null || !_inventory.CanMoveBagItemFrom(slot))
         {
             return default;
         }
@@ -758,7 +773,8 @@ public partial class InventoryWindow : WindowFrame
 
     private Variant DragEquippedItem(ItemCell cell, EquipmentSlot? slot)
     {
-        if (slot is not { } equipped || _inventory == null || !_inventory.CanUnequipItemFrom(equipped))
+        if (IsRepairing || slot is not { } equipped || _inventory == null
+            || !_inventory.CanUnequipItemFrom(equipped))
         {
             return default;
         }
@@ -787,7 +803,12 @@ public partial class InventoryWindow : WindowFrame
 
     private void ClickBagItem(int slot, InputEvent received)
     {
-        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true })
+        if (IsRepairing)
+        {
+            ClickToRepair(_bagCells[slot], ItemPlace.Bag, slot < _bagCapacity && _bag[slot] != null ? slot : null,
+                received);
+        }
+        else if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true })
         {
             var signal = FittingSlotsAt(slot).Count > 0
                 ? SignalName.BagItemEquipRequested
@@ -814,6 +835,14 @@ public partial class InventoryWindow : WindowFrame
 
     private void ClickEquippedItem(ItemCell cell, EquipmentSlot? slot, InputEvent received)
     {
+        if (IsRepairing)
+        {
+            ClickToRepair(cell, ItemPlace.Equipment,
+                slot is { } filled && _equipment[(int)filled] != null ? (int)filled : null, received);
+
+            return;
+        }
+
         if (received is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true }
             || slot is not { } equipped || _inventory is not { } inventory)
         {
@@ -828,6 +857,22 @@ public partial class InventoryWindow : WindowFrame
         if (destination >= 0)
         {
             EmitSignal(SignalName.ItemUnequipRequested, (int)equipped, destination);
+        }
+    }
+
+    private void ClickToRepair(ItemCell cell, ItemPlace place, int? filledSlot, InputEvent received)
+    {
+        if (received is not InputEventMouseButton { Pressed: true } click
+            || click.ButtonIndex is not (MouseButton.Left or MouseButton.Right))
+        {
+            return;
+        }
+
+        cell.AcceptEvent();
+
+        if (click is { ButtonIndex: MouseButton.Left, DoubleClick: false } && filledSlot is { } slot)
+        {
+            EmitSignal(SignalName.ItemRepairRequested, Variant.From(place), slot);
         }
     }
 
@@ -1125,7 +1170,7 @@ public partial class InventoryWindow : WindowFrame
         {
             var now = DateTimeOffset.UtcNow;
             var description = _itemTooltipMapper.Map(item, slot.Item, slot.Place, _player, now);
-            var equippedItems = slot.Place != ItemPlace.Equipment
+            var equippedItems = slot.Place != ItemPlace.Equipment && !IsRepairing
                 ? DescribeEquippedItems(item, _player, now)
                 : [];
 

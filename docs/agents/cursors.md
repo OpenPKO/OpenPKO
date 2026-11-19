@@ -49,7 +49,7 @@ replaces the art of the default Godot shape while no UI control is under the mou
 | `hide` | `hide.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Hide`, shown by `PlayerController` over a scene event whose `cursor` is `hide` | connected |
 | `search` | `search.ani` | Only through the `sCursor` field of a scene event (`WorldScene.cpp:67`) | `WorldCursor.Search`, shown by `PlayerController` over a scene event whose `cursor` is `search`, and over a monster while Alt is held (Alt + click opens the monster info window) | connected |
 | `block` | `block.ani` | Mouse on a blocked terrain cell (`WorldScene.cpp:1061`) | `WorldCursor.Block` | not connected |
-| `repair` | `repair.ani` | NPC repair state (`STNpcTalk.cpp:143`, `STNpcTalk.cpp:189`) | `WorldCursor.Repair`, held while the repair state is active | not connected |
-| `feed` | `feed.ani` | NPC feed state (`STNpcTalk.cpp:165`) | `WorldCursor.Feed`, held while the feed state is active | not connected |
+| `repair` | `repair.ani` | NPC repair state (`STNpcTalk.cpp:143`, `STNpcTalk.cpp:189`) | `WorldCursor.Repair`, held by `HudScreen` from `StartRepair` to `EndRepair`, while the repair state is active (`RepairState`). A hold wins over the UI, so the bag window also shows it. While a skill is armed, the skill cursor holds in its place. When the skill hold ends, `HudScreen._Process` holds `repair` again | connected |
+| `feed` | `feed.ani` | NPC feed state (`STNpcTalk.cpp:165`) | `WorldCursor.Feed`, held while the feed state is active. The legacy client cannot start the feed state: the code that makes `CFeedState` is a comment (`UIItemCommand.cpp:1970-1980`), and no server packet starts it | not connected |
 
 The legacy states `stSize`, `stLevel` and `stHover` have no key. They share the art of `drag` and `active`.

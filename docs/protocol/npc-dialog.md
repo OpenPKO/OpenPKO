@@ -101,8 +101,9 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- An option whose function sends the packet of another window (trade, forge, repair) gets no page. The dialog closes
-  after 3 s. The client does not read these packets yet.
+- An option whose function sends the packet of another window (forge and others) gets no page. The dialog closes
+  after 3 s. The client does not read these packets yet. The trade page, the harbor list, the ship build start and the
+  repair start ([repair.md](repair.md#begin-item-repair-546)) close the dialog at once.
 - A `SystemNotice` refusal gets no page. The notice shows as a toast and ends the wait, so the rows are enabled again.
 
 ---

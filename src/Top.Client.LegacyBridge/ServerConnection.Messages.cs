@@ -7,6 +7,7 @@ using Top.Client.LegacyBridge.NpcShop;
 using Top.Client.LegacyBridge.Party;
 using Top.Client.LegacyBridge.Play;
 using Top.Client.LegacyBridge.Quests;
+using Top.Client.LegacyBridge.Repair;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Chat.Commands;
@@ -16,6 +17,7 @@ using Top.Client.Messages.NpcShop.Commands;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Quests.Commands;
+using Top.Client.Messages.Repair.Commands;
 using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Packets;
 
@@ -124,6 +126,11 @@ namespace Top.Client.LegacyBridge
             AddEncoder<FightAskCommand>(Opcode.TeamFightAsk, FightAskEncoder.Encode);
             AddDecoder(Opcode.TeamFightAskNotice, FightInviteDecoder.Decode);
             AddEncoder<FightAnswerCommand>(Opcode.TeamFightAnswer, FightAnswerEncoder.Encode);
+            AddDecoder(Opcode.BeginItemRepair, ItemRepairStartDecoder.Decode);
+            AddEncoder<RepairBagItemCommand>(Opcode.ItemRepairAsk, RepairItemEncoder.Encode);
+            AddEncoder<RepairEquippedItemCommand>(Opcode.ItemRepairAsk, RepairItemEncoder.Encode);
+            AddDecoder(Opcode.ItemRepairAskNotice, ItemRepairAskDecoder.Decode);
+            AddEncoder<AnswerItemRepairCommand>(Opcode.ItemRepairAnswer, AnswerItemRepairEncoder.Encode);
             AddEncoder<SayCommand>(Opcode.Say, SayEncoder.Encode);
             AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
             AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);

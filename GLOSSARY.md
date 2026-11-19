@@ -130,6 +130,16 @@ An item that goes into the ship's cargo when a character picks it up at sea. A s
 the cargo when the ship loads.
 _Avoid_: cabin item, pick-to
 
+**Item repair**:
+The player pays an NPC to bring the durability of an item in the bag or of an equipped item back to its maximum.
+It is not the ship repair at the harbor NPC.
+_Avoid_: fix, mend
+
+**Repair state**:
+The state that a repair NPC option starts. While it is active, a left click on an item asks the server for the price
+of an item repair, and the repair cursor shows. It stays active after each repair, until the player ends it.
+_Avoid_: repair mode, repair window
+
 ## World
 
 **Scene event**:

@@ -209,17 +209,17 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 23 | `CMD_CM_ITEM_REPAIR_ASK` | C→S game | Ask for the repair price of an item. | handled: `CharacterPrl.cpp:894` | sends: `PacketCmd_CS.cpp:800` | no |
-| 24 | `CMD_CM_ITEM_REPAIR_ASR` | C→S game | Confirm or cancel an item repair. | handled: `CharacterPrl.cpp:904` | sends: `PacketCmd_CS.cpp:811` | no |
+| 23 | `CMD_CM_ITEM_REPAIR_ASK` | C→S game | Ask for the repair price of an item. | handled: `CharacterPrl.cpp:894` | sends: `PacketCmd_CS.cpp:800` | [yes](repair.md#item-repair-ask-23) |
+| 24 | `CMD_CM_ITEM_REPAIR_ASR` | C→S game | Confirm or cancel an item repair. | handled: `CharacterPrl.cpp:904` | sends: `PacketCmd_CS.cpp:811` | [yes](repair.md#item-repair-answer-24) |
 | 25 | `CMD_CM_ITEM_FORGE_ASK` | C→S game | Send a forge, fusion or other item process request. | handled: `CharacterPrl.cpp:916` | sends: `PacketCmd_CS.cpp:819` | no |
 | 26 | `CMD_CM_ITEM_FORGE_ASR` | C→S game | Confirm or cancel an item process. | handled: `CharacterPrl.cpp:969` | sends: `PacketCmd_CS.cpp:845` | no |
 | 29 | `CMD_CM_ITEM_FORGE_CANACTION` | C→S game | Tell the server that the item process animation is done. | handled: `CharacterPrl.cpp:909` | sends: `PacketCmd_CS.cpp:1321` | no |
 | 80 | `CMD_CM_LIFESKILL_ASR` | C→S game | Do a life skill step: compose, break, cook and more. | handled: `CharacterPrl.cpp:1037` | sends: `PacketCmd_CS.cpp:1229` | no |
 | 81 | `CMD_CM_LIFESKILL_ASK` | C→S game | Ask for the result or cost of a life skill step. | handled: `CharacterPrl.cpp:979` | sends: `PacketCmd_CS.cpp:1245` | no |
 | 335 | `CMD_CM_FORGE` | C→S game | Forge an item at an NPC. | handled: `CharacterPrl.cpp:461` | sends: `PacketCmd_CS.cpp:607` | no |
-| 544 | `CMD_MC_ITEM_REPAIR_ASK` | S→C game | Repair price; asks for a confirm. | sent: `CharacterCmd.cpp:2823` | reads: `NetIF.cpp:210` | no |
+| 544 | `CMD_MC_ITEM_REPAIR_ASK` | S→C game | Repair price; asks for a confirm. | sent: `CharacterCmd.cpp:2823` | reads: `NetIF.cpp:210` | [yes](repair.md#item-repair-price-544) |
 | 545 | `CMD_MC_ITEM_REPAIR_ASR` | S→C unknown | Result of an item repair. | no sender found | does not read | no |
-| 546 | `CMD_MC_BEGIN_ITEM_REPAIR` | S→C game | Open the repair window. | sent: `Character.cpp:6715` | reads: `NetIF.cpp:211` | no |
+| 546 | `CMD_MC_BEGIN_ITEM_REPAIR` | S→C game | Open the repair window. | sent: `Character.cpp:6715` | reads: `NetIF.cpp:211` | [yes](repair.md#begin-item-repair-546) |
 | 548 | `CMD_MC_ITEM_FORGE_ASK` | S→C game | Item process cost; asks for a confirm. | sent: `CharacterCmd.cpp:3072` | reads: `NetIF.cpp:213` | no |
 | 549 | `CMD_MC_ITEM_FORGE_ASR` | S→C game | Result of an item process. | sent: `CharacterCmd.cpp:3096`, `CharacterCmd.cpp:3697` | reads: `NetIF.cpp:214` | no |
 | 600 | `CMD_CM_ITEM_UNLOCK_ASR` / `CMD_MC_LIFESKILL_BGING` (same value) | S→C game | `LIFESKILL_BGING`: open a life skill window. `CMD_CM_ITEM_UNLOCK_ASR` is not used; the item unlock result is 595. | sent: `CharScript.cpp:5488` | reads: `NetIF.cpp:238` | no |

@@ -34,6 +34,7 @@ using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Chat.Events;
+using Top.Client.Messages.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
@@ -47,6 +48,8 @@ using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Events;
+using Top.Client.Messages.Repair.Commands;
+using Top.Client.Messages.Repair.Events;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
@@ -346,6 +349,10 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<NpcDialogPageShownEvent>(ShowNpcDialogPage));
         _subscriptions.Add(_connection.Subscribe<NpcDialogClosedEvent>(CloseNpcDialogByServer));
         _subscriptions.Add(_connection.Subscribe<NpcShopOpenedEvent>(OpenNpcShop));
+        _subscriptions.Add(_connection.Subscribe<ItemRepairStartedEvent>(StartRepair));
+        _subscriptions.Add(_connection.Subscribe<ItemRepairRequestedEvent>(asked =>
+            Hud.ConfirmRepair(asked.ItemName, asked.Gold)));
+        _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => Hud.EndRepair()));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<ServerNoticeReceivedEvent>(ShowServerNotice));
         _subscriptions.Add(_connection.Subscribe<QuestLogListedEvent>(ListQuests));
@@ -408,6 +415,8 @@ public partial class WorldScene : Node
         Hud.DockListCancelled += ReopenNpcDialogPage;
         Hud.NpcShopBuyRequested += BuyShopItem;
         Hud.NpcShopSellRequested += SellBagItem;
+        Hud.ItemRepairRequested += RepairItem;
+        Hud.ItemRepairAnswered += isAccepted => _connection.Send(new AnswerItemRepairCommand(isAccepted));
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
@@ -788,7 +797,7 @@ public partial class WorldScene : Node
 
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
             _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _skillTable, _skillBag,
-            _hotbar, _localizer, _settings);
+            _hotbar, _localizer, _settings, _worldCursorService);
     }
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
@@ -2693,6 +2702,37 @@ public partial class WorldScene : Node
         }
     }
 
+    private void StartRepair(ItemRepairStartedEvent started)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        CloseNpcDialog();
+        Hud.StartRepair();
+    }
+
+    private void RepairItem(ItemPlace place, int slot)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var character = _predictedMotion.Character.State;
+
+        if (place == ItemPlace.Equipment)
+        {
+            _connection.Send(new RepairEquippedItemCommand(character.WorldId, character.Handle,
+                (EquipmentSlot)slot));
+        }
+        else
+        {
+            _connection.Send(new RepairBagItemCommand(character.WorldId, character.Handle, slot));
+        }
+    }
+
     private void CloseNpcDialog()
     {
         _npcDialog.Close();
@@ -2934,6 +2974,10 @@ public partial class WorldScene : Node
         else if (Hud.IsFightInviteOpen)
         {
             Hud.DeclineFightInvite();
+        }
+        else if (Hud.IsRepairing)
+        {
+            Hud.EndRepair();
         }
         else if (Hud.IsNpcShopTradeBoxOpen)
         {

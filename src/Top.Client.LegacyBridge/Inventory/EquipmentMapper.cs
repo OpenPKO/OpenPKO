@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Top.Client.Messages.Inventory.Data;
+using Top.Contracts;
 using Top.Legacy.Protocol.Messages.Characters;
 
 namespace Top.Client.LegacyBridge.Inventory
@@ -24,6 +25,11 @@ namespace Top.Client.LegacyBridge.Inventory
             }
 
             return equipment;
+        }
+
+        public static byte ToLinkId(EquipmentSlot slot)
+        {
+            return checked((byte)slot);
         }
 
         private static bool IsMarker(ItemGrid grid)

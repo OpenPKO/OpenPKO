@@ -30,8 +30,9 @@
 [ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="24_tooltip"]
 [ext_resource type="PackedScene" path="res://Features/Combat/PlayerMenu.tscn" id="25_player_menu"]
 [ext_resource type="PackedScene" path="res://Features/Combat/FightInviteWindow.tscn" id="26_fight_invite_window"]
+[ext_resource type="PackedScene" path="res://Features/Repair/RepairConfirmPopup.tscn" id="27_repair_confirm_popup"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast", "PlayerMenu", "FightInviteWindow")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "Toast", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -74,6 +75,7 @@ NpcShopWindow = NodePath("NpcShopWindow")
 NpcShopTradeBox = NodePath("NpcShopTradeBox")
 PlayerMenu = NodePath("PlayerMenu")
 FightInviteWindow = NodePath("FightInviteWindow")
+RepairConfirmPopup = NodePath("RepairConfirmPopup")
 
 [node name="PlayerFrame" parent="." instance=ExtResource("2_player_frame")]
 layout_mode = 0
@@ -336,3 +338,5 @@ layout_mode = 0
 
 [node name="PlayerMenu" parent="." instance=ExtResource("25_player_menu")]
 layout_mode = 0
+
+[node name="RepairConfirmPopup" parent="." instance=ExtResource("27_repair_confirm_popup")]

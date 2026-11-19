@@ -31,6 +31,8 @@ using Top.Client.Messages.Play.Events;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
+using Top.Client.Messages.Repair.Commands;
+using Top.Client.Messages.Repair.Events;
 using Top.Contracts;
 using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Crypto;
@@ -41,6 +43,7 @@ using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
+using Top.Legacy.Protocol.Messages.Repair;
 using Top.Legacy.Protocol.Messages.Talk;
 using Top.Legacy.Protocol.Messages.Trade;
 using Top.Legacy.Protocol.Packets;
@@ -3890,6 +3893,70 @@ namespace Top.Client.LegacyBridge.Tests
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.TeamFightAnswer));
+            Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
+        }
+
+        [Test]
+        public void A_repair_start_reports_the_repair_state_start()
+        {
+            Subscribe<ItemRepairStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BeginItemRepair, Pack(packet => new BeginItemRepairNotice().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ItemRepairStartedEvent>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void A_repair_price_reports_the_item_name_and_the_gold()
+        {
+            Subscribe<ItemRepairRequestedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemRepairAskNotice,
+                Pack(packet => new ItemRepairAskNotice("Short Sword", 1234).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ItemRepairRequestedEvent>(), Is.EqualTo(new ItemRepairRequestedEvent("Short Sword", 1234)));
+        }
+
+        [Test]
+        public void A_bag_item_repair_ask_is_sent_with_the_character_place_type_two_and_the_bag_slot()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RepairBagItemCommand(CrabWorldId, 67108867, 5));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemRepairAsk));
+            Assert.That(sent.Payload,
+                Is.EqualTo(new byte[] { 0xB0, 0x00, 0x28, 0xCA, 0x04, 0x00, 0x00, 0x03, 0x02, 0x05 }));
+        }
+
+        [Test]
+        public void An_equipped_item_repair_ask_is_sent_with_place_type_one_and_the_link_id_of_the_slot()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RepairEquippedItemCommand(CrabWorldId, 67108867, EquipmentSlot.RightHand));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemRepairAsk));
+            Assert.That(sent.Payload,
+                Is.EqualTo(new byte[] { 0xB0, 0x00, 0x28, 0xCA, 0x04, 0x00, 0x00, 0x03, 0x01, 0x09 }));
+        }
+
+        [TestCase(true, (byte)1)]
+        [TestCase(false, (byte)0)]
+        public void A_repair_answer_is_sent_with_one_for_yes(bool isAccepted, byte answer)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new AnswerItemRepairCommand(isAccepted));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemRepairAnswer));
             Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
         }
 
