@@ -9,9 +9,16 @@
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
 [ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="9_frame"]
 [ext_resource type="PackedScene" path="res://UI/Buttons/IconCaptionButton.tscn" id="10_icon_action"]
+[ext_resource type="PackedScene" path="res://Features/Characters/Portrait/CharacterPortrait.tscn" id="11_portrait"]
+[ext_resource type="Shader" path="res://Features/Characters/Portrait/Assets/Portrait.gdshader" id="12_portrait_shader"]
 [sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
-[node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton") instance=ExtResource("9_frame")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_preview"]
+resource_local_to_scene = true
+shader = ExtResource("12_portrait_shader")
+shader_parameter/is_round = false
+
+[node name="InventoryWindow" node_paths=PackedStringArray("CloseButton", "GearTab", "ApparelTab", "LeftColumn", "RightColumn", "CompanionRow", "BagGrid", "BagCount", "TemporaryBagGrid", "TemporaryBagCount", "GoldAmount", "Tooltip", "LockButton", "UnlockForm", "QuantityPopup", "ConfirmPopup", "DropRing", "TakeAllButton", "SortButton", "SortMenu", "SortByTypeButton", "SortByRarityButton", "SortByNameButton", "ItemMenu", "MenuUseButton", "MenuEquipButton", "MenuDeleteButton", "MenuThrowButton", "MenuLockButton", "MenuUnlockButton", "CharacterPreview", "CharacterPortrait", "TurnLeftButton", "TurnRightButton") instance=ExtResource("9_frame")]
 script = ExtResource("1_window")
 IsDraggable = true
 CloseButton = NodePath("Layout/TitleBar/Row/Actions/Close")
@@ -37,6 +44,10 @@ MenuDeleteButton = NodePath("ItemMenu/Items/Delete")
 MenuThrowButton = NodePath("ItemMenu/Items/Throw")
 MenuLockButton = NodePath("ItemMenu/Items/Lock")
 MenuUnlockButton = NodePath("ItemMenu/Items/Unlock")
+CharacterPreview = NodePath("Layout/Body/Columns/Gear/Slots/Centre/Preview")
+CharacterPortrait = NodePath("Layout/Body/Columns/Gear/Slots/Centre/Preview/Character")
+TurnLeftButton = NodePath("Layout/Body/Columns/Gear/Slots/Centre/Preview/TurnLeft")
+TurnRightButton = NodePath("Layout/Body/Columns/Gear/Slots/Centre/Preview/TurnRight")
 GoldAmount = NodePath("Layout/Body/Columns/Gear/Currency/Row/Gold/Amount")
 Tooltip = NodePath("ItemTooltipGroup")
 LockButton = NodePath("Layout/TitleBar/Row/Actions/Lock")
@@ -127,10 +138,55 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Preview" type="Panel" parent="Layout/Body/Columns/Gear/Slots/Centre"]
+clip_contents = true
 custom_minimum_size = Vector2(0, 284)
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"InventoryCharacterPreview"
+
+[node name="Character" parent="Layout/Body/Columns/Gear/Slots/Centre/Preview" instance=ExtResource("11_portrait")]
+material = SubResource("ShaderMaterial_preview")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+HoldsItems = true
+
+[node name="TurnLeft" type="Button" parent="Layout/Body/Columns/Gear/Slots/Centre/Preview"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = -4.0
+grow_vertical = 0
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "rotate_left"
+
+[node name="TurnRight" type="Button" parent="Layout/Body/Columns/Gear/Slots/Centre/Preview"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "rotate_right"
 
 [node name="CompanionRow" type="HBoxContainer" parent="Layout/Body/Columns/Gear/Slots/Centre"]
 layout_mode = 2

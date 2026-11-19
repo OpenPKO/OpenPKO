@@ -3,18 +3,22 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.Features.Characters.Portrait;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Buttons;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Contracts;
+using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Skills;
 
 namespace Top.Client.Features.Inventory.Bag;
@@ -32,6 +36,22 @@ public partial class InventoryWindow : WindowFrame
     private const int SortMenuGap = 6;
 
     private const int ShipDeedTypeId = 43;
+
+    private const float TurnStepDegrees = 15f;
+
+    private const double HeldTurnDelaySeconds = 0.4;
+
+    private const float HeldTurnDegreesPerSecond = 180f;
+
+    private const float DragTurnDegreesPerPixel = 0.6f;
+
+    private static readonly Dictionary<int, PortraitCamera> FullBodyFramings = new()
+    {
+        [1] = new PortraitCamera { Angle = 0, Distance = 7.8f, Height = 1.3f },
+        [2] = new PortraitCamera { Angle = 0, Distance = 8.4f, Height = 1.4f },
+        [3] = new PortraitCamera { Angle = 0, Distance = 6.8f, Height = 1.12f },
+        [4] = new PortraitCamera { Angle = 0, Distance = 5.1f, Height = 0.85f },
+    };
 
     private static readonly EquipmentLayout GearLayout = new(
         [
@@ -112,6 +132,8 @@ public partial class InventoryWindow : WindowFrame
     private Action? _confirmItemAction;
 
     private int? _menuBagSlot;
+
+    private double _turnHoldSeconds;
 
     [Signal]
     public delegate void BagLockRequestedEventHandler();
@@ -226,6 +248,14 @@ public partial class InventoryWindow : WindowFrame
 
     [Export] public Button MenuUnlockButton { get; set; } = null!;
 
+    [Export] public Control CharacterPreview { get; set; } = null!;
+
+    [Export] public CharacterPortrait CharacterPortrait { get; set; } = null!;
+
+    [Export] public BaseButton TurnLeftButton { get; set; } = null!;
+
+    [Export] public BaseButton TurnRightButton { get; set; } = null!;
+
     public bool IsSellingToShop { get; set; }
 
     public override void _Ready()
@@ -265,6 +295,9 @@ public partial class InventoryWindow : WindowFrame
         MenuThrowButton.Pressed += () => RunMenuAction(ConfirmThrow);
         MenuLockButton.Pressed += () => RunMenuAction(_ => PressLock());
         MenuUnlockButton.Pressed += () => RunMenuAction(_ => PressLock());
+        TurnLeftButton.ButtonDown += () => TurnCharacter(-TurnStepDegrees);
+        TurnRightButton.ButtonDown += () => TurnCharacter(TurnStepDegrees);
+        CharacterPreview.GuiInput += DragCharacter;
     }
 
     public override void _Input(InputEvent received)
@@ -304,6 +337,7 @@ public partial class InventoryWindow : WindowFrame
     public override void _Process(double delta)
     {
         ShowCooldowns();
+        TurnHeldCharacter(delta);
 
         if (ItemMenu.Visible)
         {
@@ -324,7 +358,8 @@ public partial class InventoryWindow : WindowFrame
     }
 
     public void Setup(ItemTable itemTable, SkillTable skillTable, SkillBag skillBag,
-        ItemTooltipMapper itemTooltipMapper, TextureCache textureCache, Localizer localizer)
+        ItemTooltipMapper itemTooltipMapper, TextureCache textureCache, Localizer localizer,
+        CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable)
     {
         _itemTable = itemTable;
         _skillTable = skillTable;
@@ -334,6 +369,7 @@ public partial class InventoryWindow : WindowFrame
 
         UnlockForm.Setup(localizer);
         Tooltip.Setup(localizer);
+        CharacterPortrait.Setup(characterTable, modelFactory, rigTable, itemTable);
         localizer.LanguageChanged += ShowTooltip;
         TreeExiting += () => localizer.LanguageChanged -= ShowTooltip;
 
@@ -396,8 +432,42 @@ public partial class InventoryWindow : WindowFrame
     {
         _player = player;
         GoldAmount.Text = player.Gold.ToString("N0", CultureInfo.InvariantCulture);
+        // TODO: copy the pose and the fight stance of the world character, as CEquipMgr::RenderModel does.
+        CharacterPortrait.ShowCharacter(player.TypeId, player.Look, FullBodyFramings.GetValueOrDefault(player.TypeId));
 
         ShowTooltip();
+    }
+
+    private void TurnCharacter(float degrees)
+    {
+        CharacterPortrait.Yaw = Mathf.Wrap(CharacterPortrait.Yaw + degrees, -180f, 180f);
+    }
+
+    private void TurnHeldCharacter(double delta)
+    {
+        var direction = (TurnRightButton.ButtonPressed ? 1 : 0) - (TurnLeftButton.ButtonPressed ? 1 : 0);
+
+        if (direction == 0)
+        {
+            _turnHoldSeconds = 0;
+
+            return;
+        }
+
+        _turnHoldSeconds += delta;
+
+        if (_turnHoldSeconds >= HeldTurnDelaySeconds)
+        {
+            TurnCharacter(direction * HeldTurnDegreesPerSecond * (float)delta);
+        }
+    }
+
+    private void DragCharacter(InputEvent received)
+    {
+        if (received is InputEventMouseMotion motion && motion.ButtonMask.HasFlag(MouseButtonMask.Left))
+        {
+            TurnCharacter(-motion.Relative.X * DragTurnDegreesPerPixel);
+        }
     }
 
     private static string ToCountText(IReadOnlyList<BagItem?> items, int capacity)

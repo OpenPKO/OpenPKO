@@ -298,7 +298,8 @@ public partial class HudScreen : Screen
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, textures, localizer);
-        InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer);
+        InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer, characters, modelFactory,
+            rigs);
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcShopTradeBox.Setup(localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);

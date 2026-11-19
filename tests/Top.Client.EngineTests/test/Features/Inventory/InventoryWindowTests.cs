@@ -14,6 +14,7 @@ using Top.Client.UI.Localization;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
+using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
@@ -295,7 +296,7 @@ public class InventoryWindowTests
             new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]),
                 characters),
-            null!, new Localizer("en"));
+            null!, new Localizer("en"), characters, null!, new RigTable([]));
         window.ShowInventory(inventory);
         window.Show();
 

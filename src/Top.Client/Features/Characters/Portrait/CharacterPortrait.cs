@@ -48,11 +48,29 @@ public partial class CharacterPortrait : SubViewportContainer
 
     private CharacterLook? _look;
 
+    private float _yaw;
+
     [Export] public Camera3D Camera { get; set; } = null!;
 
     [Export] public DirectionalLight3D Light { get; set; } = null!;
 
     [Export] public Node3D Stage { get; set; } = null!;
+
+    [Export] public bool HoldsItems { get; set; }
+
+    public float Yaw
+    {
+        get => _yaw;
+        set
+        {
+            _yaw = value;
+
+            if (_body != null)
+            {
+                Face(_body);
+            }
+        }
+    }
 
     public override void _Ready()
     {
@@ -68,7 +86,7 @@ public partial class CharacterPortrait : SubViewportContainer
         _itemTable = itemTable;
     }
 
-    public void ShowCharacter(int typeId, CharacterLook? look)
+    public void ShowCharacter(int typeId, CharacterLook? look, PortraitCamera? framing = null)
     {
         if (typeId == _typeId)
         {
@@ -88,12 +106,11 @@ public partial class CharacterPortrait : SubViewportContainer
             return;
         }
 
-        var framing = entry.Portrait ?? FallbackCamera;
-        var body = CharacterBody.Load(entry, look, _modelFactory, _rigTable, _itemTable,
-            holdsItems: false);
+        framing ??= entry.Portrait ?? FallbackCamera;
+        var body = CharacterBody.Load(entry, look, _modelFactory, _rigTable, _itemTable, HoldsItems);
 
         body.Root.Position = Vector3.Up * (framing.Height - entry.Size.Height);
-        body.Root.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(FacingYaw), 0f);
+        Face(body);
 
         Stage.AddChild(body.Root);
 
@@ -111,6 +128,11 @@ public partial class CharacterPortrait : SubViewportContainer
 
         material.SetShaderParameter(SaturationParameter, isDead ? 0f : 1f);
         material.SetShaderParameter(BrightnessParameter, isDead ? DeadBrightness : 1f);
+    }
+
+    private void Face(CharacterBody body)
+    {
+        body.Root.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(FacingYaw + _yaw), 0f);
     }
 
     private void ChangeLook(CharacterLook? look)
