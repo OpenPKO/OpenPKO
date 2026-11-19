@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="3_portrait"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildPartRow.tscn" id="4_part_row"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipBuildStatRow.tscn" id="5_stat_row"]
-[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.svg" id="6_gold"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="6_gold"]
 
 [node name="ShipBuildWindow" node_paths=PackedStringArray("CloseButton", "Portrait", "NameField", "Parts", "Stats", "CostChangeLabel", "CostLabel", "CancelButton", "ConfirmButton") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(720, 0)
@@ -103,9 +103,13 @@ layout_mode = 2
 theme_type_variation = &"ShipBuildCostChange"
 
 [node name="Icon" type="TextureRect" parent="Layout/Body/Columns/Build/Cost"]
+custom_minimum_size = Vector2(16, 16)
+texture_filter = 4
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("6_gold")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Amount" type="Label" parent="Layout/Body/Columns/Build/Cost"]
 layout_mode = 2

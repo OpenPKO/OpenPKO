@@ -37,6 +37,16 @@ public partial class ItemTooltip : PanelContainer
 
     private const float GoldIconSize = 12f;
 
+    private const string DigitSample = "0";
+
+    private static readonly StringName FontName = "font";
+
+    private static readonly StringName FontSizeName = "font_size";
+
+    private static readonly StringName FontRidKey = "font_rid";
+
+    private static readonly StringName IndexKey = "index";
+
     private static readonly LocalizedText BlockedSlotName = new("inventory.tooltip.blocked-name");
 
     private static readonly LocalizedText BlockedSlotTypeLine = new("inventory.tooltip.blocked-type");
@@ -496,19 +506,47 @@ public partial class ItemTooltip : PanelContainer
     {
         var amount = BuildRow(GoldIconSeparation);
 
-        amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        amount.AddChild(new TextureRect
+        var slot = new Control
         {
-            Texture = GoldIcon,
             CustomMinimumSize = new Vector2(GoldIconSize, GoldIconSize),
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+
+        slot.AddChild(new TextureRect
+        {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            Texture = GoldIcon,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            Position = new Vector2(0f, MeasureDigitCenter() - (GoldIconSize / 2f)),
+            Size = new Vector2(GoldIconSize, GoldIconSize),
             MouseFilter = MouseFilterEnum.Ignore,
         });
+        amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        amount.AddChild(slot);
         amount.AddChild(BuildLabel(value, ItemTooltipStyle.Text));
 
         return amount;
+    }
+
+    private float MeasureDigitCenter()
+    {
+        var font = GetThemeFont(FontName, ItemTooltipStyle.Text);
+        var fontSize = GetThemeFontSize(FontSizeName, ItemTooltipStyle.Text);
+        var textServer = TextServerManager.GetPrimaryInterface();
+        var line = new TextLine();
+
+        line.AddString(DigitSample, font, fontSize);
+
+        var glyph = textServer.ShapedTextGetGlyphs(line.GetRid())[0];
+        var fontRid = glyph[FontRidKey].AsRid();
+        var size = new Vector2I(glyph[FontSizeName].AsInt32(), 0);
+        var index = glyph[IndexKey].AsInt64();
+
+        textServer.FontRenderGlyph(fontRid, size, index);
+
+        return font.GetAscent(fontSize) + textServer.FontGetGlyphOffset(fontRid, size, index).Y +
+               (textServer.FontGetGlyphSize(fontRid, size, index).Y / 2f);
     }
 
     private static HBoxContainer BuildRow(int separation)

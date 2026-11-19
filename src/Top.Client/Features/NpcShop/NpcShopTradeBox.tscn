@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/NpcShop/NpcShopTradeBox.cs" id="1_box"]
-[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.svg" id="2_gold"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="2_gold"]
 
 [node name="NpcShopTradeBox" type="PanelContainer" node_paths=PackedStringArray("VerbLabel", "NameLabel", "CountFrame", "CountEdit", "MoreButton", "LessButton", "PricePerItemRow", "PricePerItemAmount", "PriceLabel", "TotalAmount", "Shortfall", "CancelButton", "ConfirmButton")]
 visible = false
@@ -102,7 +102,8 @@ theme_type_variation = &"NpcShopTradeBoxPricePerItem"
 text = "×"
 
 [node name="Coin" type="TextureRect" parent="Margin/Layout/Amount/PricePerItem"]
-custom_minimum_size = Vector2(10, 10)
+texture_filter = 4
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -129,7 +130,8 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Coin" type="TextureRect" parent="Margin/Layout/Amount/Total"]
-custom_minimum_size = Vector2(12, 12)
+texture_filter = 4
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
