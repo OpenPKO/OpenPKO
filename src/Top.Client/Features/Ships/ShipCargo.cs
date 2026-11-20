@@ -115,8 +115,39 @@ public class ShipCargo
             : null;
     }
 
+    public bool CanAddToSlot(int destination, ItemEntry item)
+    {
+        return IsUsableSlot(destination) && RoomInSlotFor(destination, item) > 0;
+    }
+
+    public int RoomFor(ItemEntry item)
+    {
+        return UsableSlots.Sum(slot => RoomInSlotFor(slot, item));
+    }
+
+    public int? FindSlotFor(ItemEntry item)
+    {
+        var slots = UsableSlots.Where(slot => CanAddToSlot(slot, item)).ToList();
+
+        return slots.Where(slot => ItemAt(slot) != null).Concat(slots).Select(slot => (int?)slot).FirstOrDefault();
+    }
+
+    private IEnumerable<int> UsableSlots => Enumerable.Range(0, Capacity);
+
     private bool IsUsableSlot(int slot)
     {
         return slot >= 0 && slot < Capacity;
+    }
+
+    private int RoomInSlotFor(int slot, ItemEntry item)
+    {
+        var stackLimit = Math.Max(1, item.MaxStackSize);
+
+        return ItemAt(slot) switch
+        {
+            null => stackLimit,
+            { } stack when stack.ItemId == item.Id => Math.Max(0, stackLimit - stack.Count),
+            _ => 0,
+        };
     }
 }

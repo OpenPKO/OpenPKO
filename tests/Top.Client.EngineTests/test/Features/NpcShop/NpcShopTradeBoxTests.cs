@@ -140,6 +140,55 @@ public class NpcShopTradeBoxTests
     }
 
     [TestCase]
+    public void An_npc_shop_buy_and_sale_show_no_detail_line()
+    {
+        var box = AddBox();
+
+        box.OpenBuy(new PreparedBuy(Apple, 2, 7, Apple.Price, 99), 1, 12_345, Cell);
+
+        AssertThat(box.DetailRow.Visible).IsFalse();
+
+        box.OpenSale(new PreparedSale(Apple, 4, 5, 16), 1, Cell);
+
+        AssertThat(box.DetailRow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void A_sea_trade_buy_shows_the_stock_and_takes_a_new_stock_and_price()
+    {
+        var box = AddBox();
+
+        box.OpenBuy(new PreparedBuy(Apple, 2, 7, 12, 30, 30), 1, 12_345, Cell);
+
+        AssertThat(box.DetailRow.Visible).IsTrue();
+        AssertThat(box.DetailLabel.Text).IsEqual("Stock");
+        AssertThat(box.DetailAmount.Text).IsEqual("30");
+
+        box.UpdateTrade(new PreparedBuy(Apple, 2, 7, 15, 8, 8), 12_345);
+
+        AssertThat(CountOf(box)).IsEqual(8);
+        AssertThat(box.DetailAmount.Text).IsEqual("8");
+        AssertThat(box.PricePerItemAmount.Text).IsEqual("15");
+        AssertThat(box.TotalAmount.Text).IsEqual("120");
+    }
+
+    [TestCase]
+    public void A_sea_trade_sale_shows_the_sale_tax_of_the_count()
+    {
+        var box = AddBox();
+
+        box.OpenSale(new PreparedSale(Apple, 4, 63, 12, 27), 1, Cell);
+
+        AssertThat(box.DetailLabel.Text).IsEqual("Sale tax");
+        AssertThat(box.DetailAmount.Text).IsEqual("324");
+        AssertThat(box.TotalAmount.Text).IsEqual("756");
+
+        Press(box, Key.Home);
+
+        AssertThat(box.DetailAmount.Text).IsEqual("27");
+    }
+
+    [TestCase]
     public void The_box_opens_8_px_at_the_right_of_the_cell_and_level_with_it()
     {
         var box = AddBox();

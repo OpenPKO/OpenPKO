@@ -351,6 +351,14 @@ public class CharacterInventory
         return CanChangeBag ? UsableBagSlots.Sum(slot => RoomInSlotFor(slot, item, items)) : 0;
     }
 
+    public bool HasFreeBagSlot => UsableBagSlots.Any(slot => _bag[slot] == null);
+
+    public int CountInBag(int itemId)
+    {
+        return UsableBagSlots.Select(slot => _bag[slot]).Where(stack => stack?.ItemId == itemId)
+            .Sum(stack => stack!.Count);
+    }
+
     public int? FindBagSlotFor(ItemEntry item, ItemTable items)
     {
         var slots = UsableBagSlots.Where(slot => CanAddToBagSlot(slot, item, items)).ToList();

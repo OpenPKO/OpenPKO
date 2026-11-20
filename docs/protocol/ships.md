@@ -248,8 +248,9 @@ The name is the ship name and a state text, for example `"<name>  [Status\x1AGoo
   `DockListShownEvent(npcId, (DockListType)listType, ships)`. Each `DockShip` has the ship name and the state of
   its tag: Good is Ready, Worst is Damaged, Bad is LowFuel and Sunken is Sunk. The separator after "Status" is the
   full-width colon of the server text or the byte `0x1A`. A name with no known tag keeps all its text and has no state.
-- `WorldScene.ShowDockList` closes the NPC dialog and opens the list window (`LaunchListWindow`) for list types 1, 3, 4, 5
-  and 6. It logs and ignores the trade and bag lists.
+- `WorldScene.ShowDockList` closes the NPC dialog and opens the list window (`LaunchListWindow`) for list types 0, 1,
+  3, 4, 5 and 6. It logs and ignores the bag list. The trade list shows also for one ship, with the title "Trade" and
+  the action "Trade", and its pick starts the [sea trade](sea-trade.md#request-trade-308-with-the-trade-item-sub-command-309-ship-pick).
 - `LaunchListEntry.Match` gives each row the first own ship with the same name that no earlier row took. The own ships
   are the ships of the map entry (`MapEnteredEvent.Ships`), in their order. Ship names are not unique, so the order
   is necessary.
@@ -266,8 +267,9 @@ The name is the ship name and a state text, for example `"<name>  [Status\x1AGoo
 
 **Gaps**
 
-- The trade and bag lists are not shown. The other lists send
-  [BoatSelect (343)](#boatselect-343).
+- The bag list is not shown. The trade list sends the
+  [ship pick of the sea trade](sea-trade.md#request-trade-308-with-the-trade-item-sub-command-309-ship-pick). The other
+  lists send [BoatSelect (343)](#boatselect-343).
 - The client knows the state words of the English server text only. A server in another language shows the full name
   and no state.
 - A ship that the player builds after the map entry has no own ship data, so its row shows the Vessel Deed icon. The
@@ -346,7 +348,7 @@ ship state. A sunk ship is selectable in the salvage list only.
 
 **Gaps**
 
-- The trade list and the bag list are not shown, so the client sends no select for them.
+- The bag list is not shown, so the client sends no select for it. The trade list sends 308 with 309, not 343.
 - The client does not refresh an open list after the server notice.
 
 ## BoatInfoRequest (344)

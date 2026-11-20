@@ -18,6 +18,7 @@ public partial class LaunchListWindow : Control
     private static readonly IReadOnlyDictionary<DockListType, string> ListKeys =
         new Dictionary<DockListType, string>
         {
+            [DockListType.Trade] = "trade",
             [DockListType.Launch] = "launch",
             [DockListType.Repair] = "repair",
             [DockListType.Salvage] = "salvage",

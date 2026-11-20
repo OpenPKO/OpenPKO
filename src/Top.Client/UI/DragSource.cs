@@ -8,4 +8,7 @@ public enum DragSource
     SkillWindow,
     Hotbar,
     NpcShop,
+    SeaTrade,
+    SeaTradeCargo,
+    BlackMarket,
 }

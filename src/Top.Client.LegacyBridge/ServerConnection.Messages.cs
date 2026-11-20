@@ -1,5 +1,9 @@
 using Top.Client.LegacyBridge.Account;
+using Top.Client.LegacyBridge.BlackMarket;
+using Top.Client.LegacyBridge.SeaTrade;
 using Top.Client.LegacyBridge.Ships;
+using Top.Client.Messages.BlackMarket.Commands;
+using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.LegacyBridge.Chat;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.LegacyBridge.NpcDialog;
@@ -141,6 +145,16 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.TradePage, TradePageDecoder.Decode);
             AddEncoder<BuyShopItemCommand>(Opcode.RequestTrade, BuyShopItemEncoder.Encode);
             AddEncoder<SellBagItemCommand>(Opcode.RequestTrade, SellBagItemEncoder.Encode);
+            AddDecoder(Opcode.TradeData, SeaTradeDecoder.DecodeItem);
+            AddDecoder(Opcode.TradeAllData, SeaTradeDecoder.DecodeAll);
+            AddEncoder<SelectTradeShipCommand>(Opcode.RequestTrade, SelectTradeShipEncoder.Encode);
+            AddEncoder<BuySeaTradeItemCommand>(Opcode.RequestTrade, BuySeaTradeItemEncoder.Encode);
+            AddEncoder<SellCargoItemCommand>(Opcode.RequestTrade, SellCargoItemEncoder.Encode);
+            AddDecoder(Opcode.BlackMarketExchangeData, BlackMarketDecoder.DecodeOpened);
+            AddDecoder(Opcode.ExchangeData, BlackMarketDecoder.DecodeOpenedWithoutTimeValues);
+            AddDecoder(Opcode.BlackMarketExchangeUpdate, BlackMarketDecoder.DecodeChanged);
+            AddDecoder(Opcode.BlackMarketExchangeAnswer, BlackMarketDecoder.DecodeAnswer);
+            AddEncoder<ExchangeBlackMarketItemsCommand>(Opcode.RequestTrade, ExchangeBlackMarketItemsEncoder.Encode);
             AddEncoder<SelectNpcDialogQuestCommand>(Opcode.RequestTalk, SelectNpcDialogQuestEncoder.Encode);
             AddEncoder<AcceptQuestCommand>(Opcode.RequestTalk, AcceptQuestEncoder.Encode);
             AddEncoder<CompleteQuestCommand>(Opcode.RequestTalk, CompleteQuestEncoder.Encode);

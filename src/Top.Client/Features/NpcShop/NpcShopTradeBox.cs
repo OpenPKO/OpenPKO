@@ -53,6 +53,12 @@ public partial class NpcShopTradeBox : PanelContainer
 
     [Export] public Label TotalAmount { get; set; } = null!;
 
+    [Export] public Control DetailRow { get; set; } = null!;
+
+    [Export] public Label DetailLabel { get; set; } = null!;
+
+    [Export] public Label DetailAmount { get; set; } = null!;
+
     [Export] public Label Shortfall { get; set; } = null!;
 
     [Export] public Button CancelButton { get; set; } = null!;
@@ -62,6 +68,10 @@ public partial class NpcShopTradeBox : PanelContainer
     public bool IsOpen => Visible;
 
     public bool IsSelling => _sale != null;
+
+    public PreparedBuy? Buy => _buy;
+
+    public PreparedSale? Sale => _sale;
 
     public override void _Ready()
     {
@@ -118,6 +128,35 @@ public partial class NpcShopTradeBox : PanelContainer
         Open(sale.Item, rarity, sale.PricePerItem, sale.MaximumCount, sale.MaximumCount, anchor);
     }
 
+    public void UpdateTrade(PreparedBuy buy, long gold)
+    {
+        if (_buy == null)
+        {
+            return;
+        }
+
+        _buy = buy;
+        _gold = gold;
+        _maximum = Math.Max(1, buy.MaximumCount);
+        PricePerItemAmount.Text = FormatAmount(buy.PricePerItem);
+
+        SetCount(_count);
+    }
+
+    public void UpdateTrade(PreparedSale sale)
+    {
+        if (_sale == null)
+        {
+            return;
+        }
+
+        _sale = sale;
+        _maximum = Math.Max(1, sale.MaximumCount);
+        PricePerItemAmount.Text = FormatAmount(sale.PricePerItem);
+
+        SetCount(_count);
+    }
+
     public void SetGold(long gold)
     {
         _gold = gold;
@@ -156,6 +195,13 @@ public partial class NpcShopTradeBox : PanelContainer
         CountFrame.Visible = isStackable;
         PricePerItemRow.Visible = isStackable;
         PriceLabel.Visible = !isStackable;
+        DetailRow.Visible = _buy?.Stock != null || _sale?.SaleTax != null;
+
+        if (DetailRow.Visible)
+        {
+            _localizer.Bind(DetailLabel, Label.PropertyName.Text,
+                IsSelling ? "npc-shop.trade-box.sale-tax" : "npc-shop.trade-box.stock");
+        }
 
         _maximum = Math.Max(1, maximum);
         _count = 0;
@@ -210,6 +256,15 @@ public partial class NpcShopTradeBox : PanelContainer
         TotalAmount.ThemeTypeVariation = isShort ? NpcShopTradeBoxStyle.ShortTotal : NpcShopTradeBoxStyle.Total;
         Shortfall.Visible = isShort;
         ConfirmButton.Disabled = isShort;
+
+        if (_buy?.Stock is { } stock)
+        {
+            DetailAmount.Text = FormatAmount(stock);
+        }
+        else if (_sale?.SaleTax is { } tax)
+        {
+            DetailAmount.Text = FormatAmount((long)tax * _count);
+        }
     }
 
     private void TypeCount(string text)

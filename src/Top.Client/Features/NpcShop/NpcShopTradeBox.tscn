@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Features/NpcShop/NpcShopTradeBox.cs" id="1_box"]
 [ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="2_gold"]
 
-[node name="NpcShopTradeBox" type="PanelContainer" node_paths=PackedStringArray("VerbLabel", "NameLabel", "CountFrame", "CountEdit", "MoreButton", "LessButton", "PricePerItemRow", "PricePerItemAmount", "PriceLabel", "TotalAmount", "Shortfall", "CancelButton", "ConfirmButton")]
+[node name="NpcShopTradeBox" type="PanelContainer" node_paths=PackedStringArray("VerbLabel", "NameLabel", "CountFrame", "CountEdit", "MoreButton", "LessButton", "PricePerItemRow", "PricePerItemAmount", "PriceLabel", "TotalAmount", "DetailRow", "DetailLabel", "DetailAmount", "Shortfall", "CancelButton", "ConfirmButton")]
 visible = false
 top_level = true
 custom_minimum_size = Vector2(240, 0)
@@ -19,6 +19,9 @@ PricePerItemRow = NodePath("Margin/Layout/Amount/PricePerItem")
 PricePerItemAmount = NodePath("Margin/Layout/Amount/PricePerItem/Amount")
 PriceLabel = NodePath("Margin/Layout/Amount/PriceLabel")
 TotalAmount = NodePath("Margin/Layout/Amount/Total/Amount")
+DetailRow = NodePath("Margin/Layout/Detail")
+DetailLabel = NodePath("Margin/Layout/Detail/Label")
+DetailAmount = NodePath("Margin/Layout/Detail/Amount")
 Shortfall = NodePath("Margin/Layout/Actions/Shortfall")
 CancelButton = NodePath("Margin/Layout/Actions/Cancel")
 ConfirmButton = NodePath("Margin/Layout/Actions/Confirm")
@@ -142,6 +145,20 @@ stretch_mode = 5
 [node name="Amount" type="Label" parent="Margin/Layout/Amount/Total"]
 layout_mode = 2
 theme_type_variation = &"NpcShopTradeBoxTotal"
+
+[node name="Detail" type="HBoxContainer" parent="Margin/Layout"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/Layout/Detail"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NpcShopTradeBoxPricePerItem"
+
+[node name="Amount" type="Label" parent="Margin/Layout/Detail"]
+layout_mode = 2
+theme_type_variation = &"NpcShopTradeBoxPricePerItem"
 
 [node name="Actions" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2

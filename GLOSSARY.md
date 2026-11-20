@@ -321,6 +321,34 @@ calls it the Item Trade window, and the legacy protocol calls it the trade page 
 Only the legacy protocol layer keeps the legacy names.
 _Avoid_: trade (the word for a player trade), store (the word for the item mall)
 
+**Sea trade window**:
+The window that the harbour "Cargo Trade" option opens. It shows the sea trade items of the NPC above the cargo of one
+docked ship. The legacy client calls it `frmSeaTrade`, and the legacy protocol calls it `TRADE_GOODS`. Only the legacy
+protocol layer keeps the legacy names.
+_Avoid_: bourse, sea market
+
+**Sea trade item**:
+An item that an NPC sells in the sea trade window. It has a stock, a current price and a level. It goes into the
+cargo. The legacy protocol calls it goods (`TradeGoods`, `ROLE_TRADE_*_GOODS`).
+_Avoid_: goods, trade goods, commodity
+
+**Commerce Permit**:
+The bag item (item type 45) that sets the level of the sea trade items that the player can buy and makes the sale tax
+lower.
+_Avoid_: trade permit, cess item
+
+**Sale tax**:
+The gold that the server takes from a sea trade sale. The legacy server calls it cess.
+_Avoid_: cess
+
+**Black market window**:
+The window of the black market exchanges of an NPC (exchange data 571 and 575), with a "Received" grid. The legacy
+client calls it `frmBlackTrade`.
+
+**Black market exchange**:
+One entry of the black market window, to give N of one item and receive M of another item. Also the action.
+_Avoid_: redeem, trade, offer
+
 ## Quests
 
 **Quest**:

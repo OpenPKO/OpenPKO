@@ -21,6 +21,8 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
+using Top.Client.Features.SeaTrade;
+using Top.Client.Features.BlackMarket;
 using Top.Client.Features.Party;
 using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
@@ -41,6 +43,9 @@ using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.SeaTrade.Commands;
+using Top.Client.Messages.SeaTrade.Events;
+using Top.Client.Messages.BlackMarket.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
@@ -115,6 +120,10 @@ public partial class WorldScene : Node
     private readonly NpcDialogRequest _npcDialogRequest = new();
 
     private readonly NpcShopSession _npcShop = new();
+
+    private readonly SeaTradeSession _seaTrade = new();
+
+    private readonly BlackMarketSession _blackMarket = new();
 
     private readonly QuestLog _questLog = new();
 
@@ -355,6 +364,13 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<ItemRepairRequestedEvent>(asked =>
             Hud.ConfirmRepair(asked.ItemName, asked.Gold)));
         _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => Hud.EndRepair()));
+        _subscriptions.Add(_connection.Subscribe<SeaTradeOpenedEvent>(OpenSeaTrade));
+        _subscriptions.Add(_connection.Subscribe<SeaTradeItemChangedEvent>(ChangeSeaTradeItem));
+        _subscriptions.Add(_connection.Subscribe<SeaTradeItemsResetEvent>(ResetSeaTradeItems));
+        _subscriptions.Add(_connection.Subscribe<BlackMarketOpenedEvent>(OpenBlackMarket));
+        _subscriptions.Add(_connection.Subscribe<BlackMarketExchangesChangedEvent>(ChangeBlackMarketExchanges));
+        _subscriptions.Add(_connection.Subscribe<BlackMarketExchangedEvent>(ReceiveBlackMarketItems));
+        _subscriptions.Add(_connection.Subscribe<BlackMarketExchangeFailedEvent>(ReportBlackMarketFailure));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<ServerNoticeReceivedEvent>(ShowServerNotice));
         _subscriptions.Add(_connection.Subscribe<QuestLogListedEvent>(ListQuests));
@@ -420,6 +436,9 @@ public partial class WorldScene : Node
         Hud.NpcShopSellRequested += SellBagItem;
         Hud.ItemRepairRequested += RepairItem;
         Hud.ItemRepairAnswered += isAccepted => _connection.Send(new AnswerItemRepairCommand(isAccepted));
+        Hud.SeaTradeBuyRequested += BuySeaTradeItem;
+        Hud.SeaTradeSellRequested += SellCargoItem;
+        Hud.BlackMarketExchangeRequested += ExchangeBlackMarketItems;
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
@@ -576,6 +595,8 @@ public partial class WorldScene : Node
 
             CloseNpcDialogByDistance();
             CloseNpcShopByDistance();
+            CloseSeaTradeByDistance();
+            CloseBlackMarketByDistance();
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
             RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 mainCharacter.Motion.IsMoving, FindNpcPosition));
@@ -1159,8 +1180,8 @@ public partial class WorldScene : Node
 
     private void ShowDockList(DockListShownEvent shown)
     {
-        // TODO: Show the trade and bag lists.
-        if (shown.ListType is DockListType.Trade or DockListType.Bag)
+        // TODO: Show the bag list.
+        if (shown.ListType is DockListType.Bag)
         {
             Log.Info($"dock list {shown.ListType} of NPC {shown.NpcId} with {shown.Ships.Count} ships ignored");
 
@@ -1308,7 +1329,11 @@ public partial class WorldScene : Node
 
         var dockListType = (DockListType)listType;
 
-        if (dockListType == DockListType.Launch)
+        if (dockListType == DockListType.Trade)
+        {
+            _connection.Send(new SelectTradeShipCommand(npcId, shipIndex));
+        }
+        else if (dockListType == DockListType.Launch)
         {
             _connection.Send(new LaunchShipCommand(npcId, shipIndex));
         }
@@ -2672,6 +2697,16 @@ public partial class WorldScene : Node
         {
             Hud.CloseNpcShop();
         }
+
+        if (_seaTrade.IsOpen && closed.NpcId == _seaTrade.NpcId)
+        {
+            Hud.CloseSeaTrade();
+        }
+
+        if (_blackMarket.IsOpen && closed.NpcId == _blackMarket.NpcId)
+        {
+            Hud.CloseBlackMarket();
+        }
     }
 
     private void OpenNpcShop(NpcShopOpenedEvent opened)
@@ -2739,6 +2774,121 @@ public partial class WorldScene : Node
         else
         {
             _connection.Send(new RepairBagItemCommand(character.WorldId, character.Handle, slot));
+        }
+    }
+
+    private void OpenSeaTrade(SeaTradeOpenedEvent opened)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (_ownShips.FirstOrDefault(ship => ship.WorldId == opened.ShipId) is not { } ship)
+        {
+            Log.Warning($"the sea trade of NPC {opened.NpcId} is for ship {opened.ShipId}, which is not an own ship, "
+                        + "ignored");
+
+            return;
+        }
+
+        CloseNpcDialog();
+        _seaTrade.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty, ship.Name);
+        Hud.OpenSeaTrade(_seaTrade, _shipCargo.FindOrAdd(opened.ShipId));
+    }
+
+    private void ChangeSeaTradeItem(SeaTradeItemChangedEvent changed)
+    {
+        if (_seaTrade.Change(changed))
+        {
+            Hud.RefreshSeaTrade();
+        }
+    }
+
+    private void ResetSeaTradeItems(SeaTradeItemsResetEvent reset)
+    {
+        if (_seaTrade.Reset(reset))
+        {
+            Hud.RefreshSeaTrade();
+        }
+    }
+
+    private void CloseSeaTradeByDistance()
+    {
+        if (IsStandingInWorld() && _seaTrade.CloseByDistance(
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition), FindNpcPosition(_seaTrade.NpcId)))
+        {
+            Hud.CloseSeaTrade();
+        }
+    }
+
+    private void BuySeaTradeItem(int index, int cargoSlot, int count)
+    {
+        if (IsStandingInWorld() && _seaTrade.Buy(index, cargoSlot, count) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void SellCargoItem(int cargoSlot, int count)
+    {
+        if (IsStandingInWorld() && _seaTrade.IsOpen
+            && _seaTrade.Sell(cargoSlot, count, _shipCargo.FindOrAdd(_seaTrade.ShipId)) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void OpenBlackMarket(BlackMarketOpenedEvent opened)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        CloseNpcDialog();
+        _blackMarket.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
+        Hud.OpenBlackMarket(_blackMarket);
+    }
+
+    private void ChangeBlackMarketExchanges(BlackMarketExchangesChangedEvent changed)
+    {
+        if (_blackMarket.Change(changed))
+        {
+            Hud.RefreshBlackMarket();
+        }
+    }
+
+    private void ReceiveBlackMarketItems(BlackMarketExchangedEvent exchanged)
+    {
+        if (_blackMarket.Receive(exchanged))
+        {
+            Hud.RefreshBlackMarket();
+        }
+    }
+
+    private void ReportBlackMarketFailure(BlackMarketExchangeFailedEvent failed)
+    {
+        if (_blackMarket.IsOpen)
+        {
+            Hud.ShowNotice(_localizer.Text("black-market.failed"));
+        }
+    }
+
+    private void CloseBlackMarketByDistance()
+    {
+        if (IsStandingInWorld() && _blackMarket.CloseByDistance(
+                ToContractPoint(_predictedMotion.Character.Motion.MapPosition), FindNpcPosition(_blackMarket.NpcId)))
+        {
+            Hud.CloseBlackMarket();
+        }
+    }
+
+    private void ExchangeBlackMarketItems(int index)
+    {
+        if (IsStandingInWorld() && _blackMarket.Exchange(index, _inventory, out _) is { } command)
+        {
+            _connection.Send(command);
         }
     }
 
@@ -2995,6 +3145,18 @@ public partial class WorldScene : Node
         else if (Hud.IsNpcShopOpen)
         {
             Hud.CloseNpcShop();
+        }
+        else if (Hud.IsSeaTradeOpen)
+        {
+            Hud.CloseSeaTrade();
+        }
+        else if (Hud.IsBlackMarketConfirming)
+        {
+            Hud.CancelBlackMarketConfirm();
+        }
+        else if (Hud.IsBlackMarketOpen)
+        {
+            Hud.CloseBlackMarket();
         }
         else if (Hud.IsNpcDialogOpen && _npcDialog.QuestPage != null)
         {

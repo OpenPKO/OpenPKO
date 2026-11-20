@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Top.Client.LegacyBridge.SeaTrade;
 using Top.Client.Messages;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
@@ -18,6 +19,11 @@ namespace Top.Client.LegacyBridge.NpcShop
             }
 
             var page = TradePage.Read(packet);
+
+            if (page.TradeType == TradePage.GoodsType)
+            {
+                return SeaTradeDecoder.ToOpened(page);
+            }
 
             if (page.TradeType is not (TradePage.SaleType or TradePage.BuyType))
             {

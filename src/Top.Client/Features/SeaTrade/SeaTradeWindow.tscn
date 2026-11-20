@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/SeaTrade/SeaTradeWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="3_item_cell"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="5_section_header"]
+
+[node name="SeaTradeWindow" node_paths=PackedStringArray("CloseButton", "ItemArea", "ItemGrid", "CargoTitle", "CargoCount", "CargoArea", "CargoGrid", "Tooltip") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(428, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+ItemArea = NodePath("Layout/Body/Layout/Items")
+ItemGrid = NodePath("Layout/Body/Layout/Items/Grid")
+CargoTitle = NodePath("Layout/Body/Layout/CargoBar/Margin/Row/Title")
+CargoCount = NodePath("Layout/Body/Layout/CargoBar/Margin/Row/Count")
+CargoArea = NodePath("Layout/Body/Layout/Cargo")
+CargoGrid = NodePath("Layout/Body/Layout/Cargo/Grid")
+Tooltip = NodePath("ItemTooltipGroup")
+ItemCellScene = ExtResource("3_item_cell")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Heading" type="PanelContainer" parent="Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"NpcShopWindowTabRow"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Layout/Heading"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Title" parent="Layout/Body/Layout/Heading/Margin" instance=ExtResource("5_section_header")]
+layout_mode = 2
+text = "Sea trade items"
+metadata/text_key = "sea-trade.items"
+
+[node name="Items" type="MarginContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Grid" type="GridContainer" parent="Layout/Body/Layout/Items"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 8
+
+[node name="CargoBar" type="PanelContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_type_variation = &"SeaTradeWindowSectionBar"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Layout/CargoBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/Layout/CargoBar/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" parent="Layout/Body/Layout/CargoBar/Margin/Row" instance=ExtResource("5_section_header")]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cargo"
+
+[node name="Count" type="Label" parent="Layout/Body/Layout/CargoBar/Margin/Row"]
+layout_mode = 2
+theme_type_variation = &"ShipInfoStatValue"
+text = "0 / 0"
+
+[node name="Cargo" type="MarginContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Grid" type="GridContainer" parent="Layout/Body/Layout/Cargo"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 8
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("4_item_tooltip_group")]
+layout_mode = 2

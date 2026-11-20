@@ -24,9 +24,15 @@ using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.BlackMarket.Data;
+using Top.Client.Messages.BlackMarket.Events;
 using Top.Client.Messages.NpcDialog.Commands;
+using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.SeaTrade.Commands;
+using Top.Client.Messages.SeaTrade.Data;
+using Top.Client.Messages.SeaTrade.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
@@ -521,6 +527,69 @@ public class WorldSceneTests
         AssertThat(world.Hud.NpcShopWindow.Position.X + world.Hud.NpcShopWindow.Size.X + 8)
             .IsEqual(world.Hud.InventoryWindow.Position.X);
         AssertThat(world.Hud.NpcShopWindow.Position.Y).IsEqual(world.Hud.InventoryWindow.Position.Y);
+    }
+
+    [TestCase]
+    public async Task A_trade_list_shows_also_one_ship_and_its_pick_sends_the_trade_ship_select()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new DockListShownEvent(StrangerId, DockListType.Trade,
+            [new DockShip(ShipName, DockShipState.Ready)]));
+
+        AssertThat(world.Hud.LaunchListWindow.IsOpen).IsTrue();
+        AssertThat(world.Hud.LaunchListWindow.Frame.Title).IsEqual("Trade");
+
+        world.Hud.LaunchListWindow.LaunchButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var select = _connection.Sent.OfType<SelectTradeShipCommand>().Single();
+
+        AssertThat(select.NpcId).IsEqual(StrangerId);
+        AssertThat(select.ShipIndex).IsEqual(0);
+        AssertThat(_connection.Sent.OfType<SelectDockShipCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_sea_trade_page_for_an_own_ship_opens_the_sea_trade_and_the_server_talk_close_closes_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new SeaTradeOpenedEvent(StrangerId, StartShipId,
+            new SeaTradeItems([new SeaTradeItem(1, 10, 100, 0)], [])));
+
+        AssertThat(world.Hud.IsSeaTradeOpen).IsTrue();
+        AssertThat(world.Hud.SeaTradeWindow.CargoTitle.Text).IsEqual($"Cargo · {ShipName}");
+
+        _connection.Publish(new NpcDialogClosedEvent(StrangerId));
+
+        AssertThat(world.Hud.IsSeaTradeOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_sea_trade_page_for_a_ship_that_is_not_an_own_ship_opens_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new SeaTradeOpenedEvent(StrangerId, 999,
+            new SeaTradeItems([new SeaTradeItem(1, 10, 100, 0)], [])));
+
+        AssertThat(world.Hud.IsSeaTradeOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Exchange_data_opens_the_black_market_with_the_inventory_and_the_npc_shop_closes_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new BlackMarketOpenedEvent(StrangerId, [new BlackMarketExchange(1, 3, 1, 1, 0)]));
+
+        AssertThat(world.Hud.IsBlackMarketOpen).IsTrue();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+
+        AssertThat(world.Hud.IsBlackMarketOpen).IsFalse();
+        AssertThat(world.Hud.IsNpcShopOpen).IsTrue();
     }
 
     [TestCase]

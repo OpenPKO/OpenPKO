@@ -13,8 +13,9 @@ See [README.md](README.md) for the file path conventions.
 - The server sends no result of a buy or a sale. `CMD_MC_TRADERESULT` (806) and `CMD_MC_TRADE_UPDATE` (809) have no
   sender. The result comes as a bag sync (`SynKitbagNew(enumSYN_KITBAG_FROM_NPC)`, a `BagChangedEvent`), a gold
   attribute sync (`SynAttr(enumATTRSYN_TRADE)`) and a system notice (517) with the count and the money.
-- Sea trade (`TRADE_GOODS`: 807, 808, `ROLE_TRADE_BUY_GOODS`, `ROLE_TRADE_SALE_GOODS`), the black market and the NPC
-  exchange (51, 571-575) are not in this file.
+- Sea trade (trade type 2 of 805, 807, 808, `ROLE_TRADE_BUY_GOODS`, `ROLE_TRADE_SALE_GOODS`,
+  `ROLE_TRADE_SELECT_BOAT`) is in [sea-trade.md](sea-trade.md). The black market and the NPC exchange (51, 571-575)
+  are in [black-market.md](black-market.md).
 
 ---
 
@@ -59,13 +60,15 @@ See [README.md](README.md) for the file path conventions.
   `NpcShopSession` with the NPC name and calls `HudScreen.OpenNpcShop`. The HUD opens the inventory window and the
   shop window at its left, 8 px from it and level with it. `NpcShopSession` keeps the weapon, defence and other pages
   that have an item, in that order. The window shows one text tab for each page, and no tab row for one page.
-- **Trade type 2 (sea trade):** the decoder returns `null`, and the packet is dropped.
+- **Trade type 2 (sea trade):** the decoder gives `SeaTradeOpenedEvent`. See
+  [sea-trade.md](sea-trade.md#trade-page-805-trade-type-2).
 - **The original client** opens the Item Trade window for type 0 and 1 (`NetShowTrade`, `NetProtocol.cpp:1719-1731`,
   and `CNpcTradeMgr::ShowTradePage`, `UINpcTradeForm.cpp:54-159`) and the sea trade window for type 2.
 
 **Gaps**
 
-- The parameter is read and dropped. Trade type 0 and 1 send 0.
+- The parameter is read and dropped for trade type 0 and 1, which send 0. Trade type 2 uses it as the ship world
+  id.
 - The synthesis page is read and not shown.
 - The original client does not read the rest of a page of an unknown type (`PacketCmd_SC.cpp:1482-1484`), so the next
   bytes are read as a page type. Our reader reads every page in the same form and the bridge drops the unknown one.

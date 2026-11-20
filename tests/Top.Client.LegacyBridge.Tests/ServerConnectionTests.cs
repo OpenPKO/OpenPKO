@@ -22,6 +22,12 @@ using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.NpcShop.Commands;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.BlackMarket.Commands;
+using Top.Client.Messages.BlackMarket.Data;
+using Top.Client.Messages.BlackMarket.Events;
+using Top.Client.Messages.SeaTrade.Commands;
+using Top.Client.Messages.SeaTrade.Data;
+using Top.Client.Messages.SeaTrade.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
@@ -3300,16 +3306,217 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_sea_trade_page_opens_no_npc_shop()
+        public void A_sea_trade_page_opens_the_sea_trade_with_the_ship_and_the_sale_and_purchase_lists()
         {
             Subscribe<NpcShopOpenedEvent>();
+            Subscribe<SeaTradeOpenedEvent>();
             _connection.Connect(Host, Port, true);
-            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, TradePage.GoodsType, 7,
-                [new TradePageItems(TradePage.DefencePage, [3000], [new TradeGoods(5, 100, 3)])]).Write(packet)));
+            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, TradePage.GoodsType,
+                ShipWorldId,
+                [
+                    new TradePageItems(TradePage.WeaponPage, [4000, TradePage.NoItem],
+                        [new TradeGoods(12, 310, 0), new TradeGoods(0, 0, 0)]),
+                    new TradePageItems(TradePage.DefencePage, [4100], [new TradeGoods(0, 520, 2)]),
+                ]).Write(packet)));
+
+            _connection.Drain();
+
+            var opened = TakeSingle<SeaTradeOpenedEvent>();
+            Assert.That(opened.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(opened.ShipId, Is.EqualTo(ShipWorldId));
+            Assert.That(opened.Items.Sale, Is.EqualTo(new[] { new SeaTradeItem(4000, 12, 310, 0), null }));
+            Assert.That(opened.Items.Purchase, Is.EqualTo(new[] { new SeaTradeItem(4100, 0, 520, 2) }));
+        }
+
+        [Test]
+        public void A_sea_trade_page_with_no_purchase_page_has_an_empty_purchase_list()
+        {
+            Subscribe<SeaTradeOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradePage, Pack(packet => new TradePage(NpcWorldId, TradePage.GoodsType,
+                ShipWorldId, [new TradePageItems(TradePage.WeaponPage, [4000], [new TradeGoods(1, 2, 0)])])
+                .Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SeaTradeOpenedEvent>().Items.Purchase, Is.Empty);
+        }
+
+        [Test]
+        public void All_trade_data_resets_the_sea_trade_items_of_the_npc()
+        {
+            Subscribe<SeaTradeItemsResetEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradeAllData, Pack(packet => new TradePage(NpcWorldId,
+                TradePage.GoodsType, 0,
+                [
+                    new TradePageItems(TradePage.WeaponPage, [4000], [new TradeGoods(30, 300, 0)]),
+                    new TradePageItems(TradePage.DefencePage, [4100], [new TradeGoods(0, 500, 0)]),
+                ]).Write(packet)));
+
+            _connection.Drain();
+
+            var reset = TakeSingle<SeaTradeItemsResetEvent>();
+            Assert.That(reset.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(reset.Items.Sale, Is.EqualTo(new[] { new SeaTradeItem(4000, 30, 300, 0) }));
+            Assert.That(reset.Items.Purchase, Is.EqualTo(new[] { new SeaTradeItem(4100, 0, 500, 0) }));
+        }
+
+        [Test]
+        public void All_trade_data_of_an_npc_shop_type_is_dropped()
+        {
+            Subscribe<SeaTradeItemsResetEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradeAllData, Pack(packet => new TradePage(NpcWorldId, TradePage.BuyType,
+                0, [new TradePageItems(TradePage.WeaponPage, [289])]).Write(packet)));
 
             _connection.Drain();
 
             Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
+        public void Trade_data_changes_one_sea_trade_item_of_the_npc()
+        {
+            Subscribe<SeaTradeItemChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradeData,
+                Pack(packet => new TradeData(NpcWorldId, 0, 2, 4000, 11, 315).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<SeaTradeItemChangedEvent>();
+            Assert.That(changed.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(changed.List, Is.EqualTo(SeaTradeList.Sale));
+            Assert.That(changed.Index, Is.EqualTo(2));
+            Assert.That(changed.ItemId, Is.EqualTo(4000));
+            Assert.That(changed.Stock, Is.EqualTo(11));
+            Assert.That(changed.Price, Is.EqualTo(315));
+        }
+
+        [Test]
+        public void Trade_data_of_an_unknown_page_is_dropped()
+        {
+            Subscribe<SeaTradeItemChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.TradeData,
+                Pack(packet => new TradeData(NpcWorldId, 3, 2, 4000, 11, 315).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
+        public void A_trade_ship_pick_is_sent_as_the_bytes_of_the_legacy_boat_select()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SelectTradeShipCommand(NpcWorldId, 1));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 0x01, 0x35, 4, 1 }));
+        }
+
+        [Test]
+        public void A_sea_trade_buy_is_sent_as_the_bytes_of_the_legacy_goods_buy_on_the_sale_page()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new BuySeaTradeItemCommand(NpcWorldId, 4, 1, 3, 9));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 0x01, 0x35, 3, 0, 0, 0, 4, 0, 1, 3, 9 }));
+        }
+
+        [Test]
+        public void A_cargo_item_sale_is_sent_as_the_bytes_of_the_legacy_goods_sale()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SellCargoItemCommand(NpcWorldId, 4, 2, 6));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0, 0, 42, 0x01, 0x35, 2, 0, 0, 0, 4, 2, 6 }));
+        }
+
+        [TestCase(Opcode.BlackMarketExchangeData, true)]
+        [TestCase(Opcode.ExchangeData, false)]
+        public void Exchange_data_opens_the_black_market_with_the_exchanges_of_the_npc(ushort opcode,
+            bool hasTimeValues)
+        {
+            Subscribe<BlackMarketOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(opcode, Pack(packet => new BlackMarketExchangeList(NpcWorldId,
+                [new BlackTrade(3989, 3, 3100, 1, 5)]).Write(packet, hasTimeValues)));
+
+            _connection.Drain();
+
+            var opened = TakeSingle<BlackMarketOpenedEvent>();
+            Assert.That(opened.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(opened.Exchanges,
+                Is.EqualTo(new[] { new BlackMarketExchange(3989, 3, 3100, 1, hasTimeValues ? 5 : 0) }));
+        }
+
+        [Test]
+        public void An_exchange_update_changes_the_black_market_exchanges_of_the_npc()
+        {
+            Subscribe<BlackMarketExchangesChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BlackMarketExchangeUpdate, Pack(packet => new BlackMarketExchangeList(
+                NpcWorldId, [new BlackTrade(1028, 2, 3457, 10, 7)]).Write(packet, true)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<BlackMarketExchangesChangedEvent>();
+            Assert.That(changed.NpcId, Is.EqualTo(NpcWorldId));
+            Assert.That(changed.Exchanges, Is.EqualTo(new[] { new BlackMarketExchange(1028, 2, 3457, 10, 7) }));
+        }
+
+        [Test]
+        public void A_done_exchange_answer_reports_the_exchange()
+        {
+            Subscribe<BlackMarketExchangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BlackMarketExchangeAnswer,
+                Pack(packet => new BlackMarketExchangeAnswer(new BlackTrade(3989, 3, 3100, 1, 0)).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<BlackMarketExchangedEvent>().Exchange,
+                Is.EqualTo(new BlackMarketExchange(3989, 3, 3100, 1, 0)));
+        }
+
+        [Test]
+        public void A_failed_exchange_answer_reports_the_failure()
+        {
+            Subscribe<BlackMarketExchangeFailedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BlackMarketExchangeAnswer,
+                Pack(packet => new BlackMarketExchangeAnswer(null).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<BlackMarketExchangeFailedEvent>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void A_black_market_exchange_is_sent_as_the_bytes_of_the_legacy_exchange_request()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ExchangeBlackMarketItemsCommand(NpcWorldId,
+                new BlackMarketExchange(3989, 3, 3100, 1, 5), 2));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.RequestTrade));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[]
+            {
+                0, 0, 0, 42, 0x00, 0x33, 0x00, 0x05, 0x0F, 0x95, 0x00, 0x03, 0x0C, 0x1C, 0x00, 0x01, 0x00, 0x02,
+            }));
         }
 
         [Test]

@@ -24,6 +24,7 @@ using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Repair;
 using Top.Client.Features.Respawn;
+using Top.Client.Features.SeaTrade;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
@@ -98,6 +99,7 @@ public static class StyleCatalog
         NpcShopWindowStyle.Build,
         NpcShopTradeBoxStyle.Build,
         RepairConfirmPopupStyle.Build,
+        SeaTradeWindowStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,

@@ -121,6 +121,7 @@ public class LaunchListWindowTests
         var entries = new[] { new LaunchListEntry("Sea Wolf", DockShipState.Damaged, null) };
         var expected = new[]
         {
+            new ListText(DockListType.Trade, "Trade"),
             new ListText(DockListType.Launch, "Launch"),
             new ListText(DockListType.Repair, "Repair"),
             new ListText(DockListType.Salvage, "Salvage"),

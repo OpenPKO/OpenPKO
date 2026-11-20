@@ -123,6 +123,13 @@ namespace Top.Legacy.Protocol.Packets
 
         public const ushort RequestTrade = RoleToGame + 8;
         public const ushort TradePage = RoleToClient + 5;
+        public const ushort TradeData = RoleToClient + 7;
+        public const ushort TradeAllData = RoleToClient + 8;
+
+        public const ushort BlackMarketExchangeData = ToClient + 71;
+        public const ushort BlackMarketExchangeAnswer = ToClient + 72;
+        public const ushort BlackMarketExchangeUpdate = ToClient + 73;
+        public const ushort ExchangeData = ToClient + 75;
 
         public const ushort MissionLogRequest = RoleToGame + 25;
         public const ushort MissionLogInfoRequest = RoleToGame + 26;

@@ -13,6 +13,8 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
+using Top.Client.Features.SeaTrade;
+using Top.Client.Features.BlackMarket;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Repair;
@@ -73,6 +75,12 @@ public partial class HudScreen : Screen
 
     private NpcShopSession? _npcShop;
 
+    private SeaTradeSession? _seaTrade;
+
+    private ShipCargo? _seaTradeCargo;
+
+    private BlackMarketSession? _blackMarket;
+
     private CharacterInventory? _inventory;
     private WorldCursorService _worldCursorService = null!;
     private readonly RepairState _repair = new();
@@ -122,6 +130,12 @@ public partial class HudScreen : Screen
     [Signal] public delegate void NpcShopBuyRequestedEventHandler(int shopItemIndex, int bagSlot, int count);
 
     [Signal] public delegate void NpcShopSellRequestedEventHandler(int bagSlot, int count);
+
+    [Signal] public delegate void SeaTradeBuyRequestedEventHandler(int index, int cargoSlot, int count);
+
+    [Signal] public delegate void SeaTradeSellRequestedEventHandler(int cargoSlot, int count);
+
+    [Signal] public delegate void BlackMarketExchangeRequestedEventHandler(int index);
 
     [Signal] public delegate void NpcDialogCloseRequestedEventHandler();
 
@@ -265,6 +279,10 @@ public partial class HudScreen : Screen
 
     [Export] public NpcShopTradeBox NpcShopTradeBox { get; set; } = null!;
 
+    [Export] public SeaTradeWindow SeaTradeWindow { get; set; } = null!;
+
+    [Export] public BlackMarketWindow BlackMarketWindow { get; set; } = null!;
+
     [Export] public PlayerMenu PlayerMenu { get; set; } = null!;
 
     [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
@@ -278,6 +296,12 @@ public partial class HudScreen : Screen
     public bool IsNpcShopOpen => NpcShopWindow.IsOpen;
 
     public bool IsNpcShopTradeBoxOpen => NpcShopTradeBox.IsOpen;
+
+    public bool IsSeaTradeOpen => SeaTradeWindow.IsOpen;
+
+    public bool IsBlackMarketOpen => BlackMarketWindow.IsOpen;
+
+    public bool IsBlackMarketConfirming => BlackMarketWindow.IsConfirming;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
@@ -325,6 +349,8 @@ public partial class HudScreen : Screen
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcShopTradeBox.Setup(localizer);
         RepairConfirmPopup.Setup(localizer);
+        SeaTradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        BlackMarketWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -381,10 +407,21 @@ public partial class HudScreen : Screen
         NpcShopWindow.ShopItemClicked += (index, cell) => OpenBuy(index, null, cell);
         NpcShopWindow.ShopItemQuickBuyRequested += BuyOne;
         NpcShopWindow.BagItemDropped += (bagSlot, anchor) => OpenSale(bagSlot, anchor);
-        NpcShopTradeBox.BuyConfirmed += (shopItemIndex, bagSlot, count) =>
-            EmitSignal(SignalName.NpcShopBuyRequested, shopItemIndex, bagSlot, count);
-        NpcShopTradeBox.SaleConfirmed += (bagSlot, count) =>
-            EmitSignal(SignalName.NpcShopSellRequested, bagSlot, count);
+        NpcShopTradeBox.BuyConfirmed += (shopItemIndex, bagSlot, count) => EmitSignal(SeaTradeWindow.IsOpen
+            ? SignalName.SeaTradeBuyRequested
+            : SignalName.NpcShopBuyRequested, shopItemIndex, bagSlot, count);
+        NpcShopTradeBox.SaleConfirmed += (bagSlot, count) => EmitSignal(SeaTradeWindow.IsOpen
+            ? SignalName.SeaTradeSellRequested
+            : SignalName.NpcShopSellRequested, bagSlot, count);
+        SeaTradeWindow.CloseRequested += CloseSeaTrade;
+        SeaTradeWindow.ItemDropped += (index, cargoSlot, anchor) =>
+            OpenSeaTradeBuy(index, cargoSlot >= 0 ? cargoSlot : null, anchor);
+        SeaTradeWindow.ItemQuickBuyRequested += BuyOneSeaTradeItem;
+        SeaTradeWindow.CargoItemSaleRequested += OpenCargoSale;
+        BlackMarketWindow.CloseRequested += CloseBlackMarket;
+        BlackMarketWindow.ExchangeRequested += RequestBlackMarketExchange;
+        BlackMarketWindow.ExchangeConfirmed += index =>
+            EmitSignal(SignalName.BlackMarketExchangeRequested, index);
         NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
         NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
@@ -442,6 +479,8 @@ public partial class HudScreen : Screen
         _player = player;
 
         NpcShopWindow.SetPlayer(player);
+        SeaTradeWindow.SetPlayer(player);
+        BlackMarketWindow.SetPlayer(player);
         NpcShopTradeBox.SetGold(player.Gold);
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
@@ -493,6 +532,11 @@ public partial class HudScreen : Screen
     public void ShowCargo(ShipCargo cargo)
     {
         ShipInfoWindow.ShowCargo(cargo);
+
+        if (cargo == _seaTradeCargo)
+        {
+            RefreshSeaTrade();
+        }
     }
 
     public void CloseShipInfo()
@@ -645,6 +689,8 @@ public partial class HudScreen : Screen
 
         InventoryWindow.ShowInventory(inventory);
         NpcShopTradeBox.Close();
+        RefreshSeaTrade();
+        RefreshBlackMarket();
     }
 
     public void OpenNpcShop(NpcShopSession shop)
@@ -653,6 +699,8 @@ public partial class HudScreen : Screen
 
         _npcShop = shop;
 
+        CloseSeaTrade();
+        CloseBlackMarket();
         InventoryWindow.Show();
         InventoryWindow.IsSellingToShop = true;
         NpcShopTradeBox.Close();
@@ -679,6 +727,81 @@ public partial class HudScreen : Screen
     public void CloseNpcShopTradeBox()
     {
         NpcShopTradeBox.Close();
+    }
+
+    public void OpenSeaTrade(SeaTradeSession trade, ShipCargo cargo)
+    {
+        _seaTrade = trade;
+        _seaTradeCargo = cargo;
+
+        CloseNpcShop();
+        CloseBlackMarket();
+        SeaTradeWindow.Show();
+        RefreshSeaTrade();
+        SeaTradeWindow.ResetSize();
+        SeaTradeWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - SeaTradeWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshSeaTrade()
+    {
+        if (_seaTrade is not { IsOpen: true } trade || _seaTradeCargo == null || !SeaTradeWindow.IsOpen)
+        {
+            return;
+        }
+
+        SeaTradeWindow.ShowTrade(trade, _seaTradeCargo, FindCommercePermit());
+        UpdateSeaTradeBox(trade, _seaTradeCargo);
+    }
+
+    public void CloseSeaTrade()
+    {
+        if (_seaTrade is { IsOpen: true })
+        {
+            _seaTrade.Close();
+        }
+
+        _seaTradeCargo = null;
+
+        if (SeaTradeWindow.IsOpen)
+        {
+            NpcShopTradeBox.Close();
+        }
+
+        SeaTradeWindow.Hide();
+    }
+
+    public void OpenBlackMarket(BlackMarketSession market)
+    {
+        _blackMarket = market;
+
+        CloseNpcShop();
+        CloseSeaTrade();
+        InventoryWindow.Show();
+        BlackMarketWindow.Show();
+        RefreshBlackMarket();
+        BlackMarketWindow.ResetSize();
+        BlackMarketWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - BlackMarketWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshBlackMarket()
+    {
+        if (_blackMarket is { IsOpen: true } market && _inventory != null && BlackMarketWindow.IsOpen)
+        {
+            BlackMarketWindow.ShowMarket(market, _inventory);
+        }
+    }
+
+    public void CloseBlackMarket()
+    {
+        _blackMarket?.Close();
+        BlackMarketWindow.Hide();
+    }
+
+    public void CancelBlackMarketConfirm()
+    {
+        BlackMarketWindow.CancelConfirm();
     }
 
     public void RejectBagUnlockCode()
@@ -923,6 +1046,8 @@ public partial class HudScreen : Screen
 
         EndRepair();
         CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
         CloseInventory();
         CloseQuestWindow();
         CloseLaunchList();
@@ -1056,6 +1181,140 @@ public partial class HudScreen : Screen
         }
 
         NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, _inventory.Bag[bagSlot]!), anchor);
+    }
+
+    private CommercePermit? FindCommercePermit()
+    {
+        return _inventory != null ? CommercePermit.Find(_inventory, _itemTable) : null;
+    }
+
+    private void ShowSeaTradeRefusal(SeaTradeRefusal refusal)
+    {
+        Toast.ShowMessage(_localizer.Text(refusal switch
+        {
+            SeaTradeRefusal.SoldOut => "sea-trade.sold-out",
+            SeaTradeRefusal.PermitLevelTooLow => "sea-trade.permit-level-too-low",
+            SeaTradeRefusal.NotEnoughGold => "npc-shop.not-enough-gold",
+            SeaTradeRefusal.CargoFull => "sea-trade.cargo-full",
+            SeaTradeRefusal.NotBought => "sea-trade.not-bought",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(refusal), refusal, null),
+        }));
+    }
+
+    private PreparedBuy? PrepareSeaTradeBuy(int index, int? cargoSlot, bool showsRefusal)
+    {
+        if (_seaTrade is not { IsOpen: true } trade || _seaTradeCargo == null || _player == null)
+        {
+            return null;
+        }
+
+        var buy = trade.PrepareBuy(index, cargoSlot, _seaTradeCargo, _itemTable, _player.Gold, FindCommercePermit(),
+            out var refusal);
+
+        if (showsRefusal && refusal is { } reason)
+        {
+            ShowSeaTradeRefusal(reason);
+        }
+
+        return buy;
+    }
+
+    private void OpenSeaTradeBuy(int index, int? cargoSlot, Rect2 anchor)
+    {
+        if (PrepareSeaTradeBuy(index, cargoSlot, true) is { } buy)
+        {
+            var rarity = ItemTooltipMapper.RarityOf(buy.Item, ItemTooltipMapper.CreateBagItem(buy.Item, 1));
+
+            NpcShopTradeBox.OpenBuy(buy, rarity, _player!.Gold, anchor);
+        }
+    }
+
+    private void BuyOneSeaTradeItem(int index)
+    {
+        if (PrepareSeaTradeBuy(index, null, true) is { } buy)
+        {
+            NpcShopTradeBox.Close();
+            EmitSignal(SignalName.SeaTradeBuyRequested, index, buy.BagSlot, 1);
+        }
+    }
+
+    private void OpenCargoSale(int cargoSlot, Rect2 anchor)
+    {
+        if (_seaTrade is not { IsOpen: true } trade || _seaTradeCargo?.ItemAt(cargoSlot) is not { } stack)
+        {
+            return;
+        }
+
+        if (trade.PrepareSale(cargoSlot, _seaTradeCargo, _itemTable, FindCommercePermit(), out var refusal) is
+            { } sale)
+        {
+            NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, stack), anchor);
+        }
+        else if (refusal is { } reason)
+        {
+            ShowSeaTradeRefusal(reason);
+        }
+    }
+
+    private void UpdateSeaTradeBox(SeaTradeSession trade, ShipCargo cargo)
+    {
+        if (!NpcShopTradeBox.IsOpen || _player == null)
+        {
+            return;
+        }
+
+        if (NpcShopTradeBox.Buy is { } openBuy)
+        {
+            var buy = PrepareSeaTradeBuy(openBuy.ShopItemIndex, openBuy.BagSlot, false);
+
+            if (buy == null || buy.Item.Id != openBuy.Item.Id)
+            {
+                NpcShopTradeBox.Close();
+            }
+            else
+            {
+                NpcShopTradeBox.UpdateTrade(buy, _player.Gold);
+            }
+        }
+        else if (NpcShopTradeBox.Sale is { } openSale)
+        {
+            var sale = trade.PrepareSale(openSale.BagSlot, cargo, _itemTable, FindCommercePermit(), out _);
+
+            if (sale == null || sale.Item.Id != openSale.Item.Id)
+            {
+                NpcShopTradeBox.Close();
+            }
+            else
+            {
+                NpcShopTradeBox.UpdateTrade(sale);
+            }
+        }
+    }
+
+    private void RequestBlackMarketExchange(int index)
+    {
+        if (_blackMarket is not { IsOpen: true } market || _inventory == null)
+        {
+            return;
+        }
+
+        if (market.Exchange(index, _inventory, out var refusal) != null)
+        {
+            BlackMarketWindow.RequestExchange(index);
+
+            return;
+        }
+
+        if (refusal is { } reason)
+        {
+            Toast.ShowMessage(_localizer.Text(reason switch
+            {
+                BlackMarketRefusal.NotEnoughItems => "black-market.not-enough-items",
+                BlackMarketRefusal.BagFull => "error.item.bag-full",
+                BlackMarketRefusal.BagLocked => "error.item.bag-locked",
+                _ => throw new System.ArgumentOutOfRangeException(nameof(reason), reason, null),
+            }));
+        }
     }
 
     private void UpdateStateIcons(SkillStateChange? change)

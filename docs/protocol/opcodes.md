@@ -262,18 +262,18 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 51 | `CMD_CM_BLACKMARKET_EXCHANGE_REQ` | C→S game | Exchange items at a black market NPC. | handled inside 308: `MisSdk/NpcSdk.lua:1704` | sends inside 308: `PacketCmd_CS.cpp:423` | no |
+| 51 | `CMD_CM_BLACKMARKET_EXCHANGE_REQ` | C→S game | Exchange items at a black market NPC. | handled inside 308: `MisSdk/NpcSdk.lua:1704` | sends inside 308: `PacketCmd_CS.cpp:423` | [yes](black-market.md#request-trade-308-with-the-black-market-exchange-sub-command-51) |
 | 308 | `CMD_CM_REQUESTTRADE` | C→S game | Trade with an NPC. The packet carries a sub-command (309 or 51). | handled: `CharacterPrl.cpp:387` | sends: `PacketCmd_CS.cpp:351` | [yes](npc-shop.md#request-trade-308-with-the-trade-item-sub-command-309-buy) |
 | 309 | `CMD_CM_TRADEITEM` | C→S game | Sub-command of 308: buy, sell or exchange an item. | handled inside 308: `MisSdk/NpcSdk.lua:1725` | sends inside 308: `PacketCmd_CS.cpp:353` | [yes](npc-shop.md#request-trade-308-with-the-trade-item-sub-command-309-sale) |
-| 571 | `CMD_MC_BLACKMARKET_EXCHANGEDATA` | S→C game | Black market exchange list. | sent: `MisSdk/NpcSdk.lua:105` | reads: `NetIF.cpp:229` | no |
-| 572 | `CMD_MC_BLACKMARKET_EXCHANGE_ASR` | S→C game | Result of a black market exchange. | sent: `Character.cpp:2763`, `Character.cpp:2791` | reads: `NetIF.cpp:230` | no |
-| 573 | `CMD_MC_BLACKMARKET_EXCHANGEUPDATE` | S→C game | Black market exchange list update. | sent: `MisSdk/NpcSdk.lua:150` | reads: `NetIF.cpp:231` | no |
+| 571 | `CMD_MC_BLACKMARKET_EXCHANGEDATA` | S→C game | Black market exchange list. | sent: `MisSdk/NpcSdk.lua:105` | reads: `NetIF.cpp:229` | [yes](black-market.md#exchange-data-571-and-575) |
+| 572 | `CMD_MC_BLACKMARKET_EXCHANGE_ASR` | S→C game | Result of a black market exchange. | sent: `Character.cpp:2763`, `Character.cpp:2791` | reads: `NetIF.cpp:230` | [yes](black-market.md#exchange-answer-572) |
+| 573 | `CMD_MC_BLACKMARKET_EXCHANGEUPDATE` | S→C game | Black market exchange list update. | sent: `MisSdk/NpcSdk.lua:150` | reads: `NetIF.cpp:231` | [yes](black-market.md#exchange-update-573) |
 | 574 | `CMD_MC_BLACKMARKET_TRADEUPDATE` | S→C game | Black market trade list update. | sent: `MisSdk/NpcSdk.lua:738` | reads: `NetIF.cpp:82` | no |
-| 575 | `CMD_MC_EXCHANGEDATA` | S→C game | Normal NPC exchange list. | sent: `MisSdk/NpcSdk.lua:128` | reads: `NetIF.cpp:232` | no |
+| 575 | `CMD_MC_EXCHANGEDATA` | S→C game | Normal NPC exchange list. | sent: `MisSdk/NpcSdk.lua:128` | reads: `NetIF.cpp:232` | [yes](black-market.md#exchange-data-571-and-575) |
 | 805 | `CMD_MC_TRADEPAGE` | S→C game | Open the NPC shop page. | sent: `MisSdk/NpcSdk.lua:873` | reads: `NetIF.cpp:81` | [yes](npc-shop.md#trade-page-805) |
 | 806 | `CMD_MC_TRADERESULT` | S→C unknown | Result of an NPC trade. | no sender found | reads: `NetIF.cpp:85` | no |
-| 807 | `CMD_MC_TRADE_DATA` | S→C game | One NPC shop slot changed. | sent: `MisSdk/NpcSdk.lua:1127` | reads: `NetIF.cpp:83` | no |
-| 808 | `CMD_MC_TRADE_ALLDATA` | S→C game | All NPC shop goods. | sent: `MisSdk/NpcSdk.lua:1147` | reads: `NetIF.cpp:84` | no |
+| 807 | `CMD_MC_TRADE_DATA` | S→C game | One sea trade item changed. | sent: `MisSdk/NpcSdk.lua:1127` | reads: `NetIF.cpp:83` | [yes](sea-trade.md#trade-data-807) |
+| 808 | `CMD_MC_TRADE_ALLDATA` | S→C game | All sea trade items. | sent: `MisSdk/NpcSdk.lua:1147` | reads: `NetIF.cpp:84` | [yes](sea-trade.md#all-trade-data-808) |
 | 809 | `CMD_MC_TRADE_UPDATE` | S→C unknown | Trade goods update. | no sender found | does not read | no |
 | 810 | `CMD_MC_EXCHANGE_UPDATE` | S→C unknown | Exchange goods update. | no sender found | does not read | no |
 
