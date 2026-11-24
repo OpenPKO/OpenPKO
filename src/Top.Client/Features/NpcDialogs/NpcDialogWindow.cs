@@ -267,18 +267,10 @@ public partial class NpcDialogWindow : WindowFrame
         PrimaryButton.Disabled = isNew ? !dialog.CanAccept : !dialog.CanComplete;
         BackButton.Disabled = dialog.IsWaiting;
 
-        if (!isPageChanged)
+        if (isPageChanged)
         {
-            if (!PrimaryButton.Disabled && BackButton.HasFocus())
-            {
-                PrimaryButton.GrabFocus();
-            }
-
-            return;
+            Scroll.ScrollVertical = 0;
         }
-
-        Scroll.ScrollVertical = 0;
-        Callable.From(() => (PrimaryButton.Disabled ? BackButton : PrimaryButton).GrabFocus()).CallDeferred();
     }
 
     private void ShowQuests(NpcDialog dialog)

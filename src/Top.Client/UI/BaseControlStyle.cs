@@ -133,32 +133,36 @@ public static class BaseControlStyle
             disabled: context.Get(ThemeRegistry.ControlTextDisabled));
     }
 
-    private static StyleBoxFlat CreateButtonStyleBox(ThemeContext context, ColorKey background, ColorKey border)
+    private static RoundedRectStyleBox CreateButtonStyleBox(ThemeContext context, ColorKey background, ColorKey border)
     {
         return CreateBorderedStyleBox(context, background, border,
             ButtonHorizontalContentMargin, ButtonVerticalContentMargin);
     }
 
-    private static StyleBoxFlat CreateFieldStyleBox(ThemeContext context, ColorKey background, ColorKey border)
+    private static RoundedRectStyleBox CreateFieldStyleBox(ThemeContext context, ColorKey background, ColorKey border)
     {
         return CreateBorderedStyleBox(context, background, border,
             FieldHorizontalContentMargin, FieldVerticalContentMargin);
     }
 
-    private static StyleBoxFlat CreateBorderedStyleBox(
+    private static RoundedRectStyleBox CreateBorderedStyleBox(
         ThemeContext context,
         ColorKey background,
         ColorKey border,
         int horizontalContentMargin,
         int verticalContentMargin)
     {
-        return StyleBoxFactory.CreateBordered(
-            context.Get(background),
-            context.Get(border),
-            context.Get(ThemeRegistry.BorderWidth),
-            context.Get(ThemeRegistry.ControlRadius),
-            horizontalContentMargin,
-            verticalContentMargin);
+        return new RoundedRectStyleBox
+        {
+            BackgroundColor = context.Get(background),
+            BorderColor = context.Get(border),
+            BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+            CornerRadius = context.Get(ThemeRegistry.ControlRadius),
+            ContentMarginLeft = horizontalContentMargin,
+            ContentMarginRight = horizontalContentMargin,
+            ContentMarginTop = verticalContentMargin,
+            ContentMarginBottom = verticalContentMargin
+        };
     }
 
     private static StyleBoxFlat CreateScrollBarStyleBox(ThemeContext context, ColorKey background)

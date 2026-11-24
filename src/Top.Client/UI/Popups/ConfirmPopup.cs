@@ -41,7 +41,7 @@ public partial class ConfirmPopup : PopupBase
 
         ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;
 
-        OpenFullScreen();
+        OpenCentered();
     }
 
     protected override void Accept()

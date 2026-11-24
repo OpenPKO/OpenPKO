@@ -47,6 +47,10 @@ public static class NpcShopTradeBoxStyle
 
     public static readonly StringName Shortfall = "NpcShopTradeBoxShortfall";
 
+    public static readonly StringName Cancel = "NpcShopTradeBoxCancel";
+
+    public static readonly StringName Confirm = "NpcShopTradeBoxConfirm";
+
     private const int VerbFontSize = 11;
 
     private const int VerbGlyphSpacing = 2;
@@ -66,6 +70,10 @@ public static class NpcShopTradeBoxStyle
     private const int TotalFontSize = 14;
 
     private const int ShortfallFontSize = 12;
+
+    private const int ActionFontSize = 14;
+
+    private const int ActionHorizontalContentMargin = Spacing.Space16;
 
     private static readonly StringName PanelContainerType = "PanelContainer";
 
@@ -100,6 +108,62 @@ public static class NpcShopTradeBoxStyle
         LabelStyleFactory.AddVariant(theme, ShortTotal, Total, context.Get(ThemeRegistry.StatusError));
         LabelStyleFactory.Add(theme, Shortfall, context.Get(ThemeRegistry.StatusError),
             context.Get(ThemeRegistry.Body, FontWeight.SemiBold), ShortfallFontSize);
+
+        BuildCancel(theme, context);
+        BuildConfirm(theme, context);
+    }
+
+    private static void BuildCancel(Theme theme, ThemeContext context)
+    {
+        var hover = CreateActionBox(context, context.Get(ThemeRegistry.ControlBackgroundHover),
+            context.Get(ThemeRegistry.ControlBorderHover));
+
+        AddAction(theme, Cancel, context.Get(ThemeRegistry.Body, FontWeight.SemiBold),
+            rest: context.Get(ThemeRegistry.TextPrimary), disabled: context.Get(ThemeRegistry.TextDisabled));
+        theme.SetStylebox("normal", Cancel,
+            CreateActionBox(context, Colors.Transparent, context.Get(ThemeRegistry.ControlBorder)));
+        theme.SetStylebox("hover", Cancel, hover);
+        theme.SetStylebox("pressed", Cancel, hover);
+        theme.SetStylebox("disabled", Cancel,
+            CreateActionBox(context, Colors.Transparent, context.Get(ThemeRegistry.ControlBorderDisabled)));
+    }
+
+    private static void BuildConfirm(Theme theme, ThemeContext context)
+    {
+        var hover = CreateActionBox(context, context.Get(ThemeRegistry.AccentHover), Colors.Transparent);
+
+        AddAction(theme, Confirm, context.Get(ThemeRegistry.Body, FontWeight.Bold),
+            rest: context.Get(ThemeRegistry.TextOnAccent), disabled: context.Get(ThemeRegistry.TextOnAccentDisabled));
+        theme.SetStylebox("normal", Confirm,
+            CreateActionBox(context, context.Get(ThemeRegistry.AccentNormal), Colors.Transparent));
+        theme.SetStylebox("hover", Confirm, hover);
+        theme.SetStylebox("pressed", Confirm, hover);
+        theme.SetStylebox("disabled", Confirm,
+            CreateActionBox(context, context.Get(ThemeRegistry.AccentDisabled), Colors.Transparent));
+    }
+
+    private static void AddAction(Theme theme, StringName name, Font font, Color rest, Color disabled)
+    {
+        theme.SetTypeVariation(name, ButtonType);
+        ButtonStates.SetTextColors(theme, name, rest: rest, hover: rest, disabled: disabled);
+        theme.SetFont("font", name, font);
+        theme.SetFontSize("font_size", name, ActionFontSize);
+        theme.SetStylebox("focus", name, StyleBoxFactory.CreateEmpty());
+    }
+
+    private static RoundedRectStyleBox CreateActionBox(ThemeContext context, Color background, Color border)
+    {
+        return new RoundedRectStyleBox
+        {
+            BackgroundColor = background,
+            BorderColor = border,
+            BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+            CornerRadius = context.Get(ThemeRegistry.ButtonRadius),
+            ContentMarginLeft = ActionHorizontalContentMargin,
+            ContentMarginRight = ActionHorizontalContentMargin,
+            ContentMarginTop = 0,
+            ContentMarginBottom = 0
+        };
     }
 
     private static void BuildCount(Theme theme, ThemeContext context)

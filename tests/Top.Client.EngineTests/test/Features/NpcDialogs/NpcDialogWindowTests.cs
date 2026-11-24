@@ -334,6 +334,20 @@ public class NpcDialogWindowTests
     }
 
     [TestCase]
+    public async Task A_quest_page_opens_with_no_focused_button()
+    {
+        var window = AddWindow();
+
+        window.ShowDialog(QuestPageDialog(NpcDialogQuestState.New));
+        await ISceneRunner.SyncProcessFrame;
+        await ISceneRunner.SyncProcessFrame;
+
+        AssertThat(window.PrimaryButton.Disabled).IsFalse();
+        AssertThat(window.PrimaryButton.HasFocus()).IsFalse();
+        AssertThat(window.BackButton.HasFocus()).IsFalse();
+    }
+
+    [TestCase]
     public void A_ready_quest_page_enables_complete_once_a_reward_is_selected()
     {
         var window = AddWindow();

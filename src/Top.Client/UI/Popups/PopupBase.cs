@@ -12,11 +12,18 @@ public partial class PopupBase : PopupPanel
 
     private bool _isFullScreen;
 
+    private Vector2 _windowPosition;
+
     [Export] public WindowFrame Frame { get; set; } = null!;
 
     public override void _Ready()
     {
         SetFlag(Flags.Popup, false);
+
+        if (!Exclusive)
+        {
+            Frame.TitleBarDragged += MoveWindow;
+        }
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -71,6 +78,8 @@ public partial class PopupBase : PopupPanel
         ResetSize();
         PopupCentered();
 
+        _windowPosition = Position;
+
         FocusFirst();
     }
 
@@ -107,6 +116,14 @@ public partial class PopupBase : PopupPanel
         IsClosing = true;
 
         Fade(0f).Chain().TweenCallback(Callable.From(FinishClose));
+    }
+
+    private void MoveWindow(Vector2 relative)
+    {
+        var area = GetParent().GetViewport().GetVisibleRect();
+
+        _windowPosition = (_windowPosition + relative).Clamp(area.Position, area.End - Size);
+        Position = (Vector2I)_windowPosition.Round();
     }
 
     private static bool IsDirection(InputEvent inputEvent)

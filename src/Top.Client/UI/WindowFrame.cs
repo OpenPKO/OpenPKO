@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Top.Client.UI;
@@ -20,6 +21,8 @@ public partial class WindowFrame : PanelContainer
 
     [Export] public bool IsDraggable { get; set; }
 
+    public event Action<Vector2>? TitleBarDragged;
+
     public string Title
     {
         get => TitleLabel.Text;
@@ -40,10 +43,7 @@ public partial class WindowFrame : PanelContainer
     {
         Footer.Visible = FooterActions.GetChildCount() > 0;
 
-        if (IsDraggable)
-        {
-            TitleBar.GuiInput += DragByTitleBar;
-        }
+        TitleBar.GuiInput += DragByTitleBar;
     }
 
     public void PlaceAt(Vector2 position)
@@ -53,6 +53,11 @@ public partial class WindowFrame : PanelContainer
 
     private void DragByTitleBar(InputEvent received)
     {
+        if (!IsDraggable && TitleBarDragged == null)
+        {
+            return;
+        }
+
         if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
         {
             _isDragging = button.Pressed;
@@ -61,7 +66,12 @@ public partial class WindowFrame : PanelContainer
         }
         else if (received is InputEventMouseMotion motion && _isDragging)
         {
-            PlaceAt(Position + motion.Relative);
+            if (IsDraggable)
+            {
+                PlaceAt(Position + motion.Relative);
+            }
+
+            TitleBarDragged?.Invoke(motion.Relative);
             TitleBar.AcceptEvent();
         }
     }

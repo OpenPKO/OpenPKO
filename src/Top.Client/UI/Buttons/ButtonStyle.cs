@@ -132,12 +132,16 @@ public static class ButtonStyle
         theme.SetStylebox("focus", name, focusBox);
     }
 
-    private static StyleBoxFlat CreateStyleBox(ThemeContext context, StateColors colors)
+    private static StyleBox CreateStyleBox(ThemeContext context, StateColors colors)
     {
+        if (colors.Border.A > 0)
+        {
+            return CreateBorderedStyleBox(context, colors);
+        }
+
         var box = new StyleBoxFlat
         {
             BgColor = colors.Background,
-            BorderColor = colors.Border,
             CornerDetail = StyleBoxFactory.CornerDetail,
             ContentMarginLeft = HorizontalContentMargin,
             ContentMarginRight = HorizontalContentMargin,
@@ -147,12 +151,22 @@ public static class ButtonStyle
 
         box.SetCornerRadiusAll(context.Get(ThemeRegistry.ButtonRadius));
 
-        if (colors.Border.A > 0)
-        {
-            box.SetBorderWidthAll(context.Get(ThemeRegistry.BorderWidth));
-        }
-
         return box;
+    }
+
+    private static RoundedRectStyleBox CreateBorderedStyleBox(ThemeContext context, StateColors colors)
+    {
+        return new RoundedRectStyleBox
+        {
+            BackgroundColor = colors.Background,
+            BorderColor = colors.Border,
+            BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+            CornerRadius = context.Get(ThemeRegistry.ButtonRadius),
+            ContentMarginLeft = HorizontalContentMargin,
+            ContentMarginRight = HorizontalContentMargin,
+            ContentMarginTop = VerticalContentMargin,
+            ContentMarginBottom = VerticalContentMargin
+        };
     }
 
     private static StyleBoxFlat CreateFocusStyleBox(ThemeContext context)

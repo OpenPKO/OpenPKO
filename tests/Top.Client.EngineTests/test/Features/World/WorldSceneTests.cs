@@ -13,6 +13,8 @@ using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Inventory;
+using Top.Client.Features.NpcShop;
+using Top.Client.Features.Party;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
@@ -47,6 +49,7 @@ using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
 using Top.Contracts;
+using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
 using static GdUnit4.Assertions;
 
@@ -1805,6 +1808,165 @@ public class WorldSceneTests
 
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_ground_that_closes_the_trade_box_does_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var point = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+        var apple = new ItemEntry { Id = 3_000, Name = "Apple", MaxStackSize = 99, Price = 10 };
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Hud.NpcShopTradeBox.OpenBuy(new PreparedBuy(apple, 0, 0, apple.Price, 99), null, 1_000,
+            new Rect2(8, 8, 44, 44));
+        await MoveMouse(world, point);
+
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: false), true);
+
+        AssertThat(world.Hud.IsNpcShopTradeBoxOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: false), true);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_trade_box_over_the_ground_does_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var ground = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+        var apple = new ItemEntry { Id = 3_000, Name = "Apple", MaxStackSize = 99, Price = 10 };
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.Hud.NpcShopTradeBox.OpenBuy(new PreparedBuy(apple, 0, 0, apple.Price, 99), null, 1_000,
+            new Rect2(ground - new Vector2(52, 0), new Vector2(44, 44)));
+        await WaitForFrames(1);
+
+        var point = world.Hud.NpcShopTradeBox.GetGlobalRect().Position + new Vector2(8, 40);
+
+        await MoveMouse(world, point);
+
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: false), true);
+
+        AssertThat(world.Hud.IsNpcShopTradeBoxOpen).IsTrue();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_player_menu_and_the_click_on_the_ground_that_closes_it_do_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var ground = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, world.Hud.PlayerMenu.TargetNameLabel);
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        await MoveMouse(world, ground);
+        world.GetViewport().PushInput(MouseButtonAt(ground, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(ground, isPressed: false), true);
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_click_on_an_invite_card_does_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        _connection.Publish(new PartyInvitedEvent(StrangerId, StrangerName));
+        await WaitForFrames(2);
+
+        var card = world.Hud.InviteCards.GetChildren().OfType<InviteCard>().Single();
+
+        await ClickControl(world, card.NameLabel);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_item_menu_over_the_ground_does_not_walk()
+    {
+        var entered = EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition);
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            new BagSync(24, [new BagSlot(0, BuildItem(ShortSwordItemId))]), entered.IsBagLocked, entered.Equipment,
+            entered.Ships, entered.MainCharacterId) { SkillBag = entered.SkillBag });
+        var ground = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        ToggleInventory(world);
+        await WaitForFrames(1);
+        await ClickControl(world, world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0), MouseButton.Right);
+
+        var menu = world.Hud.InventoryWindow.ItemMenu;
+
+        AssertThat(menu.Visible).IsTrue();
+
+        menu.GlobalPosition = ground;
+        await WaitForFrames(1);
+
+        var point = menu.GlobalPosition + new Vector2(2, 2);
+
+        await MoveMouse(world, point);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(point, isPressed: false), true);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_throw_popup_does_not_walk_and_a_click_on_the_ground_next_to_it_walks()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var nextToPopup = PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+        var underPopup = nextToPopup - new Vector2(300, 0);
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        ToggleInventory(world);
+
+        var popup = world.Hud.InventoryWindow.QuantityPopup;
+
+        popup.Open("Throw item", "Throw how many Apple? 1 to 4.", "Throw", 4, 4, true);
+        await WaitForFrames(1);
+        popup.Position = (Vector2I)(underPopup - popup.Size / 2);
+        await WaitForFrames(1);
+
+        AssertThat(new Rect2(popup.Position, popup.Size).HasPoint(nextToPopup)).IsFalse();
+
+        await MoveMouse(world, underPopup);
+        world.GetViewport().PushInput(MouseButtonAt(underPopup, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(underPopup, isPressed: false), true);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        await MoveMouse(world, nextToPopup);
+        world.GetViewport().PushInput(MouseButtonAt(nextToPopup, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(nextToPopup, isPressed: false), true);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+        AssertThat(popup.Visible).IsTrue();
     }
 
     [TestCase]

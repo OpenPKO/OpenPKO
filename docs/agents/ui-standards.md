@@ -19,6 +19,10 @@ Give a helper a different name, for example `FocusRing`, `ButtonStates` or `Styl
 text, and `SceneVariationTests` fails when a theme does not have that variation.
 **DO** read a custom theme item through the name constant on its style class, for example
 `ItemCellStyle.SlotIconColorName`. Do not write the item name as text in the component.
+**DO** make a control over the world stop the mouse clicks on it, or a click on it moves the character. A `top_level`
+popup does not stop a click through its mouse filter, so it calls `AcceptEvent` for each mouse button in `_GuiInput`.
+When it closes on a click outside it, it marks that click as handled when no control is under the pointer
+(`GuiGetHoveredControl` is null), so that the click that closes it does not move the character.
 
 ## Spacing
 

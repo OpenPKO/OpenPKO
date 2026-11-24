@@ -174,14 +174,17 @@ text = "Not enough gold"
 metadata/text_key = "npc-shop.not-enough-gold"
 
 [node name="Cancel" type="Button" parent="Margin/Layout/Actions"]
-custom_minimum_size = Vector2(70, 34)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
-theme_type_variation = &"GhostButton"
+theme_type_variation = &"NpcShopTradeBoxCancel"
 text = "Cancel"
 metadata/text_key = "common.cancel"
 
 [node name="Confirm" type="Button" parent="Margin/Layout/Actions"]
-custom_minimum_size = Vector2(64, 34)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"NpcShopTradeBoxConfirm"
 text = "Buy"

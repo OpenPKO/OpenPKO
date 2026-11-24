@@ -94,20 +94,21 @@ public static class WindowStyle
         theme.SetFontSize("font_size", Code, CodeFontSize);
     }
 
-    private static StyleBoxFlat CreateFrameStyleBox(ThemeContext context, ShadowKey shadowKey, ColorKey shadowColor)
+    private static RoundedRectStyleBox CreateFrameStyleBox(ThemeContext context, ShadowKey shadowKey,
+        ColorKey shadowColor)
     {
         var shadow = context.Get(shadowKey);
-        var box = new StyleBoxFlat
+        var box = new RoundedRectStyleBox
         {
-            BgColor = context.Get(ThemeRegistry.WindowBackground),
+            BackgroundColor = context.Get(ThemeRegistry.WindowBackground),
             BorderColor = context.Get(ThemeRegistry.WindowBorder),
+            BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+            CornerRadius = context.Get(ThemeRegistry.WindowRadius),
             ShadowColor = context.Get(shadowColor),
             ShadowSize = shadow.Size,
             ShadowOffset = shadow.Offset
         };
 
-        box.SetBorderWidthAll(context.Get(ThemeRegistry.BorderWidth));
-        box.SetCornerRadiusAll(context.Get(ThemeRegistry.WindowRadius));
         box.SetContentMarginAll(0);
 
         return box;

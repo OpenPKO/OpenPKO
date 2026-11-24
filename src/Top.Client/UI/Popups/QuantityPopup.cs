@@ -45,7 +45,7 @@ public partial class QuantityPopup : PopupBase
         QuantityEdit.Text = initial.ToString(CultureInfo.InvariantCulture);
 
         UpdateConfirmButton();
-        OpenFullScreen();
+        OpenCentered();
     }
 
     protected override void Accept()

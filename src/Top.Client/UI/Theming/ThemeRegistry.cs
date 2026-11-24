@@ -1231,11 +1231,11 @@ public static class ThemeRegistry
 
     public static readonly ShadowKey WindowShadow = new(
         "shadow.window",
-        "Offset and size of the shadow under windows, for example the inventory, in pixels.");
+        "Offset and size of the shadow under windows and under popups that do not block the screen, for example the inventory or a confirm popup, in pixels.");
 
     public static readonly ShadowKey ModalShadow = new(
         "shadow.modal",
-        "Offset and size of the shadow under a popup that blocks the screen, for example a confirm popup, in pixels.");
+        "Offset and size of the shadow under a popup that blocks the screen, for example a message popup, in pixels.");
         
     public static readonly CursorStateKey CursorNormal = new(
         "normal",

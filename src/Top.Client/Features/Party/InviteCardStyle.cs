@@ -10,6 +10,8 @@ public static class InviteCardStyle
 
     public static readonly StringName CardShadow = "HudInviteCardShadow";
 
+    public static readonly StringName CardBorder = "HudInviteCardBorder";
+
     public static readonly StringName Strip = "HudInviteStrip";
 
     public static readonly StringName PartyLabel = "HudInvitePartyLabel";
@@ -57,6 +59,9 @@ public static class InviteCardStyle
 
         theme.SetTypeVariation(CardShadow, PanelType);
         theme.SetStylebox("panel", CardShadow, CreateCardShadow(context, radius));
+
+        theme.SetTypeVariation(CardBorder, PanelType);
+        theme.SetStylebox("panel", CardBorder, CreateCardBorder(context, radius));
 
         theme.SetTypeVariation(Strip, PanelContainerType);
         theme.SetStylebox("panel", Strip, CreateStrip(context, radius));
@@ -127,28 +132,47 @@ public static class InviteCardStyle
         theme.SetStylebox("focus", name, StyleBoxFactory.CreateEmpty());
     }
 
-    private static StyleBoxFlat CreateButtonBox(ThemeContext context, Color background, Color? border, int margin)
+    private static StyleBox CreateButtonBox(ThemeContext context, Color background, Color? border, int margin)
     {
-        var width = border == null ? 0 : context.Get(ThemeRegistry.BorderWidth);
-        var box = StyleBoxFactory.CreateBordered(background, border ?? Colors.Transparent, width,
-            context.Get(ThemeRegistry.ButtonRadius), margin);
+        if (border is { } color)
+        {
+            return new RoundedRectStyleBox
+            {
+                BackgroundColor = background,
+                BorderColor = color,
+                BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+                CornerRadius = context.Get(ThemeRegistry.ButtonRadius),
+                ContentMarginLeft = margin,
+                ContentMarginRight = margin,
+                ContentMarginTop = 0,
+                ContentMarginBottom = 0
+            };
+        }
+
+        var box = StyleBoxFactory.CreateFlat(background, context.Get(ThemeRegistry.ButtonRadius), margin);
 
         box.CornerDetail = StyleBoxFactory.CornerDetail;
 
         return box;
     }
 
-    private static StyleBoxFlat CreateCard(ThemeContext context, int radius)
+    private static RoundedRectStyleBox CreateCard(ThemeContext context, int radius)
     {
-        var box = StyleBoxFactory.CreateBordered(
-            context.Get(ThemeRegistry.HudInviteBackground),
-            context.Get(ThemeRegistry.HudInviteBorder),
-            context.Get(ThemeRegistry.BorderWidth),
-            radius);
+        return new RoundedRectStyleBox
+        {
+            BackgroundColor = context.Get(ThemeRegistry.HudInviteBackground),
+            CornerRadius = radius
+        };
+    }
 
-        box.CornerDetail = StyleBoxFactory.CornerDetail;
-
-        return box;
+    private static RoundedRectStyleBox CreateCardBorder(ThemeContext context, int radius)
+    {
+        return new RoundedRectStyleBox
+        {
+            BorderColor = context.Get(ThemeRegistry.HudInviteBorder),
+            BorderWidth = context.Get(ThemeRegistry.BorderWidth),
+            CornerRadius = radius
+        };
     }
 
     private static StyleBoxFlat CreateCardShadow(ThemeContext context, int radius)

@@ -54,10 +54,7 @@ public partial class PlayerMenu : PanelContainer
             return;
         }
 
-        if (received is InputEventMouseButton
-            {
-                Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right or MouseButton.Middle,
-            } click && !GetGlobalRect().HasPoint(click.Position))
+        if (IsOutsideClick(received))
         {
             Close();
         }
@@ -65,6 +62,14 @@ public partial class PlayerMenu : PanelContainer
         {
             GetViewport().SetInputAsHandled();
             Close();
+        }
+    }
+
+    public override void _GuiInput(InputEvent received)
+    {
+        if (received is InputEventMouseButton)
+        {
+            AcceptEvent();
         }
     }
 
@@ -135,6 +140,24 @@ public partial class PlayerMenu : PanelContainer
 
         Close();
         action(target);
+    }
+
+    private bool IsOutsideClick(InputEvent received)
+    {
+        if (received is not InputEventMouseButton
+            {
+                Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right or MouseButton.Middle,
+            } click || GetGlobalRect().HasPoint(click.Position))
+        {
+            return false;
+        }
+
+        if (GetViewport().GuiGetHoveredControl() == null)
+        {
+            GetViewport().SetInputAsHandled();
+        }
+
+        return true;
     }
 
     private record MenuTarget(uint WorldId, int Handle, string Name);

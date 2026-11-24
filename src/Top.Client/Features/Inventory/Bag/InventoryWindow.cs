@@ -283,6 +283,8 @@ public partial class InventoryWindow : WindowFrame
         VisibilityChanged += ShowTooltip;
         VisibilityChanged += SortMenu.Hide;
         VisibilityChanged += CloseItemMenu;
+        SortMenu.GuiInput += received => AcceptMenuClick(SortMenu, received);
+        ItemMenu.GuiInput += received => AcceptMenuClick(ItemMenu, received);
         VisibilityChanged += () =>
         {
             if (!Visible)
@@ -322,13 +324,13 @@ public partial class InventoryWindow : WindowFrame
             return;
         }
 
-        if (SortMenu.Visible && !SortMenu.GetGlobalRect().HasPoint(click.Position)
-                             && !SortButton.GetGlobalRect().HasPoint(click.Position))
+        if (SortMenu.Visible && !SortButton.GetGlobalRect().HasPoint(click.Position)
+                             && IsOutsideMenuClick(SortMenu, click))
         {
             SortMenu.Hide();
         }
 
-        if (ItemMenu.Visible && !ItemMenu.GetGlobalRect().HasPoint(click.Position))
+        if (ItemMenu.Visible && IsOutsideMenuClick(ItemMenu, click))
         {
             CloseItemMenu();
         }
@@ -451,6 +453,30 @@ public partial class InventoryWindow : WindowFrame
         CharacterPortrait.ShowCharacter(player.TypeId, player.Look, FullBodyFramings.GetValueOrDefault(player.TypeId));
 
         ShowTooltip();
+    }
+
+    private static void AcceptMenuClick(Control menu, InputEvent received)
+    {
+        if (received is InputEventMouseButton)
+        {
+            menu.AcceptEvent();
+        }
+    }
+
+    private static bool IsOutsideMenuClick(Control menu, InputEventMouseButton click)
+    {
+        if (click.ButtonIndex is not (MouseButton.Left or MouseButton.Right or MouseButton.Middle)
+            || menu.GetGlobalRect().HasPoint(click.Position))
+        {
+            return false;
+        }
+
+        if (menu.GetViewport().GuiGetHoveredControl() == null)
+        {
+            menu.GetViewport().SetInputAsHandled();
+        }
+
+        return true;
     }
 
     private void TurnCharacter(float degrees)

@@ -7,6 +7,8 @@ public static class PopupStyle
 {
     public static readonly StringName Modal = "ModalPopup";
 
+    public static readonly StringName Window = "WindowPopup";
+
     public static readonly StringName Scrim = "ModalScrim";
 
     private static readonly StringName PopupPanelType = "PopupPanel";
@@ -26,5 +28,19 @@ public static class PopupStyle
 
         theme.SetTypeVariation(Scrim, PanelType);
         theme.SetStylebox("panel", Scrim, scrimBox);
+
+        theme.SetTypeVariation(Window, PopupPanelType);
+        theme.SetStylebox("panel", Window, CreateShadowRoomBox(context.Get(ThemeRegistry.WindowShadow)));
+    }
+
+    private static StyleBoxEmpty CreateShadowRoomBox(ThemeShadow shadow)
+    {
+        return new StyleBoxEmpty
+        {
+            ContentMarginLeft = Mathf.Max(0f, shadow.Size - shadow.Offset.X),
+            ContentMarginRight = Mathf.Max(0f, shadow.Size + shadow.Offset.X),
+            ContentMarginTop = Mathf.Max(0f, shadow.Size - shadow.Offset.Y),
+            ContentMarginBottom = Mathf.Max(0f, shadow.Size + shadow.Offset.Y)
+        };
     }
 }
