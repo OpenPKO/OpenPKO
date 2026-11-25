@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://Features/NpcDialogs/QuestRow.cs" id="1_row"]
 
-[node name="QuestRow" type="Button" node_paths=PackedStringArray("Mark", "TitleLabel", "StatusLabel")]
+[node name="QuestRow" type="Button" node_paths=PackedStringArray("Mark", "PinMark", "TitleLabel", "StatusLabel")]
 custom_minimum_size = Vector2(0, 40)
 focus_mode = 0
 theme_type_variation = &"QuestRow"
 script = ExtResource("1_row")
 Mark = NodePath("Layout/MarkSlot/Mark")
+PinMark = NodePath("Layout/PinMark")
 TitleLabel = NodePath("Layout/Title")
 StatusLabel = NodePath("Layout/Status")
 
@@ -47,6 +48,14 @@ theme_type_variation = &"QuestRowTitle"
 text = "Quest"
 vertical_alignment = 1
 text_overrun_behavior = 3
+
+[node name="PinMark" type="Label" parent="Layout"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"QuestRowPinMark"
+text = "push_pin"
 
 [node name="Status" type="Label" parent="Layout"]
 layout_mode = 2

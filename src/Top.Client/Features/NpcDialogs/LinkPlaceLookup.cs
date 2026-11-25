@@ -10,26 +10,17 @@ namespace Top.Client.Features.NpcDialogs;
 
 public class LinkPlaceLookup(MapTable maps, NpcTable npcs, AreaTable areas)
 {
-    private const char LinkPointStart = '(';
-
-    private const float MaximumLinkCoordinate = 4096f;
+    private const float NearNpcDistance = 12f;
 
     public static bool IsPlaceLink(MarkupPart part)
     {
-        return part is { Kind: MarkupPartKind.Link, Point: { } point }
-               && point.X <= MaximumLinkCoordinate && point.Y <= MaximumLinkCoordinate;
+        return part is { Kind: MarkupPartKind.Link, Point: not null };
     }
 
     public bool IsOnMap(MarkupPart part, string mapName, Func<Vector2, int> findAreaIdAt)
     {
-        if (!IsPlaceLink(part) || part.Point is not { } point)
-        {
-            return false;
-        }
-
-        var place = part.Text[..part.Text.LastIndexOf(LinkPointStart)].Trim();
-
-        return IsOnMap(place, point, mapName, findAreaIdAt);
+        return part is { Kind: MarkupPartKind.Link, Point: { } point }
+               && IsOnMap(part.Place, point, mapName, findAreaIdAt);
     }
 
     public IReadOnlyList<Vector2> ListQuestPoints(IEnumerable<LoggedQuest> quests, string mapName,
@@ -50,26 +41,33 @@ public class LinkPlaceLookup(MapTable maps, NpcTable npcs, AreaTable areas)
 
     private bool IsOnMap(string place, Vector2 point, string mapName, Func<Vector2, int> findAreaIdAt)
     {
-        if (place.Length == 0)
-        {
-            return true;
-        }
-
-        if (maps.Any(map => map.DisplayName == place))
+        if (place.Length > 0 && maps.Any(map => map.DisplayName == place))
         {
             return place == mapName;
         }
 
-        if (npcs.FirstOrDefault(npc => npc.Name == place) is { } placeNpc)
+        if (place.Length > 0 && npcs.FirstOrDefault(npc => npc.Name == place) is { } placeNpc)
         {
             return placeNpc.MapName == mapName;
         }
 
-        if (!areas.Any(area => area.Name == place))
+        if (place.Length > 0 && areas.Any(area => area.Name == place))
         {
-            return true;
+            return areas.TryGetById(findAreaIdAt(point), out var pointArea) && pointArea.Name == place;
         }
 
-        return areas.TryGetById(findAreaIdAt(point), out var pointArea) && pointArea.Name == place;
+        return FindMapOfNearNpcs(point) is not { } nearMap || nearMap == mapName;
+    }
+
+    private string? FindMapOfNearNpcs(Vector2 point)
+    {
+        var nearMaps = npcs
+            .Where(npc => Vector2.Distance(new Vector2(npc.Position.X, npc.Position.Y), point) <= NearNpcDistance)
+            .Select(npc => npc.MapName)
+            .Distinct()
+            .Take(2)
+            .ToList();
+
+        return nearMaps.Count == 1 ? nearMaps[0] : null;
     }
 }

@@ -6,8 +6,6 @@ namespace Top.Client.Features.NpcDialogs;
 
 public partial class QuestText : RichTextLabel
 {
-    private const string Indent = "    ";
-
     private IReadOnlyList<MarkupPart> _parts = [];
 
     [Signal]
@@ -54,10 +52,10 @@ public partial class QuestText : RichTextLabel
                     markup.Append(Escape(part.Text));
                     break;
                 case MarkupPartKind.NewLine:
+                case MarkupPartKind.Indent when markup.Length > 0:
                     markup.Append('\n');
                     break;
                 case MarkupPartKind.Indent:
-                    markup.Append(Indent);
                     break;
                 case MarkupPartKind.Link:
                     markup.Append($"[url={index}][color=#{FindColor(part.Kind).ToHtml()}]{Escape(part.Text)}[/color][/url]");

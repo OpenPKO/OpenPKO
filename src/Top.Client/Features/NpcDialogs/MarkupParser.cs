@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,7 +17,7 @@ public static partial class MarkupParser
 
     private const char IndentLetter = 't';
 
-    private const char LinkLetter = 'j';
+    private const float MaximumCoordinate = 4096f;
 
     private static readonly Dictionary<char, MarkupPartKind> MarkedKinds = new()
     {
@@ -25,120 +26,137 @@ public static partial class MarkupParser
         ['y'] = MarkupPartKind.Item,
         ['r'] = MarkupPartKind.Target,
         ['g'] = MarkupPartKind.Muted,
-        [LinkLetter] = MarkupPartKind.Place
+        ['j'] = MarkupPartKind.Place
     };
 
     public static IReadOnlyList<MarkupPart> Parse(string text)
     {
         var parts = new List<MarkupPart>();
-        var plain = new StringBuilder();
+        var pendingText = new StringBuilder();
+        var kind = MarkupPartKind.Plain;
         var index = 0;
 
         while (index < text.Length)
         {
             if (text[index] == TagEnd)
             {
+                AddTextWithLinks(parts, pendingText, kind);
+                kind = MarkupPartKind.Plain;
                 index++;
             }
             else if (text[index] != TagStart)
             {
-                plain.Append(text[index]);
+                pendingText.Append(text[index]);
                 index++;
             }
             else
             {
-                index = ReadTag(text, index, parts, plain);
+                var letter = index + 1 < text.Length ? text[index + 1] : default;
+
+                if (letter is NewLineLetter or IndentLetter)
+                {
+                    AddTextWithLinks(parts, pendingText, kind);
+                    AddPart(parts,
+                        new MarkupPart(letter == NewLineLetter ? MarkupPartKind.NewLine : MarkupPartKind.Indent));
+                    index += 2;
+                }
+                else if (MarkedKinds.TryGetValue(letter, out var markedKind))
+                {
+                    AddTextWithLinks(parts, pendingText, kind);
+                    kind = markedKind;
+                    index += 2;
+                }
+                else
+                {
+                    index++;
+                }
             }
         }
 
-        AddPlain(parts, plain);
+        AddTextWithLinks(parts, pendingText, kind);
 
         return parts;
     }
 
-    private static int ReadTag(string text, int start, List<MarkupPart> parts, StringBuilder plain)
+    private static void AddTextWithLinks(List<MarkupPart> parts, StringBuilder pendingText, MarkupPartKind kind)
     {
-        var letter = start + 1 < text.Length ? text[start + 1] : TagStart;
-
-        if (letter is NewLineLetter or IndentLetter && start + 2 < text.Length && text[start + 2] == TagEnd)
-        {
-            AddPart(parts, plain, new MarkupPart(letter == NewLineLetter ? MarkupPartKind.NewLine : MarkupPartKind.Indent));
-
-            return start + 3;
-        }
-
-        if (!MarkedKinds.TryGetValue(letter, out var kind))
-        {
-            var end = FindContentEnd(text, start + 1);
-            var literalEnd = IsTagEnd(text, end) ? end + 1 : end;
-
-            plain.Append(text, start, literalEnd - start);
-
-            return literalEnd;
-        }
-
-        var contentEnd = FindContentEnd(text, start + 2);
-        var content = text[(start + 2)..contentEnd];
-
-        if (!IsTagEnd(text, contentEnd))
-        {
-            plain.Append(content);
-
-            return contentEnd;
-        }
-
-        if (content.Length > 0)
-        {
-            AddPart(parts, plain, letter == LinkLetter ? ParseLink(content) : new MarkupPart(kind, content));
-        }
-
-        return contentEnd + 1;
-    }
-
-    private static MarkupPart ParseLink(string content)
-    {
-        var match = Coordinates().Match(content);
-
-        if (!match.Success)
-        {
-            return new MarkupPart(MarkupPartKind.Place, content);
-        }
-
-        var point = new Vector2(float.Parse(match.Groups["x"].Value, CultureInfo.InvariantCulture),
-            float.Parse(match.Groups["y"].Value, CultureInfo.InvariantCulture));
-
-        return new MarkupPart(MarkupPartKind.Link, content, point);
-    }
-
-    private static int FindContentEnd(string text, int start)
-    {
-        var end = text.IndexOfAny([TagStart, TagEnd], start);
-
-        return end < 0 ? text.Length : end;
-    }
-
-    private static bool IsTagEnd(string text, int index)
-    {
-        return index < text.Length && text[index] == TagEnd;
-    }
-
-    private static void AddPart(List<MarkupPart> parts, StringBuilder plain, MarkupPart part)
-    {
-        AddPlain(parts, plain);
-        parts.Add(part);
-    }
-
-    private static void AddPlain(List<MarkupPart> parts, StringBuilder plain)
-    {
-        if (plain.Length == 0)
+        if (pendingText.Length == 0)
         {
             return;
         }
 
-        parts.Add(new MarkupPart(MarkupPartKind.Plain, plain.ToString()));
-        plain.Clear();
+        var text = pendingText.ToString();
+        var coordinates = Coordinates().Matches(text).Where(IsInRange).ToList();
+
+        pendingText.Clear();
+
+        if (kind != MarkupPartKind.Plain && coordinates.Count > 0
+                                         && EndOf(coordinates[^1]) == text.TrimEnd().Length)
+        {
+            var last = coordinates[^1];
+            var place = PlaceOf(last);
+
+            AddPart(parts, new MarkupPart(MarkupPartKind.Link, text, PointOf(last),
+                place.Length > 0 ? place : text[..last.Index].Trim()));
+
+            return;
+        }
+
+        var start = 0;
+
+        foreach (var coordinate in coordinates)
+        {
+            if (coordinate.Index > start)
+            {
+                AddPart(parts, new MarkupPart(kind, text[start..coordinate.Index]));
+            }
+
+            AddPart(parts, new MarkupPart(MarkupPartKind.Link, coordinate.Value, PointOf(coordinate),
+                PlaceOf(coordinate)));
+            start = EndOf(coordinate);
+        }
+
+        if (start < text.Length)
+        {
+            AddPart(parts, new MarkupPart(kind, text[start..]));
+        }
     }
 
-    [GeneratedRegex(@"\(\s*(?<x>\d+)\s*,\s*(?<y>\d+)\s*\)\s*$")]
+    private static void AddPart(List<MarkupPart> parts, MarkupPart part)
+    {
+        if (part.Kind == MarkupPartKind.Plain && parts.Count > 0 && parts[^1].Kind == MarkupPartKind.Plain)
+        {
+            parts[^1] = parts[^1] with { Text = parts[^1].Text + part.Text };
+
+            return;
+        }
+
+        parts.Add(part);
+    }
+
+    private static bool IsInRange(Match coordinate)
+    {
+        var point = PointOf(coordinate);
+
+        return point.X <= MaximumCoordinate && point.Y <= MaximumCoordinate;
+    }
+
+    private static Vector2 PointOf(Match coordinate)
+    {
+        return new Vector2(float.Parse(coordinate.Groups["x"].Value, CultureInfo.InvariantCulture),
+            float.Parse(coordinate.Groups["y"].Value, CultureInfo.InvariantCulture));
+    }
+
+    private static string PlaceOf(Match coordinate)
+    {
+        return coordinate.Groups["place"].Value.Trim();
+    }
+
+    private static int EndOf(Match coordinate)
+    {
+        return coordinate.Index + coordinate.Length;
+    }
+
+    [GeneratedRegex(@"[(（]\s*(?:(?<place>[^()（）0-9,<>]+?)\s*)?(?<x>[0-9]+)\s*,\s*(?<y>[0-9]+)\s*[)）]")]
     private static partial Regex Coordinates();
 }

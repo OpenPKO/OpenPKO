@@ -186,6 +186,10 @@ The band at the top of the screen that shows the zone type and the area name whe
 after a map load.
 _Avoid_: big text (only the legacy name of the title-only form)
 
+**Screen text**:
+One line of text over the world, one third down the screen, that fades out. It shows the progress of a quest.
+_Avoid_: mid text (only the legacy name, `ShowMidText`)
+
 **Respawn**:
 The return of a dead player to life, at a place the player or the server selects: the town, the same place, or the
 town of the map. The server applies it when the wither time ends, as a map entry.
@@ -369,6 +373,15 @@ _Avoid_: mission log, journal
 **Objective**:
 One thing that a quest needs: an item count, a kill count or a text.
 _Avoid_: need (only the legacy name)
+
+**Pinned quest**:
+A quest of the quest log that the HUD shows as a quest card.
+_Avoid_: tracked quest
+
+**Coordinate link**:
+A map point `(x, y)` in a quest or NPC text, with an optional place name, that the player clicks to go there with
+the navigator.
+_Avoid_: j tag (only the legacy markup letter)
 
 **Head mark**:
 The 3D model that turns over the nameplate of a character: a GM mark or a quest mark, never both. The GM mark wins.

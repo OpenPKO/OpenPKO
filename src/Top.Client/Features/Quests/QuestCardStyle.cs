@@ -32,6 +32,8 @@ public static class QuestCardStyle
 
     public static readonly StringName Meter = "QuestCardMeter";
 
+    public static readonly StringName MeterClip = "QuestCardMeterClip";
+
     private const int TitleFontSize = 12;
 
     private const int TitleGlyphSpacing = 2;
@@ -51,6 +53,8 @@ public static class QuestCardStyle
     private static readonly StringName ButtonType = "Button";
 
     private static readonly StringName ProgressBarType = "ProgressBar";
+
+    private static readonly StringName PanelType = "Panel";
 
     public static void Build(Theme theme, ThemeContext context)
     {
@@ -79,7 +83,7 @@ public static class QuestCardStyle
         var endedStrip = StyleBoxFactory.CreateEmpty(StripStartMargin);
 
         theme.SetTypeVariation(EndedStrip, ButtonType);
-        ButtonStates.SetBoxes(theme, EndedStrip, endedStrip, endedStrip, StyleBoxFactory.CreateEmpty());
+        ButtonStates.SetBoxes(theme, EndedStrip, endedStrip, endedStrip, FocusRing.Create(context, StripRadius));
 
         var titleFont = context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, TitleGlyphSpacing);
 
@@ -99,6 +103,20 @@ public static class QuestCardStyle
             StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.WindowDivider), StyleBoxFactory.SquareCorner));
         theme.SetStylebox("fill", Meter,
             StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.HighlightNormal), StyleBoxFactory.SquareCorner));
+
+        BuildMeterClip(theme, radius - borderWidth);
+    }
+
+    private static void BuildMeterClip(Theme theme, int innerRadius)
+    {
+        var mask = StyleBoxFactory.CreateFlat(Colors.White, StyleBoxFactory.SquareCorner);
+
+        mask.CornerRadiusBottomLeft = innerRadius;
+        mask.CornerRadiusBottomRight = innerRadius;
+        mask.ExpandMarginTop = innerRadius;
+
+        theme.SetTypeVariation(MeterClip, PanelType);
+        theme.SetStylebox("panel", MeterClip, mask);
     }
 
     private static void BuildCard(Theme theme, StringName card, Color background, Color border, int borderWidth,

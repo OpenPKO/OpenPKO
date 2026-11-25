@@ -248,8 +248,23 @@ public partial class NpcDialog
     public NpcDialogStep FollowLink(int partIndex, string currentMapName, Func<Vector2, int> findAreaIdAt,
         LinkPlaceLookup places)
     {
-        var parts = QuestPage?.TextParts ?? TextParts;
+        return FollowPart(QuestPage?.TextParts ?? TextParts, partIndex, currentMapName, findAreaIdAt, places);
+    }
 
+    public NpcDialogStep FollowObjectiveLink(int objectiveIndex, int partIndex, string currentMapName,
+        Func<Vector2, int> findAreaIdAt, LinkPlaceLookup places)
+    {
+        var objectives = QuestPage?.Details.Objectives ?? [];
+
+        return objectiveIndex >= 0 && objectiveIndex < objectives.Count
+            ? FollowPart(MarkupParser.Parse(objectives[objectiveIndex].Text), partIndex, currentMapName, findAreaIdAt,
+                places)
+            : NpcDialogStep.None;
+    }
+
+    private NpcDialogStep FollowPart(IReadOnlyList<MarkupPart> parts, int partIndex, string currentMapName,
+        Func<Vector2, int> findAreaIdAt, LinkPlaceLookup places)
+    {
         if (!IsOpen || partIndex < 0 || partIndex >= parts.Count || !LinkPlaceLookup.IsPlaceLink(parts[partIndex]))
         {
             return NpcDialogStep.None;

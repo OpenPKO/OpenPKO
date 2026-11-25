@@ -12,6 +12,8 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
+using Top.Client.Features.NpcDialogs;
+using Top.Client.Features.Quests;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
@@ -41,6 +43,8 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Quests.Commands;
+using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
@@ -2398,6 +2402,116 @@ public class WorldSceneTests
 
         AssertThat(mark.ModelPath).IsNull();
         AssertThat(mark.GetChildCount()).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_kill_progress_shows_the_screen_text_when_the_attack_target_dies_on_the_client()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+        await WaitForFrames(SceneChangeFrames);
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+
+        _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
+            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null));
+        _connection.Publish(new CharacterCastEvent(StartPlayerId, 1, BareHandSkillId, AttackTime, null, null,
+            FightStates.TargetDead, new ChangedAttributes(), []));
+        _connection.Publish(new QuestProgressChangedEvent(QuestObjectiveKind.Kill, BanditTypeId, 5, 1));
+
+        AssertThat(bandit.IsDead).IsFalse();
+        AssertThat(world.Hud.ScreenText.Visible).IsFalse();
+
+        await WaitUntil(() => bandit.IsDead);
+
+        AssertThat(world.Hud.ScreenText.Visible).IsTrue();
+        AssertThat(world.Hud.ScreenText.Text).IsEqual("killed [Bandit] 1 / 5!");
+    }
+
+    [TestCase]
+    public async Task An_item_progress_keeps_its_flash_when_the_quest_details_come_after_it()
+    {
+        const int leavesItemId = 4000;
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721));
+        world.Hud.EmitSignal(HudScreen.SignalName.QuestPinToggled, 721);
+        _connection.Publish(new QuestDetailsShownEvent(721, "Leaves Collection", new QuestDetails(
+            [new QuestObjective(QuestObjectiveKind.Item, leavesItemId, 10, 0, string.Empty)], QuestRewardMode.All, [],
+            "Bring me leaves.")));
+
+        _connection.Publish(new QuestProgressChangedEvent(QuestObjectiveKind.Item, leavesItemId, 10, 1));
+        _connection.Publish(new QuestDetailsShownEvent(721, "Leaves Collection", new QuestDetails(
+            [new QuestObjective(QuestObjectiveKind.Item, leavesItemId, 10, 1, string.Empty)], QuestRewardMode.All, [],
+            "Bring me leaves.")));
+
+        var card = world.Hud.QuestCards.GetChildren().OfType<QuestCard>().Single(card => card.Visible);
+        var count = card.Objectives.GetChild(0).GetChild<Label>(1);
+
+        AssertThat(count.Text).IsEqual("1/10");
+        AssertThat(count.HasThemeColorOverride("font_color")).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Quests_go_to_the_book_and_the_hud_shows_at_most_three_pinned_quests()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721, 726, 727, 736));
+
+        AssertThat(PinnedCardIds(world)).IsEmpty();
+
+        foreach (var questId in new[] { 726, 721, 736, 727 })
+        {
+            world.Hud.EmitSignal(HudScreen.SignalName.QuestPinToggled, questId);
+        }
+
+        AssertThat(PinnedCardIds(world)).IsEqual(new[] { 726, 721, 736 });
+
+        world.Hud.EmitSignal(HudScreen.SignalName.QuestPinToggled, 721);
+
+        AssertThat(PinnedCardIds(world)).IsEqual(new[] { 726, 736 });
+    }
+
+    [TestCase]
+    public async Task With_auto_pin_an_accepted_quest_is_pinned_and_a_removed_one_gives_its_place_to_the_newest()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721, 726));
+        world.Hud.EmitSignal(HudScreen.SignalName.QuestAutoPinToggled, true);
+
+        foreach (var questId in new[] { 727, 736, 739, 740 })
+        {
+            _connection.Publish(new QuestLogAddedEvent(questId, QuestLogState.InProgress));
+        }
+
+        AssertThat(PinnedCardIds(world)).IsEqual(new[] { 727, 736, 739 });
+
+        _connection.Publish(new QuestLogRemovedEvent(736));
+
+        AssertThat(PinnedCardIds(world)).IsEqual(new[] { 727, 739, 740 });
+        AssertThat(world.Hud.QuestWindow.AutoPinCheckBox.ButtonPressed).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_card_of_a_complete_quest_opens_the_quest_window_on_that_quest()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721, 726));
+        world.Hud.EmitSignal(HudScreen.SignalName.QuestPinToggled, 726);
+        _connection.Publish(new QuestLogStateChangedEvent(726, QuestLogState.Complete));
+        var card = world.Hud.QuestCards.GetChildren().OfType<QuestCard>().Single(card => card.Visible);
+
+        card.Strip.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.QuestWindow.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<SyncQuestDetailsCommand>().Last().QuestId).IsEqual(726);
+        AssertThat(world.Hud.QuestWindow.Groups.GetChildren().OfType<QuestRow>()
+            .Where(row => !row.IsQueuedForDeletion() && row.IsFocused)
+            .Select(row => row.TitleLabel.Text).ToArray()).IsEqual(new[] { "Decoction Recipe" });
     }
 
     [TestCase]
@@ -5881,6 +5995,20 @@ public class WorldSceneTests
             ShipSkillStates = shipSkillStates ?? new Dictionary<uint, IReadOnlyList<CharacterSkillState>>(),
             CanParty = canParty,
         };
+    }
+
+    private static QuestLogListedEvent ListedQuests(params int[] questIds)
+    {
+        return new QuestLogListedEvent(questIds
+            .Select(questId => new QuestLogEntry(questId, QuestLogState.InProgress)).ToList());
+    }
+
+    private static int[] PinnedCardIds(WorldScene world)
+    {
+        return world.Hud.QuestCards.GetChildren().OfType<QuestCard>()
+            .Where(card => card.Visible)
+            .Select(card => card.QuestId)
+            .ToArray();
     }
 
     private async Task<WorldScene> EnterWorld(MapEnteredEvent entered)

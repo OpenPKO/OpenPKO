@@ -73,6 +73,8 @@ public partial class HudScreen : Screen
 
     private QuestLog? _questLog;
 
+    private QuestPins? _questPins;
+
     private NpcShopSession? _npcShop;
 
     private SeaTradeSession? _seaTrade;
@@ -147,6 +149,8 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void NpcDialogLinkClickedEventHandler(int partIndex);
 
+    [Signal] public delegate void NpcDialogObjectiveLinkClickedEventHandler(int objectiveIndex, int partIndex);
+
     [Signal] public delegate void NpcDialogQuestSelectedEventHandler(int index);
 
     [Signal] public delegate void NpcDialogRewardSelectedEventHandler(int index);
@@ -159,7 +163,13 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void QuestAbandonConfirmedEventHandler(int questId);
 
+    [Signal] public delegate void QuestPinToggledEventHandler(int questId);
+
+    [Signal] public delegate void QuestAutoPinToggledEventHandler(bool isOn);
+
     [Signal] public delegate void QuestLinkClickedEventHandler(int partIndex);
+
+    [Signal] public delegate void QuestObjectiveLinkClickedEventHandler(int questId, int objectiveIndex, int partIndex);
 
     [Signal] public delegate void TownRespawnRequestedEventHandler();
 
@@ -244,6 +254,8 @@ public partial class HudScreen : Screen
     [Export] public PackedScene QuestCardScene { get; set; } = null!;
 
     [Export] public ZoneBanner ZoneBanner { get; set; } = null!;
+
+    [Export] public ScreenText ScreenText { get; set; } = null!;
 
     [Export] public Minimap Minimap { get; set; } = null!;
 
@@ -427,6 +439,8 @@ public partial class HudScreen : Screen
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
         NpcDialogWindow.FocusedRowSelectRequested += () => EmitSignal(SignalName.NpcDialogFocusedRowSelectRequested);
         NpcDialogWindow.LinkClicked += partIndex => EmitSignal(SignalName.NpcDialogLinkClicked, partIndex);
+        NpcDialogWindow.ObjectiveLinkClicked += (objectiveIndex, partIndex) =>
+            EmitSignal(SignalName.NpcDialogObjectiveLinkClicked, objectiveIndex, partIndex);
         NpcDialogWindow.QuestSelected += index => EmitSignal(SignalName.NpcDialogQuestSelected, index);
         NpcDialogWindow.RewardSelected += index => EmitSignal(SignalName.NpcDialogRewardSelected, index);
         NpcDialogWindow.BackRequested += () => EmitSignal(SignalName.NpcDialogBackRequested);
@@ -434,7 +448,10 @@ public partial class HudScreen : Screen
         QuestWindow.CloseRequested += CloseQuestWindow;
         QuestWindow.QuestSelected += questId => EmitSignal(SignalName.QuestSelected, questId);
         QuestWindow.AbandonConfirmed += questId => EmitSignal(SignalName.QuestAbandonConfirmed, questId);
+        QuestWindow.PinToggled += questId => EmitSignal(SignalName.QuestPinToggled, questId);
+        QuestWindow.AutoPinToggled += isOn => EmitSignal(SignalName.QuestAutoPinToggled, isOn);
         QuestWindow.LinkClicked += partIndex => EmitSignal(SignalName.QuestLinkClicked, partIndex);
+        QuestWindow.ObjectiveLinkClicked += EmitQuestObjectiveLinkClicked;
         QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
@@ -834,6 +851,13 @@ public partial class HudScreen : Screen
         Toast.ShowMessage(text);
     }
 
+    public void ShowScreenText(string text)
+    {
+        // TODO: Add the text to the system chat list too, once the client has the chat. The original client does
+        // this for each screen text (CGameApp::ShowMidText, GameAppInterface.cpp:806-819).
+        ScreenText.ShowText(text);
+    }
+
     public void ShowZoneBanner(Destination destination)
     {
         ZoneBanner.ShowDestination(destination);
@@ -971,24 +995,23 @@ public partial class HudScreen : Screen
         LaunchListWindow.Close();
     }
 
-    public void SetQuestLog(QuestLog log)
+    public void SetQuestLog(QuestLog log, QuestPins pins)
     {
         _questLog = log;
+        _questPins = pins;
         _collapsedQuestIds.IntersectWith(log.Quests.Select(quest => quest.QuestId));
 
-        QuestWindow.SetLog(log);
-        ShowQuestCards(log);
+        QuestWindow.SetLog(log, pins);
+        ShowQuestCards(log, pins);
     }
 
     public void FlashQuestProgress(IReadOnlyList<QuestProgress> changes)
     {
         foreach (var change in changes)
         {
-            var index = _questLog?.Quests.ToList().FindIndex(quest => quest.QuestId == change.QuestId) ?? -1;
-
-            if (index >= 0 && index < _questCards.Count)
+            if (_questCards.Find(card => card.Visible && card.QuestId == change.QuestId) is { } card)
             {
-                _questCards[index].FlashObjective(change.ObjectiveIndex);
+                card.FlashObjective(change.ObjectiveIndex);
             }
 
             QuestWindow.FlashObjective(change.QuestId, change.ObjectiveIndex);
@@ -1003,6 +1026,12 @@ public partial class HudScreen : Screen
         {
             EmitSignal(SignalName.QuestSelected, questId);
         }
+    }
+
+    public void OpenQuestWindow(int questId)
+    {
+        QuestWindow.Show();
+        EmitSignal(SignalName.QuestSelected, questId);
     }
 
     public void CloseQuestWindow()
@@ -1366,33 +1395,44 @@ public partial class HudScreen : Screen
         return frame;
     }
 
-    private void ShowQuestCards(QuestLog log)
+    private void EmitQuestObjectiveLinkClicked(int questId, int objectiveIndex, int partIndex)
     {
-        while (_questCards.Count < log.Quests.Count)
+        EmitSignal(SignalName.QuestObjectiveLinkClicked, questId, objectiveIndex, partIndex);
+    }
+
+    private void ShowQuestCards(QuestLog log, QuestPins pins)
+    {
+        var quests = pins.PinnedQuestIds.Select(log.Find).OfType<LoggedQuest>()
+            .Where(quest => QuestWindow.FindName(quest) != null)
+            .ToList();
+
+        while (_questCards.Count < quests.Count)
         {
             var card = QuestCardScene.Instantiate<QuestCard>();
 
             card.Setup(_localizer);
             card.CollapseToggled += ToggleQuestCard;
+            card.OpenRequested += OpenQuestWindow;
+            card.ObjectiveLinkClicked += EmitQuestObjectiveLinkClicked;
             QuestCards.AddChild(card);
             _questCards.Add(card);
         }
 
         for (var index = 0; index < _questCards.Count; index++)
         {
-            _questCards[index].Visible = index < log.Quests.Count;
+            _questCards[index].Visible = index < quests.Count;
 
-            if (index >= log.Quests.Count)
+            if (index >= quests.Count)
             {
                 continue;
             }
 
-            var quest = log.Quests[index];
+            var quest = quests[index];
             var lines = quest.Details is { } details
                 ? ObjectiveLine.Map(details.Objectives, _itemTable, _characterTable)
                 : [];
 
-            _questCards[index].SetQuest(quest.QuestId, quest.Title ?? QuestWindow.NameOf(quest.QuestId), quest.State,
+            _questCards[index].SetQuest(quest.QuestId, quest.Title ?? QuestWindow.FindName(quest)!, quest.State,
                 lines, _collapsedQuestIds.Contains(quest.QuestId));
         }
     }
@@ -1404,9 +1444,9 @@ public partial class HudScreen : Screen
             _collapsedQuestIds.Add(questId);
         }
 
-        if (_questLog != null)
+        if (_questLog != null && _questPins != null)
         {
-            ShowQuestCards(_questLog);
+            ShowQuestCards(_questLog, _questPins);
         }
     }
 

@@ -11,6 +11,10 @@ namespace Top.Client.Tests.Core
     {
         private const string ChosenTheme = "test:chosen";
 
+        private const string FirstServer = "127.0.0.1:1973";
+
+        private const string SecondServer = "10.0.0.2:1973";
+
         private string _path;
 
         [SetUp]
@@ -65,6 +69,37 @@ namespace Top.Client.Tests.Core
 
             Assert.That(new ClientSettings(_path).ThemeId, Is.EqualTo(ThemeLibrary.NavyId));
             Assert.That(log.Errors, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Quest_auto_pin_is_off_by_default_and_is_read_again_for_its_server_only()
+        {
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.False);
+
+            new ClientSettings(_path).ChangeQuestAutoPin(FirstServer, true);
+
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.True);
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(SecondServer), Is.False);
+
+            new ClientSettings(_path).ChangeQuestAutoPin(FirstServer, false);
+
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.False);
+        }
+
+        [Test]
+        public void Pinned_quests_are_read_again_for_their_server_and_character_only()
+        {
+            Assert.That(new ClientSettings(_path).FindPinnedQuestIds(FirstServer, "Hero"), Is.Empty);
+
+            var settings = new ClientSettings(_path);
+            settings.ChangePinnedQuestIds(FirstServer, "Hero", [726, 721]);
+            settings.ChangePinnedQuestIds(FirstServer, "Sailor", [215]);
+            settings.ChangePinnedQuestIds(FirstServer, "Hero", [721, 726, 216]);
+
+            Assert.That(new ClientSettings(_path).FindPinnedQuestIds(FirstServer, "Hero"),
+                Is.EqualTo(new[] { 721, 726, 216 }));
+            Assert.That(new ClientSettings(_path).FindPinnedQuestIds(FirstServer, "Sailor"), Is.EqualTo(new[] { 215 }));
+            Assert.That(new ClientSettings(_path).FindPinnedQuestIds(SecondServer, "Hero"), Is.Empty);
         }
     }
 }

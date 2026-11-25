@@ -159,11 +159,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlIcon = new(
         "control.icon",
-        "The mark of a check box that is not checked, and the clear button of a field.");
+        "The border of the box of a check box that is not checked, and the clear button of a field.");
 
     public static readonly ColorKey ControlChecked = new(
         "control.checked",
-        "The mark of a check box that is checked.");
+        "The filled box of a check box that is checked. The check mark in it is open and shows the background.");
 
     public static readonly ColorKey ButtonBackground = new(
         "button.background",
@@ -1005,6 +1005,10 @@ public static class ThemeRegistry
         "objective-list.text.flash",
         "Count of a quest objective that just made progress, at the start of its flash.");
 
+    public static readonly ColorKey ObjectiveListBackgroundFlash = new(
+        "objective-list.background.flash",
+        "Right end of the background behind a quest objective that just made progress, at the start of its flash. The background goes from clear at the left end to this colour.");
+
     public static readonly ColorKey FairyStamina = new(
         "data.fairy.stamina",
         "Stamina bar of the fairy in the HUD and its name in the tip, and the stamina row in the tooltip of a fairy.");
@@ -1422,7 +1426,7 @@ public static class ThemeRegistry
         ItemTooltipEquippedChipBackground, ItemTooltipEquippedChipText, ItemTooltipRestrictionChipBackground,
         RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
         CardBackground, CardBackgroundCompleted, CardBorderCompleted, CardTextCompleted,
-        CardBackgroundFailed, CardBorderFailed, CardTextFailed, ObjectiveListTextFlash,
+        CardBackgroundFailed, CardBorderFailed, CardTextFailed, ObjectiveListTextFlash, ObjectiveListBackgroundFlash,
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,

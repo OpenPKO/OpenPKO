@@ -11,11 +11,7 @@ public static class BaseControlStyle
 
     private const int ButtonVerticalContentMargin = Spacing.Space8;
 
-    private const int CheckBoxContentMargin = Spacing.Space4;
-
     private const int ScrollBarHalfWidth = Spacing.Space4;
-
-    private const int CheckBoxSeparation = Spacing.Space8;
 
     private const int FieldHorizontalContentMargin = Spacing.Space12;
 
@@ -25,8 +21,6 @@ public static class BaseControlStyle
 
     private static readonly StringName ButtonType = "Button";
 
-    private static readonly StringName CheckBoxType = "CheckBox";
-
     private static readonly StringName LineEditType = "LineEdit";
 
     private static readonly StringName ScrollBarType = "VScrollBar";
@@ -35,7 +29,6 @@ public static class BaseControlStyle
     {
         AddLabel(theme, context);
         AddButton(theme, context);
-        AddCheckBox(theme, context);
         AddLineEdit(theme, context);
         AddScrollBar(theme, context);
     }
@@ -62,29 +55,6 @@ public static class BaseControlStyle
         theme.SetStylebox("disabled", ButtonType,
             CreateButtonStyleBox(context, ThemeRegistry.ButtonBackgroundDisabled, ThemeRegistry.ButtonBorderDisabled));
         theme.SetStylebox("focus", ButtonType, CreateControlFocusStyleBox(context));
-    }
-
-    private static void AddCheckBox(Theme theme, ThemeContext context)
-    {
-        var emptyBox = new StyleBoxEmpty();
-        var hoverBox = new StyleBoxFlat { BgColor = context.Get(ThemeRegistry.ControlBackgroundHover) };
-
-        emptyBox.SetContentMarginAll(CheckBoxContentMargin);
-        hoverBox.SetContentMarginAll(CheckBoxContentMargin);
-        hoverBox.SetCornerRadiusAll(context.Get(ThemeRegistry.ControlRadius));
-
-        SetPressableTextColors(theme, context, CheckBoxType);
-        theme.SetColor("checkbox_checked_color", CheckBoxType, context.Get(ThemeRegistry.ControlChecked));
-        theme.SetColor("checkbox_unchecked_color", CheckBoxType, context.Get(ThemeRegistry.ControlIcon));
-
-        theme.SetConstant("h_separation", CheckBoxType, CheckBoxSeparation);
-
-        theme.SetStylebox("normal", CheckBoxType, emptyBox);
-        theme.SetStylebox("pressed", CheckBoxType, emptyBox);
-        theme.SetStylebox("disabled", CheckBoxType, emptyBox);
-        theme.SetStylebox("hover", CheckBoxType, hoverBox);
-        theme.SetStylebox("hover_pressed", CheckBoxType, hoverBox);
-        theme.SetStylebox("focus", CheckBoxType, CreateControlFocusStyleBox(context));
     }
 
     private static void AddLineEdit(Theme theme, ThemeContext context)

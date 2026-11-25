@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Features/NpcDialogs/QuestText.tscn" id="2_quest_text"]
 
 [node name="ObjectiveList" type="VBoxContainer"]
+theme_type_variation = &"ObjectiveList"
 theme_override_constants/separation = 4
 script = ExtResource("1_list")
 QuestTextScene = ExtResource("2_quest_text")

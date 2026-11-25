@@ -14,10 +14,16 @@ public partial class QuestCard : PanelContainer
 
     private Localizer _localizer = null!;
 
-    private int _questId;
+    private bool _isActive;
 
     [Signal]
     public delegate void CollapseToggledEventHandler(int questId);
+
+    [Signal]
+    public delegate void OpenRequestedEventHandler(int questId);
+
+    [Signal]
+    public delegate void ObjectiveLinkClickedEventHandler(int questId, int objectiveIndex, int partIndex);
 
     [Export] public Button Strip { get; set; } = null!;
 
@@ -31,11 +37,19 @@ public partial class QuestCard : PanelContainer
 
     [Export] public ObjectiveList Objectives { get; set; } = null!;
 
+    [Export] public Control MeterFrame { get; set; } = null!;
+
+    [Export] public Panel MeterClip { get; set; } = null!;
+
     [Export] public ProgressBar Meter { get; set; } = null!;
+
+    public int QuestId { get; private set; }
 
     public override void _Ready()
     {
-        Strip.Pressed += () => EmitSignal(SignalName.CollapseToggled, _questId);
+        Strip.Pressed += () => EmitSignal(_isActive ? SignalName.CollapseToggled : SignalName.OpenRequested, QuestId);
+        Objectives.LinkClicked += (objectiveIndex, partIndex) =>
+            EmitSignal(SignalName.ObjectiveLinkClicked, QuestId, objectiveIndex, partIndex);
     }
 
     public void Setup(Localizer localizer)
@@ -51,7 +65,13 @@ public partial class QuestCard : PanelContainer
         var isActive = state == QuestLogState.InProgress;
         var counted = lines.Where(line => line.IsCounted).ToList();
 
-        _questId = questId;
+        if (questId != QuestId)
+        {
+            Objectives.StopFlashes();
+        }
+
+        _isActive = isActive;
+        QuestId = questId;
         TitleLabel.Text = title;
         ThemeTypeVariation = state switch
         {
@@ -71,12 +91,10 @@ public partial class QuestCard : PanelContainer
         StatusLabel.Text = _localizer.Text(QuestStateText.Map(state));
         StatusLabel.Visible = !isActive;
         Strip.ThemeTypeVariation = isActive ? QuestCardStyle.Strip : QuestCardStyle.EndedStrip;
-        Strip.Disabled = !isActive;
-        Strip.FocusMode = isActive ? FocusModeEnum.All : FocusModeEnum.None;
         ChevronLabel.Visible = isActive;
         ChevronLabel.Text = isCollapsed ? CollapsedChevron : ExpandedChevron;
         Body.Visible = isActive && !isCollapsed;
-        Meter.Visible = isActive && !isCollapsed && counted.Count > 0;
+        MeterFrame.Visible = isActive && !isCollapsed && counted.Count > 0;
         Meter.Value = counted.Count > 0 ? counted.Average(Progress) : 0.0;
 
         if (Body.Visible)

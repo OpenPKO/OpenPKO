@@ -7,15 +7,17 @@
 [ext_resource type="PackedScene" path="res://Features/Quests/QuestDetailsView.tscn" id="5_quest_details"]
 [ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
 
-[node name="QuestWindow" node_paths=PackedStringArray("CloseButton", "Groups", "EmptyLabel", "QuestDetails", "AbandonButton", "ConfirmPopup") instance=ExtResource("2_frame")]
+[node name="QuestWindow" node_paths=PackedStringArray("CloseButton", "Groups", "EmptyLabel", "QuestDetails", "AbandonButton", "PinButton", "AutoPinCheckBox", "ConfirmPopup") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(760, 0)
 script = ExtResource("1_window")
 IsDraggable = true
 CloseButton = NodePath("Layout/TitleBar/Row/Close")
 Groups = NodePath("Layout/Body/Columns/ListScroll/Margin/List/Groups")
-EmptyLabel = NodePath("Layout/Body/Columns/ListScroll/Margin/List/Empty")
+EmptyLabel = NodePath("Layout/Body/Empty")
 QuestDetails = NodePath("Layout/Body/Columns/DetailsScroll/Margin/Details")
 AbandonButton = NodePath("Layout/Footer/Actions/Abandon")
+PinButton = NodePath("Layout/Footer/Actions/Pin")
+AutoPinCheckBox = NodePath("Layout/Footer/Actions/AutoPin")
 ConfirmPopup = NodePath("ConfirmPopup")
 SectionHeaderScene = ExtResource("3_section_header")
 QuestRowScene = ExtResource("4_quest_row")
@@ -63,14 +65,6 @@ theme_override_constants/separation = 0
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Empty" type="Label" parent="Layout/Body/Columns/ListScroll/Margin/List"]
-layout_mode = 2
-theme_type_variation = &"SecondaryWindowText"
-text = "No quests yet."
-horizontal_alignment = 1
-autowrap_mode = 3
-metadata/text_key = "quest-log.empty"
-
 [node name="DetailsScroll" type="ScrollContainer" parent="Layout/Body/Columns"]
 custom_minimum_size = Vector2(460, 480)
 layout_mode = 2
@@ -88,6 +82,34 @@ theme_override_constants/margin_bottom = 16
 [node name="Details" parent="Layout/Body/Columns/DetailsScroll/Margin" instance=ExtResource("5_quest_details")]
 visible = false
 layout_mode = 2
+
+[node name="Empty" type="Label" parent="Layout/Body"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SecondaryWindowText"
+text = "No quests yet."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+metadata/text_key = "quest-log.empty"
+
+[node name="AutoPin" type="CheckBox" parent="Layout/Footer/Actions"]
+layout_mode = 2
+text = "Auto-pin new quests"
+metadata/text_key = "quest-log.auto-pin"
+
+[node name="Spacer" type="Control" parent="Layout/Footer/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Pin" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+disabled = true
+text = "Pin"
 
 [node name="Abandon" type="Button" parent="Layout/Footer/Actions"]
 custom_minimum_size = Vector2(104, 34)

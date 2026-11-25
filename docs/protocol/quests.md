@@ -11,7 +11,17 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - The client uses the term "quest" (`GLOSSARY.md`). The protocol layer keeps the legacy name "mission".
 - The readers and the writers are pinned on bytes built by hand from the C++ source and the Lua scripts. Only the
   825 reader is pinned on a capture from the server.
-- The legacy client has no quest tracking panel. `QuestCard` is new port UI from the design canvas.
+- The legacy client has no quest tracking panel. `QuestCard` is new port UI from the design canvas. The HUD shows a
+  `QuestCard` only for a pinned quest, at most 3 (`QuestPins.MaximumCount`). All quests are in the Quest window.
+- **Pins:** Pin and Unpin in the footer of the Quest window pin the selected quest (Pin is off when 3 quests are
+  pinned), and a pinned quest shows a pin mark on its row. The footer check box "Auto-pin new quests" (off by default)
+  pins each quest that the player accepts while a place is free; with 3 pinned quests the new quest goes only to the
+  Quest window. With auto-pin on, a pinned quest that leaves the log gives its place to the newest quest that is not
+  pinned. The cards show the pins in the order of the pins. A click on the card of a complete or failed quest (its body
+  is folded) opens the Quest window on that quest. `ClientSettings` keeps the check box for each server address and
+  the pins for each server address and character name, on this PC.
+- The last section, [Quest text markup and links](#quest-text-markup-and-links), describes the markup of the quest
+  texts and the coordinate links.
 - Not in scope, because they do nothing in the legacy game: 822 (`CMD_MC_MISSION`, the client handler is commented
   out, `NetProtocol.cpp:1589-1592`), 824 (`CMD_MC_MISSIONTALK`, no sender), `CS_MissionTalk` (no caller) and
   `CS_SelMissionFunc` (its only caller, `_byTalkStyle == 2`, never runs).
@@ -54,6 +64,10 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
     failed!" (860, `:1489-1500`). Else the result trigger runs (it usually removes the quest from the log, 831) and
     `MisPrizeProc` (`:2190`) gives the rewards: in the select-one mode only the reward at the index, in the select-all
     mode all rewards.
+  - A failed quest: `MisHasRole` (`Mission.cpp:1724-1735`) is false for it, so `MissionState`
+    (`MissionSdk.lua:2330-2395`) never gives it the delivery state. When its start conditions pass, the NPC lists it as
+    a new quest, and Accept adds it to the log a second time (832 with the same id). The failure notice of command 7
+    comes only from a delivery page that the NPC sent before the quest failed.
   - Another command gives a system message "MissionProc:incorrect quest page command type!".
 - Failures of the scripts (no quest data, a bad index) give system messages (517).
 
@@ -120,9 +134,15 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - `NpcDialogWindow` shows the quest page in the same window (`QuestDetailsView`): the state as the section title
   (New quest, In progress, Ready to turn in), the name, the text with its markup and links, the objectives
   (`ObjectiveList`) and the rewards. Item and kill objectives show the names from the item and character tables. A
-  new quest shows the needed count (×10); the other pages show "current/count". A page with no objectives shows "All
-  objectives done.". Rewards: an item shows its cell, name, count and item tooltip; money shows the gold amount;
-  fame, trade tax and fairy experience show their amount. An `Unknown` reward is not shown.
+  new quest shows the needed count (×10); the other pages show "current/count". A page with no objectives hides the
+  Objectives section. Rewards: an item shows its cell, name, count and item tooltip; money shows the gold amount;
+  fame shows its amount. Trade tax and fairy experience show the range that the server can give: value 1 to value
+  1 + value 2 - 1, because the server gives value 1 + `Rand(value 2)` (`AdjustTradeCess`, `NpcSdk.lua:1286-1320`;
+  `AddPetExp`, `MissionSdk.lua:2248-2256`; `lua_Rand` gives 0 to n - 1, `NpcScript.cpp:515-530`). A value 2 of 0 or 1
+  shows value 1 only. An `Unknown` reward is not shown.
+- **The original client** shows value 1 only for the trade tax ("%d Commerce point", StringSet 717,
+  `UIMemo.cpp:1274-1310`). For the fairy experience reward it shows a message box "Unknown quest reward message type!"
+  (StringSet 718, `UIMemo.cpp:1312-1315`).
 - The footer has Back and Accept (command 6), Complete (command 7) or a disabled Complete (command 8). In the
   select-one mode with rewards, the rewards of a ready page are selectable, and Complete stays disabled until one is
   selected (`NpcDialog.CanComplete`), as the original client does (`UIMissionForm.cpp:96-104`, `UIMemo.cpp:1526`).
@@ -134,8 +154,6 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - An unknown command or need kind makes the reader throw: the packet is dropped with a log line, and the dialog
   closes after 3 s. The original client also drops the packet (`PacketCmd_SC.cpp:1797-1801`, `:1820-1821`).
 - A page for an NPC that is not the NPC of the open dialog, or with no open dialog (`ObligeMission`), is dropped.
-- The trade tax reward shows value 1 only. Value 2 (the tax range, `AdjustTradeCess`, `NpcSdk.lua:1286`) is dropped.
-  The fairy experience reward shows value 1 (the base) only.
 
 ---
 
@@ -168,11 +186,19 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - `QuestLog.List` and `QuestLog.Add` give a 326 for each quest, so that the client knows the objectives of all
   quests for `QuestCard`. A click on a quest in the Quest window and the opening of the window send 326 for the
   selected quest (`QuestLog.Select`).
+- A bag change of the player (`BagChangedEvent`) sends 326 for each quest with an item objective whose shown count
+  is above the count of the item in the bag, limited to the needed count (`QuestLog.SyncItemObjectives`). The server
+  sends no 826 when a quest item goes out of the bag: `MisRefreshItemCount` (`Mission.cpp:707-744`, from
+  `CCharacter::RefreshNeedItem`, `Character.cpp:3874`) sets the trigger count to the bag count, limited to the needed
+  count, and 829 reads that count (`MisGetItemCount`, `Mission.cpp:690-705`).
 - Abandon in the Quest window asks for a confirmation (`ConfirmPopup`), then sends 327 (`AbandonQuestCommand`).
 
 **Gaps**
 
 - An abandon during a trade gets only a system message, which shows as a toast.
+- The server does not refresh the NPC state after an abandon (no 825). The quest mark of the NPC and an open function
+  page keep the old state until the next first page of the NPC (`RefreshMissionState`, `NpcSdk.lua:1369-1370`). A
+  quest row of the old page gives a pending page (827, command 8) for a quest that is not in the log.
 
 ---
 
@@ -196,8 +222,12 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 
 - `QuestLogDecoder` returns `QuestLogListedEvent`. `QuestLog.List` replaces the quests and keeps the details of the
   quests that stay. The selection stays, or goes to the first quest. `WorldScene` sends a 326 for each quest.
+  `QuestPins.UnpinMissingQuests` drops the pins of quests that are not in the log.
 - The Quest window shows the quests grouped by the kind in the quest table (`tables/quests.json`): normal, history,
-  guild. A quest id that is not in the table shows as "Quest {id}" in the normal group.
+  guild. A quest id that is not in the table shows with the name of its details (829) in the normal group, and
+  its row and its `QuestCard` do not show until that name comes. The quest table of the reference client
+  (`missioninfo.lua`) has only normal (1) and history (2) quests, so the guild group stays empty. When no row shows,
+  the window shows "No quests yet." in the middle of its body.
 
 **Gaps**
 
@@ -227,11 +257,13 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
   quest in the log, and drops details of other quests.
 - The Quest window shows the selected quest with `QuestDetailsView`: the state, the name, the text, the objectives with
   "current/count" and the rewards. `QuestCard` shows the objectives of each quest.
+- A click on a coordinate link in the text (`QuestLog.FollowLink`) or in a text objective of the Quest window or of
+  a `QuestCard` (`QuestLog.FollowObjectiveLink`) walks the player, or shows a toast, as in
+  [Quest text markup and links](#quest-text-markup-and-links).
 
 **Gaps**
 
-- The coordinate links in the quest text of the Quest window are not followed yet. The legacy client follows them
-  (`UIMisLogForm.cpp:622-773`).
+- None known.
 
 ---
 
@@ -283,18 +315,24 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - 831: `MisLogClear` (`Mission.cpp:1676`), from `MisClearRole` (`Mission.cpp:1891-1929`): the Lua `ClearMission`
   (`MissionSdk.lua:1211`, `:3676`) when a quest is completed or abandoned, and the GM command (`CharacterSuperCmd.cpp:477`).
 - 832: `MisLogAdd` (`Mission.cpp:1685`), from `MisAddRole` (`Mission.cpp:1706-1722`) when a quest is accepted, with
-  state 0.
+  state 0. `MisAddRole` checks `ROLE_MAXNUM_FLAG` (16, `RoleCommon.h:30`), but the log holds `ROLE_MAXNUM_MISSION`
+  (10) quests (`m_Mission`, `Mission.h:174`). An accept checks `IsMissionFull` first, but the GM command `&addmission`
+  does not: an 11th quest writes past the log, and after a new login the server sends entries with quest id 0.
 
 **Client**
 
 - `QuestLogClearDecoder` returns `QuestLogRemovedEvent`; `QuestLog.Remove` removes the quest and moves the selection
   to the first quest. `QuestLogAddDecoder` returns `QuestLogAddedEvent`; `QuestLog.Add` adds the quest at the end (or
   changes its state when it is already in the log), and `WorldScene` sends 326 for it.
+- A new quest (832 for an id that is not in the log) is pinned with auto-pin on (`QuestPins.PinAcceptedQuest`). A
+  removed pinned quest (831) is unpinned, and with auto-pin on the newest quest that is not pinned takes its place
+  (`QuestPins.UnpinRemovedQuest`).
 - After Accept or Complete on a quest page, they come before the function page that the dialog asked for.
 
 **Gaps**
 
-- None known.
+- A second 832 for a quest in the log (a failed quest accepted again) changes the state of the one entry. The server
+  then holds two entries with that id, and the count of the Quest window is one lower than the server count.
 
 ---
 
@@ -321,13 +359,30 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 
 - `TriggerActionDecoder` returns `QuestProgressChangedEvent` for kinds 2 (kill) and 5 (item), and `null` for the other
   kinds. `QuestLog.ApplyProgress` changes the current count of each objective of each quest with the same kind and
-  target id. `QuestCard` and the Quest window show the new count with a short flash on the count.
-- **The original client** shows a mid-screen text for each update and, for a kill, waits until the target dies on the
-  client (`NetTriggerAction`, `NetProtocol.cpp:2474`).
+  target id. `QuestCard` and the Quest window show the new count at once, with a 1.2 s flash: the count turns
+  `objective-list.text.flash`, and a background fades behind the row, clear at the left and
+  `objective-list.background.flash` at the right. `ObjectiveList` keeps the flash when it gets its objectives again, so
+  the details (829) that the bag check (326) asks for after an item pickup do not stop it. A card or a Quest window
+  that shows another quest stops it.
+- `QuestProgressAnnouncer` makes the progress text, which shows as the screen text (`ScreenText`, one third down the
+  screen, 3 s linear fade, a new text replaces the last one): "killed [name] current / count!" with the name from the
+  character table for a kill, "Obtained [name] current / count!" with the name from the item table for an item
+  (StringSet 3 and 289). An id that is not in the table shows "Unknown" (StringSet 2) as the name.
+- A kill progress waits while the attack target of the player (`PlayerAttack.Target`) is alive. It shows when that
+  character dies on the client (`WorldScene.KillCharacter`) or leaves the view. With no attack target, or a dead one,
+  it shows at once. A map entry (`WorldScene.ResetWorldState`) drops the texts that wait. This is the same as the
+  original client: `NetTriggerAction` (`NetProtocol.cpp:2474-2532`) gives a `CMissionTrigger` to `AddDieExec` of the
+  target of `CWaitAttackState`, and `CActor::ExecDied` (`Actor.cpp:189-201`) runs it at the death
+  (`STReadyDie.cpp:71`) or when the character disappears (`ExecAllNet`, `NetProtocol.cpp:710`).
+- **The original client** also adds each screen text to the system chat (`CGameApp::ShowMidText`,
+  `GameAppInterface.cpp:806-819`). It draws the text in red-orange (`0xF01000`, `GameAppRender.cpp:162-171`); the
+  client uses the white scene text.
 
 **Gaps**
 
-- The other trigger kinds are dropped. They carry no objective.
+- The other trigger kinds are dropped. They carry no objective. The original client shows nothing for them either,
+  except for kind 1 (`TE_NPC`), which shows "Unknown trigger" (StringSet 290). The server sends no kind 1.
+- The progress text does not go to the system chat, because the client has no chat yet.
 - Two quests that need the same item or monster both get the count. The server counts each trigger separately, so
   the counts can differ. The next 829 corrects them.
 
@@ -372,3 +427,53 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 **Gaps**
 
 - None known.
+
+---
+
+## Quest text markup and links
+
+The quest text of 827 and 829, the text objectives (need kind 5) and the NPC talk pages (801, 802) use the same
+markup. `MarkupParser` (`src/Top.Client/Features/NpcDialogs/MarkupParser.cs`) reads it. `QuestText` shows it.
+
+**Original client**
+
+- `CMemoEx::ParseScript` (`UIMemo.cpp:1321-1515`) reads the text as a color state: `<` and a letter `b`, `p`, `y`,
+  `r`, `g` or `j` set the color of the next text, and `>` sets the default color again. `<n` breaks the line and `<t`
+  indents, with or with no `>` after the letter. For another letter it drops only the `<`, so the letter and the next
+  text show in the current color. A tag with no `>` keeps its color up to the next tag or the end of the text.
+- Only the Quest window has a click handler (`CMisLogForm::_ItemClickEvent`, `UIMisLogForm.cpp:622-773`). The NPC
+  quest form has none (`UIMissionForm.cpp:43`). The click works on the text of any color run, not only a `<j>` run
+  (`UIMemo.cpp:1545-1566`). The run must be `place(x,y)` with `)` as its last character, and x and y from 0 to 4096.
+  A place that is not on the current map, or a ship, gives a message box. A run that the 32-byte line wrap cuts is
+  joined to one neighbor run of the same color only, so a click on a long run can do nothing. A place name in the
+  parentheses (for example `(加纳1773,2517)`) makes `std::stoi` throw, and the client stops.
+
+**Client**
+
+- `MarkupParser` reads the same color state. Each kind of part has its color: `b` NPC, `p` and `j` place, `y` item,
+  `r` target, `g` muted. `QuestText` shows `<t` as a line break, not as an indent, and shows nothing for it at the
+  start of the text. So `<n><t` leaves an empty line between two paragraphs.
+- A coordinate pair `(x, y)` makes a link: ASCII or full-width parentheses, a space before or after the comma, and an
+  optional place name in the parentheses (for example `(Magical Ocean 1381,3134)`). A pair above 4096 is not a link.
+  A tag whose text ends with a pair is one link, and its place is the text before the pair (for example
+  `<jArgent City(1056,2921)>` or `<pAscaron (1497, 1707)>`). A pair in other text is a link of its own, and the text
+  before and after it keeps its kind. A pair with no parentheses (`at 1254,3491`) is plain text.
+- The links are in the quest text, the text objectives and the NPC talk text, in the NPC dialog, the Quest window and
+  `QuestCard`. A click (`NpcDialog.FollowLink`, `NpcDialog.FollowObjectiveLink`, `QuestLog.FollowLink`,
+  `QuestLog.FollowObjectiveLink`) walks the player to the point with the navigator. `LinkPlaceLookup.IsOnMap` reads
+  the place of the link: a map name, an NPC name or an area name that is not on the current map gives the toast "This
+  place is on a different map.". For a place that is not in the tables, or no place, the map of the NPCs (`npcs.json`)
+  up to 12 units from the point is the map of the link. With no NPC there, or with NPCs of two maps there, the link
+  walks on the current map, as in the original client. In the quest scripts, 621 of the 1527 coordinate pairs are up
+  to 2 units from an NPC, and up to 12 units no pair has NPCs of two maps.
+
+**Gaps**
+
+- The client makes more links than the original client: also the pairs in the NPC quest form, in plain text with
+  text after the `)`, and with a place name in the parentheses. The original client cannot click these, or stops.
+- A link with no place, or with a place that is not in the tables, and with no NPC up to 12 units from its point,
+  counts as a point on the current map, also for the quest points of the minimap and the map window
+  (`LinkPlaceLookup.ListQuestPoints`). The point can be on another map, for example a hunt area on another map or a
+  floor of a dungeon.
+- `<j>` with no text in the original client makes the next text link-colored up to the next `>`
+  (`UIMemo.cpp:1360-1367`). The client shows that text in its own kind.

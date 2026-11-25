@@ -34,8 +34,9 @@
 [ext_resource type="PackedScene" path="res://Features/Repair/RepairConfirmPopup.tscn" id="27_repair_confirm_popup"]
 [ext_resource type="PackedScene" path="res://Features/SeaTrade/SeaTradeWindow.tscn" id="28_sea_trade_window"]
 [ext_resource type="PackedScene" path="res://Features/BlackMarket/BlackMarketWindow.tscn" id="29_black_market_window"]
+[ext_resource type="PackedScene" path="res://Features/Hud/ScreenText.tscn" id="30_screen_text"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "Toast", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "Toast", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -60,6 +61,7 @@ QuestLogButton = NodePath("QuestLogButton")
 QuestCards = NodePath("QuestCards")
 QuestCardScene = ExtResource("10_quest_card")
 ZoneBanner = NodePath("ZoneBanner")
+ScreenText = NodePath("ScreenText")
 Minimap = NodePath("Minimap")
 MapWindow = NodePath("MapWindow")
 NpcListWindow = NodePath("NpcListWindow")
@@ -335,6 +337,9 @@ offset_left = 40.0
 offset_top = 140.0
 
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
+layout_mode = 1
+
+[node name="ScreenText" parent="." instance=ExtResource("30_screen_text")]
 layout_mode = 1
 
 [node name="DeathWindow" parent="." instance=ExtResource("12_death_window")]

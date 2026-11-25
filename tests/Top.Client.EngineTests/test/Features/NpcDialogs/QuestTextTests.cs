@@ -40,14 +40,16 @@ public class QuestTextTests
                                       + Bold(loaded, ThemeRegistry.TextMarkupMuted, "Maybe"));
     }
 
-    [TestCase]
-    public void A_new_line_starts_a_line_and_an_indent_shows_as_four_spaces()
+    [TestCase("<t>Kill them.<n><t>I will reward you.", "Kill them.\n\nI will reward you.")]
+    [TestCase("Kill them.<t>I will reward you.", "Kill them.\nI will reward you.")]
+    [TestCase("Kill them.<n>I will reward you.", "Kill them.\nI will reward you.")]
+    public void A_paragraph_mark_starts_a_new_line_but_not_at_the_start_of_the_text(string markup, string shown)
     {
         var text = AddText();
 
-        text.SetParts(MarkupParser.Parse("<t>Kill them.<n><t>I will reward you."));
+        text.SetParts(MarkupParser.Parse(markup));
 
-        AssertThat(text.GetParsedText()).IsEqual("    Kill them.\n    I will reward you.");
+        AssertThat(text.GetParsedText()).IsEqual(shown);
     }
 
     [TestCase]

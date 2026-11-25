@@ -51,6 +51,9 @@ public partial class NpcDialogWindow : WindowFrame
     public delegate void LinkClickedEventHandler(int partIndex);
 
     [Signal]
+    public delegate void ObjectiveLinkClickedEventHandler(int objectiveIndex, int partIndex);
+
+    [Signal]
     public delegate void RewardSelectedEventHandler(int index);
 
     [Signal]
@@ -98,6 +101,8 @@ public partial class NpcDialogWindow : WindowFrame
         CloseButton.Pressed += () => EmitSignal(SignalName.CloseRequested);
         QuestText.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
         QuestDetails.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
+        QuestDetails.ObjectiveLinkClicked += (objectiveIndex, partIndex) =>
+            EmitSignal(SignalName.ObjectiveLinkClicked, objectiveIndex, partIndex);
         QuestDetails.RewardSelected += index => EmitSignal(SignalName.RewardSelected, index);
         BackButton.Pressed += () => EmitSignal(SignalName.BackRequested);
         PrimaryButton.Pressed += () => EmitSignal(SignalName.QuestPageConfirmed);

@@ -17,6 +17,11 @@ public class ClientSettings
 
     private readonly HashSet<int> _filteredItemIds = [];
 
+    private readonly HashSet<string> _questAutoPinServers = [];
+
+    // TODO: Move the pinned quests from the client settings to the storage.
+    private readonly List<PinnedQuests> _pinnedQuests = [];
+
     private string? _savedLanguageId;
 
     public ClientSettings(string path)
@@ -33,6 +38,44 @@ public class ClientSettings
     public IReadOnlySet<MapLayer> MapLayers => _mapLayers;
 
     public IReadOnlySet<int> FilteredItemIds => _filteredItemIds;
+
+    public bool IsQuestAutoPinOn(string serverAddress)
+    {
+        return _questAutoPinServers.Contains(serverAddress);
+    }
+
+    public IReadOnlyList<int> FindPinnedQuestIds(string serverAddress, string characterName)
+    {
+        return _pinnedQuests.Find(pinned => pinned.ServerAddress == serverAddress
+                                            && pinned.CharacterName == characterName)?.QuestIds ?? [];
+    }
+
+    public void ChangeQuestAutoPin(string serverAddress, bool isOn)
+    {
+        if (isOn)
+        {
+            _questAutoPinServers.Add(serverAddress);
+        }
+        else
+        {
+            _questAutoPinServers.Remove(serverAddress);
+        }
+
+        Save();
+    }
+
+    public void ChangePinnedQuestIds(string serverAddress, string characterName, IReadOnlyList<int> questIds)
+    {
+        _pinnedQuests.RemoveAll(pinned => pinned.ServerAddress == serverAddress
+                                          && pinned.CharacterName == characterName);
+
+        if (questIds.Count > 0)
+        {
+            _pinnedQuests.Add(new PinnedQuests(serverAddress, characterName, [.. questIds]));
+        }
+
+        Save();
+    }
 
     public void ChangeTheme(string id)
     {
@@ -80,7 +123,8 @@ public class ClientSettings
     {
         try
         {
-            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds]));
+            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds],
+                [.. _questAutoPinServers], [.. _pinnedQuests]));
         }
         catch (IOException exception)
         {
@@ -119,6 +163,16 @@ public class ClientSettings
             {
                 _filteredItemIds.UnionWith(filteredItemIds);
             }
+
+            if (saved?.QuestAutoPinServers is { } questAutoPinServers)
+            {
+                _questAutoPinServers.UnionWith(questAutoPinServers);
+            }
+
+            if (saved?.PinnedQuests is { } pinnedQuests)
+            {
+                _pinnedQuests.AddRange(pinnedQuests);
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -127,5 +181,8 @@ public class ClientSettings
     }
 
     private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
-        IReadOnlyList<int>? FilteredItemIds);
+        IReadOnlyList<int>? FilteredItemIds, IReadOnlyList<string>? QuestAutoPinServers,
+        IReadOnlyList<PinnedQuests>? PinnedQuests);
+
+    private record PinnedQuests(string ServerAddress, string CharacterName, IReadOnlyList<int> QuestIds);
 }

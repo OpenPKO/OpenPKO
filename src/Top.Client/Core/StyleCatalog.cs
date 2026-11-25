@@ -44,6 +44,7 @@ public static class StyleCatalog
     public static readonly IReadOnlyList<StyleBuilder> Builders =
     [
         BaseControlStyle.Build,
+        CheckBoxStyle.Build,
         IconStyle.Build,
         ButtonStyle.Build,
         IconCaptionButtonStyle.Build,
@@ -122,6 +123,7 @@ public static class StyleCatalog
         LoadingScreenStyle.Build,
         ZoneLineStyle.Build,
         ZoneBannerStyle.Build,
+        ScreenTextStyle.Build,
         MinimapStyle.Build,
         MapWindowStyle.Build,
         NpcListWindowStyle.Build,

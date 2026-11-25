@@ -381,6 +381,64 @@ public class NpcDialogWindowTests
     }
 
     [TestCase]
+    public void The_trade_tax_and_fairy_experience_rewards_show_the_range_of_the_random_part()
+    {
+        var window = AddWindow();
+
+        window.ShowDialog(QuestPageDialog(NpcDialogQuestState.Ready,
+        [
+            new QuestReward(QuestRewardKind.TradeTax, 30, 20), new QuestReward(QuestRewardKind.FairyExperience, 1000, 501),
+            new QuestReward(QuestRewardKind.TradeTax, 3, 1), new QuestReward(QuestRewardKind.FairyExperience, 40, 0),
+            new QuestReward(QuestRewardKind.Fame, 5, 9)
+        ]));
+
+        var rows = RewardRows(window);
+        AssertThat(rows.Select(row => row.NameLabel.Text).ToArray()).IsEqual(new[]
+        {
+            "Trade tax", "Fairy experience", "Trade tax", "Fairy experience", "Fame"
+        });
+        AssertThat(rows.Select(row => row.AmountLabel.Text).ToArray())
+            .IsEqual(new[] { "30–49", "1,000–1,500", "3", "40", "5" });
+    }
+
+    [TestCase]
+    public void A_click_on_a_link_of_a_text_objective_reports_the_objective_and_the_part()
+    {
+        var window = AddWindow();
+        var clicked = new List<string>();
+        var dialog = DialogWithQuests();
+        dialog.SelectQuest(0);
+        dialog.SetQuestPage(new QuestPageShownEvent(42, NpcDialogQuestState.InProgress, "Leaves Collection",
+            new QuestDetails([
+                new QuestObjective(QuestObjectiveKind.Item, ShriveledLeaf, 10, 3, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Text, 0, 0, 0, "Talk <bMomo> at <j(1209, 3196)>.")
+            ], QuestRewardMode.All, [], "Anne: Bring me 10 leaves.")));
+        window.ObjectiveLinkClicked += (objectiveIndex, partIndex) => clicked.Add($"{objectiveIndex}:{partIndex}");
+        window.ShowDialog(dialog);
+
+        var objectiveText = window.QuestDetails.Objectives.GetChild<QuestText>(1);
+        objectiveText.EmitSignal(RichTextLabel.SignalName.MetaClicked, "3");
+
+        AssertThat(objectiveText.GetParsedText()).IsEqual("Talk Momo at (1209, 3196).");
+        AssertThat(clicked).ContainsExactly("1:3");
+    }
+
+    [TestCase]
+    public void A_quest_page_with_no_objectives_hides_the_objective_section()
+    {
+        var window = AddWindow();
+        var dialog = DialogWithQuests();
+        dialog.SelectQuest(0);
+        dialog.SetQuestPage(new QuestPageShownEvent(42, NpcDialogQuestState.Ready, "Leaves Collection",
+            new QuestDetails([], QuestRewardMode.All, [], "Anne: Thank you.")));
+
+        window.ShowDialog(dialog);
+
+        AssertThat(window.QuestDetails.ObjectiveSection.Visible).IsFalse();
+        AssertThat(window.QuestDetails.Objectives.GetChildCount()).IsEqual(0);
+    }
+
+    [TestCase]
     public void A_click_on_a_reward_reports_its_index_and_the_buttons_report_back_and_confirm()
     {
         var window = AddWindow();
@@ -431,7 +489,7 @@ public class NpcDialogWindowTests
         return dialog;
     }
 
-    private static NpcDialog QuestPageDialog(NpcDialogQuestState state)
+    private static NpcDialog QuestPageDialog(NpcDialogQuestState state, QuestReward[]? rewards = null)
     {
         var dialog = DialogWithQuests();
 
@@ -439,6 +497,7 @@ public class NpcDialogWindowTests
         dialog.SetQuestPage(new QuestPageShownEvent(42, state, "Leaves Collection", new QuestDetails(
             [new QuestObjective(QuestObjectiveKind.Item, ShriveledLeaf, 10, 3, string.Empty)],
             QuestRewardMode.SelectOne,
+            rewards ??
             [new QuestReward(QuestRewardKind.Item, ElixirOfValor, 2), new QuestReward(QuestRewardKind.Money, 1500, 0)],
             "Anne: Bring me 10 leaves.")));
 

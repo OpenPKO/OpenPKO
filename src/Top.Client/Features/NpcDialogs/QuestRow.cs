@@ -8,6 +8,8 @@ public partial class QuestRow : NpcDialogRow
 {
     [Export] public Panel Mark { get; set; } = null!;
 
+    [Export] public Label PinMark { get; set; } = null!;
+
     [Export] public Label TitleLabel { get; set; } = null!;
 
     [Export] public Label StatusLabel { get; set; } = null!;
@@ -22,9 +24,10 @@ public partial class QuestRow : NpcDialogRow
         };
 
         SetRow(quest.Title, variations, isEnabled);
+        PinMark.Visible = false;
     }
 
-    public void SetLoggedQuest(string title, QuestLogState state, bool isSelected)
+    public void SetLoggedQuest(string title, QuestLogState state, bool isSelected, bool isPinned)
     {
         var variations = state switch
         {
@@ -35,6 +38,7 @@ public partial class QuestRow : NpcDialogRow
 
         SetRow(title, variations, isEnabled: true);
         IsFocused = isSelected;
+        PinMark.Visible = isPinned;
     }
 
     private void SetRow(string title, StateVariations variations, bool isEnabled)

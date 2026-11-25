@@ -40,11 +40,11 @@ Access, in table order:
 | `&clearrecord <mission id>` | clear the history record of the mission |
 | `&setflag <mission id>,<flag>` | set the mission flag |
 | `&clearflag <mission id>,<flag>` | clear the mission flag |
-| `&addmission <mission id>,<script id>` | give the mission to the sender |
+| `&addmission <mission id>,<script id>` | give the mission to the sender, with no triggers, so kills and items do not count. It does not check the limit of 10 quests. A log with more than 10 quests damages the saved quest data of the character: after a new login the server sends entries with quest id 0, and `&delmission` then drops the connection. Do not give a character more than 10 quests |
 | `&clearmission <mission id>` | cancel the mission |
-| `&delmission <mission id>` | delete the mission |
+| `&delmission <mission id>` | delete the mission from the log with no cancel script (`MisClearRole`) |
 | `&missdk` | read the Lua SDK again |
-| `&misclear` | clear all mission flags and triggers of the sender |
+| `&misclear` | clear all mission flags, triggers and history records of the sender, and cancel each quest through its cancel script (`CCharMission::MisClear`). A quest whose script refuses the cancel stays in the log |
 | `&isblock` | tell if the sender stands in a blocked cell |
 | `&pet <character id>` | summon a pet. The server does not read the argument and always uses id 0 (defect) |
 | `&summon <character id>[,<life time>][,<AI type>]` | summon one monster near the sender |

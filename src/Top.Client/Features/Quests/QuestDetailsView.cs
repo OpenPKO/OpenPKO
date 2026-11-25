@@ -32,6 +32,9 @@ public partial class QuestDetailsView : VBoxContainer
     public delegate void LinkClickedEventHandler(int partIndex);
 
     [Signal]
+    public delegate void ObjectiveLinkClickedEventHandler(int objectiveIndex, int partIndex);
+
+    [Signal]
     public delegate void RewardSelectedEventHandler(int index);
 
     [Export] public Label StateLabel { get; set; } = null!;
@@ -39,6 +42,8 @@ public partial class QuestDetailsView : VBoxContainer
     [Export] public Label TitleLabel { get; set; } = null!;
 
     [Export] public QuestText QuestText { get; set; } = null!;
+
+    [Export] public Control ObjectiveSection { get; set; } = null!;
 
     [Export] public ObjectiveList Objectives { get; set; } = null!;
 
@@ -55,6 +60,8 @@ public partial class QuestDetailsView : VBoxContainer
     public override void _Ready()
     {
         QuestText.LinkClicked += partIndex => EmitSignal(SignalName.LinkClicked, partIndex);
+        Objectives.LinkClicked += (objectiveIndex, partIndex) =>
+            EmitSignal(SignalName.ObjectiveLinkClicked, objectiveIndex, partIndex);
         VisibilityChanged += () => Tooltip.Hide();
     }
 
@@ -91,13 +98,16 @@ public partial class QuestDetailsView : VBoxContainer
         Objectives.Flash(index);
     }
 
+    public void StopFlashes()
+    {
+        Objectives.StopFlashes();
+    }
+
     private void SetObjectives(QuestDetailsContent content)
     {
-        var lines = content.Details.Objectives.Count > 0
-            ? ObjectiveLine.Map(content.Details.Objectives, _itemTable, _characterTable)
-            : [new ObjectiveLine(null, _localizer.Text("quest.objectives.none"), 0, 0)];
-
-        Objectives.SetObjectives(lines, content.IsProgressHidden);
+        ObjectiveSection.Visible = content.Details.Objectives.Count > 0;
+        Objectives.SetObjectives(ObjectiveLine.Map(content.Details.Objectives, _itemTable, _characterTable),
+            content.IsProgressHidden);
     }
 
     private void SetRewards(QuestDetailsContent content)
@@ -160,15 +170,31 @@ public partial class QuestDetailsView : VBoxContainer
             case QuestRewardKind.Money:
                 row.SetAmount(null, FormatAmount(reward.Value));
                 break;
+            case QuestRewardKind.Fame:
+                row.SetAmount(_localizer.Text("quest.reward.fame"), FormatAmount(reward.Value));
+                break;
+            case QuestRewardKind.TradeTax:
+                row.SetAmount(_localizer.Text("quest.reward.trade-tax"), FormatRandomAmount(reward.Value, reward.Count));
+                break;
             default:
-                row.SetAmount(_localizer.Text(reward.Kind switch
-                {
-                    QuestRewardKind.Fame => "quest.reward.fame",
-                    QuestRewardKind.TradeTax => "quest.reward.trade-tax",
-                    _ => "quest.reward.fairy-experience"
-                }), FormatAmount(reward.Value));
+                row.SetAmount(_localizer.Text("quest.reward.fairy-experience"),
+                    FormatRandomAmount(reward.Value, reward.Count));
                 break;
         }
+    }
+
+    private string FormatRandomAmount(int baseAmount, int randomRange)
+    {
+        if (randomRange <= 1)
+        {
+            return FormatAmount(baseAmount);
+        }
+
+        return _localizer.Text("quest.reward.range", new Dictionary<string, object>
+        {
+            ["minimum"] = FormatAmount(baseAmount),
+            ["maximum"] = FormatAmount(baseAmount + randomRange - 1)
+        });
     }
 
     private void SetTooltip(RewardRow row, QuestReward reward)

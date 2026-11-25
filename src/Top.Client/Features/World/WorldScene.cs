@@ -229,6 +229,12 @@ public partial class WorldScene : Node
 
     private LinkPlaceLookup _linkPlaces = null!;
 
+    private QuestProgressAnnouncer _questProgressAnnouncer = null!;
+
+    private QuestPins _questPins = null!;
+
+    private string _serverAddress = string.Empty;
+
     private string? _entryFailureText;
 
     private TipTable _tipTable = null!;
@@ -301,6 +307,9 @@ public partial class WorldScene : Node
         _localizer = localizer;
         _settings = settings;
         _random = random;
+        _serverAddress = session.CurrentServer?.Address ?? string.Empty;
+        _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
+            settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
         _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
 
@@ -421,13 +430,20 @@ public partial class WorldScene : Node
         Hud.NpcDialogFocusedRowSelectRequested += () => RunNpcDialogStep(_npcDialog.SelectFocusedRow());
         Hud.NpcDialogLinkClicked += partIndex =>
             RunNpcDialogStep(_npcDialog.FollowLink(partIndex, Map.Entry.DisplayName, FindAreaIdAt, _linkPlaces));
+        Hud.NpcDialogObjectiveLinkClicked += (objectiveIndex, partIndex) =>
+            RunNpcDialogStep(_npcDialog.FollowObjectiveLink(objectiveIndex, partIndex, Map.Entry.DisplayName,
+                FindAreaIdAt, _linkPlaces));
         Hud.NpcDialogQuestSelected += index => RunNpcDialogStep(_npcDialog.SelectQuest(index));
         Hud.NpcDialogRewardSelected += SelectQuestReward;
         Hud.NpcDialogBackRequested += BackFromQuestPage;
         Hud.NpcDialogQuestPageConfirmed += () => RunNpcDialogStep(_npcDialog.ConfirmQuestPage());
         Hud.QuestSelected += SelectQuest;
         Hud.QuestAbandonConfirmed += questId => _connection.Send(new AbandonQuestCommand(questId));
-        Hud.QuestLinkClicked += FollowQuestLink;
+        Hud.QuestPinToggled += ToggleQuestPin;
+        Hud.QuestAutoPinToggled += ChangeQuestAutoPin;
+        Hud.QuestLinkClicked += partIndex => FollowQuestLink(_questLog.FollowLink(partIndex));
+        Hud.QuestObjectiveLinkClicked += (questId, objectiveIndex, partIndex) =>
+            FollowQuestLink(_questLog.FollowObjectiveLink(questId, objectiveIndex, partIndex));
         Hud.TownRespawnRequested += ReturnToTown;
         Hud.ReviveOfferAnswered += AnswerReviveOffer;
         Hud.DockShipSelected += SelectDockShip;
@@ -778,6 +794,7 @@ public partial class WorldScene : Node
 
         _stateListQueue.Clear();
         _areaStateLook.StopAll();
+        _questProgressAnnouncer.Clear();
         _characterRegistry.RemoveAll();
         _sceneEventRegistry.RemoveAll();
         GroundItemCollector.Cancel();
@@ -816,6 +833,7 @@ public partial class WorldScene : Node
         _spawnAreaTable = await tableReader.ReadSpawnAreas(cancellationToken);
         _monsterListTable = await tableReader.ReadMonsterList(cancellationToken);
         _linkPlaces = new LinkPlaceLookup(await tableReader.ReadMaps(cancellationToken), _npcTable, _areaTable);
+        _questProgressAnnouncer = new QuestProgressAnnouncer(_itemTable, _characterTable);
 
         var jobTable = await tableReader.ReadJobs(cancellationToken);
         var itemTooltipMapper = new ItemTooltipMapper(await tableReader.ReadItemTypes(cancellationToken),
@@ -1124,6 +1142,8 @@ public partial class WorldScene : Node
         {
             Hud.ClosePlayerMenu();
         }
+
+        ReleaseQuestProgress(worldId);
 
         if (disappeared.SeeType == SeeType.Switch)
         {
@@ -1790,6 +1810,7 @@ public partial class WorldScene : Node
     private void KillCharacter(Character character, string cause, Character? attacker = null)
     {
         character.Die();
+        ReleaseQuestProgress(character.State.WorldId);
 
         if (attacker != null && character != _predictedMotion?.Character
                              && _random.NextFloat(1f) < character.Entry.DeathKnockbackChance)
@@ -1997,6 +2018,11 @@ public partial class WorldScene : Node
         if (_inventory.ChangeBag(changed) is { } nextSortMove)
         {
             _connection.Send(nextSortMove);
+        }
+
+        foreach (var command in _questLog.SyncItemObjectives(_inventory.CountInBag))
+        {
+            _connection.Send(command);
         }
 
         _hotbar.FollowBag(changed.Sync.Type);
@@ -2614,13 +2640,49 @@ public partial class WorldScene : Node
             _connection.Send(command);
         }
 
+        if (_questPins.UnpinMissingQuests(_questLog.Quests))
+        {
+            SaveQuestPins();
+        }
+
         RefreshQuestLog();
     }
 
     private void AddQuest(QuestLogAddedEvent added)
     {
+        var isNew = _questLog.Find(added.QuestId) == null;
+
         _connection.Send(_questLog.Add(added));
+
+        if (isNew && _questPins.PinAcceptedQuest(added.QuestId))
+        {
+            SaveQuestPins();
+        }
+
         RefreshQuestLog();
+    }
+
+    private void ToggleQuestPin(int questId)
+    {
+        var isChanged = _questPins.IsPinned(questId) ? _questPins.Unpin(questId) : _questPins.Pin(questId);
+
+        if (isChanged)
+        {
+            SaveQuestPins();
+            RefreshQuestLog();
+        }
+    }
+
+    private void ChangeQuestAutoPin(bool isOn)
+    {
+        _questPins.ChangeAutoPin(isOn);
+        _settings.ChangeQuestAutoPin(_serverAddress, isOn);
+        RefreshQuestLog();
+    }
+
+    private void SaveQuestPins()
+    {
+        _settings.ChangePinnedQuestIds(_serverAddress, _payload.EnteredMap.Character.Name, _questPins.PinnedQuestIds);
     }
 
     private void ChangeQuestMark(NpcQuestMarkChangedEvent changed)
@@ -2644,6 +2706,12 @@ public partial class WorldScene : Node
     private void RemoveQuest(QuestLogRemovedEvent removed)
     {
         _questLog.Remove(removed);
+
+        if (_questPins.UnpinRemovedQuest(removed.QuestId, _questLog.Quests))
+        {
+            SaveQuestPins();
+        }
+
         RefreshQuestLog();
     }
 
@@ -2659,13 +2727,29 @@ public partial class WorldScene : Node
     {
         var changes = _questLog.ApplyProgress(changed);
 
-        if (changes.Count == 0 || !IsStandingInWorld())
+        if (!IsStandingInWorld())
         {
             return;
         }
 
-        RefreshQuestLog();
-        Hud.FlashQuestProgress(changes);
+        if (_questProgressAnnouncer.Receive(changed, PlayerAttack.Target?.State) is { } text)
+        {
+            Hud.ShowScreenText(_localizer.Text(text));
+        }
+
+        if (changes.Count > 0)
+        {
+            RefreshQuestLog();
+            Hud.FlashQuestProgress(changes);
+        }
+    }
+
+    private void ReleaseQuestProgress(uint worldId)
+    {
+        foreach (var text in _questProgressAnnouncer.Release(worldId))
+        {
+            Hud.ShowScreenText(_localizer.Text(text));
+        }
     }
 
     private void SelectQuest(int questId)
@@ -2681,7 +2765,7 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld())
         {
-            Hud.SetQuestLog(_questLog);
+            Hud.SetQuestLog(_questLog, _questPins);
             Hud.SetQuestPoints(_linkPlaces.ListQuestPoints(_questLog.Quests, Map.Entry.DisplayName, FindAreaIdAt)
                 .Select(ToMapPoint)
                 .ToList());
@@ -2960,9 +3044,9 @@ public partial class WorldScene : Node
         }
     }
 
-    private void FollowQuestLink(int partIndex)
+    private void FollowQuestLink(MarkupPart? link)
     {
-        if (!IsStandingInWorld() || _questLog.FollowLink(partIndex) is not { Point: { } point } link)
+        if (!IsStandingInWorld() || link is not { Point: { } point })
         {
             return;
         }

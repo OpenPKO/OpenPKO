@@ -30,6 +30,8 @@ public static class QuestRowStyle
 
     public static readonly StringName FailedMark = "FailedQuestRowMark";
 
+    public static readonly StringName PinMark = "QuestRowPinMark";
+
     private const int TitleFontSize = 16;
 
     private const int StatusFontSize = 12;
@@ -37,6 +39,8 @@ public static class QuestRowStyle
     private const int StatusGlyphSpacing = 2;
 
     private const int MarkBorderWidth = 2;
+
+    private const int PinMarkFontSize = 16;
 
     private const int HorizontalContentMargin = 10;
 
@@ -79,6 +83,8 @@ public static class QuestRowStyle
         BuildMark(theme, NewMark, CreateOutlineMark(accent));
         BuildMark(theme, InProgressMark, CreateOutlineMark(context.Get(ThemeRegistry.TextPlaceholder)));
         BuildMark(theme, FailedMark, CreateOutlineMark(context.Get(ThemeRegistry.StatusError)));
+
+        LabelStyleFactory.Add(theme, PinMark, context.Get(ThemeRegistry.TextTertiary), IconStyle.Font, PinMarkFontSize);
     }
 
     private static void BuildStatus(Theme theme, StringName status, Color color)

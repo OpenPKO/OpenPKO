@@ -253,6 +253,41 @@ public class QuestLogTests
     }
 
     [Test]
+    public void A_bag_with_fewer_items_than_the_count_asks_for_the_details_of_the_quests_that_need_them()
+    {
+        _log.List(Listed(Entry(LeavesId), Entry(RecipeId)));
+        _log.SetDetails(LeavesDetails(7));
+        _log.SetDetails(new QuestDetailsShownEvent(RecipeId, "Decoction Recipe",
+            Details(new QuestObjective(QuestObjectiveKind.Item, Mushroom, 5, 2, string.Empty))));
+
+        var commands = _log.SyncItemObjectives(itemId => itemId == ShriveledLeaf ? 4 : 2);
+
+        Assert.That(commands.Select(command => command.QuestId), Is.EqualTo(new[] { LeavesId }));
+    }
+
+    [Test]
+    public void A_bag_with_more_items_than_the_needed_count_asks_for_nothing()
+    {
+        _log.List(Listed(Entry(LeavesId)));
+        _log.SetDetails(LeavesDetails(10));
+
+        Assert.That(_log.SyncItemObjectives(_ => 25), Is.Empty);
+        Assert.That(_log.SyncItemObjectives(_ => 10), Is.Empty);
+        Assert.That(_log.SyncItemObjectives(_ => 9).Select(command => command.QuestId),
+            Is.EqualTo(new[] { LeavesId }));
+    }
+
+    [Test]
+    public void A_bag_check_skips_kill_objectives_and_quests_with_no_details()
+    {
+        _log.List(Listed(Entry(LeavesId), Entry(RecipeId)));
+        _log.SetDetails(new QuestDetailsShownEvent(LeavesId, "Leaves Collection",
+            Details(new QuestObjective(QuestObjectiveKind.Kill, GreedyShroom, 5, 3, string.Empty))));
+
+        Assert.That(_log.SyncItemObjectives(_ => 0), Is.Empty);
+    }
+
+    [Test]
     public void A_quest_log_link_gives_the_same_walk_target_as_the_same_npc_dialog_link()
     {
         var dialog = new NpcDialog();
@@ -275,6 +310,21 @@ public class QuestLogTests
 
         Assert.That(questLog.FollowLink(1)?.Point, Is.EqualTo(new Vector2(1350f, 550f)));
         Assert.That(Places.IsOnMap(questLog.FollowLink(1)!, Ascaron, FindAreaIdAt), Is.False);
+    }
+
+    [Test]
+    public void A_quest_log_link_of_a_text_objective_gives_its_place()
+    {
+        _log.List(Listed(Entry(LeavesId), Entry(RecipeId)));
+        _log.SetDetails(new QuestDetailsShownEvent(RecipeId, "Decoction Recipe", Details(
+            new QuestObjective(QuestObjectiveKind.Item, ShriveledLeaf, 5, 0, string.Empty),
+            new QuestObjective(QuestObjectiveKind.Text, 0, 0, 0, "Look for Merrix at (1118, 3611)"))));
+
+        Assert.That(_log.FollowObjectiveLink(RecipeId, 1, 1)?.Point, Is.EqualTo(new Vector2(1118f, 3611f)));
+        Assert.That(_log.FollowObjectiveLink(RecipeId, 1, 0), Is.Null);
+        Assert.That(_log.FollowObjectiveLink(RecipeId, 0, 0), Is.Null);
+        Assert.That(_log.FollowObjectiveLink(RecipeId, 2, 0), Is.Null);
+        Assert.That(_log.FollowObjectiveLink(LeavesId, 1, 1), Is.Null);
     }
 
     [Test]

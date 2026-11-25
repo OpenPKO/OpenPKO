@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Top.Client.Features.NpcDialogs;
@@ -106,8 +107,20 @@ public class QuestLog
             return null;
         }
 
-        var parts = NpcDialog.ParseServerText(details.Text);
+        return FindLink(NpcDialog.ParseServerText(details.Text), partIndex);
+    }
 
+    public MarkupPart? FollowObjectiveLink(int questId, int objectiveIndex, int partIndex)
+    {
+        var objectives = Find(questId)?.Details?.Objectives ?? [];
+
+        return objectiveIndex >= 0 && objectiveIndex < objectives.Count
+            ? FindLink(MarkupParser.Parse(objectives[objectiveIndex].Text), partIndex)
+            : null;
+    }
+
+    private static MarkupPart? FindLink(IReadOnlyList<MarkupPart> parts, int partIndex)
+    {
         return partIndex >= 0 && partIndex < parts.Count && LinkPlaceLookup.IsPlaceLink(parts[partIndex])
             ? parts[partIndex]
             : null;
@@ -141,6 +154,15 @@ public class QuestLog
         }
 
         return changes;
+    }
+
+    public IReadOnlyList<SyncQuestDetailsCommand> SyncItemObjectives(Func<int, int> countInBag)
+    {
+        return _quests
+            .Where(quest => quest.Details?.Objectives.Any(objective => objective.Kind == QuestObjectiveKind.Item
+                && Math.Min(countInBag(objective.TargetId), objective.Count) < objective.CurrentCount) == true)
+            .Select(quest => new SyncQuestDetailsCommand(quest.QuestId))
+            .ToList();
     }
 
     private void KeepSelection()

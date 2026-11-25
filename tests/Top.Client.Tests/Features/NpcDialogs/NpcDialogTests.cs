@@ -775,6 +775,35 @@ public class NpcDialogTests
     }
 
     [Test]
+    public void A_click_on_a_link_of_a_text_objective_on_a_quest_page_gives_a_walk_target_at_its_point()
+    {
+        ShowAnneWithQuests();
+        _dialog.SelectQuest(0);
+        _dialog.SetQuestPage(new QuestPageShownEvent(AnneId, NpcDialogQuestState.InProgress, "Leaves",
+            new QuestDetails([
+                new QuestObjective(QuestObjectiveKind.Item, 4405, 10, 3, string.Empty),
+                new QuestObjective(QuestObjectiveKind.Text, 0, 0, 0, "Talk <bMomo> at <j(1209, 3196)>."),
+                new QuestObjective(QuestObjectiveKind.Text, 0, 0, 0, "Go to <jMagical Ocean(1350, 550)>.")
+            ], QuestRewardMode.All, [], "Anne: Thanks.")));
+
+        Assert.That(_dialog.FollowObjectiveLink(1, 3, Ascaron, FindAreaIdAt, Places).WalkTarget,
+            Is.EqualTo(new Vector2(1209f, 3196f)));
+        Assert.That(_dialog.FollowObjectiveLink(2, 1, Ascaron, FindAreaIdAt, Places),
+            Is.EqualTo(new NpcDialogStep(IsTargetOnOtherMap: true)));
+        Assert.That(_dialog.FollowObjectiveLink(1, 1, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+        Assert.That(_dialog.FollowObjectiveLink(0, 0, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+        Assert.That(_dialog.FollowObjectiveLink(3, 0, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+    }
+
+    [Test]
+    public void A_click_on_an_objective_link_with_no_quest_page_does_nothing()
+    {
+        _dialog.SetPage(Page(AnneId, 0, "Anne: Go to <j(2223, 2785)>."), "Nurse - Anne");
+
+        Assert.That(_dialog.FollowObjectiveLink(0, 0, Ascaron, FindAreaIdAt, Places), Is.EqualTo(NpcDialogStep.None));
+    }
+
+    [Test]
     public void A_click_on_a_part_that_is_not_a_link_does_nothing()
     {
         _dialog.SetPage(Page(AnneId, 0, "Anne: See <bSenna> at <j(2223, 2785)>."), "Nurse - Anne");

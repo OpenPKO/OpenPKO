@@ -186,6 +186,7 @@
 	"map.water": "#184074",
 	"minimap.halo": "#7fb8e6",
 	"modal.shadow": "alpha({shadow}, 0.25)",
+	"objective-list.background.flash": "alpha({objective-list.text.flash}, 0.45)",
 	"objective-list.text.flash": "{card.text.completed}",
 	"overlay.accent": "#ffd35c",
 	"overlay.danger": "#ff9d8f",

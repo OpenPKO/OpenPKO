@@ -7,12 +7,13 @@
 [ext_resource type="PackedScene" path="res://Features/Quests/RewardRow.tscn" id="5_reward_row"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="6_item_tooltip_group"]
 
-[node name="QuestDetailsView" type="VBoxContainer" node_paths=PackedStringArray("StateLabel", "TitleLabel", "QuestText", "Objectives", "RewardSection", "RewardHeader", "Rewards", "Tooltip")]
+[node name="QuestDetailsView" type="VBoxContainer" node_paths=PackedStringArray("StateLabel", "TitleLabel", "QuestText", "ObjectiveSection", "Objectives", "RewardSection", "RewardHeader", "Rewards", "Tooltip")]
 theme_override_constants/separation = 4
 script = ExtResource("1_view")
 StateLabel = NodePath("Heading/State")
 TitleLabel = NodePath("Heading/Title")
 QuestText = NodePath("Heading/Text")
+ObjectiveSection = NodePath("ObjectiveSection")
 Objectives = NodePath("ObjectiveSection/Objectives")
 RewardSection = NodePath("RewardSection")
 RewardHeader = NodePath("RewardSection/Header")
@@ -25,6 +26,7 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="State" parent="Heading" instance=ExtResource("2_section_header")]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Heading"]

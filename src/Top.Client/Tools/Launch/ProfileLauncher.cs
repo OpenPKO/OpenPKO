@@ -5,6 +5,7 @@ using System.Threading;
 using Top.Client.Core;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
+using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Commands;
@@ -92,6 +93,10 @@ public class ProfileLauncher(IServerConnection connection, Session session, Serv
 
         connection.PauseDrain();
 
+        session.CurrentServer = new ServerEntry
+        {
+            Name = $"{profile.Host}:{profile.Port}", Host = profile.Host, Port = profile.Port
+        };
         session.CurrentAccountName = profile.Account;
         session.CurrentLogin = loginReply;
 
