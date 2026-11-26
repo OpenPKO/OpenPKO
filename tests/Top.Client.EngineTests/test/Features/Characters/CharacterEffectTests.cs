@@ -180,13 +180,13 @@ public class CharacterEffectTests
     {
         var tower = await AddShown(CharacterLifeState.Idle, GuardTowerTypeId);
 
-        tower.ChangeAttributes(new ChangedAttributes { Health = 10 });
+        tower.ChangeAttributes(new ChangedAttributes { Hp = 10 });
 
         await WaitFor(() => InstanceCount() > 0);
 
         AssertThat(InstanceCount()).IsGreater(0);
 
-        tower.ChangeAttributes(new ChangedAttributes { Health = 100 });
+        tower.ChangeAttributes(new ChangedAttributes { Hp = 100 });
 
         await WaitFor(() => InstanceCount() == 0);
 
@@ -198,7 +198,7 @@ public class CharacterEffectTests
     {
         var registry = await CreateRegistry();
 
-        registry.Add(CreateState(CharacterLifeState.Idle, GuardTowerTypeId, health: 10), CreatePlayerState());
+        registry.Add(CreateState(CharacterLifeState.Idle, GuardTowerTypeId, hp: 10), CreatePlayerState());
 
         await WaitFor(() => InstanceCount() > 0);
 
@@ -561,10 +561,10 @@ public class CharacterEffectTests
     }
 
     private static CharacterState CreateState(CharacterLifeState lifeState, int typeId = NaiadTypeId, uint worldId = 1,
-        int health = 100, CharacterLook? look = null, ShipLook? shipLook = null)
+        int hp = 100, CharacterLook? look = null, ShipLook? shipLook = null)
     {
         return new CharacterState(worldId, CharacterControlType.Monster, typeId, "Monster", default, 0, lifeState, 0,
-            0, string.Empty, string.Empty, 0, 1, health, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, shipLook, worldId,
+            0, string.Empty, string.Empty, 0, 1, hp, 100, 100, 100, 0, 0, 0, 0, 0, 4.8f, look, shipLook, worldId,
             "Monster");
     }
 

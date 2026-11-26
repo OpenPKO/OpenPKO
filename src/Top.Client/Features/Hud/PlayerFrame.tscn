@@ -3,14 +3,14 @@
 [ext_resource type="Script" path="res://Features/Hud/PlayerFrame.cs" id="1_frame"]
 [ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
-[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HpBar.cs" id="4_hp_bar"]
 [ext_resource type="Script" path="res://Features/Hud/LevelHexagon.cs" id="5_hexagon"]
 [ext_resource type="Script" path="res://Features/Hud/BaselineRow.cs" id="6_baseline_row"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Portrait/CharacterPortrait.tscn" id="7_portrait"]
 [ext_resource type="Script" path="res://Features/Hud/PortraitRing.cs" id="8_ring"]
 [ext_resource type="Script" path="res://Features/Hud/HudNameLabel.cs" id="9_name_label"]
 
-[node name="PlayerFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "LevelLabel", "NameLabel", "JobLabel", "HealthNumbers", "HealthLabel", "MaxHealthLabel", "DeadLabel", "HealthBar", "ManaBar", "ExperienceLine", "ExperienceLabel")]
+[node name="PlayerFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "LevelLabel", "NameLabel", "JobLabel", "HpNumbers", "HpLabel", "MaxHpLabel", "DeadLabel", "HpBar", "SpBar", "ExperienceLine", "ExperienceLabel")]
 custom_minimum_size = Vector2(446, 96)
 layout_mode = 3
 anchors_preset = 0
@@ -22,12 +22,12 @@ Portrait = NodePath("Portrait/Character")
 LevelLabel = NodePath("Portrait/LevelHexagon/Level")
 NameLabel = NodePath("Column/NameMargin/NameLine/Name")
 JobLabel = NodePath("Column/NameMargin/NameLine/Job")
-HealthNumbers = NodePath("Column/NameMargin/NameLine/HealthNumbers")
-HealthLabel = NodePath("Column/NameMargin/NameLine/HealthNumbers/Health")
-MaxHealthLabel = NodePath("Column/NameMargin/NameLine/HealthNumbers/MaxHealth")
+HpNumbers = NodePath("Column/NameMargin/NameLine/HpNumbers")
+HpLabel = NodePath("Column/NameMargin/NameLine/HpNumbers/Hp")
+MaxHpLabel = NodePath("Column/NameMargin/NameLine/HpNumbers/MaxHp")
 DeadLabel = NodePath("Column/NameMargin/NameLine/Dead")
-HealthBar = NodePath("Column/HealthBar")
-ManaBar = NodePath("Column/ManaBar")
+HpBar = NodePath("Column/HpBar")
+SpBar = NodePath("Column/SpBar")
 ExperienceLine = NodePath("ExperienceRow/Line")
 ExperienceLabel = NodePath("ExperienceRow/Percent")
 
@@ -156,20 +156,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="HealthNumbers" type="Container" parent="Column/NameMargin/NameLine"]
+[node name="HpNumbers" type="Container" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 script = ExtResource("6_baseline_row")
 
-[node name="Health" type="Label" parent="Column/NameMargin/NameLine/HealthNumbers"]
+[node name="Hp" type="Label" parent="Column/NameMargin/NameLine/HpNumbers"]
 layout_mode = 2
-theme_type_variation = &"HudPlayerHealth"
+theme_type_variation = &"HudPlayerHp"
 text = "0"
 
-[node name="MaxHealth" type="Label" parent="Column/NameMargin/NameLine/HealthNumbers"]
+[node name="MaxHp" type="Label" parent="Column/NameMargin/NameLine/HpNumbers"]
 layout_mode = 2
-theme_type_variation = &"HudPlayerMaxHealth"
+theme_type_variation = &"HudPlayerMaxHp"
 text = " / 0"
 
 [node name="Dead" type="Label" parent="Column/NameMargin/NameLine"]
@@ -180,16 +180,16 @@ text = "Dead"
 uppercase = true
 metadata/text_key = "hud.dead"
 
-[node name="HealthBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
+[node name="HpBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"HudHealthBar"
-script = ExtResource("4_health_bar")
+theme_type_variation = &"HudHpBar"
+script = ExtResource("4_hp_bar")
 Tip = NodePath("Tip")
 AmountLabel = NodePath("Tip/Line/Value")
 
-[node name="Tip" type="PanelContainer" parent="Column/HealthBar"]
+[node name="Tip" type="PanelContainer" parent="Column/HpBar"]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -202,32 +202,32 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HudTip"
 
-[node name="Line" type="HBoxContainer" parent="Column/HealthBar/Tip"]
+[node name="Line" type="HBoxContainer" parent="Column/HpBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="Label" parent="Column/HealthBar/Tip/Line"]
+[node name="Key" type="Label" parent="Column/HpBar/Tip/Line"]
 layout_mode = 2
 theme_type_variation = &"HudTipKey"
 text = "HP"
-metadata/text_key = "hud.health"
+metadata/text_key = "hud.hp"
 
-[node name="Value" type="Label" parent="Column/HealthBar/Tip/Line"]
+[node name="Value" type="Label" parent="Column/HpBar/Tip/Line"]
 layout_mode = 2
 theme_type_variation = &"HudTipText"
 text = "0 / 0"
 
-[node name="ManaBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
+[node name="SpBar" type="Control" parent="Column" node_paths=PackedStringArray("Tip", "AmountLabel")]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"HudManaBar"
+theme_type_variation = &"HudSpBar"
 script = ExtResource("3_bar")
 Tip = NodePath("Tip")
 AmountLabel = NodePath("Tip/Line/Value")
 
-[node name="Tip" type="PanelContainer" parent="Column/ManaBar"]
+[node name="Tip" type="PanelContainer" parent="Column/SpBar"]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -240,18 +240,18 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HudTip"
 
-[node name="Line" type="HBoxContainer" parent="Column/ManaBar/Tip"]
+[node name="Line" type="HBoxContainer" parent="Column/SpBar/Tip"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="Label" parent="Column/ManaBar/Tip/Line"]
+[node name="Key" type="Label" parent="Column/SpBar/Tip/Line"]
 layout_mode = 2
 theme_type_variation = &"HudTipKey"
 text = "SP"
-metadata/text_key = "hud.mana"
+metadata/text_key = "hud.sp"
 
-[node name="Value" type="Label" parent="Column/ManaBar/Tip/Line"]
+[node name="Value" type="Label" parent="Column/SpBar/Tip/Line"]
 layout_mode = 2
 theme_type_variation = &"HudTipText"
 text = "0 / 0"

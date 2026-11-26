@@ -26,7 +26,7 @@ public partial class BossPanel : VBoxContainer
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
-    [Export] public HealthBar Bar { get; set; } = null!;
+    [Export] public HpBar Bar { get; set; } = null!;
 
     public void Setup(Localizer localizer)
     {
@@ -99,11 +99,11 @@ public partial class BossPanel : VBoxContainer
         }
 
         var state = boss.State;
-        var maxHealth = Mathf.Max(state.MaxHealth, 0);
+        var maxHp = Mathf.Max(state.MaxHp, 0);
 
         NameLabel.Text = state.Name;
         _localizer.Refresh(LevelLabel);
-        Bar.UpdateAmount(Mathf.Clamp(state.Health, 0, maxHealth), maxHealth);
+        Bar.UpdateAmount(Mathf.Clamp(state.Hp, 0, maxHp), maxHp);
 
         _nameColor = MapWindowStyle.SelectLevelColorName(Nameplate.SelectLevelColor(state.Level - _playerLevel));
 

@@ -34,37 +34,37 @@ public record DamageNumber(uint WorldId, string Texture, int? Amount, int Order)
                 numbers.Add(new DamageNumber(target.WorldId, SelectTexture("submiss", hurtsPlayer), null, 0));
             }
 
-            AddHealthChange(numbers, target, hit.Target, hurtsPlayer, mainCharacterId);
+            AddHpChange(numbers, target, hit.Target, hurtsPlayer, mainCharacterId);
         }
 
         if (source != null && hit.Source is { } sourceResult)
         {
-            AddHealthChange(numbers, source, sourceResult, HurtsPlayer(source, hit.WorldId == mainCharacterId),
+            AddHpChange(numbers, source, sourceResult, HurtsPlayer(source, hit.WorldId == mainCharacterId),
                 mainCharacterId);
         }
 
         return numbers;
     }
 
-    public static IReadOnlyList<DamageNumber> ListForChange(CharacterState character, int health)
+    public static IReadOnlyList<DamageNumber> ListForChange(CharacterState character, int hp)
     {
-        return [CreateHealthChange(character, health, HurtsPlayer(character, isFromMainCharacter: false), 0)];
+        return [CreateHpChange(character, hp, HurtsPlayer(character, isFromMainCharacter: false), 0)];
     }
 
-    private static void AddHealthChange(List<DamageNumber> numbers, CharacterState character, HitResult result,
+    private static void AddHpChange(List<DamageNumber> numbers, CharacterState character, HitResult result,
         bool hurtsPlayer, uint mainCharacterId)
     {
-        if (result.Attributes.Health is { } health && !(result.IsDead && character.WorldId == mainCharacterId))
+        if (result.Attributes.Hp is { } hp && !(result.IsDead && character.WorldId == mainCharacterId))
         {
-            numbers.Add(CreateHealthChange(character, health, hurtsPlayer,
+            numbers.Add(CreateHpChange(character, hp, hurtsPlayer,
                 numbers.Count(number => number.WorldId == character.WorldId)));
         }
     }
 
-    private static DamageNumber CreateHealthChange(CharacterState character, int health, bool hurtsPlayer,
+    private static DamageNumber CreateHpChange(CharacterState character, int hp, bool hurtsPlayer,
         int order)
     {
-        var change = health - character.Health;
+        var change = hp - character.Hp;
 
         return new DamageNumber(character.WorldId, SelectTexture(change < 0 ? "subblood" : "addblood", hurtsPlayer),
             Math.Abs(change), order);

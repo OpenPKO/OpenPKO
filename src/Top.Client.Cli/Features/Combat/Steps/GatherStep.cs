@@ -40,7 +40,7 @@ public class GatherStep(string resourceName, TimeSpan timeLimit) : IParsableStep
             throw new StepFailedException($"no living resource {resourceName} is in sight");
         }
 
-        var progress = new GatherProgress(resource.Health, 0, null);
+        var progress = new GatherProgress(resource.Hp, 0, null);
 
         session.Events.RemoveAll(serverEvent => IsGatherEvent(serverEvent, worldId, resource.WorldId));
         session.Send(new CastSkillCommand(worldId, [play.Position, resource.Position], skillId, resource.WorldId,
@@ -63,7 +63,7 @@ public class GatherStep(string resourceName, TimeSpan timeLimit) : IParsableStep
             session.Send(new StopMoveCommand());
         }
 
-        return StepResult.Done($"{progress.Stop.Reason}, health {progress.Health} after {progress.HitCount} hits");
+        return StepResult.Done($"{progress.Stop.Reason}, HP {progress.Hp} after {progress.HitCount} hits");
     }
 
     private GatherProgress ApplyEvent(GatherProgress progress, IServerEvent serverEvent)
@@ -73,15 +73,15 @@ public class GatherStep(string resourceName, TimeSpan timeLimit) : IParsableStep
             case CharacterHitEvent hit:
                 var hitCount = progress.HitCount + 1;
 
-                if (hit.Target.Attributes.Health is not { } newHealth)
+                if (hit.Target.Attributes.Hp is not { } newHp)
                 {
                     return progress with
                     {
-                        HitCount = hitCount, Stop = new GatherStop("a hit did not change the health", SendsStop: true),
+                        HitCount = hitCount, Stop = new GatherStop("a hit did not change the HP", SendsStop: true),
                     };
                 }
 
-                return new GatherProgress(newHealth, hitCount,
+                return new GatherProgress(newHp, hitCount,
                     hit.Target.IsDead ? new GatherStop($"{resourceName} died", SendsStop: false) : null);
             case ActionFailedEvent failed:
                 return progress with
@@ -111,5 +111,5 @@ public class GatherStep(string resourceName, TimeSpan timeLimit) : IParsableStep
 
     private record GatherStop(string Reason, bool SendsStop);
 
-    private record GatherProgress(int Health, int HitCount, GatherStop? Stop);
+    private record GatherProgress(int Hp, int HitCount, GatherStop? Stop);
 }

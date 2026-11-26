@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Features/Combat/BossPanel.cs" id="1_panel"]
-[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="2_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HpBar.cs" id="2_hp_bar"]
 
 [node name="BossPanel" type="VBoxContainer" node_paths=PackedStringArray("NameLabel", "LevelLabel", "Bar")]
 custom_minimum_size = Vector2(520, 0)
@@ -38,11 +38,11 @@ theme_type_variation = &"BossPanelLevel"
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"BossPanelHealthBar"
-script = ExtResource("2_health_bar")
-AmountLabel = NodePath("../Health")
+theme_type_variation = &"BossPanelHpBar"
+script = ExtResource("2_hp_bar")
+AmountLabel = NodePath("../Hp")
 
-[node name="Health" type="Label" parent="."]
+[node name="Hp" type="Label" parent="."]
 layout_mode = 2
-theme_type_variation = &"BossPanelHealth"
+theme_type_variation = &"BossPanelHp"
 horizontal_alignment = 1

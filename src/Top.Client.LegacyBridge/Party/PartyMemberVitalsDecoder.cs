@@ -20,10 +20,10 @@ namespace Top.Client.LegacyBridge.Party
 
             return new PartyMemberVitalsChangedEvent(vitals.MemberId, new Messages.Party.Data.PartyMemberVitals(
                 vitals.Level,
-                vitals.Health,
-                vitals.MaxHealth,
-                vitals.Mana,
-                vitals.MaxMana,
+                vitals.Hp,
+                vitals.MaxHp,
+                vitals.Sp,
+                vitals.MaxSp,
                 vitals.Look.TypeId,
                 CharacterStateMapper.ToCharacterLook(vitals.Look)));
         }

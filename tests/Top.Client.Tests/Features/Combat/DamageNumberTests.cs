@@ -18,22 +18,22 @@ public class DamageNumberTests
 
     private const uint OtherMonsterId = 12;
 
-    private const int StartHealth = 100;
+    private const int StartHp = 100;
 
     private static CharacterState Character(uint worldId)
     {
         var controlType = worldId >= MonsterId ? CharacterControlType.Monster : CharacterControlType.Player;
 
         return new CharacterState(worldId, controlType, 1, $"Character {worldId}", Vector2.Zero, 0, 0, 0, 0,
-            string.Empty, string.Empty, 0, 1, StartHealth, StartHealth, 20, 20, 0, 0, 0, 5, 0, 0f, null, null,
+            string.Empty, string.Empty, 0, 1, StartHp, StartHp, 20, 20, 0, 0, 0, 5, 0, 0f, null, null,
             worldId, $"Character {worldId}");
     }
 
-    private static CharacterHitEvent Hit(uint targetId, uint attackerId, int? health, bool isMissed = false,
+    private static CharacterHitEvent Hit(uint targetId, uint attackerId, int? hp, bool isMissed = false,
         bool isDead = false, HitResult? source = null)
     {
         return new CharacterHitEvent(targetId, attackerId, 25,
-            new HitResult(isDead, new ChangedAttributes { Health = health }), source, isCritical: false, isMissed,
+            new HitResult(isDead, new ChangedAttributes { Hp = hp }), source, isCritical: false, isMissed,
             knockBackPosition: null);
     }
 
@@ -54,12 +54,12 @@ public class DamageNumberTests
     [TestCase(OtherPlayerId, MainCharacterId, 130, "addblood")]
     [TestCase(MainCharacterId, OtherPlayerId, 130, "addblood2")]
     [TestCase(OtherPlayerId, MonsterId, 130, "addblood2")]
-    public void A_health_change_shows_its_amount_in_the_texture_of_the_target_and_attacker_pair(uint targetId,
-        uint attackerId, int health, string texture)
+    public void A_hp_change_shows_its_amount_in_the_texture_of_the_target_and_attacker_pair(uint targetId,
+        uint attackerId, int hp, string texture)
     {
-        var number = List(Hit(targetId, attackerId, health)).Single();
+        var number = List(Hit(targetId, attackerId, hp)).Single();
 
-        Assert.That(number, Is.EqualTo(new DamageNumber(targetId, texture, Math.Abs(health - StartHealth), 0)));
+        Assert.That(number, Is.EqualTo(new DamageNumber(targetId, texture, Math.Abs(hp - StartHp), 0)));
     }
 
     [TestCase(MonsterId, MainCharacterId, "submiss")]
@@ -70,7 +70,7 @@ public class DamageNumberTests
     public void A_miss_shows_the_miss_texture_of_the_target_and_attacker_pair(uint targetId, uint attackerId,
         string texture)
     {
-        var number = List(Hit(targetId, attackerId, health: null, isMissed: true)).Single();
+        var number = List(Hit(targetId, attackerId, hp: null, isMissed: true)).Single();
 
         Assert.That(number, Is.EqualTo(new DamageNumber(targetId, texture, Amount: null, 0)));
     }
@@ -84,10 +84,10 @@ public class DamageNumberTests
     }
 
     [Test]
-    public void The_attacker_health_change_shows_on_the_attacker_with_the_target_as_its_attacker_and_no_delay()
+    public void The_attacker_hp_change_shows_on_the_attacker_with_the_target_as_its_attacker_and_no_delay()
     {
         var numbers = List(Hit(MonsterId, MainCharacterId, 60,
-            source: new HitResult(IsDead: false, new ChangedAttributes { Health = 90 })));
+            source: new HitResult(IsDead: false, new ChangedAttributes { Hp = 90 })));
 
         Assert.That(numbers, Is.EqualTo(new[]
         {
@@ -100,7 +100,7 @@ public class DamageNumberTests
     public void The_numbers_of_one_hit_on_one_character_start_100_milliseconds_apart()
     {
         var numbers = List(Hit(MonsterId, OtherPlayerId, 60, isMissed: true,
-            source: new HitResult(IsDead: false, new ChangedAttributes { Health = 90 })));
+            source: new HitResult(IsDead: false, new ChangedAttributes { Hp = 90 })));
 
         Assert.That(numbers.Select(number => number.Delay), Is.EqualTo(new[]
         {
@@ -117,26 +117,26 @@ public class DamageNumberTests
     [Test]
     public void The_hit_that_kills_another_character_shows_its_number()
     {
-        Assert.That(List(Hit(MonsterId, MainCharacterId, 0, isDead: true)).Single().Amount, Is.EqualTo(StartHealth));
+        Assert.That(List(Hit(MonsterId, MainCharacterId, 0, isDead: true)).Single().Amount, Is.EqualTo(StartHp));
     }
 
     [Test]
-    public void A_target_out_of_view_and_a_hit_with_no_health_show_no_number()
+    public void A_target_out_of_view_and_a_hit_with_no_hp_show_no_number()
     {
         var hit = Hit(MonsterId, MainCharacterId, 60);
 
         Assert.That(DamageNumber.ListForHit(hit, target: null, Character(MainCharacterId), MainCharacterId),
             Is.Empty);
-        Assert.That(List(Hit(MonsterId, MainCharacterId, health: null)), Is.Empty);
+        Assert.That(List(Hit(MonsterId, MainCharacterId, hp: null)), Is.Empty);
     }
 
     [TestCase(OtherPlayerId, 70, "subblood2")]
     [TestCase(MonsterId, 70, "subblood")]
     [TestCase(OtherPlayerId, 130, "addblood2")]
-    public void A_skill_state_health_change_shows_as_a_hit_with_no_attacker(uint worldId, int health,
+    public void A_skill_state_hp_change_shows_as_a_hit_with_no_attacker(uint worldId, int hp,
         string texture)
     {
-        Assert.That(DamageNumber.ListForChange(Character(worldId), health),
+        Assert.That(DamageNumber.ListForChange(Character(worldId), hp),
             Is.EqualTo(new[] { new DamageNumber(worldId, texture, 30, 0) }));
     }
 }

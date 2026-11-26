@@ -42,7 +42,7 @@ public partial class SkillStateLook : Node
         _character.SetTransparency(states.Any(state => state.Entry.Visibility == StateVisibility.Hidden)
             ? 1f - (opacity / 2f)
             : 0f);
-        _character.Nameplate.IsManaBarShown = _character.State.ControlType == CharacterControlType.Player
+        _character.Nameplate.IsSpBarShown = _character.State.ControlType == CharacterControlType.Player
                                               && states.Any(state => state.Id == EnergyShieldStateId);
     }
 

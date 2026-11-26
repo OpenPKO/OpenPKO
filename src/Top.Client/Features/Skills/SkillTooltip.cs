@@ -105,9 +105,9 @@ public partial class SkillTooltip : PanelContainer
     {
         var rows = new List<Row>();
 
-        if (skill.ManaCost != 0)
+        if (skill.SpCost != 0)
         {
-            rows.Add(new Row("skill-tooltip.mana", skill.ManaCost.ToString(CultureInfo.InvariantCulture)));
+            rows.Add(new Row("skill-tooltip.sp", skill.SpCost.ToString(CultureInfo.InvariantCulture)));
         }
 
         if (skill.EnduranceCost != 0)

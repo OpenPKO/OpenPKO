@@ -77,8 +77,8 @@ namespace Top.Legacy.Protocol.Tests
         private const byte Player = 1;
         private const byte Npc = 2;
         private const byte LevelAttribute = 0;
-        private const byte HealthAttribute = 1;
-        private const byte MaxHealthAttribute = 31;
+        private const byte HpAttribute = 1;
+        private const byte MaxHpAttribute = 31;
 
         [Test]
         public void A_pinned_appear_names_the_character_that_came_into_view()
@@ -151,14 +151,14 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_character_that_is_not_a_player_carries_five_attributes_with_the_level_and_the_health_among_them()
+        public void A_character_that_is_not_a_player_carries_five_attributes_with_the_level_and_the_hp_among_them()
         {
             var attributes = Read(PinnedAppearHex).Attributes;
 
             Assert.That(attributes, Has.Count.EqualTo(5));
             Assert.That(FindValue(attributes, LevelAttribute), Is.EqualTo(300));
-            Assert.That(FindValue(attributes, HealthAttribute), Is.EqualTo(5275));
-            Assert.That(FindValue(attributes, MaxHealthAttribute), Is.EqualTo(5275));
+            Assert.That(FindValue(attributes, HpAttribute), Is.EqualTo(5275));
+            Assert.That(FindValue(attributes, MaxHpAttribute), Is.EqualTo(5275));
         }
 
         [Test]
@@ -176,8 +176,8 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(appeared.Actor.Angle, Is.EqualTo(315));
             Assert.That(appeared.Attributes, Has.Count.EqualTo(74));
             Assert.That(FindValue(appeared.Attributes, LevelAttribute), Is.EqualTo(1));
-            Assert.That(FindValue(appeared.Attributes, HealthAttribute), Is.EqualTo(100));
-            Assert.That(FindValue(appeared.Attributes, MaxHealthAttribute), Is.EqualTo(100));
+            Assert.That(FindValue(appeared.Attributes, HpAttribute), Is.EqualTo(100));
+            Assert.That(FindValue(appeared.Attributes, MaxHpAttribute), Is.EqualTo(100));
         }
 
         [Test]

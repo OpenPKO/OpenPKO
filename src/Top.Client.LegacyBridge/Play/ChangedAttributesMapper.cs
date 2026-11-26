@@ -35,10 +35,10 @@ namespace Top.Client.LegacyBridge.Play
                 changed = attribute.Id switch
                 {
                     CharacterAttribute.Level => changed with { Level = (int)attribute.Value },
-                    CharacterAttribute.Health => changed with { Health = (int)attribute.Value },
-                    CharacterAttribute.MaxHealth => changed with { MaxHealth = (int)attribute.Value },
-                    CharacterAttribute.Mana => changed with { Mana = (int)attribute.Value },
-                    CharacterAttribute.MaxMana => changed with { MaxMana = (int)attribute.Value },
+                    CharacterAttribute.Hp => changed with { Hp = (int)attribute.Value },
+                    CharacterAttribute.MaxHp => changed with { MaxHp = (int)attribute.Value },
+                    CharacterAttribute.Sp => changed with { Sp = (int)attribute.Value },
+                    CharacterAttribute.MaxSp => changed with { MaxSp = (int)attribute.Value },
                     CharacterAttribute.Job => changed with { Job = (int)attribute.Value },
                     CharacterAttribute.Fame => changed with { Fame = (int)attribute.Value },
                     CharacterAttribute.StatPoints => changed with { StatPoints = (int)attribute.Value },

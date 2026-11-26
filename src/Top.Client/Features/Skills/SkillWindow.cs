@@ -213,7 +213,7 @@ public partial class SkillWindow : WindowFrame
 
     private string ToLevelText(SkillEntry entry, BagSkill skill)
     {
-        var arguments = new Dictionary<string, object> { ["level"] = skill.Level, ["cost"] = skill.ManaCost };
+        var arguments = new Dictionary<string, object> { ["level"] = skill.Level, ["cost"] = skill.SpCost };
         var key = entry.Type switch
         {
             SkillType.Active => ActiveLevelKey,

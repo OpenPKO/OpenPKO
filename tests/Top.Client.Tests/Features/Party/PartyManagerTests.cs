@@ -3,31 +3,33 @@ using NUnit.Framework;
 using Top.Client.Features.Party;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
+using PartyMember = Top.Client.Features.Party.PartyMember;
+using PartyMemberMessage = Top.Client.Messages.Party.Data.PartyMember;
 
 namespace Top.Client.Tests.Features.Party;
 
-public class PartyRosterTests
+public class PartyManagerTests
 {
     private const uint PlayerId = 12;
 
-    private static readonly PartyMember Player = new PartyMember(PlayerId, "T1");
+    private static readonly PartyMemberMessage Player = new PartyMemberMessage(PlayerId, "T1");
 
-    private static readonly PartyMember Anne = new PartyMember(4, "Anne");
+    private static readonly PartyMemberMessage Anne = new PartyMemberMessage(4, "Anne");
 
-    private static readonly PartyMember Mary = new PartyMember(7, "Mary");
+    private static readonly PartyMemberMessage Mary = new PartyMemberMessage(7, "Mary");
 
-    private static readonly PartyMember Jack = new PartyMember(9, "Jack");
+    private static readonly PartyMemberMessage Jack = new PartyMemberMessage(9, "Jack");
 
     private static readonly PartyMemberVitals AnneVitals = new PartyMemberVitals(3, 80, 109, 20, 38, 1, null);
 
     private static readonly PartyMemberVitals AnneHurtVitals = new PartyMemberVitals(3, 40, 109, 20, 38, 1, null);
 
-    private PartyRoster _party;
+    private PartyManager _party;
 
     [SetUp]
     public void CreateParty()
     {
-        _party = new PartyRoster(PlayerId);
+        _party = new PartyManager(PlayerId);
     }
 
     [Test]
@@ -82,7 +84,7 @@ public class PartyRosterTests
     {
         Join(Anne, Player);
 
-        Assert.That(_party.Members.Single(), Is.EqualTo(new PartyRosterMember(4, "Anne", true, null)));
+        Assert.That(_party.Members.Single(), Is.EqualTo(new PartyMember(4, "Anne", true, null)));
     }
 
     [Test]
@@ -117,12 +119,12 @@ public class PartyRosterTests
     }
 
     [Test]
-    public void A_hit_on_a_member_changes_the_health_and_keeps_the_other_vitals()
+    public void A_hit_on_a_member_changes_the_hp_and_keeps_the_other_vitals()
     {
         Join(Anne, Player);
         _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));
 
-        var isChanged = _party.ChangeHealth(Anne.CharacterId, 40);
+        var isChanged = _party.ChangeHp(Anne.CharacterId, 40);
 
         Assert.That(isChanged, Is.True);
         Assert.That(_party.Members.Single().Vitals, Is.EqualTo(AnneHurtVitals));
@@ -133,7 +135,7 @@ public class PartyRosterTests
     {
         Join(Anne, Player);
 
-        var isChanged = _party.ChangeHealth(Anne.CharacterId, 40);
+        var isChanged = _party.ChangeHp(Anne.CharacterId, 40);
 
         Assert.That(isChanged, Is.False);
         Assert.That(_party.Members.Single().Vitals, Is.Null);
@@ -145,7 +147,7 @@ public class PartyRosterTests
         Join(Anne, Player);
         _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));
 
-        var isChanged = _party.ChangeHealth(Mary.CharacterId, 40);
+        var isChanged = _party.ChangeHp(Mary.CharacterId, 40);
 
         Assert.That(isChanged, Is.False);
         Assert.That(_party.Members.Single().Vitals, Is.EqualTo(AnneVitals));
@@ -231,15 +233,15 @@ public class PartyRosterTests
         _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneVitals));
         _party.ChangeVitals(new PartyMemberVitalsChangedEvent(Anne.CharacterId, AnneHurtVitals));
 
-        Assert.That(_party.Members.Single(), Is.EqualTo(new PartyRosterMember(4, "Anne", true, AnneHurtVitals)));
+        Assert.That(_party.Members.Single(), Is.EqualTo(new PartyMember(4, "Anne", true, AnneHurtVitals)));
     }
 
-    private void Join(params PartyMember[] members)
+    private void Join(params PartyMemberMessage[] members)
     {
         Change(PartyChangeKind.Joined, members[^1].Name, members);
     }
 
-    private void Change(PartyChangeKind kind, string changedMemberName, params PartyMember[] members)
+    private void Change(PartyChangeKind kind, string changedMemberName, params PartyMemberMessage[] members)
     {
         _party.ChangeMembers(new PartyChangedEvent(kind, changedMemberName, members));
     }

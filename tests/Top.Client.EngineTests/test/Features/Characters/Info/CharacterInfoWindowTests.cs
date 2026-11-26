@@ -47,8 +47,8 @@ public class CharacterInfoWindowTests
         AssertThat(window.GuildValue.Text).IsEqual("Black Tide");
         AssertThat(window.LevelValue.Text).IsEqual("45");
         AssertThat(window.ExperienceValue.Text).IsEqual("62.00%");
-        AssertThat(window.HealthValue.Text).IsEqual("1840 / 2210");
-        AssertThat(window.ManaValue.Text).IsEqual("312 / 480");
+        AssertThat(window.HpValue.Text).IsEqual("1840 / 2210");
+        AssertThat(window.SpValue.Text).IsEqual("312 / 480");
         AssertThat(window.RebirthLevelValue.Text).IsEqual("1");
         AssertThat(window.RebirthExperienceValue.Text).IsEqual("3000000000");
         AssertThat(window.SkillPointsValue.Text).IsEqual("2");

@@ -6,27 +6,27 @@ namespace Top.Legacy.Protocol.Messages.Party
 {
     public class PartyMemberVitals
     {
-        public PartyMemberVitals(uint memberId, int health, int maxHealth, int mana, int maxMana, int level,
+        public PartyMemberVitals(uint memberId, int hp, int maxHp, int sp, int maxSp, int level,
             LookInfo look)
         {
             MemberId = memberId;
-            Health = health;
-            MaxHealth = maxHealth;
-            Mana = mana;
-            MaxMana = maxMana;
+            Hp = hp;
+            MaxHp = maxHp;
+            Sp = sp;
+            MaxSp = maxSp;
             Level = level;
             Look = look ?? throw new ArgumentNullException(nameof(look));
         }
 
         public uint MemberId { get; }
 
-        public int Health { get; }
+        public int Hp { get; }
 
-        public int MaxHealth { get; }
+        public int MaxHp { get; }
 
-        public int Mana { get; }
+        public int Sp { get; }
 
-        public int MaxMana { get; }
+        public int MaxSp { get; }
 
         public int Level { get; }
 
@@ -40,13 +40,13 @@ namespace Top.Legacy.Protocol.Messages.Party
             }
 
             var memberId = packet.ReadUInt();
-            var health = packet.ReadInt();
-            var maxHealth = packet.ReadInt();
-            var mana = packet.ReadInt();
-            var maxMana = packet.ReadInt();
+            var hp = packet.ReadInt();
+            var maxHp = packet.ReadInt();
+            var sp = packet.ReadInt();
+            var maxSp = packet.ReadInt();
             var level = packet.ReadInt();
 
-            return new PartyMemberVitals(memberId, health, maxHealth, mana, maxMana, level, LookInfo.Read(packet));
+            return new PartyMemberVitals(memberId, hp, maxHp, sp, maxSp, level, LookInfo.Read(packet));
         }
 
         public void Write(PacketWriter packet)
@@ -57,10 +57,10 @@ namespace Top.Legacy.Protocol.Messages.Party
             }
 
             packet.WriteUInt(MemberId);
-            packet.WriteInt(Health);
-            packet.WriteInt(MaxHealth);
-            packet.WriteInt(Mana);
-            packet.WriteInt(MaxMana);
+            packet.WriteInt(Hp);
+            packet.WriteInt(MaxHp);
+            packet.WriteInt(Sp);
+            packet.WriteInt(MaxSp);
             packet.WriteInt(Level);
             Look.Write(packet);
         }

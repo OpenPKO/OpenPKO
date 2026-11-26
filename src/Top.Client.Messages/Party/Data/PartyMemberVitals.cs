@@ -4,10 +4,10 @@ namespace Top.Client.Messages.Party.Data
 {
     public record PartyMemberVitals(
         int Level,
-        int Health,
-        int MaxHealth,
-        int Mana,
-        int MaxMana,
+        int Hp,
+        int MaxHp,
+        int Sp,
+        int MaxSp,
         int TypeId,
         CharacterLook? Look);
 }

@@ -184,7 +184,7 @@ public class SkillWindowTests
 
         window.Show();
         bag.Change(new SkillBagChangedEvent(1, SkillBagSyncType.Modify, 0,
-            [BagSkillAt(StrikeId, 10, manaCost: 60)]));
+            [BagSkillAt(StrikeId, 10, spCost: 60)]));
 
         AssertThat(ShownLevels(window)[0]).IsEqual("LV 10 · SP 60");
         AssertThat(ShownRows(window)[0].UpgradeButton.Visible).IsFalse();
@@ -256,7 +256,7 @@ public class SkillWindowTests
         var window = AddWindow(points: 3, lifePoints: 2, bag);
 
         bag.Change(new SkillBagChangedEvent(1, SkillBagSyncType.Modify, 0,
-            [BagSkillAt(StrikeId, 8, manaCost: 48, isActive: false), BagSkillAt(CraftingId, 1, isActive: false)]));
+            [BagSkillAt(StrikeId, 8, spCost: 48, isActive: false), BagSkillAt(CraftingId, 1, isActive: false)]));
         window.Show();
         await Settle();
 
@@ -332,7 +332,7 @@ public class SkillWindowTests
         var sceneOverrides = ThemeOverrides.BelowExceptSpacing(window);
 
         bag.Change(new SkillBagChangedEvent(1, SkillBagSyncType.Modify, 0,
-            [BagSkillAt(StrikeId, 8, manaCost: 48, isActive: false)]));
+            [BagSkillAt(StrikeId, 8, spCost: 48, isActive: false)]));
         window.Show();
         ShownRows(window)[0].UpgradeButton.EmitSignal(Control.SignalName.MouseEntered);
         Press(window.LifeTab);
@@ -385,25 +385,25 @@ public class SkillWindowTests
 
         bag.Change(new SkillBagChangedEvent(1, SkillBagSyncType.Initial, 0,
         [
-            BagSkillAt(StrikeId, 8, manaCost: 48),
+            BagSkillAt(StrikeId, 8, spCost: 48),
             BagSkillAt(WoodcuttingId, 3),
             BagSkillAt(VigorId, 6),
             BagSkillAt(UnknownId, 1),
-            BagSkillAt(MasteredId, 10, manaCost: 30),
+            BagSkillAt(MasteredId, 10, spCost: 30),
             BagSkillAt(HiddenId, 1),
             BagSkillAt(CannonId, 2),
-            BagSkillAt(LockedId, 2, manaCost: 12),
+            BagSkillAt(LockedId, 2, spCost: 12),
             BagSkillAt(FishingId, 1),
-            BagSkillAt(OtherJobId, 1, manaCost: 5),
+            BagSkillAt(OtherJobId, 1, spCost: 5),
             BagSkillAt(CraftingId, 1),
         ]));
 
         return bag;
     }
 
-    private static BagSkill BagSkillAt(int skillId, int level, int manaCost = 0, bool isActive = true)
+    private static BagSkill BagSkillAt(int skillId, int level, int spCost = 0, bool isActive = true)
     {
-        return new BagSkill(skillId, isActive, level, manaCost, 0, 0, 0f, CastArea.None);
+        return new BagSkill(skillId, isActive, level, spCost, 0, 0, 0f, CastArea.None);
     }
 
     private static SkillEntry Skill(int id, string name, SkillCategory category, SkillType type,

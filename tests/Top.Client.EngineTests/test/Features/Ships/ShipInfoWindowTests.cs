@@ -73,7 +73,7 @@ public class ShipInfoWindowTests
         window.Open(BuildInfo(),
             BuildShip() with
             {
-                Health = 1800, MaxHealth = 2400, Mana = 450, MaxMana = 900, Experience = 150, LevelThreshold = 100,
+                Hp = 1800, MaxHp = 2400, Sp = 450, MaxSp = 900, Experience = 150, LevelThreshold = 100,
                 NextLevelThreshold = 200,
             }, BuildCargo());
 
@@ -101,7 +101,7 @@ public class ShipInfoWindowTests
         var window = AddWindow();
 
         window.Open(BuildInfo(), BuildShip(), BuildCargo());
-        window.ShowShip(BuildShip() with { Health = 600, MaxHealth = 2400 });
+        window.ShowShip(BuildShip() with { Hp = 600, MaxHp = 2400 });
 
         AssertThat(window.DurabilityLabel.Text).IsEqual("600 / 2400");
     }
@@ -183,7 +183,7 @@ public class ShipInfoWindowTests
 
         window.Open(BuildInfo(), BuildShip(), BuildCargo());
         window.Close();
-        window.ShowShip(BuildShip() with { Health = 600, MaxHealth = 2400 });
+        window.ShowShip(BuildShip() with { Hp = 600, MaxHp = 2400 });
 
         AssertThat(window.IsOpen).IsFalse();
         AssertThat(window.DurabilityLabel.Text).IsNotEqual("600 / 2400");

@@ -54,10 +54,10 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(sync.WorldId, Is.EqualTo(11));
             Assert.That(values[CharacterAttribute.Level], Is.EqualTo(80));
-            Assert.That(values[CharacterAttribute.Health], Is.EqualTo(2115));
-            Assert.That(values[CharacterAttribute.MaxHealth], Is.EqualTo(2115));
-            Assert.That(values[CharacterAttribute.Mana], Is.EqualTo(260));
-            Assert.That(values[CharacterAttribute.MaxMana], Is.EqualTo(260));
+            Assert.That(values[CharacterAttribute.Hp], Is.EqualTo(2115));
+            Assert.That(values[CharacterAttribute.MaxHp], Is.EqualTo(2115));
+            Assert.That(values[CharacterAttribute.Sp], Is.EqualTo(260));
+            Assert.That(values[CharacterAttribute.MaxSp], Is.EqualTo(260));
             Assert.That(values, Does.Not.ContainKey(CharacterAttribute.Job), "a level-up keeps the job");
             Assert.That(packet.Remaining, Is.Zero);
         }

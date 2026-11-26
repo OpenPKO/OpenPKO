@@ -582,7 +582,7 @@ public partial class HudScreen : Screen
         ShipBuildWindow.Cancel();
     }
 
-    public void ShowParty(IReadOnlyList<PartyRosterMember> members, bool isPlayerLeader)
+    public void ShowParty(IReadOnlyList<PartyMember> members, bool isPlayerLeader)
     {
         PlayerFrame.SetLeader(isPlayerLeader);
 
@@ -949,7 +949,7 @@ public partial class HudScreen : Screen
         PlayerMenu.Open(player, target, position);
     }
 
-    public void OpenPartyMemberMenu(PartyRosterMember member, bool isPlayerLeader, Vector2 position)
+    public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, Vector2 position)
     {
         PlayerMenu.OpenMember(member, isPlayerLeader, position);
     }
@@ -1360,7 +1360,7 @@ public partial class HudScreen : Screen
         InventoryWindow.SetSkillStates(_mainCharacterStates!);
     }
 
-    private void RemoveLeftFrames(IReadOnlyList<PartyRosterMember> members)
+    private void RemoveLeftFrames(IReadOnlyList<PartyMember> members)
     {
         var leftIds = _partyFrames.Keys
             .Where(characterId => members.All(member => member.CharacterId != characterId))

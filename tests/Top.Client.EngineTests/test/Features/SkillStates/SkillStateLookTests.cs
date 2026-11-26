@@ -182,28 +182,28 @@ public class SkillStateLookTests
     }
 
     [TestCase]
-    public async Task Energy_shield_shows_the_mana_bar_on_the_plate_of_another_player_until_it_goes()
+    public async Task Energy_shield_shows_the_sp_bar_on_the_plate_of_another_player_until_it_goes()
     {
         var world = await EnterWorld();
         var stranger = await AddCharacter(world, StrangerId, CharacterControlType.Player, LanceTypeId, "Drifter");
 
-        AssertThat(stranger.Nameplate.IsManaBarShown).IsFalse();
+        AssertThat(stranger.Nameplate.IsSpBarShown).IsFalse();
 
         _connection.PublishStateList(StrangerId, new CharacterSkillState(EnergyShieldStateId, 1));
 
         await WaitForFrames(SceneChangeFrames);
 
-        AssertThat(stranger.Nameplate.IsManaBarShown).IsTrue();
+        AssertThat(stranger.Nameplate.IsSpBarShown).IsTrue();
 
         _connection.PublishStateList(StrangerId);
 
         await WaitForFrames(SceneChangeFrames);
 
-        AssertThat(stranger.Nameplate.IsManaBarShown).IsFalse();
+        AssertThat(stranger.Nameplate.IsSpBarShown).IsFalse();
     }
 
     [TestCase]
-    public async Task Energy_shield_shows_no_mana_bar_on_the_plate_of_a_monster()
+    public async Task Energy_shield_shows_no_sp_bar_on_the_plate_of_a_monster()
     {
         var world = await EnterWorld();
         var bandit = await AddCharacter(world, BanditId, CharacterControlType.Monster, BanditTypeId, "Bandit");
@@ -213,7 +213,7 @@ public class SkillStateLookTests
         await WaitForFrames(SceneChangeFrames);
 
         AssertThat(bandit.SkillStates.Find(EnergyShieldStateId)).IsNotNull();
-        AssertThat(bandit.Nameplate.IsManaBarShown).IsFalse();
+        AssertThat(bandit.Nameplate.IsSpBarShown).IsFalse();
     }
 
     [TestCase]

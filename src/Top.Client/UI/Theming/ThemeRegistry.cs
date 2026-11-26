@@ -513,17 +513,17 @@ public static class ThemeRegistry
         "skill-range-indicator.walk-line",
         "Dashed line on the ground from the character to the stop point, and the small ring at the stop point, while the pointer or its target is out of the attack range of the armed skill.");
 
-    public static readonly ColorKey HealthHigh = new(
-        "data.health.high",
-        "Health bar at more than half health on the HUD and on a nameplate, and the HP of the character info window.");
+    public static readonly ColorKey HpHigh = new(
+        "data.hp.high",
+        "HP bar at more than half HP on the HUD and on a nameplate, and the HP of the character info window.");
 
-    public static readonly ColorKey HealthMiddle = new(
-        "data.health.middle",
-        "Health bar at half health or less on the HUD and on a nameplate.");
+    public static readonly ColorKey HpMiddle = new(
+        "data.hp.middle",
+        "HP bar at half HP or less on the HUD and on a nameplate.");
 
-    public static readonly ColorKey HealthLow = new(
-        "data.health.low",
-        "Health bar at low health on the HUD and on a nameplate, the health bar of a monster on a nameplate and the text DEAD.");
+    public static readonly ColorKey HpLow = new(
+        "data.hp.low",
+        "HP bar at low HP on the HUD and on a nameplate, the HP bar of a monster on a nameplate and the text DEAD.");
 
     public static readonly ColorKey LevelHighest = new(
         "data.level.highest",
@@ -551,7 +551,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudText = new(
         "hud.text",
-        "Main text of the HUD: names, health numbers and the text of tips. Also the name and the level on a nameplate, and the count on the name of an item on the ground.");
+        "Main text of the HUD: names, HP numbers and the text of tips. Also the name and the level on a nameplate, and the count on the name of an item on the ground.");
 
     public static readonly ColorKey HudTextShadow = new(
         "hud.text.shadow",
@@ -567,11 +567,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudVitalsText = new(
         "hud.vitals.text",
-        "Health numbers of a party member.");
+        "HP numbers of a party member.");
 
     public static readonly ColorKey HudVitalsTextMaximum = new(
         "hud.vitals.text.maximum",
-        "Maximum health next to the health of the player, and the durability and fuel amounts of the ship at sea.");
+        "Maximum HP next to the HP of the player, and the durability and fuel amounts of the ship at sea.");
 
     public static readonly ColorKey HudLevelText = new(
         "hud.level.text",
@@ -643,7 +643,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudBarHighlight = new(
         "hud.bar.highlight",
-        "Light line on the top edge of the health bar of the player and of the durability and fuel bars at sea.");
+        "Light line on the top edge of the HP bar of the player and of the durability and fuel bars at sea.");
 
     public static readonly ColorKey HudFairyOrbInner = new(
         "hud.fairy.orb.inner",
@@ -711,11 +711,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudBarTrail = new(
         "hud.bar.trail",
-        "Part of the health bar of the HUD or of a nameplate that the character has just lost.");
+        "Part of the HP bar of the HUD or of a nameplate that the character has just lost.");
 
-    public static readonly ColorKey Mana = new(
-        "data.mana",
-        "Mana bar of the HUD and of a nameplate, and the SP of the character info window.");
+    public static readonly ColorKey Sp = new(
+        "data.sp",
+        "SP bar of the HUD and of a nameplate, and the SP of the character info window.");
 
     public static readonly ColorKey Experience = new(
         "data.experience",
@@ -849,9 +849,9 @@ public static class ThemeRegistry
         "hotbar-slot-cell.highlight.armed",
         "Light added to the art of the slot of the hotbar whose skill is armed: the slot multiplies each color channel of the art by 1 plus the channel of this color. Black adds no light.");
 
-    public static readonly ColorKey HotbarSlotCellTintLowMana = new(
-        "hotbar-slot-cell.tint.low-mana",
-        "Tint over the skill art of a slot of the hotbar when the skill costs more mana than the character has.");
+    public static readonly ColorKey HotbarSlotCellTintLowSp = new(
+        "hotbar-slot-cell.tint.low-sp",
+        "Tint over the skill art of a slot of the hotbar when the skill costs more SP than the character has.");
 
     public static readonly ColorKey StateIconBorderHarmful = new(
         "state-icon.border.harmful",
@@ -1399,7 +1399,7 @@ public static class ThemeRegistry
         SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder, WorldResource,
         GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, AttackSignRingResource, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
-        HealthHigh, HealthMiddle, HealthLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
+        HpHigh, HpMiddle, HpLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,
         HudPortraitBackground, HudPortraitBorder, HudPortraitBackgroundDead, HudPortraitBorderDead, HudPortraitHalo,
@@ -1408,7 +1408,7 @@ public static class ThemeRegistry
         HudInviteBackground, HudInviteBorder, HudInviteStrip, HudInviteTextPrimary, HudInviteTextSecondary, HudInviteTextTertiary,
         HudInviteDeclineText, HudInviteDeclineBackgroundHover, HudInviteMeterFill, HudInviteMeterBackground,
         FightInviteWindowTimerTrack, FightInviteWindowTimerFill, FightInviteWindowLevelBackground,
-        HudBarTrail, Mana, Experience,
+        HudBarTrail, Sp, Experience,
         TextTertiary, TextMarkupNpc, TextMarkupPlace, TextMarkupItem, TextMarkupTarget, TextMarkupMuted, TextLink,
         InventoryCharacterPreviewBackground, InventoryDivider, InventoryTabIndicator,
         BagUnlockFormBackground, BagUnlockFormBorder, DeathWindowNoticeBackground, DeathWindowNoticeBorder,
@@ -1416,7 +1416,7 @@ public static class ThemeRegistry
         ItemCellBackground, ItemCellBorder, ItemCellSlotIcon, ItemCellOverlayBlocked, ItemCellCooldownBackground, ItemCellCountText,
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled, ToggleFrameCorner, ToggleFrameCornerShadow,
         HotbarSlotCellBackground, HotbarSlotCellBorder, HotbarSlotCellKeyBackground, HotbarSlotCellBorderArmed,
-        HotbarSlotCellGlowArmed, HotbarSlotCellHighlightArmed, HotbarSlotCellTintLowMana,
+        HotbarSlotCellGlowArmed, HotbarSlotCellHighlightArmed, HotbarSlotCellTintLowSp,
         StateIconBorderHarmful, StateIconBorderHover, StateIconGlowHover,
         ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,

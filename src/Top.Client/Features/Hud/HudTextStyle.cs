@@ -14,9 +14,9 @@ public static class HudTextStyle
 
     public static readonly StringName PlayerJob = "HudPlayerJob";
 
-    public static readonly StringName PlayerHealth = "HudPlayerHealth";
+    public static readonly StringName PlayerHp = "HudPlayerHp";
 
-    public static readonly StringName PlayerMaxHealth = "HudPlayerMaxHealth";
+    public static readonly StringName PlayerMaxHp = "HudPlayerMaxHp";
 
     public static readonly StringName PlayerDead = "HudPlayerDead";
 
@@ -26,7 +26,7 @@ public static class HudTextStyle
 
     public static readonly StringName PartyLevel = "HudPartyLevel";
 
-    public static readonly StringName PartyHealth = "HudPartyHealth";
+    public static readonly StringName PartyHp = "HudPartyHp";
 
     public static readonly StringName PartyDead = "HudPartyDead";
 
@@ -50,7 +50,7 @@ public static class HudTextStyle
 
     private const int PlayerNameFontSize = 23;
 
-    private const int PlayerHealthFontSize = 17;
+    private const int PlayerHpFontSize = 17;
 
     private const int PlayerJobFontSize = 11;
 
@@ -89,7 +89,7 @@ public static class HudTextStyle
         var dead = context.Get(ThemeRegistry.HudTextDead);
         var capsBold = context.Get(ThemeRegistry.Caps, FontWeight.Bold);
         var monoMedium = context.Get(ThemeRegistry.Mono, FontWeight.Medium);
-        var low = context.Get(ThemeRegistry.HealthLow);
+        var low = context.Get(ThemeRegistry.HpLow);
 
         theme.SetTypeVariation(World, LabelType);
         theme.SetColor("font_color", World, text);
@@ -102,17 +102,17 @@ public static class HudTextStyle
         LabelStyleFactory.AddVariant(theme, PlayerNameDead, PlayerName, color: dead);
         LabelStyleFactory.AddVariant(theme, PlayerJob, World, context.Get(ThemeRegistry.HudJobText),
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, JobGlyphSpacing), PlayerJobFontSize);
-        LabelStyleFactory.AddVariant(theme, PlayerHealth, World, font: capsBold, fontSize: PlayerHealthFontSize);
-        LabelStyleFactory.AddVariant(theme, PlayerMaxHealth, World, context.Get(ThemeRegistry.HudVitalsTextMaximum),
+        LabelStyleFactory.AddVariant(theme, PlayerHp, World, font: capsBold, fontSize: PlayerHpFontSize);
+        LabelStyleFactory.AddVariant(theme, PlayerMaxHp, World, context.Get(ThemeRegistry.HudVitalsTextMaximum),
             monoMedium, PlayerJobFontSize);
         LabelStyleFactory.AddVariant(theme, PlayerDead, World, low,
-            context.Get(ThemeRegistry.Mono, FontWeight.Bold, PlayerDeadGlyphSpacing), PlayerHealthFontSize);
+            context.Get(ThemeRegistry.Mono, FontWeight.Bold, PlayerDeadGlyphSpacing), PlayerHpFontSize);
 
         LabelStyleFactory.AddVariant(theme, PartyName, World, font: capsBold, fontSize: PartyNameFontSize);
         LabelStyleFactory.AddVariant(theme, PartyNameDead, PartyName, color: dead);
         LabelStyleFactory.AddVariant(theme, PartyLevel, World, context.Get(ThemeRegistry.HudLevelText), monoMedium,
             SmallFontSize);
-        LabelStyleFactory.AddVariant(theme, PartyHealth, World, context.Get(ThemeRegistry.HudVitalsText), monoMedium,
+        LabelStyleFactory.AddVariant(theme, PartyHp, World, context.Get(ThemeRegistry.HudVitalsText), monoMedium,
             SmallFontSize);
         LabelStyleFactory.AddVariant(theme, PartyDead, World, low,
             context.Get(ThemeRegistry.Mono, FontWeight.Bold, PartyDeadGlyphSpacing), SmallFontSize);

@@ -27,7 +27,7 @@ public partial class ShipFrame : Control
 
     [Export] public Label DurabilityLabel { get; set; } = null!;
 
-    [Export] public HealthBar DurabilityBar { get; set; } = null!;
+    [Export] public HpBar DurabilityBar { get; set; } = null!;
 
     [Export] public Label FuelLabel { get; set; } = null!;
 
@@ -54,10 +54,10 @@ public partial class ShipFrame : Control
 
     public void ShowShip(CharacterState ship)
     {
-        var maxDurability = Math.Max(ship.MaxHealth, 0);
-        var durability = Math.Clamp(ship.Health, 0, maxDurability);
-        var maxFuel = Math.Max(ship.MaxMana, 0);
-        var fuel = Math.Clamp(ship.Mana, 0, maxFuel);
+        var maxDurability = Math.Max(ship.MaxHp, 0);
+        var durability = Math.Clamp(ship.Hp, 0, maxDurability);
+        var maxFuel = Math.Max(ship.MaxSp, 0);
+        var fuel = Math.Clamp(ship.Sp, 0, maxFuel);
         var isSunk = maxDurability > 0 && durability == 0;
 
         NameLabel.Text = ship.Name;

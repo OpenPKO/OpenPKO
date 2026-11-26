@@ -93,7 +93,7 @@ public class ThemeSwitchTests
         AssertThat(teamMate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.WorldTextTeam));
         AssertThat(nameplate.NameLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudText));
         AssertThat(nameplate.GuildLabel.GetThemeColor(FontColorName)).IsEqual(navy.Get(ThemeRegistry.HudAccent));
-        AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(navy.Get(ThemeRegistry.HealthHigh));
+        AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(navy.Get(ThemeRegistry.HpHigh));
 
         await _activeTheme.Select(ContrastId);
         await WaitForFrame();

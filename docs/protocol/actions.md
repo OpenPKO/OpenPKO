@@ -284,8 +284,8 @@ through `g_CTimeSkillMgr`.
 - `ChangeCharacterAttributes` (`WorldScene.cs:705-739`), which AttributeSync uses too, changes the attributes of the
   character in view (`Character.ChangeAttributes`), so the nameplate shows the new HP. For the player it refreshes the
   player frame (`Hud.SetPlayer`). A move speed change goes to the motion of the character, also from a hit. For a party
-  member with vitals, `ApplyHitResult` changes the HP on the party frame (`PartyRoster.ChangeHealth`,
-  `PartyRoster.cs:43-47`). The original client does not do this; it waits for the next PartyMemberVitals 519 (1 s).
+  member with vitals, `ApplyHitResult` changes the HP on the party frame (`PartyManager.ChangeHp`,
+  `PartyManager.cs:43-47`). The original client does not do this; it waits for the next PartyMemberVitals 519 (1 s).
 - A dead target that is not already dead gets `Character.Die` (`Character.cs:134-145`): life state `Dying` (server
   WITHERING, 5), the walk in progress stops (`CharacterMotion.Stop`), pose 17 (`POSE_DIE`) once, then pose 39
   (`POSE_FALLDOWN`) once, which holds its last frame (the `AnimationEvent` handler in `Character.Create`,

@@ -29,8 +29,8 @@ public class NameplateTests
         {
             OwnerId = PlayerWorldId,
             OwnerName = "Seawind",
-            Health = 1800,
-            MaxHealth = 2400
+            Hp = 1800,
+            MaxHp = 2400
         };
 
         var nameplate = AddNameplate(ship, player);
@@ -59,7 +59,7 @@ public class NameplateTests
     }
 
     [TestCase]
-    public void The_own_character_has_the_level_cell_and_the_health_and_mana_bars_next_to_it()
+    public void The_own_character_has_the_level_cell_and_the_hp_and_sp_bars_next_to_it()
     {
         var player = CreateCharacter(PlayerWorldId, "Seawind", null);
 

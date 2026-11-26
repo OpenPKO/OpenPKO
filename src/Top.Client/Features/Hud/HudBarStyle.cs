@@ -5,13 +5,13 @@ namespace Top.Client.Features.Hud;
 
 public static class HudBarStyle
 {
-    public static readonly StringName HealthBar = "HudHealthBar";
+    public static readonly StringName HpBar = "HudHpBar";
 
-    public static readonly StringName PartyHealthBar = "HudPartyHealthBar";
+    public static readonly StringName PartyHpBar = "HudPartyHpBar";
 
-    public static readonly StringName ManaBar = "HudManaBar";
+    public static readonly StringName SpBar = "HudSpBar";
 
-    public static readonly StringName PartyManaBar = "HudPartyManaBar";
+    public static readonly StringName PartySpBar = "HudPartySpBar";
 
     public static readonly StringName ShipFuelBar = "HudShipFuelBar";
 
@@ -43,11 +43,11 @@ public static class HudBarStyle
 
     private const int None = 0;
 
-    private const int HealthHighlightHeight = 4;
+    private const int HpHighlightHeight = 4;
 
-    private const int HealthHoverMargin = 3;
+    private const int HpHoverMargin = 3;
 
-    private const int ManaHoverMargin = 3;
+    private const int SpHoverMargin = 3;
 
     private static readonly StringName ControlType = "Control";
 
@@ -55,31 +55,31 @@ public static class HudBarStyle
     {
         var track = context.Get(ThemeRegistry.HudBarTrack);
 
-        theme.SetTypeVariation(HealthBar, ControlType);
-        theme.SetColor(HighName, HealthBar, context.Get(ThemeRegistry.HealthHigh));
-        theme.SetColor(MiddleName, HealthBar, context.Get(ThemeRegistry.HealthMiddle));
-        theme.SetColor(LowName, HealthBar, context.Get(ThemeRegistry.HealthLow));
-        theme.SetColor(TrailName, HealthBar, context.Get(ThemeRegistry.HudBarTrail));
-        theme.SetColor(TrackName, HealthBar, track);
-        theme.SetColor(HighlightName, HealthBar, context.Get(ThemeRegistry.HudBarHighlight));
-        theme.SetConstant(HighlightHeightName, HealthBar, HealthHighlightHeight);
-        theme.SetConstant(HoverMarginName, HealthBar, HealthHoverMargin);
+        theme.SetTypeVariation(HpBar, ControlType);
+        theme.SetColor(HighName, HpBar, context.Get(ThemeRegistry.HpHigh));
+        theme.SetColor(MiddleName, HpBar, context.Get(ThemeRegistry.HpMiddle));
+        theme.SetColor(LowName, HpBar, context.Get(ThemeRegistry.HpLow));
+        theme.SetColor(TrailName, HpBar, context.Get(ThemeRegistry.HudBarTrail));
+        theme.SetColor(TrackName, HpBar, track);
+        theme.SetColor(HighlightName, HpBar, context.Get(ThemeRegistry.HudBarHighlight));
+        theme.SetConstant(HighlightHeightName, HpBar, HpHighlightHeight);
+        theme.SetConstant(HoverMarginName, HpBar, HpHoverMargin);
 
-        theme.SetTypeVariation(PartyHealthBar, HealthBar);
-        theme.SetConstant(HighlightHeightName, PartyHealthBar, None);
-        theme.SetConstant(HoverMarginName, PartyHealthBar, None);
+        theme.SetTypeVariation(PartyHpBar, HpBar);
+        theme.SetConstant(HighlightHeightName, PartyHpBar, None);
+        theme.SetConstant(HoverMarginName, PartyHpBar, None);
 
-        theme.SetTypeVariation(ManaBar, ControlType);
-        theme.SetColor(FillName, ManaBar, context.Get(ThemeRegistry.Mana));
-        theme.SetColor(TrackName, ManaBar, track);
-        theme.SetConstant(HoverMarginName, ManaBar, ManaHoverMargin);
+        theme.SetTypeVariation(SpBar, ControlType);
+        theme.SetColor(FillName, SpBar, context.Get(ThemeRegistry.Sp));
+        theme.SetColor(TrackName, SpBar, track);
+        theme.SetConstant(HoverMarginName, SpBar, SpHoverMargin);
 
-        theme.SetTypeVariation(PartyManaBar, ManaBar);
-        theme.SetConstant(HoverMarginName, PartyManaBar, None);
+        theme.SetTypeVariation(PartySpBar, SpBar);
+        theme.SetConstant(HoverMarginName, PartySpBar, None);
 
-        theme.SetTypeVariation(ShipFuelBar, ManaBar);
+        theme.SetTypeVariation(ShipFuelBar, SpBar);
         theme.SetColor(HighlightName, ShipFuelBar, context.Get(ThemeRegistry.HudBarHighlight));
-        theme.SetConstant(HighlightHeightName, ShipFuelBar, HealthHighlightHeight);
+        theme.SetConstant(HighlightHeightName, ShipFuelBar, HpHighlightHeight);
 
         theme.SetTypeVariation(ExperienceLine, ControlType);
         theme.SetColor(FillName, ExperienceLine, context.Get(ThemeRegistry.Experience));

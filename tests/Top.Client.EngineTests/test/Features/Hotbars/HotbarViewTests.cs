@@ -39,7 +39,7 @@ public class HotbarViewTests
 
     private const int CraftingId = 104;
 
-    private const int PlayerMana = 40;
+    private const int PlayerSp = 40;
 
     private const int AppleItemId = 1847;
 
@@ -101,7 +101,7 @@ public class HotbarViewTests
     }
 
     [TestCase]
-    public async Task A_skill_whose_cost_is_above_the_mana_has_the_blue_tint_and_an_equal_cost_has_none()
+    public async Task A_skill_whose_cost_is_above_the_sp_has_the_blue_tint_and_an_equal_cost_has_none()
     {
         var parts = AddHotbarView();
         var hotbarView = parts.HotbarView;
@@ -109,10 +109,10 @@ public class HotbarViewTests
         await Settle();
 
         AssertThat(hotbarView.MainSlots[1].Icon.SelfModulate)
-            .IsEqual(TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.HotbarSlotCellTintLowMana));
+            .IsEqual(TestTheme.LoadedNavy.Theme.Get(ThemeRegistry.HotbarSlotCellTintLowSp));
         AssertThat(hotbarView.MainSlots[0].Icon.SelfModulate).IsEqual(Colors.White);
 
-        hotbarView.SetPlayer(Player(mana: 100));
+        hotbarView.SetPlayer(Player(sp: 100));
 
         AssertThat(hotbarView.MainSlots[1].Icon.SelfModulate).IsEqual(Colors.White);
     }
@@ -308,8 +308,8 @@ public class HotbarViewTests
 
         bag.Change(new SkillBagChangedEvent(1, SkillBagSyncType.Initial, 0,
         [
-            BagSkillAt(StrikeId, 8, manaCost: PlayerMana),
-            BagSkillAt(CleaveId, 3, manaCost: PlayerMana + 1),
+            BagSkillAt(StrikeId, 8, spCost: PlayerSp),
+            BagSkillAt(CleaveId, 3, spCost: PlayerSp + 1),
             BagSkillAt(GuardId, 2),
             BagSkillAt(CraftingId, 1),
         ]));
@@ -338,14 +338,14 @@ public class HotbarViewTests
             new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]), new CharacterTable([])),
             TestContent.ServerContent.TextureCache, new Localizer("en"));
-        hotbarView.SetPlayer(Player(PlayerMana));
+        hotbarView.SetPlayer(Player(PlayerSp));
 
         return new HotbarViewParts(AutoFree(hotbarView)!, bag, bar, inventory);
     }
 
     private static CharacterInventory BuildInventory(params BagSlot[] bag)
     {
-        var player = Player(PlayerMana);
+        var player = Player(PlayerSp);
 
         return new CharacterInventory(new MapEnteredEvent("garner", EnterType.Carry, player, new BagSync(24, bag),
             false, new BagItem?[34], [], player.WorldId));
@@ -357,9 +357,9 @@ public class HotbarViewTests
             new Dictionary<CharacterStat, float>());
     }
 
-    private static BagSkill BagSkillAt(int skillId, int level, int manaCost = 0, bool isActive = true)
+    private static BagSkill BagSkillAt(int skillId, int level, int spCost = 0, bool isActive = true)
     {
-        return new BagSkill(skillId, isActive, level, manaCost, 0, 0, 0f, CastArea.None);
+        return new BagSkill(skillId, isActive, level, spCost, 0, 0, 0f, CastArea.None);
     }
 
     private static SkillEntry Skill(int id, string name, bool showsAsUsable = false)
@@ -371,10 +371,10 @@ public class HotbarViewTests
         };
     }
 
-    private static CharacterState Player(int mana)
+    private static CharacterState Player(int sp)
     {
         return new CharacterState(1, CharacterControlType.Player, 1, "Sailor", System.Numerics.Vector2.Zero, 0, 0, 0,
-            0, string.Empty, string.Empty, 0, 30, 100, 100, mana, 100, 4, 0, 0, 0, 0, 4.8f, null, null, 0,
+            0, string.Empty, string.Empty, 0, 30, 100, 100, sp, 100, 4, 0, 0, 0, 0, 4.8f, null, null, 0,
             string.Empty);
     }
 

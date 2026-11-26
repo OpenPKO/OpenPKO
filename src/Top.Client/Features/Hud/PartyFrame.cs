@@ -32,13 +32,13 @@ public partial class PartyFrame : Control
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
-    [Export] public Label HealthLabel { get; set; } = null!;
+    [Export] public Label HpLabel { get; set; } = null!;
 
     [Export] public Label DeadLabel { get; set; } = null!;
 
-    [Export] public HealthBar HealthBar { get; set; } = null!;
+    [Export] public HpBar HpBar { get; set; } = null!;
 
-    [Export] public HudBar ManaBar { get; set; } = null!;
+    [Export] public HudBar SpBar { get; set; } = null!;
 
     [Export] public StateIconRow StateIcons { get; set; } = null!;
 
@@ -60,14 +60,14 @@ public partial class PartyFrame : Control
         StateIcons.SetStates(StateIconOrder.SelectRowStates(states));
     }
 
-    public void ShowMember(PartyRosterMember member)
+    public void ShowMember(PartyMember member)
     {
         var vitals = member.Vitals;
-        var maxHealth = Math.Max(vitals?.MaxHealth ?? 0, 0);
-        var health = Math.Clamp(vitals?.Health ?? 0, 0, maxHealth);
-        var maxMana = Math.Max(vitals?.MaxMana ?? 0, 0);
-        var mana = Math.Clamp(vitals?.Mana ?? 0, 0, maxMana);
-        var isDead = vitals != null && health == 0;
+        var maxHp = Math.Max(vitals?.MaxHp ?? 0, 0);
+        var hp = Math.Clamp(vitals?.Hp ?? 0, 0, maxHp);
+        var maxSp = Math.Max(vitals?.MaxSp ?? 0, 0);
+        var sp = Math.Clamp(vitals?.Sp ?? 0, 0, maxSp);
+        var isDead = vitals != null && hp == 0;
 
         _characterId = member.CharacterId;
 
@@ -78,8 +78,8 @@ public partial class PartyFrame : Control
         _level = vitals?.Level ?? 0;
         _localizer.Refresh(LevelLabel);
 
-        HealthLabel.Visible = vitals != null && !isDead;
-        HealthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{health} / {maxHealth}");
+        HpLabel.Visible = vitals != null && !isDead;
+        HpLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{hp} / {maxHp}");
         DeadLabel.Visible = isDead;
 
         Ring.State = isDead
@@ -94,8 +94,8 @@ public partial class PartyFrame : Control
             Portrait.SetDead(isDead);
         }
 
-        HealthBar.UpdateAmount(health, maxHealth);
-        ManaBar.UpdateAmount(isDead ? 0 : mana, maxMana);
+        HpBar.UpdateAmount(hp, maxHp);
+        SpBar.UpdateAmount(isDead ? 0 : sp, maxSp);
     }
 
     public override void _GuiInput(InputEvent received)

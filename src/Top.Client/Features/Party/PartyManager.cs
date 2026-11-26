@@ -5,13 +5,13 @@ using Top.Client.Messages.Party.Events;
 
 namespace Top.Client.Features.Party;
 
-public class PartyRoster(uint playerId)
+public class PartyManager(uint playerId)
 {
-    private List<PartyRosterMember> _members = [];
+    private List<PartyMember> _members = [];
 
     private uint? _leaderId;
 
-    public IReadOnlyList<PartyRosterMember> Members => _members;
+    public IReadOnlyList<PartyMember> Members => _members;
 
     public bool IsPlayerLeader => _leaderId == playerId;
 
@@ -29,7 +29,7 @@ public class PartyRoster(uint playerId)
 
         _members = changed.Members
             .Where(member => member.CharacterId != playerId)
-            .Select(member => new PartyRosterMember(member.CharacterId, member.Name,
+            .Select(member => new PartyMember(member.CharacterId, member.Name,
                 member.CharacterId == leaderId, FindMember(member.CharacterId)?.Vitals))
             .ToList();
         _leaderId = leaderId;
@@ -40,13 +40,13 @@ public class PartyRoster(uint playerId)
         ChangeMember(changed.MemberId, member => member with { Vitals = changed.Vitals });
     }
 
-    public bool ChangeHealth(uint characterId, int health)
+    public bool ChangeHp(uint characterId, int hp)
     {
         return FindMember(characterId)?.Vitals is { } vitals
-               && ChangeMember(characterId, member => member with { Vitals = vitals with { Health = health } });
+               && ChangeMember(characterId, member => member with { Vitals = vitals with { Hp = hp } });
     }
 
-    private bool ChangeMember(uint characterId, Func<PartyRosterMember, PartyRosterMember> change)
+    private bool ChangeMember(uint characterId, Func<PartyMember, PartyMember> change)
     {
         var index = _members.FindIndex(member => member.CharacterId == characterId);
 
@@ -60,7 +60,7 @@ public class PartyRoster(uint playerId)
         return true;
     }
 
-    private PartyRosterMember? FindMember(uint characterId)
+    private PartyMember? FindMember(uint characterId)
     {
         return _members.Find(member => member.CharacterId == characterId);
     }

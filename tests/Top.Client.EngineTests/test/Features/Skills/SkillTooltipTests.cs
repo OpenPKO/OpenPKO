@@ -74,7 +74,7 @@ public class SkillTooltipTests
         var tooltip = AddTooltip();
         var skill = BagSkillAt(3) with
         {
-            ManaCost = 36, Cooldown = 15f, Area = new CastArea(AreaShape.Circle) { Radius = 4f },
+            SpCost = 36, Cooldown = 15f, Area = new CastArea(AreaShape.Circle) { Radius = 4f },
         };
 
         tooltip.ShowSkill(Skill(SkillCategory.Fight, SkillType.Active), skill, Job, false, Cell);
@@ -99,7 +99,7 @@ public class SkillTooltipTests
     public void A_passive_skill_shows_only_its_level()
     {
         var tooltip = AddTooltip();
-        var skill = BagSkillAt(3) with { ManaCost = 36, Cooldown = 15f };
+        var skill = BagSkillAt(3) with { SpCost = 36, Cooldown = 15f };
 
         tooltip.ShowSkill(Skill(SkillCategory.Fight, SkillType.Passive), skill, Job, false, Cell);
 
@@ -125,7 +125,7 @@ public class SkillTooltipTests
         var sceneOverrides = ThemeOverrides.BelowExceptSpacing(tooltip);
 
         tooltip.ShowSkill(Skill(SkillCategory.Fight, SkillType.Active),
-            BagSkillAt(3) with { ManaCost = 36, Cooldown = 15f }, Job, true, Cell);
+            BagSkillAt(3) with { SpCost = 36, Cooldown = 15f }, Job, true, Cell);
         await ISceneRunner.SyncProcessFrame;
 
         var added = ThemeOverrides.BelowExceptSpacing(tooltip).Except(sceneOverrides).ToList();

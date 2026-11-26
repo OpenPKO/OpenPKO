@@ -220,7 +220,7 @@ public class CastCheck(
             return Refuse("skill-check.no-energy", skill);
         }
 
-        return bagSkill.ManaCost > findPlayerCharacter().Mana ? Refuse("skill-check.no-mana", skill) : null;
+        return bagSkill.SpCost > findPlayerCharacter().Sp ? Refuse("skill-check.no-sp", skill) : null;
     }
 
     private static CastRefusal Refuse(string key, SkillEntry skill)

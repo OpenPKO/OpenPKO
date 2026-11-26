@@ -75,7 +75,7 @@ public partial class Character : Node3D, IFollowedObject
 
     private const float FastRiseMetersPerFrame = 0.25f;
 
-    private const int BossHealthThreshold = 40_000;
+    private const int BossHpThreshold = 40_000;
 
     private static readonly NodePath TransparencyPath = "transparency";
 
@@ -190,7 +190,7 @@ public partial class Character : Node3D, IFollowedObject
 
     // TODO: read a boss flag or a boss table when the server has one; until then the table HP marks a boss.
     public bool IsBoss => Entry.ControlType == ControlType.Monster && Entry.Level > 0 &&
-                          Entry.Stats.Hp >= BossHealthThreshold;
+                          Entry.Stats.Hp >= BossHpThreshold;
 
     public static Character Create(CharacterState state, CharacterEntry entry, ModelFactory modelFactory,
         TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
@@ -640,10 +640,10 @@ public partial class Character : Node3D, IFollowedObject
         State = State with
         {
             Level = changed.Level ?? State.Level,
-            Health = changed.Health ?? State.Health,
-            MaxHealth = changed.MaxHealth ?? State.MaxHealth,
-            Mana = changed.Mana ?? State.Mana,
-            MaxMana = changed.MaxMana ?? State.MaxMana,
+            Hp = changed.Hp ?? State.Hp,
+            MaxHp = changed.MaxHp ?? State.MaxHp,
+            Sp = changed.Sp ?? State.Sp,
+            MaxSp = changed.MaxSp ?? State.MaxSp,
             Job = changed.Job ?? State.Job,
             Experience = changed.Experience ?? State.Experience,
             LevelThreshold = changed.LevelThreshold ?? State.LevelThreshold,
@@ -663,12 +663,12 @@ public partial class Character : Node3D, IFollowedObject
 
         Nameplate.ChangeCharacter(State);
 
-        if (changed.Health != null || changed.MaxHealth != null)
+        if (changed.Hp != null || changed.MaxHp != null)
         {
             RefreshLowHpEffect();
         }
 
-        if (changed.Health != null && State.ControlType == CharacterControlType.MonsterMine)
+        if (changed.Hp != null && State.ControlType == CharacterControlType.MonsterMine)
         {
             PlayDamagePose(Motion.Crossfade);
         }
@@ -747,7 +747,7 @@ public partial class Character : Node3D, IFollowedObject
 
     private void PlayDamagePose(float blend)
     {
-        var share = (float)State.Health / State.MaxHealth;
+        var share = (float)State.Hp / State.MaxHp;
 
         if (share > OreHighShare)
         {
@@ -996,8 +996,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private async void RefreshLowHpEffect()
     {
-        var health = State.MaxHealth > 0 ? (float)State.Health / State.MaxHealth : 1f;
-        var effectId = Entry.Effects.LowHp.Where(effect => health < effect.Below).MinBy(effect => effect.Below)
+        var hpRatio = State.MaxHp > 0 ? (float)State.Hp / State.MaxHp : 1f;
+        var effectId = Entry.Effects.LowHp.Where(effect => hpRatio < effect.Below).MinBy(effect => effect.Below)
             ?.EffectId ?? NoEffect;
 
         if (effectId == _lowHpEffectId)

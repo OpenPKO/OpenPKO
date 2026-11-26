@@ -135,7 +135,7 @@ public partial class WorldScene : Node
 
     private MainCharacterPose _mainCharacterPose = null!;
 
-    private PartyRoster _party = null!;
+    private PartyManager _party = null!;
 
     private CharacterInventory _inventory = null!;
 
@@ -310,7 +310,7 @@ public partial class WorldScene : Node
         _serverAddress = session.CurrentServer?.Address ?? string.Empty;
         _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
             settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
-        _party = new PartyRoster(payload.EnteredMap.Character.WorldId);
+        _party = new PartyManager(payload.EnteredMap.Character.WorldId);
         _inventory = new CharacterInventory(payload.EnteredMap);
 
         LoadingScreen.Setup(localizer);
@@ -1481,18 +1481,18 @@ public partial class WorldScene : Node
             return;
         }
 
-        if (changed is { Reason: AttributeChangeReason.SkillState, Attributes.Health: { } health }
+        if (changed is { Reason: AttributeChangeReason.SkillState, Attributes.Hp: { } hp }
             && _characterRegistry.Find(changed.WorldId) is { } changing)
         {
-            ShowDamageNumbers(DamageNumber.ListForChange(changing.State, health));
+            ShowDamageNumbers(DamageNumber.ListForChange(changing.State, hp));
         }
 
         var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes,
             showsLevelUp: changed.Reason != AttributeChangeReason.Initial);
 
-        if (changed.Reason != AttributeChangeReason.Initial && character is { IsDead: false, State.Health: <= 0 })
+        if (changed.Reason != AttributeChangeReason.Initial && character is { IsDead: false, State.Hp: <= 0 })
         {
-            KillCharacter(character, $"an attribute sync of {changed.Reason} with health {character.State.Health}");
+            KillCharacter(character, $"an attribute sync of {changed.Reason} with HP {character.State.Hp}");
         }
     }
 
@@ -1788,7 +1788,7 @@ public partial class WorldScene : Node
     {
         var character = ChangeCharacterAttributes(worldId, result.Attributes);
 
-        if (result.Attributes.Health is { } health && _party.ChangeHealth(worldId, health))
+        if (result.Attributes.Hp is { } hp && _party.ChangeHp(worldId, hp))
         {
             RefreshParty();
         }

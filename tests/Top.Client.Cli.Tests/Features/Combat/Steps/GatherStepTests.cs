@@ -20,12 +20,12 @@ public class GatherStepTests : ScenarioTest
     private static readonly Vector2 FirPosition = new(2104f, 2783f);
 
     [Test]
-    public void Gather_casts_woodcutting_on_the_tree_and_ends_at_its_death_with_its_health()
+    public void Gather_casts_woodcutting_on_the_tree_and_ends_at_its_death_with_its_hp()
     {
         EnterWith(AppearResource(FirId, "Fir", CharacterControlType.MonsterTree));
         Connection.ReplyTo<CastSkillCommand>(_ =>
         [
-            Cast(FightStates.None), Hit(health: 9), Cast(FightStates.None), Hit(health: 0, isDead: true),
+            Cast(FightStates.None), Hit(hp: 9), Cast(FightStates.None), Hit(hp: 0, isDead: true),
             Cast(FightStates.TargetDead),
         ]);
 
@@ -37,7 +37,7 @@ public class GatherStepTests : ScenarioTest
         Assert.That(cast.TargetId, Is.EqualTo(FirId));
         Assert.That(cast.TargetHandle, Is.EqualTo(FirHandle));
         Assert.That(cast.Path, Is.EqualTo(new[] { new Vector2(2100f, 2780f), FirPosition }));
-        Assert.That(Output.ToString(), Does.Contain("line 2: gather Fir 1: done, Fir died, health 0 after 2 hits"));
+        Assert.That(Output.ToString(), Does.Contain("line 2: gather Fir 1: done, Fir died, HP 0 after 2 hits"));
     }
 
     [TestCase(CharacterControlType.MonsterMine, 201)]
@@ -46,7 +46,7 @@ public class GatherStepTests : ScenarioTest
     public void Gather_takes_the_skill_of_the_resource_kind(CharacterControlType controlType, int skillId)
     {
         EnterWith(AppearResource(FirId, "Ore", controlType));
-        Connection.ReplyTo<CastSkillCommand>(_ => [Hit(health: 0, isDead: true)]);
+        Connection.ReplyTo<CastSkillCommand>(_ => [Hit(hp: 0, isDead: true)]);
 
         var exitCode = Run("play Observer", "gather Ore 1");
 
@@ -55,17 +55,17 @@ public class GatherStepTests : ScenarioTest
     }
 
     [Test]
-    public void Gather_stops_the_server_at_a_hit_with_no_health_change()
+    public void Gather_stops_the_server_at_a_hit_with_no_hp_change()
     {
         EnterWith(AppearResource(FirId, "Fir", CharacterControlType.MonsterTree));
-        Connection.ReplyTo<CastSkillCommand>(_ => [Cast(FightStates.None), Hit(health: null)]);
+        Connection.ReplyTo<CastSkillCommand>(_ => [Cast(FightStates.None), Hit(hp: null)]);
 
         var exitCode = Run("play Observer", "gather Fir 1");
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
         Assert.That(Connection.Sent.OfType<StopMoveCommand>(), Has.Exactly(1).Items);
         Assert.That(Output.ToString(),
-            Does.Contain("line 2: gather Fir 1: done, a hit did not change the health, health 10 after 1 hits"));
+            Does.Contain("line 2: gather Fir 1: done, a hit did not change the HP, HP 10 after 1 hits"));
     }
 
     [Test]
@@ -79,20 +79,20 @@ public class GatherStepTests : ScenarioTest
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
         Assert.That(Output.ToString(),
-            Does.Contain("line 2: gather Fir 1: done, the server refused the cast (AlreadyActing), health 10 after 0 hits"));
+            Does.Contain("line 2: gather Fir 1: done, the server refused the cast (AlreadyActing), HP 10 after 0 hits"));
     }
 
     [Test]
     public void Gather_stops_at_a_skill_source_with_a_fail_flag()
     {
         EnterWith(AppearResource(FirId, "Fir", CharacterControlType.MonsterTree));
-        Connection.ReplyTo<CastSkillCommand>(_ => [Cast(FightStates.None), Hit(health: 9), Cast(FightStates.NoExpend)]);
+        Connection.ReplyTo<CastSkillCommand>(_ => [Cast(FightStates.None), Hit(hp: 9), Cast(FightStates.NoExpend)]);
 
         var exitCode = Run("play Observer", "gather Fir 1");
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
         Assert.That(Output.ToString(),
-            Does.Contain("line 2: gather Fir 1: done, the fight stopped (NoExpend), health 9 after 1 hits"));
+            Does.Contain("line 2: gather Fir 1: done, the fight stopped (NoExpend), HP 9 after 1 hits"));
     }
 
     [Test]
@@ -120,7 +120,7 @@ public class GatherStepTests : ScenarioTest
 
         return new CharacterAppearedEvent(appeared.Character with
         {
-            ControlType = controlType, Position = FirPosition, Handle = FirHandle, Health = 10, MaxHealth = 10,
+            ControlType = controlType, Position = FirPosition, Handle = FirHandle, Hp = 10, MaxHp = 10,
         }, appeared.SeeType, appeared.SceneEvent);
     }
 
@@ -130,10 +130,10 @@ public class GatherStepTests : ScenarioTest
             fightState, new ChangedAttributes(), []);
     }
 
-    private static CharacterHitEvent Hit(int? health, bool isDead = false)
+    private static CharacterHitEvent Hit(int? hp, bool isDead = false)
     {
         return new CharacterHitEvent(FirId, PlayerId, WoodcuttingSkillId,
-            new HitResult(isDead, new ChangedAttributes { Health = health }), null, isCritical: false, isMissed: false,
+            new HitResult(isDead, new ChangedAttributes { Hp = hp }), null, isCritical: false, isMissed: false,
             null);
     }
 }

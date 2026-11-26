@@ -16,9 +16,9 @@ public static class CharacterInfoStyle
 
     public static readonly StringName ExperienceLineValue = "ExperienceCharacterInfoLineValue";
 
-    public static readonly StringName HealthLineValue = "HealthCharacterInfoLineValue";
+    public static readonly StringName HpLineValue = "HpCharacterInfoLineValue";
 
-    public static readonly StringName ManaLineValue = "ManaCharacterInfoLineValue";
+    public static readonly StringName SpLineValue = "SpCharacterInfoLineValue";
 
     public static readonly StringName BaseStatName = "CharacterInfoBaseStatName";
 
@@ -68,8 +68,8 @@ public static class CharacterInfoStyle
         LabelStyleFactory.AddVariant(theme, NameLineValue, LineValue, fontSize: NameFontSize);
         LabelStyleFactory.AddVariant(theme, EmptyLineValue, LineValue, context.Get(ThemeRegistry.TextTertiary));
         LabelStyleFactory.AddVariant(theme, ExperienceLineValue, LineValue, context.Get(ThemeRegistry.Experience));
-        LabelStyleFactory.AddVariant(theme, HealthLineValue, LineValue, context.Get(ThemeRegistry.HealthHigh));
-        LabelStyleFactory.AddVariant(theme, ManaLineValue, LineValue, context.Get(ThemeRegistry.Mana));
+        LabelStyleFactory.AddVariant(theme, HpLineValue, LineValue, context.Get(ThemeRegistry.HpHigh));
+        LabelStyleFactory.AddVariant(theme, SpLineValue, LineValue, context.Get(ThemeRegistry.Sp));
 
         LabelStyleFactory.Add(theme, BaseStatName, secondary,
             context.Get(ThemeRegistry.Caps, FontWeight.Bold, BaseStatNameGlyphSpacing), BaseStatNameFontSize);

@@ -245,14 +245,14 @@ namespace Top.Client.Tests.UI.Theming
         {
             var child = Child();
 
-            child["colors"]![ThemeRegistry.HealthHigh.Name] = "{accent.normal}";
+            child["colors"]![ThemeRegistry.HpHigh.Name] = "{accent.normal}";
 
             using var log = new CaptureLog();
 
             var themes = await ThemeLoader.Load(Source(Base(), child));
 
             Assert.That(themes, Is.Empty);
-            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key {ThemeRegistry.HealthHigh.Name}:")
+            Assert.That(log.Errors, Has.Some.StartsWith($"theme {ChildId}, key {ThemeRegistry.HpHigh.Name}:")
                 .And.Contain("accent.normal"));
         }
 
@@ -261,12 +261,12 @@ namespace Top.Client.Tests.UI.Theming
         {
             var child = Child();
 
-            child["colors"]![ThemeRegistry.HealthLow.Name] = "#aabbcc";
-            child["colors"]![ThemeRegistry.HealthHigh.Name] = $"{{{ThemeRegistry.HealthLow.Name}}}";
+            child["colors"]![ThemeRegistry.HpLow.Name] = "#aabbcc";
+            child["colors"]![ThemeRegistry.HpHigh.Name] = $"{{{ThemeRegistry.HpLow.Name}}}";
 
             var theme = await LoadOne(Base(), child);
 
-            Assert.That(theme.Get(ThemeRegistry.HealthHigh), Is.EqualTo(Color.FromHtml("#aabbcc")));
+            Assert.That(theme.Get(ThemeRegistry.HpHigh), Is.EqualTo(Color.FromHtml("#aabbcc")));
         }
 
         [Test]

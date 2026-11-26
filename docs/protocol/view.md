@@ -263,7 +263,7 @@ Server bytes of a switch BeginSee of a launched ship and of a docked player's ch
 - Read and dropped (each has a TODO): AttributeType.
 - ServerTime and SkillStates go to `CharacterAppearedEvent.SkillStates` (see [skill-states.md](skill-states.md)).
 - The same actor fields and attributes are dropped as in EnterMap, except the EntityEvent, which becomes the scene
-  event. A monster sends no Mana, MaxMana or Job, so the
+  event. A monster sends no `Sp`, `MaxSp` or `Job`, so the
   mapper sets them to 0. ASPD is dropped.
 
 ---

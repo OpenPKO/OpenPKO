@@ -8,13 +8,13 @@ namespace Top.Client.Messages.Play.Data
     {
         public int? Level { get; init; }
 
-        public int? Health { get; init; }
+        public int? Hp { get; init; }
 
-        public int? MaxHealth { get; init; }
+        public int? MaxHp { get; init; }
 
-        public int? Mana { get; init; }
+        public int? Sp { get; init; }
 
-        public int? MaxMana { get; init; }
+        public int? MaxSp { get; init; }
 
         public int? Job { get; init; }
 

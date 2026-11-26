@@ -19,7 +19,7 @@ public partial class HotbarSlotCell : Panel
 
     private bool _isDisabled;
 
-    private bool _isLowMana;
+    private bool _isLowSp;
 
     private bool _isArmed;
 
@@ -97,11 +97,11 @@ public partial class HotbarSlotCell : Panel
         }
     }
 
-    public void SetLowMana(bool isLowMana)
+    public void SetLowSp(bool isLowSp)
     {
-        if (isLowMana != _isLowMana)
+        if (isLowSp != _isLowSp)
         {
-            _isLowMana = isLowMana;
+            _isLowSp = isLowSp;
             UpdateArt();
         }
     }
@@ -137,7 +137,7 @@ public partial class HotbarSlotCell : Panel
     private Color IconTint()
     {
         var tint = _isDisabled ? GetThemeColor(HotbarSlotCellStyle.IconDisabledColorName)
-            : _isLowMana ? GetThemeColor(HotbarSlotCellStyle.IconLowManaColorName)
+            : _isLowSp ? GetThemeColor(HotbarSlotCellStyle.IconLowSpColorName)
             : Colors.White;
 
         return _isArmed ? tint * GetThemeColor(HotbarSlotCellStyle.IconArmedColorName) : tint;

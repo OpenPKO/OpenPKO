@@ -57,10 +57,10 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(packet.Remaining, Is.Zero);
             Assert.That(vitals.MemberId, Is.EqualTo(4u));
-            Assert.That(vitals.Health, Is.EqualTo(109));
-            Assert.That(vitals.MaxHealth, Is.EqualTo(109));
-            Assert.That(vitals.Mana, Is.EqualTo(28));
-            Assert.That(vitals.MaxMana, Is.EqualTo(38));
+            Assert.That(vitals.Hp, Is.EqualTo(109));
+            Assert.That(vitals.MaxHp, Is.EqualTo(109));
+            Assert.That(vitals.Sp, Is.EqualTo(28));
+            Assert.That(vitals.MaxSp, Is.EqualTo(38));
             Assert.That(vitals.Level, Is.EqualTo(1));
         }
 

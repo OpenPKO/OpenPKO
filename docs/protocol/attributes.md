@@ -175,8 +175,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | Id | Field | Conversion |
 |---|---|---|
 | 0 LV | `Level` | int |
-| 1 HP | `Health` | int |
-| 2 SP | `Mana` | int |
+| 1 HP | `Hp` | int |
+| 2 SP | `Sp` | int |
 | 4 JOB | `Job` | int |
 | 5 FAME | `Fame` | int |
 | 6 AP | `StatPoints` | int. The points to add to the base stats |
@@ -190,8 +190,8 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | 19 CSAILEXP | `RebirthExperience` | long (uint on the wire). Shown as the rebirth EXP (`preperty.clu:78-82`) |
 | 25-46 STR … PDEF | `Stats[CharacterStat]` | int, id - 25 is the `CharacterStat` value. The final value with equipment and states |
 | 50-71 BSTR … BPDEF | `BaseStats[CharacterStat]` | int, id - 50 is the `CharacterStat` value. The value with no equipment and no states |
-| 31 MXHP | `MaxHealth` | int |
-| 32 MXSP | `MaxMana` | int |
+| 31 MXHP | `MaxHp` | int |
+| 32 MXSP | `MaxSp` | int |
 | 42 ASPD | `AttackTime` | `TimeSpan` from milliseconds (the time of one attack) |
 | 44 MSPD | `MoveSpeed` | `MoveSpeedMapper.ToMoveSpeed` (÷100, cm/s to m/s) |
 

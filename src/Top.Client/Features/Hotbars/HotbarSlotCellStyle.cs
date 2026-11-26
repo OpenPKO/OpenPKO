@@ -14,7 +14,7 @@ public static class HotbarSlotCellStyle
 
     public static readonly StringName IconDisabledColorName = "icon_disabled_color";
 
-    public static readonly StringName IconLowManaColorName = "icon_low_mana_color";
+    public static readonly StringName IconLowSpColorName = "icon_low_sp_color";
 
     public static readonly StringName IconArmedColorName = "icon_armed_color";
 
@@ -50,7 +50,7 @@ public static class HotbarSlotCellStyle
             radius));
 
         theme.SetColor(IconDisabledColorName, Slot, context.Get(ThemeRegistry.ItemCellIconDisabled));
-        theme.SetColor(IconLowManaColorName, Slot, context.Get(ThemeRegistry.HotbarSlotCellTintLowMana));
+        theme.SetColor(IconLowSpColorName, Slot, context.Get(ThemeRegistry.HotbarSlotCellTintLowSp));
         theme.SetColor(IconArmedColorName, Slot,
             new Color(1f + armedLight.R, 1f + armedLight.G, 1f + armedLight.B));
 

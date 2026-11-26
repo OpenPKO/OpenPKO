@@ -43,7 +43,7 @@ public partial class Nameplate : Control
 
     private bool _isLeaderShown;
 
-    private float _healthRatio;
+    private float _hpRatio;
 
     private bool _isBodyShown;
 
@@ -51,7 +51,7 @@ public partial class Nameplate : Control
 
     private bool _areStateIconsStale;
 
-    private bool _isManaBarShown;
+    private bool _isSpBarShown;
 
     // Copies of Visible and ZIndex skip an engine call in each frame where they do not change.
     private bool _isOnScreen;
@@ -87,17 +87,17 @@ public partial class Nameplate : Control
         }
     }
 
-    public bool IsManaBarShown
+    public bool IsSpBarShown
     {
-        get => _isManaBarShown;
+        get => _isSpBarShown;
         set
         {
-            if (value == _isManaBarShown)
+            if (value == _isSpBarShown)
             {
                 return;
             }
 
-            _isManaBarShown = value;
+            _isSpBarShown = value;
 
             ShowRelation();
         }
@@ -146,12 +146,12 @@ public partial class Nameplate : Control
     {
         _character = character;
 
-        var maxHealth = Mathf.Max(character.MaxHealth, 0);
-        var health = Mathf.Clamp(character.Health, 0, maxHealth);
-        var maxMana = Mathf.Max(character.MaxMana, 0);
-        var mana = Mathf.Clamp(character.Mana, 0, maxMana);
+        var maxHp = Mathf.Max(character.MaxHp, 0);
+        var hp = Mathf.Clamp(character.Hp, 0, maxHp);
+        var maxSp = Mathf.Max(character.MaxSp, 0);
+        var sp = Mathf.Clamp(character.Sp, 0, maxSp);
 
-        _healthRatio = maxHealth > 0 ? (float)health / maxHealth : 0f;
+        _hpRatio = maxHp > 0 ? (float)hp / maxHp : 0f;
 
         // TODO: an NPC shows its function after its name, on the name line, when the client has it.
         UpdateNameText();
@@ -160,8 +160,8 @@ public partial class Nameplate : Control
         ShipNameLabel.Text = character.Name;
 
         BarGroup.SetLevel(character.Level);
-        BarGroup.ShowAmounts(_healthRatio, maxMana > 0 ? (float)mana / maxMana : 0f);
-        ShipBar.Ratio = _healthRatio;
+        BarGroup.ShowAmounts(_hpRatio, maxSp > 0 ? (float)sp / maxSp : 0f);
+        ShipBar.Ratio = _hpRatio;
 
         ShowRelation();
     }
@@ -241,7 +241,7 @@ public partial class Nameplate : Control
 
         _isLeaderShown = IsTeamLook && NameplateRule.IsTeamLeader(_character);
 
-        BarGroup.ShowRelation(_relation, IsTeamLook || _isManaBarShown);
+        BarGroup.ShowRelation(_relation, IsTeamLook || _isSpBarShown);
 
         SetNameColor();
         Arrange();
@@ -304,7 +304,7 @@ public partial class Nameplate : Control
     private void Arrange()
     {
         var shouldShowName = _rule.ShouldShowName(_character);
-        var shouldShowBarGroup = _rule.ShouldShowHealth(_character) && _healthRatio > 0f;
+        var shouldShowBarGroup = _rule.ShouldShowHp(_character) && _hpRatio > 0f;
 
         GuildLabel.Visible = shouldShowName && _character.GuildName.Length > 0;
         LeaderMark.Visible = shouldShowName && _isLeaderShown;

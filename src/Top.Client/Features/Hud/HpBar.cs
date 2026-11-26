@@ -2,7 +2,7 @@ using Godot;
 
 namespace Top.Client.Features.Hud;
 
-public partial class HealthBar : HudBar
+public partial class HpBar : HudBar
 {
     private const float HighTierRatio = 0.5f;
 

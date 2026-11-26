@@ -435,7 +435,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_skill_target_action_of_a_monster_hit_carries_the_hit_the_new_health_and_the_monster_block()
+        public void A_skill_target_action_of_a_monster_hit_carries_the_hit_the_new_hp_and_the_monster_block()
         {
             var packet = new PacketReader(Fixtures.ReadPacket(ScorpionHit));
 
@@ -456,7 +456,7 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(hit.Target.FightState, Is.EqualTo(0x0010));
             Assert.That(hit.Target.IsDead, Is.False);
             Assert.That(hit.Target.AttributeType, Is.EqualTo(3), "attack");
-            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Health));
+            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Hp));
             Assert.That(hit.Target.Attributes.Single().Value, Is.EqualTo(7));
             Assert.That(hit.Target.SkillStates, Is.Null);
             Assert.That(hit.Source.FightState, Is.Zero);
@@ -467,7 +467,7 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_skill_target_action_that_kills_carries_the_dead_state_and_health_below_zero()
+        public void A_skill_target_action_that_kills_carries_the_dead_state_and_hp_below_zero()
         {
             var packet = new PacketReader(Fixtures.ReadPacket(ScorpionKill));
 
@@ -487,7 +487,7 @@ namespace Top.Legacy.Protocol.Tests
             var hit = (SkillTargetNotice)ActionNotice.Read(packet);
 
             Assert.That(hit.Fire.SourceId, Is.EqualTo(11));
-            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(hit.Target.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Sp));
             Assert.That(hit.Source, Is.Null);
             Assert.That(packet.Remaining, Is.Zero);
         }
@@ -507,7 +507,7 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(state.Level, Is.EqualTo(2));
             Assert.That(state.Duration, Is.EqualTo(10000));
             Assert.That(state.StartTime, Is.EqualTo(1234432));
-            Assert.That(hit.Source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(hit.Source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Sp));
             Assert.That(hit.Source.Attributes.Single().Value, Is.EqualTo(80));
             Assert.That(hit.Source.SkillStates.States, Is.Empty);
             Assert.That(packet.Remaining, Is.Zero);
@@ -557,7 +557,7 @@ namespace Top.Legacy.Protocol.Tests
 
             var source = (SkillSourceNotice)ActionNotice.Read(packet);
 
-            Assert.That(source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Mana));
+            Assert.That(source.Attributes.Single().Id, Is.EqualTo(CharacterAttribute.Sp));
             Assert.That(source.Attributes.Single().Value, Is.EqualTo(80));
             Assert.That(source.States.Single().Id, Is.EqualTo(10));
             Assert.That(source.States.Single().Level, Is.EqualTo(2));

@@ -8,8 +8,8 @@ namespace Top.Legacy.Protocol.Messages.Characters
     public class CharacterAttribute
     {
         public const byte Level = 0;
-        public const byte Health = 1;
-        public const byte Mana = 2;
+        public const byte Hp = 1;
+        public const byte Sp = 2;
         public const byte Job = 4;
         public const byte Fame = 5;
         public const byte StatPoints = 6;
@@ -22,8 +22,8 @@ namespace Top.Legacy.Protocol.Messages.Characters
         public const byte LevelThreshold = 17;
         public const byte RebirthExperience = 19;
         public const byte Strength = 25;
-        public const byte MaxHealth = 31;
-        public const byte MaxMana = 32;
+        public const byte MaxHp = 31;
+        public const byte MaxSp = 32;
         public const byte AttackSpeed = 42;
         public const byte MoveSpeed = 44;
         public const byte BaseStrength = 50;

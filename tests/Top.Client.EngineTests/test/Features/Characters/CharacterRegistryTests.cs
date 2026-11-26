@@ -897,7 +897,7 @@ public class CharacterRegistryTests
     }
 
     [TestCase]
-    public async Task Show_all_names_held_shows_the_name_and_health_bar_of_a_stranger_until_release()
+    public async Task Show_all_names_held_shows_the_name_and_hp_bar_of_a_stranger_until_release()
     {
         var registry = await CreateRegistry();
         var player = CreatePlayerState(LanceTypeId, PlayerWorldId);

@@ -14,7 +14,7 @@ public class WaitHitStepTests : ScenarioTest
         ReplyToLogIn("Observer");
         Connection.ReplyTo<BeginPlayCommand>(_ =>
         {
-            Connection.Queue(Hit(51, health: 12), afterDrains: 5);
+            Connection.Queue(Hit(51, hp: 12), afterDrains: 5);
             Connection.Queue(new CharacterDisappearedEvent(51, SeeType.New), afterDrains: 5);
 
             return [CreateEnteredMap("Observer", Vector2.Zero), Appear(50, "Guard"), Appear(51, "Crab"), Hit(50, 3)];
@@ -50,10 +50,10 @@ public class WaitHitStepTests : ScenarioTest
         Assert.That(Output.ToString(), Does.Contain("line 2: wait-hit Crab 0.1: failed, no hit on Crab in 0.1 s"));
     }
 
-    private static CharacterHitEvent Hit(uint worldId, int health)
+    private static CharacterHitEvent Hit(uint worldId, int hp)
     {
         return new CharacterHitEvent(worldId, PlayerId, 28,
-            new HitResult(false, new ChangedAttributes { Health = health }), null, isCritical: false, isMissed: false,
+            new HitResult(false, new ChangedAttributes { Hp = hp }), null, isCritical: false, isMissed: false,
             null);
     }
 }

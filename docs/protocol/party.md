@@ -224,7 +224,7 @@ See [README.md](README.md) for the file path conventions.
   - kick: `Kicked`, the last entry's name, the list without its last entry;
   - fewer than two members after the change: an empty list (the party ended).
   - `// TODO` in the decoder: the chat message for the join, the leave and the kick.
-- `WorldScene.ChangeParty` passes it to `PartyRoster.ChangeMembers`: a list without the player is no party; otherwise
+- `WorldScene.ChangeParty` passes it to `PartyManager.ChangeMembers`: a list without the player is no party; otherwise
   the members are the list without the player, in list order, the first entry leads, and a member that stays keeps its
   vitals. `HudScreen.ShowParty` then shows one `PartyFrame` for each member and the gold ring on the player frame when
   the player leads.
@@ -264,10 +264,10 @@ See [README.md](README.md) for the file path conventions.
 
 **Client**
 
-- `PartyMemberVitalsDecoder` returns `PartyMemberVitalsChangedEvent(MemberId, PartyMemberVitals(Level, Health,
-  MaxHealth, Mana, MaxMana, TypeId, Look))`. The look goes through `CharacterStateMapper.ToCharacterLook`, so it
+- `PartyMemberVitalsDecoder` returns `PartyMemberVitalsChangedEvent(MemberId, PartyMemberVitals(Level, Hp,
+  MaxHp, Sp, MaxSp, TypeId, Look))`. The look goes through `CharacterStateMapper.ToCharacterLook`, so it
   carries the fairy record too.
-- `WorldScene.ChangePartyMemberVitals` passes it to `PartyRoster.ChangeVitals`, which stores it on the member with that
+- `WorldScene.ChangePartyMemberVitals` passes it to `PartyManager.ChangeVitals`, which stores it on the member with that
   id and ignores an unknown id. The HUD row shows the level, the HP numbers, the HP bar and the SP bar, and the dead
   style at 0 HP.
 

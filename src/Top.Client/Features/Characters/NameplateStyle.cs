@@ -70,7 +70,7 @@ public static class NameplateStyle
 
     public static readonly StringName LowName = "low";
 
-    public static readonly StringName ManaName = "mana";
+    public static readonly StringName SpName = "sp";
 
     public static readonly StringName ResourceName = "resource";
 
@@ -157,18 +157,18 @@ public static class NameplateStyle
         theme.SetColor(TrackName, BarGroup, context.Get(ThemeRegistry.HudBarTrack));
         theme.SetColor(TrailName, BarGroup, context.Get(ThemeRegistry.HudBarTrail));
         theme.SetColor(EdgeName, BarGroup, context.Get(ThemeRegistry.WorldTextOutline));
-        theme.SetColor(HighName, BarGroup, context.Get(ThemeRegistry.HealthHigh));
-        theme.SetColor(MiddleName, BarGroup, context.Get(ThemeRegistry.HealthMiddle));
-        theme.SetColor(LowName, BarGroup, context.Get(ThemeRegistry.HealthLow));
-        theme.SetColor(ManaName, BarGroup, context.Get(ThemeRegistry.Mana));
+        theme.SetColor(HighName, BarGroup, context.Get(ThemeRegistry.HpHigh));
+        theme.SetColor(MiddleName, BarGroup, context.Get(ThemeRegistry.HpMiddle));
+        theme.SetColor(LowName, BarGroup, context.Get(ThemeRegistry.HpLow));
+        theme.SetColor(SpName, BarGroup, context.Get(ThemeRegistry.Sp));
         theme.SetColor(ResourceName, BarGroup, context.Get(ThemeRegistry.WorldResource));
 
         theme.SetTypeVariation(ShipBar, ControlType);
         theme.SetColor(TrackName, ShipBar, context.Get(ThemeRegistry.WorldBarBackground));
         theme.SetColor(EdgeName, ShipBar, context.Get(ThemeRegistry.WorldBarBorder));
-        theme.SetColor(HighName, ShipBar, context.Get(ThemeRegistry.HealthHigh));
-        theme.SetColor(MiddleName, ShipBar, context.Get(ThemeRegistry.HealthMiddle));
-        theme.SetColor(LowName, ShipBar, context.Get(ThemeRegistry.HealthLow));
+        theme.SetColor(HighName, ShipBar, context.Get(ThemeRegistry.HpHigh));
+        theme.SetColor(MiddleName, ShipBar, context.Get(ThemeRegistry.HpMiddle));
+        theme.SetColor(LowName, ShipBar, context.Get(ThemeRegistry.HpLow));
 
         theme.SetTypeVariation(LevelCell, ControlType);
         theme.SetIcon(AtlasName, LevelCell, atlas);

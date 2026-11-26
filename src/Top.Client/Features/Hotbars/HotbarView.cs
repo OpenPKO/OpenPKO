@@ -168,7 +168,7 @@ public partial class HotbarView : Control
         slot.SetIcon(item?.IconPath ?? skill?.IconPath, item != null);
         slot.SetCount(_bar.CountItem(index));
         slot.SetDisabled(bagSkill != null && SkillBag.IsDisabled(skill!, bagSkill));
-        slot.SetLowMana(bagSkill != null && bagSkill.ManaCost > _player?.Mana);
+        slot.SetLowSp(bagSkill != null && bagSkill.SpCost > _player?.Sp);
         slot.SetArmed(_bar.ArmedSlot == index);
         slot.ToggleFrame.Visible = _bar.IsToggled(index, _skillStates);
     }

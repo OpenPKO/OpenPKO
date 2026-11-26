@@ -749,8 +749,8 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(entered.Character.GuildMotto, Is.EqualTo("Yarr"));
             Assert.That(entered.Character.GuildPermission, Is.EqualTo(2));
             Assert.That(entered.Character.Level, Is.EqualTo(15));
-            Assert.That(entered.Character.Health, Is.EqualTo(120));
-            Assert.That(entered.Character.MaxHealth, Is.EqualTo(300));
+            Assert.That(entered.Character.Hp, Is.EqualTo(120));
+            Assert.That(entered.Character.MaxHp, Is.EqualTo(300));
         }
 
         [TestCase(EnteredAtEdge, EnterType.Edge)]
@@ -825,7 +825,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_enter_map_reply_reports_the_mana_the_job_and_the_experience_of_the_character()
+        public void An_enter_map_reply_reports_the_sp_the_job_and_the_experience_of_the_character()
         {
             Subscribe<MapEnteredEvent>();
             _connection.Connect(Host, Port, true);
@@ -835,10 +835,10 @@ namespace Top.Client.LegacyBridge.Tests
 
             var character = TakeSingle<MapEnteredEvent>().Character;
             Assert.That(character.Level, Is.EqualTo(80));
-            Assert.That(character.Health, Is.EqualTo(2115));
-            Assert.That(character.MaxHealth, Is.EqualTo(2115));
-            Assert.That(character.Mana, Is.EqualTo(260));
-            Assert.That(character.MaxMana, Is.EqualTo(260));
+            Assert.That(character.Hp, Is.EqualTo(2115));
+            Assert.That(character.MaxHp, Is.EqualTo(2115));
+            Assert.That(character.Sp, Is.EqualTo(260));
+            Assert.That(character.MaxSp, Is.EqualTo(260));
             Assert.That(character.Job, Is.EqualTo(1), "Swordsman");
             Assert.That(character.Experience, Is.EqualTo(4_000_000_000));
             Assert.That(character.LevelThreshold, Is.EqualTo(2_425_349_810), "level 80 in the level table");
@@ -1677,8 +1677,8 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(appeared.Character.Position, Is.EqualTo(new Vector2(2192.20f, 2767.00f)));
             Assert.That(appeared.Character.Angle, Is.EqualTo(90));
             Assert.That(appeared.Character.Level, Is.EqualTo(3));
-            Assert.That(appeared.Character.Health, Is.EqualTo(40));
-            Assert.That(appeared.Character.MaxHealth, Is.EqualTo(65));
+            Assert.That(appeared.Character.Hp, Is.EqualTo(40));
+            Assert.That(appeared.Character.MaxHp, Is.EqualTo(65));
             Assert.That(appeared.Character.Look!.EquipmentIds, Has.Count.EqualTo(LookInfo.LinkCount).And.All.Zero);
         }
 
@@ -1790,14 +1790,14 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void An_appear_packet_reports_the_mana_the_job_and_the_experience_of_the_character()
+        public void An_appear_packet_reports_the_sp_the_job_and_the_experience_of_the_character()
         {
             Subscribe<CharacterAppearedEvent>();
             _connection.Connect(Host, Port, true);
             var attributes = new[]
             {
-                new CharacterAttribute(CharacterAttribute.Mana, 30),
-                new CharacterAttribute(CharacterAttribute.MaxMana, 45),
+                new CharacterAttribute(CharacterAttribute.Sp, 30),
+                new CharacterAttribute(CharacterAttribute.MaxSp, 45),
                 new CharacterAttribute(CharacterAttribute.Job, 2),
                 new CharacterAttribute(CharacterAttribute.Experience, 3_000_000_000),
                 new CharacterAttribute(CharacterAttribute.LevelThreshold, 2_900_000_000),
@@ -1809,8 +1809,8 @@ namespace Top.Client.LegacyBridge.Tests
             _connection.Drain();
 
             var character = TakeSingle<CharacterAppearedEvent>().Character;
-            Assert.That(character.Mana, Is.EqualTo(30));
-            Assert.That(character.MaxMana, Is.EqualTo(45));
+            Assert.That(character.Sp, Is.EqualTo(30));
+            Assert.That(character.MaxSp, Is.EqualTo(45));
             Assert.That(character.Job, Is.EqualTo(2));
             Assert.That(character.Experience, Is.EqualTo(3_000_000_000));
             Assert.That(character.LevelThreshold, Is.EqualTo(2_900_000_000));
@@ -2143,7 +2143,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_skill_target_action_reports_the_hit_and_the_new_health_of_the_target()
+        public void A_skill_target_action_reports_the_hit_and_the_new_hp_of_the_target()
         {
             Subscribe<CharacterHitEvent>();
             _connection.Connect(Host, Port, true);
@@ -2155,7 +2155,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(hit.WorldId, Is.EqualTo(CrabWorldId));
             Assert.That(hit.SourceId, Is.EqualTo(PinnedWorldId));
             Assert.That(hit.SkillId, Is.EqualTo(25));
-            Assert.That(hit.Target, Is.EqualTo(new HitResult(false, new ChangedAttributes { Health = 32 })));
+            Assert.That(hit.Target, Is.EqualTo(new HitResult(false, new ChangedAttributes { Hp = 32 })));
             Assert.That(hit.Source, Is.Null);
             Assert.That(hit.IsCritical, Is.True);
             Assert.That(hit.IsMissed, Is.False);
@@ -2181,7 +2181,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(cast.TargetId, Is.EqualTo(CrabWorldId));
             Assert.That(cast.TargetPosition, Is.EqualTo(new Vector2(2192.2f, 2767f)));
             Assert.That(cast.FightState, Is.EqualTo(FightStates.None));
-            Assert.That(cast.Attributes, Is.EqualTo(new ChangedAttributes { Mana = 80 }));
+            Assert.That(cast.Attributes, Is.EqualTo(new ChangedAttributes { Sp = 80 }));
             Assert.That(cast.SkillStates, Is.EqualTo(new[] { new CharacterSkillState(10, 2) }));
         }
 
@@ -2229,7 +2229,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_scorpion_kill_the_server_sent_reports_a_dead_target_with_health_below_zero()
+        public void A_scorpion_kill_the_server_sent_reports_a_dead_target_with_hp_below_zero()
         {
             Subscribe<CharacterHitEvent>();
             _connection.Connect(Host, Port, true);
@@ -2241,7 +2241,7 @@ namespace Top.Client.LegacyBridge.Tests
             var hit = TakeSingle<CharacterHitEvent>();
             Assert.That(hit.WorldId, Is.EqualTo(20));
             Assert.That(hit.SourceId, Is.EqualTo(0xB0003297));
-            Assert.That(hit.Target, Is.EqualTo(new HitResult(true, new ChangedAttributes { Health = -11 })));
+            Assert.That(hit.Target, Is.EqualTo(new HitResult(true, new ChangedAttributes { Hp = -11 })));
             Assert.That(hit.Source, Is.EqualTo(new HitResult(false, new ChangedAttributes())));
         }
 
@@ -2265,14 +2265,14 @@ namespace Top.Client.LegacyBridge.Tests
             Subscribe<CharacterHitEvent>();
             _connection.Connect(Host, Port, true);
             var source = new FightResult(FightResult.DeadState, 3,
-                [new CharacterAttribute(CharacterAttribute.Health, -4)], null);
+                [new CharacterAttribute(CharacterAttribute.Hp, -4)], null);
             ReceiveSkillTarget(0, null, source);
 
             _connection.Drain();
 
             var hit = TakeSingle<CharacterHitEvent>();
             Assert.That(hit.Target.IsDead, Is.False);
-            Assert.That(hit.Source, Is.EqualTo(new HitResult(true, new ChangedAttributes { Health = -4 })));
+            Assert.That(hit.Source, Is.EqualTo(new HitResult(true, new ChangedAttributes { Hp = -4 })));
         }
 
         [Test]
@@ -2609,7 +2609,7 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(ship.TypeId, Is.EqualTo(302));
             Assert.That(ship.Name, Is.EqualTo("Swordfish"));
             Assert.That(ship.Position, Is.EqualTo(new Vector2(2260f, 2829f)));
-            Assert.That(ship.Health, Is.EqualTo(900));
+            Assert.That(ship.Hp, Is.EqualTo(900));
             Assert.That(ship.ShipLook!.ShipId, Is.EqualTo(1));
             Assert.That(ship.ShipLook.EngineId, Is.EqualTo(3));
         }
@@ -3788,7 +3788,7 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_regeneration_sync_reports_the_new_health_and_nothing_else()
+        public void A_regeneration_sync_reports_the_new_hp_and_nothing_else()
         {
             Subscribe<CharacterAttributesChangedEvent>();
             _connection.Connect(Host, Port, true);
@@ -3799,7 +3799,7 @@ namespace Top.Client.LegacyBridge.Tests
             var changed = TakeSingle<CharacterAttributesChangedEvent>();
             Assert.That(changed.WorldId, Is.EqualTo(PinnedWorldId));
             Assert.That(changed.Reason, Is.EqualTo(AttributeChangeReason.Regeneration));
-            Assert.That(changed.Attributes, Is.EqualTo(new ChangedAttributes { Health = 32 }));
+            Assert.That(changed.Attributes, Is.EqualTo(new ChangedAttributes { Hp = 32 }));
         }
 
         [Test]
@@ -3816,10 +3816,10 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(changed.Attributes with { Stats = null, BaseStats = null }, Is.EqualTo(new ChangedAttributes
             {
                 Level = 80,
-                Health = 2115,
-                MaxHealth = 2115,
-                Mana = 260,
-                MaxMana = 260,
+                Hp = 2115,
+                MaxHp = 2115,
+                Sp = 260,
+                MaxSp = 260,
                 Experience = 4_000_000_000,
                 LevelThreshold = 3_924_326_032,
                 NextLevelThreshold = 4_176_709_541,
@@ -3845,7 +3845,7 @@ namespace Top.Client.LegacyBridge.Tests
 
             var attributes = TakeSingle<CharacterAttributesChangedEvent>().Attributes;
             Assert.That(attributes with { Stats = null, BaseStats = null },
-                Is.EqualTo(new ChangedAttributes { Job = 1, MaxHealth = 140 }));
+                Is.EqualTo(new ChangedAttributes { Job = 1, MaxHp = 140 }));
             Assert.That(attributes.Stats, Is.EquivalentTo(new Dictionary<CharacterStat, int>
             {
                 [CharacterStat.Hp] = 140, [CharacterStat.Defense] = 5, [CharacterStat.HpRecovery] = 3,
@@ -3900,7 +3900,7 @@ namespace Top.Client.LegacyBridge.Tests
         {
             Subscribe<CharacterAttributesChangedEvent>();
             _connection.Connect(Host, Port, true);
-            ReceiveAttributeSync(syncType, new CharacterAttribute(CharacterAttribute.Health, 90));
+            ReceiveAttributeSync(syncType, new CharacterAttribute(CharacterAttribute.Hp, 90));
 
             _connection.Drain();
 
@@ -4884,10 +4884,10 @@ namespace Top.Client.LegacyBridge.Tests
             var changed = TakeSingle<PartyMemberVitalsChangedEvent>();
             Assert.That(changed.MemberId, Is.EqualTo(4u));
             Assert.That(changed.Vitals.Level, Is.EqualTo(1));
-            Assert.That(changed.Vitals.Health, Is.EqualTo(109));
-            Assert.That(changed.Vitals.MaxHealth, Is.EqualTo(109));
-            Assert.That(changed.Vitals.Mana, Is.EqualTo(28));
-            Assert.That(changed.Vitals.MaxMana, Is.EqualTo(38));
+            Assert.That(changed.Vitals.Hp, Is.EqualTo(109));
+            Assert.That(changed.Vitals.MaxHp, Is.EqualTo(109));
+            Assert.That(changed.Vitals.Sp, Is.EqualTo(28));
+            Assert.That(changed.Vitals.MaxSp, Is.EqualTo(38));
             Assert.That(changed.Vitals.TypeId, Is.EqualTo(1));
             Assert.That(changed.Vitals.Look.HairId, Is.EqualTo(2000));
             Assert.That(changed.Vitals.Look.EquipmentIds[FairyLink], Is.EqualTo(FairyOfLuck));
@@ -5389,7 +5389,7 @@ namespace Top.Client.LegacyBridge.Tests
         private void ReceiveSkillTarget(int fightState, Point? knockBackPosition, FightResult source = null,
             SkillStateSync targetStates = null)
         {
-            var target = new FightResult((short)fightState, 3, [new CharacterAttribute(CharacterAttribute.Health, 32)],
+            var target = new FightResult((short)fightState, 3, [new CharacterAttribute(CharacterAttribute.Hp, 32)],
                 targetStates);
             var fire = new SkillFire(1, PinnedWorldId, new Point(220349, 277825), 25,
                 new Point(unchecked((int)CrabWorldId), 0), 0);
@@ -5404,7 +5404,7 @@ namespace Top.Client.LegacyBridge.Tests
             Gate.Listener.OnReceived(Opcode.NotiAction,
                 Pack(packet => new SkillSourceNotice(PinnedWorldId, 42, 7, 90, (short)fightState, 1, 28, 1200,
                     targetType, targetType == SkillSourceNotice.EntityTarget ? CrabWorldId : 0,
-                    new Point(219220, 276700), 0, [new CharacterAttribute(CharacterAttribute.Mana, 80)],
+                    new Point(219220, 276700), 0, [new CharacterAttribute(CharacterAttribute.Sp, 80)],
                     [new SkillStateLevel(10, 2)]).Write(packet)));
         }
 
@@ -5531,8 +5531,8 @@ namespace Top.Client.LegacyBridge.Tests
             var attributes = new[]
             {
                 new CharacterAttribute(CharacterAttribute.Level, 15),
-                new CharacterAttribute(CharacterAttribute.Health, 120),
-                new CharacterAttribute(CharacterAttribute.MaxHealth, 300),
+                new CharacterAttribute(CharacterAttribute.Hp, 120),
+                new CharacterAttribute(CharacterAttribute.MaxHp, 300),
                 new CharacterAttribute(CharacterAttribute.AttackSpeed, 1800),
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 480)
             };
@@ -5553,8 +5553,8 @@ namespace Top.Client.LegacyBridge.Tests
                 Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());
             var attributes = new[]
             {
-                new CharacterAttribute(CharacterAttribute.Health, 900),
-                new CharacterAttribute(CharacterAttribute.MaxHealth, 1000)
+                new CharacterAttribute(CharacterAttribute.Hp, 900),
+                new CharacterAttribute(CharacterAttribute.MaxHp, 1000)
             };
 
             return new Boat(actor, 0, attributes, new KitbagSync(KitbagInit, 0, Array.Empty<KitbagSlot>()),
@@ -5575,8 +5575,8 @@ namespace Top.Client.LegacyBridge.Tests
             attributes ??= new[]
             {
                 new CharacterAttribute(CharacterAttribute.Level, 3),
-                new CharacterAttribute(CharacterAttribute.Health, 40),
-                new CharacterAttribute(CharacterAttribute.MaxHealth, 65),
+                new CharacterAttribute(CharacterAttribute.Hp, 40),
+                new CharacterAttribute(CharacterAttribute.MaxHp, 65),
                 new CharacterAttribute(CharacterAttribute.MoveSpeed, 350)
             };
 

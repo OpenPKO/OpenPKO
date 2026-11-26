@@ -12,9 +12,9 @@ public static class BossPanelStyle
 
     public static readonly StringName Level = "BossPanelLevel";
 
-    public static readonly StringName Health = "BossPanelHealth";
+    public static readonly StringName Hp = "BossPanelHp";
 
-    public static readonly StringName HealthBar = "BossPanelHealthBar";
+    public static readonly StringName HpBar = "BossPanelHpBar";
 
     private const int NameFontSize = 22;
 
@@ -24,7 +24,7 @@ public static class BossPanelStyle
 
     private const int LevelGlyphSpacing = 1;
 
-    private const int HealthFontSize = 11;
+    private const int HpFontSize = 11;
 
     private const int OutlineSize = 3;
 
@@ -32,28 +32,28 @@ public static class BossPanelStyle
 
     public static void Build(Theme theme, ThemeContext context)
     {
-        var low = context.Get(ThemeRegistry.HealthLow);
+        var low = context.Get(ThemeRegistry.HpLow);
 
         LabelStyleFactory.AddVariant(theme, Name, HudTextStyle.World,
             font: context.Get(ThemeRegistry.Caps, FontWeight.Bold, NameGlyphSpacing), fontSize: NameFontSize);
         MapWindowStyle.SetLevelColors(theme, Name, context, context.Get(ThemeRegistry.HudText));
         LabelStyleFactory.AddVariant(theme, Level, HudTextStyle.World, context.Get(ThemeRegistry.HudLevelText),
             context.Get(ThemeRegistry.Caps, FontWeight.Bold, LevelGlyphSpacing), LevelFontSize);
-        LabelStyleFactory.AddVariant(theme, Health, HudTextStyle.World, context.Get(ThemeRegistry.HudVitalsText),
-            context.Get(ThemeRegistry.Mono, FontWeight.SemiBold), HealthFontSize);
+        LabelStyleFactory.AddVariant(theme, Hp, HudTextStyle.World, context.Get(ThemeRegistry.HudVitalsText),
+            context.Get(ThemeRegistry.Mono, FontWeight.SemiBold), HpFontSize);
 
-        foreach (var label in new[] { Name, Level, Health })
+        foreach (var label in new[] { Name, Level, Hp })
         {
             theme.SetColor("font_outline_color", label, context.Get(ThemeRegistry.WorldTextOutline));
             theme.SetConstant("outline_size", label, OutlineSize);
         }
 
-        theme.SetTypeVariation(HealthBar, HudBarStyle.HealthBar);
-        theme.SetColor(HudBarStyle.HighName, HealthBar, low);
-        theme.SetColor(HudBarStyle.MiddleName, HealthBar, low);
-        theme.SetColor(HudBarStyle.LowName, HealthBar, low);
-        theme.SetColor(HudBarStyle.TrackName, HealthBar, context.Get(ThemeRegistry.WorldBarBackground));
-        theme.SetConstant(HudBarStyle.HighlightHeightName, HealthBar, None);
-        theme.SetConstant(HudBarStyle.HoverMarginName, HealthBar, None);
+        theme.SetTypeVariation(HpBar, HudBarStyle.HpBar);
+        theme.SetColor(HudBarStyle.HighName, HpBar, low);
+        theme.SetColor(HudBarStyle.MiddleName, HpBar, low);
+        theme.SetColor(HudBarStyle.LowName, HpBar, low);
+        theme.SetColor(HudBarStyle.TrackName, HpBar, context.Get(ThemeRegistry.WorldBarBackground));
+        theme.SetConstant(HudBarStyle.HighlightHeightName, HpBar, None);
+        theme.SetConstant(HudBarStyle.HoverMarginName, HpBar, None);
     }
 }

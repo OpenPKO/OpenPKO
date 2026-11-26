@@ -29,7 +29,7 @@ public readonly record struct NameplateRule(
         return IsOwnCharacter(character) || IsTeamMate(character) || IsNpc(character);
     }
 
-    public bool ShouldShowHealth(CharacterState character)
+    public bool ShouldShowHp(CharacterState character)
     {
         if (IsPicked(character) || IsShowAllNamesHeld)
         {

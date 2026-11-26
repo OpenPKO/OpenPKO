@@ -85,10 +85,10 @@ Rules:
       range 0, give the own position, as the `entered` or `moved` result shows it.
   - `gather` takes the skill from the kind of the resource: tree 200, ore 201, fish swarm 231, wreck 232. It sends
     one skill action. The server then casts the skill again after each cooldown until the gather stops. The step
-    ends at the death of the resource, at a hit that does not change the health of the resource, at a FailedAction
-    and at a SKILL_SRC with a fail flag. After a hit with no health change it sends a stop, because the server does
-    not stop by itself. The result gives the stop reason, the health of the resource and the count of hits, for
-    example `Fir died, health 0 after 10 hits`. An actor that is not a tree, an ore, a fish swarm or a wreck fails
+    ends at the death of the resource, at a hit that does not change the HP of the resource, at a FailedAction
+    and at a SKILL_SRC with a fail flag. After a hit with no HP change it sends a stop, because the server does
+    not stop by itself. The result gives the stop reason, the HP of the resource and the count of hits, for
+    example `Fir died, HP 0 after 10 hits`. An actor that is not a tree, an ore, a fish swarm or a wreck fails
     the step.
   - The step does not check the skill. Use `&skill <skill id>,<level>,0` to teach it first. The server sends
     SKILL_SRC with fight state `NoExpend` when the SP or the energy is too low.

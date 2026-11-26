@@ -21,7 +21,7 @@ public class ShipFrameTests
     {
         var frame = AddFrame();
 
-        frame.ShowShip(CreateShip() with { Level = 24, Health = 1800, MaxHealth = 2400, Mana = 450, MaxMana = 900 });
+        frame.ShowShip(CreateShip() with { Level = 24, Hp = 1800, MaxHp = 2400, Sp = 450, MaxSp = 900 });
 
         AssertThat(frame.NameLabel.Text).IsEqual("Black Pearl");
         AssertThat(frame.LevelLabel.Text).IsEqual("24");
@@ -58,7 +58,7 @@ public class ShipFrameTests
     {
         var frame = AddFrame();
 
-        frame.ShowShip(CreateShip() with { Health = 0 });
+        frame.ShowShip(CreateShip() with { Hp = 0 });
 
         AssertThat(frame.Ring.State).IsEqual(PortraitRingState.Dead);
     }

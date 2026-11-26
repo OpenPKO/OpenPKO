@@ -37,7 +37,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false);
 
             Assert.That(rule.ShouldShowName(Player), Is.True);
-            Assert.That(rule.ShouldShowHealth(Player), Is.True);
+            Assert.That(rule.ShouldShowHp(Player), Is.True);
         }
 
         [TestCase(CharacterControlType.Player)]
@@ -48,7 +48,7 @@ namespace Top.Client.Tests.Features.Characters
             var other = CreateCharacter(OtherWorldId, controlType);
 
             Assert.That(rule.ShouldShowName(other), Is.False);
-            Assert.That(rule.ShouldShowHealth(other), Is.False);
+            Assert.That(rule.ShouldShowHp(other), Is.False);
         }
 
         [TestCase(CharacterControlType.Player)]
@@ -72,7 +72,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, true, false);
             var other = CreateCharacter(OtherWorldId, controlType);
 
-            Assert.That(rule.ShouldShowHealth(other), Is.EqualTo(isBarred));
+            Assert.That(rule.ShouldShowHp(other), Is.EqualTo(isBarred));
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace Top.Client.Tests.Features.Characters
             var leader = CreateCharacter(LeaderWorldId, CharacterControlType.Player, LeaderWorldId);
 
             Assert.That(rule.ShouldShowName(leader), Is.True);
-            Assert.That(rule.ShouldShowHealth(leader), Is.True);
+            Assert.That(rule.ShouldShowHp(leader), Is.True);
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace Top.Client.Tests.Features.Characters
             Assert.That(rule.ShouldShowName(member), Is.False);
             Assert.That(rule.ShouldShowName(npc), Is.False);
             Assert.That(rule.ShouldShowName(Player), Is.False);
-            Assert.That(rule.ShouldShowHealth(Player), Is.False);
+            Assert.That(rule.ShouldShowHp(Player), Is.False);
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace Top.Client.Tests.Features.Characters
             var teamMate = CreateCharacter(5, CharacterControlType.Player, LeaderWorldId);
 
             Assert.That(rule.ShouldShowName(teamMate), Is.True);
-            Assert.That(rule.ShouldShowHealth(teamMate), Is.True);
+            Assert.That(rule.ShouldShowHp(teamMate), Is.True);
         }
 
         [Test]
@@ -118,9 +118,9 @@ namespace Top.Client.Tests.Features.Characters
             var npc = CreateCharacter(NpcWorldId, CharacterControlType.Npc);
 
             Assert.That(rule.ShouldShowName(stranger), Is.False);
-            Assert.That(rule.ShouldShowHealth(stranger), Is.False);
+            Assert.That(rule.ShouldShowHp(stranger), Is.False);
             Assert.That(rule.ShouldShowName(npc), Is.True);
-            Assert.That(rule.ShouldShowHealth(npc), Is.False);
+            Assert.That(rule.ShouldShowHp(npc), Is.False);
         }
 
         [TestCase(CharacterControlType.Player)]
@@ -131,7 +131,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false, HoveredId: OtherWorldId);
 
             Assert.That(rule.ShouldShowName(other), Is.True);
-            Assert.That(rule.ShouldShowHealth(other), Is.True);
+            Assert.That(rule.ShouldShowHp(other), Is.True);
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false, HoveredId: NpcWorldId);
 
             Assert.That(rule.ShouldShowName(npc), Is.True);
-            Assert.That(rule.ShouldShowHealth(npc), Is.False);
+            Assert.That(rule.ShouldShowHp(npc), Is.False);
         }
 
         [Test]
@@ -151,7 +151,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, true, AttackedId: OtherWorldId);
 
             Assert.That(rule.ShouldShowName(monster), Is.True);
-            Assert.That(rule.ShouldShowHealth(monster), Is.True);
+            Assert.That(rule.ShouldShowHp(monster), Is.True);
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false, MarkedIds: new HashSet<uint> { OtherWorldId });
 
             Assert.That(rule.ShouldShowName(monster), Is.True);
-            Assert.That(rule.ShouldShowHealth(monster), Is.True);
+            Assert.That(rule.ShouldShowHp(monster), Is.True);
         }
 
         [Test]
@@ -171,7 +171,7 @@ namespace Top.Client.Tests.Features.Characters
             var rule = new NameplateRule(Player, false, false, HoveredId: 5, AttackedId: 6);
 
             Assert.That(rule.ShouldShowName(monster), Is.False);
-            Assert.That(rule.ShouldShowHealth(monster), Is.False);
+            Assert.That(rule.ShouldShowHp(monster), Is.False);
         }
 
         [Test]
@@ -280,7 +280,7 @@ namespace Top.Client.Tests.Features.Characters
 
             Assert.That(rule.RelationOf(ship), Is.EqualTo(NameplateRelation.Own));
             Assert.That(rule.ShouldShowName(ship), Is.True);
-            Assert.That(rule.ShouldShowHealth(ship), Is.True);
+            Assert.That(rule.ShouldShowHp(ship), Is.True);
         }
 
         [Test]

@@ -10,21 +10,21 @@ public partial class NameplateBarGroup : Control
 
     private const float EdgeWidth = 1f;
 
-    private const float HealthHeight = 9f;
+    private const float HpHeight = 9f;
 
-    private const float ManaHeight = 3f;
+    private const float SpHeight = 3f;
 
-    private const float MonsterHealthHeight = 4f;
+    private const float MonsterHpHeight = 4f;
 
     private const float LevelCellOverlap = 4f;
 
     private const float FillStart = LevelCellOverlap - EdgeWidth;
 
-    private const float HealthWidth = 85f;
+    private const float HpWidth = 85f;
 
 
 
-    private const float MonsterHealthWidth = 82f;
+    private const float MonsterHpWidth = 82f;
 
 
     private const float HighTierRatio = 0.5f;
@@ -37,13 +37,13 @@ public partial class NameplateBarGroup : Control
 
     private NameplateRelation? _relation;
 
-    private bool _hasManaBar;
+    private bool _hasSpBar;
 
     private int? _level;
 
     private Layout? _layout;
 
-    private float _health;
+    private float _hp;
 
     private float _trail;
 
@@ -51,7 +51,7 @@ public partial class NameplateBarGroup : Control
 
     private double _trailElapsed;
 
-    private float _mana;
+    private float _sp;
 
     private BarColors _colors;
 
@@ -85,21 +85,21 @@ public partial class NameplateBarGroup : Control
             GetThemeColor(NameplateStyle.HighName),
             GetThemeColor(NameplateStyle.MiddleName),
             GetThemeColor(NameplateStyle.LowName),
-            GetThemeColor(NameplateStyle.ManaName),
+            GetThemeColor(NameplateStyle.SpName),
             GetThemeColor(NameplateStyle.ResourceName));
 
         Arrange();
     }
 
-    public void ShowRelation(NameplateRelation relation, bool hasManaBar)
+    public void ShowRelation(NameplateRelation relation, bool hasSpBar)
     {
-        if (relation == _relation && hasManaBar == _hasManaBar)
+        if (relation == _relation && hasSpBar == _hasSpBar)
         {
             return;
         }
 
         _relation = relation;
-        _hasManaBar = hasManaBar;
+        _hasSpBar = hasSpBar;
 
         LevelCell.Visible = HasLevelCell;
 
@@ -119,19 +119,19 @@ public partial class NameplateBarGroup : Control
         Arrange();
     }
 
-    public void ShowAmounts(float health, float mana)
+    public void ShowAmounts(float hp, float sp)
     {
-        if (health == _health && mana == _mana)
+        if (hp == _hp && sp == _sp)
         {
             return;
         }
 
-        var isHealthChanged = health != _health;
+        var isHpChanged = hp != _hp;
 
-        _health = health;
-        _mana = mana;
+        _hp = hp;
+        _sp = sp;
 
-        if (isHealthChanged)
+        if (isHpChanged)
         {
             FollowTrail();
         }
@@ -150,7 +150,7 @@ public partial class NameplateBarGroup : Control
             return;
         }
 
-        _trail = Mathf.Lerp(_trailStart, _health, 1f - Mathf.Pow(1f - weight, 3f));
+        _trail = Mathf.Lerp(_trailStart, _hp, 1f - Mathf.Pow(1f - weight, 3f));
 
         if (weight >= 1f)
         {
@@ -171,14 +171,14 @@ public partial class NameplateBarGroup : Control
         var atlas = _atlas.GetRid();
 
         _layout.Shape.Draw(item, atlas, _layout.Box, _colors.Edge);
-        _layout.Health.Shape.Draw(item, atlas, _layout.Health.Area, _colors.Track);
-        _layout.Mana?.Shape.Draw(item, atlas, _layout.Mana.Area, _colors.Track);
+        _layout.Hp.Shape.Draw(item, atlas, _layout.Hp.Area, _colors.Track);
+        _layout.Sp?.Shape.Draw(item, atlas, _layout.Sp.Area, _colors.Track);
     }
 
     private Layout ArrangeMonster()
     {
-        var box = new Rect2(0f, TopMargin, MonsterHealthWidth + (2f * EdgeWidth),
-            MonsterHealthHeight + (2f * EdgeWidth));
+        var box = new Rect2(0f, TopMargin, MonsterHpWidth + (2f * EdgeWidth),
+            MonsterHpHeight + (2f * EdgeWidth));
 
         return new Layout(box, NameplateAtlas.SmallBox, new Bar(box.Grow(-EdgeWidth), NameplateAtlas.SmallInside),
             null);
@@ -187,21 +187,21 @@ public partial class NameplateBarGroup : Control
     private Layout ArrangeWithLevelCell()
     {
         var cellWidth = LevelCell.MeasureWidth(_atlas);
-        var insideHeight = _hasManaBar ? HealthHeight + EdgeWidth + ManaHeight : HealthHeight;
+        var insideHeight = _hasSpBar ? HpHeight + EdgeWidth + SpHeight : HpHeight;
         var box = new Rect2(cellWidth - LevelCellOverlap,
             TopMargin + ((NameplateLevelCell.Height - insideHeight) / 2f) - EdgeWidth,
-            HealthWidth + (2f * EdgeWidth), insideHeight + (2f * EdgeWidth));
+            HpWidth + (2f * EdgeWidth), insideHeight + (2f * EdgeWidth));
         var inside = box.Position + new Vector2(EdgeWidth, EdgeWidth);
-        var health = new Bar(new Rect2(inside, HealthWidth, HealthHeight),
-            _hasManaBar ? NameplateAtlas.TopInside : NameplateAtlas.Inside);
-        var mana = _hasManaBar
-            ? new Bar(new Rect2(inside.X, inside.Y + HealthHeight + EdgeWidth, HealthWidth, ManaHeight),
+        var hp = new Bar(new Rect2(inside, HpWidth, HpHeight),
+            _hasSpBar ? NameplateAtlas.TopInside : NameplateAtlas.Inside);
+        var sp = _hasSpBar
+            ? new Bar(new Rect2(inside.X, inside.Y + HpHeight + EdgeWidth, HpWidth, SpHeight),
                 NameplateAtlas.BottomInside)
             : null;
 
         LevelCell.SetArea(new Rect2(0f, TopMargin, cellWidth, NameplateLevelCell.Height));
 
-        return new Layout(box, NameplateAtlas.Box, health, mana);
+        return new Layout(box, NameplateAtlas.Box, hp, sp);
     }
 
     private void Arrange()
@@ -242,16 +242,16 @@ public partial class NameplateBarGroup : Control
 
         var item = Fills.GetCanvasItem();
 
-        if (_trail > _health)
+        if (_trail > _hp)
         {
-            DrawSpan(item, _layout.Health, _trail, _colors.Trail);
+            DrawSpan(item, _layout.Hp, _trail, _colors.Trail);
         }
 
-        DrawSpan(item, _layout.Health, _health, SelectTierColor());
+        DrawSpan(item, _layout.Hp, _hp, SelectTierColor());
 
-        if (_layout.Mana != null)
+        if (_layout.Sp != null)
         {
-            DrawSpan(item, _layout.Mana, _mana, _colors.Mana);
+            DrawSpan(item, _layout.Sp, _sp, _colors.Sp);
         }
     }
 
@@ -289,16 +289,16 @@ public partial class NameplateBarGroup : Control
             return _colors.Resource;
         }
 
-        return _health > HighTierRatio ? _colors.High
-            : _health > LowTierRatio ? _colors.Middle
+        return _hp > HighTierRatio ? _colors.High
+            : _hp > LowTierRatio ? _colors.Middle
             : _colors.Low;
     }
 
     private void FollowTrail()
     {
-        if (_health >= _trail || !IsInsideTree())
+        if (_hp >= _trail || !IsInsideTree())
         {
-            _trail = _health;
+            _trail = _hp;
 
             SetProcess(false);
 
@@ -318,10 +318,10 @@ public partial class NameplateBarGroup : Control
         Color High,
         Color Middle,
         Color Low,
-        Color Mana,
+        Color Sp,
         Color Resource);
 
     private record Bar(Rect2 Area, NameplateAtlas.AtlasBox Shape);
 
-    private record Layout(Rect2 Box, NameplateAtlas.AtlasBox Shape, Bar Health, Bar? Mana);
+    private record Layout(Rect2 Box, NameplateAtlas.AtlasBox Shape, Bar Hp, Bar? Sp);
 }

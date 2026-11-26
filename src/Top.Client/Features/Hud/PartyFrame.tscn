@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Features/Hud/PartyFrame.cs" id="1_frame"]
 [ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
-[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HpBar.cs" id="4_hp_bar"]
 [ext_resource type="Script" path="res://Features/Hud/BaselineRow.cs" id="5_baseline_row"]
 [ext_resource type="PackedScene" path="res://Features/Characters/Portrait/CharacterPortrait.tscn" id="6_portrait"]
 [ext_resource type="Script" path="res://Features/Hud/PortraitRing.cs" id="7_ring"]
@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="9_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/Hud/PartyStateIcon.tscn" id="10_party_state_icon"]
 
-[node name="PartyFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "NameLabel", "LevelLabel", "HealthLabel", "DeadLabel", "HealthBar", "ManaBar", "StateIcons")]
+[node name="PartyFrame" type="Control" node_paths=PackedStringArray("Ring", "Portrait", "NameLabel", "LevelLabel", "HpLabel", "DeadLabel", "HpBar", "SpBar", "StateIcons")]
 custom_minimum_size = Vector2(290, 48)
 layout_mode = 3
 anchors_preset = 0
@@ -23,10 +23,10 @@ Ring = NodePath("Portrait")
 Portrait = NodePath("Portrait/Character")
 NameLabel = NodePath("Column/NameLine/Name")
 LevelLabel = NodePath("Column/NameLine/Level")
-HealthLabel = NodePath("Column/NameLine/Health")
+HpLabel = NodePath("Column/NameLine/Hp")
 DeadLabel = NodePath("Column/NameLine/Dead")
-HealthBar = NodePath("Column/HealthBar")
-ManaBar = NodePath("Column/ManaBar")
+HpBar = NodePath("Column/HpBar")
+SpBar = NodePath("Column/SpBar")
 StateIcons = NodePath("StateIcons")
 
 [node name="Background" type="Control" parent="."]
@@ -106,10 +106,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Health" type="Label" parent="Column/NameLine"]
+[node name="Hp" type="Label" parent="Column/NameLine"]
 visible = false
 layout_mode = 2
-theme_type_variation = &"HudPartyHealth"
+theme_type_variation = &"HudPartyHp"
 text = "0 / 0"
 
 [node name="Dead" type="Label" parent="Column/NameLine"]
@@ -120,18 +120,18 @@ text = "Dead"
 uppercase = true
 metadata/text_key = "hud.dead"
 
-[node name="HealthBar" type="Control" parent="Column"]
+[node name="HpBar" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudPartyHealthBar"
-script = ExtResource("4_health_bar")
+theme_type_variation = &"HudPartyHpBar"
+script = ExtResource("4_hp_bar")
 
-[node name="ManaBar" type="Control" parent="Column"]
+[node name="SpBar" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudPartyManaBar"
+theme_type_variation = &"HudPartySpBar"
 script = ExtResource("3_bar")
 
 [node name="StateIcons" type="HFlowContainer" parent="."]

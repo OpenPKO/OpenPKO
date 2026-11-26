@@ -40,6 +40,7 @@ using Top.Client.Messages.SeaTrade.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
+using PartyMemberMessage = Top.Client.Messages.Party.Data.PartyMember;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -173,9 +174,9 @@ public class WorldSceneTests
 
     private const int FallenPharaohSkillId = 22;
 
-    private const int HealManaCost = 50;
+    private const int HealSpCost = 50;
 
-    private const int AbovePlayerMana = 101;
+    private const int AbovePlayerSp = 101;
 
     private const int BreakArmorAction = 15;
 
@@ -317,7 +318,7 @@ public class WorldSceneTests
 
     private const int CrystalOreTypeId = 208;
 
-    private const int ResourceMaxHealth = 10;
+    private const int ResourceMaxHp = 10;
 
     private const int TreeShakeAction = 7;
 
@@ -416,7 +417,7 @@ public class WorldSceneTests
         AssertMainCharacterDiesWithTitle(world, StartShipId, ShipSunkTitle);
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Health = 0 }));
+            new ChangedAttributes { Hp = 0 }));
 
         AssertThat(diedCount).IsEqual(1);
     }
@@ -449,18 +450,18 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task Attribute_sync_that_sets_the_ship_health_to_zero_sinks_the_ship_and_opens_the_death_window()
+    public async Task Attribute_sync_that_sets_the_ship_hp_to_zero_sinks_the_ship_and_opens_the_death_window()
     {
         var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Initial,
-            new ChangedAttributes { Health = 0 }));
+            new ChangedAttributes { Hp = 0 }));
 
         AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsFalse();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsFalse();
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Regeneration,
-            new ChangedAttributes { Health = 0 }));
+            new ChangedAttributes { Hp = 0 }));
 
         AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsTrue();
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
@@ -1141,21 +1142,21 @@ public class WorldSceneTests
         AssertThat(swings[1].Seconds - swings[0].Seconds).IsBetween(AttackTime.TotalSeconds - SwingTimeTolerance,
             AttackTime.TotalSeconds + SwingTimeTolerance);
 
-        var health = banditCharacter.State.Health;
+        var hp = banditCharacter.State.Hp;
         var isKillSent = false;
-        var healthAtKeyFrame = -1;
+        var hpAtKeyFrame = -1;
 
         world.Player.AnimationEvent += (_, name) =>
         {
-            if (name == AnimationEvent.Hit && isKillSent && healthAtKeyFrame < 0)
+            if (name == AnimationEvent.Hit && isKillSent && hpAtKeyFrame < 0)
             {
-                healthAtKeyFrame = banditCharacter.State.Health;
+                hpAtKeyFrame = banditCharacter.State.Hp;
             }
         };
 
         isKillSent = true;
         _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
         _connection.Publish(new CharacterCastEvent(StartPlayerId, 1, BareHandSkillId, AttackTime, null, null,
             FightStates.TargetDead, new ChangedAttributes(), []));
@@ -1164,8 +1165,8 @@ public class WorldSceneTests
 
         await WaitUntil(() => world.PlayerAttack.Target == null);
 
-        AssertThat(healthAtKeyFrame).IsEqual(health);
-        AssertThat(banditCharacter.State.Health).IsEqual(0);
+        AssertThat(hpAtKeyFrame).IsEqual(hp);
+        AssertThat(banditCharacter.State.Hp).IsEqual(0);
         AssertThat(banditCharacter.IsDead).IsTrue();
         AssertThat(new[] { WaitingAction, FightWaitingAction }).Contains(startedActions[^1].Action);
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
@@ -1256,8 +1257,8 @@ public class WorldSceneTests
         await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
         await WaitForFrames(SceneChangeFrames);
 
-        var health = banditCharacter.State.Health;
-        var healthAtHitEvent = -1;
+        var hp = banditCharacter.State.Hp;
+        var hpAtHitEvent = -1;
 
         world.Player.AnimationEvent += (action, name) =>
         {
@@ -1265,9 +1266,9 @@ public class WorldSceneTests
             {
                 swingCount++;
             }
-            else if (name == AnimationEvent.Hit && healthAtHitEvent < 0)
+            else if (name == AnimationEvent.Hit && hpAtHitEvent < 0)
             {
-                healthAtHitEvent = banditCharacter.State.Health;
+                hpAtHitEvent = banditCharacter.State.Hp;
             }
         };
 
@@ -1288,7 +1289,7 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, BanditId,
             banditPosition, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null) { FightId = FightId });
         _connection.Publish(new CharacterCastEvent(StartPlayerId, FightId, BareHandSkillId, AttackTime, null, null,
             FightStates.TargetDead, new ChangedAttributes(), []));
@@ -1296,7 +1297,7 @@ public class WorldSceneTests
         await WaitUntil(() => world.PlayerAttack.Target == null);
 
         AssertThat(swingCount).IsEqual(1);
-        AssertThat(healthAtHitEvent).IsEqual(health);
+        AssertThat(hpAtHitEvent).IsEqual(hp);
         AssertThat(banditCharacter.IsDead).IsTrue();
     }
 
@@ -1317,8 +1318,8 @@ public class WorldSceneTests
         await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
         await WaitForFrames(SceneChangeFrames);
 
-        var health = world.Player.State.Health;
-        var healthAtHitEvent = -1;
+        var hp = world.Player.State.Hp;
+        var hpAtHitEvent = -1;
         var hitEventFrame = 0UL;
         var swingActions = new List<int>();
 
@@ -1328,9 +1329,9 @@ public class WorldSceneTests
             {
                 swingActions.Add(action);
             }
-            else if (name == AnimationEvent.Hit && healthAtHitEvent < 0)
+            else if (name == AnimationEvent.Hit && hpAtHitEvent < 0)
             {
-                healthAtHitEvent = world.Player.State.Health;
+                hpAtHitEvent = world.Player.State.Hp;
                 hitEventFrame = Engine.GetProcessFrames();
             }
         };
@@ -1338,19 +1339,19 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
             StartPosition, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(StartPlayerId, BanditId, BareHandSkillId,
-            new HitResult(IsDead: false, new ChangedAttributes { Health = health - 30 }), null, isCritical: false,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = hp - 30 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null) { FightId = FightId });
 
         await WaitForFrames(SceneChangeFrames);
 
-        AssertThat(world.Player.State.Health).IsEqual(health);
+        AssertThat(world.Player.State.Hp).IsEqual(hp);
 
-        await WaitUntil(() => world.Player.State.Health != health);
+        await WaitUntil(() => world.Player.State.Hp != hp);
 
         AssertThat(swingActions).IsNotEmpty();
-        AssertThat(healthAtHitEvent).IsEqual(health);
+        AssertThat(hpAtHitEvent).IsEqual(hp);
         AssertThat(Engine.GetProcessFrames() - hitEventFrame).IsLessEqual(1UL);
-        AssertThat(world.Player.State.Health).IsEqual(health - 30);
+        AssertThat(world.Player.State.Hp).IsEqual(hp - 30);
     }
 
     [TestCase]
@@ -1372,7 +1373,7 @@ public class WorldSceneTests
 
         await WaitUntil(() => startedActions.Contains(TreeShakeAction));
 
-        AssertThat(tree.State.Health).IsEqual(ResourceMaxHealth);
+        AssertThat(tree.State.Hp).IsEqual(ResourceMaxHp);
 
         await WaitUntil(() => startedActions.SkipWhile(action => action != TreeShakeAction).Count() > 1);
 
@@ -1381,7 +1382,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_hit_that_takes_an_ore_to_half_health_plays_the_middle_ore_pose()
+    public async Task A_hit_that_takes_an_ore_to_half_hp_plays_the_middle_ore_pose()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
@@ -1393,12 +1394,12 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(StrangerId, FightId, MiningSkillId, AttackTime, OreId,
             ore.State.Position, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(OreId, StrangerId, MiningSkillId,
-            new HitResult(IsDead: false, new ChangedAttributes { Health = 5 }), null, isCritical: false,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = 5 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null) { FightId = FightId });
 
         AssertThat(startedActions).NotContains(OreMiddlePoseAction);
 
-        await WaitUntil(() => ore.State.Health != ResourceMaxHealth);
+        await WaitUntil(() => ore.State.Hp != ResourceMaxHp);
 
         AssertThat(startedActions).Contains(OreMiddlePoseAction);
     }
@@ -1418,21 +1419,21 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, TreeId,
             tree.State.Position, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(TreeId, BanditId, BareHandSkillId,
-            new HitResult(IsDead: false, new ChangedAttributes { Health = ResourceMaxHealth - 1 }), null,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = ResourceMaxHp - 1 }), null,
             isCritical: false, isMissed: false, knockBackPosition: null) { FightId = FightId });
 
-        await WaitUntil(() => tree.State.Health != ResourceMaxHealth);
+        await WaitUntil(() => tree.State.Hp != ResourceMaxHp);
         await WaitForFrames(SceneChangeFrames);
 
         AssertThat(startedActions).NotContains(TreeShakeAction);
     }
 
     [TestCase]
-    public async Task An_ore_that_comes_into_sight_at_low_health_shows_the_low_ore_pose()
+    public async Task An_ore_that_comes_into_sight_at_low_hp_shows_the_low_ore_pose()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var ore = await AddResource(world, OreId, OreHandle, CrystalOreTypeId, CharacterControlType.MonsterMine,
-            health: 2, waitsForBody: false);
+            hp: 2, waitsForBody: false);
         var startedActions = ListStartedActions(ore);
 
         await WaitUntil(() => ore.IsBodyShown);
@@ -1475,15 +1476,15 @@ public class WorldSceneTests
         await WaitUntil(() => banditCharacter.IsBodyShown && world.Player.IsBodyShown);
         await WaitForFrames(SceneChangeFrames);
 
-        var health = world.Player.State.Health;
-        var healthAtStateChange = -1;
+        var hp = world.Player.State.Hp;
+        var hpAtStateChange = -1;
         int[]? statesAtHitEvent = null;
 
         world.Player.SkillStates.Changed += _ =>
         {
-            if (healthAtStateChange < 0)
+            if (hpAtStateChange < 0)
             {
-                healthAtStateChange = world.Player.State.Health;
+                hpAtStateChange = world.Player.State.Hp;
             }
         };
         banditCharacter.AnimationEvent += (_, name) =>
@@ -1497,7 +1498,7 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
             StartPosition, FightStates.None, new ChangedAttributes(), []));
         _connection.PublishHitWithStates(StartPlayerId, BanditId, BareHandSkillId, FightId,
-            [new CharacterSkillState(ShadowSlashStateId, 1)], health - 30);
+            [new CharacterSkillState(ShadowSlashStateId, 1)], hp - 30);
         _connection.PublishStateList(StartPlayerId,
             new CharacterSkillState(ShadowSlashStateId, 1, TimeSpan.FromSeconds(5)),
             new CharacterSkillState(StealthStateId, 2, TimeSpan.FromSeconds(30)));
@@ -1506,10 +1507,10 @@ public class WorldSceneTests
 
         AssertThat(ListStateIds(world.Player)).IsEmpty();
 
-        await WaitUntil(() => world.Player.State.Health != health);
+        await WaitUntil(() => world.Player.State.Hp != hp);
 
         AssertThat(statesAtHitEvent).IsEmpty();
-        AssertThat(healthAtStateChange).IsEqual(health - 30);
+        AssertThat(hpAtStateChange).IsEqual(hp - 30);
         AssertThat(ListStateIds(world.Player)).ContainsExactly(ShadowSlashStateId, StealthStateId);
         AssertThat(world.Player.SkillStates.Find(StealthStateId)!.TimeLeft).IsEqual(TimeSpan.FromSeconds(30));
 
@@ -1614,7 +1615,7 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
-            [new PartyMember(StartPlayerId, PlayerName), new PartyMember(StrangerId, StrangerName)]));
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
         await WaitForFrames(1);
 
         var frame = world.Hud.PartyFrames.GetChildren().OfType<PartyFrame>().Single();
@@ -2172,7 +2173,7 @@ public class WorldSceneTests
     public async Task A_toggle_skill_shows_the_frame_while_on_and_a_use_while_on_sends_only_the_state_removal()
     {
         var world = await EnterWorld(EnterWithHotbarSlots(
-            [BagSkillAt(StealthSkillId, 1) with { ManaCost = AbovePlayerMana, Cooldown = WillOfSteelCooldown },
+            [BagSkillAt(StealthSkillId, 1) with { SpCost = AbovePlayerSp, Cooldown = WillOfSteelCooldown },
                 BagSkillAt(ReplicateSkillId, 1)],
             new Dictionary<int, HotbarSlot>
             {
@@ -2346,7 +2347,7 @@ public class WorldSceneTests
         _connection.Publish(new CharacterCastEvent(StrangerId, FightId, BareHandSkillId, AttackTime, BanditId,
             banditPosition, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(BanditId, StrangerId, BareHandSkillId,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null) { FightId = FightId });
         _connection.Publish(new CharacterCastEvent(StrangerId, FightId, BareHandSkillId, AttackTime, null, null,
             FightStates.TargetDead, new ChangedAttributes(), []));
@@ -2361,17 +2362,17 @@ public class WorldSceneTests
     public async Task A_hit_on_a_target_out_of_view_is_ignored_also_when_it_kills_the_main_character()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
-        var health = world.Player!.State.Health;
+        var hp = world.Player!.State.Hp;
 
         _connection.Publish(new CharacterHitEvent(StrangerId, StartPlayerId, BareHandSkillId,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }),
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), isCritical: false, isMissed: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }),
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), isCritical: false, isMissed: false,
             knockBackPosition: null));
 
         await WaitForFrames(SceneChangeFrames);
 
         AssertThat(world.Player.IsDead).IsFalse();
-        AssertThat(world.Player.State.Health).IsEqual(health);
+        AssertThat(world.Player.State.Hp).IsEqual(hp);
     }
 
     [TestCase]
@@ -2418,7 +2419,7 @@ public class WorldSceneTests
         AssertThat(world.PlayerAttack.Target).IsSame(bandit);
 
         _connection.Publish(new CharacterHitEvent(BanditId, StartPlayerId, BareHandSkillId,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
         _connection.Publish(new CharacterCastEvent(StartPlayerId, 1, BareHandSkillId, AttackTime, null, null,
             FightStates.TargetDead, new ChangedAttributes(), []));
@@ -2894,7 +2895,7 @@ public class WorldSceneTests
         await WaitUntil(() => bandit.IsBodyShown);
 
         var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree,
-            StartPosition + new System.Numerics.Vector2(6f, 0f), health: 0, lifeState: CharacterLifeState.Dying);
+            StartPosition + new System.Numerics.Vector2(6f, 0f), hp: 0, lifeState: CharacterLifeState.Dying);
 
         foreach (var target in new[] { bandit, tree })
         {
@@ -2935,9 +2936,9 @@ public class WorldSceneTests
         _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
             null));
 
-        for (var health = 9; health >= 8; health--)
+        for (var hp = 9; hp >= 8; hp--)
         {
-            PublishGatherHit(health);
+            PublishGatherHit(hp);
             await WaitForSeconds(RepeatCooldown * 1.5);
 
             AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
@@ -3016,7 +3017,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_gather_hit_with_no_health_change_stops_the_gather()
+    public async Task A_gather_hit_with_no_hp_change_stops_the_gather()
     {
         var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
             [BagSkillAt(WoodcuttingSkillId, 1) with { Cooldown = RepeatCooldown }], defaultSkillId: WoodcuttingSkillId));
@@ -3151,12 +3152,12 @@ public class WorldSceneTests
         return wreck;
     }
 
-    private void PublishGatherHit(int? health, bool isDead = false)
+    private void PublishGatherHit(int? hp, bool isDead = false)
     {
         _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WoodcuttingSkillId,
             TimeSpan.FromSeconds(RepeatCooldown), TreeId, null, FightStates.None, new ChangedAttributes(), []));
         _connection.Publish(new CharacterHitEvent(TreeId, StartPlayerId, WoodcuttingSkillId,
-            new HitResult(isDead, new ChangedAttributes { Health = health }), null, isCritical: false,
+            new HitResult(isDead, new ChangedAttributes { Hp = hp }), null, isCritical: false,
             isMissed: false, null) { FightId = CastFightId });
     }
     [TestCase]
@@ -3273,8 +3274,8 @@ public class WorldSceneTests
 
         _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
         [
-            new PartyMember(AttackerId, "Barracuda"), new PartyMember(StartPlayerId, PlayerName),
-            new PartyMember(StrangerId, StrangerName),
+            new PartyMemberMessage(AttackerId, "Barracuda"), new PartyMemberMessage(StartPlayerId, PlayerName),
+            new PartyMemberMessage(StrangerId, StrangerName),
         ]));
         await WaitForFrames(1);
         await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
@@ -3282,7 +3283,7 @@ public class WorldSceneTests
         AssertThat(menu.Visible).OverrideFailureMessage("menu for a member who is not the leader").IsFalse();
 
         _connection.Publish(new PartyChangedEvent(PartyChangeKind.Left, "Barracuda",
-            [new PartyMember(StartPlayerId, PlayerName), new PartyMember(StrangerId, StrangerName)]));
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
         await WaitForFrames(1);
         var portrait = FrameOf(world, StrangerName).Ring;
 
@@ -3437,7 +3438,7 @@ public class WorldSceneTests
 
         RightClickMouse(world, PointAt(world, stranger));
         _connection.Publish(new CharacterHitEvent(StartPlayerId, AttackerId, 0,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
 
         AssertThat(menu.Visible).OverrideFailureMessage("open after the death").IsFalse();
@@ -3674,7 +3675,7 @@ public class WorldSceneTests
 
         _connection.Publish(InviteToDuel());
         _connection.Publish(new CharacterHitEvent(StartPlayerId, AttackerId, 0,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
 
         AssertThat(window.Visible).OverrideFailureMessage("open after the death").IsFalse();
@@ -4124,14 +4125,14 @@ public class WorldSceneTests
     }
 
     private async Task<Character> AddResource(WorldScene world, uint worldId, int handle, int typeId,
-        CharacterControlType controlType, System.Numerics.Vector2? position = null, int health = ResourceMaxHealth,
+        CharacterControlType controlType, System.Numerics.Vector2? position = null, int hp = ResourceMaxHp,
         CharacterLifeState lifeState = CharacterLifeState.Idle, bool waitsForBody = true)
     {
         var resource = world.Player!.State with
         {
             WorldId = worldId, ControlType = controlType, TypeId = typeId, Name = $"Resource {worldId}",
             Position = position ?? StartPosition + new System.Numerics.Vector2(1.5f, 0f), Handle = handle, OwnerId = 0,
-            Health = health, MaxHealth = ResourceMaxHealth, LifeState = lifeState,
+            Hp = hp, MaxHp = ResourceMaxHp, LifeState = lifeState,
         };
 
         _connection.Publish(new CharacterAppearedEvent(resource, SeeType.New, null));
@@ -4787,8 +4788,8 @@ public class WorldSceneTests
     {
         var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
         [
-            BagSkillAt(BreakArmorSkillId, 1) with { ManaCost = AbovePlayerMana },
-            BagSkillAt(HealSkillId, 1) with { ManaCost = HealManaCost },
+            BagSkillAt(BreakArmorSkillId, 1) with { SpCost = AbovePlayerSp },
+            BagSkillAt(HealSkillId, 1) with { SpCost = HealSpCost },
         ]));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
             StartPosition + new System.Numerics.Vector2(1.5f, 0f));
@@ -4815,14 +4816,14 @@ public class WorldSceneTests
         AssertThat(world.PlayerController.HighlightedCharacter).IsNull();
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = HealManaCost - 1 }));
+            new ChangedAttributes { Sp = HealSpCost - 1 }));
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
         AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Heal]");
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = HealManaCost }));
+            new ChangedAttributes { Sp = HealSpCost }));
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
@@ -5014,15 +5015,15 @@ public class WorldSceneTests
 
         for (var shot = 1; shot <= 3; shot++)
         {
-            var health = monster.State.Health - shot;
+            var hp = monster.State.Hp - shot;
 
             _connection.Publish(new CharacterCastEvent(StartShipId, shot, CannonShotSkillId, TimeSpan.Zero, null,
                 monsterPosition, FightStates.None, new ChangedAttributes(), []));
             _connection.Publish(new CharacterHitEvent(BanditId, StartShipId, CannonShotSkillId,
-                new HitResult(IsDead: false, new ChangedAttributes { Health = health }), null, isCritical: false,
+                new HitResult(IsDead: false, new ChangedAttributes { Hp = hp }), null, isCritical: false,
                 isMissed: false, knockBackPosition: null) { FightId = shot });
 
-            await WaitUntil(() => monster.State.Health == health);
+            await WaitUntil(() => monster.State.Hp == hp);
 
             AssertThat(swings).IsEqual(shot);
 
@@ -5171,19 +5172,19 @@ public class WorldSceneTests
             [BagSkillAt(BareHandSkillId, 1), BagSkillAt(CannonShotSkillId, 1)],
             new Dictionary<int, HotbarSlot> { [0] = new HotbarSlot(HotbarSlotType.FightSkill, CannonShotSkillId) }));
 
-        await Board(world, cannonShotManaCost: HealManaCost);
+        await Board(world, cannonShotSpCost: HealSpCost);
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = 0 }));
+            new ChangedAttributes { Sp = 0 }));
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = HealManaCost - 1 }));
+            new ChangedAttributes { Sp = HealSpCost - 1 }));
         PressKey(world, Key.F1);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
         AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Cannon Shot]");
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = HealManaCost }));
+            new ChangedAttributes { Sp = HealSpCost }));
         PressKey(world, Key.F1);
 
         var castPoint = PointAtGround(world, StartPosition + new System.Numerics.Vector2(5f, 0f));
@@ -5198,7 +5199,7 @@ public class WorldSceneTests
     }
 
     private async Task<Character> Board(WorldScene world, float cannonShotCooldown = CannonShotCooldown,
-        int cannonShotManaCost = 0)
+        int cannonShotSpCost = 0)
     {
         var ship = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId).Ships[0];
 
@@ -5207,7 +5208,7 @@ public class WorldSceneTests
         _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
         _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, CannonShotSkillId,
         [
-            BagSkillAt(CannonShotSkillId, 1) with { Cooldown = cannonShotCooldown, ManaCost = cannonShotManaCost },
+            BagSkillAt(CannonShotSkillId, 1) with { Cooldown = cannonShotCooldown, SpCost = cannonShotSpCost },
             BagSkillAt(BareHandSkillId, 1) with { IsActive = false },
             BagSkillAt(BreakArmorSkillId, 1) with { IsActive = false },
         ]));
@@ -5675,14 +5676,14 @@ public class WorldSceneTests
     public async Task Ctrl_click_with_too_little_sp_casts_the_armed_skill_on_a_player_that_is_not_a_pk_enemy()
     {
         var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
-            [BagSkillAt(BreakArmorSkillId, 1) with { ManaCost = HealManaCost }]));
+            [BagSkillAt(BreakArmorSkillId, 1) with { SpCost = HealSpCost }]));
         var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
 
         ToggleSkillWindow(world);
         DoubleClickRow(world, BreakArmorSkillId);
         ToggleSkillWindow(world);
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
-            new ChangedAttributes { Mana = HealManaCost - 1 }));
+            new ChangedAttributes { Sp = HealSpCost - 1 }));
         await WaitForFrames(SceneChangeFrames);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
@@ -5927,7 +5928,7 @@ public class WorldSceneTests
     private void AssertMainCharacterDiesWithTitle(WorldScene world, uint worldId, string title)
     {
         _connection.Publish(new CharacterHitEvent(worldId, AttackerId, 0,
-            new HitResult(IsDead: true, new ChangedAttributes { Health = 0 }), null, isCritical: false,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
 
         AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();

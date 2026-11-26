@@ -25,7 +25,7 @@ public class CastCheckTests
 
     private const uint TeamLeaderId = 1;
 
-    private const int CasterMana = 20;
+    private const int CasterSp = 20;
 
     private const int ConchEnergy = 10;
 
@@ -96,7 +96,7 @@ public class CastCheckTests
         var skill = Skill(SkillTargetType.Enemy, conchSlot: EquipmentSlot.Necklace);
 
         _castCheck.IsBankOpen = true;
-        Learn(isActive: false, manaCost: CasterMana + 1, energyCost: ConchEnergy + 1);
+        Learn(isActive: false, spCost: CasterSp + 1, energyCost: ConchEnergy + 1);
         _cooldown = new CastRefusal(new LocalizedText(CooldownKey));
 
         AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.cannot-use", hasName: false);
@@ -105,15 +105,15 @@ public class CastCheckTests
 
         AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.inactive");
 
-        Learn(isActive: true, manaCost: CasterMana + 1, energyCost: ConchEnergy + 1);
+        Learn(isActive: true, spCost: CasterSp + 1, energyCost: ConchEnergy + 1);
 
         AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
 
-        Learn(isActive: true, manaCost: CasterMana + 1, energyCost: ConchEnergy);
+        Learn(isActive: true, spCost: CasterSp + 1, energyCost: ConchEnergy);
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-mana");
+        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
 
-        Learn(isActive: true, manaCost: CasterMana, energyCost: ConchEnergy);
+        Learn(isActive: true, spCost: CasterSp, energyCost: ConchEnergy);
 
         AssertRefusal(_castCheck.CheckArmPress(skill), CooldownKey, hasName: false);
 
@@ -127,7 +127,7 @@ public class CastCheckTests
     {
         var skill = Skill(SkillTargetType.Enemy);
 
-        Learn(isActive: false, manaCost: 0, energyCost: 0);
+        Learn(isActive: false, spCost: 0, energyCost: 0);
         ChangeStates(Stun);
         _castCheck.IsBankOpen = true;
 
@@ -145,7 +145,7 @@ public class CastCheckTests
     [Test]
     public void An_arm_press_and_an_item_skill_use_while_skill_is_stopped_show_748_before_the_active_check()
     {
-        Learn(isActive: false, manaCost: 0, energyCost: 0);
+        Learn(isActive: false, spCost: 0, energyCost: 0);
         ChangeStates(SkillForbidden);
 
         AssertRefusal(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.cannot-use",
@@ -163,7 +163,7 @@ public class CastCheckTests
     [Test]
     public void An_arm_press_while_attack_is_stopped_passes_for_the_default_skill_and_the_other_skills()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(AttackForbidden);
 
         Assert.That(_castCheck.CheckArmPress(DefaultSkill()), Is.Null);
@@ -173,7 +173,7 @@ public class CastCheckTests
     [Test]
     public void A_fire_click_while_skill_is_stopped_shows_152_and_the_default_skill_fires()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(SkillForbidden);
 
         AssertRefusal(_castCheck.CheckFireClick(Skill(SkillTargetType.Enemy)), "skill-check.skill-stopped",
@@ -185,7 +185,7 @@ public class CastCheckTests
     [Test]
     public void An_attack_and_a_default_skill_fire_while_attack_is_stopped_show_151_and_other_skills_fire()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(AttackForbidden);
 
         AssertRefusal(_castCheck.CheckAttackRestriction(), "skill-check.attack-stopped", hasName: false);
@@ -197,7 +197,7 @@ public class CastCheckTests
     [Test]
     public void The_fire_restriction_checks_the_attack_for_the_default_skill_and_the_skill_for_others()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(AttackForbidden);
 
         AssertRefusal(_castCheck.CheckFireRestriction(DefaultSkill()), "skill-check.attack-stopped",
@@ -220,7 +220,7 @@ public class CastCheckTests
     [Test]
     public void A_skill_that_needs_no_item_in_the_conch_slots_has_no_energy_check()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 1);
+        Learn(isActive: true, spCost: 0, energyCost: ConchEnergy + 1);
 
         Assert.That(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), Is.Null);
     }
@@ -237,11 +237,11 @@ public class CastCheckTests
         ];
         _equipment[(int)EquipmentSlot.Ring1] = Conch(5);
 
-        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 5);
+        Learn(isActive: true, spCost: 0, energyCost: ConchEnergy + 5);
 
         Assert.That(_castCheck.CheckArmPress(skill), Is.Null);
 
-        Learn(isActive: true, manaCost: 0, energyCost: ConchEnergy + 6);
+        Learn(isActive: true, spCost: 0, energyCost: ConchEnergy + 6);
 
         AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
     }
@@ -249,7 +249,7 @@ public class CastCheckTests
     [Test]
     public void A_silent_cooldown_refusal_refuses_with_no_message()
     {
-        Learn(isActive: true, manaCost: 0, energyCost: 0);
+        Learn(isActive: true, spCost: 0, energyCost: 0);
         _cooldown = new CastRefusal(null);
 
         Assert.That(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy))?.Text, Is.Null);
@@ -262,7 +262,7 @@ public class CastCheckTests
         var skill = ItemSkill(ItemSkillCooldown);
         skill.RequiredEquipment = [[new EquipmentMatch { Slot = (int)EquipmentSlot.Necklace, TypeId = 29 }]];
         _equipment[(int)EquipmentSlot.Necklace] = null;
-        _player = Caster() with { Mana = 0 };
+        _player = Caster() with { Sp = 0 };
 
         Assert.That(_castCheck.CheckArmPress(skill), Is.Null);
 
@@ -275,9 +275,9 @@ public class CastCheckTests
     public void A_skill_item_skill_in_the_skill_bag_takes_the_skill_bag_checks()
     {
         _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Add, 25,
-            [new BagSkill(ItemSkillId, true, 1, CasterMana + 1, 0, 0, 0f, CastArea.None)]));
+            [new BagSkill(ItemSkillId, true, 1, CasterSp + 1, 0, 0, 0f, CastArea.None)]));
 
-        AssertRefusal(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.no-mana",
+        AssertRefusal(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.no-sp",
             hasName: false);
     }
 
@@ -287,15 +287,15 @@ public class CastCheckTests
         var skill = Skill(SkillTargetType.Enemy);
         skill.IsShipSkill = true;
 
-        Learn(isActive: true, manaCost: CasterMana, energyCost: 0);
+        Learn(isActive: true, spCost: CasterSp, energyCost: 0);
 
         Assert.That(_castCheck.CheckArmPress(skill), Is.Null);
         Assert.That(_castCheck.CheckFireClick(skill), Is.Null);
 
-        _player = Caster() with { Mana = CasterMana - 1 };
+        _player = Caster() with { Sp = CasterSp - 1 };
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-mana");
-        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.no-mana");
+        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
+        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.no-sp");
     }
 
     [TestCase(false, false, null, TestName = "a land skill on land")]
@@ -552,11 +552,11 @@ public class CastCheckTests
         }
     }
 
-    private void Learn(bool isActive, int manaCost, int energyCost)
+    private void Learn(bool isActive, int spCost, int energyCost)
     {
         _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Initial, DefaultSkillId,
         [
-            new BagSkill(SkillId, isActive, 1, manaCost, 0, energyCost, 0f, CastArea.None),
+            new BagSkill(SkillId, isActive, 1, spCost, 0, energyCost, 0f, CastArea.None),
             new BagSkill(DefaultSkillId, true, 1, 0, 0, 0, 0f, CastArea.None),
         ]));
     }
@@ -608,7 +608,7 @@ public class CastCheckTests
 
     private static CharacterState Caster()
     {
-        return Character(CharacterControlType.Player) with { WorldId = CasterId, Mana = CasterMana };
+        return Character(CharacterControlType.Player) with { WorldId = CasterId, Sp = CasterSp };
     }
 
     private static CharacterState Character(CharacterControlType controlType, bool isDead = false)

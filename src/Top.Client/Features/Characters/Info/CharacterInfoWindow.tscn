@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="4_tooltip"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip_group"]
 
-[node name="CharacterInfoWindow" node_paths=PackedStringArray("CloseButton", "NameValue", "JobValue", "GuildValue", "LevelValue", "ExperienceValue", "HealthValue", "ManaValue", "RebirthLevelValue", "RebirthExperienceValue", "SkillPointsValue", "StatPointsValue", "FameValue", "BaseStats", "AttackStats", "DefenseStats", "VitalityStats", "LineTooltip", "StatTooltip") instance=ExtResource("2_frame")]
+[node name="CharacterInfoWindow" node_paths=PackedStringArray("CloseButton", "NameValue", "JobValue", "GuildValue", "LevelValue", "ExperienceValue", "HpValue", "SpValue", "RebirthLevelValue", "RebirthExperienceValue", "SkillPointsValue", "StatPointsValue", "FameValue", "BaseStats", "AttackStats", "DefenseStats", "VitalityStats", "LineTooltip", "StatTooltip") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(320, 0)
 script = ExtResource("1_window")
 IsDraggable = true
@@ -16,8 +16,8 @@ JobValue = NodePath("Layout/Body/Content/Lines/JobLine/Job/Value")
 GuildValue = NodePath("Layout/Body/Content/Lines/GuildLine/Guild/Value")
 LevelValue = NodePath("Layout/Body/Content/Lines/LevelLine/Level/Value")
 ExperienceValue = NodePath("Layout/Body/Content/Lines/LevelLine/Experience/Value")
-HealthValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Health/Value")
-ManaValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Mana/Value")
+HpValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Hp/Value")
+SpValue = NodePath("Layout/Body/Content/Lines/VitalsLine/Sp/Value")
 RebirthLevelValue = NodePath("Layout/Body/Content/Lines/RebirthLine/RebirthLevel/Value")
 RebirthExperienceValue = NodePath("Layout/Body/Content/Lines/RebirthLine/RebirthExperience/Value")
 SkillPointsValue = NodePath("Layout/Body/Content/Lines/PointsLine/SkillPoints/Value")
@@ -191,42 +191,42 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Health" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
+[node name="Hp" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Health"]
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Hp"]
 layout_mode = 2
 theme_type_variation = &"CharacterInfoLineKey"
 text = "HP"
-metadata/text_key = "character-info.health"
+metadata/text_key = "character-info.hp"
 
-[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Health"]
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Hp"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"HealthCharacterInfoLineValue"
+theme_type_variation = &"HpCharacterInfoLineValue"
 text = "0"
 horizontal_alignment = 2
 text_overrun_behavior = 3
 
-[node name="Mana" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
+[node name="Sp" type="HBoxContainer" parent="Layout/Body/Content/Lines/VitalsLine"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Mana"]
+[node name="Key" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Sp"]
 layout_mode = 2
 theme_type_variation = &"CharacterInfoLineKey"
 text = "SP"
-metadata/text_key = "character-info.mana"
+metadata/text_key = "character-info.sp"
 
-[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Mana"]
+[node name="Value" type="Label" parent="Layout/Body/Content/Lines/VitalsLine/Sp"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"ManaCharacterInfoLineValue"
+theme_type_variation = &"SpCharacterInfoLineValue"
 text = "0"
 horizontal_alignment = 2
 text_overrun_behavior = 3

@@ -11,7 +11,7 @@ namespace Top.Client.Messages.Play.Data
         public CharacterState(uint worldId, CharacterControlType controlType, int typeId, string name,
             Vector2 position, int angle, CharacterLifeState lifeState, uint teamLeaderId, int guildId, string guildName,
             string guildMotto,
-            int guildPermission, int level, int health, int maxHealth, int mana, int maxMana, int job,
+            int guildPermission, int level, int hp, int maxHp, int sp, int maxSp, int job,
             long experience, long levelThreshold, long nextLevelThreshold, long gold, float moveSpeed,
             CharacterLook? look, ShipLook? shipLook, uint ownerId, string ownerName)
         {
@@ -28,10 +28,10 @@ namespace Top.Client.Messages.Play.Data
             GuildMotto = guildMotto ?? throw new ArgumentNullException(nameof(guildMotto));
             GuildPermission = guildPermission;
             Level = level;
-            Health = health;
-            MaxHealth = maxHealth;
-            Mana = mana;
-            MaxMana = maxMana;
+            Hp = hp;
+            MaxHp = maxHp;
+            Sp = sp;
+            MaxSp = maxSp;
             Job = job;
             Experience = experience;
             LevelThreshold = levelThreshold;
@@ -70,13 +70,13 @@ namespace Top.Client.Messages.Play.Data
 
         public int Level { get; init; }
 
-        public int Health { get; init; }
+        public int Hp { get; init; }
 
-        public int MaxHealth { get; init; }
+        public int MaxHp { get; init; }
 
-        public int Mana { get; init; }
+        public int Sp { get; init; }
 
-        public int MaxMana { get; init; }
+        public int MaxSp { get; init; }
 
         public int Job { get; init; }
 

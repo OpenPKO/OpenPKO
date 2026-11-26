@@ -623,13 +623,13 @@ public partial class PlayerAttack : Node
     private void FollowHit(CharacterHitEvent hit)
     {
         if (Target is not { } target || hit.WorldId != target.State.WorldId
-            || hit.SourceId != _predictedMotion?.Character.State.WorldId || hit.Target.Attributes.Health != null
+            || hit.SourceId != _predictedMotion?.Character.State.WorldId || hit.Target.Attributes.Hp != null
             || target.LifeTarget == null)
         {
             return;
         }
 
-        Log.Info($"the gather on {target.State.Name} stopped, because a hit did not change its health");
+        Log.Info($"the gather on {target.State.Name} stopped, because a hit did not change its HP");
 
         StopRepeat();
         Stop();

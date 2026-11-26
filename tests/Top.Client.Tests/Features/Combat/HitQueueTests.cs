@@ -44,19 +44,19 @@ public class HitQueueTests
         _queue = new HitQueue(_time, WaitLimit);
     }
 
-    private static CharacterHitEvent Hit(uint targetId, int health, uint attackerId = AttackerId,
+    private static CharacterHitEvent Hit(uint targetId, int hp, uint attackerId = AttackerId,
         int skillId = SkillId, int fightId = FightId)
     {
         return new CharacterHitEvent(targetId, attackerId, skillId,
-            new HitResult(IsDead: false, new ChangedAttributes { Health = health }), null, isCritical: false,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = hp }), null, isCritical: false,
             isMissed: false, knockBackPosition: null) { FightId = fightId };
     }
 
     private static CharacterHitEvent Kill(uint targetId, uint attackerId, bool killsTarget, bool killsAttacker)
     {
         return new CharacterHitEvent(targetId, attackerId, SkillId,
-            new HitResult(killsTarget, new ChangedAttributes { Health = killsTarget ? 0 : 50 }),
-            new HitResult(killsAttacker, new ChangedAttributes { Health = killsAttacker ? 0 : 50 }),
+            new HitResult(killsTarget, new ChangedAttributes { Hp = killsTarget ? 0 : 50 }),
+            new HitResult(killsAttacker, new ChangedAttributes { Hp = killsAttacker ? 0 : 50 }),
             isCritical: false, isMissed: false, knockBackPosition: null);
     }
 

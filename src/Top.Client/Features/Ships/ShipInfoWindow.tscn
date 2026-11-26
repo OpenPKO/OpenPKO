@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Features/Ships/ShipInfoWindow.cs" id="1_window"]
 [ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="3_portrait"]
-[ext_resource type="Script" path="res://Features/Hud/HealthBar.cs" id="4_health_bar"]
+[ext_resource type="Script" path="res://Features/Hud/HpBar.cs" id="4_hp_bar"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="5_bar"]
 [ext_resource type="PackedScene" path="res://UI/SectionHeader.tscn" id="6_section_header"]
 [ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="7_item_cell"]
@@ -101,8 +101,8 @@ text = "0 / 0"
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudHealthBar"
-script = ExtResource("4_health_bar")
+theme_type_variation = &"HudHpBar"
+script = ExtResource("4_hp_bar")
 
 [node name="FuelHeader" type="HBoxContainer" parent="Layout/Body/Content/Vitals"]
 layout_mode = 2

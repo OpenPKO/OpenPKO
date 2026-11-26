@@ -74,8 +74,8 @@ namespace Top.Legacy.Protocol.Tests
         private const ushort EnterFailed = 8;
         private const short VesselDeed = 3988;
         private const byte LevelAttribute = 0;
-        private const byte HealthAttribute = 1;
-        private const byte MaxHealthAttribute = 31;
+        private const byte HpAttribute = 1;
+        private const byte MaxHpAttribute = 31;
 
         [Test]
         public void A_pinned_reply_names_the_map_and_the_character_standing_on_it()
@@ -124,14 +124,14 @@ namespace Top.Legacy.Protocol.Tests
         }
 
         [Test]
-        public void A_player_carries_seventy_four_attributes_with_the_level_and_the_health_among_them()
+        public void A_player_carries_seventy_four_attributes_with_the_level_and_the_hp_among_them()
         {
             var attributes = Read(PinnedReplyHex).Attributes;
 
             Assert.That(attributes, Has.Count.EqualTo(74));
             Assert.That(FindValue(attributes, LevelAttribute), Is.EqualTo(12));
-            Assert.That(FindValue(attributes, HealthAttribute), Is.EqualTo(265));
-            Assert.That(FindValue(attributes, MaxHealthAttribute), Is.EqualTo(265));
+            Assert.That(FindValue(attributes, HpAttribute), Is.EqualTo(265));
+            Assert.That(FindValue(attributes, MaxHpAttribute), Is.EqualTo(265));
         }
 
         [Test]

@@ -101,10 +101,10 @@ public partial class CharacterInfoWindow : WindowFrame
 
     private static readonly StatLine[] VitalityStatLines =
     [
-        new(CharacterStat.Hp, "character-info.stat.max-health"),
-        new(CharacterStat.Sp, "character-info.stat.max-mana"),
-        new(CharacterStat.HpRecovery, "character-info.stat.health-recovery"),
-        new(CharacterStat.SpRecovery, "character-info.stat.mana-recovery"),
+        new(CharacterStat.Hp, "character-info.stat.max-hp"),
+        new(CharacterStat.Sp, "character-info.stat.max-sp"),
+        new(CharacterStat.HpRecovery, "character-info.stat.hp-recovery"),
+        new(CharacterStat.SpRecovery, "character-info.stat.sp-recovery"),
         new(CharacterStat.MoveSpeed, "character-info.stat.move-speed"),
     ];
 
@@ -132,9 +132,9 @@ public partial class CharacterInfoWindow : WindowFrame
 
     [Export] public Label ExperienceValue { get; set; } = null!;
 
-    [Export] public Label HealthValue { get; set; } = null!;
+    [Export] public Label HpValue { get; set; } = null!;
 
-    [Export] public Label ManaValue { get; set; } = null!;
+    [Export] public Label SpValue { get; set; } = null!;
 
     [Export] public Label RebirthLevelValue { get; set; } = null!;
 
@@ -385,8 +385,8 @@ public partial class CharacterInfoWindow : WindowFrame
         LevelValue.Text = ToText(player.Level);
         ExperienceText.SetExperience(ExperienceValue, _localizer, player.Experience, player.LevelThreshold,
             player.NextLevelThreshold);
-        HealthValue.Text = ToAmountText(player.Health, player.MaxHealth);
-        ManaValue.Text = ToAmountText(player.Mana, player.MaxMana);
+        HpValue.Text = ToAmountText(player.Hp, player.MaxHp);
+        SpValue.Text = ToAmountText(player.Sp, player.MaxSp);
         RebirthLevelValue.Text = ToText(player.RebirthLevel);
         RebirthExperienceValue.Text = player.RebirthExperience.ToString(CultureInfo.InvariantCulture);
         SkillPointsValue.Text = ToText(player.SkillPoints);

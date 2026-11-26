@@ -91,7 +91,7 @@ public partial class PlayerMenu : PanelContainer
         OpenEntries(new MenuTarget(target.WorldId, target.Handle, target.Name), position);
     }
 
-    public void OpenMember(PartyRosterMember member, bool isPlayerLeader, Vector2 position)
+    public void OpenMember(PartyMember member, bool isPlayerLeader, Vector2 position)
     {
         DuelButton.Visible = false;
         PartyFightButton.Visible = false;

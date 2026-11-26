@@ -28,7 +28,7 @@ Each skill (`PacketCmd_SC.cpp:3396-3406`):
 | sID | i16 | `Id` |
 | chState | u8 | `IsActive`: true when not 0 (`enumSUSTATE_INACTIVE` 0, `enumSUSTATE_ACTIVE` 1, `CompCommand.h:249-253`) |
 | chLv | u8 | `Level`. 0 in ADD or MODI: the skill leaves the bag |
-| sUseSP | i16 | `ManaCost` |
+| sUseSP | i16 | `SpCost` |
 | sUseEndure | i16 | `EnduranceCost` |
 | sUseEnergy | i16 | `EnergyCost` |
 | lResumeTime | i32 | `Cooldown`, in seconds (÷1000, ms to s) |
