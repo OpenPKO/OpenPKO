@@ -2,14 +2,18 @@ using System;
 using System.Linq;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Blocking;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Party;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Combat;
 
 public partial class PlayerMenu : PanelContainer
 {
+    private BlockList _blockList = null!;
+
     private MenuTarget? _target;
 
     [Signal] public delegate void FightRequestedEventHandler(FightKind kind, uint targetId, int targetHandle);
@@ -19,6 +23,8 @@ public partial class PlayerMenu : PanelContainer
     [Signal] public delegate void PartyLeaveRequestedEventHandler();
 
     [Signal] public delegate void PartyKickRequestedEventHandler(uint memberId);
+
+    [Signal] public delegate void PrivateMessageRequestedEventHandler(string targetName);
 
     [Export] public Label TargetNameLabel { get; set; } = null!;
 
@@ -32,19 +38,35 @@ public partial class PlayerMenu : PanelContainer
 
     [Export] public Button KickButton { get; set; } = null!;
 
-    public uint? TargetId => _target?.WorldId;
+    [Export] public Button PrivateMessageButton { get; set; } = null!;
+
+    [Export] public Button BlockButton { get; set; } = null!;
+
+    [Export] public Button UnblockButton { get; set; } = null!;
+
+    public uint? TargetId => (_target as CharacterMenuTarget)?.WorldId;
+
+    public void Setup(BlockList blockList)
+    {
+        _blockList = blockList;
+    }
 
     public override void _Ready()
     {
-        DuelButton.Pressed += () => RunEntry(target =>
-            EmitSignal(SignalName.FightRequested, Variant.From(FightKind.Duel), target.WorldId, target.Handle));
-        PartyFightButton.Pressed += () => RunEntry(target =>
-            EmitSignal(SignalName.FightRequested, Variant.From(FightKind.PartyFight), target.WorldId,
-                target.Handle));
         PartyInviteButton.Pressed += () => RunEntry(target =>
             EmitSignal(SignalName.PartyInviteRequested, target.Name));
         LeavePartyButton.Pressed += () => RunEntry(_ => EmitSignal(SignalName.PartyLeaveRequested));
-        KickButton.Pressed += () => RunEntry(target => EmitSignal(SignalName.PartyKickRequested, target.WorldId));
+        PrivateMessageButton.Pressed += () => RunEntry(target =>
+            EmitSignal(SignalName.PrivateMessageRequested, target.Name));
+        KickButton.Pressed += () => RunCharacterEntry(target =>
+            EmitSignal(SignalName.PartyKickRequested, target.WorldId));
+        DuelButton.Pressed += () => RunCharacterEntry(target =>
+            EmitSignal(SignalName.FightRequested, Variant.From(FightKind.Duel), target.WorldId, target.Handle));
+        PartyFightButton.Pressed += () => RunCharacterEntry(target =>
+            EmitSignal(SignalName.FightRequested, Variant.From(FightKind.PartyFight), target.WorldId,
+                target.Handle));
+        BlockButton.Pressed += () => RunEntry(target => _blockList.Block(target.Name));
+        UnblockButton.Pressed += () => RunEntry(target => _blockList.Unblock(target.Name));
     }
 
     public override void _Input(InputEvent received)
@@ -58,7 +80,7 @@ public partial class PlayerMenu : PanelContainer
         {
             Close();
         }
-        else if (received.IsActionPressed(InputActionName.Cancel))
+        else if (received.IsActionPressed(InputActionName.Cancel) && !GetViewport().HasTextFieldFocus())
         {
             GetViewport().SetInputAsHandled();
             Close();
@@ -74,32 +96,52 @@ public partial class PlayerMenu : PanelContainer
     }
 
     // TODO: a stall of the player or of the target hides Party fight, once the client knows the stall state.
-    public void Open(CharacterState player, CharacterState target, Vector2 position)
+    public void Open(CharacterState player, CharacterState target, bool canParty, Vector2 position)
     {
         var isOther = target.WorldId != player.WorldId;
         var isInParty = player.TeamLeaderId != 0;
         var isPlayerLeader = NameplateRule.IsTeamLeader(player);
 
-        DuelButton.Visible = isOther && target.ControlType == CharacterControlType.Player;
-        PartyFightButton.Visible = isOther && isPlayerLeader && NameplateRule.IsTeamLeader(target);
-        PartyInviteButton.Visible = isOther
-                                    && (!isInParty
-                                        || (isPlayerLeader && target.TeamLeaderId != player.TeamLeaderId));
-        LeavePartyButton.Visible = isInParty && target.TeamLeaderId == player.TeamLeaderId;
+        PartyInviteButton.Visible = canParty && isOther
+                                             && (!isInParty
+                                                 || (isPlayerLeader && target.TeamLeaderId != player.TeamLeaderId));
+        LeavePartyButton.Visible = canParty && isInParty && target.TeamLeaderId == player.TeamLeaderId;
+        PrivateMessageButton.Visible = isOther;
         KickButton.Visible = false;
+        DuelButton.Visible = canParty && isOther && target.ControlType == CharacterControlType.Player;
+        PartyFightButton.Visible = canParty && isOther && isPlayerLeader && NameplateRule.IsTeamLeader(target);
+        ShowBlockEntry(target.Name, isOther);
 
-        OpenEntries(new MenuTarget(target.WorldId, target.Handle, target.Name), position);
+        OpenEntries(new CharacterMenuTarget(target.Name, target.WorldId, target.Handle), position);
     }
 
-    public void OpenMember(PartyMember member, bool isPlayerLeader, Vector2 position)
+    public void OpenMember(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
     {
-        DuelButton.Visible = false;
-        PartyFightButton.Visible = false;
         PartyInviteButton.Visible = false;
         LeavePartyButton.Visible = false;
-        KickButton.Visible = isPlayerLeader;
+        PrivateMessageButton.Visible = true;
+        KickButton.Visible = canParty && isPlayerLeader;
+        DuelButton.Visible = false;
+        PartyFightButton.Visible = false;
+        ShowBlockEntry(member.Name, true);
 
-        OpenEntries(new MenuTarget(member.CharacterId, 0, member.Name), position);
+        OpenEntries(new CharacterMenuTarget(member.Name, member.CharacterId, 0), position);
+    }
+
+    public void OpenName(string targetName, PartyManager party, bool canParty, Vector2 position)
+    {
+        PartyInviteButton.Visible = canParty
+                                    && (party.Members.Count == 0
+                                        || (party.IsPlayerLeader
+                                            && party.Members.All(member => member.Name != targetName)));
+        LeavePartyButton.Visible = false;
+        PrivateMessageButton.Visible = true;
+        KickButton.Visible = false;
+        DuelButton.Visible = false;
+        PartyFightButton.Visible = false;
+        ShowBlockEntry(targetName, true);
+
+        OpenEntries(new MenuTarget(targetName), position);
     }
 
     public void Close()
@@ -111,7 +153,11 @@ public partial class PlayerMenu : PanelContainer
 
     private void OpenEntries(MenuTarget target, Vector2 position)
     {
-        Button[] entries = [DuelButton, PartyFightButton, PartyInviteButton, LeavePartyButton, KickButton];
+        Button[] entries =
+        [
+            PartyInviteButton, LeavePartyButton, PrivateMessageButton, KickButton, DuelButton, PartyFightButton,
+            BlockButton, UnblockButton
+        ];
 
         if (!entries.Any(entry => entry.Visible))
         {
@@ -131,6 +177,14 @@ public partial class PlayerMenu : PanelContainer
         Show();
     }
 
+    private void ShowBlockEntry(string targetName, bool isOther)
+    {
+        var isBlocked = _blockList.Contains(targetName);
+
+        BlockButton.Visible = isOther && !isBlocked;
+        UnblockButton.Visible = isOther && isBlocked;
+    }
+
     private void RunEntry(Action<MenuTarget> action)
     {
         if (_target is not { } target)
@@ -140,6 +194,17 @@ public partial class PlayerMenu : PanelContainer
 
         Close();
         action(target);
+    }
+
+    private void RunCharacterEntry(Action<CharacterMenuTarget> action)
+    {
+        RunEntry(target =>
+        {
+            if (target is CharacterMenuTarget characterTarget)
+            {
+                action(characterTarget);
+            }
+        });
     }
 
     private bool IsOutsideClick(InputEvent received)
@@ -152,7 +217,7 @@ public partial class PlayerMenu : PanelContainer
             return false;
         }
 
-        if (GetViewport().GuiGetHoveredControl() == null)
+        if (GetViewport().FindHoveredBlockingControl() == null)
         {
             GetViewport().SetInputAsHandled();
         }
@@ -160,5 +225,7 @@ public partial class PlayerMenu : PanelContainer
         return true;
     }
 
-    private record MenuTarget(uint WorldId, int Handle, string Name);
+    private record MenuTarget(string Name);
+
+    private record CharacterMenuTarget(string Name, uint WorldId, int Handle) : MenuTarget(Name);
 }

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/Combat/PlayerMenu.cs" id="1_menu"]
 
-[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton")]
+[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton", "PrivateMessageButton", "BlockButton", "UnblockButton")]
 visible = false
 top_level = true
 custom_minimum_size = Vector2(150, 0)
@@ -14,6 +14,9 @@ PartyFightButton = NodePath("Rows/PartyFight")
 PartyInviteButton = NodePath("Rows/PartyInvite")
 LeavePartyButton = NodePath("Rows/LeaveParty")
 KickButton = NodePath("Rows/Kick")
+PrivateMessageButton = NodePath("Rows/PrivateMessage")
+BlockButton = NodePath("Rows/Block")
+UnblockButton = NodePath("Rows/Unblock")
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
@@ -36,22 +39,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"WindowDivider"
 
-[node name="Duel" type="Button" parent="Rows"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"DropdownMenuItem"
-text = "Duel"
-metadata/text_key = "player-menu.duel"
-alignment = 0
-
-[node name="PartyFight" type="Button" parent="Rows"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"DropdownMenuItem"
-text = "Party fight"
-metadata/text_key = "player-menu.party-fight"
-alignment = 0
-
 [node name="PartyInvite" type="Button" parent="Rows"]
 layout_mode = 2
 focus_mode = 0
@@ -68,10 +55,50 @@ text = "Leave party"
 metadata/text_key = "player-menu.leave-party"
 alignment = 0
 
+[node name="PrivateMessage" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "PM"
+metadata/text_key = "player-menu.pm"
+alignment = 0
+
 [node name="Kick" type="Button" parent="Rows"]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Kick"
 metadata/text_key = "player-menu.kick"
+alignment = 0
+
+[node name="Duel" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Duel"
+metadata/text_key = "player-menu.duel"
+alignment = 0
+
+[node name="PartyFight" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Party fight"
+metadata/text_key = "player-menu.party-fight"
+alignment = 0
+
+[node name="Block" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Block"
+metadata/text_key = "player-menu.block"
+alignment = 0
+
+[node name="Unblock" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Unblock"
+metadata/text_key = "player-menu.unblock"
 alignment = 0

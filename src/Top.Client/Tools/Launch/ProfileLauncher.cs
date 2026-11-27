@@ -17,7 +17,12 @@ using Top.Logging;
 
 namespace Top.Client.Tools.Launch;
 
-public class ProfileLauncher(IServerConnection connection, Session session, ServerContent content, SceneRouter router)
+public class ProfileLauncher(
+    IServerConnection connection,
+    Session session,
+    ServerContent content,
+    SceneRouter router,
+    ServerStore serverStore)
 {
     private readonly List<IDisposable> _subscriptions = [];
 
@@ -93,10 +98,9 @@ public class ProfileLauncher(IServerConnection connection, Session session, Serv
 
         connection.PauseDrain();
 
-        session.CurrentServer = new ServerEntry
-        {
-            Name = $"{profile.Host}:{profile.Port}", Host = profile.Host, Port = profile.Port
-        };
+        session.CurrentServer = serverStore.Entries.FirstOrDefault(entry =>
+                                    entry.Host == profile.Host && entry.Port == profile.Port)
+                                ?? serverStore.Add($"{profile.Host}:{profile.Port}", profile.Host, profile.Port);
         session.CurrentAccountName = profile.Account;
         session.CurrentLogin = loginReply;
 

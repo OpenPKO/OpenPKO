@@ -120,6 +120,11 @@ public class StepExecutor : IDisposable
         registry.Add<LeaveStep>();
         registry.Add<KickStep>();
         registry.Add<SayStep>();
+        registry.Add<SayPartyStep>();
+        registry.Add<SayGuildStep>();
+        registry.Add<SayWorldStep>();
+        registry.Add<SayTradeStep>();
+        registry.Add<PrivateMessageStep>();
         registry.Add<UseStep>();
         registry.Add<AttackStep>();
         registry.Add<CastStep>();

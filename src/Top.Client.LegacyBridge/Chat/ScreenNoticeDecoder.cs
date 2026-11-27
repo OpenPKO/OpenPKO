@@ -15,7 +15,7 @@ namespace Top.Client.LegacyBridge.Chat
                 throw new ArgumentNullException(nameof(packet));
             }
 
-            return new ServerNoticeReceivedEvent(ScreenNotice.Read(packet).Text);
+            return new ScreenNoticeReceivedEvent(ScreenNotice.Read(packet).Text);
         }
     }
 }

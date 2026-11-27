@@ -118,6 +118,14 @@ public partial class Localizer
         Apply(control, property, binding);
     }
 
+    public void Unbind(Control control, StringName property)
+    {
+        if (_bindings.TryGetValue(control, out var bindings))
+        {
+            bindings.Remove(property);
+        }
+    }
+
     public void Refresh(Control control)
     {
         if (!_bindings.TryGetValue(control, out var bindings))

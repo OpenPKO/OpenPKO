@@ -5,16 +5,16 @@ using Top.Legacy.Protocol.Packets;
 
 namespace Top.Client.LegacyBridge.Chat
 {
-    public static class SayEncoder
+    public static class SendPrivateMessageEncoder
     {
-        public static void Encode(SayCommand command, PacketWriter packet)
+        public static void Encode(SendPrivateMessageCommand command, PacketWriter packet)
         {
             if (command == null)
             {
                 throw new ArgumentNullException(nameof(command));
             }
 
-            new SayRequest(command.Text).Write(packet);
+            new PrivateSayRequest(command.TargetName, command.Text).Write(packet);
         }
     }
 }

@@ -2,9 +2,9 @@ using System;
 
 namespace Top.Client.Messages.Chat.Commands
 {
-    public class SayCommand : IServerCommand
+    public class SendLocalMessageCommand : IServerCommand
     {
-        public SayCommand(string text)
+        public SendLocalMessageCommand(string text)
         {
             Text = text ?? throw new ArgumentNullException(nameof(text));
         }

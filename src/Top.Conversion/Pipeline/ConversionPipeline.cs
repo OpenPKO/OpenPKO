@@ -33,6 +33,7 @@ namespace Top.Conversion.Pipeline
             MapImages = new MapImageConverter(settings);
             Cursors = new CursorConverter(settings);
             Effects = new EffectConverter(settings, Models);
+            UiTextures = new UiTextureConverter(settings);
         }
 
         public ConversionSettings Settings { get; }
@@ -59,6 +60,8 @@ namespace Top.Conversion.Pipeline
 
         public EffectConverter Effects { get; }
 
+        public UiTextureConverter UiTextures { get; }
+
         public IEnumerable<UnitResult> ConvertAll(string kind, IProgress<ConversionProgress> progress = null,
             CancellationToken cancellation = default)
         {
@@ -72,6 +75,7 @@ namespace Top.Conversion.Pipeline
                 ContentKind.MapImage => MapImages.ConvertAll(progress, cancellation),
                 ContentKind.Cursor => Cursors.ConvertAll(progress, cancellation),
                 ContentKind.Effect => Effects.ConvertAll(progress, cancellation),
+                ContentKind.Ui => UiTextures.ConvertAll(progress, cancellation),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
             };
         }

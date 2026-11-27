@@ -80,7 +80,8 @@ public class CharacterCreationSceneTests
 
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
 
-        _router = new SceneRouter(_tree, new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())),
+        _router = new SceneRouter(_tree, new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+            Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())),
             _session, _connection, TestContent.ServerContent, new WorldCursorService(new CursorSkin()),
             new Localizer("en"), new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
     }

@@ -165,7 +165,7 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- A bad ship index gets only a system notice, which shows as a toast. The trade list stays closed.
+- None known.
 
 ---
 

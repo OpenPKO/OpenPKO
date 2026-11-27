@@ -16,6 +16,8 @@ public class ServerEntry
 
     private readonly List<AccountEntry> _accounts = [];
 
+    public string Id { get; set; } = CreateId();
+
     public string Name { get; set; } = null!;
 
     public string Host { get; set; } = null!;
@@ -71,6 +73,11 @@ public class ServerEntry
         parsedPort = number;
 
         return true;
+    }
+
+    public static string CreateId()
+    {
+        return Guid.NewGuid().ToString("N");
     }
 
     public void RememberLogin(string accountName, DateTime time)

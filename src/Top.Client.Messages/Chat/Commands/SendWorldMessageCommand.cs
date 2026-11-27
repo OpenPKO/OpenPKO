@@ -1,10 +1,10 @@
 using System;
 
-namespace Top.Client.Messages.Chat.Events
+namespace Top.Client.Messages.Chat.Commands
 {
-    public class ServerNoticeReceivedEvent : IServerEvent
+    public class SendWorldMessageCommand : IServerCommand
     {
-        public ServerNoticeReceivedEvent(string text)
+        public SendWorldMessageCommand(string text)
         {
             Text = text ?? throw new ArgumentNullException(nameof(text));
         }

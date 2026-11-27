@@ -16,6 +16,14 @@ public static class InputActionName
 
     public static readonly StringName Down = "ui_down";
 
+    public static readonly StringName PageUp = "ui_page_up";
+
+    public static readonly StringName PageDown = "ui_page_down";
+
+    public static readonly StringName Copy = "ui_copy";
+
+    public static readonly StringName Cut = "ui_cut";
+
     public static readonly StringName FocusNext = "ui_focus_next";
 
     public static readonly StringName FocusPrevious = "ui_focus_prev";

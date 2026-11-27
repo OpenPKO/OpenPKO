@@ -1,8 +1,8 @@
 # GM commands
 
 A GM command is a chat line: `&<command> <arguments>`. Separate the arguments with commas, for example
-`&make 481,1`. Send it with the `say` step of `Top.Client.Cli`. A refusal comes only as a system message, which the
-client does not decode. `Observer` is a level 99 GM.
+`&make 481,1`. Send it with the `say` step of `Top.Client.Cli`. A refusal comes only as a system message: wait for
+`SystemMessageReceivedEvent`. `Observer` is a level 99 GM.
 
 Source: `CCharacter::DoGMCommand`, `sources/Server/GameServer/src/CharacterSuperCmd.cpp:65-1249` in the reference
 repo. A `cmd_<word>` key in the server config changes the word of a command (`Config.cpp:496-555`). `mute`, `scroll`,

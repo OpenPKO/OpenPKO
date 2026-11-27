@@ -11,8 +11,12 @@ using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Ships.Events;
+using Top.Client.Messages.Chat;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
+using Top.Client.Messages.Friends.Data;
+using Top.Client.Messages.Friends.Events;
+using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
@@ -46,6 +50,7 @@ using Top.Legacy.Protocol.Messages.Characters;
 using Top.Legacy.Protocol.Messages.Account;
 using Top.Legacy.Protocol.Messages.Boats;
 using Top.Legacy.Protocol.Messages.Chat;
+using Top.Legacy.Protocol.Messages.Friends;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
@@ -111,6 +116,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const short FairyOfLuck = 231;
         private const short FairyOfEvil = 237;
         private const uint NpcWorldId = 42;
+        private const uint PartyMemberCharacterId = 7;
         private const short FairyOfLifeApparel = 5298;
         private const short ShortSword = 1;
         private const short ShortHair = 2000;
@@ -4133,6 +4139,63 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_gm_list_reports_each_gm_with_its_online_state()
+        {
+            Subscribe<GmListReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GmInfo, Pack(packet => GmInfo.Started(
+            [
+                new GmInfoEntry(new GmInfoMember(7, "GM1", string.Empty, 2), 1),
+                new GmInfoEntry(new GmInfoMember(9, "GM2", string.Empty, 3), 0),
+            ]).Write(packet)));
+
+            _connection.Drain();
+
+            var received = TakeSingle<GmListReceivedEvent>();
+            Assert.That(received.Members, Is.EqualTo(new[] { new GmListMember(7, "GM1", true), new GmListMember(9, "GM2", false) }));
+        }
+
+        [Test]
+        public void A_gm_add_reports_a_logged_in_gm()
+        {
+            Subscribe<GmLoggedInEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GmInfo,
+                Pack(packet => GmInfo.Added("GM", new GmInfoMember(7, "GM1", string.Empty, 2)).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GmLoggedInEvent>().Member, Is.EqualTo(new GmListMember(7, "GM1", true)));
+        }
+
+        [Test]
+        public void A_gm_delete_reports_the_logged_out_character_id()
+        {
+            Subscribe<GmLoggedOutEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GmInfo, Pack(packet => GmInfo.Changed(GmInfo.Delete, 7).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GmLoggedOutEvent>().CharacterId, Is.EqualTo(7u));
+        }
+
+        [TestCase(GmInfo.Online, true)]
+        [TestCase(GmInfo.Offline, false)]
+        public void A_gm_online_or_offline_reports_the_online_state(byte kind, bool isOnline)
+        {
+            Subscribe<GmOnlineStateChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GmInfo, Pack(packet => GmInfo.Changed(kind, 7).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<GmOnlineStateChangedEvent>();
+            Assert.That(changed.CharacterId, Is.EqualTo(7u));
+            Assert.That(changed.IsOnline, Is.EqualTo(isOnline));
+        }
+
+        [Test]
         public void An_accept_invite_is_sent_as_the_party_accept_packet_with_the_inviter_id()
         {
             _connection.Connect(Host, Port, true);
@@ -4331,11 +4394,183 @@ namespace Top.Client.LegacyBridge.Tests
         {
             _connection.Connect(Host, Port, true);
 
-            _connection.Send(new SayCommand("&make 1,1"));
+            _connection.Send(new SendLocalMessageCommand("&make 1,1"));
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.Say));
             Assert.That(SayRequest.Read(new PacketReader(sent.Payload)).Text, Is.EqualTo("&make 1,1"));
+        }
+
+        [Test]
+        public void A_say_notice_reports_a_local_message_with_the_speaker_world_id_and_the_text()
+        {
+            Subscribe<LocalMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SayNotice, Unhex("0000002A" + "0006" + "48656C6C6F" + "00" + "FF56BDFC"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<LocalMessageReceivedEvent>(),
+                Is.EqualTo(new LocalMessageReceivedEvent(NpcWorldId, "Hello")));
+        }
+
+        [Test]
+        public void A_say_notice_that_ends_after_the_text_reports_the_local_message()
+        {
+            Subscribe<LocalMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SayNotice, Unhex("0000002A" + "0006" + "48656C6C6F" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<LocalMessageReceivedEvent>().Text, Is.EqualTo("Hello"));
+        }
+
+        [Test]
+        public void A_say_notice_reads_each_99_emoticon_as_the_21_emoticon()
+        {
+            Subscribe<LocalMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SayNotice,
+                Pack(packet => new SayNotice(NpcWorldId, "#99 hi #99", null).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<LocalMessageReceivedEvent>().Text, Is.EqualTo("#21 hi #21"));
+        }
+
+        [TestCase("***0", 0)]
+        [TestCase("***7", 7)]
+        [TestCase("***50", 50)]
+        public void A_say_notice_with_a_mood_text_reports_the_mood_and_no_local_message(string text, int mood)
+        {
+            Subscribe<MoodShownEvent>();
+            Subscribe<LocalMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SayNotice,
+                Pack(packet => new SayNotice(NpcWorldId, text, null).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<MoodShownEvent>(), Is.EqualTo(new MoodShownEvent(NpcWorldId, mood)));
+        }
+
+        [TestCase("***51")]
+        [TestCase("***07")]
+        [TestCase("***7 ")]
+        [TestCase("a ***7")]
+        public void A_say_notice_with_a_text_that_only_looks_like_a_mood_reports_a_local_message(string text)
+        {
+            Subscribe<LocalMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.SayNotice,
+                Pack(packet => new SayNotice(NpcWorldId, text, null).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<LocalMessageReceivedEvent>().Text, Is.EqualTo(text));
+        }
+
+        [Test]
+        public void A_say_writes_each_21_emoticon_as_the_99_emoticon()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SendLocalMessageCommand("#21 hi #21"));
+
+            Assert.That(SayRequest.Read(new PacketReader(Gate.Sent.Single().Payload)).Text, Is.EqualTo("#99 hi #99"));
+        }
+
+        [Test]
+        public void A_party_say_notice_reports_a_party_message_with_the_sender_character_id_and_the_text()
+        {
+            Subscribe<PartyMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.PartySayNotice,
+                Unhex("00000007" + "0006" + "48656C6C6F" + "00" + "FF56BDFC"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<PartyMessageReceivedEvent>(),
+                Is.EqualTo(new PartyMessageReceivedEvent(PartyMemberCharacterId, "Hello")));
+        }
+
+        [Test]
+        public void A_party_say_notice_keeps_the_21_and_the_99_emoticons()
+        {
+            Subscribe<PartyMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.PartySayNotice,
+                Unhex("00000007" + "000B" + "2332312068692023393900" + "FF56BDFC"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<PartyMessageReceivedEvent>().Text, Is.EqualTo("#21 hi #99"));
+        }
+
+        [TestCase(Opcode.GuildSayNotice, ChatChannel.Guild)]
+        [TestCase(Opcode.WorldSayNotice, ChatChannel.World)]
+        [TestCase(Opcode.TradeSayNotice, ChatChannel.Trade)]
+        public void A_named_say_notice_reports_a_message_of_its_channel_with_the_sender_name_and_the_text(
+            ushort opcode, ChatChannel channel)
+        {
+            Subscribe<ChatMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(opcode,
+                Unhex("0006" + "436F72616C" + "00" + "0006" + "48656C6C6F" + "00" + "FF56BDFC"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ChatMessageReceivedEvent>(),
+                Is.EqualTo(new ChatMessageReceivedEvent(channel, "Coral", "Hello")));
+        }
+
+        [Test]
+        public void A_private_say_notice_reports_a_private_message_with_the_sender_the_target_and_the_text()
+        {
+            Subscribe<PrivateMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.PrivateSayNotice,
+                Unhex("0006" + "436F72616C" + "00" + "0005" + "58656E61" + "00" + "0006" + "48656C6C6F" + "00"
+                    + "FF56BDFC"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<PrivateMessageReceivedEvent>(),
+                Is.EqualTo(new PrivateMessageReceivedEvent("Coral", "Xena", "Hello")));
+        }
+
+        [Test]
+        public void A_private_message_is_sent_as_the_private_say_packet_with_the_target_name_and_the_text_as_typed()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SendPrivateMessageCommand("Xena", "#21 hi"));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.PrivateSay));
+            Assert.That(Convert.ToHexString(sent.Payload),
+                Is.EqualTo("0005" + "58656E61" + "00" + "0007" + "233231206869" + "00"));
+        }
+
+        private static IEnumerable<TestCaseData> ChannelMessageCommands()
+        {
+            yield return new TestCaseData(new SendPartyMessageCommand("#21 hi"), Opcode.PartySay).SetArgDisplayNames("Party");
+            yield return new TestCaseData(new SendGuildMessageCommand("#21 hi"), Opcode.GuildSay).SetArgDisplayNames("Guild");
+            yield return new TestCaseData(new SendWorldMessageCommand("#21 hi"), Opcode.WorldSay).SetArgDisplayNames("World");
+            yield return new TestCaseData(new SendTradeMessageCommand("#21 hi"), Opcode.TradeSay).SetArgDisplayNames("Trade");
+        }
+
+        [TestCaseSource(nameof(ChannelMessageCommands))]
+        public void A_channel_say_is_sent_as_its_packet_with_the_text_as_typed(IServerCommand command, ushort opcode)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(command);
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(opcode));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("0007" + "233231206869" + "00"));
         }
 
         [Test]
@@ -4447,30 +4682,109 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
-        public void A_screen_notice_reports_a_notice_with_the_server_text()
+        public void A_screen_notice_reports_a_screen_notice_with_the_server_text()
         {
-            Subscribe<ServerNoticeReceivedEvent>();
+            Subscribe<ScreenNoticeReceivedEvent>();
+            Subscribe<SystemMessageReceivedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.ScreenNotice,
                 Pack(packet => new ScreenNotice("Quest slots are all taken.").Write(packet)));
 
             _connection.Drain();
 
-            var notice = TakeSingle<ServerNoticeReceivedEvent>();
+            var notice = TakeSingle<ScreenNoticeReceivedEvent>();
             Assert.That(notice.Text, Is.EqualTo("Quest slots are all taken."));
         }
 
         [Test]
         public void A_system_info_reports_a_system_message_with_the_server_text()
         {
-            Subscribe<ServerNoticeReceivedEvent>();
+            Subscribe<SystemMessageReceivedEvent>();
+            Subscribe<ScreenNoticeReceivedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.SystemInfo, Unhex("0006" + "48656C6C6F" + "00"));
 
             _connection.Drain();
 
-            var notice = TakeSingle<ServerNoticeReceivedEvent>();
-            Assert.That(notice.Text, Is.EqualTo("Hello"));
+            Assert.That(TakeSingle<SystemMessageReceivedEvent>().Text, Is.EqualTo("Hello"));
+        }
+
+        [Test]
+        public void A_broadcast_reports_the_text_with_no_sender_name()
+        {
+            Subscribe<BroadcastReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.Broadcast, Unhex("0003" + "474D" + "00" + "0006" + "48656C6C6F" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<BroadcastReceivedEvent>().Text, Is.EqualTo("Hello"));
+        }
+
+        [Test]
+        public void A_scroll_text_reports_the_text_and_the_count_with_no_colour()
+        {
+            Subscribe<ScrollTextReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ScrollText, Unhex("0006" + "48656C6C6F" + "00" + "00000002" + "FFF6E58D"));
+
+            _connection.Drain();
+
+            var scrollText = TakeSingle<ScrollTextReceivedEvent>();
+            Assert.That(scrollText.Text, Is.EqualTo("Hello"));
+            Assert.That(scrollText.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void A_popup_notice_reports_the_text()
+        {
+            Subscribe<PopupNoticeReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.PopupNotice, Unhex("0015" + "496E76656E746F7279206973206C6F636B65642E" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<PopupNoticeReceivedEvent>().Text, Is.EqualTo("Inventory is locked."));
+        }
+
+        [Test]
+        public void A_guild_info_reports_the_guild_of_the_character()
+        {
+            Subscribe<CharacterGuildChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildInfo,
+                Unhex("0000002A" + "00000005" + "0005" + "43726577" + "00" + "0005" + "59617272" + "00" + "00000002"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterGuildChangedEvent>(),
+                Is.EqualTo(new CharacterGuildChangedEvent(NpcWorldId, 5, "Crew", "Yarr", 2)));
+        }
+
+        [Test]
+        public void A_guild_info_after_a_guild_leave_reports_guild_id_0_and_empty_texts()
+        {
+            Subscribe<CharacterGuildChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildInfo,
+                Unhex("0000002A" + "00000000" + "0001" + "00" + "0001" + "00" + "00000000"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterGuildChangedEvent>(),
+                Is.EqualTo(new CharacterGuildChangedEvent(NpcWorldId, 0, string.Empty, string.Empty, 0)));
+        }
+
+        [Test]
+        public void A_guild_notice_reports_a_system_message_with_the_server_text()
+        {
+            Subscribe<SystemMessageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildNotice, Unhex("0006" + "48656C6C6F" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<SystemMessageReceivedEvent>().Text, Is.EqualTo("Hello"));
         }
 
         [Test]
@@ -4747,13 +5061,13 @@ namespace Top.Client.LegacyBridge.Tests
         [Test]
         public void A_pinned_system_message_reports_its_text()
         {
-            Subscribe<ServerNoticeReceivedEvent>();
+            Subscribe<SystemMessageReceivedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.SystemInfo, Unhex(PinnedNoPermissionHex));
 
             _connection.Drain();
 
-            Assert.That(TakeSingle<ServerNoticeReceivedEvent>().Text, Is.EqualTo("No permisison\n"));
+            Assert.That(TakeSingle<SystemMessageReceivedEvent>().Text, Is.EqualTo("No permisison\n"));
         }
 
         [Test]

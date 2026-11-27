@@ -44,8 +44,6 @@ open. It stores the rates in `g_DropBonus` and `g_ExpBonus`.
 - `DropRateDecoder` gives `DropRateReportedEvent(Rate)` and `ExperienceRateDecoder` gives
   `ExperienceRateReportedEvent(Rate)`. `WorldScene` passes the rate to `HudScreen.SetDropRate` and
   `HudScreen.SetExperienceRate`. The window shows the loot chances and the experience again with the new rate.
-- The system notice of 357 shows as a toast, as every SystemInfo does.
-
 **Gaps.**
 
 - None for the payload. A server that has no handler for 356 or 357 sends no reply; the window then keeps the last

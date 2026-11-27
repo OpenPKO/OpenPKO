@@ -168,8 +168,8 @@ the last of three).
 **Our client:** the Confirm button of the ship build window is off until the name has 2 to 16 characters
 (`ShipBuildDraft.IsValidName`). The field takes 16 characters at most. Confirm or Enter raises `BuildRequested`, then
 `HudScreen.ShipBuildRequested` calls `WorldScene.BuildShip`. It sends `BuildShipCommand` with the indexes of the last
-build and closes the window with no cancel. A refusal shows as a toast (`ServerNoticeReceivedEvent`). The new deed
-shows in the bag. The new ship shows in the next launch list at the dock.
+build and closes the window with no cancel. A refusal is a system message ([chat.md](chat.md#system-message-517)).
+The new deed shows in the bag. The new ship shows in the next launch list at the dock.
 
 `BoatCreateRequestTests` pins the bytes. `ServerConnectionTests` covers the command.
 
@@ -325,7 +325,7 @@ of that type.
 
 **Server:** `CharacterPrl.cpp:581-596`. No reply when the NPC is not within 10 m of the controlled character or when
 the Lua `IsSailBoatNpc` returns 0. Then `CCharacter::BoatSelected` (`Character.cpp:5991`). Every outcome is a system
-notice that the client shows as a toast (`ServerNoticeReceivedEvent`).
+message ([chat.md](chat.md#system-message-517)).
 
 | listType | Effect | Notices |
 |---|---|---|

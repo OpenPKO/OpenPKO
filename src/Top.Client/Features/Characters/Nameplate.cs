@@ -53,10 +53,14 @@ public partial class Nameplate : Control
 
     private bool _isSpBarShown;
 
+    private bool _isSpeaking;
+
     // Copies of Visible and ZIndex skip an engine call in each frame where they do not change.
     private bool _isOnScreen;
 
     private int _zIndex;
+
+    [Export] public Control Lines { get; set; } = null!;
 
     [Export] public Control StateIconLine { get; set; } = null!;
 
@@ -75,6 +79,10 @@ public partial class Nameplate : Control
     [Export] public Label ShipNameLabel { get; set; } = null!;
 
     public bool HasParts { get; private set; }
+
+    public float DrawScale { get; private set; } = 1f;
+
+    public Vector2 TopCentre => Position + new Vector2(0f, Lines.Position.Y * DrawScale);
 
     public bool IsBodyShown
     {
@@ -100,6 +108,22 @@ public partial class Nameplate : Control
             _isSpBarShown = value;
 
             ShowRelation();
+        }
+    }
+
+    public bool IsSpeaking
+    {
+        get => _isSpeaking;
+        set
+        {
+            if (value == _isSpeaking)
+            {
+                return;
+            }
+
+            _isSpeaking = value;
+
+            Arrange();
         }
     }
 
@@ -185,6 +209,7 @@ public partial class Nameplate : Control
     public void MoveTo(Vector2 point, int zIndex, float scale)
     {
         Position = point;
+        DrawScale = scale;
         RenderingServer.CanvasItemSetTransform(GetCanvasItem(),
             new Transform2D(0f, new Vector2(scale, scale), 0f, point));
 
@@ -308,12 +333,12 @@ public partial class Nameplate : Control
 
         GuildLabel.Visible = shouldShowName && _character.GuildName.Length > 0;
         LeaderMark.Visible = shouldShowName && _isLeaderShown;
-        NameLabel.Visible = shouldShowName;
+        NameLabel.Visible = shouldShowName || _isSpeaking;
         ShipNameLabel.Visible = shouldShowName && IsShip;
         BarGroup.Visible = shouldShowBarGroup && !IsShip;
         ShipBar.Visible = shouldShowBarGroup && IsShip;
 
-        HasParts = _isBodyShown && (shouldShowName || shouldShowBarGroup);
+        HasParts = _isBodyShown && (shouldShowName || _isSpeaking || shouldShowBarGroup);
 
         UpdateStateIcons();
 

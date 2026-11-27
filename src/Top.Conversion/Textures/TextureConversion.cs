@@ -55,6 +55,13 @@ namespace Top.Conversion.Textures
                 .FirstOrDefault(path => path != null);
         }
 
+        public static string FindFolder(string parentDir, string folderName)
+        {
+            return Directory.Exists(parentDir)
+                ? Directory.EnumerateDirectories(parentDir, folderName, AnyCase).FirstOrDefault()
+                : null;
+        }
+
         /// <summary>
         /// Encodes as is, no color key and no dilation. A PNG source passes
         /// through unchanged. Throws <see cref="InvalidDataException"/> on a

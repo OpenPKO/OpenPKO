@@ -16,12 +16,12 @@ public class TeleportStepTests : ScenarioTest
     public void Teleport_sends_the_gm_move_and_waits_until_the_new_map_is_entered()
     {
         ReplyToLogIn("Observer");
-        Connection.ReplyTo<SayCommand>(_ => [EnterMagicSea(new Vector2(1200f, 650f))]);
+        Connection.ReplyTo<SendLocalMessageCommand>(_ => [EnterMagicSea(new Vector2(1200f, 650f))]);
 
         var exitCode = Run("play Observer", "teleport 1200 650 magicsea");
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
-        Assert.That(Connection.Sent.OfType<SayCommand>().Single().Text, Is.EqualTo("&move 1200,650,magicsea"));
+        Assert.That(Connection.Sent.OfType<SendLocalMessageCommand>().Single().Text, Is.EqualTo("&move 1200,650,magicsea"));
         Assert.That(Output.ToString(),
             Does.Contain("line 2: teleport 1200 650 magicsea: done, entered magicsea at (1200, 650)"));
     }
@@ -30,7 +30,7 @@ public class TeleportStepTests : ScenarioTest
     public void A_move_after_a_teleport_starts_at_the_new_position()
     {
         ReplyToLogIn("Observer");
-        Connection.ReplyTo<SayCommand>(_ => [EnterMagicSea(new Vector2(1200f, 650f))]);
+        Connection.ReplyTo<SendLocalMessageCommand>(_ => [EnterMagicSea(new Vector2(1200f, 650f))]);
         Connection.ReplyTo<MoveCommand>(command =>
             [new CharacterMovedEvent(PlayerId, [command.Path[^1]], MoveStates.Arrive, null)]);
 
@@ -44,7 +44,7 @@ public class TeleportStepTests : ScenarioTest
     public void A_teleport_the_server_refuses_fails_with_its_code()
     {
         ReplyToLogIn("Observer");
-        Connection.ReplyTo<SayCommand>(_ => [new BeginPlayFailedEvent(ServerErrorCode.Unknown)]);
+        Connection.ReplyTo<SendLocalMessageCommand>(_ => [new BeginPlayFailedEvent(ServerErrorCode.Unknown)]);
 
         var exitCode = Run("play Observer", "teleport 1200 650 nowhere");
 
@@ -74,7 +74,7 @@ public class TeleportStepTests : ScenarioTest
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
         Assert.That(Output.ToString(), Does.Contain("failed, '1200.5' is not a whole number of meters"));
-        Assert.That(Connection.Sent.OfType<SayCommand>(), Is.Empty);
+        Assert.That(Connection.Sent.OfType<SendLocalMessageCommand>(), Is.Empty);
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class TeleportStepTests : ScenarioTest
         Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
         Assert.That(Output.ToString(),
             Does.Contain("failed, no character is in the world, use play first"));
-        Assert.That(Connection.Sent.OfType<SayCommand>(), Is.Empty);
+        Assert.That(Connection.Sent.OfType<SendLocalMessageCommand>(), Is.Empty);
     }
 
     private static MapEnteredEvent EnterMagicSea(Vector2 position)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Top.Client.Features.Chat;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
@@ -117,6 +118,10 @@ public static class StyleCatalog
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,
         ToastStyle.Build,
+        ChatPanelStyle.Build,
+        SpeechBubbleStyle.Build,
+        ScrollLineStyle.Build,
+        BroadcastBoxStyle.Build,
         TooltipStyle.Build,
         ToggleFrameStyle.Build,
         StateIconStyle.Build,

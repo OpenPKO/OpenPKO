@@ -184,10 +184,10 @@ attributes. If no mapped id changed, it returns `null` and no event goes out (`:
 | 8 GD | `Gold` | long |
 | 11 SAILLV | `RebirthLevel` | int. The client of this build shows it as the rebirth level (`preperty.clu:72-76`) |
 | 13 LIFETP | `LifeSkillPoints` | int. The skill points of life skills |
-| 15 CEXP | `Experience` | long (uint on the wire) |
+| 15 CEXP | `Experience` | long (uint in the packet) |
 | 16 NLEXP | `NextLevelThreshold` | long |
 | 17 CLEXP | `LevelThreshold` | long |
-| 19 CSAILEXP | `RebirthExperience` | long (uint on the wire). Shown as the rebirth EXP (`preperty.clu:78-82`) |
+| 19 CSAILEXP | `RebirthExperience` | long (uint in the packet). Shown as the rebirth EXP (`preperty.clu:78-82`) |
 | 25-46 STR … PDEF | `Stats[CharacterStat]` | int, id - 25 is the `CharacterStat` value. The final value with equipment and states |
 | 50-71 BSTR … BPDEF | `BaseStats[CharacterStat]` | int, id - 50 is the `CharacterStat` value. The value with no equipment and no states |
 | 31 MXHP | `MaxHp` | int |

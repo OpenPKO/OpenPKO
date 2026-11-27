@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Inventory;
+using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Items;
 
@@ -96,7 +97,8 @@ public partial class NpcShopTradeBox : PanelContainer
         {
             Close();
         }
-        else if (received.IsActionPressed(InputActionName.Cancel))
+        else if (received.IsActionPressed(InputActionName.Cancel)
+                 && (CountEdit.HasFocus() || !GetViewport().HasTextFieldFocus()))
         {
             GetViewport().SetInputAsHandled();
             Close();
@@ -363,7 +365,7 @@ public partial class NpcShopTradeBox : PanelContainer
             return false;
         }
 
-        if (GetViewport().GuiGetHoveredControl() == null)
+        if (GetViewport().FindHoveredBlockingControl() == null)
         {
             GetViewport().SetInputAsHandled();
         }

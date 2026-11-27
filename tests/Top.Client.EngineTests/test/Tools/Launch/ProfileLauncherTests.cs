@@ -65,6 +65,8 @@ public class ProfileLauncherTests
         CharacterName = CharacterName
     };
 
+    private ServerStore _serverStore = null!;
+
     private SceneRouter _router = null!;
 
     private ProfileLauncher _launcher = null!;
@@ -83,15 +85,16 @@ public class ProfileLauncherTests
         _connection = new FakeServerConnection();
 
         _session = new Session();
-        var serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        _serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+            Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
 
         StartNavy();
 
-        _router = new SceneRouter(_tree, serverStore, _session, _connection,
+        _router = new SceneRouter(_tree, _serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
             new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
-        _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router);
+        _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router, _serverStore);
     }
 
     [AfterTest]
@@ -125,7 +128,7 @@ public class ProfileLauncherTests
     public async Task Login_reply_begins_play_with_index_of_named_character_once_the_listed_bodies_are_loaded()
     {
         var content = new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
-        var launcher = new ProfileLauncher(_connection, _session, content, _router);
+        var launcher = new ProfileLauncher(_connection, _session, content, _router, _serverStore);
         var loginReply = CreateLoginReply("Alpha", "Beta", CharacterName);
         var character = loginReply.Characters.Last();
 
@@ -166,6 +169,36 @@ public class ProfileLauncherTests
         AssertThat(_tree.CurrentScene).IsInstanceOf<WorldScene>();
         AssertThat(_session.CurrentAccountName).IsEqual(Account);
         AssertThat(_session.CurrentLogin).IsSame(loginReply);
+    }
+
+    [TestCase]
+    public async Task Entered_map_puts_the_stored_server_with_the_host_and_port_of_the_profile_in_session()
+    {
+        _serverStore.Add("Other", Host, Port + 1);
+        var stored = _serverStore.Add("Testing", Host, Port);
+
+        await EnterWorldByProfile();
+
+        AssertThat(_session.CurrentServer).IsSame(stored);
+        AssertThat(_serverStore.Entries.Count).IsEqual(2);
+    }
+
+    [TestCase]
+    public async Task Entered_map_stores_the_server_of_the_profile_when_no_stored_server_has_its_host_and_port()
+    {
+        await EnterWorldByProfile();
+
+        AssertThat(_serverStore.Entries.Select(entry => entry.Address)).ContainsExactly($"{Host}:{Port}");
+        AssertThat(_session.CurrentServer).IsSame(_serverStore.Entries[0]);
+    }
+
+    private async Task EnterWorldByProfile()
+    {
+        _launcher.Launch(_profile);
+        _connection.Publish(CreateLoginReply(CharacterName));
+        _connection.Publish(CreateEnteredMap());
+
+        await WaitForSceneChange();
     }
 
     [TestCase]

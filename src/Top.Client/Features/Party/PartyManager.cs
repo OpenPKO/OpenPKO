@@ -11,6 +11,8 @@ public class PartyManager(uint playerId)
 
     private uint? _leaderId;
 
+    private string? _playerName;
+
     public IReadOnlyList<PartyMember> Members => _members;
 
     public bool IsPlayerLeader => _leaderId == playerId;
@@ -21,6 +23,7 @@ public class PartyManager(uint playerId)
         {
             _members = [];
             _leaderId = null;
+            _playerName = null;
 
             return;
         }
@@ -33,6 +36,12 @@ public class PartyManager(uint playerId)
                 member.CharacterId == leaderId, FindMember(member.CharacterId)?.Vitals))
             .ToList();
         _leaderId = leaderId;
+        _playerName = changed.Members.First(member => member.CharacterId == playerId).Name;
+    }
+
+    public string? FindName(uint characterId)
+    {
+        return characterId == playerId ? _playerName : FindMember(characterId)?.Name;
     }
 
     public void ChangeVitals(PartyMemberVitalsChangedEvent changed)

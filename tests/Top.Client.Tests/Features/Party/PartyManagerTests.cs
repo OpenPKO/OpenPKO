@@ -236,6 +236,40 @@ public class PartyManagerTests
         Assert.That(_party.Members.Single(), Is.EqualTo(new PartyMember(4, "Anne", true, AnneHurtVitals)));
     }
 
+    [Test]
+    public void The_name_of_a_party_member_comes_from_the_member_list()
+    {
+        Join(Player, Anne);
+
+        Assert.That(_party.FindName(Anne.CharacterId), Is.EqualTo("Anne"));
+    }
+
+    [Test]
+    public void The_name_of_the_player_in_a_party_is_the_player_name()
+    {
+        Join(Player, Anne);
+
+        Assert.That(_party.FindName(PlayerId), Is.EqualTo("T1"));
+    }
+
+    [Test]
+    public void A_character_that_is_not_in_the_party_has_no_name()
+    {
+        Join(Player, Anne);
+
+        Assert.That(_party.FindName(Mary.CharacterId), Is.Null);
+    }
+
+    [Test]
+    public void After_the_player_leaves_the_party_the_player_has_no_name()
+    {
+        Join(Player, Anne);
+        Change(PartyChangeKind.Left, "T1", Anne);
+
+        Assert.That(_party.FindName(PlayerId), Is.Null);
+        Assert.That(_party.FindName(Anne.CharacterId), Is.Null);
+    }
+
     private void Join(params PartyMemberMessage[] members)
     {
         Change(PartyChangeKind.Joined, members[^1].Name, members);

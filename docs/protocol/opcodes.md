@@ -17,7 +17,7 @@ of `prototype/godot`.
   - `MisSdk/*.lua`, `shop/init.lua` and `initial.lua` are under `server/GameServer/resource/script/`.
     `Addons/*.lua` is under `server/GameServer/`. The game server runs these Lua scripts, so a Lua site
     counts as a game server site.
-- **Opcode** is the value that goes on the wire. It is the base plus the offset from `NetCommand.h`.
+- **Opcode** is the value that goes in the packet. It is the base plus the offset from `NetCommand.h`.
 - **Direction** gives the process that builds the packet (S→C) or handles it (C→S). "gate → group" means the gate
   forwards the packet to the group server. "S→C unknown" means that no sender was found, so the process is not known.
 - **Server**: for S→C, "sent" gives a `WRITE_CMD` / `WriteCmd` site. For C→S, "handled" gives a `case` site. "No sender
@@ -35,11 +35,11 @@ of `prototype/godot`.
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
 | Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 39 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 49 | 30 (no sender found) |
-| Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 6 | 4 (no handler found) |
-| Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 4 | 4 (no sender found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 51 | 30 (no sender found) |
+| Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
+| Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 10 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **98** | **51** |
+| **All** | **383** | **386** | **111** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -58,14 +58,14 @@ of `prototype/godot`.
 | [Stall](#stall) | 13 | 0 | 1 |
 | [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 17 | 5 |
 | [Ship](#ship) | 18 | 11 | 3 |
-| [Chat](#chat) | 27 | 1 | 2 |
+| [Chat](#chat) | 27 | 12 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 13 | 2 |
-| [Guild](#guild) | 28 | 0 | 2 |
+| [Guild](#guild) | 28 | 1 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
 | [Master and apprentice](#master-and-apprentice) | 14 | 0 | 4 |
 | [GM mail](#gm-mail) | 5 | 0 | 0 |
-| [GM tools](#gm-tools) | 7 | 0 | 4 |
+| [GM tools](#gm-tools) | 7 | 1 | 4 |
 | [Other](#other) | 29 | 4 | 6 |
 
 ## Findings
@@ -376,25 +376,25 @@ of `prototype/godot`.
 |---|---|---|---|---|---|---|
 | 1 | `CMD_CM_SAY` | C→S gate → game | Say a line in local chat. The game server runs a line that starts with `&` as a GM command. | handled: `CharacterPrl.cpp:325`, `ToClient.cpp:485` | sends: `ProCirculateCS.cpp:521` | [yes](chat.md#say-1) |
 | 91 | `CMD_CM_SAY2CAMP` | C→S game | Say a line in the camp (side) channel. | no handler found | sends: `PacketCmd_CS.cpp:1176` | no |
-| 501 | `CMD_MC_SAY` | S→C game | Local chat line from a player in view. | sent: `CharacterPrl.cpp:378`, `CharacterSuperCmd.cpp:1288` | reads: `NetIF.cpp:69` | no |
+| 501 | `CMD_MC_SAY` | S→C game | Local chat message from a player in view. | sent: `CharacterPrl.cpp:378`, `CharacterSuperCmd.cpp:1288` | reads: `NetIF.cpp:69` | [yes](chat.md#local-message-501) |
 | 596 | `CMD_MC_SAY2CAMP` | S→C unknown | Camp channel chat line. | no sender found | reads: `NetIF.cpp:260` | no |
-| 5400 | `CMD_PC_GM1SAY` | S→C group | GM message to all players. | sent: `GroupServer/GroupServerAppChat.cpp:26` | reads: `NetIF.cpp:154` | no |
-| 5401 | `CMD_PC_SAY2TRADE` | S→C group | Trade channel line. | sent: `GroupServer/GroupServerAppChat.cpp:133`, `GroupServer/GroupServerAppChat.cpp:249` | reads: `NetIF.cpp:153` | no |
-| 5402 | `CMD_PC_SAY2ALL` | S→C group | World channel line. | sent: `GroupServer/GroupServerAppChat.cpp:200`, `GroupServer/GroupServerAppChat.cpp:287` | reads: `NetIF.cpp:152` | no |
-| 5403 | `CMD_PC_SAY2YOU` | S→C group | Private message. | sent: `GroupServer/GroupServerAppChat.cpp:404` | reads: `NetIF.cpp:149` | no |
-| 5404 | `CMD_PC_SAY2TEM` | S→C group | Team channel line. | sent: `GroupServer/GroupServerAppChat.cpp:447` | reads: `NetIF.cpp:150` | no |
-| 5405 | `CMD_PC_SAY2GUD` | S→C group | Guild channel line. | sent: `GroupServer/GroupServerAppChat.cpp:492` | reads: `NetIF.cpp:151` | no |
+| 5400 | `CMD_PC_GM1SAY` | S→C group | GM message to all players. | sent: `GroupServer/GroupServerAppChat.cpp:26` | reads: `NetIF.cpp:154` | [yes](chat.md#broadcast-5400) |
+| 5401 | `CMD_PC_SAY2TRADE` | S→C group | Trade channel line. | sent: `GroupServer/GroupServerAppChat.cpp:133`, `GroupServer/GroupServerAppChat.cpp:249` | reads: `NetIF.cpp:153` | [yes](chat.md#guild-world-and-trade-messages-5405-5402-5401) |
+| 5402 | `CMD_PC_SAY2ALL` | S→C group | World channel line. | sent: `GroupServer/GroupServerAppChat.cpp:200`, `GroupServer/GroupServerAppChat.cpp:287` | reads: `NetIF.cpp:152` | [yes](chat.md#guild-world-and-trade-messages-5405-5402-5401) |
+| 5403 | `CMD_PC_SAY2YOU` | S→C group | Private message. | sent: `GroupServer/GroupServerAppChat.cpp:404` | reads: `NetIF.cpp:149` | [yes](chat.md#private-message-5403) |
+| 5404 | `CMD_PC_SAY2TEM` | S→C group | Team channel line. | sent: `GroupServer/GroupServerAppChat.cpp:447` | reads: `NetIF.cpp:150` | [yes](chat.md#party-message-5404) |
+| 5405 | `CMD_PC_SAY2GUD` | S→C group | Guild channel line. | sent: `GroupServer/GroupServerAppChat.cpp:492` | reads: `NetIF.cpp:151` | [yes](chat.md#guild-world-and-trade-messages-5405-5402-5401) |
 | 5406 | `CMD_PC_SESS_CREATE` | S→C group | A chat session was created. | sent: `GroupServer/GroupServerAppChat.cpp:509`, `GroupServer/GroupServerAppChat.cpp:593` | reads: `NetIF.cpp:157` | no |
 | 5407 | `CMD_PC_SESS_SAY` | S→C group | Line in a chat session. | sent: `GroupServer/GroupServerAppChat.cpp:847` | reads: `NetIF.cpp:160` | no |
 | 5408 | `CMD_PC_SESS_ADD` | S→C group | A player joined a chat session. | sent: `GroupServer/GroupServerAppChat.cpp:769` | reads: `NetIF.cpp:158` | no |
 | 5409 | `CMD_PC_SESS_LEAVE` | S→C group | A player left a chat session. | sent: `GroupServer/GroupServerAppChat.cpp:797` | reads: `NetIF.cpp:159` | no |
-| 5411 | `CMD_PC_GM1SAY1` | S→C group | GM scroll message. | sent: `GroupServer/GroupServerAppChat.cpp:75` | reads: `NetIF.cpp:155` | no |
+| 5411 | `CMD_PC_GM1SAY1` | S→C group | GM scroll message. | sent: `GroupServer/GroupServerAppChat.cpp:75` | reads: `NetIF.cpp:155` | [yes](chat.md#scroll-text-5411) |
 | 6400 | `CMD_CP_GM1SAY` | C→S group | GM message to all players. | handled: `GroupServerAppServ.cpp:457` | sends: `NetPkChat.cpp:27` | no |
-| 6401 | `CMD_CP_SAY2TRADE` | C→S group | Trade channel line. | handled: `GroupServerAppServ.cpp:463` | sends: `NetPkChat.cpp:46` | no |
-| 6402 | `CMD_CP_SAY2ALL` | C→S group | World channel line. | handled: `GroupServerAppServ.cpp:466` | sends: `NetPkChat.cpp:54` | no |
-| 6403 | `CMD_CP_SAY2YOU` | C→S group | Private message. | handled: `GroupServerAppServ.cpp:469` | sends: `NetPkChat.cpp:70` | no |
-| 6404 | `CMD_CP_SAY2TEM` | C→S group | Team channel line. | handled: `GroupServerAppServ.cpp:472` | sends: `NetPkChat.cpp:79` | no |
-| 6405 | `CMD_CP_SAY2GUD` | C→S group | Guild channel line. | handled: `GroupServerAppServ.cpp:475` | sends: `NetPkChat.cpp:87` | no |
+| 6401 | `CMD_CP_SAY2TRADE` | C→S group | Trade channel line. | handled: `GroupServerAppServ.cpp:463` | sends: `NetPkChat.cpp:46` | [yes](chat.md#channel-say-6401-6402-6404-6405) |
+| 6402 | `CMD_CP_SAY2ALL` | C→S group | World channel line. | handled: `GroupServerAppServ.cpp:466` | sends: `NetPkChat.cpp:54` | [yes](chat.md#channel-say-6401-6402-6404-6405) |
+| 6403 | `CMD_CP_SAY2YOU` | C→S group | Private message. | handled: `GroupServerAppServ.cpp:469` | sends: `NetPkChat.cpp:70` | [yes](chat.md#private-say-6403) |
+| 6404 | `CMD_CP_SAY2TEM` | C→S group | Team channel line. | handled: `GroupServerAppServ.cpp:472` | sends: `NetPkChat.cpp:79` | [yes](chat.md#channel-say-6401-6402-6404-6405) |
+| 6405 | `CMD_CP_SAY2GUD` | C→S group | Guild channel line. | handled: `GroupServerAppServ.cpp:475` | sends: `NetPkChat.cpp:87` | [yes](chat.md#channel-say-6401-6402-6404-6405) |
 | 6406 | `CMD_CP_SESS_CREATE` | C→S group | Create a chat session (group chat window). | handled: `GroupServerAppServ.cpp:535` | sends: `NetPkChat.cpp:189` | no |
 | 6407 | `CMD_CP_SESS_SAY` | C→S group | Line in a chat session. | handled: `GroupServerAppServ.cpp:538` | sends: `NetPkChat.cpp:218` | no |
 | 6408 | `CMD_CP_SESS_ADD` | C→S group | Add a player to a chat session. | handled: `GroupServerAppServ.cpp:541` | sends: `NetPkChat.cpp:201` | no |
@@ -406,11 +406,11 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 503 | `CMD_MC_MAPCRASH` | S→C game, gate | Show an error text in a box. The gate uses it for login errors. | sent: `ToClient.cpp:757`, `ToClient.cpp:1456` | reads: `NetIF.cpp:101` | no |
+| 503 | `CMD_MC_MAPCRASH` | S→C game, gate | Show an error text in a box. The gate uses it for login errors, and the Lua `PopupNotice` of the reference scripts for its notices. | sent: `ToClient.cpp:757`, `ToClient.cpp:1456`, `script/initial.lua:213` | reads: `NetIF.cpp:101` | no |
 | 517 | `CMD_MC_SYSINFO` | S→C game, gate, group | System text in the chat window. | sent: `Character.cpp:2016`, `CharacterCmd.cpp:1423` | reads: `NetIF.cpp:70` | [yes](chat.md#system-message-517) |
 | 518 | `CMD_MC_ALARM` | S→C unknown | Alarm text. | no sender found | does not read | no |
 | 521 | `CMD_MC_MESSAGE` | S→C game | Message box text. | sent: `Character.cpp:5505` | reads: `NetIF.cpp:189` | no |
-| 568 | `CMD_MC_POPUP_NOTICE` | S→C game | Pop-up notice text. | sent: `Character.cpp:2035` | reads: `NetIF.cpp:74` | no |
+| 568 | `CMD_MC_POPUP_NOTICE` | S→C game | Pop-up notice text. | sent: `Character.cpp:2035` | reads: `NetIF.cpp:74` | [yes](chat.md#popup-notice-568) |
 | 860 | `CMD_MC_BICKER_NOTICE` | S→C game | Notice text. | sent: `Character.cpp:1980` | reads: `NetIF.cpp:126` | [yes](chat.md#screen-notice-860) |
 | 892 | `CMD_MC_COLOUR_NOTICE` | S→C game | Notice text with a color. | sent: `Character.cpp:1996` | reads: `NetIF.cpp:127` | no |
 | 5414 | `CMD_PC_ERRMSG` | S→C group | Error text from the group server. | sent: `GroupServerAppServ.cpp:159`, `GroupServerAppServ.cpp:333` | reads: `NetIF.cpp:100` | no |
@@ -472,10 +472,10 @@ of `prototype/godot`.
 | 910 | `CMD_MC_GUILD_MOTTO` | S→C unknown | Guild motto changed. | no sender found | reads: `NetIF.cpp:177` | no |
 | 911 | `CMD_MC_GUILD_LEAVE` | S→C game | You left the guild. | sent: `GameDB.cpp:5165` | reads: `NetIF.cpp:178` | no |
 | 912 | `CMD_MC_GUILD_KICK` | S→C game | You were kicked from the guild. | sent: `GameDB.cpp:5096` | reads: `NetIF.cpp:179` | no |
-| 913 | `CMD_MC_GUILD_INFO` | S→C game | Guild id, name and motto of a character. | sent: `Character.cpp:6694` | reads: `NetIF.cpp:180` | no |
+| 913 | `CMD_MC_GUILD_INFO` | S→C game | Guild id, name and motto of a character. | sent: `Character.cpp:6694` | reads: `NetIF.cpp:180` | [yes](guild.md#guild-info-913) |
 | 5030 | `CMD_PC_GUILD` | S→C group | Guild member list and member changes. | sent: `GroupServer/DBConnect.cpp:1231`, `GroupServer/DBConnect.cpp:1283` | reads: `NetIF.cpp:175` | no |
 | 5031 | `CMD_PC_GUILD_PERM` | S→C group | Permissions of a guild member changed. | sent: `GroupServerAppServ.cpp:404` | reads: `NetIF.cpp:176` | no |
-| 5417 | `CMD_PC_GUILDNOTICE` | S→C group | Guild notice text. | sent: `GroupServer/GroupServerAppChat.cpp:317` | reads: `NetIF.cpp:72` | no |
+| 5417 | `CMD_PC_GUILDNOTICE` | S→C group | Guild notice text. | sent: `GroupServer/GroupServerAppChat.cpp:317` | reads: `NetIF.cpp:72` | [yes](chat.md#guild-notice-5417) |
 | 6414 | `CMD_CP_GUILDBANK` | C→S group | Guild bank action. | handled: `GroupServerAppServ.cpp:298` | sends: `PacketCmd_CS.cpp:135` | no |
 
 ## Friends
@@ -543,7 +543,7 @@ of `prototype/godot`.
 | 529 | `CMD_MC_GOTO_CHA` | S→C unknown | GM goes to a character. | no sender found | does not read | no |
 | 530 | `CMD_MC_KICK_CHA` | S→C unknown | GM kicks a character. | no sender found | does not read | no |
 | 534 | `CMD_MC_QUERY_CHAPING` | S→C game | Ping of a character to the game server, for a GM query. | sent: `CharacterPrl.cpp:254` | reads: `NetIF.cpp:196` | no |
-| 5032 | `CMD_PC_GM_INFO` | S→C group | List of GMs, shown in the friend window. | sent: `GroupServer/GroupServerAppFrnd.cpp:305`, `GroupServer/GroupServerAppFrnd.cpp:327` | reads: `NetIF.cpp:169` | no |
+| 5032 | `CMD_PC_GM_INFO` | S→C group | List of GMs, shown in the friend window. | sent: `GroupServer/GroupServerAppFrnd.cpp:305`, `GroupServer/GroupServerAppFrnd.cpp:327`, `GroupServer/Player.cpp:233` | reads: `NetIF.cpp:169` | [yes](friends.md#gm-info-5032) |
 
 ## Other
 

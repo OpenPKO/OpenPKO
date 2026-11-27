@@ -1,5 +1,6 @@
 using Godot;
 using Top.Client.Core;
+using Top.Client.UI;
 using Top.Client.UI.Cursors;
 
 namespace Top.Client.Features.Camera;
@@ -182,7 +183,7 @@ public partial class FollowCamera : Camera3D
 
     private bool IsPointerOverInterface()
     {
-        return GetViewport().GuiGetHoveredControl() != null;
+        return GetViewport().FindHoveredBlockingControl() != null;
     }
 
     private void Place()

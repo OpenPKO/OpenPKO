@@ -39,6 +39,9 @@ public class ClientSettings
 
     public IReadOnlySet<int> FilteredItemIds => _filteredItemIds;
 
+    // TODO: Move the chat panel size from the client settings to the storage.
+    public Vector2I? ChatPanelSize { get; private set; }
+
     public bool IsQuestAutoPinOn(string serverAddress)
     {
         return _questAutoPinServers.Contains(serverAddress);
@@ -91,6 +94,13 @@ public class ClientSettings
         Save();
     }
 
+    public void ChangeChatPanelSize(Vector2I size)
+    {
+        ChatPanelSize = size;
+
+        Save();
+    }
+
     public void AddMapLayer(MapLayer layer)
     {
         _mapLayers.Add(layer);
@@ -124,7 +134,8 @@ public class ClientSettings
         try
         {
             JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds],
-                [.. _questAutoPinServers], [.. _pinnedQuests]));
+                [.. _questAutoPinServers], [.. _pinnedQuests],
+                ChatPanelSize is { } chatPanelSize ? new SavedSize(chatPanelSize.X, chatPanelSize.Y) : null));
         }
         catch (IOException exception)
         {
@@ -173,6 +184,11 @@ public class ClientSettings
             {
                 _pinnedQuests.AddRange(pinnedQuests);
             }
+
+            if (saved?.ChatPanelSize is { } chatPanelSize)
+            {
+                ChatPanelSize = new Vector2I(chatPanelSize.Width, chatPanelSize.Height);
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -182,7 +198,9 @@ public class ClientSettings
 
     private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
         IReadOnlyList<int>? FilteredItemIds, IReadOnlyList<string>? QuestAutoPinServers,
-        IReadOnlyList<PinnedQuests>? PinnedQuests);
+        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize);
+
+    private record SavedSize(int Width, int Height);
 
     private record PinnedQuests(string ServerAddress, string CharacterName, IReadOnlyList<int> QuestIds);
 }

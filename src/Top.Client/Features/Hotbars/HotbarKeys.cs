@@ -15,31 +15,26 @@ public static class HotbarKeys
         .Select(number => new StringName($"second_hotbar_{number}"))
         .ToArray();
 
-    public static bool IsPageTurn(InputEvent inputEvent, Viewport viewport)
+    public static bool IsPageTurn(InputEvent inputEvent)
     {
-        return inputEvent.IsActionPressed(PageTurnAction) && !IsTyping(viewport);
+        return inputEvent.IsActionPressed(PageTurnAction);
     }
 
-    public static int? FindSlot(InputEvent inputEvent, Viewport viewport, Hotbar bar)
+    public static int? FindSlot(InputEvent inputEvent, Hotbar bar)
     {
         for (var position = 0; position < Hotbar.PageSize; position++)
         {
             if (inputEvent.IsActionPressed(MainBarActions[position]))
             {
-                return IsTyping(viewport) ? null : bar.ToMainBarIndex(position);
+                return bar.ToMainBarIndex(position);
             }
 
             if (inputEvent.IsActionPressed(SecondBarActions[position]))
             {
-                return IsTyping(viewport) ? null : bar.ToSecondBarIndex(position);
+                return bar.ToSecondBarIndex(position);
             }
         }
 
         return null;
-    }
-
-    private static bool IsTyping(Viewport viewport)
-    {
-        return viewport.GuiGetFocusOwner() is LineEdit or TextEdit;
     }
 }

@@ -85,7 +85,7 @@ public class WorldCursorService(CursorSkin skin)
 
     private void Update(SceneTree tree)
     {
-        var control = tree.Root.GuiGetHoveredControl();
+        var control = tree.Root.FindHoveredBlockingControl();
 
         Input.CursorShape? controlShape = control == null
             ? null

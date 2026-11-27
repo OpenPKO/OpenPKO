@@ -8,12 +8,13 @@
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="6_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="7_small_state_icon"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("StateIconLine", "StateIcons", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("Lines", "StateIconLine", "StateIcons", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
+Lines = NodePath("Lines")
 StateIconLine = NodePath("Lines/StateIconLine")
 StateIcons = NodePath("Lines/StateIconLine/StateIcons")
 LeaderMark = NodePath("Lines/NameLine/LeaderMark")

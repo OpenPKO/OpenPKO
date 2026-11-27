@@ -72,9 +72,12 @@ public class SceneRouter(
 
     public void GoToWorld(WorldPayload payload)
     {
+        var server = session.CurrentServer
+                     ?? throw new InvalidOperationException("the world needs the server of the session");
+
         GoTo<WorldScene>(WorldScenePath,
             scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer,
-                settings, new SharedRandomSource()));
+                settings, new SharedRandomSource(), serverStore.FindFolderPath(server)));
     }
 
     public void LeaveServer()

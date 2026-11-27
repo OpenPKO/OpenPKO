@@ -5,6 +5,8 @@ using Top.Client.LegacyBridge.Ships;
 using Top.Client.Messages.BlackMarket.Commands;
 using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.LegacyBridge.Chat;
+using Top.Client.LegacyBridge.Friends;
+using Top.Client.LegacyBridge.Guild;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.LegacyBridge.NpcDialog;
 using Top.Client.LegacyBridge.NpcShop;
@@ -136,7 +138,18 @@ namespace Top.Client.LegacyBridge
             AddEncoder<RepairEquippedItemCommand>(Opcode.ItemRepairAsk, RepairItemEncoder.Encode);
             AddDecoder(Opcode.ItemRepairAskNotice, ItemRepairAskDecoder.Decode);
             AddEncoder<AnswerItemRepairCommand>(Opcode.ItemRepairAnswer, AnswerItemRepairEncoder.Encode);
-            AddEncoder<SayCommand>(Opcode.Say, SayEncoder.Encode);
+            AddEncoder<SendLocalMessageCommand>(Opcode.Say, SendLocalMessageEncoder.Encode);
+            AddDecoder(Opcode.SayNotice, SayNoticeDecoder.Decode);
+            AddEncoder<SendPrivateMessageCommand>(Opcode.PrivateSay, SendPrivateMessageEncoder.Encode);
+            AddDecoder(Opcode.PrivateSayNotice, PrivateSayNoticeDecoder.Decode);
+            AddEncoder<SendPartyMessageCommand>(Opcode.PartySay, SendPartyMessageEncoder.Encode);
+            AddDecoder(Opcode.PartySayNotice, PartySayNoticeDecoder.Decode);
+            AddEncoder<SendGuildMessageCommand>(Opcode.GuildSay, SendGuildMessageEncoder.Encode);
+            AddDecoder(Opcode.GuildSayNotice, GuildSayNoticeDecoder.Decode);
+            AddEncoder<SendWorldMessageCommand>(Opcode.WorldSay, SendWorldMessageEncoder.Encode);
+            AddDecoder(Opcode.WorldSayNotice, WorldSayNoticeDecoder.Decode);
+            AddEncoder<SendTradeMessageCommand>(Opcode.TradeSay, SendTradeMessageEncoder.Encode);
+            AddDecoder(Opcode.TradeSayNotice, TradeSayNoticeDecoder.Decode);
             AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
             AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);
             AddDecoder(Opcode.TalkPage, TalkPageDecoder.Decode);
@@ -171,6 +184,12 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.NpcStateChange, NpcStateChangeDecoder.Decode);
             AddDecoder(Opcode.SystemInfo, SystemInfoDecoder.Decode);
             AddDecoder(Opcode.ScreenNotice, ScreenNoticeDecoder.Decode);
+            AddDecoder(Opcode.GuildNotice, GuildNoticeDecoder.Decode);
+            AddDecoder(Opcode.Broadcast, BroadcastDecoder.Decode);
+            AddDecoder(Opcode.ScrollText, ScrollTextDecoder.Decode);
+            AddDecoder(Opcode.PopupNotice, PopupNoticeDecoder.Decode);
+            AddDecoder(Opcode.GuildInfo, GuildInfoDecoder.Decode);
+            AddDecoder(Opcode.GmInfo, GmInfoDecoder.Decode);
         }
     }
 }

@@ -30,7 +30,10 @@ namespace Top.Conversion.Pipeline
 
         public const string Effect = "effect";
 
-        public static readonly IReadOnlyList<string> Defaults = [Character, Item, Scene, Table, Map, MapImage, Effect];
+        public const string Ui = "ui";
+
+        public static readonly IReadOnlyList<string> Defaults =
+            [Character, Item, Scene, Table, Map, MapImage, Effect, Ui];
 
         public static readonly IReadOnlyList<string> All = [..Defaults, Cursor];
     }

@@ -313,6 +313,18 @@ public class CharacterInventory
         return Math.Clamp((float)(left / cooldown.Length), 0f, 1f);
     }
 
+    public TimeSpan CooldownTimeLeftOf(int itemId, DateTime now)
+    {
+        if (!_cooldowns.TryGetValue(itemId, out var cooldown))
+        {
+            return TimeSpan.Zero;
+        }
+
+        var left = cooldown.StartedAt + cooldown.Length - now;
+
+        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
+    }
+
     public bool CanUnequipItemFrom(EquipmentSlot slot)
     {
         return CanChangeBag && _equipment[(int)slot] != null;

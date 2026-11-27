@@ -17,7 +17,7 @@ public class SayStepTests : ScenarioTest
         var exitCode = Run("play Observer", "say   Hello  there,   T1  ");
 
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
-        Assert.That(Connection.Sent.OfType<SayCommand>().Single().Text, Is.EqualTo("Hello  there,   T1"));
+        Assert.That(Connection.Sent.OfType<SendLocalMessageCommand>().Single().Text, Is.EqualTo("Hello  there,   T1"));
         Assert.That(Output.ToString(), Does.Contain("line 2: say   Hello  there,   T1: done, said the line"));
     }
 
@@ -38,7 +38,7 @@ public class SayStepTests : ScenarioTest
         Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
         Assert.That(Output.ToString(),
             Does.Contain("line 1: say &make 3,1: failed, no character is in the world, use play first"));
-        Assert.That(Connection.Sent.OfType<SayCommand>(), Is.Empty);
+        Assert.That(Connection.Sent.OfType<SendLocalMessageCommand>(), Is.Empty);
     }
 
     [Test]
@@ -47,7 +47,7 @@ public class SayStepTests : ScenarioTest
         var stopwatch = Stopwatch.StartNew();
         var sentAt = new List<TimeSpan>();
         ReplyToLogIn("Observer");
-        Connection.ReplyTo<SayCommand>(_ =>
+        Connection.ReplyTo<SendLocalMessageCommand>(_ =>
         {
             sentAt.Add(stopwatch.Elapsed);
 

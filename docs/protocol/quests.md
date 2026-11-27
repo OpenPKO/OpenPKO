@@ -81,12 +81,12 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
   RewardIndex)` (the selected reward, or 0, parameter 0). With it, the step gives `OpenNpcDialogCommand(NpcId)`:
   `WorldScene` sends a request for the first page of the NPC (301 with 302, page 0) at once after the action. Both
   buttons stay disabled until that page comes.
-- **The answer:** the server handles the two packets in order, so the result of the action comes first: a server
-  notice (860 or 517, for example a full quest log or a full bag) shows as a toast, and a quest log change (830, 831
-  or 832) changes the log. Then the function page (802) shows the new quest states. A server notice does not end the
-  wait of a quest action, because the page follows. A quest with more than one step (for example "Blacksmith's
-  Greetings", delivered to Goldie, then to Senna) sends no quest log packet at the first NPC; the page still shows
-  that the NPC has no more rows for it. No page in 3 s closes the dialog, as for an option.
+- **The answer:** the server handles the two packets in order, so the result of the action comes first: a system
+  message ([chat.md](chat.md#system-message-517)) or a screen notice ([chat.md](chat.md#screen-notice-860)), for
+  example a full quest log or a full bag, and a quest log change (830, 831 or 832) changes the log. Then the function
+  page (802) shows the new quest states. A server notice does not end the wait of a quest action, because the page
+  follows. A quest with more than one step (for example "Blacksmith's Greetings", delivered to Goldie, then to Senna)
+  sends no quest log packet at the first NPC; the page still shows that the NPC has no more rows for it. No page in 3 s closes the dialog, as for an option.
 - **The original client** closes the quest form after each click (`UIMissionForm.cpp:106`) and shows nothing until
   the next page.
 
@@ -195,7 +195,6 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 
 **Gaps**
 
-- An abandon during a trade gets only a system message, which shows as a toast.
 - The server does not refresh the NPC state after an abandon (no 825). The quest mark of the NPC and an open function
   page keep the old state until the next first page of the NPC (`RefreshMissionState`, `NpcSdk.lua:1369-1370`). A
   quest row of the old page gives a pending page (827, command 8) for a quest that is not in the log.

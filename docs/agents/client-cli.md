@@ -31,6 +31,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `leave`                            | leave the party. Fails when the character is in no party                      |
 | `kick <name>`                      | kick the party member with that name. Fails when another member leads         |
 | `say <text...>`                    | say the rest of the line in local chat, also a GM command                     |
+| `say-party <text...>`, `say-guild <text...>`, `say-world <text...>`, `say-trade <text...>` | say the rest of the line in Party, Guild, World or Trade chat |
+| `pm <name> <text...>`              | say the rest of the line to the player with that name in a private message    |
 | `use <bag slot> [timeout]`         | use or equip the item in the bag slot. Bag slots start at 0                   |
 | `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
 | `cast <skill id> <character name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
@@ -61,11 +63,31 @@ Rules:
     server cancels it. A fight invite stays open until a step answers it, a newer invite comes, or the client logs in
     again.
 - Steps that do not wait
-  - `invite` and `say` send and do not wait. The server tells about a refusal only with a system message, and the
-    client does not decode system messages. To know the result, wait for an event: `PartyChangedEvent` when the other
+  - `invite` and `say` send and do not wait. The server tells about a refusal only with a system message, which arrives
+    as `SystemMessageReceivedEvent` with the text. To know the result, wait for an event: `PartyChangedEvent` when the other
     player accepts.
   - The server drops a chat line that comes less than its `say_interval` after the last line, GM commands too. So
     `say` waits until `--say-interval` and 0.1 s more have passed since the last `say`.
+  - `say` writes each `#21` as `#99`, because the gate drops a Local message that holds `#21`. Each Local message of a
+    character in view, the own message too, arrives as `LocalMessageReceivedEvent` with the world id of the speaker
+    and the text, with each `#99` read as `#21`. A text of `***0` to `***50` arrives as `MoodShownEvent`, not as a
+    message.
+  - `say-party`, `say-guild`, `say-world` and `say-trade` send the text as typed, with no `#21` rule and no prefix,
+    and do not wait. The say interval applies to `say` only. The group server refuses a second World message in 60 s
+    and a second Trade message in 300 s with the system message "Do not spam!", charges gold for a World message of a
+    player who is not a GM, and drops a Party message with no party with no reply.
+  - A Party message arrives as `PartyMessageReceivedEvent` with the character id of the sender and the text. A Guild,
+    World or Trade message arrives as `ChatMessageReceivedEvent` with the channel, the sender name and the text. The own
+    message comes back too.
+  - `pm` sends the text as typed, with no `#21` rule, and does not wait. The group server returns each private message
+    to the sender and to the target as `PrivateMessageReceivedEvent` with the sender name, the target name and the
+    text. It refuses a private message to a player who is not online with the system message "[<name>] is not online",
+    and a second private message in 1 s with "Do not spam!". It drops a name of more than 16 bytes with no reply.
+  - A system message (517) and a guild notice (5417) arrive as `SystemMessageReceivedEvent`, a screen notice (860) as
+    `ScreenNoticeReceivedEvent`. Each has the text.
+  - A broadcast (5400) arrives as `BroadcastReceivedEvent` with the text, a scroll text (5411) as
+    `ScrollTextReceivedEvent` with the text and the count, and a popup notice (568) as `PopupNoticeReceivedEvent` with
+    the text. The GM commands `/shout <text>` and `&scroll <text>` send the first two to each player in the world.
 - Server facts
   - On 2026-10-03 the test server ignored an `invite` sent at once after `play`, with no reply. Put `sleep 3` between
     them.
@@ -96,7 +118,7 @@ Rules:
     up the hit that kills, so after a one-hit kill `wait-hit` on that actor waits for its time limit.
   - `fight` sends one fight ask with the world id and the handle of the player and does not check the ask. The server
     checks the fight area, the 6 m distance, the Medal of Valor and the open invites. It tells a refusal only with a
-    server notice, for example "Please invite in designated range". Wait for `ServerNoticeReceivedEvent`.
+    server notice, for example "Please invite in designated range". Wait for `SystemMessageReceivedEvent`.
   - An ask that the server accepts gives a `FightInvitedEvent` to the inviter too. The server starts the fight only
     when all players answer yes, the inviter included. The game client answers yes for the inviter by itself; the CLI
     does not. After `fight`, run `wait-event FightInvitedEvent` and `accept`. Then `wait-event MapEnteredEvent`

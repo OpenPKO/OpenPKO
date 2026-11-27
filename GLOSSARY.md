@@ -187,7 +187,10 @@ after a map load.
 _Avoid_: big text (only the legacy name of the title-only form)
 
 **Screen text**:
-One line of text over the world, one third down the screen, that fades out. It shows the progress of a quest.
+One line of text over the world, one third down the screen, that fades out. Each screen text also gives a system
+message with the same text. The client shows it where the original calls `ShowMidText` or shows a message box, for
+example for the progress of a quest and for a screen notice from the server. It also shows it for each world text
+that the original does not have.
 _Avoid_: mid text (only the legacy name, `ShowMidText`)
 
 **Respawn**:
@@ -244,7 +247,7 @@ _Avoid_: set sail (only the text of the NPC option), luanch (only the legacy nam
 The player pays at the harbor NPC to bring a sunk own ship back. The salvage list shows sunk ships only; after the
 salvage the ship can launch again. Salvage, repair, refuel and upgrade use the same dock list window with another
 list type.
-_Avoid_: rescue (only the text of the server notice)
+_Avoid_: rescue (only the text of the system message)
 
 **Repair**:
 The player pays at the harbor NPC to bring the endurance of a live own ship back to its maximum.
@@ -291,7 +294,7 @@ _Avoid_: ship build form, `frmShipBiuld` (only the legacy form name), ship attri
 A ship under construction at a ship builder NPC. The server keeps one for each player, from the NPC option until the
 build, the cancel or a new build. It has a ship type and one choice for each part; the server sends its parts, its
 stats and its cost after each part change.
-_Avoid_: boat construction (only the text of the server notices), create boat (only the legacy names)
+_Avoid_: boat construction (only the text of the system messages), create boat (only the legacy names)
 
 **Ship build window**:
 The window of a ship build: a 3D view of the ship, the name field, a row with arrows for each part, a bar for each
@@ -316,7 +319,7 @@ _Avoid_: equipment (for ships, outside the legacy protocol layer), sign
 The window and the exchange in which a player reads the text of an NPC and selects its options. The legacy client and
 the legacy protocol call it "talk" (talk page, function page, close talk, request talk). The client and the client
 messages use "NPC dialog". Only the legacy protocol layer keeps the legacy names.
-_Avoid_: talk (outside the legacy protocol layer), NPC chat, conversation
+_Avoid_: talk (outside the legacy protocol layer), NPC chat
 
 **NPC shop**:
 The window in which a player buys the items of an NPC, page by page (Weapons, Armor, Other), and sells items from
@@ -397,9 +400,52 @@ _Avoid_: mission state, sigh
 The head mark of a character with a GM level, also the own character. GM levels 21 to 30 show the event GM model
 (legacy `hd.lgo`). The other levels show the GM model.
 
-**Server notice**:
-A text that the server sends as it is, not localized: a system message (517) or a notice (860). The client shows it
-as a toast.
+## Chat
+
+**Channel**:
+One audience of chat text: Local (the players in sight), Party, Guild, PM, World, Trade, System or Conversation.
+_Avoid_: chat type, chat mode
+
+**System message**:
+A message in the System channel. The server sends the text, or the client makes it where the original calls `SysInfo`
+or `ShowMidText`. A language change does not change a system message that the chat already has.
+_Avoid_: server notice, system line, notice, sysinfo
+
+**Toast**:
+A short text on a lobby screen about an action that the player did a moment ago: for example "At least 3
+characters". It shows on the screen for some seconds. The lobby has no chat, so only the lobby has toasts. In the
+world, the same kind of text is a system message.
+_Avoid_: notification, popup, client notice
+
+**PM**:
+A message from one player to one other player, in the PM channel.
+_Avoid_: whisper, tell, private chat, direct message
+
+**Conversation**:
+A private chat of 2 to 50 invited players. Players join, leave and add other players.
+_Avoid_: chat room, group chat, dialog, session (outside the legacy protocol layer)
+
+**Emoticon**:
+A small picture inside a message.
+_Avoid_: face, emoji, smiley
+
+**Mood**:
+An animated face that a player shows over the head of their character for some seconds.
+_Avoid_: brow, heart, emote
+
+**Speech bubble**:
+The text of a Local message that shows over the head of its speaker for some seconds.
+_Avoid_: head say, chat bubble, overhead text
+
+**Broadcast**:
+A text from a GM or a server script to all players in the world. It shows in a box near the top of the screen, does
+not move and does not go to chat. It is not a system message.
+_Avoid_: GM notice, GM say, announcement, banner
+
+**Scroll line**:
+The line at the top of the screen where a short text from the server moves from right to left. The text does not go
+to chat.
+_Avoid_: scroll banner, scroll notice, ticker, banner
 
 ## Combat
 

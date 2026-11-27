@@ -705,6 +705,16 @@ public partial class Character : Node3D, IFollowedObject
         Nameplate.ChangeCharacter(State);
     }
 
+    public void ChangeGuild(int guildId, string guildName, string guildMotto, int guildPermission)
+    {
+        State = State with
+        {
+            GuildId = guildId, GuildName = guildName, GuildMotto = guildMotto, GuildPermission = guildPermission
+        };
+
+        Nameplate.ChangeCharacter(State);
+    }
+
     public void ChangeShipLook(ShipLook look)
     {
         if (!IsShip)

@@ -23,6 +23,8 @@ public partial class App : Node
 {
     private const string ServerFilePath = "user://servers.json";
 
+    private const string ServerFolderRootPath = "user://servers";
+
     private const string SettingsFilePath = "user://settings.json";
 
     private const string ModelCacheFolderPath = "user://model_cache";
@@ -80,7 +82,8 @@ public partial class App : Node
 
         Content = new ServerContent(ReadContentFolder(), ModelCacheFolderPath);
 
-        ServerStore = new ServerStore(ProjectSettings.GlobalizePath(ServerFilePath));
+        ServerStore = new ServerStore(ProjectSettings.GlobalizePath(ServerFilePath),
+            ProjectSettings.GlobalizePath(ServerFolderRootPath));
 
         _session = new Session();
 
@@ -115,7 +118,7 @@ public partial class App : Node
 
         if (IsDebugModeOn())
         {
-            _profileLauncher = new ProfileLauncher(_connection, _session, Content, _router);
+            _profileLauncher = new ProfileLauncher(_connection, _session, Content, _router, ServerStore);
         }
 
         _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice));

@@ -10,6 +10,7 @@ using Top.Client.Core;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Chat;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.NpcDialogs;
@@ -22,6 +23,10 @@ using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.World;
+using Top.Client.Messages.Chat;
+using Top.Client.Messages.Chat.Commands;
+using Top.Client.Messages.Chat.Events;
+using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Ships.Events;
@@ -105,6 +110,8 @@ public class WorldSceneTests
     private const uint MissingCharacterId = 22;
 
     private const string StrangerName = "Drifter";
+
+    private const uint UnseenSenderId = 9999;
 
     private const int StrangerHandle = 12;
 
@@ -783,7 +790,7 @@ public class WorldSceneTests
         _connection.Publish(new ItemRepairStartedEvent());
         ClickBagCell(world, 0);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Unable to repair Apple!");
+        AssertThat(LastSystemMessageText(world)).IsEqual("Unable to repair Apple!");
         AssertThat(_connection.Sent.OfType<RepairBagItemCommand>()).IsEmpty();
     }
 
@@ -1754,7 +1761,7 @@ public class WorldSceneTests
         AssertThat(world.Player.Motion.IsMoving).IsFalse();
         AssertThat(_connection.Sent.Count).IsEqual(sentCount);
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         ClickGround(world, groundPoint);
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
@@ -1764,7 +1771,7 @@ public class WorldSceneTests
         AssertThat(_connection.Sent.Count).IsEqual(sentCount);
         AssertThat(world.Player.Motion.IsMoving).IsFalse();
         AssertThat(world.PlayerAttack.Target).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount);
 
         await MoveMouse(world, PointAtGround(world, groundPoint));
         world.PlayerController._Process(0);
@@ -2057,7 +2064,7 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(AttackStoppedText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(AttackStoppedText);
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
 
@@ -2076,14 +2083,14 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillStoppedText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(SkillStoppedText);
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
 
         ToggleSkillWindow(world);
         DoubleClickRow(world, BreakArmorSkillId);
         ToggleSkillWindow(world);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillUnusableText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(SkillUnusableText);
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
 
         _connection.PublishStateList(StartPlayerId);
@@ -2144,24 +2151,27 @@ public class WorldSceneTests
         ToggleInventory(world);
         DoubleClickBagCell(world, 0);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(ItemUseStoppedText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(ItemUseStoppedText);
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         DoubleClickBagCell(world, 1);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(ItemUseStoppedText);
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount + 1);
+        AssertThat(LastSystemMessageText(world)).IsEqual(ItemUseStoppedText);
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
 
         world.Hud.EmitSignal(HudScreen.SignalName.MapClicked, new Vector2(LandPosition.X - 20f, LandPosition.Y));
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(WalkStoppedText);
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount + 2);
+        AssertThat(LastSystemMessageText(world)).IsEqual(WalkStoppedText);
         AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
 
         _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SkillForbiddenStateId, 1));
         await WaitForFrames(1);
         DoubleClickBagCell(world, 1);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillUnusableText);
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount + 3);
+        AssertThat(LastSystemMessageText(world)).IsEqual(SkillUnusableText);
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
 
         DoubleClickBagCell(world, 0);
@@ -2214,7 +2224,7 @@ public class WorldSceneTests
             .IsEqual(new[] { (StartPlayerId, StealthStateId), (StartPlayerId, StealthStateId),
                 (StartPlayerId, StealthStateId) });
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
         AssertThat(slots[0].CooldownFill.Visible).IsFalse();
         AssertThat(slots[0].ToggleFrame.Visible).IsTrue();
@@ -2294,15 +2304,15 @@ public class WorldSceneTests
         await WaitForFrames(1);
         EndCast(BreakArmorSkillId, LandPosition);
 
-        await WaitUntil(() => world.Hud.Toast.TextLabel.Text == SkillStoppedText);
+        await WaitUntil(() => LastSystemMessageText(world) == SkillStoppedText);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(SkillStoppedText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(SkillStoppedText);
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         _connection.PublishStateList(StartPlayerId);
         await WaitForSeconds(RepeatCooldown * 3);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount);
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
     }
 
@@ -2432,6 +2442,7 @@ public class WorldSceneTests
 
         AssertThat(world.Hud.ScreenText.Visible).IsTrue();
         AssertThat(world.Hud.ScreenText.Text).IsEqual("killed [Bandit] 1 / 5!");
+        AssertThat(LastSystemMessageText(world)).IsEqual("killed [Bandit] 1 / 5!");
     }
 
     [TestCase]
@@ -2709,7 +2720,7 @@ public class WorldSceneTests
 
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(sendsBeforeParty);
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
     }
 
     [TestCase]
@@ -2748,7 +2759,7 @@ public class WorldSceneTests
             .IsLess(ClickGroundTolerance);
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.Target).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
     }
 
     [TestCase]
@@ -2766,7 +2777,7 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, stranger), isPressed: true);
         ClickMouse(world, PointAt(world, stranger), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text)
+        AssertThat(LastSystemMessageText(world))
             .IsEqual("Not in PK Zone. Unable to cast [Fallen Pharaoh] on other players");
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.Target).IsNull();
@@ -2835,7 +2846,7 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, tree), isPressed: true);
         ClickMouse(world, PointAt(world, tree), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Mining] can only be used to mine");
+        AssertThat(LastSystemMessageText(world)).IsEqual("[Mining] can only be used to mine");
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(MiningSkillId);
@@ -2984,7 +2995,7 @@ public class WorldSceneTests
         }
 
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
     }
 
     [TestCase]
@@ -3011,7 +3022,7 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, tree), isPressed: true);
         ClickMouse(world, PointAt(world, tree), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Woodcutting is not ready");
+        AssertThat(LastSystemMessageText(world)).StartsWith("Woodcutting is not ready");
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
     }
@@ -3175,7 +3186,7 @@ public class WorldSceneTests
         AssertThat(menu.GlobalPosition).IsEqual(point);
         AssertThat(menu.Size.X).IsGreaterEqual(PlayerMenuMinimumWidth);
         AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Party invite");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
 
         await ClickControl(world, menu.DuelButton);
 
@@ -3195,18 +3206,18 @@ public class WorldSceneTests
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Party fight", "Party invite");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Party fight", "Block");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel", "Leave party");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party", "PM", "Duel", "Block");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, AttackerId));
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, 0));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Duel");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Duel", "Block");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, AttackerId));
         RightClickMouse(world, PointAt(world, stranger));
@@ -3267,7 +3278,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_right_click_on_a_member_portrait_opens_kick_only_for_the_party_leader()
+    public async Task A_right_click_on_a_member_portrait_opens_private_message_for_each_member_and_kick_only_for_the_party_leader()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var menu = world.Hud.PlayerMenu;
@@ -3280,8 +3291,11 @@ public class WorldSceneTests
         await WaitForFrames(1);
         await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
 
-        AssertThat(menu.Visible).OverrideFailureMessage("menu for a member who is not the leader").IsFalse();
+        AssertThat(menu.Visible).OverrideFailureMessage("menu for a member who is not the leader").IsTrue();
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
 
+        menu.Close();
         _connection.Publish(new PartyChangedEvent(PartyChangeKind.Left, "Barracuda",
             [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
         await WaitForFrames(1);
@@ -3292,13 +3306,149 @@ public class WorldSceneTests
         AssertThat(menu.Visible).IsTrue();
         AssertThat(menu.GlobalPosition).IsEqual(Center(portrait));
         AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Kick");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Kick", "Block");
 
         await ClickControl(world, menu.KickButton);
 
         AssertThat(_connection.Sent.OfType<KickPartyMemberCommand>().Select(command => command.MemberId))
             .ContainsExactly(StrangerId);
         AssertThat(menu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_right_click_on_a_sender_name_opens_party_invite_private_message_and_block_and_private_message_opens_the_tab_of_that_player()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
+        RightClickChatName(world, "Barracuda");
+        await WaitForFrames(1);
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.TargetNameLabel.Text).IsEqual("Barracuda");
+        AssertThat(menu.TargetId).IsNull();
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Block");
+
+        await ClickControl(world, menu.PrivateMessageButton);
+
+        AssertThat(menu.Visible).IsFalse();
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "System", "Barracuda");
+        AssertThat(ChatTabButton(world, "Barracuda").ButtonPressed).IsTrue();
+        AssertThat(ChatMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Party_invite_from_a_sender_name_shows_with_no_party_or_for_a_leader_and_a_name_out_of_the_party()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
+        RightClickChatName(world, "Barracuda");
+        await WaitForFrames(1);
+        await ClickControl(world, menu.PartyInviteButton);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual(LowLevelInviteText);
+        AssertThat(_connection.Sent.OfType<InviteToPartyCommand>()).IsEmpty();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = 8 }));
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, StrangerName, "here"));
+        RightClickChatName(world, StrangerName);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
+        RightClickChatName(world, "Barracuda");
+        await WaitForFrames(1);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Block");
+
+        await ClickControl(world, menu.PartyInviteButton);
+
+        AssertThat(_connection.Sent.OfType<InviteToPartyCommand>().Single().CharacterName).IsEqual("Barracuda");
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StrangerId, StrangerName), new PartyMemberMessage(StartPlayerId, PlayerName)]));
+        RightClickChatName(world, "Barracuda");
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+    }
+
+    [TestCase]
+    public async Task On_a_map_that_forbids_a_party_the_player_menu_shows_only_private_message_and_block()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            canParty: false));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+
+        menu.Close();
+        RightClickMouse(world, PointAt(world, world.Player!));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu on the main character").IsFalse();
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+        await WaitForFrames(1);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
+        RightClickChatName(world, "Barracuda");
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+    }
+
+    [TestCase]
+    public async Task Block_on_a_player_shows_unblock_the_next_time_and_unblock_shows_block_again()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.BlockButton);
+
+        AssertThat(menu.Visible).IsFalse();
+
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Unblock");
+
+        await ClickControl(world, menu.UnblockButton);
+
+        AssertThat(menu.Visible).IsFalse();
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+    }
+
+    private static void RightClickChatName(WorldScene world, string playerName)
+    {
+        var label = world.Hud.ChatPanel.Messages.GetChildren().OfType<ChatMessageLabel>().Last();
+        var position = label.GetGlobalRect().GetCenter();
+
+        label.EmitSignal(RichTextLabel.SignalName.MetaHoverStarted, playerName);
+        label.EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Right, Pressed = true, Position = position, GlobalPosition = position,
+            });
     }
 
     private static IEnumerable<string> VisibleEntryTexts(PlayerMenu menu)
@@ -3313,7 +3463,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task No_player_menu_opens_on_a_monster_an_npc_the_main_character_a_map_with_no_party_or_at_sea()
+    public async Task No_player_menu_opens_on_a_monster_an_npc_the_main_character_or_at_sea()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
@@ -3337,17 +3487,6 @@ public class WorldSceneTests
 
             AssertThat(menu.Visible).OverrideFailureMessage($"menu on {character.State.Name}").IsFalse();
         }
-
-        await SwitchMap(world, Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
-            canParty: false));
-
-        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
-
-        RightClickMouse(world, PointAt(world, stranger));
-
-        AssertThat(menu.Visible).OverrideFailureMessage("menu on a map with no party").IsFalse();
-
-        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         var ship = await Board(world);
 
@@ -3401,7 +3540,7 @@ public class WorldSceneTests
         await WaitForFrames(1);
         await ClickControl(world, menu.PartyInviteButton);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(LowLevelInviteText);
+        AssertThat(LastSystemMessageText(world)).IsEqual(LowLevelInviteText);
         AssertThat(_connection.Sent.OfType<InviteToPartyCommand>()).IsEmpty();
         AssertThat(menu.Visible).IsFalse();
 
@@ -3845,7 +3984,7 @@ public class WorldSceneTests
         await DragControl(world, RowOf(world, TempestSlashSkillId), Center(world.Hud.HotbarView.MainSlots[1]));
 
         AssertThat(SentHotbarSlots()).HasSize(2);
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Tempest Slash] cannot be placed on the hotbar");
+        AssertThat(LastSystemMessageText(world)).IsEqual("[Tempest Slash] cannot be placed on the hotbar");
 
         ToggleSkillWindow(world);
         world.Hud.ToggleNpcList();
@@ -4001,6 +4140,475 @@ public class WorldSceneTests
         AssertThat(hotbarView.MainSlots[0].Count.Text).IsEmpty();
     }
 
+    [TestCase]
+    public async Task Enter_gives_focus_to_the_chat_input_a_send_keeps_it_and_enter_on_an_empty_input_removes_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var input = world.Hud.ChatPanel.InputEdit;
+
+        await WaitForFrames(SceneChangeFrames);
+        PressKey(world, Key.Enter);
+
+        AssertThat(input.HasFocus()).IsTrue();
+
+        input.Text = "&make 481,1";
+        PressKey(world, Key.Enter);
+
+        AssertThat(_connection.Sent.OfType<SendLocalMessageCommand>().Select(command => command.Text))
+            .ContainsExactly("&make 481,1");
+        AssertThat(input.Text).IsEmpty();
+        AssertThat(input.HasFocus()).IsTrue();
+        AssertThat(world.Hud.ChatPanel.Messages.GetChildCount()).IsEqual(0);
+
+        PressKey(world, Key.Enter);
+
+        AssertThat(input.HasFocus()).IsFalse();
+    }
+
+    [TestCase]
+    public async Task While_the_chat_input_has_focus_a_hotbar_key_uses_no_skill_and_a_window_key_opens_no_window()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots([BagSkillAt(BreakArmorSkillId, 1)],
+            new Dictionary<int, HotbarSlot> { [0] = new HotbarSlot(HotbarSlotType.FightSkill, BreakArmorSkillId) }));
+        var input = world.Hud.ChatPanel.InputEdit;
+
+        await WaitForFrames(SceneChangeFrames);
+        PressKey(world, Key.Enter);
+        input.Text = "hold on";
+        PressKey(world, Key.F1);
+        world.GetViewport().PushInput(new InputEventKey { Keycode = Key.E, AltPressed = true, Pressed = true });
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.Hud.IsInventoryOpen).IsFalse();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(input.HasFocus()).IsFalse();
+        AssertThat(input.Text).IsEqual("hold on");
+
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+    }
+
+    [TestCase]
+    public async Task A_local_message_of_a_character_in_view_shows_in_the_chat_panel_and_stays_through_a_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "[b]hi[/b] <r>"));
+        _connection.Publish(new LocalMessageReceivedEvent(UnseenSenderId, "lost"));
+        world.Hud.ChatPanel.InputEdit.Text = "half a message";
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[Local] Drifter: [b]hi[/b] <r>");
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[Local] Drifter: [b]hi[/b] <r>");
+        AssertThat(world.Hud.ChatPanel.InputEdit.Text).IsEqual("half a message");
+    }
+
+    [TestCase]
+    public async Task A_local_message_shows_a_speech_bubble_over_its_speaker_and_other_messages_show_none()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "wait for me\nat the gate"));
+        _connection.Publish(new LocalMessageReceivedEvent(StartPlayerId, "on my way"));
+        _connection.Publish(new LocalMessageReceivedEvent(UnseenSenderId, "lost"));
+        _connection.Publish(new SystemMessageReceivedEvent("Obtained Apple x 1"));
+
+        AssertThat(SpeechBubbles(world).Select(bubble => bubble.Speaker))
+            .ContainsExactly(stranger.Nameplate, world.Player!.Nameplate);
+        AssertThat(SpeechBubbles(world).Select(bubble => bubble.TextLabel.GetParsedText()))
+            .ContainsExactly("wait for me at the gate", "on my way");
+
+        await WaitUntil(() => stranger.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForSeconds(0.2);
+
+        var strangerBubble = SpeechBubbles(world)[0];
+        var bottomCentre = strangerBubble.GetGlobalTransform()
+                           * new Vector2(strangerBubble.Size.X / 2f, strangerBubble.Size.Y);
+
+        AssertThat(strangerBubble.Visible).IsTrue();
+        AssertThat(bottomCentre.X).IsEqualApprox(stranger.Nameplate.Position.X, 0.5f);
+        AssertThat(bottomCentre.Y).IsLess(stranger.Nameplate.Position.Y);
+    }
+
+    [TestCase]
+    public async Task A_second_local_message_of_the_same_speaker_replaces_the_text_and_starts_the_grow_again()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown);
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "first"));
+        await WaitForSeconds(0.3);
+
+        var bubble = SpeechBubbles(world).Single();
+        var fullScale = bubble.Scale.X;
+
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "second"));
+
+        AssertThat(SpeechBubbles(world)).ContainsExactly(bubble);
+        AssertThat(bubble.TextLabel.GetParsedText()).IsEqual("second");
+        AssertThat(bubble.Scale.X).IsLess(fullScale * 0.2f);
+
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId,
+            "Selling 40 Sashimi and 12 Elven Fruit Juice, cheap. I am at the fountain in Argent City near the bank, "
+            + "pm me before I go to sea or just come here and trade with me"));
+        await WaitForFrames(2);
+
+        AssertThat(bubble.TextLabel.GetLineCount()).IsEqual(3);
+        AssertThat(bubble.TextLabel.GetParsedText()).StartsWith("Selling 40 Sashimi").EndsWith("...");
+        AssertThat(bubble.TextLabel.Size.X).IsEqual(240f);
+    }
+
+    [TestCase]
+    public async Task An_emoticon_code_in_a_speech_bubble_shows_as_a_picture_and_counts_in_the_three_lines()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new LocalMessageReceivedEvent(StartPlayerId, "hello #05 #21"));
+
+        var bubble = SpeechBubbles(world).Single();
+
+        AssertThat(bubble.TextLabel.GetParsedText()).IsEqual("hello   #21");
+
+        _connection.Publish(new LocalMessageReceivedEvent(StartPlayerId, string.Concat(Enumerable.Repeat("#05", 60))));
+
+        AssertThat(bubble.TextLabel.GetLineCount()).IsEqual(3);
+        AssertThat(bubble.TextLabel.GetParsedText()).EndsWith("...").NotContains("#");
+    }
+
+    [TestCase]
+    public async Task A_speech_bubble_shows_the_hidden_name_of_its_speaker_for_5_seconds()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with { GuildName = "Sea Wolves" },
+            SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown);
+
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsFalse();
+        AssertThat(stranger.Nameplate.GuildLabel.Visible).IsFalse();
+
+        var start = Stopwatch.GetTimestamp();
+
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "hello"));
+
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(stranger.Nameplate.GuildLabel.Visible).IsFalse();
+
+        await WaitUntil(() => SpeechBubbles(world).Count == 0);
+
+        AssertThat(Stopwatch.GetElapsedTime(start).TotalSeconds).IsGreaterEqual(4.9);
+        AssertThat(stranger.Nameplate.NameLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_blocked_speaker_gives_no_chat_message_and_no_speech_bubble_and_the_old_message_stays()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "hi"));
+        RightClickChatName(world, StrangerName);
+        await WaitForFrames(1);
+        await ClickControl(world, world.Hud.PlayerMenu.BlockButton);
+
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "still here"));
+        _connection.Publish(new SystemMessageReceivedEvent($"{StrangerName} is online."));
+
+        AssertThat(ChatMessageTexts(world))
+            .ContainsExactly($"[Local] {StrangerName}: hi", $"[System] {StrangerName} is online.");
+        AssertThat(SpeechBubbles(world).Select(bubble => bubble.TextLabel.GetParsedText())).ContainsExactly("hi");
+    }
+
+    private static List<SpeechBubble> SpeechBubbles(WorldScene world)
+    {
+        return [.. world.SpeechBubbles.GetChildren().OfType<SpeechBubble>()];
+    }
+
+    [TestCase]
+    public async Task System_messages_add_system_lines_that_stay_and_show_no_screen_text()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world), SeeType.New, null));
+        _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "hi"));
+        _connection.Publish(new SystemMessageReceivedEvent("Obtained Apple x 1"));
+        _connection.Publish(new SystemMessageReceivedEvent("The treasure is at 2024, 2779"));
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[Local] Drifter: hi", "[System] Obtained Apple x 1",
+            "[System] The treasure is at 2024, 2779");
+        AssertThat(world.Hud.ScreenText.Visible).IsFalse();
+
+        ChatTabButton(world, "System").ButtonPressed = true;
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("Obtained Apple x 1", "The treasure is at 2024, 2779");
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
+
+        AssertThat(ChatTabButton(world, "System").ButtonPressed).IsTrue();
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("Obtained Apple x 1", "The treasure is at 2024, 2779");
+    }
+
+    [TestCase]
+    public async Task A_screen_notice_adds_a_system_line_and_shows_its_screen_text()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new ScreenNoticeReceivedEvent("Quest slots are all taken."));
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[System] Quest slots are all taken.");
+        AssertThat(world.Hud.ScreenText.Text).IsEqual("Quest slots are all taken.");
+    }
+
+    [TestCase]
+    public async Task A_party_message_has_the_name_from_the_party_and_a_sender_out_of_the_party_adds_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+        _connection.Publish(new PartyMessageReceivedEvent(StrangerId, "meet at the gate"));
+        _connection.Publish(new PartyMessageReceivedEvent(StartPlayerId, "on my way"));
+        _connection.Publish(new PartyMessageReceivedEvent(UnseenSenderId, "lost"));
+        _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
+
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[Party] Drifter: meet at the gate",
+            "[Party] Sailor: on my way", "[World] Barracuda: LF party");
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "Party", "System");
+        AssertThat(SpeechBubbles(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task When_the_party_ends_while_its_tab_is_selected_the_tab_goes_away_and_all_is_selected()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+        ChatTabButton(world, "Party").ButtonPressed = true;
+        _connection.Publish(new SystemMessageReceivedEvent("Obtained Apple x 1"));
+
+        AssertThat(ChatTabButton(world, "System").Icon).IsNotNull();
+        AssertThat(ChatTabButton(world, "All").Icon).IsNull();
+        AssertThat(world.Hud.ChatPanel.SendChannelButton.Text).IsEqual("Party");
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Left, PlayerName,
+            [new PartyMemberMessage(StrangerId, StrangerName)]));
+
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "System");
+        AssertThat(ChatTabButton(world, "All").ButtonPressed).IsTrue();
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[System] Obtained Apple x 1");
+        AssertThat(world.Hud.ChatPanel.SendChannelButton.Text).IsEqual("Local");
+    }
+
+    [TestCase]
+    public async Task A_guild_join_of_the_own_character_adds_the_guild_tab_and_a_guild_leave_removes_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterGuildChangedEvent(StartPlayerId, 5, "Crew", "Yarr", 2));
+
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "Guild", "System");
+        AssertThat(world.Player!.State.GuildName).IsEqual("Crew");
+
+        ChatTabButton(world, "Guild").ButtonPressed = true;
+        _connection.Publish(new CharacterGuildChangedEvent(StartPlayerId, 0, string.Empty, string.Empty, 0));
+
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "System");
+        AssertThat(ChatTabButton(world, "All").ButtonPressed).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_world_prefix_below_level_10_sends_nothing_keeps_the_text_and_shows_a_toast()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var input = world.Hud.ChatPanel.InputEdit;
+
+        await WaitForFrames(SceneChangeFrames);
+        PressKey(world, Key.Enter);
+        TypeText(world, "*LF party");
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.ChatPanel.SendChannelButton.Text).IsEqual("World");
+
+        PressKey(world, Key.Enter);
+
+        AssertThat(_connection.Sent.OfType<SendWorldMessageCommand>()).IsEmpty();
+        AssertThat(input.Text).IsEqual("*LF party");
+        AssertThat(LastSystemMessageText(world)).IsEqual("World chat needs level 10");
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = 10 }));
+        PressKey(world, Key.Enter);
+        PressKey(world, Key.Enter);
+
+        AssertThat(_connection.Sent.OfType<SendWorldMessageCommand>().Select(command => command.Text))
+            .ContainsExactly("LF party");
+        AssertThat(_connection.Sent.OfType<SendLocalMessageCommand>()).IsEmpty();
+        AssertThat(input.Text).IsEmpty();
+        AssertThat(world.Hud.ChatPanel.SendChannelButton.Text).IsEqual("Local");
+    }
+
+    [TestCase]
+    public async Task A_broadcast_opens_the_box_and_a_second_broadcast_opens_a_closed_box()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var box = world.Hud.BroadcastBox;
+
+        _connection.Publish(new BroadcastReceivedEvent("The server restarts at 06:00"));
+
+        AssertThat(box.Visible).IsTrue();
+        AssertThat(box.TextLabel.GetParsedText()).IsEqual("The server restarts at 06:00");
+
+        box.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(box.Visible).IsFalse();
+
+        _connection.Publish(new BroadcastReceivedEvent("Dream Island starts in 10 minutes"));
+
+        AssertThat(box.Visible).IsTrue();
+        AssertThat(box.TextLabel.GetParsedText()).IsEqual("Dream Island starts in 10 minutes");
+        AssertThat(ChatMessageTexts(world)).IsEmpty();
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, SameMapPosition));
+
+        AssertThat(box.Visible).IsTrue();
+        AssertThat(box.TextLabel.GetParsedText()).IsEqual("Dream Island starts in 10 minutes");
+    }
+
+    [TestCase]
+    public async Task A_broadcast_of_one_line_shows_in_a_box_of_45_px_at_y_46()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var box = world.Hud.BroadcastBox;
+
+        _connection.Publish(new BroadcastReceivedEvent("test"));
+        await WaitForFrames(2);
+
+        var rect = box.GetGlobalRect();
+
+        AssertThat(rect).IsEqual(new Rect2(rect.Position.X, 46f, 776f, 45f));
+        AssertThat(box.TextLabel.GetLineCount()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task An_emoticon_code_in_a_broadcast_and_in_a_scroll_text_shows_as_a_picture()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new BroadcastReceivedEvent("Happy new year #05 #21"));
+        _connection.Publish(new ScrollTextReceivedEvent("Happy new year #05 #21", 1));
+
+        AssertThat(world.Hud.BroadcastBox.TextLabel.GetParsedText()).IsEqual("Happy new year   #21");
+        AssertThat(world.Hud.ScrollLine.TextLabel.GetParsedText()).IsEqual("Happy new year   #21");
+        AssertThat(world.Hud.ScrollLine.TextLabel.Size.X).IsGreater(0f);
+    }
+
+    [TestCase]
+    public async Task A_popup_notice_opens_the_notice_popup_and_a_second_notice_replaces_its_text()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var popup = world.Hud.NoticePopup;
+
+        _connection.Publish(new PopupNoticeReceivedEvent("Inventory is locked."));
+
+        AssertThat(popup.Visible).IsTrue();
+        AssertThat(popup.Frame.Title).IsEqual("Notice");
+        AssertThat(popup.MessageLabel.Text).IsEqual("Inventory is locked.");
+
+        _connection.Publish(new PopupNoticeReceivedEvent("Only players lv8 and above can volunteer!"));
+
+        AssertThat(popup.Visible).IsTrue();
+        AssertThat(popup.MessageLabel.Text).IsEqual("Only players lv8 and above can volunteer!");
+        AssertThat(ChatMessageTexts(world)).IsEmpty();
+
+        popup.OkButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(popup.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Enter_closes_an_open_notice_popup_and_gives_no_focus_to_the_chat_input()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await WaitForFrames(SceneChangeFrames);
+        _connection.Publish(new PopupNoticeReceivedEvent("Inventory is locked."));
+        PressKey(world, Key.Enter);
+
+        AssertThat(world.Hud.NoticePopup.Visible).IsFalse();
+        AssertThat(world.Hud.ChatPanel.InputEdit.HasFocus()).IsFalse();
+
+        PressKey(world, Key.Enter);
+
+        AssertThat(world.Hud.ChatPanel.InputEdit.HasFocus()).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_zone_banner_moves_to_8_px_below_an_open_broadcast_box()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var hud = world.Hud;
+
+        _connection.Publish(new BroadcastReceivedEvent(string.Join(" ", Enumerable.Repeat("Dear pirates,", 40))));
+        await WaitForFrames(2);
+
+        var boxBottom = hud.BroadcastBox.GetGlobalRect().End.Y;
+
+        AssertThat(boxBottom).IsGreater(128f);
+        AssertThat(hud.ZoneBanner.Position.Y).IsEqualApprox(boxBottom + 8f, 0.01f);
+
+        hud.BroadcastBox.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitForFrames(1);
+
+        AssertThat(hud.ZoneBanner.Position.Y).IsEqualApprox(128f, 0.01f);
+    }
+
+    private static IEnumerable<string> ChatTabTexts(WorldScene world)
+    {
+        return world.Hud.ChatPanel.Tabs.GetChildren().OfType<Button>().Select(button => button.Text);
+    }
+
+    private static Button ChatTabButton(WorldScene world, string text)
+    {
+        return world.Hud.ChatPanel.Tabs.GetChildren().OfType<Button>().Single(button => button.Text == text);
+    }
+
+    private static IEnumerable<string> ChatMessageTexts(WorldScene world)
+    {
+        return world.Hud.ChatPanel.Messages.GetChildren().OfType<RichTextLabel>().Select(label => label.GetParsedText());
+    }
+
+    private static List<string> SystemMessageTexts(WorldScene world)
+    {
+        return
+        [
+            .. world.Hud.ChatPanel.Messages.GetChildren().OfType<ChatMessageLabel>()
+                .Select(label => label.Message).OfType<SystemChatMessage>().Select(message => message.Text)
+        ];
+    }
+
+    private static string? LastSystemMessageText(WorldScene world)
+    {
+        return SystemMessageTexts(world).LastOrDefault();
+    }
+
     private IEnumerable<SentHotbarSlot> SentHotbarSlots()
     {
         return _connection.Sent.OfType<SetHotbarSlotCommand>()
@@ -4030,6 +4638,14 @@ public class WorldSceneTests
     private static void PressKey(WorldScene world, Key key)
     {
         world.GetViewport().PushInput(new InputEventKey { Keycode = key, Pressed = true });
+    }
+
+    private static void TypeText(WorldScene world, string text)
+    {
+        foreach (var character in text)
+        {
+            world.GetViewport().PushInput(new InputEventKey { Unicode = character, Pressed = true });
+        }
     }
 
     private static Vector2 Center(Control control)
@@ -4747,12 +5363,12 @@ public class WorldSceneTests
 
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual(notReady);
+        AssertThat(LastSystemMessageText(world)).IsEqual(notReady);
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         DoubleClickRow(world, WillOfSteelSkillId);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount);
 
         _connection.Publish(new CharacterCastEvent(StartPlayerId, CastFightId, WillOfSteelSkillId, TimeSpan.Zero,
             StartPlayerId, null, FightStates.Off, new ChangedAttributes(), []));
@@ -4801,8 +5417,7 @@ public class WorldSceneTests
         DoubleClickRow(world, BreakArmorSkillId);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
-        AssertThat(world.Hud.Toast.Visible).IsTrue();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Break Armor]");
+        AssertThat(LastSystemMessageText(world)).IsEqual("Insufficient SP to cast [Break Armor]");
 
         DoubleClickRow(world, HealSkillId);
         ToggleSkillWindow(world);
@@ -4820,14 +5435,14 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Heal]");
+        AssertThat(LastSystemMessageText(world)).IsEqual("Insufficient SP to cast [Heal]");
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
             new ChangedAttributes { Sp = HealSpCost }));
         ClickMouse(world, PointAt(world, bandit), isPressed: true);
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Beneficial skill [Heal] cannot be casted on monsters");
+        AssertThat(LastSystemMessageText(world)).IsEqual("Beneficial skill [Heal] cannot be casted on monsters");
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(HealSkillId);
         AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsFalse();
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
@@ -4873,7 +5488,7 @@ public class WorldSceneTests
         DoubleClickBagCell(world, 0);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Grenade is not ready: ");
+        AssertThat(LastSystemMessageText(world)).StartsWith("Grenade is not ready: ");
         AssertThat(_connection.Sent.OfType<UseBagItemCommand>()).IsEmpty();
     }
 
@@ -4896,7 +5511,7 @@ public class WorldSceneTests
         PressKey(world, Key.F1);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("[Break Armor] cannot be casted");
+        AssertThat(LastSystemMessageText(world)).IsEqual("[Break Armor] cannot be casted");
 
         ToggleSkillWindow(world);
         await WaitForFrames(SceneChangeFrames);
@@ -5181,7 +5796,7 @@ public class WorldSceneTests
         PressKey(world, Key.F1);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEqual("Insufficient SP to cast [Cannon Shot]");
+        AssertThat(LastSystemMessageText(world)).IsEqual("Insufficient SP to cast [Cannon Shot]");
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
             new ChangedAttributes { Sp = HealSpCost }));
@@ -5663,7 +6278,7 @@ public class WorldSceneTests
 
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
 
         CtrlClickMouse(world, PointAtGround(world, LandPosition + new System.Numerics.Vector2(0f, -4f)));
         await WaitForFrames(SceneChangeFrames);
@@ -5688,7 +6303,7 @@ public class WorldSceneTests
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         CtrlClickMouse(world, PointAt(world, stranger));
 
         var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
@@ -5696,7 +6311,7 @@ public class WorldSceneTests
         AssertThat(cast.SkillId).IsEqual(BreakArmorSkillId);
         AssertThat(cast.TargetId).IsEqual(StrangerId);
         AssertThat(world.PlayerAttack.Target).IsSame(stranger);
-        AssertThat(world.Hud.Toast.TextLabel.Text).IsEmpty();
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount);
     }
 
     [TestCase]
@@ -5750,13 +6365,14 @@ public class WorldSceneTests
 
         AssertThat(world.SkillBag.CooldownClock.IsRunning(BareHandSkillId, DateTime.UtcNow)).IsTrue();
 
-        world.Hud.Toast.TextLabel.Text = string.Empty;
+        var systemMessageCount = SystemMessageTexts(world).Count;
         CtrlClickMouse(world, PointAt(world, stranger));
         await WaitForFrames(SceneChangeFrames);
 
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).HasSize(1);
         AssertThat(world.PlayerAttack.Target).IsNull();
-        AssertThat(world.Hud.Toast.TextLabel.Text).StartsWith("Bare Hand is not ready");
+        AssertThat(SystemMessageTexts(world)).HasSize(systemMessageCount + 1);
+        AssertThat(LastSystemMessageText(world)).StartsWith("Bare Hand is not ready");
     }
 
     [TestCase]
@@ -6021,7 +6637,8 @@ public class WorldSceneTests
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
         _router = new SceneRouter(_tree,
-            new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
+            new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+            Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, _cursorService, new Localizer("en"),
             new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 

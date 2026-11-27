@@ -11,6 +11,7 @@ using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Contracts.Tables.Skills;
 
@@ -739,7 +740,7 @@ public partial class PlayerController : Node
 
     private bool IsPointerOnWorld()
     {
-        return !_inputGate.IsBlocked && GetViewport().GuiGetHoveredControl() == null;
+        return !_inputGate.IsBlocked && GetViewport().FindHoveredBlockingControl() == null;
     }
 
     private void ReleaseSkillCursor()
@@ -835,7 +836,7 @@ public partial class PlayerController : Node
 
         var viewport = GetViewport();
 
-        if (viewport.GuiGetHoveredControl() == null
+        if (viewport.FindHoveredBlockingControl() == null
             && _groundPicker.TryPick(_camera, viewport.GetMousePosition(), out var point))
         {
             _predictedMotion.RunToward(point);

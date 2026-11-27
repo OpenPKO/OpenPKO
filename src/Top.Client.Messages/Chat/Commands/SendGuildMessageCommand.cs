@@ -1,0 +1,14 @@
+using System;
+
+namespace Top.Client.Messages.Chat.Commands
+{
+    public class SendGuildMessageCommand : IServerCommand
+    {
+        public SendGuildMessageCommand(string text)
+        {
+            Text = text ?? throw new ArgumentNullException(nameof(text));
+        }
+
+        public string Text { get; }
+    }
+}

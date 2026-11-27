@@ -14,11 +14,14 @@ public class ServerStore
 
     private readonly string _path;
 
+    private readonly string _folderRootPath;
+
     private readonly List<ServerEntry> _entries = [];
 
-    public ServerStore(string path)
+    public ServerStore(string path, string folderRootPath)
     {
         _path = path;
+        _folderRootPath = folderRootPath;
 
         Read();
     }
@@ -54,6 +57,12 @@ public class ServerStore
         _entries.Remove(entry);
 
         Save();
+        DeleteFolder(entry);
+    }
+
+    public string FindFolderPath(ServerEntry entry)
+    {
+        return Path.Combine(_folderRootPath, entry.Id);
     }
 
     public void RememberLogin(ServerEntry entry, string accountName, DateTime time)
@@ -90,6 +99,30 @@ public class ServerStore
         return entry;
     }
 
+    private static bool HasSavedId(JsonElement row)
+    {
+        return row.TryGetProperty(nameof(ServerEntry.Id), out JsonElement id)
+               && id.ValueKind == JsonValueKind.String
+               && Guid.TryParse(id.GetString(), out _);
+    }
+
+    private void DeleteFolder(ServerEntry entry)
+    {
+        string folderPath = FindFolderPath(entry);
+
+        try
+        {
+            if (Directory.Exists(folderPath))
+            {
+                Directory.Delete(folderPath, true);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"{folderPath} of the removed server did not delete", exception);
+        }
+    }
+
     private void Save()
     {
         try
@@ -120,12 +153,27 @@ public class ServerStore
                 return;
             }
 
+            bool hasNewIds = false;
+
             foreach (JsonElement row in saved.RootElement.EnumerateArray())
             {
-                if (ToServerEntry(row) is { } entry)
+                if (ToServerEntry(row) is not { } entry)
                 {
-                    _entries.Add(entry);
+                    continue;
                 }
+
+                if (!HasSavedId(row))
+                {
+                    entry.Id = ServerEntry.CreateId();
+                    hasNewIds = true;
+                }
+
+                _entries.Add(entry);
+            }
+
+            if (hasNewIds)
+            {
+                Save();
             }
         }
         catch (JsonException exception)

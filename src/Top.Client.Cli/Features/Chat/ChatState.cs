@@ -38,7 +38,7 @@ public class ChatState(TimeSpan sayInterval)
         var wait = TimeUntilNextSay;
 
         session.DrainFor(wait, "the wait for the say interval");
-        session.Send(new SayCommand(text));
+        session.Send(new SendLocalMessageCommand(text));
         _sinceLastSay.Restart();
 
         return wait;

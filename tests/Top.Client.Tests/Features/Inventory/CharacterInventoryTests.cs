@@ -747,6 +747,19 @@ public class CharacterInventoryTests
     }
 
     [Test]
+    public void The_cooldown_time_of_a_used_item_counts_down_to_zero()
+    {
+        var inventory = BuildInventoryWith(10, Elixir);
+
+        inventory.UseBagItem(10, Items, Now);
+
+        Assert.That(inventory.CooldownTimeLeftOf(Elixir.ItemId, Now.AddSeconds(1)), Is.EqualTo(TimeSpan.FromSeconds(3)));
+        Assert.That(inventory.CooldownTimeLeftOf(Elixir.ItemId, Now.AddSeconds(9)), Is.EqualTo(TimeSpan.Zero));
+        Assert.That(inventory.CooldownTimeLeftOf(Potion.ItemId, Now), Is.EqualTo(TimeSpan.Zero),
+            "an item that was not used");
+    }
+
+    [Test]
     public void An_item_with_no_cooldown_is_usable_again_at_once()
     {
         var inventory = BuildInventoryWith(4, Firework);

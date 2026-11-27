@@ -72,7 +72,8 @@ public class CharacterSelectSceneTests
         {
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
-        _serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        _serverStore = new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+            Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
 
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
     }

@@ -13,7 +13,6 @@ namespace Top.Client.LegacyBridge.Party
     {
         private const int MinimumMembers = 2;
 
-        // TODO: a chat message for the join, the leave and the kick, once chat exists.
         public static IServerEvent? Decode(PacketReader packet)
         {
             if (packet == null)

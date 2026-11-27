@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Chat/ChatPanel.cs" id="1_panel"]
+[ext_resource type="PackedScene" path="res://Features/Chat/ChatPicker.tscn" id="2_picker"]
+
+[node name="ChatPanel" type="Control" node_paths=PackedStringArray("Frame", "Body", "TabRow", "Tabs", "MessageScroll", "Messages", "InputRow", "InputEdit", "SendChannelButton", "SendChannelMenu", "SendChannelItems", "TabListButton", "TabListMenu", "TabListScroll", "TabListItems", "EmoticonButton", "EmoticonPicker", "TopEdge", "RightEdge", "Corner")]
+layout_mode = 3
+offset_right = 520.0
+offset_bottom = 300.0
+mouse_filter = 2
+script = ExtResource("1_panel")
+Frame = NodePath("Frame")
+Body = NodePath("Frame/Column/Body")
+TabRow = NodePath("Frame/Column/Body/BodyColumn/TabRow")
+Tabs = NodePath("Frame/Column/Body/BodyColumn/TabRow/Tabs")
+MessageScroll = NodePath("Frame/Column/Body/BodyColumn/MessageScroll")
+Messages = NodePath("Frame/Column/Body/BodyColumn/MessageScroll/MessageMargin/Messages")
+InputRow = NodePath("Frame/Column/InputRow")
+InputEdit = NodePath("Frame/Column/InputRow/Row/InputEdit")
+SendChannelButton = NodePath("Frame/Column/InputRow/Row/SendChannelButton")
+SendChannelMenu = NodePath("SendChannelMenu")
+SendChannelItems = NodePath("SendChannelMenu/Items")
+TabListButton = NodePath("Frame/Column/Body/BodyColumn/TabRow/Tabs/TabListButton")
+TabListMenu = NodePath("TabListMenu")
+TabListScroll = NodePath("TabListMenu/Scroll")
+TabListItems = NodePath("TabListMenu/Scroll/Items")
+EmoticonButton = NodePath("Frame/Column/InputRow/Row/IconButtons/EmoticonButton")
+EmoticonPicker = NodePath("EmoticonPicker")
+TopEdge = NodePath("TopEdge")
+RightEdge = NodePath("RightEdge")
+Corner = NodePath("Corner")
+
+[node name="Frame" type="PanelContainer" parent="." groups=["world_pass_through"]]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_type_variation = &"ChatPanel"
+
+[node name="Column" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Body" type="PanelContainer" parent="Frame/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+theme_type_variation = &"ChatBody"
+
+[node name="BodyColumn" type="VBoxContainer" parent="Frame/Column/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TabRow" type="PanelContainer" parent="Frame/Column/Body/BodyColumn"]
+layout_mode = 2
+theme_type_variation = &"ChatTabRow"
+
+[node name="Tabs" type="HBoxContainer" parent="Frame/Column/Body/BodyColumn/TabRow"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TabListButton" type="Button" parent="Frame/Column/Body/BodyColumn/TabRow/Tabs"]
+visible = false
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"ChatTabListButton"
+toggle_mode = true
+icon_alignment = 2
+
+[node name="MessageScroll" type="ScrollContainer" parent="Frame/Column/Body/BodyColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="MessageMargin" type="MarginContainer" parent="Frame/Column/Body/BodyColumn/MessageScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="Messages" type="VBoxContainer" parent="Frame/Column/Body/BodyColumn/MessageScroll/MessageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 2
+
+[node name="InputRow" type="PanelContainer" parent="Frame/Column"]
+layout_mode = 2
+theme_type_variation = &"ChatInputRow"
+
+[node name="Row" type="HBoxContainer" parent="Frame/Column/InputRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SendChannelButton" type="Button" parent="Frame/Column/InputRow/Row"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChatSendChannelButton"
+
+[node name="InputEdit" type="LineEdit" parent="Frame/Column/InputRow/Row"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_next = NodePath(".")
+focus_previous = NodePath(".")
+theme_type_variation = &"ChatInput"
+keep_editing_on_text_submit = true
+drag_and_drop_selection_enabled = false
+
+[node name="IconButtons" type="HBoxContainer" parent="Frame/Column/InputRow/Row"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EmoticonButton" type="Button" parent="Frame/Column/InputRow/Row/IconButtons"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChatIconButton"
+text = "sentiment_satisfied"
+
+[node name="ActionButton" type="Button" parent="Frame/Column/InputRow/Row/IconButtons"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChatIconButton"
+text = "directions_run"
+
+[node name="MoodButton" type="Button" parent="Frame/Column/InputRow/Row/IconButtons"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChatIconButton"
+text = "chat_bubble"
+
+[node name="SendChannelMenu" type="PanelContainer" parent="."]
+visible = false
+top_level = true
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 0
+theme_type_variation = &"DropdownMenu"
+
+[node name="Items" type="VBoxContainer" parent="SendChannelMenu"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TabListMenu" type="PanelContainer" parent="."]
+visible = false
+top_level = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 0
+theme_type_variation = &"DropdownMenu"
+
+[node name="Scroll" type="ScrollContainer" parent="TabListMenu"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="TabListMenu/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="EmoticonPicker" parent="." instance=ExtResource("2_picker")]
+layout_mode = 0
+
+[node name="TopEdge" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+offset_top = -5.0
+offset_right = -14.0
+offset_bottom = 5.0
+grow_horizontal = 2
+mouse_default_cursor_shape = 9
+
+[node name="RightEdge" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -5.0
+offset_top = 14.0
+offset_right = 5.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_default_cursor_shape = 10
+
+[node name="Corner" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -15.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = 15.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 11

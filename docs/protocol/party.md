@@ -176,8 +176,8 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- The 517 system message that tells the inviter why an invite was refused has no decoder. A refused invite looks the
-  same as an invite that is open.
+- A refused invite looks the same as an invite that is open: the 517 system message is the only answer, and the party
+  state does not change.
 - The `invite` step of `Top.Client.Cli` does not check the `CanTeam` map flag or the level 8 rule. No sender checks
   the 16-byte name limit. The server does not check the map flag or the level either.
 - A leave or a kick that the server ignores sends nothing back. `Top.Client.Cli` checks the party itself before it

@@ -1359,7 +1359,6 @@ switched to Apparel and went to the ringed link.
 - No target item is sent: type 66 and items 864-866 are not used. Type 71 does not cast its skill.
 - The client cooldown starts when the use is sent, also when the server refuses it. A use inside the server's
   200 ms throttle gets no reply, and the cooldown runs all the same.
-- The system notice a script sends with its refusal is not shown; the toast shows the ITEM_FAILED text only.
 - A type 36 scroll is used up and the server moves the character, but the second `EnterMap` has no subscriber in
   the world scene and is dropped: the client stays on the old map.
 - `CMD_MC_ITEM_USE_SUC` (550) is not decoded; no use effect plays.
@@ -1718,7 +1717,6 @@ Captured on 2026-09-29 from the local stack as `T1`, pinned in `ServerConnection
   server would put the item in the first free slot.
 - Take all sends one packet for each filled slot, also when the bag is full. Each one the server cannot place gives its
   own ITEM_FAILED KBFULL; the HUD toast shows the last one.
-- The system message 517 is not read.
 - Take all moves temporary slots 0-15 only. The server holds 32 (see
   [KITBAGTMP](#kitbag-6-kitbagtmp-28-bank-26-guildbank-30)).
 - **Server defect:** every push failure after the pop is reported as KBFULL. A trade or stall lock of the bag

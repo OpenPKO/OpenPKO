@@ -113,8 +113,27 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort RequestExperienceRateReply = ToClient + 124;
 
         public const ushort Say = ToGame + 1;
+        public const ushort SayNotice = ToClient + 1;
+        public const ushort TradeSay = ToGroup + 401;
+        public const ushort TradeSayNotice = FromGroup + 401;
+        public const ushort WorldSay = ToGroup + 402;
+        public const ushort WorldSayNotice = FromGroup + 402;
+        public const ushort PrivateSay = ToGroup + 403;
+        public const ushort PrivateSayNotice = FromGroup + 403;
+        public const ushort PartySay = ToGroup + 404;
+        public const ushort PartySayNotice = FromGroup + 404;
+        public const ushort GuildSay = ToGroup + 405;
+        public const ushort GuildSayNotice = FromGroup + 405;
         public const ushort SystemInfo = ToClient + 17;
         public const ushort ScreenNotice = RoleToClient + 60;
+        public const ushort GuildNotice = FromGroup + 417;
+        public const ushort Broadcast = FromGroup + 400;
+        public const ushort ScrollText = FromGroup + 411;
+        public const ushort PopupNotice = ToClient + 68;
+
+        public const ushort GuildInfo = ToClient + 413;
+
+        public const ushort GmInfo = FromGroup + 32;
 
         public const ushort RequestTalk = RoleToGame + 1;
         public const ushort TalkPage = RoleToClient + 1;

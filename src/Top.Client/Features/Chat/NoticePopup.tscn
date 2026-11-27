@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="1_message"]
+[ext_resource type="Script" path="res://Features/Chat/NoticePopup.cs" id="2_notice"]
+
+[node name="NoticePopup" instance=ExtResource("1_message")]
+script = ExtResource("2_notice")
+exclusive = false
+theme_type_variation = &"WindowPopup"
+
+[node name="Scrim" parent="." index="0"]
+visible = false
+
+[node name="Frame" parent="Center" index="0"]
+custom_minimum_size = Vector2(0, 0)
+theme_type_variation = &"WindowFrame"
+
+[node name="Title" parent="Center/Frame/Layout/TitleBar/Row/Heading" index="0"]
+text = "Notice"
+metadata/text_key = "notice-popup.title"
+
+[node name="Message" parent="Center/Frame/Layout/Body/Layout/Texts" index="0"]
+custom_minimum_size = Vector2(280, 0)

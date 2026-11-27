@@ -4,6 +4,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Camera;
 using Top.Client.Messages.Play.Data;
+using Top.Client.UI;
 using Top.Client.UI.Localization;
 
 namespace Top.Client.Features.Characters;
@@ -172,8 +173,9 @@ public partial class NameplateLayer : CanvasLayer
 
     private void ReadNameActions()
     {
-        var isShowAllNamesHeld = _inputGate.IsActionPressed(InputActionName.ShowAllNames);
-        var isShowTeamNamesHeld = _inputGate.IsActionPressed(InputActionName.ShowTeamNames);
+        var hasTextFieldFocus = GetViewport().HasTextFieldFocus();
+        var isShowAllNamesHeld = !hasTextFieldFocus && _inputGate.IsActionPressed(InputActionName.ShowAllNames);
+        var isShowTeamNamesHeld = !hasTextFieldFocus && _inputGate.IsActionPressed(InputActionName.ShowTeamNames);
 
         if (isShowAllNamesHeld == _isShowAllNamesHeld && isShowTeamNamesHeld == _isShowTeamNamesHeld)
         {

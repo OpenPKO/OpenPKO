@@ -21,8 +21,10 @@
 [ext_resource type="Script" path="res://Features/GroundItems/GroundItemSpawner.cs" id="18_ground_items"]
 [ext_resource type="PackedScene" path="res://Features/GroundItems/GroundItem.tscn" id="19_ground_item"]
 [ext_resource type="Script" path="res://Features/GroundItems/GroundItemCollector.cs" id="20_ground_item_collector"]
+[ext_resource type="Script" path="res://Features/Chat/SpeechBubbleLayer.cs" id="21_speech_bubbles"]
+[ext_resource type="PackedScene" path="res://Features/Chat/SpeechBubble.tscn" id="22_speech_bubble"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "GroundItems", "GroundItemCollector", "PlayerController", "PlayerAttack", "Nameplates", "Hud", "LoadingScreen", "GameMenu")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "GroundItems", "GroundItemCollector", "PlayerController", "PlayerAttack", "Nameplates", "SpeechBubbles", "Hud", "LoadingScreen", "GameMenu")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
@@ -34,6 +36,7 @@ GroundItemCollector = NodePath("GroundItemCollector")
 PlayerController = NodePath("PlayerController")
 PlayerAttack = NodePath("PlayerAttack")
 Nameplates = NodePath("Nameplates")
+SpeechBubbles = NodePath("SpeechBubbles")
 SceneEventMarkerScene = ExtResource("12_scene_event")
 Hud = NodePath("Ui/Root/Hud")
 LoadingScreen = NodePath("Ui/Root/LoadingScreen")
@@ -112,6 +115,10 @@ script = ExtResource("14_attack")
 process_priority = 2
 script = ExtResource("11_nameplates")
 NameplateScene = ExtResource("4_plate")
+
+[node name="SpeechBubbles" type="CanvasLayer" parent="."]
+script = ExtResource("21_speech_bubbles")
+BubbleScene = ExtResource("22_speech_bubble")
 
 [node name="Ui" type="CanvasLayer" parent="." unique_id=1469466712]
 

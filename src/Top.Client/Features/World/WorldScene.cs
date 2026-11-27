@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,7 +11,9 @@ using Top.Client.Features.Ships;
 using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
+using Top.Client.Features.Chat;
 using Top.Client.Features.Combat;
+using Top.Client.Features.Friends;
 using Top.Client.Features.GroundItems;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Inventory;
@@ -23,6 +26,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
+using Top.Client.Features.Blocking;
 using Top.Client.Features.Party;
 using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
@@ -35,7 +39,11 @@ using Top.Client.Messages;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Ships.Events;
+using Top.Client.Messages.Chat;
+using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
+using Top.Client.Messages.Friends.Events;
+using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
@@ -47,6 +55,7 @@ using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.Messages.SeaTrade.Events;
 using Top.Client.Messages.BlackMarket.Events;
 using Top.Client.Messages.Party.Commands;
+using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
@@ -56,6 +65,7 @@ using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
 using Top.Client.Rendering.Effects;
+using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Contracts;
@@ -86,6 +96,12 @@ public partial class WorldScene : Node
     private const float ArcDistanceStep = 0.1f;
 
     private const int PartyInviteLevel = 8;
+
+    private const int ScaledExperienceLevel = 80;
+
+    private const long ScaledExperienceThreshold = 2_425_349_810;
+
+    private const long ExperienceScale = 50;
 
     private static readonly StringName InventoryAction = "inventory";
 
@@ -136,6 +152,14 @@ public partial class WorldScene : Node
     private MainCharacterPose _mainCharacterPose = null!;
 
     private PartyManager _party = null!;
+
+    private GmList _gmList = null!;
+
+    private BlockList _blockList = null!;
+
+    private ChatLog _chat = null!;
+
+    private SystemFeed _systemFeed = null!;
 
     private CharacterInventory _inventory = null!;
 
@@ -243,6 +267,8 @@ public partial class WorldScene : Node
 
     private ZoneWatcher? _zoneWatcher;
 
+    private bool _isInFightZone;
+
     private bool _isLeaving;
 
     private bool _canParty;
@@ -265,6 +291,8 @@ public partial class WorldScene : Node
     [Export] public PlayerAttack PlayerAttack { get; set; } = null!;
 
     [Export] public NameplateLayer Nameplates { get; set; } = null!;
+
+    [Export] public SpeechBubbleLayer SpeechBubbles { get; set; } = null!;
 
     [Export] public Node3D SceneEvents { get; set; } = null!;
 
@@ -296,7 +324,7 @@ public partial class WorldScene : Node
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
         SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer,
-        ClientSettings settings, IRandomSource random)
+        ClientSettings settings, IRandomSource random, string serverFolderPath)
     {
         _session = session;
         _connection = connection;
@@ -311,6 +339,10 @@ public partial class WorldScene : Node
         _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
             settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
         _party = new PartyManager(payload.EnteredMap.Character.WorldId);
+        _gmList = new GmList();
+        _blockList = new BlockList(Path.Combine(serverFolderPath, BlockList.FileName));
+        _chat = new ChatLog(payload.EnteredMap.Character.Name, _blockList);
+        _systemFeed = new SystemFeed(_chat, localizer);
         _inventory = new CharacterInventory(payload.EnteredMap);
 
         LoadingScreen.Setup(localizer);
@@ -355,9 +387,14 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PartyInviteEndedEvent>(HandleInviteEnded));
         _subscriptions.Add(_connection.Subscribe<PartyChangedEvent>(ChangeParty));
         _subscriptions.Add(_connection.Subscribe<PartyMemberVitalsChangedEvent>(ChangePartyMemberVitals));
+        _subscriptions.Add(_connection.Subscribe<GmListReceivedEvent>(received => _gmList.Replace(received.Members)));
+        _subscriptions.Add(_connection.Subscribe<GmLoggedInEvent>(AddLoggedInGm));
+        _subscriptions.Add(_connection.Subscribe<GmLoggedOutEvent>(RemoveLoggedOutGm));
+        _subscriptions.Add(_connection.Subscribe<GmOnlineStateChangedEvent>(ChangeGmOnlineState));
         _subscriptions.Add(_connection.Subscribe<CharacterTeamLeaderChangedEvent>(ChangeTeamLeader));
         _subscriptions.Add(_connection.Subscribe<PlayerKillingChangedEvent>(ChangePlayerKilling));
         _subscriptions.Add(_connection.Subscribe<SideChangedEvent>(ChangeSide));
+        _subscriptions.Add(_connection.Subscribe<CharacterGuildChangedEvent>(ChangeGuild));
         _subscriptions.Add(_connection.Subscribe<FightInvitedEvent>(OpenFightInvite));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
         _subscriptions.Add(_connection.Subscribe<ShipInfoReceivedEvent>(OpenShipInfo));
@@ -381,7 +418,19 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<BlackMarketExchangedEvent>(ReceiveBlackMarketItems));
         _subscriptions.Add(_connection.Subscribe<BlackMarketExchangeFailedEvent>(ReportBlackMarketFailure));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
-        _subscriptions.Add(_connection.Subscribe<ServerNoticeReceivedEvent>(ShowServerNotice));
+        _subscriptions.Add(_connection.Subscribe<SystemMessageReceivedEvent>(ReceiveSystemMessage));
+        _subscriptions.Add(_connection.Subscribe<ScreenNoticeReceivedEvent>(ReceiveScreenNotice));
+        _subscriptions.Add(_connection.Subscribe<BroadcastReceivedEvent>(received => Hud.ShowBroadcast(received.Text)));
+        _subscriptions.Add(_connection.Subscribe<ScrollTextReceivedEvent>(received =>
+            Hud.AddScrollText(received.Text, received.Count)));
+        _subscriptions.Add(_connection.Subscribe<PopupNoticeReceivedEvent>(received =>
+            Hud.ShowPopupNotice(received.Text)));
+        _subscriptions.Add(_connection.Subscribe<LocalMessageReceivedEvent>(AddLocalMessage));
+        _subscriptions.Add(_connection.Subscribe<PartyMessageReceivedEvent>(AddPartyMessage));
+        _subscriptions.Add(_connection.Subscribe<ChatMessageReceivedEvent>(received =>
+            _chat.Add(new ChannelChatMessage(received.Channel, received.SenderName, received.Text))));
+        _subscriptions.Add(_connection.Subscribe<PrivateMessageReceivedEvent>(received =>
+            _chat.Add(new PrivateChatMessage(received.SenderName, received.TargetName, received.Text))));
         _subscriptions.Add(_connection.Subscribe<QuestLogListedEvent>(ListQuests));
         _subscriptions.Add(_connection.Subscribe<QuestLogAddedEvent>(AddQuest));
         _subscriptions.Add(_connection.Subscribe<QuestLogStateChangedEvent>(ChangeQuestState));
@@ -471,14 +520,20 @@ public partial class WorldScene : Node
         Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
         Hud.OwnMenuRequested += OpenOwnMenu;
         Hud.PartyMemberMenuRequested += OpenPartyMemberMenu;
+        Hud.ChatNameMenuRequested += OpenNameMenu;
+        Hud.ChatSendRequested += SendChat;
+        Hud.ChatPrivateMessageSendRequested += (targetName, text) =>
+            _connection.Send(new SendPrivateMessageCommand(targetName, text));
 
         PlayerDied += ShowDeathPrompt;
+        _systemFeed.Announced += Hud.ShowScreenText;
 
         PlayerController.NpcClicked += ClickNpc;
         PlayerController.SceneEventClicked += ClickSceneEvent;
         PlayerController.GroundClicked += ClickGround;
         PlayerController.TargetClicked += ClickTarget;
-        PlayerAttack.CastRefused += text => Hud.ShowNotice(_localizer.Text(text));
+        PlayerAttack.CastRefused += _systemFeed.Write;
+        PlayerAttack.ArmedSkill.Changed += () => Hud.ChangeChatClickThrough(PlayerAttack.ArmedSkill.Skill != null);
         PlayerController.MonsterInfoRequested += monster => OpenMonsterInfo(monster.Entry);
         PlayerController.PlayerMenuRequested += OpenPlayerMenu;
         PlayerController.PostureObjectClicked += ClickPostureObject;
@@ -502,7 +557,8 @@ public partial class WorldScene : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (LoadingScreen.Visible || GameMenu.IsLocked || !IsStandingInWorld())
+        if (LoadingScreen.Visible || GameMenu.IsLocked || !IsStandingInWorld()
+            || (GetViewport().HasTextFieldFocus() && !inputEvent.IsActionPressed(InputActionName.Cancel)))
         {
             return;
         }
@@ -574,13 +630,23 @@ public partial class WorldScene : Node
 
             PickUpAllGroundItems();
         }
-        else if (!GameMenu.IsOpen && HotbarKeys.FindSlot(inputEvent, GetViewport(), _hotbar) is { } slot)
+        else if (!GameMenu.IsOpen)
+        {
+            UseHotbarKey(inputEvent);
+        }
+    }
+
+    private void UseHotbarKey(InputEvent inputEvent)
+    {
+        var slot = HotbarKeys.FindSlot(inputEvent, _hotbar);
+
+        if (slot != null)
         {
             GetViewport().SetInputAsHandled();
 
-            _hotbar.Use(slot);
+            _hotbar.Use(slot.Value);
         }
-        else if (!GameMenu.IsOpen && HotbarKeys.IsPageTurn(inputEvent, GetViewport()))
+        else if (HotbarKeys.IsPageTurn(inputEvent))
         {
             GetViewport().SetInputAsHandled();
 
@@ -599,7 +665,7 @@ public partial class WorldScene : Node
             ApplyQueuedStateLists();
             ShowPickedCharacters();
             GroundItems.ShowNames(PlayerController.HoveredGroundItem,
-                _inputGate.IsActionPressed(InputActionName.ShowAllNames));
+                _inputGate.IsActionPressed(InputActionName.ShowAllNames) && !GetViewport().HasTextFieldFocus());
             GroundItemCollector.Update(_predictedMotion);
             UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
@@ -746,7 +812,7 @@ public partial class WorldScene : Node
 
         Log.Warning($"map switch refused with code {failed.Code}, staying on {Map.Entry.Name}");
 
-        Hud.ShowNotice(_localizer.Text(ServerErrorText.ToKey(failed.Code)));
+        _systemFeed.Announce(new LocalizedText(ServerErrorText.ToKey(failed.Code)));
     }
 
     private void ShowLoadingScreen(bool isShown)
@@ -771,6 +837,7 @@ public partial class WorldScene : Node
         Hud.CloseWindows();
         Hud.CloseFightInvite();
         Hud.HideZoneBanner();
+        Hud.ClearScrollLine();
         GameMenu.Dismiss();
 
         _deathPrompt.Respawn();
@@ -843,9 +910,12 @@ public partial class WorldScene : Node
         _hotbar = new Hotbar(_skillTable, _skillBag, PlayerAttack.ArmedSkill, PlayerAttack.UseSkill,
             _itemTable, _inventory, UseHotbarItem, _connection.Send);
 
+        var emoticons = await EmoticonSet.Load(_content.TextureCache);
+
         Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
             _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _skillTable, _skillBag,
-            _hotbar, _localizer, _settings, _worldCursorService);
+            _hotbar, _localizer, _settings, _worldCursorService, _chat, _systemFeed, emoticons, _blockList);
+        SpeechBubbles.Setup(emoticons);
     }
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
@@ -861,9 +931,10 @@ public partial class WorldScene : Node
 
         _destination = zoneLookup.FindAt(spawnPoint);
 
-        // TODO: Add the chat line on RuleChanged, once the client has a chat.
         _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
         _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
+        _zoneWatcher.RuleChanged += WriteFightZoneChange;
+        WriteFightZoneChange(mapGrid.ZoneRuleAt((int)Math.Floor(spawnPoint.X), (int)Math.Floor(spawnPoint.Y)));
 
         var source = _content.ContentRoot.Source;
         var mapEntry = Map.Entry;
@@ -914,6 +985,19 @@ public partial class WorldScene : Node
         return new Vector2(position.X, position.Y);
     }
 
+    private void WriteFightZoneChange(ZoneRule rule)
+    {
+        var isInFightZone = rule != ZoneRule.Safe;
+
+        if (isInFightZone == _isInFightZone)
+        {
+            return;
+        }
+
+        _isInFightZone = isInFightZone;
+        _systemFeed.Write(new LocalizedText(isInFightZone ? "world.zone-entered.battle" : "world.zone-entered.safe"));
+    }
+
     private void ShowAnnouncedZone(Destination destination)
     {
         _destination = null;
@@ -942,6 +1026,8 @@ public partial class WorldScene : Node
 
         _player = player;
         _ship = PlaceLaunchedShip(entered);
+
+        _chat.ChangeGuild(entered.Character.GuildId != 0);
 
         var mainCharacter = _ship ?? player;
 
@@ -1487,6 +1573,12 @@ public partial class WorldScene : Node
             ShowDamageNumbers(DamageNumber.ListForChange(changing.State, hp));
         }
 
+        if (changed is { Reason: not AttributeChangeReason.Initial, Attributes.Experience: { } experience }
+            && IsMainCharacter(changed.WorldId))
+        {
+            WriteExperienceGain(_predictedMotion!.Character, experience);
+        }
+
         var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes,
             showsLevelUp: changed.Reason != AttributeChangeReason.Initial);
 
@@ -1786,6 +1878,11 @@ public partial class WorldScene : Node
 
     private void ApplyHitResult(uint worldId, HitResult result, CharacterHitEvent hit)
     {
+        if (result.Attributes.Experience is { } experience && IsMainCharacter(worldId))
+        {
+            WriteExperienceGain(_predictedMotion!.Character, experience);
+        }
+
         var character = ChangeCharacterAttributes(worldId, result.Attributes);
 
         if (result.Attributes.Hp is { } hp && _party.ChangeHp(worldId, hp))
@@ -1805,6 +1902,38 @@ public partial class WorldScene : Node
             KillCharacter(character, $"the hit of {hit.SourceId} on {hit.WorldId} with skill {hit.SkillId}",
                 worldId == hit.WorldId ? _characterRegistry.Find(hit.SourceId) : null);
         }
+    }
+
+    private void WriteExperienceGain(Character character, long experience)
+    {
+        var lastExperience = character.State.Experience;
+        var gain = experience - lastExperience;
+
+        if (character.IsShip)
+        {
+            _systemFeed.Write(new LocalizedText("ship-info.proficiency-gained",
+                new Dictionary<string, object> { ["proficiency"] = gain }));
+
+            return;
+        }
+
+        if (gain <= 0)
+        {
+            return;
+        }
+
+        if (lastExperience < ScaledExperienceThreshold && ScaledExperienceThreshold <= experience)
+        {
+            gain = (experience - ScaledExperienceThreshold) * ExperienceScale
+                   + (ScaledExperienceThreshold - lastExperience);
+        }
+        else if (character.State.Level >= ScaledExperienceLevel)
+        {
+            gain *= ExperienceScale;
+        }
+
+        _systemFeed.Write(new LocalizedText("world.experience-gained",
+            new Dictionary<string, object> { ["experience"] = gain }));
     }
 
     private void KillCharacter(Character character, string cause, Character? attacker = null)
@@ -1964,6 +2093,29 @@ public partial class WorldScene : Node
         ChangeNameplateRule(changed.WorldId);
     }
 
+    private void ChangeGuild(CharacterGuildChangedEvent changed)
+    {
+        Log.Info($"guild of {changed.WorldId}: {changed.GuildId} {changed.GuildName}");
+
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        _characterRegistry.Find(changed.WorldId)?.ChangeGuild(changed.GuildId, changed.GuildName, changed.GuildMotto,
+            changed.GuildPermission);
+
+        if (!IsOwnCharacter(changed.WorldId))
+        {
+            return;
+        }
+
+        _ship?.ChangeGuild(changed.GuildId, changed.GuildName, changed.GuildMotto, changed.GuildPermission);
+        _chat.ChangeGuild(changed.GuildId != 0);
+        Hud.SetPlayer(_player.State);
+        Hud.SetShip(_ship?.State);
+    }
+
     private void ChangeNameplateRule(uint worldId)
     {
         if (IsOwnCharacter(worldId))
@@ -1978,8 +2130,78 @@ public partial class WorldScene : Node
 
     private void ChangeParty(PartyChangedEvent changed)
     {
+        var wasInParty = _party.Members.Count > 0;
+
         _party.ChangeMembers(changed);
+
+        var isInParty = _party.Members.Count > 0;
+
+        _chat.ChangeParty(isInParty);
         RefreshParty();
+        WritePartyChange(changed, wasInParty, isInParty);
+    }
+
+    private void WritePartyChange(PartyChangedEvent changed, bool wasInParty, bool isInParty)
+    {
+        if (changed.Kind == PartyChangeKind.Kicked)
+        {
+            WritePartyMemberText("party.kicked", changed.ChangedMemberName);
+        }
+
+        if (changed.Kind == PartyChangeKind.Joined)
+        {
+            if (wasInParty)
+            {
+                WritePartyMemberText("party.joined", changed.ChangedMemberName);
+            }
+            else if (isInParty)
+            {
+                WritePartyMemberText("party.created", changed.Members[0].Name);
+            }
+        }
+        else if (!isInParty)
+        {
+            _systemFeed.Write(new LocalizedText("party.disbanded"));
+        }
+        else if (changed.Kind == PartyChangeKind.Left)
+        {
+            WritePartyMemberText("party.left", changed.ChangedMemberName);
+        }
+    }
+
+    private void WritePartyMemberText(string key, string memberName)
+    {
+        _systemFeed.Write(new LocalizedText(key, new Dictionary<string, object> { ["name"] = memberName }));
+    }
+
+    private void AddLoggedInGm(GmLoggedInEvent loggedIn)
+    {
+        if (_gmList.TryAdd(loggedIn.Member))
+        {
+            WriteGmOnlineState(loggedIn.Member.Name, isOnline: true);
+        }
+    }
+
+    private void RemoveLoggedOutGm(GmLoggedOutEvent loggedOut)
+    {
+        if (_gmList.Remove(loggedOut.CharacterId) is { } member)
+        {
+            WriteGmOnlineState(member.Name, isOnline: false);
+        }
+    }
+
+    private void ChangeGmOnlineState(GmOnlineStateChangedEvent changed)
+    {
+        if (_gmList.ChangeOnlineState(changed.CharacterId, changed.IsOnline) is { } member)
+        {
+            WriteGmOnlineState(member.Name, changed.IsOnline);
+        }
+    }
+
+    private void WriteGmOnlineState(string gmName, bool isOnline)
+    {
+        _systemFeed.Write(new LocalizedText(isOnline ? "friends.gm-logged-in" : "friends.gm-logged-out",
+            new Dictionary<string, object> { ["name"] = gmName }));
     }
 
     private void ChangePartyMemberVitals(PartyMemberVitalsChangedEvent changed)
@@ -2015,6 +2237,8 @@ public partial class WorldScene : Node
             return;
         }
 
+        WriteObtainedItems(changed.Sync);
+
         if (_inventory.ChangeBag(changed) is { } nextSortMove)
         {
             _connection.Send(nextSortMove);
@@ -2027,6 +2251,42 @@ public partial class WorldScene : Node
 
         _hotbar.FollowBag(changed.Sync.Type);
         RefreshInventory();
+    }
+
+    private void WriteObtainedItems(BagSync sync)
+    {
+        var key = sync.Type switch
+        {
+            BagSyncType.Pick => "inventory.obtained.pick",
+            BagSyncType.System => "inventory.obtained.system",
+            BagSyncType.Trade => "inventory.obtained.trade",
+            BagSyncType.ForgeSuccess => "inventory.obtained.forge-success",
+            BagSyncType.ForgeFailure => "inventory.obtained.forge-failure",
+            _ => null,
+        };
+
+        if (key == null)
+        {
+            return;
+        }
+
+        foreach (var slot in sync.Slots)
+        {
+            if (slot.Item is not { } item || slot.Index < 0 || slot.Index >= _inventory.Bag.Count
+                || !_itemTable.TryGetById(item.ItemId, out var entry))
+            {
+                continue;
+            }
+
+            var lastCount = _inventory.Bag[slot.Index] is { } held && held.ItemId == item.ItemId ? held.Count : 0;
+            var obtainedCount = item.Count - lastCount;
+
+            if (obtainedCount > 0)
+            {
+                _systemFeed.Write(new LocalizedText(key,
+                    new Dictionary<string, object> { ["name"] = entry.Name, ["count"] = obtainedCount }));
+            }
+        }
     }
 
     private void ChangeTemporaryBag(TemporaryBagChangedEvent changed)
@@ -2088,7 +2348,18 @@ public partial class WorldScene : Node
     {
         if (_stateRestrictions is { CanUseItems: false })
         {
-            Hud.ShowNotice(_localizer.Text("inventory.item-use-stopped"));
+            _systemFeed.Write(new LocalizedText("inventory.item-use-stopped"));
+
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+
+        if (source >= 0 && source < _inventory.Bag.Count && _inventory.Bag[source] is { } bagItem
+            && _inventory.CooldownTimeLeftOf(bagItem.ItemId, now) is { Ticks: > 0 } cooldownLeft)
+        {
+            _systemFeed.Write(new LocalizedText("inventory.item-cooldown",
+                new Dictionary<string, object> { ["seconds"] = (int)cooldownLeft.TotalSeconds + 1 }));
 
             return;
         }
@@ -2100,7 +2371,7 @@ public partial class WorldScene : Node
                 PlayerAttack.UseSkillItem(skillId);
             }
         }
-        else if (_inventory.UseBagItem(source, _itemTable, DateTime.UtcNow) is { } command)
+        else if (_inventory.UseBagItem(source, _itemTable, now) is { } command)
         {
             _connection.Send(command);
         }
@@ -2193,7 +2464,7 @@ public partial class WorldScene : Node
     {
         _inventory.FailItemAction();
         SendChangedHotbarSlots();
-        Hud.ShowItemActionFailure(failed.Failure);
+        _systemFeed.Write(ItemActionFailureText.Describe(failed.Failure));
         RefreshInventory();
     }
 
@@ -2221,6 +2492,21 @@ public partial class WorldScene : Node
 
     private void HandleInviteEnded(PartyInviteEndedEvent ended)
     {
+        var key = ended.Reason switch
+        {
+            PartyInviteEndReason.Busy => "party.invite.ended.busy",
+            PartyInviteEndReason.Timeout => "party.invite.ended.timeout",
+            PartyInviteEndReason.InviterOffline => "party.invite.ended.inviter-offline",
+            PartyInviteEndReason.PartyFull => "party.invite.ended.party-full",
+            PartyInviteEndReason.Cancelled => "party.invite.ended.cancelled",
+            _ => null,
+        };
+
+        if (key != null)
+        {
+            _systemFeed.Write(new LocalizedText(key));
+        }
+
         _partyInviteQueue.RemoveInvite(ended.InviterId);
         RefreshInvites();
     }
@@ -2246,26 +2532,34 @@ public partial class WorldScene : Node
 
     private void OpenPlayerMenu(Character target, Vector2 position)
     {
-        if (_canParty && IsStandingInWorld())
+        if (IsStandingInWorld())
         {
-            Hud.OpenPlayerMenu(_player.State, target.State, position);
+            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, position);
         }
     }
 
     private void OpenOwnMenu(Vector2 position)
     {
-        if (_canParty && IsStandingInWorld())
+        if (IsStandingInWorld())
         {
-            Hud.OpenPlayerMenu(_player.State, _player.State, position);
+            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, position);
         }
     }
 
     private void OpenPartyMemberMenu(uint characterId, Vector2 position)
     {
-        if (_canParty && IsStandingInWorld()
+        if (IsStandingInWorld()
             && _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is { } member)
         {
-            Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, position);
+            Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, _canParty, position);
+        }
+    }
+
+    private void OpenNameMenu(string playerName, Vector2 position)
+    {
+        if (IsStandingInWorld())
+        {
+            Hud.OpenNameMenu(playerName, _party, _canParty, position);
         }
     }
 
@@ -2312,7 +2606,7 @@ public partial class WorldScene : Node
 
         if (_player.State.Level < PartyInviteLevel)
         {
-            Hud.ShowNotice(_localizer.Text("party.invite.low-level"));
+            _systemFeed.Write(new LocalizedText("party.invite.low-level"));
 
             return;
         }
@@ -2559,6 +2853,13 @@ public partial class WorldScene : Node
 
     private void ChangeLootFilter(int itemId, bool isShown)
     {
+        if (_itemTable.TryGetById(itemId, out var item))
+        {
+            _systemFeed.Write(new LocalizedText(
+                isShown ? "ground-items.loot-filter.shown" : "ground-items.loot-filter.hidden",
+                new Dictionary<string, object> { ["name"] = item.Name }));
+        }
+
         if (isShown)
         {
             _settings.RemoveFilteredItem(itemId);
@@ -2577,7 +2878,7 @@ public partial class WorldScene : Node
 
         GroundItemCollector.IsAutoPickOn = !GroundItemCollector.IsAutoPickOn;
 
-        Hud.ShowNotice(_localizer.Text(GroundItemCollector.IsAutoPickOn
+        _systemFeed.Write(new LocalizedText(GroundItemCollector.IsAutoPickOn
             ? "ground-items.auto-pick-on"
             : "ground-items.auto-pick-off"));
     }
@@ -2622,11 +2923,64 @@ public partial class WorldScene : Node
         }
     }
 
-    private void ShowServerNotice(ServerNoticeReceivedEvent received)
+    private void SendChat(ChatChannel channel, string text)
     {
-        Log.Info($"server notice: {received.Text}");
-        Hud.ShowNotice(received.Text);
+        IServerCommand command = channel switch
+        {
+            ChatChannel.Local => new SendLocalMessageCommand(text),
+            ChatChannel.Party => new SendPartyMessageCommand(text),
+            ChatChannel.Guild => new SendGuildMessageCommand(text),
+            ChatChannel.World => new SendWorldMessageCommand(text),
+            ChatChannel.Trade => new SendTradeMessageCommand(text),
+            _ => throw new ArgumentOutOfRangeException(nameof(channel), channel, "the chat cannot send to this channel")
+        };
 
+        _connection.Send(command);
+    }
+
+    private void AddLocalMessage(LocalMessageReceivedEvent received)
+    {
+        var speaker = _characterRegistry.Find(received.SpeakerWorldId);
+
+        if (!IsStandingInWorld() || speaker == null)
+        {
+            return;
+        }
+
+        var speakerName = speaker.State.ShipLook != null ? speaker.State.OwnerName : speaker.State.Name;
+
+        if (_chat.Add(new ChannelChatMessage(ChatChannel.Local, speakerName, received.Text)))
+        {
+            SpeechBubbles.Show(speaker.Nameplate, received.Text);
+        }
+    }
+
+    private void AddPartyMessage(PartyMessageReceivedEvent received)
+    {
+        if (_party.FindName(received.SenderCharacterId) is not { } senderName)
+        {
+            Log.Info($"party message of {received.SenderCharacterId}, who is not in the party, dropped");
+
+            return;
+        }
+
+        _chat.Add(new ChannelChatMessage(ChatChannel.Party, senderName, received.Text));
+    }
+
+    private void ReceiveSystemMessage(SystemMessageReceivedEvent received)
+    {
+        _systemFeed.Write(received.Text);
+        StopNpcDialogWait();
+    }
+
+    private void ReceiveScreenNotice(ScreenNoticeReceivedEvent received)
+    {
+        _systemFeed.Announce(received.Text);
+        StopNpcDialogWait();
+    }
+
+    private void StopNpcDialogWait()
+    {
         if (_npcDialog.StopWaiting())
         {
             Hud.ShowNpcDialog(_npcDialog);
@@ -2734,7 +3088,7 @@ public partial class WorldScene : Node
 
         if (_questProgressAnnouncer.Receive(changed, PlayerAttack.Target?.State) is { } text)
         {
-            Hud.ShowScreenText(_localizer.Text(text));
+            _systemFeed.Announce(text);
         }
 
         if (changes.Count > 0)
@@ -2748,7 +3102,7 @@ public partial class WorldScene : Node
     {
         foreach (var text in _questProgressAnnouncer.Release(worldId))
         {
-            Hud.ShowScreenText(_localizer.Text(text));
+            _systemFeed.Announce(text);
         }
     }
 
@@ -2955,7 +3309,7 @@ public partial class WorldScene : Node
     {
         if (_blackMarket.IsOpen)
         {
-            Hud.ShowNotice(_localizer.Text("black-market.failed"));
+            _systemFeed.Write(new LocalizedText("black-market.failed"));
         }
     }
 
@@ -3065,14 +3419,14 @@ public partial class WorldScene : Node
     {
         StopWalk();
         Log.Info($"the navigator did not start, because the link target is not on {Map.Entry.DisplayName}");
-        Hud.ShowNotice(_localizer.Text("navigation.target-on-other-map"));
+        _systemFeed.Announce(new LocalizedText("navigation.target-on-other-map"));
     }
 
     private void StartNavigator(Vector2 target)
     {
         if (!_stateRestrictions!.CanWalk)
         {
-            Hud.ShowNotice(_localizer.Text("navigation.walk-stopped"));
+            _systemFeed.Announce(new LocalizedText("navigation.walk-stopped"));
 
             return;
         }
@@ -3085,7 +3439,7 @@ public partial class WorldScene : Node
         if (!_navigator!.TryStart(position, target))
         {
             Log.Info($"the navigator found no route from {position} to {target} on {Map.Entry.DisplayName}");
-            Hud.ShowNotice(_localizer.Text("navigation.no-route"));
+            _systemFeed.Announce(new LocalizedText("navigation.no-route"));
 
             return;
         }
@@ -3108,7 +3462,7 @@ public partial class WorldScene : Node
         {
             Log.Info($"the navigator stopped, because {_predictedMotion!.Character.State.Name} did not move at "
                      + $"{position}");
-            Hud.ShowNotice(_localizer.Text("navigation.stuck"));
+            _systemFeed.Announce(new LocalizedText("navigation.stuck"));
         }
 
         if (isNavigating && _navigator.Target == null)

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Chat/SpeechBubble.cs" id="1_bubble"]
+[ext_resource type="Script" path="res://Features/Chat/ChatTextLabel.cs" id="2_label"]
+
+[node name="SpeechBubble" type="PanelContainer" node_paths=PackedStringArray("TextLabel")]
+visible = false
+process_priority = 3
+mouse_filter = 2
+theme_type_variation = &"SpeechBubble"
+script = ExtResource("1_bubble")
+TextLabel = NodePath("TextLabel")
+
+[node name="TextLabel" type="RichTextLabel" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SpeechBubbleText"
+script = ExtResource("2_label")
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+horizontal_alignment = 1

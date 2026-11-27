@@ -104,7 +104,7 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- The refusals of the server come as system notices and show as toasts.
+- None known.
 
 ---
 

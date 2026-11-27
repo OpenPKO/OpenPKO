@@ -127,7 +127,7 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- The client does not wait for an answer. A refusal comes only as a system notice, which shows as a toast.
+- The client does not wait for an answer.
 - The client does not check the total limit of 2,000,000,000 gold.
 
 ---

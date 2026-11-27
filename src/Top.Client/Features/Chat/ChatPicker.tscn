@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Chat/ChatPicker.cs" id="1_picker"]
+
+[node name="ChatPicker" type="PanelContainer" node_paths=PackedStringArray("Cells")]
+visible = false
+top_level = true
+theme_type_variation = &"ChatPicker"
+script = ExtResource("1_picker")
+Cells = NodePath("Cells")
+
+[node name="Cells" type="GridContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"ChatPickerCells"

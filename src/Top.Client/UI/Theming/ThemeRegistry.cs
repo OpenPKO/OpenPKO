@@ -1157,6 +1157,134 @@ public static class ThemeRegistry
         "toast.text",
         "Text of a toast.");
 
+    public static readonly ColorKey ChatBackground = new(
+        "chat.background",
+        "Background of the chat panel at the lower left of the HUD: the tab row and the messages while the panel is active, and the input row at all times.");
+
+    public static readonly ColorKey ChatBorder = new(
+        "chat.border",
+        "Border of the chat panel, the line under its tab row, the line over its input row, and the border of its input and its send channel button.");
+
+    public static readonly ColorKey ChatTabText = new(
+        "chat.tab.text",
+        "Name of a tab of the chat panel that is not selected.");
+
+    public static readonly ColorKey ChatTabTextSelected = new(
+        "chat.tab.text.selected",
+        "Name of the selected tab of the chat panel, and of a tab under the pointer.");
+
+    public static readonly ColorKey ChatTabIndicator = new(
+        "chat.tab.indicator",
+        "Line under the selected tab of the chat panel.");
+
+    public static readonly ColorKey ChatInputBackground = new(
+        "chat.input.background",
+        "Background of the input of the chat panel.");
+
+    public static readonly ColorKey ChatInputBorderFocus = new(
+        "chat.input.border.focus",
+        "Border of the input of the chat panel while it has focus.");
+
+    public static readonly ColorKey ChatTextShadow = new(
+        "chat.text.shadow",
+        "Shadow of the text of the messages of the chat panel.");
+
+    public static readonly ColorKey ChatIcon = new(
+        "chat.icon",
+        "The icon buttons at the right end of the input row of the chat panel.");
+
+    public static readonly ColorKey ChatIconHover = new(
+        "chat.icon.hover",
+        "An icon button of the input row of the chat panel under the pointer.");
+
+    public static readonly ColorKey ChatGridCellBackgroundHover = new(
+        "chat.grid.cell.background.hover",
+        "Fill of a cell of a picker grid of the chat input row, for example the emoticon grid, under the pointer.");
+
+    public static readonly ColorKey ChatGridCellBackgroundPressed = new(
+        "chat.grid.cell.background.pressed",
+        "Fill of a cell of a picker grid of the chat input row while it is pressed.");
+
+    public static readonly ColorKey ChatHighlightBackground = new(
+        "chat.highlight.background",
+        "Background of a message of the chat panel that holds the own name as a full word.");
+
+    public static readonly ColorKey ChatTabUnread = new(
+        "chat.tab.unread",
+        "Dot after the name of a tab of the chat panel that has unread messages.");
+
+    public static readonly ColorKey ChatPrefixBackgroundParty = new(
+        "chat.prefix.background.party",
+        "Fill of the send channel button of the chat panel while the Party prefix is at the start of the input.");
+
+    public static readonly ColorKey ChatPrefixBackgroundGuild = new(
+        "chat.prefix.background.guild",
+        "Fill of the send channel button of the chat panel while the Guild prefix is at the start of the input.");
+
+    public static readonly ColorKey ChatPrefixBackgroundWorld = new(
+        "chat.prefix.background.world",
+        "Fill of the send channel button of the chat panel while the World prefix is at the start of the input.");
+
+    public static readonly ColorKey ChatPrefixBackgroundTrade = new(
+        "chat.prefix.background.trade",
+        "Fill of the send channel button of the chat panel while the Trade prefix is at the start of the input.");
+
+    public static readonly ColorKey ChatPrefixBackgroundPrivateMessage = new(
+        "chat.prefix.background.pm",
+        "Fill of the send channel button of the chat panel while an @name prefix is at the start of the input.");
+
+    public static readonly ColorKey ChatLocal = new(
+        "data.chat.local",
+        "A Local message of the chat panel with its tag and its speaker name, the send channel button and its list item for Local, and the typed text of the chat input while the send channel is Local.");
+
+    public static readonly ColorKey ChatParty = new(
+        "data.chat.party",
+        "A Party message of the chat panel with its tag and its sender name, the send channel button, its border under the prefix and its list item for Party, and the typed text of the chat input while the send channel is Party.");
+
+    public static readonly ColorKey ChatGuild = new(
+        "data.chat.guild",
+        "A Guild message of the chat panel with its tag and its sender name, the send channel button, its border under the prefix and its list item for Guild, and the typed text of the chat input while the send channel is Guild.");
+
+    public static readonly ColorKey ChatWorld = new(
+        "data.chat.world",
+        "A World message of the chat panel with its tag and its sender name, the send channel button, its border under the prefix and its list item for World, and the typed text of the chat input while the send channel is World.");
+
+    public static readonly ColorKey ChatTrade = new(
+        "data.chat.trade",
+        "A Trade message of the chat panel with its tag and its sender name, the send channel button, its border under the prefix and its list item for Trade, and the typed text of the chat input while the send channel is Trade.");
+
+    public static readonly ColorKey ChatPrivateMessage = new(
+        "data.chat.pm",
+        "A private message of the chat panel with its tag and its names, the send channel button with the player name and its border under an @name prefix, and the typed text of the chat input while the send target is a player.");
+
+    public static readonly ColorKey ChatSystem = new(
+        "data.chat.system",
+        "A system message of the chat panel with its tag.");
+
+    public static readonly ColorKey ScrollLineBackground = new(
+        "scroll-line.background",
+        "Background of the scroll line, the plate at the top centre of the world screen where a scroll text from the server moves.");
+
+    public static readonly ColorKey ScrollLineText = new(
+        "scroll-line.text",
+        "The scroll text that moves through the scroll line.");
+
+    public static readonly ColorKey BroadcastBoxBackground = new(
+        "broadcast-box.background",
+        "Background of the broadcast box, the box under the scroll line with a broadcast from a GM or a server script.");
+
+    public static readonly ColorKey BroadcastBoxBorder = new(
+        "broadcast-box.border",
+        "Border of the broadcast box.");
+
+    public static readonly ColorKey BroadcastBoxText = new(
+        "broadcast-box.text",
+        "Text of a broadcast in the broadcast box.");
+
+    public static readonly ColorKey BroadcastBoxTimer = new(
+        "broadcast-box.timer",
+        "Line at the bottom edge of the broadcast box that gets shorter during the time that the box stays.");
+
     public static readonly ColorKey DebugFpsOutline = new(
         "debug.fps.outline",
         "Outline of the frame rate text in the debug overlay.");
@@ -1434,7 +1562,13 @@ public static class ThemeRegistry
         MapMarkerParty, MapMarkerOtherPlayer, MapMarkerMonster, MapMarkerPet, MapMarkerResource, MapMarkerSideSame,
         MapMarkerSideEnemy, MapMarkerWalkTarget, MapMarkerQuest, MapMarkerNpcBackground, MapMarkerNpcRing, MapMarkerNpcGeneric,
         AreaMarkerEdgeHarmful, AreaMarkerFillHarmful, AreaMarkerEdgeHelpful, AreaMarkerFillHelpful,
-        ToastBackground, ToastBorder, ToastText, DebugFpsOutline,
+        ToastBackground, ToastBorder, ToastText,
+        ChatBackground, ChatBorder, ChatTabText, ChatTabTextSelected, ChatTabIndicator, ChatInputBackground, ChatInputBorderFocus, ChatTextShadow, ChatIcon, ChatIconHover,
+        ChatGridCellBackgroundHover, ChatGridCellBackgroundPressed,
+        ChatHighlightBackground, ChatTabUnread, ChatPrefixBackgroundParty, ChatPrefixBackgroundGuild,
+        ChatPrefixBackgroundWorld, ChatPrefixBackgroundTrade, ChatPrefixBackgroundPrivateMessage, ChatLocal, ChatParty,
+        ChatGuild, ChatWorld, ChatTrade, ChatPrivateMessage, ChatSystem, ScrollLineBackground, ScrollLineText, BroadcastBoxBackground,
+        BroadcastBoxBorder, BroadcastBoxText, BroadcastBoxTimer, DebugFpsOutline,
         Body, Mono, Caps, Display,
         ToastRadius, ButtonRadius, ControlRadius, RowRadius, RowButtonRadius, WindowRadius, ScrollBarRadius, ItemCellRadius,
         ItemTooltipRadius, ItemTooltipChipRadius, BorderWidth, FocusRingWidth,

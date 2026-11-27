@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Chat/ScrollLine.cs" id="1_line"]
+[ext_resource type="Script" path="res://Features/Chat/ChatTextLabel.cs" id="2_label"]
+
+[node name="ScrollLine" type="Panel" node_paths=PackedStringArray("TextWindow", "TextLabel")]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -388.0
+offset_top = 8.0
+offset_right = 388.0
+offset_bottom = 38.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"ScrollLine"
+script = ExtResource("1_line")
+TextWindow = NodePath("TextWindow")
+TextLabel = NodePath("TextWindow/Text")
+
+[node name="TextWindow" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 0
+offset_left = 12.0
+offset_right = 764.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+[node name="Text" type="RichTextLabel" parent="TextWindow"]
+layout_mode = 0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_type_variation = &"ScrollLineText"
+script = ExtResource("2_label")
+scroll_active = false
+autowrap_mode = 0
+vertical_alignment = 1

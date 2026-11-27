@@ -94,6 +94,8 @@ See [README.md](README.md) for the file path conventions.
   which gives `SelectNpcDialogOptionCommand(NpcId, PageId, OptionIndex)` and disables the rows until the next page.
   Up and Down move the focus over the quest rows first, then the option rows.
 - **No page and no close in 3 s:** `NpcDialog.CloseByTimeout` closes the dialog.
+- **A system message or a screen notice while the rows wait** (for example a `SystemNotice` refusal): `WorldScene`
+  calls `NpcDialog.StopWaiting`, so the rows are enabled again.
 - **A link option** (starts with `@` and contains `http`) sends no command. The window shows a `ConfirmPopup` with the
   web address. Confirm opens the address with `OS.ShellOpen`.
 - **The original client** closes the form after each selection and opens it again on the next page
@@ -104,8 +106,6 @@ See [README.md](README.md) for the file path conventions.
 - An option whose function sends the packet of another window (forge and others) gets no page. The dialog closes
   after 3 s. The client does not read these packets yet. The trade page, the harbor list, the ship build start and the
   repair start ([repair.md](repair.md#begin-item-repair-546)) close the dialog at once.
-- A `SystemNotice` refusal gets no page. The notice shows as a toast and ends the wait, so the rows are enabled again.
-
 ---
 
 ## Talk page (801)

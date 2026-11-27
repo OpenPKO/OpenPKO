@@ -471,7 +471,7 @@ public partial class InventoryWindow : WindowFrame
             return false;
         }
 
-        if (menu.GetViewport().GuiGetHoveredControl() == null)
+        if (menu.GetViewport().FindHoveredBlockingControl() == null)
         {
             menu.GetViewport().SetInputAsHandled();
         }

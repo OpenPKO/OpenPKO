@@ -3,8 +3,10 @@ using System.Linq;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Ships;
+using Top.Client.Features.Blocking;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
+using Top.Client.Features.Chat;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -22,6 +24,7 @@ using Top.Client.Features.Respawn;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Messages.Chat;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -51,6 +54,8 @@ public partial class HudScreen : Screen
 
     private const float NpcShopGap = 8f;
 
+    private const float BroadcastBoxGap = 8f;
+
     private readonly Dictionary<uint, PartyFrame> _partyFrames = [];
 
     private readonly List<InviteCard> _inviteCards = [];
@@ -70,6 +75,8 @@ public partial class HudScreen : Screen
     private ItemTable _itemTable = null!;
 
     private Localizer _localizer = null!;
+
+    private SystemFeed _systemFeed = null!;
 
     private QuestLog? _questLog;
 
@@ -95,6 +102,8 @@ public partial class HudScreen : Screen
     private SkillStateList? _mainCharacterStates;
 
     private StateIconOrder _stateIconOrder = new();
+
+    private float _zoneBannerDefaultY;
 
 
     [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
@@ -221,7 +230,13 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void PartyMemberMenuRequestedEventHandler(uint characterId, Vector2 position);
 
+    [Signal] public delegate void ChatNameMenuRequestedEventHandler(string playerName, Vector2 position);
+
     [Signal] public delegate void FightInviteAnsweredEventHandler(bool isAccepted);
+
+    [Signal] public delegate void ChatSendRequestedEventHandler(ChatChannel channel, string text);
+
+    [Signal] public delegate void ChatPrivateMessageSendRequestedEventHandler(string targetName, string text);
 
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
@@ -285,8 +300,6 @@ public partial class HudScreen : Screen
 
     [Export] public BossPanel BossPanel { get; set; } = null!;
 
-    [Export] public Toast Toast { get; set; } = null!;
-
     [Export] public NpcShopWindow NpcShopWindow { get; set; } = null!;
 
     [Export] public NpcShopTradeBox NpcShopTradeBox { get; set; } = null!;
@@ -300,6 +313,14 @@ public partial class HudScreen : Screen
     [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
 
     [Export] public RepairConfirmPopup RepairConfirmPopup { get; set; } = null!;
+
+    [Export] public ChatPanel ChatPanel { get; set; } = null!;
+
+    [Export] public ScrollLine ScrollLine { get; set; } = null!;
+
+    [Export] public BroadcastBox BroadcastBox { get; set; } = null!;
+
+    [Export] public NoticePopup NoticePopup { get; set; } = null!;
 
     public uint? PlayerMenuTargetId => PlayerMenu.TargetId;
 
@@ -342,7 +363,8 @@ public partial class HudScreen : Screen
     public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
         CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
         ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar, Localizer localizer,
-        ClientSettings settings, WorldCursorService worldCursorService)
+        ClientSettings settings, WorldCursorService worldCursorService, ChatLog chat, SystemFeed systemFeed,
+        EmoticonSet emoticons, BlockList blockList)
     {
         _worldCursorService = worldCursorService;
         _jobTable = jobs;
@@ -351,6 +373,7 @@ public partial class HudScreen : Screen
         _rigTable = rigs;
         _itemTable = items;
         _localizer = localizer;
+        _systemFeed = systemFeed;
         _textureCache = textures;
 
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
@@ -381,13 +404,17 @@ public partial class HudScreen : Screen
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
         HelpfulStateIcons.Setup(textures, localizer);
         HarmfulStateIcons.Setup(textures, localizer);
+        ChatPanel.Setup(localizer, chat, systemFeed, settings, emoticons);
+        PlayerMenu.Setup(blockList);
+        BroadcastBox.Setup(emoticons);
+        ScrollLine.Setup(emoticons);
     }
 
     public override void _Ready()
     {
         InventoryWindow.BagLockRequested += () => EmitSignal(SignalName.BagLockRequested);
         InventoryWindow.BagUnlockRequested += code => EmitSignal(SignalName.BagUnlockRequested, code);
-        InventoryWindow.UnlockCodeRejected += error => Toast.ShowMessage(error);
+        InventoryWindow.UnlockCodeRejected += error => _systemFeed.Announce(error);
         InventoryWindow.BagItemMoveRequested += (source, destination) =>
             EmitSignal(SignalName.BagItemMoveRequested, source, destination);
         InventoryWindow.BagItemSplitRequested += (source, count, destination) =>
@@ -481,14 +508,23 @@ public partial class HudScreen : Screen
         MonsterInfoWindow.LootFilterChanged += (itemId, isShown) =>
             EmitSignal(SignalName.LootFilterChanged, itemId, isShown);
         SkillWindow.SkillUseRequested += skillId => EmitSignal(SignalName.SkillUseRequested, skillId);
-        HotbarView.SlotRefused += text => Toast.ShowMessage(text);
+        HotbarView.SlotRefused += text => _systemFeed.Write(text);
         PlayerMenu.FightRequested += (kind, targetId, targetHandle) =>
             EmitSignal(SignalName.FightRequested, Variant.From(kind), targetId, targetHandle);
         PlayerMenu.PartyInviteRequested += targetName => EmitSignal(SignalName.PartyInviteRequested, targetName);
         PlayerMenu.PartyLeaveRequested += () => EmitSignal(SignalName.PartyLeaveRequested);
         PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
+        PlayerMenu.PrivateMessageRequested += ChatPanel.OpenPrivateMessageTab;
         PlayerFrame.MenuRequested += position => EmitSignal(SignalName.OwnMenuRequested, position);
         FightInviteWindow.Answered += isAccepted => EmitSignal(SignalName.FightInviteAnswered, isAccepted);
+        ChatPanel.SendRequested += (channel, text) =>
+            EmitSignal(SignalName.ChatSendRequested, Variant.From(channel), text);
+        ChatPanel.PrivateMessageSendRequested += (targetName, text) =>
+            EmitSignal(SignalName.ChatPrivateMessageSendRequested, targetName, text);
+        ChatPanel.NameMenuRequested += (playerName, position) =>
+            EmitSignal(SignalName.ChatNameMenuRequested, playerName, position);
+
+        _zoneBannerDefaultY = ZoneBanner.Position.Y;
     }
 
     public void SetPlayer(CharacterState player)
@@ -504,6 +540,7 @@ public partial class HudScreen : Screen
         InventoryWindow.ShowPlayer(player);
         ShipInfoWindow.SetPlayer(player);
         NpcDialogWindow.SetPlayer(player);
+        ChatPanel.SetPlayer(player);
         QuestWindow.SetPlayer(player);
         MonsterInfoWindow.SetPlayer(player);
         BossPanel.SetPlayer(player);
@@ -631,7 +668,7 @@ public partial class HudScreen : Screen
             return;
         }
 
-        var isOverControl = GetViewport().GuiGetHoveredControl() != null;
+        var isOverControl = GetViewport().FindHoveredBlockingControl() != null;
 
         if (!RepairState.EndsOnPress(click.ButtonIndex, isOverControl))
         {
@@ -652,6 +689,8 @@ public partial class HudScreen : Screen
         {
             _worldCursorService.Hold(WorldCursor.Repair);
         }
+
+        UpdatePosition();
     }
 
     public override void _ExitTree()
@@ -826,11 +865,6 @@ public partial class HudScreen : Screen
         InventoryWindow.RejectUnlockCode();
     }
 
-    public void ShowItemActionFailure(ItemActionFailure failure)
-    {
-        Toast.ShowMessage(_localizer.Text(ItemActionFailureText.Describe(failure)));
-    }
-
     public void ShowNpcDialog(NpcDialog dialog)
     {
         if (dialog.IsOpen)
@@ -846,16 +880,34 @@ public partial class HudScreen : Screen
         NpcDialogWindow.ConfirmAddress(address);
     }
 
-    public void ShowNotice(string text)
-    {
-        Toast.ShowMessage(text);
-    }
-
     public void ShowScreenText(string text)
     {
-        // TODO: Add the text to the system chat list too, once the client has the chat. The original client does
-        // this for each screen text (CGameApp::ShowMidText, GameAppInterface.cpp:806-819).
         ScreenText.ShowText(text);
+    }
+
+    public void AddScrollText(string text, int count)
+    {
+        ScrollLine.Add(text, count);
+    }
+
+    public void ClearScrollLine()
+    {
+        ScrollLine.Clear();
+    }
+
+    public void ShowBroadcast(string text)
+    {
+        BroadcastBox.ShowBroadcast(text);
+    }
+
+    public void ShowPopupNotice(string text)
+    {
+        NoticePopup.Open(text);
+    }
+
+    public void ChangeChatClickThrough(bool isClickThrough)
+    {
+        ChatPanel.IsClickThrough = isClickThrough;
     }
 
     public void ShowZoneBanner(Destination destination)
@@ -944,14 +996,19 @@ public partial class HudScreen : Screen
         MonsterInfoWindow.Hide();
     }
 
-    public void OpenPlayerMenu(CharacterState player, CharacterState target, Vector2 position)
+    public void OpenPlayerMenu(CharacterState player, CharacterState target, bool canParty, Vector2 position)
     {
-        PlayerMenu.Open(player, target, position);
+        PlayerMenu.Open(player, target, canParty, position);
     }
 
-    public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, Vector2 position)
+    public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
     {
-        PlayerMenu.OpenMember(member, isPlayerLeader, position);
+        PlayerMenu.OpenMember(member, isPlayerLeader, canParty, position);
+    }
+
+    public void OpenNameMenu(string playerName, PartyManager party, bool canParty, Vector2 position)
+    {
+        PlayerMenu.OpenName(playerName, party, canParty, position);
     }
 
     public void ClosePlayerMenu()
@@ -1131,7 +1188,7 @@ public partial class HudScreen : Screen
 
         if (refusal is { } reason)
         {
-            Toast.ShowMessage(_localizer.Text(reason == BuyRefusal.NotEnoughGold
+            _systemFeed.Announce(new LocalizedText(reason == BuyRefusal.NotEnoughGold
                 ? "npc-shop.not-enough-gold"
                 : "error.item.bag-full"));
         }
@@ -1192,7 +1249,7 @@ public partial class HudScreen : Screen
 
         if (!RepairState.CanRepair(item))
         {
-            Toast.ShowMessage(_localizer.Text("repair.unable",
+            _systemFeed.Write(new LocalizedText("repair.unable",
                 new Dictionary<string, object> { ["name"] = item.Name }));
 
             return;
@@ -1217,9 +1274,9 @@ public partial class HudScreen : Screen
         return _inventory != null ? CommercePermit.Find(_inventory, _itemTable) : null;
     }
 
-    private void ShowSeaTradeRefusal(SeaTradeRefusal refusal)
+    private void AnnounceSeaTradeRefusal(SeaTradeRefusal refusal)
     {
-        Toast.ShowMessage(_localizer.Text(refusal switch
+        _systemFeed.Announce(new LocalizedText(refusal switch
         {
             SeaTradeRefusal.SoldOut => "sea-trade.sold-out",
             SeaTradeRefusal.PermitLevelTooLow => "sea-trade.permit-level-too-low",
@@ -1242,7 +1299,7 @@ public partial class HudScreen : Screen
 
         if (showsRefusal && refusal is { } reason)
         {
-            ShowSeaTradeRefusal(reason);
+            AnnounceSeaTradeRefusal(reason);
         }
 
         return buy;
@@ -1281,7 +1338,7 @@ public partial class HudScreen : Screen
         }
         else if (refusal is { } reason)
         {
-            ShowSeaTradeRefusal(reason);
+            AnnounceSeaTradeRefusal(reason);
         }
     }
 
@@ -1336,7 +1393,7 @@ public partial class HudScreen : Screen
 
         if (refusal is { } reason)
         {
-            Toast.ShowMessage(_localizer.Text(reason switch
+            _systemFeed.Announce(new LocalizedText(reason switch
             {
                 BlackMarketRefusal.NotEnoughItems => "black-market.not-enough-items",
                 BlackMarketRefusal.BagFull => "error.item.bag-full",
@@ -1462,5 +1519,14 @@ public partial class HudScreen : Screen
         InviteCards.AddChild(card);
 
         return card;
+    }
+
+    private void UpdatePosition()
+    {
+        var minimumY = BroadcastBox.Visible
+            ? BroadcastBox.GetGlobalRect().End.Y - GlobalPosition.Y + BroadcastBoxGap
+            : 0f;
+
+        ZoneBanner.Position = ZoneBanner.Position with { Y = Mathf.Max(_zoneBannerDefaultY, minimumY) };
     }
 }
