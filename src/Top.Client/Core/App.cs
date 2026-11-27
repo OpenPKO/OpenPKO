@@ -41,6 +41,8 @@ public partial class App : Node
 
     private const string ModelCacheMeasurementArgument = "--model-cache-measurement";
 
+    private static readonly Key[] ModifierKeys = [Key.Alt, Key.Shift, Key.Ctrl, Key.Meta];
+
     private ServerConnection _connection = null!;
 
     private Session _session = null!;
@@ -161,6 +163,14 @@ public partial class App : Node
         _connection.Close();
     }
 
+    public override void _Notification(int what)
+    {
+        if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn)
+        {
+            ReleaseModifierKeys();
+        }
+    }
+
     public void StartProfileLaunch(string profileName)
     {
         if (_profileLauncher == null)
@@ -255,6 +265,17 @@ public partial class App : Node
         var folder = ProjectSettings.GlobalizePath((string)ProjectSettings.GetSettingWithOverride(ContentFolderSetting));
 
         return Path.Combine(OS.GetExecutablePath().GetBaseDir(), folder);
+    }
+
+    private static void ReleaseModifierKeys()
+    {
+        foreach (var key in ModifierKeys)
+        {
+            if (Input.IsKeyPressed(key))
+            {
+                Input.ParseInputEvent(new InputEventKey { Keycode = key, Pressed = false });
+            }
+        }
     }
 
     private static void PlaceCaretAtEnd(Control control)
