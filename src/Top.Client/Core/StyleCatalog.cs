@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Top.Client.Features.Chat;
 using Top.Client.Features.Ships;
+using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
 using Top.Client.Features.Combat;
@@ -102,6 +103,8 @@ public static class StyleCatalog
         NpcShopTradeBoxStyle.Build,
         RepairConfirmPopupStyle.Build,
         SeaTradeWindowStyle.Build,
+        BlacksmithSlotStyle.Build,
+        BlacksmithWindowStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,

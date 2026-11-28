@@ -133,9 +133,13 @@ public partial class InventoryWindow : WindowFrame
 
     private bool _isRepairing;
 
+    private IReadOnlyCollection<int> _usedBagSlots = [];
+
     private int? _menuBagSlot;
 
     private double _turnHoldSeconds;
+
+    private bool _isTurningCharacter;
 
     [Signal]
     public delegate void BagLockRequestedEventHandler();
@@ -190,6 +194,9 @@ public partial class InventoryWindow : WindowFrame
 
     [Signal]
     public delegate void ItemRepairRequestedEventHandler(ItemPlace place, int slot);
+
+    [Signal]
+    public delegate void BlacksmithPutRequestedEventHandler(int bagSlot);
 
     [Export] public Button CloseButton { get; set; } = null!;
 
@@ -262,6 +269,8 @@ public partial class InventoryWindow : WindowFrame
     [Export] public BaseButton TurnRightButton { get; set; } = null!;
 
     public bool IsSellingToShop { get; set; }
+
+    public bool IsBlacksmithOpen { get; set; }
 
     public bool IsRepairing
     {
@@ -428,10 +437,18 @@ public partial class InventoryWindow : WindowFrame
         SortMenu.Visible &= inventory.CanSortBag;
 
         ShowBagLock(inventory.IsBagLocked, inventory.IsUnlockingBag);
+        FadeUsedBagSlots();
         ShowItemMenuEntries();
         ShowTooltip();
         ShowDropRing();
         ShowEquipmentDropHints();
+    }
+
+    public void SetUsedBagSlots(IReadOnlyCollection<int> bagSlots)
+    {
+        _usedBagSlots = bagSlots;
+
+        FadeUsedBagSlots();
     }
 
     public void SetSkillStates(SkillStateList states)
@@ -505,7 +522,21 @@ public partial class InventoryWindow : WindowFrame
 
     private void DragCharacter(InputEvent received)
     {
-        if (received is InputEventMouseMotion motion && motion.ButtonMask.HasFlag(MouseButtonMask.Left))
+        if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
+        {
+            _isTurningCharacter = button.Pressed;
+
+            return;
+        }
+
+        if (received is not InputEventMouseMotion motion)
+        {
+            return;
+        }
+
+        _isTurningCharacter &= motion.ButtonMask.HasFlag(MouseButtonMask.Left);
+
+        if (_isTurningCharacter)
         {
             TurnCharacter(-motion.Relative.X * DragTurnDegreesPerPixel);
         }
@@ -852,6 +883,10 @@ public partial class InventoryWindow : WindowFrame
             {
                 EmitSignal(SignalName.BagItemSellRequested, slot, _bagCells[slot].GetGlobalRect());
             }
+            else if (IsBlacksmithOpen)
+            {
+                EmitSignal(SignalName.BlacksmithPutRequested, slot);
+            }
             else
             {
                 OpenItemMenu(slot, click.GlobalPosition);
@@ -1124,6 +1159,14 @@ public partial class InventoryWindow : WindowFrame
             _localizer.Text("inventory.split.message",
                 new Dictionary<string, object> { ["maximum"] = stackCount - 1 }),
             _localizer.Text("inventory.split.confirm"), stackCount / 2, stackCount - 1, false);
+    }
+
+    private void FadeUsedBagSlots()
+    {
+        for (var index = 0; index < _bagCells.Count; index++)
+        {
+            _bagCells[index].SetFaded(_usedBagSlots.Contains(index));
+        }
     }
 
     private void ShowItems(List<ItemCell> cells, IReadOnlyList<BagItem?> items, int capacity)

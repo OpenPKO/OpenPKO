@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 39 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 51 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 43 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 61 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 10 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **111** | **51** |
+| **All** | **383** | **386** | **125** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -51,7 +51,7 @@ of `prototype/godot`.
 | [Combat](#combat) | 4 | 3 | 0 |
 | [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 5 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
-| [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 0 | 1 |
+| [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 14 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
 | [NPC trade](#npc-trade) | 14 | 3 | 3 |
 | [Player trade](#player-trade) | 17 | 0 | 0 |
@@ -211,8 +211,8 @@ of `prototype/godot`.
 |---|---|---|---|---|---|---|
 | 23 | `CMD_CM_ITEM_REPAIR_ASK` | C→S game | Ask for the repair price of an item. | handled: `CharacterPrl.cpp:894` | sends: `PacketCmd_CS.cpp:800` | [yes](repair.md#item-repair-ask-23) |
 | 24 | `CMD_CM_ITEM_REPAIR_ASR` | C→S game | Confirm or cancel an item repair. | handled: `CharacterPrl.cpp:904` | sends: `PacketCmd_CS.cpp:811` | [yes](repair.md#item-repair-answer-24) |
-| 25 | `CMD_CM_ITEM_FORGE_ASK` | C→S game | Send a forge, fusion or other item process request. | handled: `CharacterPrl.cpp:916` | sends: `PacketCmd_CS.cpp:819` | no |
-| 26 | `CMD_CM_ITEM_FORGE_ASR` | C→S game | Confirm or cancel an item process. | handled: `CharacterPrl.cpp:969` | sends: `PacketCmd_CS.cpp:845` | no |
+| 25 | `CMD_CM_ITEM_FORGE_ASK` | C→S game | Send a forge, fusion or other item process request. | handled: `CharacterPrl.cpp:916` | sends: `PacketCmd_CS.cpp:819` | [yes](forge.md#item-forge-ask-25) |
+| 26 | `CMD_CM_ITEM_FORGE_ASR` | C→S game | Confirm or cancel an item process. | handled: `CharacterPrl.cpp:969` | sends: `PacketCmd_CS.cpp:845` | [yes](forge.md#item-forge-answer-26) |
 | 29 | `CMD_CM_ITEM_FORGE_CANACTION` | C→S game | Tell the server that the item process animation is done. | handled: `CharacterPrl.cpp:909` | sends: `PacketCmd_CS.cpp:1321` | no |
 | 80 | `CMD_CM_LIFESKILL_ASR` | C→S game | Do a life skill step: compose, break, cook and more. | handled: `CharacterPrl.cpp:1037` | sends: `PacketCmd_CS.cpp:1229` | no |
 | 81 | `CMD_CM_LIFESKILL_ASK` | C→S game | Ask for the result or cost of a life skill step. | handled: `CharacterPrl.cpp:979` | sends: `PacketCmd_CS.cpp:1245` | no |
@@ -220,21 +220,21 @@ of `prototype/godot`.
 | 544 | `CMD_MC_ITEM_REPAIR_ASK` | S→C game | Repair price; asks for a confirm. | sent: `CharacterCmd.cpp:2823` | reads: `NetIF.cpp:210` | [yes](repair.md#item-repair-price-544) |
 | 545 | `CMD_MC_ITEM_REPAIR_ASR` | S→C unknown | Result of an item repair. | no sender found | does not read | no |
 | 546 | `CMD_MC_BEGIN_ITEM_REPAIR` | S→C game | Open the repair window. | sent: `Character.cpp:6715` | reads: `NetIF.cpp:211` | [yes](repair.md#begin-item-repair-546) |
-| 548 | `CMD_MC_ITEM_FORGE_ASK` | S→C game | Item process cost; asks for a confirm. | sent: `CharacterCmd.cpp:3072` | reads: `NetIF.cpp:213` | no |
-| 549 | `CMD_MC_ITEM_FORGE_ASR` | S→C game | Result of an item process. | sent: `CharacterCmd.cpp:3096`, `CharacterCmd.cpp:3697` | reads: `NetIF.cpp:214` | no |
+| 548 | `CMD_MC_ITEM_FORGE_ASK` | S→C game | Item process cost; asks for a confirm. | sent: `CharacterCmd.cpp:3072` | reads: `NetIF.cpp:213` | [yes](forge.md#item-forge-cost-548) |
+| 549 | `CMD_MC_ITEM_FORGE_ASR` | S→C game | Result of an item process. | sent: `CharacterCmd.cpp:3096`, `CharacterCmd.cpp:3697` | reads: `NetIF.cpp:214` | [yes](forge.md#item-forge-result-549) |
 | 600 | `CMD_CM_ITEM_UNLOCK_ASR` / `CMD_MC_LIFESKILL_BGING` (same value) | S→C game | `LIFESKILL_BGING`: open a life skill window. `CMD_CM_ITEM_UNLOCK_ASR` is not used; the item unlock result is 595. | sent: `CharScript.cpp:5488` | reads: `NetIF.cpp:238` | no |
 | 601 | `CMD_MC_LIFESKILL_ASR` | S→C game | Result of a life skill step. | sent: `CharacterCmd.cpp:3422` | reads: `NetIF.cpp:240` | no |
 | 602 | `CMD_MC_LIFESKILL_ASK` | S→C game | Life skill cost or preview; asks for a confirm. | sent: `CharacterCmd.cpp:3290` | reads: `NetIF.cpp:239` | no |
 | 833 | `CMD_MC_BEGIN_ITEM_FUSION` | S→C game | Open the fusion window. | sent: `Character.cpp:6752` | reads: `NetIF.cpp:108` | no |
-| 834 | `CMD_MC_BEGIN_ITEM_UPGRADE` | S→C game | Open the upgrade window. | sent: `Character.cpp:6759` | reads: `NetIF.cpp:109` | no |
-| 835 | `CMD_MC_BEGIN_ITEM_FORGE` | S→C game | Open the forge window. | sent: `Character.cpp:6722` | reads: `NetIF.cpp:104` | no |
-| 836 | `CMD_MC_BEGIN_ITEM_UNITE` | S→C game | Open the combine window. | sent: `Character.cpp:6738` | reads: `NetIF.cpp:106` | no |
-| 837 | `CMD_MC_BEGIN_ITEM_MILLING` | S→C game | Open the milling window. | sent: `Character.cpp:6745` | reads: `NetIF.cpp:107` | no |
+| 834 | `CMD_MC_BEGIN_ITEM_UPGRADE` | S→C game | Open the upgrade window. | sent: `Character.cpp:6759` | reads: `NetIF.cpp:109` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
+| 835 | `CMD_MC_BEGIN_ITEM_FORGE` | S→C game | Open the forge window. | sent: `Character.cpp:6722` | reads: `NetIF.cpp:104` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
+| 836 | `CMD_MC_BEGIN_ITEM_UNITE` | S→C game | Open the combine window. | sent: `Character.cpp:6738` | reads: `NetIF.cpp:106` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
+| 837 | `CMD_MC_BEGIN_ITEM_MILLING` | S→C game | Open the milling window. | sent: `Character.cpp:6745` | reads: `NetIF.cpp:107` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
 | 847 | `CMD_MC_BEGIN_ITEM_EIDOLON_METEMPSYCHOSIS` | S→C game | Open the fairy rebirth window. | sent: `Character.cpp:6766` | reads: `NetIF.cpp:110` | no |
 | 848 | `CMD_MC_BEGIN_ITEM_EIDOLON_FUSION` | S→C game | Open the fairy fusion window. | sent: `Character.cpp:6773` | reads: `NetIF.cpp:111` | no |
-| 849 | `CMD_MC_BEGIN_ITEM_PURIFY` | S→C game | Open the equipment purify window. | sent: `Character.cpp:6780` | reads: `NetIF.cpp:112` | no |
+| 849 | `CMD_MC_BEGIN_ITEM_PURIFY` | S→C game | Open the equipment purify window. | sent: `Character.cpp:6780` | reads: `NetIF.cpp:112` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
 | 871 | `CMD_MC_BEGIN_ITEM_ENERGY` | S→C game | Open the energy charge window. | sent: `Character.cpp:6794` | reads: `NetIF.cpp:113` | no |
-| 872 | `CMD_MC_BEGIN_GET_STONE` | S→C game | Open the gem extraction window. | sent: `Character.cpp:6816` | reads: `NetIF.cpp:114` | no |
+| 872 | `CMD_MC_BEGIN_GET_STONE` | S→C game | Open the gem extraction window. | sent: `Character.cpp:6816` | reads: `NetIF.cpp:114` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
 | 876 | `CMD_MC_BEGIN_ITEM_FIX` | S→C game | Open the item fix window. | sent: `Character.cpp:6787` | reads: `NetIF.cpp:116` | no |
 
 ## Item mall

@@ -41,12 +41,6 @@ public class ItemTooltipMapper(
 
     private const int GemLadderSideCount = 2;
 
-    private const int SocketDivisor = 1_000_000_000;
-
-    private const int GemSlotCount = 3;
-
-    private const int GemSlotBase = 1_000;
-
     private const int MaxGemLevel = 9;
 
     private const int FairySkillPairCount = 3;
@@ -319,7 +313,7 @@ public class ItemTooltipMapper(
         return (type <= LastRankedType || type == WingType) && !UnrankedGearTypes.Contains(type);
     }
 
-    private static int ItemLevelOf(BagItem instance)
+    public static int ItemLevelOf(BagItem instance)
     {
         return unchecked((sbyte)(instance.InstanceParameter & 0xFF));
     }
@@ -498,7 +492,7 @@ public class ItemTooltipMapper(
             : name;
     }
 
-    private static Color ColorOf(GemEntry gem)
+    public static Color ColorOf(GemEntry gem)
     {
         return Color.Color8(gem.Color.R, gem.Color.G, gem.Color.B);
     }
@@ -543,34 +537,30 @@ public class ItemTooltipMapper(
 
     private ItemForge ReadForge(int forgeParameter)
     {
-        var value = unchecked((uint)forgeParameter);
-
-        if (value == 0)
+        if (forgeParameter == 0)
         {
             return new ItemForge([], 0);
         }
 
+        var forge = ItemGemSockets.Read(forgeParameter);
         var gemSlots = new List<ItemSocket>();
         var level = 0;
 
-        for (var slot = 0; slot < GemSlotCount; slot++)
+        foreach (var inserted in forge.Gems)
         {
-            var gemData = value / (uint)Math.Pow(GemSlotBase, GemSlotCount - 1 - slot) % GemSlotBase;
-            var gemLevel = (int)(gemData % 10);
-
-            if (!gems.TryGetById((int)(gemData / 10), out var gem))
+            if (inserted == null || !gems.TryGetById(inserted.GemId, out var gem))
             {
                 continue;
             }
 
-            level += gemLevel;
+            level += inserted.Level;
             gemSlots.Add(new ItemSocket(
                 new LocalizedText("inventory.tooltip.socket-gem",
-                    new Dictionary<string, object> { ["level"] = gemLevel, ["name"] = gem.Name }),
-                ColorOf(gem), ListGemBonuses(gem, gemLevel)));
+                    new Dictionary<string, object> { ["level"] = inserted.Level, ["name"] = gem.Name }),
+                ColorOf(gem), ListGemBonuses(gem, inserted.Level)));
         }
 
-        var sockets = Enumerable.Range(0, (int)(value / SocketDivisor))
+        var sockets = Enumerable.Range(0, forge.OpenCount)
             .Select(socket => socket < gemSlots.Count ? gemSlots[socket] : null)
             .ToArray();
 

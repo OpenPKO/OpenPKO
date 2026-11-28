@@ -17,6 +17,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
+using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Repair;
@@ -90,6 +91,8 @@ public partial class HudScreen : Screen
 
     private BlackMarketSession? _blackMarket;
 
+    private BlacksmithSession? _blacksmith;
+
     private CharacterInventory? _inventory;
     private WorldCursorService _worldCursorService = null!;
     private readonly RepairState _repair = new();
@@ -137,6 +140,22 @@ public partial class HudScreen : Screen
     [Signal] public delegate void BagItemDeleteRequestedEventHandler(int source);
 
     [Signal] public delegate void BagItemThrowRequestedEventHandler(int source, int count);
+
+    [Signal] public delegate void BlacksmithCloseRequestedEventHandler();
+
+    [Signal] public delegate void BlacksmithSlotDroppedEventHandler(int slot, int bagSlot);
+
+    [Signal] public delegate void BlacksmithSlotTakeRequestedEventHandler(int slot);
+
+    [Signal] public delegate void BlacksmithBagItemPutRequestedEventHandler(int bagSlot);
+
+    [Signal] public delegate void BlacksmithActionRequestedEventHandler();
+
+    [Signal] public delegate void BlacksmithCombineConfirmedEventHandler();
+
+    [Signal] public delegate void BlacksmithCombineCancelledEventHandler();
+
+    [Signal] public delegate void BlacksmithCostAnsweredEventHandler(bool isAccepted);
 
     [Signal] public delegate void NpcShopBuyRequestedEventHandler(int shopItemIndex, int bagSlot, int count);
 
@@ -308,6 +327,8 @@ public partial class HudScreen : Screen
 
     [Export] public BlackMarketWindow BlackMarketWindow { get; set; } = null!;
 
+    [Export] public BlacksmithWindow BlacksmithWindow { get; set; } = null!;
+
     [Export] public PlayerMenu PlayerMenu { get; set; } = null!;
 
     [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
@@ -336,6 +357,8 @@ public partial class HudScreen : Screen
 
     public bool IsBlackMarketConfirming => BlackMarketWindow.IsConfirming;
 
+    public bool IsBlacksmithOpen => BlacksmithWindow.IsOpen;
+
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
     public bool IsRepairing => _repair.IsActive;
@@ -360,11 +383,11 @@ public partial class HudScreen : Screen
 
     public bool IsCharacterInfoOpen => CharacterInfoWindow.Visible;
 
-    public void Setup(JobTable jobs, ItemTable items, ItemTooltipMapper itemTooltipMapper, TextureCache textures,
-        CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests, ShipTable ships,
-        ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar, Localizer localizer,
-        ClientSettings settings, WorldCursorService worldCursorService, ChatLog chat, SystemFeed systemFeed,
-        EmoticonSet emoticons, BlockList blockList)
+    public void Setup(JobTable jobs, ItemTable items, GemTable gems, ItemTooltipMapper itemTooltipMapper,
+        TextureCache textures, CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
+        ShipTable ships, ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar,
+        Localizer localizer, ClientSettings settings, WorldCursorService worldCursorService, ChatLog chat,
+        SystemFeed systemFeed, EmoticonSet emoticons, BlockList blockList)
     {
         _worldCursorService = worldCursorService;
         _jobTable = jobs;
@@ -386,6 +409,7 @@ public partial class HudScreen : Screen
         RepairConfirmPopup.Setup(localizer);
         SeaTradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
         BlackMarketWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        BlacksmithWindow.Setup(items, gems, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -461,6 +485,16 @@ public partial class HudScreen : Screen
         BlackMarketWindow.ExchangeRequested += RequestBlackMarketExchange;
         BlackMarketWindow.ExchangeConfirmed += index =>
             EmitSignal(SignalName.BlackMarketExchangeRequested, index);
+        BlacksmithWindow.CloseRequested += () => EmitSignal(SignalName.BlacksmithCloseRequested);
+        BlacksmithWindow.SlotDropped += (slot, bagSlot) => EmitSignal(SignalName.BlacksmithSlotDropped, slot, bagSlot);
+        BlacksmithWindow.SlotTakeRequested += slot => EmitSignal(SignalName.BlacksmithSlotTakeRequested, slot);
+        BlacksmithWindow.SlotRejected += text => _systemFeed.Write(text);
+        BlacksmithWindow.ActionRequested += () => EmitSignal(SignalName.BlacksmithActionRequested);
+        BlacksmithWindow.CombineConfirmed += () => EmitSignal(SignalName.BlacksmithCombineConfirmed);
+        BlacksmithWindow.CombineCancelled += () => EmitSignal(SignalName.BlacksmithCombineCancelled);
+        BlacksmithWindow.CostAnswered += isAccepted => EmitSignal(SignalName.BlacksmithCostAnswered, isAccepted);
+        InventoryWindow.BlacksmithPutRequested += bagSlot =>
+            EmitSignal(SignalName.BlacksmithBagItemPutRequested, bagSlot);
         NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
         NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
@@ -534,6 +568,7 @@ public partial class HudScreen : Screen
         NpcShopWindow.SetPlayer(player);
         SeaTradeWindow.SetPlayer(player);
         BlackMarketWindow.SetPlayer(player);
+        BlacksmithWindow.SetPlayer(player);
         NpcShopTradeBox.SetGold(player.Gold);
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
@@ -747,6 +782,57 @@ public partial class HudScreen : Screen
         NpcShopTradeBox.Close();
         RefreshSeaTrade();
         RefreshBlackMarket();
+        RefreshBlacksmith();
+    }
+
+    public void OpenBlacksmith(BlacksmithSession blacksmith)
+    {
+        EndRepair();
+
+        _blacksmith = blacksmith;
+
+        CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
+        InventoryWindow.Show();
+        InventoryWindow.IsBlacksmithOpen = true;
+        BlacksmithWindow.Show();
+        RefreshBlacksmith();
+        BlacksmithWindow.ResetSize();
+        BlacksmithWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - BlacksmithWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshBlacksmith()
+    {
+        if (_blacksmith is not { IsOpen: true } blacksmith || _inventory == null || !BlacksmithWindow.IsOpen)
+        {
+            return;
+        }
+
+        BlacksmithWindow.SetSession(blacksmith, _inventory);
+        InventoryWindow.SetUsedBagSlots(blacksmith.UsedBagSlots);
+    }
+
+    public void OpenBlacksmithCostConfirm()
+    {
+        RefreshBlacksmith();
+        BlacksmithWindow.OpenCostConfirm();
+    }
+
+    public void OpenBlacksmithCombineConfirm()
+    {
+        RefreshBlacksmith();
+        BlacksmithWindow.OpenCombineConfirm();
+    }
+
+    public void CloseBlacksmith()
+    {
+        _blacksmith = null;
+
+        InventoryWindow.IsBlacksmithOpen = false;
+        InventoryWindow.SetUsedBagSlots([]);
+        BlacksmithWindow.Hide();
     }
 
     public void OpenNpcShop(NpcShopSession shop)

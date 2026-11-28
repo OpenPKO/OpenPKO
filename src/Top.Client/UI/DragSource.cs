@@ -11,4 +11,5 @@ public enum DragSource
     SeaTrade,
     SeaTradeCargo,
     BlackMarket,
+    Blacksmith,
 }

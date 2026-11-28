@@ -328,6 +328,16 @@ calls it the Item Trade window, and the legacy protocol calls it the trade page 
 Only the legacy protocol layer keeps the legacy names.
 _Avoid_: trade (the word for a player trade), store (the word for the item mall)
 
+**Blacksmith window**:
+The window that the six Blacksmith options of an NPC dialog open: Forge, Socket, Combine, Effectiveness, Equipment
+Upgrade and Gem Extraction. Each option is one kind of the window, with its own slots for bag items. The player puts
+the items in and asks the server, which sends the cost and the result. The legacy client has three forms for them
+(forge, make-equip and purify), and the legacy protocol calls them forge (835), milling (837), unite (836), upgrade
+(834), purify (849) and get stone (872), with the forge ask and answer packets. The client messages use the server
+word forge for the work of all six options: `ForgeKind` is the option, and the forge cost and the forge result are
+the server answers. Only the legacy protocol layer keeps the other legacy names.
+_Avoid_: forge window (for the whole window), milling, unite, purify, tichun
+
 **Sea trade window**:
 The window that the harbour "Cargo Trade" option opens. It shows the sea trade items of the NPC above the cargo of one
 docked ship. The legacy client calls it `frmSeaTrade`, and the legacy protocol calls it `TRADE_GOODS`. Only the legacy

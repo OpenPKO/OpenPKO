@@ -921,6 +921,10 @@ public static class ThemeRegistry
         "item-tooltip.socket.ring",
         "Ring of an empty socket in an item tooltip.");
 
+    public static readonly ColorKey BlacksmithWindowSocketRing = new(
+        "blacksmith-window.socket.ring",
+        "Ring of an empty socket in the change rows of the Blacksmith window.");
+
     public static readonly ColorKey ItemTooltipDivider = new(
         "item-tooltip.divider",
         "Line above the footer of an item tooltip.");
@@ -1043,11 +1047,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LoadingBarTrack = new(
         "loading.bar.track",
-        "Empty part of the progress bar on the loading screen.");
+        "Empty part of the progress bar on the loading screen and of the forge progress line of the Blacksmith window.");
 
     public static readonly ColorKey LoadingBarFill = new(
         "loading.bar.fill",
-        "Filled part of the progress bar on the loading screen, and the diamond that pulses on the loading screen and in the busy indicator, with its glow.");
+        "Filled part of the progress bar on the loading screen and of the forge progress line of the Blacksmith window, and the diamond that pulses on the loading screen and in the busy indicator, with its glow.");
 
     public static readonly ColorKey LoadingBarFillFailed = new(
         "loading.bar.fill.failed",
@@ -1550,7 +1554,7 @@ public static class ThemeRegistry
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,
         ItemTooltipTextBonus, ItemTooltipTextWarning, ItemTooltipTextError, ItemTooltipTextSuccess,
         ItemTooltipTextLocked, ItemTooltipGemLevelTextCurrent, ItemTooltipSocketBonus, ItemTooltipSocketRing,
-        ItemTooltipDivider, ItemTooltipLevelChipBorder, ItemTooltipItemTypeChipBorder,
+        BlacksmithWindowSocketRing, ItemTooltipDivider, ItemTooltipLevelChipBorder, ItemTooltipItemTypeChipBorder,
         ItemTooltipEquippedChipBackground, ItemTooltipEquippedChipText, ItemTooltipRestrictionChipBackground,
         RarityWhite, RarityGrey, RarityGreen, RarityPurple, RarityRedOrange, RarityGold, QuestItem,
         CardBackground, CardBackgroundCompleted, CardBorderCompleted, CardTextCompleted,

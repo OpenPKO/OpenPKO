@@ -19,6 +19,8 @@ public partial class FollowCamera : Camera3D
 
     private bool _isTurning;
 
+    private bool _isHoldingCameraCursor;
+
     [Export] public float StartDistance { get; set; } = 50f;
 
     [Export] public float EndDistance { get; set; } = 35f;
@@ -98,6 +100,8 @@ public partial class FollowCamera : Camera3D
     public void Unfollow()
     {
         _target = null;
+        _isTurning = false;
+        _isHoldingCameraCursor = false;
 
         _worldCursorService?.Release();
     }
@@ -126,22 +130,27 @@ public partial class FollowCamera : Camera3D
 
     private void SetCameraCursor()
     {
-        var isTurning = _inputGate!.IsActionPressed(InputActionName.CameraTurn);
+        _isTurning &= _inputGate!.IsActionPressed(InputActionName.CameraTurn);
 
-        if (isTurning)
+        if (_isTurning)
         {
             _worldCursorService!.Hold(WorldCursor.Camera);
         }
-        else if (_isTurning)
+        else if (_isHoldingCameraCursor)
         {
             _worldCursorService!.Release();
         }
 
-        _isTurning = isTurning;
+        _isHoldingCameraCursor = _isTurning;
     }
 
     private bool TrySteer(InputEvent received)
     {
+        if (received.IsActionPressed(InputActionName.CameraTurn) && !IsPointerOverInterface())
+        {
+            _isTurning = true;
+        }
+
         if (received is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true, DoubleClick: true }
             && !_pose.IsDefaultView)
         {

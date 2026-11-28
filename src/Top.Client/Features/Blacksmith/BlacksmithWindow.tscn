@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Blacksmith/BlacksmithWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Blacksmith/BlacksmithSlot.tscn" id="3_slot"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://Features/Blacksmith/BlacksmithConfirmPopup.tscn" id="5_confirm_popup"]
+
+[node name="BlacksmithWindow" node_paths=PackedStringArray("CloseButton", "SlotRow", "MainItemName", "PreviewRows", "ActionBlockArea", "ActionBlockText", "Hint", "HintText", "Progress", "ProgressTime", "ProgressLine", "ActionButton", "Tooltip", "ConfirmPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(360, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+SlotRow = NodePath("Layout/Body/Layout/SlotRow")
+MainItemName = NodePath("Layout/Body/Layout/Preview/MainItemName")
+PreviewRows = NodePath("Layout/Body/Layout/Preview/Rows")
+ActionBlockArea = NodePath("Layout/Body/Layout/Preview/ActionBlock")
+ActionBlockText = NodePath("Layout/Body/Layout/Preview/ActionBlock/Text")
+Hint = NodePath("Layout/Body/Layout/Preview/Hint")
+HintText = NodePath("Layout/Body/Layout/Preview/Hint/Items")
+Progress = NodePath("Layout/Body/Layout/Progress")
+ProgressTime = NodePath("Layout/Body/Layout/Progress/Layout/Heading/Time")
+ProgressLine = NodePath("Layout/Body/Layout/Progress/Layout/LineRow/Line")
+ActionButton = NodePath("Layout/Footer/Actions/Action")
+Tooltip = NodePath("ItemTooltipGroup")
+ConfirmPopup = NodePath("ConfirmPopup")
+SlotScene = ExtResource("3_slot")
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SlotRow" type="HBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Preview" type="VBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MainItemName" type="Label" parent="Layout/Body/Layout/Preview"]
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowMainItemName"
+text_overrun_behavior = 3
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Layout/Preview"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ActionBlock" type="MarginContainer" parent="Layout/Body/Layout/Preview"]
+layout_mode = 2
+theme_override_constants/margin_top = 4
+
+[node name="Text" type="Label" parent="Layout/Body/Layout/Preview/ActionBlock"]
+custom_minimum_size = Vector2(328, 0)
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowActionBlockText"
+autowrap_mode = 3
+
+[node name="Hint" type="VBoxContainer" parent="Layout/Body/Layout/Preview"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Items" type="Label" parent="Layout/Body/Layout/Preview/Hint"]
+custom_minimum_size = Vector2(328, 0)
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowHintText"
+autowrap_mode = 3
+
+[node name="PutIn" type="Label" parent="Layout/Body/Layout/Preview/Hint"]
+custom_minimum_size = Vector2(328, 0)
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowHintText"
+text = "Drag them from the bag, or right-click them in the bag."
+autowrap_mode = 3
+metadata/text_key = "blacksmith.hint.put-in"
+
+[node name="Progress" type="PanelContainer" parent="Layout/Body/Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowProgressSection"
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Layout/Progress"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Layout/Body/Layout/Progress/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Layout/Body/Layout/Progress/Layout/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BlacksmithWindowProgressTitle"
+text = "Forging"
+vertical_alignment = 1
+metadata/text_key = "blacksmith.progress.title"
+
+[node name="Time" type="Label" parent="Layout/Body/Layout/Progress/Layout/Heading"]
+layout_mode = 2
+theme_type_variation = &"BlacksmithWindowProgressTime"
+vertical_alignment = 1
+
+[node name="LineRow" type="VBoxContainer" parent="Layout/Body/Layout/Progress/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+alignment = 1
+
+[node name="Line" type="ProgressBar" parent="Layout/Body/Layout/Progress/Layout/LineRow"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BlacksmithWindowProgressLine"
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Action" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("4_item_tooltip_group")]
+layout_mode = 2
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("5_confirm_popup")]

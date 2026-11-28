@@ -1,5 +1,8 @@
 using Top.Client.LegacyBridge.Account;
 using Top.Client.LegacyBridge.BlackMarket;
+using Top.Client.LegacyBridge.Forge;
+using Top.Client.Messages.Forge.Commands;
+using Top.Client.Messages.Forge.Data;
 using Top.Client.LegacyBridge.SeaTrade;
 using Top.Client.LegacyBridge.Ships;
 using Top.Client.Messages.BlackMarket.Commands;
@@ -150,6 +153,17 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.WorldSayNotice, WorldSayNoticeDecoder.Decode);
             AddEncoder<SendTradeMessageCommand>(Opcode.TradeSay, SendTradeMessageEncoder.Encode);
             AddDecoder(Opcode.TradeSayNotice, TradeSayNoticeDecoder.Decode);
+            AddDecoder(Opcode.BeginItemForge, ForgeOpenDecoder.For(ForgeKind.Forge));
+            AddDecoder(Opcode.BeginItemMilling, ForgeOpenDecoder.For(ForgeKind.Socket));
+            AddDecoder(Opcode.BeginItemUnite, ForgeOpenDecoder.For(ForgeKind.Combine));
+            AddDecoder(Opcode.BeginItemUpgrade, ForgeOpenDecoder.For(ForgeKind.Effectiveness));
+            AddDecoder(Opcode.BeginItemPurify, ForgeOpenDecoder.For(ForgeKind.EquipmentUpgrade));
+            AddDecoder(Opcode.BeginGetStone, ForgeOpenDecoder.For(ForgeKind.GemExtraction));
+            AddEncoder<SubmitForgeItemsCommand>(Opcode.ItemForgeAsk, SubmitForgeItemsEncoder.Encode);
+            AddEncoder<CancelForgeCommand>(Opcode.ItemForgeAsk, SubmitForgeItemsEncoder.Encode);
+            AddDecoder(Opcode.ItemForgeAskNotice, ForgeCostDecoder.Decode);
+            AddEncoder<AnswerForgeCostCommand>(Opcode.ItemForgeAnswer, AnswerForgeCostEncoder.Encode);
+            AddDecoder(Opcode.ItemForgeAnswerNotice, ForgeResultDecoder.Decode);
             AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
             AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);
             AddDecoder(Opcode.TalkPage, TalkPageDecoder.Decode);

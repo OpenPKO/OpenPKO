@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Blacksmith/BlacksmithSlot.cs" id="1_slot"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="2_item_cell"]
+
+[node name="BlacksmithSlot" type="VBoxContainer" node_paths=PackedStringArray("Cell", "Caption")]
+custom_minimum_size = Vector2(96, 0)
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1_slot")
+Cell = NodePath("Cell")
+Caption = NodePath("Caption")
+
+[node name="Cell" parent="." instance=ExtResource("2_item_cell")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Caption" type="Label" parent="."]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"BlacksmithSlotCaption"
+horizontal_alignment = 1
+autowrap_mode = 3

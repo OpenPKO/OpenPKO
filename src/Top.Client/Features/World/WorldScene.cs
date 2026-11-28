@@ -26,6 +26,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
+using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Blocking;
 using Top.Client.Features.Party;
 using Top.Client.Features.Poses;
@@ -54,6 +55,9 @@ using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.Messages.SeaTrade.Events;
 using Top.Client.Messages.BlackMarket.Events;
+using Top.Client.Messages.Forge.Commands;
+using Top.Client.Messages.Forge.Data;
+using Top.Client.Messages.Forge.Events;
 using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Data;
 using Top.Client.Messages.Party.Events;
@@ -88,6 +92,10 @@ public partial class WorldScene : Node
     private const int CriticalEffectId = 130;
 
     private const int LevelUpEffectId = 132;
+
+    private const int ForgeSuccessEffectId = 345;
+
+    private const int ForgeFailureEffectId = 346;
 
     private const float MinArcDistance = 0.5f;
 
@@ -140,6 +148,8 @@ public partial class WorldScene : Node
     private readonly SeaTradeSession _seaTrade = new();
 
     private readonly BlackMarketSession _blackMarket = new();
+
+    private readonly BlacksmithSession _blacksmith = new();
 
     private readonly QuestLog _questLog = new();
 
@@ -417,6 +427,11 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<BlackMarketExchangesChangedEvent>(ChangeBlackMarketExchanges));
         _subscriptions.Add(_connection.Subscribe<BlackMarketExchangedEvent>(ReceiveBlackMarketItems));
         _subscriptions.Add(_connection.Subscribe<BlackMarketExchangeFailedEvent>(ReportBlackMarketFailure));
+        _subscriptions.Add(_connection.Subscribe<ForgeOpenedEvent>(OpenBlacksmith));
+        _subscriptions.Add(_connection.Subscribe<ForgeCostAskedEvent>(ReceiveForgeCost));
+        _subscriptions.Add(_connection.Subscribe<ForgeRejectedEvent>(ReceiveForgeRejection));
+        _subscriptions.Add(_connection.Subscribe<ForgeFinishedEvent>(ReceiveForgeResult));
+        _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => CloseBlacksmithWithoutCancel()));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<SystemMessageReceivedEvent>(ReceiveSystemMessage));
         _subscriptions.Add(_connection.Subscribe<ScreenNoticeReceivedEvent>(ReceiveScreenNotice));
@@ -504,6 +519,14 @@ public partial class WorldScene : Node
         Hud.SeaTradeBuyRequested += BuySeaTradeItem;
         Hud.SeaTradeSellRequested += SellCargoItem;
         Hud.BlackMarketExchangeRequested += ExchangeBlackMarketItems;
+        Hud.BlacksmithCloseRequested += CloseBlacksmith;
+        Hud.BlacksmithSlotDropped += PutBlacksmithItem;
+        Hud.BlacksmithSlotTakeRequested += TakeBlacksmithItem;
+        Hud.BlacksmithBagItemPutRequested += PutBlacksmithItemInFreeSlot;
+        Hud.BlacksmithActionRequested += SubmitBlacksmith;
+        Hud.BlacksmithCombineConfirmed += () => SendBlacksmithCommands(_blacksmith.ConfirmCombine());
+        Hud.BlacksmithCombineCancelled += CancelBlacksmithCombine;
+        Hud.BlacksmithCostAnswered += AnswerBlacksmithCost;
         Hud.ShipInfoRequested += RequestShipInfo;
         Hud.CargoItemMoveRequested += MoveCargoItem;
         Hud.CargoItemSplitRequested += SplitCargoItem;
@@ -679,6 +702,8 @@ public partial class WorldScene : Node
             CloseNpcShopByDistance();
             CloseSeaTradeByDistance();
             CloseBlackMarketByDistance();
+            CloseBlacksmithByDistance();
+            AdvanceForging(TimeSpan.FromSeconds(delta));
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
             RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 mainCharacter.Motion.IsMoving, FindNpcPosition));
@@ -834,6 +859,7 @@ public partial class WorldScene : Node
         CloseNpcDialog();
         CancelWalkRequests();
 
+        CloseBlacksmith();
         Hud.CloseWindows();
         Hud.CloseFightInvite();
         Hud.HideZoneBanner();
@@ -912,7 +938,7 @@ public partial class WorldScene : Node
 
         var emoticons = await EmoticonSet.Load(_content.TextureCache);
 
-        Hud.Setup(jobTable, _itemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
+        Hud.Setup(jobTable, _itemTable, _gemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
             _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _skillTable, _skillBag,
             _hotbar, _localizer, _settings, _worldCursorService, _chat, _systemFeed, emoticons, _blockList);
         SpeechBubbles.Setup(emoticons);
@@ -1276,6 +1302,7 @@ public partial class WorldScene : Node
 
         CancelWalkRequests();
         CloseNpcDialog();
+        CloseBlacksmith();
         Hud.CloseWindows();
         Hud.SetShip(_ship?.State);
         BindMainCharacter(mainCharacter);
@@ -2244,6 +2271,8 @@ public partial class WorldScene : Node
             _connection.Send(nextSortMove);
         }
 
+        _blacksmith.ClearChangedItems(_inventory);
+
         foreach (var command in _questLog.SyncItemObjectives(_inventory.CountInBag))
         {
             _connection.Send(command);
@@ -3145,6 +3174,11 @@ public partial class WorldScene : Node
         {
             Hud.CloseBlackMarket();
         }
+
+        if (_blacksmith.IsOpen && closed.NpcId == _blacksmith.NpcId)
+        {
+            CloseBlacksmith();
+        }
     }
 
     private void OpenNpcShop(NpcShopOpenedEvent opened)
@@ -3155,6 +3189,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBlacksmith();
         _npcShop.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
         Hud.OpenNpcShop(_npcShop);
     }
@@ -3192,6 +3227,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBlacksmith();
         Hud.StartRepair();
     }
 
@@ -3231,6 +3267,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBlacksmith();
         _seaTrade.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty, ship.Name);
         Hud.OpenSeaTrade(_seaTrade, _shipCargo.FindOrAdd(opened.ShipId));
     }
@@ -3285,6 +3322,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBlacksmith();
         _blackMarket.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
         Hud.OpenBlackMarket(_blackMarket);
     }
@@ -3327,6 +3365,166 @@ public partial class WorldScene : Node
         if (IsStandingInWorld() && _blackMarket.Exchange(index, _inventory, out _) is { } command)
         {
             _connection.Send(command);
+        }
+    }
+
+    private void OpenBlacksmith(ForgeOpenedEvent opened)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var npcId = _npcDialog.NpcId;
+
+        CloseBlacksmithWithoutCancel();
+        CloseNpcDialog();
+        _blacksmith.Open(opened.Kind, npcId);
+        Hud.OpenBlacksmith(_blacksmith);
+    }
+
+    private void PutBlacksmithItem(int slot, int bagSlot)
+    {
+        if (IsStandingInWorld() && _blacksmith.Put(slot, bagSlot, _inventory, _itemTable))
+        {
+            Hud.RefreshBlacksmith();
+        }
+    }
+
+    private void PutBlacksmithItemInFreeSlot(int bagSlot)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (_blacksmith.PutInFreeSlot(bagSlot, _inventory, _itemTable))
+        {
+            Hud.RefreshBlacksmith();
+        }
+        else if (_blacksmith is { IsOpen: true, Stage: BlacksmithStage.ChoosingItems }
+                 && !_blacksmith.UsedBagSlots.Contains(bagSlot)
+                 && _inventory.Bag[bagSlot] is { } instance && _itemTable.TryGetById(instance.ItemId, out var item))
+        {
+            _systemFeed.Write(new LocalizedText("blacksmith.no-free-slot",
+                new Dictionary<string, object> { ["name"] = item.Name }));
+        }
+    }
+
+    private void TakeBlacksmithItem(int slot)
+    {
+        if (_blacksmith.Take(slot))
+        {
+            Hud.RefreshBlacksmith();
+        }
+    }
+
+    private void SubmitBlacksmith()
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        SendBlacksmithCommands(_blacksmith.Submit(_inventory));
+
+        if (_blacksmith.Stage == BlacksmithStage.ConfirmingCombine)
+        {
+            Hud.OpenBlacksmithCombineConfirm();
+        }
+    }
+
+    private void CancelBlacksmithCombine()
+    {
+        _blacksmith.CancelCombine();
+        Hud.RefreshBlacksmith();
+    }
+
+    private void ReceiveForgeCost(ForgeCostAskedEvent asked)
+    {
+        if (IsStandingInWorld() && _blacksmith.ReceiveCost(asked))
+        {
+            Hud.OpenBlacksmithCostConfirm();
+
+            return;
+        }
+
+        _connection.Send(new AnswerForgeCostCommand(false));
+    }
+
+    private void AnswerBlacksmithCost(bool isAccepted)
+    {
+        SendBlacksmithCommands(isAccepted ? _blacksmith.AcceptCost() : _blacksmith.DeclineCost());
+    }
+
+    private void AdvanceForging(TimeSpan elapsed)
+    {
+        if (_blacksmith.Stage == BlacksmithStage.Forging
+            && _blacksmith.AdvanceForging(elapsed) is { Count: > 0 } commands)
+        {
+            SendBlacksmithCommands(commands);
+        }
+    }
+
+    private void ReceiveForgeRejection(ForgeRejectedEvent rejected)
+    {
+        if (_blacksmith.ReceiveRejection(rejected))
+        {
+            Hud.RefreshBlacksmith();
+        }
+    }
+
+    private void ReceiveForgeResult(ForgeFinishedEvent finished)
+    {
+        if (IsStandingInWorld() && ForgeKindDefinition.Of(finished.Kind).PlaysResultEffect
+                                && finished.Outcome != ForgeOutcome.Unknown
+                                && _characterRegistry.Find(finished.CharacterId) is { } character)
+        {
+            _ = character.PlayEffect(finished.Outcome == ForgeOutcome.Success
+                ? ForgeSuccessEffectId
+                : ForgeFailureEffectId, Character.NoDummy, loops: null);
+        }
+
+        if (_player != null)
+        {
+            SendBlacksmithCommands(_blacksmith.ReceiveResult(finished, _player.State.WorldId));
+        }
+    }
+
+    private void CloseBlacksmithByDistance()
+    {
+        if (IsStandingInWorld() && _blacksmith.IsOpen && FindNpcPosition(_blacksmith.NpcId) is { } npcPosition
+            && !NpcDialog.IsInRange(ToContractPoint(_predictedMotion.Character.Motion.MapPosition), npcPosition))
+        {
+            CloseBlacksmith();
+        }
+    }
+
+    private void CloseBlacksmith()
+    {
+        SendBlacksmithCommands(_blacksmith.Close());
+    }
+
+    private void CloseBlacksmithWithoutCancel()
+    {
+        _blacksmith.Close();
+        Hud.CloseBlacksmith();
+    }
+
+    private void SendBlacksmithCommands(IReadOnlyList<IServerCommand> commands)
+    {
+        foreach (var command in commands)
+        {
+            _connection.Send(command);
+        }
+
+        if (_blacksmith.IsOpen)
+        {
+            Hud.RefreshBlacksmith();
+        }
+        else
+        {
+            Hud.CloseBlacksmith();
         }
     }
 
@@ -3575,6 +3773,10 @@ public partial class WorldScene : Node
         else if (Hud.IsRepairing)
         {
             Hud.EndRepair();
+        }
+        else if (Hud.IsBlacksmithOpen)
+        {
+            CloseBlacksmith();
         }
         else if (Hud.IsNpcShopTradeBoxOpen)
         {

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="1_confirm"]
+[ext_resource type="Script" path="res://Features/Blacksmith/BlacksmithConfirmPopup.cs" id="2_script"]
+
+[node name="BlacksmithConfirmPopup" instance=ExtResource("1_confirm")]
+script = ExtResource("2_script")

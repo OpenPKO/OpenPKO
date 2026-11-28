@@ -107,6 +107,17 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort ItemRepairAskNotice = ToClient + 44;
         public const ushort BeginItemRepair = ToClient + 46;
 
+        public const ushort ItemForgeAsk = ToGame + 25;
+        public const ushort ItemForgeAnswer = ToGame + 26;
+        public const ushort ItemForgeAskNotice = ToClient + 48;
+        public const ushort ItemForgeAnswerNotice = ToClient + 49;
+        public const ushort BeginItemUpgrade = RoleToClient + 34;
+        public const ushort BeginItemForge = RoleToClient + 35;
+        public const ushort BeginItemUnite = RoleToClient + 36;
+        public const ushort BeginItemMilling = RoleToClient + 37;
+        public const ushort BeginItemPurify = RoleToClient + 49;
+        public const ushort BeginGetStone = RoleToClient + 72;
+
         public const ushort RequestDropRate = RoleToGame + 56;
         public const ushort RequestDropRateReply = ToClient + 123;
         public const ushort RequestExperienceRate = RoleToGame + 57;

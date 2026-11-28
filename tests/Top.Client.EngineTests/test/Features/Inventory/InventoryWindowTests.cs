@@ -38,6 +38,8 @@ public class InventoryWindowTests
 
     private const int SettleFrames = 4;
 
+    private const float PreviewDragDistance = 40;
+
     private static readonly Vector2 WindowPosition = new(120, 80);
 
     [TestCase]
@@ -66,6 +68,34 @@ public class InventoryWindowTests
         await Drag(BagCellAt(window, 0), Center(RightColumnCellAt(window, RightHandCell)));
 
         AssertThat(equips).ContainsExactly(new SlotPair(0, (int)EquipmentSlot.RightHand));
+    }
+
+    [TestCase]
+    public async Task Dragging_a_bag_item_across_the_character_preview_does_not_turn_the_character()
+    {
+        var window = AddWindow(BuildInventory());
+
+        await Settle();
+
+        var yaw = window.CharacterPortrait.Yaw;
+
+        await Drag(BagCellAt(window, 0), Center(LeftColumnCellAt(window, 0)));
+
+        AssertThat(window.CharacterPortrait.Yaw).IsEqual(yaw);
+    }
+
+    [TestCase]
+    public async Task Dragging_on_the_character_preview_turns_the_character()
+    {
+        var window = AddWindow(BuildInventory());
+
+        await Settle();
+
+        var yaw = window.CharacterPortrait.Yaw;
+
+        await Drag(window.CharacterPreview, Center(window.CharacterPreview) + new Vector2(PreviewDragDistance, 0));
+
+        AssertThat(window.CharacterPortrait.Yaw).IsNotEqual(yaw);
     }
 
     [TestCase]
@@ -219,6 +249,11 @@ public class InventoryWindowTests
     private static ItemCell RightColumnCellAt(InventoryWindow window, int index)
     {
         return window.RightColumn.GetChild<ItemCell>(index);
+    }
+
+    private static ItemCell LeftColumnCellAt(InventoryWindow window, int index)
+    {
+        return window.LeftColumn.GetChild<ItemCell>(index);
     }
 
     private static Vector2 Center(Control control)

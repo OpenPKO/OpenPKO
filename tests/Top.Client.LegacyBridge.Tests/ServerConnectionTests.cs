@@ -12,6 +12,9 @@ using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Chat;
+using Top.Client.Messages.Forge.Commands;
+using Top.Client.Messages.Forge.Data;
+using Top.Client.Messages.Forge.Events;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Friends.Data;
@@ -51,6 +54,7 @@ using Top.Legacy.Protocol.Messages.Account;
 using Top.Legacy.Protocol.Messages.Boats;
 using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Friends;
+using Top.Legacy.Protocol.Messages.Forge;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
@@ -4355,6 +4359,157 @@ namespace Top.Client.LegacyBridge.Tests
 
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemRepairAnswer));
+            Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
+        }
+
+        [TestCase(Opcode.BeginItemForge, ForgeKind.Forge)]
+        [TestCase(Opcode.BeginItemMilling, ForgeKind.Socket)]
+        [TestCase(Opcode.BeginItemUnite, ForgeKind.Combine)]
+        [TestCase(Opcode.BeginItemUpgrade, ForgeKind.Effectiveness)]
+        [TestCase(Opcode.BeginItemPurify, ForgeKind.EquipmentUpgrade)]
+        [TestCase(Opcode.BeginGetStone, ForgeKind.GemExtraction)]
+        public void A_forge_start_opens_the_forge_of_its_kind(ushort opcode, ForgeKind kind)
+        {
+            Subscribe<ForgeOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(opcode, Pack(packet => new BeginForgeNotice().Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ForgeOpenedEvent>(), Is.EqualTo(new ForgeOpenedEvent(kind)));
+        }
+
+        [TestCase((byte)1, ForgeKind.Forge)]
+        [TestCase((byte)3, ForgeKind.Socket)]
+        [TestCase((byte)2, ForgeKind.Combine)]
+        [TestCase((byte)5, ForgeKind.Effectiveness)]
+        [TestCase((byte)7, ForgeKind.EquipmentUpgrade)]
+        [TestCase((byte)9, ForgeKind.GemExtraction)]
+        public void A_forge_cost_asks_for_the_gold_of_its_kind(byte type, ForgeKind kind)
+        {
+            Subscribe<ForgeCostAskedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemForgeAskNotice,
+                Pack(packet => new ItemForgeAskNotice(type, 500_000).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ForgeCostAskedEvent>(), Is.EqualTo(new ForgeCostAskedEvent(kind, 500_000)));
+        }
+
+        [Test]
+        public void A_forge_cost_of_an_unknown_type_reports_nothing_and_is_logged()
+        {
+            Subscribe<ForgeCostAskedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemForgeAskNotice,
+                Pack(packet => new ItemForgeAskNotice(8, 300).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [TestCase((byte)1, ForgeOutcome.Success)]
+        [TestCase((byte)2, ForgeOutcome.Failure)]
+        [TestCase((byte)0, ForgeOutcome.Unknown)]
+        [TestCase((byte)3, ForgeOutcome.Unknown)]
+        public void A_long_forge_answer_reports_the_character_the_kind_and_the_outcome(byte result,
+            ForgeOutcome outcome)
+        {
+            Subscribe<ForgeFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemForgeAnswerNotice,
+                Pack(packet => new ItemForgeAnswerNotice(CrabWorldId, 5, result).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ForgeFinishedEvent>(),
+                Is.EqualTo(new ForgeFinishedEvent(CrabWorldId, ForgeKind.Effectiveness, outcome)));
+        }
+
+        [Test]
+        public void A_short_forge_answer_reports_a_rejection_of_its_kind()
+        {
+            Subscribe<ForgeRejectedEvent>();
+            Subscribe<ForgeFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemForgeAnswerNotice,
+                Pack(packet => ItemForgeAnswerNotice.Rejection(9).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ForgeRejectedEvent>(),
+                Is.EqualTo(new ForgeRejectedEvent(ForgeKind.GemExtraction)));
+        }
+
+        [Test]
+        public void A_forge_answer_of_an_unknown_type_reports_nothing_and_is_logged()
+        {
+            Subscribe<ForgeFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemForgeAnswerNotice,
+                Pack(packet => new ItemForgeAnswerNotice(CrabWorldId, 4, 1).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_forge_ask_is_sent_as_sure_the_type_and_one_cell_of_count_one_for_each_bag_slot()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SubmitForgeItemsCommand(ForgeKind.Forge, [4, 7, 10]));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemForgeAsk));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("01" + "01" + "0001" + "0004" + "0001" + "0001" + "0007"
+                                                           + "0001" + "0001" + "000A" + "0001" + "0000" + "0000")));
+        }
+
+        [TestCase(ForgeKind.Socket, "03")]
+        [TestCase(ForgeKind.Combine, "02")]
+        [TestCase(ForgeKind.Effectiveness, "05")]
+        [TestCase(ForgeKind.EquipmentUpgrade, "07")]
+        [TestCase(ForgeKind.GemExtraction, "09")]
+        public void A_forge_ask_with_two_bag_slots_sends_three_empty_groups_after_them(ForgeKind kind,
+            string type)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SubmitForgeItemsCommand(kind, [0, 31]));
+
+            Assert.That(Gate.Sent.Single().Payload, Is.EqualTo(Convert.FromHexString("01" + type + "0001" + "0000" + "0001"
+                                                                         + "0001" + "001F" + "0001" + "0000"
+                                                                         + "0000" + "0000")));
+        }
+
+        [Test]
+        public void A_forge_cancel_is_sent_as_the_ask_with_sure_zero()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CancelForgeCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemForgeAsk));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0 }));
+        }
+
+        [TestCase(true, (byte)1)]
+        [TestCase(false, (byte)0)]
+        public void A_forge_answer_is_sent_with_one_for_yes(bool isAccepted, byte answer)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new AnswerForgeCostCommand(isAccepted));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemForgeAnswer));
             Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
         }
 
