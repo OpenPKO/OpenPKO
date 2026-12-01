@@ -26,7 +26,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `wait-actor <name> [timeout]`      | wait until the actor is in sight. Ends at once when it is already in sight    |
 | `wait-event <EventName> [timeout]` | wait for a server event by its type name, such as `PartyInvitedEvent`         |
 | `sleep <seconds>`                  | wait a fixed time. `sleep 0` is permitted                                     |
-| `accept`, `decline`                | answer the newest open invite: a party invite or a fight invite               |
+| `accept`, `decline`                | answer the newest open invite: a party invite, a fight invite or a trade request |
 | `invite <name>`                    | invite the character with that name to the party                              |
 | `leave`                            | leave the party. Fails when the character is in no party                      |
 | `kick <name>`                      | kick the party member with that name. Fails when another member leads         |
@@ -41,6 +41,8 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `pick-up <item name> [timeout]`    | walk to the nearest ground item of that name when it is more than 7 m away, pick it up and wait for the bag change |
 | `pick-up-all`                      | send a pick for each ground item with no scene event in 7 m. Does not wait    |
 | `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
+| `trade <name>`                     | ask the nearest living player of that name in sight to trade. Does not wait   |
+| `cancel-trade`                     | cancel the open trade, as Esc does in the game client. Does not wait          |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
 | `spend-stat-point <str\|agi\|con\|spr\|acc> [timeout]` | spend one stat point on the base stat and wait for the reassign sync |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
@@ -58,10 +60,11 @@ Rules:
   - `move`, `teleport` and `use` wait for the reply to what they send. An event of the same type from before the
     step does not count. So after a step that causes the same event, wait for that event first: for example, put
     `wait-event BagChangedEvent` between a `&make` and a `use`.
-  - `accept` and `decline` answer the newest open invite, a party invite (`PartyInvitedEvent`) or a fight invite
-    (`FightInvitedEvent`). They use up that invite and all older invites of both kinds. A party invite ends when the
-    server cancels it. A fight invite stays open until a step answers it, a newer invite comes, or the client logs in
-    again.
+  - `accept` and `decline` answer the newest open invite, a party invite (`PartyInvitedEvent`), a fight invite
+    (`FightInvitedEvent`) or a trade request (`TradeRequestedEvent`). They use up that invite and all older invites
+    of all kinds. A party invite ends when the server cancels it. A fight invite and a trade request stay open until a
+    step answers them, a newer invite comes, or the client logs in again. `decline` of a trade request sends nothing,
+    as the game client does.
 - Steps that do not wait
   - `invite` and `say` send and do not wait. The server tells about a refusal only with a system message, which arrives
     as `SystemMessageReceivedEvent` with the text. To know the result, wait for an event: `PartyChangedEvent` when the other
@@ -125,6 +128,16 @@ Rules:
     waits for the map change to `teampk`.
   - Put a name with a space in double quotes: `gather "Iron Ore"`. `say` sends its full text, quotes included.
   - `&summon` in a town gives no monster. Teleport out of town first.
+- Trade
+  - `trade` sends one trade request (312) with the world id of the player and does not check it. The server finds
+    the target only within 10 m of the requester. A target that is further away gives the system message "Invited
+    player has left the game!". The server refuses a requester below level 6 with "Level too low,unable to trade!".
+    The target gets a `TradeRequestedEvent`.
+  - `accept` of a trade request sends 313. The server then sends a `TradeStartedEvent` to both players.
+  - `cancel-trade` sends 315 to the partner of the open trade, which the last `TradeStartedEvent` names, and closes
+    the trade at once. It fails when no trade is open. The server sends a `TradeCancelledEvent` with the id of the
+    player who cancels to both players. `wait-event TradeCancelledEvent` waits for it.
+  - A trade ends also with a `TradeCancelledEvent` from the server, for example when the other player logs out.
 - Skills
   - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives
     its new level. The server sends no reply to a refused upgrade, so a refusal fails the step at its time limit.

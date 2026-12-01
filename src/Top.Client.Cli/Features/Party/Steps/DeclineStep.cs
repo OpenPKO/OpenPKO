@@ -6,7 +6,7 @@ public class DeclineStep : IParsableStep<DeclineStep>
 {
     public static string Usage => "decline";
 
-    public static string Description => "decline the newest open invite: a party invite or a fight invite";
+    public static string Description => "decline the newest open invite: a party invite, a fight invite or a trade request";
 
     public static DeclineStep Parse(StepArguments arguments)
     {

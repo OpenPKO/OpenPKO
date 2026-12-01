@@ -109,9 +109,9 @@ public partial class HudScreen : Screen
     private float _zoneBannerDefaultY;
 
 
-    [Signal] public delegate void InviteAcceptedEventHandler(uint inviterId);
+    [Signal] public delegate void InviteAcceptedEventHandler(InviteKind kind, uint inviterId);
 
-    [Signal] public delegate void InviteDeclinedEventHandler(uint inviterId);
+    [Signal] public delegate void InviteDeclinedEventHandler(InviteKind kind, uint inviterId);
 
     [Signal] public delegate void BagLockRequestedEventHandler();
 
@@ -240,6 +240,8 @@ public partial class HudScreen : Screen
     [Signal] public delegate void FightRequestedEventHandler(FightKind kind, uint targetId, int targetHandle);
 
     [Signal] public delegate void PartyInviteRequestedEventHandler(string targetName);
+
+    [Signal] public delegate void TradeRequestedEventHandler(uint targetId);
 
     [Signal] public delegate void PartyLeaveRequestedEventHandler();
 
@@ -546,6 +548,7 @@ public partial class HudScreen : Screen
         PlayerMenu.FightRequested += (kind, targetId, targetHandle) =>
             EmitSignal(SignalName.FightRequested, Variant.From(kind), targetId, targetHandle);
         PlayerMenu.PartyInviteRequested += targetName => EmitSignal(SignalName.PartyInviteRequested, targetName);
+        PlayerMenu.TradeRequested += targetId => EmitSignal(SignalName.TradeRequested, targetId);
         PlayerMenu.PartyLeaveRequested += () => EmitSignal(SignalName.PartyLeaveRequested);
         PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
         PlayerMenu.PrivateMessageRequested += ChatPanel.OpenPrivateMessageTab;
@@ -1082,9 +1085,10 @@ public partial class HudScreen : Screen
         MonsterInfoWindow.Hide();
     }
 
-    public void OpenPlayerMenu(CharacterState player, CharacterState target, bool canParty, Vector2 position)
+    public void OpenPlayerMenu(CharacterState player, CharacterState target, bool canParty, bool canTrade,
+        Vector2 position)
     {
-        PlayerMenu.Open(player, target, canParty, position);
+        PlayerMenu.Open(player, target, canParty, canTrade, position);
     }
 
     public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
@@ -1599,8 +1603,8 @@ public partial class HudScreen : Screen
 
         card.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         card.Setup(_localizer);
-        card.Accepted += inviterId => EmitSignal(SignalName.InviteAccepted, inviterId);
-        card.Declined += inviterId => EmitSignal(SignalName.InviteDeclined, inviterId);
+        card.Accepted += (kind, inviterId) => EmitSignal(SignalName.InviteAccepted, Variant.From(kind), inviterId);
+        card.Declined += (kind, inviterId) => EmitSignal(SignalName.InviteDeclined, Variant.From(kind), inviterId);
 
         InviteCards.AddChild(card);
 

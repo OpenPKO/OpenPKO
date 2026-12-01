@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 43 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 61 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 46 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 65 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 10 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **125** | **51** |
+| **All** | **383** | **386** | **132** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -54,7 +54,7 @@ of `prototype/godot`.
 | [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 14 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
 | [NPC trade](#npc-trade) | 14 | 3 | 3 |
-| [Player trade](#player-trade) | 17 | 0 | 0 |
+| [Player trade](#player-trade) | 17 | 7 | 0 |
 | [Stall](#stall) | 13 | 0 | 1 |
 | [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 17 | 5 |
 | [Ship](#ship) | 18 | 11 | 3 |
@@ -281,19 +281,19 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 312 | `CMD_CM_CHARTRADE_REQUEST` | C→S game | Ask a player to trade. | handled: `CharacterPrl.cpp:467` | sends: `PacketCmd_CS.cpp:437` | no |
-| 313 | `CMD_CM_CHARTRADE_ACCEPT` | C→S game | Accept a trade request. | handled: `CharacterPrl.cpp:474` | sends: `PacketCmd_CS.cpp:447` | no |
+| 312 | `CMD_CM_CHARTRADE_REQUEST` | C→S game | Ask a player to trade. | handled: `CharacterPrl.cpp:467` | sends: `PacketCmd_CS.cpp:437` | [yes](player-trade.md#character-trade-request-312) |
+| 313 | `CMD_CM_CHARTRADE_ACCEPT` | C→S game | Accept a trade request. | handled: `CharacterPrl.cpp:474` | sends: `PacketCmd_CS.cpp:447` | [yes](player-trade.md#character-trade-accept-313) |
 | 314 | `CMD_CM_CHARTRADE_REJECT` | C→S game | Refuse a trade request. | handled: `CharacterPrl.cpp:481` | never sends | no |
-| 315 | `CMD_CM_CHARTRADE_CANCEL` | C→S game | Cancel the trade. | handled: `CharacterPrl.cpp:485` | sends: `PacketCmd_CS.cpp:497` | no |
+| 315 | `CMD_CM_CHARTRADE_CANCEL` | C→S game | Cancel the trade. | handled: `CharacterPrl.cpp:485` | sends: `PacketCmd_CS.cpp:497` | [yes](player-trade.md#character-trade-cancel-315) |
 | 316 | `CMD_CM_CHARTRADE_ITEM` | C→S game | Put an item into the trade or take it out. | handled: `CharacterPrl.cpp:492` | sends: `PacketCmd_CS.cpp:457` | no |
 | 317 | `CMD_CM_CHARTRADE_VALIDATEDATA` | C→S game | Lock the trade content. | handled: `CharacterPrl.cpp:521` | sends: `PacketCmd_CS.cpp:507` | no |
 | 318 | `CMD_CM_CHARTRADE_VALIDATE` | C→S game | Confirm the trade. | handled: `CharacterPrl.cpp:528` | sends: `PacketCmd_CS.cpp:517` | no |
 | 319 | `CMD_CM_CHARTRADE_MONEY` | C→S game | Set the gold in the trade. | handled: `CharacterPrl.cpp:503` | sends: `PacketCmd_CS.cpp:471` | no |
-| 811 | `CMD_MC_CHARTRADE` | S→C game | Player trade packet. The payload carries a sub-command (812-819). | sent: `CharTrade.cpp:224`, `CharTrade.cpp:475` | reads: `NetIF.cpp:86` | no |
-| 812 | `CMD_MC_CHARTRADE_REQUEST` | S→C game | Sub-command of 811: a player asks you to trade. | sent inside 811: `CharTrade.cpp:225` | reads: `PacketCmd_SC.cpp:1557` | no |
-| 813 | `CMD_MC_CHARTRADE_CANCEL` | S→C game | Sub-command of 811: the trade is cancelled. | sent inside 811: `CharTrade.cpp:561`, `CharTrade.cpp:611` | reads: `PacketCmd_SC.cpp:1564` | no |
+| 811 | `CMD_MC_CHARTRADE` | S→C game | Player trade packet. The payload carries a sub-command (812-819). | sent: `CharTrade.cpp:224`, `CharTrade.cpp:475` | reads: `NetIF.cpp:86` | [yes](player-trade.md#character-trade-811) |
+| 812 | `CMD_MC_CHARTRADE_REQUEST` | S→C game | Sub-command of 811: a player asks you to trade. | sent inside 811: `CharTrade.cpp:225` | reads: `PacketCmd_SC.cpp:1557` | [yes](player-trade.md#trade-request-811812) |
+| 813 | `CMD_MC_CHARTRADE_CANCEL` | S→C game | Sub-command of 811: the trade is cancelled. | sent inside 811: `CharTrade.cpp:561`, `CharTrade.cpp:611` | reads: `PacketCmd_SC.cpp:1564` | [yes](player-trade.md#trade-cancel-811813) |
 | 814 | `CMD_MC_CHARTRADE_ITEM` | S→C game | Sub-command of 811: an item goes into or out of the trade. | sent inside 811: `CharTrade.cpp:940`, `CharTrade.cpp:1105` | reads: `PacketCmd_SC.cpp:1583` | no |
-| 815 | `CMD_MC_CHARTRADE_PAGE` | S→C game | Sub-command of 811: open the trade window. | sent inside 811: `CharTrade.cpp:476` | reads: `PacketCmd_SC.cpp:1678` | no |
+| 815 | `CMD_MC_CHARTRADE_PAGE` | S→C game | Sub-command of 811: open the trade window. | sent inside 811: `CharTrade.cpp:476` | reads: `PacketCmd_SC.cpp:1678` | [yes](player-trade.md#trade-page-811815) |
 | 816 | `CMD_MC_CHARTRADE_VALIDATEDATA` | S→C game | Sub-command of 811: a side locked the trade content. | sent inside 811: `CharTrade.cpp:1267` | reads: `PacketCmd_SC.cpp:1686` | no |
 | 817 | `CMD_MC_CHARTRADE_VALIDATE` | S→C game | Sub-command of 811: a side confirmed the trade. | sent inside 811: `CharTrade.cpp:2144` | reads: `PacketCmd_SC.cpp:1692` | no |
 | 818 | `CMD_MC_CHARTRADE_RESULT` | S→C game | Sub-command of 811: trade result. | sent inside 811: `CharTrade.cpp:1472`, `CharTrade.cpp:2010` | reads: `PacketCmd_SC.cpp:1698` | no |

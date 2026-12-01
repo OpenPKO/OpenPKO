@@ -6,6 +6,9 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Trade.Commands;
+using Top.Client.Messages.Trade.Data;
+using Top.Client.Messages.Trade.Events;
 
 namespace Top.Client.Cli.Tests.Features.Party.Steps;
 
@@ -40,5 +43,22 @@ public class DeclineStepTests : ScenarioTest
         Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
         Assert.That(Connection.Sent.OfType<FightAnswerCommand>().Single(), Is.EqualTo(new FightAnswerCommand(false)));
         Assert.That(Output.ToString(), Does.Contain("line 2: decline: done, declined the fight invite of GM1"));
+    }
+
+    [Test]
+    public void Decline_of_a_trade_request_sends_nothing()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+        [
+            CreateEnteredMap("Observer", Vector2.Zero), Appear(52, "Anne"),
+            new TradeRequestedEvent(TradeKind.Character, 52),
+        ]);
+
+        var exitCode = Run("play Observer", "decline");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        Assert.That(Connection.Sent.OfType<AcceptTradeCommand>(), Is.Empty);
+        Assert.That(Output.ToString(), Does.Contain("line 2: decline: done, declined the trade request of Anne"));
     }
 }

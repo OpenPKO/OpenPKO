@@ -17,6 +17,7 @@ using Top.Client.LegacyBridge.Party;
 using Top.Client.LegacyBridge.Play;
 using Top.Client.LegacyBridge.Quests;
 using Top.Client.LegacyBridge.Repair;
+using Top.Client.LegacyBridge.Trade;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Chat.Commands;
@@ -27,6 +28,7 @@ using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Repair.Commands;
+using Top.Client.Messages.Trade.Commands;
 using Top.Legacy.Protocol;
 using Top.Legacy.Protocol.Packets;
 
@@ -153,6 +155,10 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.WorldSayNotice, WorldSayNoticeDecoder.Decode);
             AddEncoder<SendTradeMessageCommand>(Opcode.TradeSay, SendTradeMessageEncoder.Encode);
             AddDecoder(Opcode.TradeSayNotice, TradeSayNoticeDecoder.Decode);
+            AddEncoder<RequestTradeCommand>(Opcode.CharacterTradeRequest, RequestTradeEncoder.Encode);
+            AddEncoder<AcceptTradeCommand>(Opcode.CharacterTradeAccept, AcceptTradeEncoder.Encode);
+            AddEncoder<CancelTradeCommand>(Opcode.CharacterTradeCancel, CancelTradeEncoder.Encode);
+            AddDecoder(Opcode.CharacterTrade, TradeDecoder.Decode);
             AddDecoder(Opcode.BeginItemForge, ForgeOpenDecoder.For(ForgeKind.Forge));
             AddDecoder(Opcode.BeginItemMilling, ForgeOpenDecoder.For(ForgeKind.Socket));
             AddDecoder(Opcode.BeginItemUnite, ForgeOpenDecoder.For(ForgeKind.Combine));

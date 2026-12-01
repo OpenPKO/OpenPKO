@@ -7,21 +7,27 @@ namespace Top.Client.Features.Party;
 
 public partial class InviteCard : Control
 {
+    private InviteKind _kind;
+
     private uint _inviterId;
 
     private DateTime _receivedAt;
 
     private Localizer _localizer = null!;
 
-    private int _seconds = PartyInviteQueue.InviteSeconds;
+    private int _seconds = InviteQueue.InviteSeconds;
 
-    [Signal] public delegate void AcceptedEventHandler(uint inviterId);
+    [Signal] public delegate void AcceptedEventHandler(InviteKind kind, uint inviterId);
 
-    [Signal] public delegate void DeclinedEventHandler(uint inviterId);
+    [Signal] public delegate void DeclinedEventHandler(InviteKind kind, uint inviterId);
+
+    [Export] public Label TitleLabel { get; set; } = null!;
 
     [Export] public Label SecondsLabel { get; set; } = null!;
 
     [Export] public Label NameLabel { get; set; } = null!;
+
+    [Export] public Label TextLabel { get; set; } = null!;
 
     [Export] public Control MeterFill { get; set; } = null!;
 
@@ -39,8 +45,8 @@ public partial class InviteCard : Control
 
     public override void _Ready()
     {
-        DeclineButton.Pressed += () => EmitSignal(SignalName.Declined, _inviterId);
-        AcceptButton.Pressed += () => EmitSignal(SignalName.Accepted, _inviterId);
+        DeclineButton.Pressed += () => EmitSignal(SignalName.Declined, Variant.From(_kind), _inviterId);
+        AcceptButton.Pressed += () => EmitSignal(SignalName.Accepted, Variant.From(_kind), _inviterId);
 
         VisibilityChanged += () => SetProcess(Visible);
 
@@ -54,19 +60,25 @@ public partial class InviteCard : Control
 
     public void SetInvite(PendingInvite invite)
     {
+        _kind = invite.Kind;
         _inviterId = invite.InviterId;
         _receivedAt = invite.ReceivedAt;
         NameLabel.Text = invite.Name;
+
+        var keyPrefix = invite.Kind == InviteKind.Trade ? "trade.request" : "party.invite";
+
+        _localizer.Bind(TitleLabel, Label.PropertyName.Text, $"{keyPrefix}.title");
+        _localizer.Bind(TextLabel, Label.PropertyName.Text, $"{keyPrefix}.text");
 
         UpdateTimer();
     }
 
     private void UpdateTimer()
     {
-        var remaining = PartyInviteQueue.InviteSeconds - (DateTime.UtcNow - _receivedAt).TotalSeconds;
-        var fraction = Mathf.Clamp((float)(remaining / PartyInviteQueue.InviteSeconds), 0f, 1f);
+        var remaining = InviteQueue.InviteSeconds - (DateTime.UtcNow - _receivedAt).TotalSeconds;
+        var fraction = Mathf.Clamp((float)(remaining / InviteQueue.InviteSeconds), 0f, 1f);
 
-        var seconds = Math.Clamp((int)Math.Ceiling(remaining), 0, PartyInviteQueue.InviteSeconds);
+        var seconds = Math.Clamp((int)Math.Ceiling(remaining), 0, InviteQueue.InviteSeconds);
 
         if (seconds != _seconds)
         {

@@ -15,6 +15,9 @@ using Top.Client.Messages.Chat;
 using Top.Client.Messages.Forge.Commands;
 using Top.Client.Messages.Forge.Data;
 using Top.Client.Messages.Forge.Events;
+using Top.Client.Messages.Trade.Commands;
+using Top.Client.Messages.Trade.Data;
+using Top.Client.Messages.Trade.Events;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Friends.Data;
@@ -54,6 +57,7 @@ using Top.Legacy.Protocol.Messages.Account;
 using Top.Legacy.Protocol.Messages.Boats;
 using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Friends;
+using Top.Legacy.Protocol.Messages.CharacterTrade;
 using Top.Legacy.Protocol.Messages.Forge;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
@@ -4511,6 +4515,116 @@ namespace Top.Client.LegacyBridge.Tests
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemForgeAnswer));
             Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
+        }
+
+        [TestCase(CharacterTradeType.Character, TradeKind.Character)]
+        [TestCase(CharacterTradeType.Boat, TradeKind.Ship)]
+        public void A_trade_request_notice_reports_the_kind_and_the_requester(byte type, TradeKind kind)
+        {
+            Subscribe<TradeRequestedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeRequestNotice(type, CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeRequestedEvent>(), Is.EqualTo(new TradeRequestedEvent(kind, CrabWorldId)));
+        }
+
+        [Test]
+        public void A_trade_page_notice_reports_the_start_of_a_trade_with_the_requester_and_the_acceptor()
+        {
+            Subscribe<TradeStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet =>
+                new CharacterTradePageNotice(CharacterTradeType.Character, ShipWorldId, CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeStartedEvent>(),
+                Is.EqualTo(new TradeStartedEvent(TradeKind.Character, CrabWorldId, ShipWorldId)));
+        }
+
+        [Test]
+        public void A_trade_cancel_notice_reports_the_player_who_cancels()
+        {
+            Subscribe<TradeCancelledEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeCancelNotice(CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeCancelledEvent>(), Is.EqualTo(new TradeCancelledEvent(CrabWorldId)));
+        }
+
+        [TestCase((ushort)814)]
+        [TestCase((ushort)816)]
+        [TestCase((ushort)819)]
+        public void A_trade_notice_of_the_trade_window_reports_nothing_and_is_logged(ushort subCommand)
+        {
+            Subscribe<TradeStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet =>
+            {
+                packet.WriteUShort(subCommand);
+                packet.WriteUInt(CrabWorldId);
+            }));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_trade_notice_of_an_unknown_trade_type_reports_nothing_and_is_logged()
+        {
+            Subscribe<TradeRequestedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeRequestNotice(7, CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_trade_request_is_sent_with_the_trade_type_and_the_world_id_of_the_target()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RequestTradeCommand(TradeKind.Character, CrabWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeRequest));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00" + "B00028CA")));
+        }
+
+        [Test]
+        public void A_trade_accept_is_sent_with_the_trade_type_and_the_world_id_of_the_requester()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new AcceptTradeCommand(TradeKind.Character, CrabWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeAccept));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00" + "B00028CA")));
+        }
+
+        [Test]
+        public void A_trade_cancel_is_sent_with_the_trade_type_and_the_world_id_of_the_other_player()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CancelTradeCommand(TradeKind.Ship, CrabWorldId));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeCancel));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("01" + "B00028CA")));
         }
 
         private static TeamFightMember[] BuildFightMembers(string prefix, int count)

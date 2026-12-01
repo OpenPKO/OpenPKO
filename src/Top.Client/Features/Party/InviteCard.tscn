@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/Party/InviteCard.cs" id="1_card"]
 
-[node name="InviteCard" type="Control" node_paths=PackedStringArray("SecondsLabel", "NameLabel", "MeterFill", "DeclineButton", "AcceptButton")]
+[node name="InviteCard" type="Control" node_paths=PackedStringArray("SecondsLabel", "TitleLabel", "NameLabel", "TextLabel", "MeterFill", "DeclineButton", "AcceptButton")]
 custom_minimum_size = Vector2(300, 130)
 layout_mode = 3
 anchors_preset = 0
@@ -11,7 +11,9 @@ offset_bottom = 130.0
 mouse_filter = 2
 script = ExtResource("1_card")
 SecondsLabel = NodePath("Background/Content/Strip/Row/Seconds")
+TitleLabel = NodePath("Background/Content/Strip/Row/Label")
 NameLabel = NodePath("Background/Content/Body/Row/Name")
+TextLabel = NodePath("Background/Content/Body/Row/Text")
 MeterFill = NodePath("Background/Content/Meter/Fill")
 DeclineButton = NodePath("Background/Content/Buttons/Row/Decline")
 AcceptButton = NodePath("Background/Content/Buttons/Row/Accept")
@@ -64,7 +66,6 @@ vertical_alignment = 1
 theme_type_variation = &"HudInvitePartyLabel"
 text = "Party invite"
 uppercase = true
-metadata/text_key = "party.invite.title"
 
 [node name="Seconds" type="Label" parent="Background/Content/Strip/Row"]
 layout_mode = 2
@@ -98,7 +99,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudInviteText"
 text = "invites you to a party"
-metadata/text_key = "party.invite.text"
 
 [node name="Buttons" type="MarginContainer" parent="Background/Content"]
 layout_mode = 2

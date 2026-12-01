@@ -29,6 +29,7 @@ using Top.Client.Features.BlackMarket;
 using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Blocking;
 using Top.Client.Features.Party;
+using Top.Client.Features.Trade;
 using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
@@ -68,6 +69,7 @@ using Top.Client.Messages.Quests.Commands;
 using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
+using Top.Client.Messages.Trade.Events;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
@@ -137,7 +139,7 @@ public partial class WorldScene : Node
 
     private readonly InputGate _inputGate = new InputGate();
 
-    private readonly PartyInviteQueue _partyInviteQueue = new();
+    private readonly InviteQueue _inviteQueue = new();
 
     private readonly NpcDialog _npcDialog = new();
 
@@ -150,6 +152,10 @@ public partial class WorldScene : Node
     private readonly BlackMarketSession _blackMarket = new();
 
     private readonly BlacksmithSession _blacksmith = new();
+
+    private TradeSession _tradeSession = null!;
+
+    private readonly TradeRequest _tradeRequest = new();
 
     private readonly QuestLog _questLog = new();
 
@@ -349,6 +355,7 @@ public partial class WorldScene : Node
         _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
             settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
         _party = new PartyManager(payload.EnteredMap.Character.WorldId);
+        _tradeSession = new TradeSession(_inviteQueue);
         _gmList = new GmList();
         _blockList = new BlockList(Path.Combine(serverFolderPath, BlockList.FileName));
         _chat = new ChatLog(payload.EnteredMap.Character.Name, _blockList);
@@ -431,6 +438,9 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<ForgeCostAskedEvent>(ReceiveForgeCost));
         _subscriptions.Add(_connection.Subscribe<ForgeRejectedEvent>(ReceiveForgeRejection));
         _subscriptions.Add(_connection.Subscribe<ForgeFinishedEvent>(ReceiveForgeResult));
+        _subscriptions.Add(_connection.Subscribe<TradeRequestedEvent>(ReceiveTradeRequest));
+        _subscriptions.Add(_connection.Subscribe<TradeStartedEvent>(OpenTrade));
+        _subscriptions.Add(_connection.Subscribe<TradeCancelledEvent>(CloseTrade));
         _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => CloseBlacksmithWithoutCancel()));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<SystemMessageReceivedEvent>(ReceiveSystemMessage));
@@ -539,6 +549,7 @@ public partial class WorldScene : Node
         Hud.FightRequested += AskToFight;
         Hud.FightInviteAnswered += isAccepted => _connection.Send(new FightAnswerCommand(isAccepted));
         Hud.PartyInviteRequested += InviteToParty;
+        Hud.TradeRequested += RequestTrade;
         Hud.PartyLeaveRequested += () => _connection.Send(new LeavePartyCommand());
         Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
         Hud.OwnMenuRequested += OpenOwnMenu;
@@ -703,12 +714,15 @@ public partial class WorldScene : Node
             CloseSeaTradeByDistance();
             CloseBlackMarketByDistance();
             CloseBlacksmithByDistance();
+            RemoveExpiredTradeRequests();
             AdvanceForging(TimeSpan.FromSeconds(delta));
             CloseNpcDialogByTimeout(TimeSpan.FromSeconds(delta));
             RunNpcDialogRequestStep(_npcDialogRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 mainCharacter.Motion.IsMoving, FindNpcPosition));
             RunSceneEventRequestStep(_sceneEventRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving, FindSceneEvent));
+            RunTradeRequestStep(_tradeRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
+                _predictedMotion.IsMoving, FindPlayerPosition));
             RunMainCharacterPoseStep(_mainCharacterPose.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving));
 
@@ -810,6 +824,8 @@ public partial class WorldScene : Node
             }
             else
             {
+                _tradeSession.Leave();
+                RefreshInvites();
                 ShowTip();
 
                 await LoadMap(entered, _cancellationTokenSource.Token);
@@ -2515,7 +2531,7 @@ public partial class WorldScene : Node
 
     private void HandleInvited(PartyInvitedEvent invited)
     {
-        _partyInviteQueue.AddInvite(invited.InviterId, invited.InviterName, DateTime.UtcNow);
+        _inviteQueue.AddInvite(InviteKind.Party, invited.InviterId, invited.InviterName, DateTime.UtcNow);
         RefreshInvites();
     }
 
@@ -2536,48 +2552,161 @@ public partial class WorldScene : Node
             _systemFeed.Write(new LocalizedText(key));
         }
 
-        _partyInviteQueue.RemoveInvite(ended.InviterId);
+        _inviteQueue.RemoveInvite(InviteKind.Party, ended.InviterId);
         RefreshInvites();
+    }
+
+    private void RemoveExpiredTradeRequests()
+    {
+        if (_tradeSession.RemoveExpiredRequests(DateTime.UtcNow))
+        {
+            RefreshInvites();
+        }
     }
 
     private void RefreshInvites()
     {
-        Hud.ShowInvites(_partyInviteQueue.Invites);
+        Hud.ShowInvites(_inviteQueue.Invites);
     }
 
-    private void AcceptInvite(uint inviterId)
+    private void AcceptInvite(InviteKind kind, uint inviterId)
     {
-        _connection.Send(new AcceptInviteCommand(inviterId));
-        _partyInviteQueue.RemoveInvite(inviterId);
+        if (kind == InviteKind.Trade)
+        {
+            _connection.Send(_tradeSession.Accept(inviterId));
+        }
+        else
+        {
+            _connection.Send(new AcceptInviteCommand(inviterId));
+            _inviteQueue.RemoveInvite(InviteKind.Party, inviterId);
+        }
+
         RefreshInvites();
     }
 
-    private void DeclineInvite(uint inviterId)
+    private void DeclineInvite(InviteKind kind, uint inviterId)
     {
-        _connection.Send(new DeclineInviteCommand(inviterId));
-        _partyInviteQueue.RemoveInvite(inviterId);
+        if (kind == InviteKind.Trade)
+        {
+            _tradeSession.Decline(inviterId);
+        }
+        else
+        {
+            _connection.Send(new DeclineInviteCommand(inviterId));
+            _inviteQueue.RemoveInvite(InviteKind.Party, inviterId);
+        }
+
         RefreshInvites();
+    }
+
+    private void ReceiveTradeRequest(TradeRequestedEvent requested)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (_characterRegistry.Find(requested.RequesterId) is not { } requester)
+        {
+            Log.Info($"trade request from {requested.RequesterId} dropped, the requester is not in sight");
+
+            return;
+        }
+
+        if (_tradeSession.Request(requested, requester.State.Name, DateTime.UtcNow))
+        {
+            RefreshInvites();
+        }
+        else
+        {
+            Log.Info($"trade request of kind {requested.Kind} from {requested.RequesterId} dropped");
+        }
+    }
+
+    private void RequestTrade(uint targetId)
+    {
+        if (!IsStandingInWorld() || _tradeSession.IsOpen || _characterRegistry.Find(targetId) is not { } target)
+        {
+            return;
+        }
+
+        switch (CheckTradeRequest(target))
+        {
+            case TradeRequestBlock.None:
+                StandUp();
+                StopNavigator();
+                _npcDialogRequest.Cancel();
+                _sceneEventRequest.Cancel();
+                GroundItemCollector.Cancel();
+                RunTradeRequestStep(_tradeRequest.Start(targetId,
+                    ToContractPoint(_predictedMotion.Character.Motion.MapPosition),
+                    ToContractPoint(target.Motion.MapPosition)));
+                break;
+            case TradeRequestBlock.NotOnLand:
+                _systemFeed.Write(new LocalizedText("trade.request.not-on-land"));
+                break;
+            case TradeRequestBlock.LowLevel:
+                _systemFeed.Write(new LocalizedText("trade.request.low-level"));
+                break;
+        }
+    }
+
+    private void OpenTrade(TradeStartedEvent started)
+    {
+        Log.Info($"trade of kind {started.Kind} started, requester {started.RequesterId}, "
+                 + $"acceptor {started.AcceptorId}");
+
+        _tradeSession.Open(started);
+        RefreshInvites();
+        Hud.ClosePlayerMenu();
+    }
+
+    private void CancelTrade()
+    {
+        if (_tradeSession.Cancel(_player!.State.WorldId) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void CloseTrade(TradeCancelledEvent cancelled)
+    {
+        if (!IsStandingInWorld())
+        {
+            _tradeSession.Leave();
+
+            return;
+        }
+
+        _systemFeed.Write(_tradeSession.Close(cancelled, _player!.State.WorldId));
+    }
+
+    private TradeRequestBlock CheckTradeRequest(Character target)
+    {
+        return TradeRequestRule.Check(_ship != null, target.IsShip, _player!.State.Level, Map.Entry.Name);
     }
 
     private void OpenPlayerMenu(Character target, Vector2 position)
     {
-        if (IsStandingInWorld())
+        if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
-            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, position);
+            var canTrade = CheckTradeRequest(target) == TradeRequestBlock.None;
+
+            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, canTrade, position);
         }
     }
 
     private void OpenOwnMenu(Vector2 position)
     {
-        if (IsStandingInWorld())
+        if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
-            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, position);
+            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, false, position);
         }
     }
 
     private void OpenPartyMemberMenu(uint characterId, Vector2 position)
     {
-        if (IsStandingInWorld()
+        if (IsStandingInWorld() && !_tradeSession.IsOpen
             && _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is { } member)
         {
             Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, _canParty, position);
@@ -2586,7 +2715,7 @@ public partial class WorldScene : Node
 
     private void OpenNameMenu(string playerName, Vector2 position)
     {
-        if (IsStandingInWorld())
+        if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
             Hud.OpenNameMenu(playerName, _party, _canParty, position);
         }
@@ -2761,6 +2890,7 @@ public partial class WorldScene : Node
             StandUp();
             StopNavigator();
             _sceneEventRequest.Cancel();
+            _tradeRequest.Cancel();
             GroundItemCollector.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
                 ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
@@ -2777,6 +2907,7 @@ public partial class WorldScene : Node
         StandUp();
         StopNavigator();
         _npcDialogRequest.Cancel();
+        _tradeRequest.Cancel();
         GroundItemCollector.Cancel();
 
         var mainCharacter = _predictedMotion.Character;
@@ -2841,6 +2972,7 @@ public partial class WorldScene : Node
         StopNavigator();
         _npcDialogRequest.Cancel();
         _sceneEventRequest.Cancel();
+        _tradeRequest.Cancel();
         GroundItemCollector.Cancel();
     }
 
@@ -3714,6 +3846,29 @@ public partial class WorldScene : Node
         return _characterRegistry.Find(npcId) is { } npc ? ToContractPoint(npc.Motion.MapPosition) : null;
     }
 
+    private System.Numerics.Vector2? FindPlayerPosition(uint playerId)
+    {
+        return _characterRegistry.Find(playerId) is { } player ? ToContractPoint(player.Motion.MapPosition) : null;
+    }
+
+    private void RunTradeRequestStep(TradeRequestStep step)
+    {
+        if (!IsStandingInWorld() || _tradeSession.IsOpen)
+        {
+            return;
+        }
+
+        if (step.Request is { } request)
+        {
+            _connection.Send(request);
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion.MoveTo(ToMapPoint(walkTarget));
+        }
+    }
+
     private SceneEventSpot? FindSceneEvent(uint worldId)
     {
         return _sceneEventRegistry.TryGetById(worldId, out var spot) ? spot : null;
@@ -3769,6 +3924,10 @@ public partial class WorldScene : Node
         else if (Hud.IsFightInviteOpen)
         {
             Hud.DeclineFightInvite();
+        }
+        else if (_tradeSession.CanCancel)
+        {
+            CancelTrade();
         }
         else if (Hud.IsRepairing)
         {

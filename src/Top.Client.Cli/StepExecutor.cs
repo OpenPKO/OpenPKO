@@ -14,6 +14,8 @@ using Top.Client.Cli.Features.Play;
 using Top.Client.Cli.Features.Play.Steps;
 using Top.Client.Cli.Features.Hotbars.Steps;
 using Top.Client.Cli.Features.Skills.Steps;
+using Top.Client.Cli.Features.Trade;
+using Top.Client.Cli.Features.Trade.Steps;
 using Top.Client.Cli.Features.Waits;
 using Top.Client.Cli.Features.Waits.Steps;
 using Top.Client.Messages;
@@ -36,6 +38,7 @@ public class StepExecutor : IDisposable
         _session.AddState(new GroundItemState(_session, contentFolder));
         _session.AddState(new InviteState(_session));
         _session.AddState(new PartyState(_session));
+        _session.AddState(new TradeState(_session));
         _session.AddState(new ChatState(sayInterval));
     }
 
@@ -133,6 +136,8 @@ public class StepExecutor : IDisposable
         registry.Add<PickUpStep>();
         registry.Add<PickUpAllStep>();
         registry.Add<FightStep>();
+        registry.Add<TradeStep>();
+        registry.Add<CancelTradeStep>();
         registry.Add<UpgradeSkillStep>();
         registry.Add<SpendStatPointStep>();
         registry.Add<WaitStateStep>();

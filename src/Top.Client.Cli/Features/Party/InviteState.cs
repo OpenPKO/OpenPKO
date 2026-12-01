@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Top.Client.Cli.Core;
+using Top.Client.Cli.Features.Waits;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Events;
@@ -8,6 +9,8 @@ using Top.Client.Messages.Party.Commands;
 using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Trade.Commands;
+using Top.Client.Messages.Trade.Events;
 
 namespace Top.Client.Cli.Features.Party;
 
@@ -29,6 +32,9 @@ public class InviteState
         _session.Subscribe<FightInvitedEvent>(invited => _invite = new OpenInvite(invited,
             $"the fight invite of {invited.InviterSide.FirstOrDefault()?.Name}", new FightAnswerCommand(true),
             new FightAnswerCommand(false)));
+        _session.Subscribe<TradeRequestedEvent>(requested => _invite = new OpenInvite(requested,
+            $"the trade request of {FindName(requested.RequesterId)}",
+            new AcceptTradeCommand(requested.Kind, requested.RequesterId), Decline: null));
         _session.Subscribe<PartyInviteEndedEvent>(ended =>
         {
             if (_invite?.Invited is PartyInvitedEvent invite && ended.InviterId == invite.InviterId)
@@ -43,12 +49,20 @@ public class InviteState
         var invite = _invite ?? throw new StepFailedException("no invite is open");
 
         _session.Events.RemoveThrough(invite.Invited,
-            serverEvent => serverEvent is PartyInvitedEvent or FightInvitedEvent);
+            serverEvent => serverEvent is PartyInvitedEvent or FightInvitedEvent or TradeRequestedEvent);
         _invite = null;
-        _session.Send(isAccepted ? invite.Accept : invite.Decline);
+        if ((isAccepted ? invite.Accept : invite.Decline) is { } answer)
+        {
+            _session.Send(answer);
+        }
 
         return invite.Text;
     }
 
-    private record OpenInvite(IServerEvent Invited, string Text, IServerCommand Accept, IServerCommand Decline);
+    private string FindName(uint worldId)
+    {
+        return _session.GetState<SightState>().FindName(worldId) ?? worldId.ToString();
+    }
+
+    private record OpenInvite(IServerEvent Invited, string Text, IServerCommand Accept, IServerCommand? Decline);
 }

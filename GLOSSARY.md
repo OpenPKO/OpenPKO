@@ -637,3 +637,20 @@ The part of the hotbar with two pages of 12 slots. Only one page shows. The F-ke
 **Second bar**:
 The part of the hotbar with 12 slots that always show. The number row uses it.
 _Avoid_: top bar (only the legacy name)
+
+## Trade
+
+**Trade**:
+An exchange of items and gold between two players near each other, on land. The legacy client and the legacy protocol
+call it the character trade (`CHARTRADE`), and the cargo trade between two ships is its other type. Only the legacy
+protocol layer keeps the legacy name.
+_Avoid_: character trade, player trade (outside the legacy protocol layer), exchange
+
+**Trade request**:
+The question of one player to another to start a trade. The target sees it as a trade card in the same queue as the
+party invites, and accepts or declines it. The client keeps it in that queue as an invite of the kind Trade. The server
+keeps no request.
+
+**Trade session**:
+The open trade of the client, from the trade page (815) to the trade cancel (813): the trade kind, the requester and
+the acceptor. While it is open, the player menu does not open and Esc cancels the trade.

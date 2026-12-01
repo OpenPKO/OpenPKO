@@ -6,7 +6,7 @@ public class AcceptStep : IParsableStep<AcceptStep>
 {
     public static string Usage => "accept";
 
-    public static string Description => "accept the newest open invite: a party invite or a fight invite";
+    public static string Description => "accept the newest open invite: a party invite, a fight invite or a trade request";
 
     public static AcceptStep Parse(StepArguments arguments)
     {

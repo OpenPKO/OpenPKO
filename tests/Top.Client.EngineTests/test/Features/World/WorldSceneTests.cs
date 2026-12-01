@@ -54,6 +54,9 @@ using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
+using Top.Client.Messages.Trade.Commands;
+using Top.Client.Messages.Trade.Data;
+using Top.Client.Messages.Trade.Events;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
@@ -110,6 +113,8 @@ public class WorldSceneTests
     private const uint MissingCharacterId = 22;
 
     private const string StrangerName = "Drifter";
+
+    private const int TradeLevel = 6;
 
     private const uint UnseenSenderId = 9999;
 
@@ -3436,6 +3441,212 @@ public class WorldSceneTests
         RightClickMouse(world, PointAt(world, stranger));
 
         AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+    }
+
+    [TestCase]
+    public async Task The_player_menu_shows_trade_from_level_six_and_trade_sends_a_character_trade_request()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+
+        menu.Close();
+        SetPlayerLevel(TradeLevel);
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Trade", "Duel", "Block");
+
+        await ClickControl(world, menu.TradeButton);
+
+        AssertThat(_connection.Sent.OfType<RequestTradeCommand>())
+            .ContainsExactly(new RequestTradeCommand(TradeKind.Character, StrangerId));
+        AssertThat(menu.Visible).IsFalse();
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, AttackerId));
+        RightClickMouse(world, PointAt(world, world.Player!));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party");
+    }
+
+    [TestCase]
+    public async Task Trade_with_a_player_further_than_8_meters_walks_to_it_and_then_sends_the_trade_request()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(12f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        SetPlayerLevel(TradeLevel);
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.TradeButton);
+
+        AssertThat(_connection.Sent.OfType<RequestTradeCommand>()).IsEmpty();
+        AssertThat(world.Player!.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => _connection.Sent.OfType<RequestTradeCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<RequestTradeCommand>())
+            .ContainsExactly(new RequestTradeCommand(TradeKind.Character, StrangerId));
+        AssertThat(world.Player.Motion.MapPosition.DistanceTo(stranger.Motion.MapPosition)).IsLessEqual(8f);
+    }
+
+    [TestCase]
+    public async Task Trade_shows_on_a_map_that_forbids_a_party()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            canParty: false));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        SetPlayerLevel(TradeLevel);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Trade", "Block");
+    }
+
+    [TestCase]
+    public async Task A_trade_request_shows_a_trade_card_decline_sends_nothing_and_accept_sends_the_accept()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        _connection.Publish(new TradeRequestedEvent(TradeKind.Character, StrangerId));
+        await WaitForFrames(2);
+
+        var card = VisibleInviteCards(world).Single();
+
+        AssertThat(card.TitleLabel.Text).IsEqual("Trade request");
+        AssertThat(card.NameLabel.Text).IsEqual(StrangerName);
+        AssertThat(card.TextLabel.Text).IsEqual("asks you to trade");
+
+        await ClickControl(world, card.DeclineButton);
+
+        AssertThat(VisibleInviteCards(world)).IsEmpty();
+        AssertThat(_connection.Sent.OfType<AcceptTradeCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<DeclineInviteCommand>()).IsEmpty();
+
+        _connection.Publish(new TradeRequestedEvent(TradeKind.Character, StrangerId));
+        await WaitForFrames(2);
+        await ClickControl(world, VisibleInviteCards(world).Single().AcceptButton);
+
+        AssertThat(_connection.Sent.OfType<AcceptTradeCommand>())
+            .ContainsExactly(new AcceptTradeCommand(TradeKind.Character, StrangerId));
+        AssertThat(VisibleInviteCards(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_trade_request_from_a_player_out_of_sight_shows_no_card()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new TradeRequestedEvent(TradeKind.Character, StrangerId));
+        await WaitForFrames(2);
+
+        AssertThat(VisibleInviteCards(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_trade_start_removes_the_trade_cards_blocks_the_player_menu_and_escape_sends_one_cancel()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        SetPlayerLevel(TradeLevel);
+        _connection.Publish(new TradeRequestedEvent(TradeKind.Character, StrangerId));
+        _connection.Publish(new PartyInvitedEvent(StrangerId, StrangerName));
+        await WaitForFrames(2);
+
+        AssertThat(VisibleInviteCards(world).Count()).IsEqual(2);
+
+        _connection.Publish(new TradeStartedEvent(TradeKind.Character, StartPlayerId, StrangerId));
+        await WaitForFrames(2);
+
+        AssertThat(VisibleInviteCards(world).Select(card => card.TitleLabel.Text)).ContainsExactly("Party invite");
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).IsFalse();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(_connection.Sent.OfType<CancelTradeCommand>())
+            .ContainsExactly(new CancelTradeCommand(TradeKind.Character, StrangerId));
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(_connection.Sent.OfType<CancelTradeCommand>().Count()).IsEqual(1);
+        AssertThat(world.GameMenu.IsOpen).IsTrue();
+
+        PressKey(world, Key.Escape);
+
+        _connection.Publish(new TradeCancelledEvent(StartPlayerId));
+        await WaitForFrames(2);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("You have cancelled the trade");
+
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_cancel_of_the_other_player_closes_the_trade_with_the_target_notice()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new TradeStartedEvent(TradeKind.Character, StrangerId, StartPlayerId));
+        await WaitForFrames(2);
+        _connection.Publish(new TradeCancelledEvent(StrangerId));
+        await WaitForFrames(2);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("Target has cancelled trade");
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(_connection.Sent.OfType<CancelTradeCommand>()).IsEmpty();
+        AssertThat(world.GameMenu.IsOpen).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_map_change_to_another_map_ends_the_trade_with_no_cancel_and_removes_the_trade_cards()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        _connection.Publish(new TradeStartedEvent(TradeKind.Character, StartPlayerId, StrangerId));
+        await WaitForFrames(2);
+        _connection.Publish(new TradeRequestedEvent(TradeKind.Character, StrangerId));
+        await WaitForFrames(2);
+
+        AssertThat(VisibleInviteCards(world).Count()).IsEqual(1);
+
+        await SwitchMap(world, EnterOnShip(OtherMapName, OtherMapPlayerId, OtherMapShipId, OtherMapPosition));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(VisibleInviteCards(world)).IsEmpty();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(_connection.Sent.OfType<CancelTradeCommand>()).IsEmpty();
+        AssertThat(world.GameMenu.IsOpen).IsTrue();
+    }
+
+    private void SetPlayerLevel(int level)
+    {
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = level }));
+    }
+
+    private static IEnumerable<InviteCard> VisibleInviteCards(WorldScene world)
+    {
+        return world.Hud.InviteCards.GetChildren().OfType<InviteCard>().Where(card => card.Visible);
     }
 
     private static void RightClickChatName(WorldScene world, string playerName)

@@ -107,6 +107,11 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort ItemRepairAskNotice = ToClient + 44;
         public const ushort BeginItemRepair = ToClient + 46;
 
+        public const ushort CharacterTradeRequest = RoleToGame + 12;
+        public const ushort CharacterTradeAccept = RoleToGame + 13;
+        public const ushort CharacterTradeCancel = RoleToGame + 15;
+        public const ushort CharacterTrade = RoleToClient + 11;
+
         public const ushort ItemForgeAsk = ToGame + 25;
         public const ushort ItemForgeAnswer = ToGame + 26;
         public const ushort ItemForgeAskNotice = ToClient + 48;

@@ -7,6 +7,9 @@ using Top.Client.Messages.Party.Events;
 using Top.Client.Messages.Play.Commands;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Messages.Trade.Commands;
+using Top.Client.Messages.Trade.Data;
+using Top.Client.Messages.Trade.Events;
 
 namespace Top.Client.Cli.Tests.Features.Party.Steps;
 
@@ -91,5 +94,41 @@ public class AcceptStepTests : ScenarioTest
         Assert.That(exitCode, Is.EqualTo(ExitCode.StepFailed));
         Assert.That(Output.ToString(),
             Does.Contain("line 3: wait-event PartyInvitedEvent 0.1: failed, no PartyInvitedEvent in 0.1 s"));
+    }
+
+    [Test]
+    public void Accept_answers_the_open_trade_request_with_the_id_of_the_requester()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+        [
+            CreateEnteredMap("Observer", Vector2.Zero), Appear(52, "Anne"),
+            new TradeRequestedEvent(TradeKind.Character, 52),
+        ]);
+
+        var exitCode = Run("play Observer", "accept");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        Assert.That(Connection.Sent.OfType<AcceptTradeCommand>().Single(),
+            Is.EqualTo(new AcceptTradeCommand(TradeKind.Character, 52)));
+        Assert.That(Output.ToString(), Does.Contain("line 2: accept: done, accepted the trade request of Anne"));
+    }
+
+    [Test]
+    public void Accept_answers_a_trade_request_that_came_after_a_party_invite()
+    {
+        ReplyToLogIn("Observer");
+        Connection.ReplyTo<BeginPlayCommand>(_ =>
+        [
+            CreateEnteredMap("Observer", Vector2.Zero), new PartyInvitedEvent(7, "T1"),
+            new TradeRequestedEvent(TradeKind.Character, 52),
+        ]);
+
+        var exitCode = Run("play Observer", "accept");
+
+        Assert.That(exitCode, Is.EqualTo(ExitCode.Success), Output.ToString());
+        Assert.That(Connection.Sent.OfType<AcceptTradeCommand>().Single().RequesterId, Is.EqualTo(52));
+        Assert.That(Connection.Sent.OfType<AcceptInviteCommand>(), Is.Empty);
+        Assert.That(Output.ToString(), Does.Contain("line 2: accept: done, accepted the trade request of 52"));
     }
 }
