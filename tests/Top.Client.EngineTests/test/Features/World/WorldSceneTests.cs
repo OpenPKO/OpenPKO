@@ -368,6 +368,8 @@ public class WorldSceneTests
 
     private static readonly System.Numerics.Vector2 SameMapPosition = new System.Numerics.Vector2(2350f, 2950f);
 
+    private static readonly string[] ZoneNotices = ["Entered Battle Zone", "Entered Safe Zone"];
+
     private static readonly System.Numerics.Vector2 OtherMapPosition = new System.Numerics.Vector2(60f, 2900f);
 
     private static readonly System.Numerics.Vector2 PlayerKillingMapPosition = new System.Numerics.Vector2(44f, 21f);
@@ -1622,7 +1624,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_party_frame_shows_the_harmful_states_of_a_member_in_sight()
+    public async Task A_party_frame_shows_the_states_of_a_member_in_sight_with_the_harmful_states_first()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
@@ -1643,10 +1645,10 @@ public class WorldSceneTests
             ],
         });
 
-        await WaitUntil(() => AreIconsShown(frame.StateIcons, 1));
+        await WaitUntil(() => AreIconsShown(frame.StateIcons, 2));
 
-        AssertThat(ListIconStateIds(frame.StateIcons)).ContainsExactly(CrippleStateId);
-        AssertThat(frame.StateIcons.Icons[0].Size).IsEqual(new Vector2(20f, 20f));
+        AssertThat(ListIconStateIds(frame.StateIcons)).ContainsExactly(CrippleStateId, TempestBoostStateId);
+        AssertThat(frame.StateIcons.Icons[0].Size).IsEqual(new Vector2(26f, 26f));
         AssertThat(frame.StateIcons.Icons[0].TimeLabel).IsNull();
 
         _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
@@ -3582,14 +3584,14 @@ public class WorldSceneTests
         PressKey(world, Key.Escape);
 
         AssertThat(_connection.Sent.OfType<CancelTradeCommand>().Count()).IsEqual(1);
-        AssertThat(world.GameMenu.IsOpen).IsTrue();
-
-        PressKey(world, Key.Escape);
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+        AssertThat(world.Hud.TradeWindow.Visible).IsTrue();
 
         _connection.Publish(new TradeCancelledEvent(StartPlayerId));
         await WaitForFrames(2);
 
         AssertThat(LastSystemMessageText(world)).IsEqual("You have cancelled the trade");
+        AssertThat(world.Hud.TradeWindow.Visible).IsFalse();
 
         RightClickMouse(world, PointAt(world, stranger));
 
@@ -4169,7 +4171,7 @@ public class WorldSceneTests
         var bottomGap = world.Hud.Size.Y - hotbarView.GetRect().End.Y;
 
         AssertThat(hotbarView.Size).IsEqual(new Vector2(572, 92));
-        AssertThat(bottomGap).IsEqual(22f);
+        AssertThat(bottomGap).IsEqual(16f);
         AssertThat(hotbarView.GetRect().GetCenter().X).IsEqual(world.Hud.Size.X / 2f);
         AssertThat(hotbarView.GetRect().Position.Y).IsGreaterEqual(world.Hud.ShipFrame.GetRect().End.Y);
         AssertThat(hotbarView.MainSlots[11].Size).IsEqual(new Vector2(44, 44));
@@ -4369,7 +4371,7 @@ public class WorldSceneTests
             .ContainsExactly("&make 481,1");
         AssertThat(input.Text).IsEmpty();
         AssertThat(input.HasFocus()).IsTrue();
-        AssertThat(world.Hud.ChatPanel.Messages.GetChildCount()).IsEqual(0);
+        AssertThat(ChatMessageTexts(world)).IsEmpty();
 
         PressKey(world, Key.Enter);
 
@@ -4553,6 +4555,14 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task A_map_entry_outside_the_safe_area_writes_the_battle_zone_notice()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(AllSystemMessageTexts(world)).ContainsExactly("Entered Battle Zone");
+    }
+
+    [TestCase]
     public async Task System_messages_add_system_lines_that_stay_and_show_no_screen_text()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -4599,8 +4609,8 @@ public class WorldSceneTests
         _connection.Publish(new PartyMessageReceivedEvent(UnseenSenderId, "lost"));
         _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
 
-        AssertThat(ChatMessageTexts(world)).ContainsExactly("[Party] Drifter: meet at the gate",
-            "[Party] Sailor: on my way", "[World] Barracuda: LF party");
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[System] Party is created with [Sailor] as the leader",
+            "[Party] Drifter: meet at the gate", "[Party] Sailor: on my way", "[World] Barracuda: LF party");
         AssertThat(ChatTabTexts(world)).ContainsExactly("All", "Party", "System");
         AssertThat(SpeechBubbles(world)).IsEmpty();
     }
@@ -4624,7 +4634,8 @@ public class WorldSceneTests
 
         AssertThat(ChatTabTexts(world)).ContainsExactly("All", "System");
         AssertThat(ChatTabButton(world, "All").ButtonPressed).IsTrue();
-        AssertThat(ChatMessageTexts(world)).ContainsExactly("[System] Obtained Apple x 1");
+        AssertThat(ChatMessageTexts(world)).ContainsExactly("[System] Party is created with [Sailor] as the leader",
+            "[System] Obtained Apple x 1", "[System] Party has been disbanded.");
         AssertThat(world.Hud.ChatPanel.SendChannelButton.Text).IsEqual("Local");
     }
 
@@ -4793,7 +4804,8 @@ public class WorldSceneTests
 
     private static IEnumerable<string> ChatTabTexts(WorldScene world)
     {
-        return world.Hud.ChatPanel.Tabs.GetChildren().OfType<Button>().Select(button => button.Text);
+        return world.Hud.ChatPanel.Tabs.GetChildren().OfType<Button>().Where(button => button.Visible)
+            .Select(button => button.Text);
     }
 
     private static Button ChatTabButton(WorldScene world, string text)
@@ -4803,10 +4815,18 @@ public class WorldSceneTests
 
     private static IEnumerable<string> ChatMessageTexts(WorldScene world)
     {
-        return world.Hud.ChatPanel.Messages.GetChildren().OfType<RichTextLabel>().Select(label => label.GetParsedText());
+        return world.Hud.ChatPanel.Messages.GetChildren().OfType<RichTextLabel>()
+            .Where(label => label is not ChatMessageLabel { Message: SystemChatMessage message }
+                            || !ZoneNotices.Contains(message.Text))
+            .Select(label => label.GetParsedText());
     }
 
     private static List<string> SystemMessageTexts(WorldScene world)
+    {
+        return [.. AllSystemMessageTexts(world).Where(text => !ZoneNotices.Contains(text))];
+    }
+
+    private static List<string> AllSystemMessageTexts(WorldScene world)
     {
         return
         [

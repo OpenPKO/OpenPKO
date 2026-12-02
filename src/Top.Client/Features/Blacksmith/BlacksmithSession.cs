@@ -10,17 +10,42 @@ using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Blacksmith;
 
-public class BlacksmithSession(BlacksmithRules rules)
+public class BlacksmithSession
 {
+    public const int SocketLimit = 3;
+
+    public const int EffectivenessLimit = 10;
+
+    public const int FirstSocketPliersId = 1020;
+
+    public const int SecondSocketPliersId = 6870;
+
+    public const int ThirdSocketPliersId = 6871;
+
+    public const int AttributeGemTypeId = 49;
+
+    public const int RefiningGemTypeId = 50;
+
+    private const int StabilizerTypeId = 51;
+
+    private const int CatalystTypeId = 52;
+
+    private const int CompositionScrollTypeId = 47;
+
+    private const int StrengtheningScrollTypeId = 62;
+
+    private const int StrengtheningCrystalTypeId = 63;
+
+    private const int UpgradeStoneTypeId = 41;
+
     public static readonly TimeSpan ForgeDuration = TimeSpan.FromSeconds(10);
 
+    private static readonly HashSet<int> EquipmentTypeIds =
+        [1, 2, 3, 4, 7, 9, 11, 20, 22, 23, 24, 25, 26, 27, 81, 82, 83, 88];
+
+    private static readonly int[] PliersIds = [FirstSocketPliersId, SecondSocketPliersId, ThirdSocketPliersId];
+
     private BlacksmithSlotItem?[] _items = [];
-
-    public BlacksmithSession() : this(BlacksmithRules.Default)
-    {
-    }
-
-    public BlacksmithRules Rules { get; } = rules;
 
     public bool IsOpen { get; private set; }
 
@@ -47,7 +72,7 @@ public class BlacksmithSession(BlacksmithRules rules)
 
     public int? PliersSocketNumber => IsOpen && FindSlotIndex(BlacksmithSlotKind.Pliers) is { } index
                                        && _items[index] is { } pliers
-        ? BlacksmithRules.FindPliersSocket(pliers.ItemId)
+        ? FindPliersSocket(pliers.ItemId)
         : null;
 
     public void Open(ForgeKind kind, uint npcId)
@@ -62,7 +87,7 @@ public class BlacksmithSession(BlacksmithRules rules)
     public bool Accepts(int slotIndex, ItemEntry item)
     {
         return IsChoosingItems && slotIndex >= 0 && slotIndex < _items.Length
-               && Rules.Accepts(ForgeKindDefinition.Of(Kind).SlotKinds[slotIndex], item);
+               && Fits(ForgeKindDefinition.Of(Kind).SlotKinds[slotIndex], item);
     }
 
     public bool CanSubmit(CharacterInventory inventory)
@@ -300,6 +325,32 @@ public class BlacksmithSession(BlacksmithRules rules)
         Stage = BlacksmithStage.WaitingForCost;
 
         return new SubmitForgeItemsCommand(Kind, _items.Select(item => item!.BagSlot).ToArray());
+    }
+
+    private static int? FindPliersSocket(int itemId)
+    {
+        var index = Array.IndexOf(PliersIds, itemId);
+
+        return index >= 0 ? index + 1 : null;
+    }
+
+    private static bool Fits(BlacksmithSlotKind slot, ItemEntry item)
+    {
+        return slot switch
+        {
+            BlacksmithSlotKind.Equipment => EquipmentTypeIds.Contains(item.TypeId),
+            BlacksmithSlotKind.AttributeGem => item.TypeId == AttributeGemTypeId,
+            BlacksmithSlotKind.RefiningGem => item.TypeId == RefiningGemTypeId,
+            BlacksmithSlotKind.Stabilizer => item.TypeId == StabilizerTypeId,
+            BlacksmithSlotKind.Catalyst => item.TypeId == CatalystTypeId,
+            BlacksmithSlotKind.CompositionScroll => item.TypeId == CompositionScrollTypeId,
+            BlacksmithSlotKind.Gem => item.TypeId is AttributeGemTypeId or RefiningGemTypeId,
+            BlacksmithSlotKind.StrengtheningScroll => item.TypeId == StrengtheningScrollTypeId,
+            BlacksmithSlotKind.StrengtheningCrystal => item.TypeId == StrengtheningCrystalTypeId,
+            BlacksmithSlotKind.UpgradeStone => item.TypeId == UpgradeStoneTypeId,
+            BlacksmithSlotKind.Pliers => FindPliersSocket(item.Id) != null,
+            _ => false,
+        };
     }
 
     private static ItemEntry? FindBagItem(int bagSlot, CharacterInventory inventory, ItemTable items)

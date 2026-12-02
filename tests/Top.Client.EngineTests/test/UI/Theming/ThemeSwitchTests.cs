@@ -104,7 +104,7 @@ public class ThemeSwitchTests
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.TrackName)).IsEqual(ContrastColor);
         AssertThat(nameplate.BarGroup.GetThemeColor(NameplateStyle.HighName)).IsEqual(ContrastColor);
         AssertThat(nameplate.NameLabel.GetThemeFont(FontName))
-            .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.Caps, FontWeight.Bold));
+            .IsEqual(_activeTheme.Context!.Get(ThemeRegistry.Body, FontWeight.Bold));
         AssertThat(teamMate.NameLabel.GetThemeColor(FontColorName)).IsEqual(ContrastColor);
     }
 
@@ -191,7 +191,7 @@ public class ThemeSwitchTests
 
         Tree.Root.AddChild(target);
 
-        nameplate.Setup(target, 0f, character, new NameplateRule(player, false, false),
+        nameplate.Setup(target, 0f, character, player,
             new Localizer("en"));
 
         Tree.Root.AddChild(nameplate);

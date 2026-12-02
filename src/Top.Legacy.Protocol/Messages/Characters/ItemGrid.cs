@@ -271,6 +271,51 @@ namespace Top.Legacy.Protocol.Messages.Characters
             WriteInstanceAttributes(packet);
         }
 
+        public static ItemGrid ReadTradeContent(PacketReader packet, short id, short count)
+        {
+            if (packet == null)
+            {
+                throw new ArgumentNullException(nameof(packet));
+            }
+
+            var endure = new[] { packet.ReadShort(), packet.ReadShort() };
+            var energy = new[] { packet.ReadShort(), packet.ReadShort() };
+            var forgeLevel = packet.ReadByte();
+            var isValid = packet.ReadByte() != 0;
+            var isTradable = packet.ReadByte() != 0;
+            var expiration = packet.ReadInt();
+            var forge = packet.ReadInt();
+            var instanceId = packet.ReadInt();
+
+            return new ItemGrid(id, 0, 0, count, endure, energy, forgeLevel, isValid, isTradable, expiration, null,
+                forge, instanceId, ReadInstanceAttributes(packet));
+        }
+
+        public void WriteTradeContent(PacketWriter packet)
+        {
+            if (packet == null)
+            {
+                throw new ArgumentNullException(nameof(packet));
+            }
+
+            if (!Forge.HasValue)
+            {
+                throw new InvalidDataException($"Item {Id} in a trade carries a forge and an instance id.");
+            }
+
+            packet.WriteShort(Endure[0]);
+            packet.WriteShort(Endure[1]);
+            packet.WriteShort(Energy[0]);
+            packet.WriteShort(Energy[1]);
+            packet.WriteByte(ForgeLevel);
+            packet.WriteByte(IsValid ? (byte)1 : (byte)0);
+            packet.WriteByte(IsTradable ? (byte)1 : (byte)0);
+            packet.WriteInt(Expiration);
+            packet.WriteInt(Forge.Value);
+            packet.WriteInt(InstanceId.Value);
+            WriteInstanceAttributes(packet);
+        }
+
         private static bool IsBoat(short id, IReadOnlyCollection<short> boatItemIds)
         {
             foreach (var boatItemId in boatItemIds)

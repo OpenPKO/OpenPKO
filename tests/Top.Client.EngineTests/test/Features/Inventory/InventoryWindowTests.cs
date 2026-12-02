@@ -57,6 +57,20 @@ public class InventoryWindowTests
     }
 
     [TestCase]
+    public async Task A_trade_item_dropped_on_a_bag_cell_requests_the_take_of_its_trade_slot()
+    {
+        var window = AddWindow(BuildInventory());
+        var takes = new List<int>();
+
+        window.TradeItemDropped += tradeSlot => takes.Add(tradeSlot);
+        await Settle();
+
+        await ForceDrag(window, new DragPayload { Source = DragSource.Trade, Slot = 7 }, Center(BagCellAt(window, 5)));
+
+        AssertThat(takes).ContainsExactly(7);
+    }
+
+    [TestCase]
     public async Task Dragging_a_bag_item_to_its_equipment_slot_requests_an_equip()
     {
         var window = AddWindow(BuildInventory());

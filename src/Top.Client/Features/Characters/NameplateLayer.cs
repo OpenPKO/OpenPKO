@@ -45,9 +45,6 @@ public partial class NameplateLayer : CanvasLayer
 
     [Export] public float NearScale { get; set; } = 1.5f;
 
-    private NameplateRule Rule => new NameplateRule(_player!, _isShowAllNamesHeld, _isShowTeamNamesHeld,
-        _hovered?.State.WorldId, _attacked?.State.WorldId, _markedIds, _mainCharacter?.State);
-
     public void Setup(FollowCamera camera, InputGate inputGate, Localizer localizer)
     {
         _camera = camera;
@@ -89,7 +86,8 @@ public partial class NameplateLayer : CanvasLayer
             ChangePlayer(player);
         }
 
-        nameplate.Setup(target, height, character, Rule, _localizer!);
+        nameplate.Setup(target, height, character, player, _localizer!);
+        ShowView(nameplate);
 
         AddChild(nameplate);
         _nameplates.Add(nameplate);
@@ -102,7 +100,7 @@ public partial class NameplateLayer : CanvasLayer
         AddChild(nameplate);
         _nameplates.Add(nameplate);
 
-        nameplate.ChangeRule(Rule);
+        ShowView(nameplate);
     }
 
     public void Remove(Nameplate nameplate)
@@ -119,14 +117,14 @@ public partial class NameplateLayer : CanvasLayer
     {
         _player = player;
 
-        ChangeRule();
+        ChangePlayers();
     }
 
     public void ChangeMainCharacter(Character mainCharacter)
     {
         _mainCharacter = mainCharacter;
 
-        ChangeRule();
+        ChangePlayers();
     }
 
     public void ChangePicked(Character? hovered, Character? attacked, IReadOnlyList<Character> marked)
@@ -143,13 +141,11 @@ public partial class NameplateLayer : CanvasLayer
         _marked = [.. marked];
         _markedIds = [.. marked.Select(character => character.State.WorldId)];
 
-        var rule = Rule;
-
         foreach (var character in changed)
         {
             if (character != null && IsInstanceValid(character) && IsInstanceValid(character.Nameplate))
             {
-                character.Nameplate.ChangeRule(rule);
+                ShowPick(character.Nameplate);
             }
         }
     }
@@ -185,7 +181,10 @@ public partial class NameplateLayer : CanvasLayer
         _isShowAllNamesHeld = isShowAllNamesHeld;
         _isShowTeamNamesHeld = isShowTeamNamesHeld;
 
-        ChangeRule();
+        foreach (var nameplate in _nameplates)
+        {
+            nameplate.ChangeNameKeys(isShowAllNamesHeld, isShowTeamNamesHeld);
+        }
     }
 
     private void UnsubscribeLanguageChanged()
@@ -206,14 +205,27 @@ public partial class NameplateLayer : CanvasLayer
         }
     }
 
-    private void ChangeRule()
+    private void ChangePlayers()
     {
-        var rule = Rule;
-
         foreach (var nameplate in _nameplates)
         {
-            nameplate.ChangeRule(rule);
+            nameplate.ChangePlayer(_player!, _mainCharacter?.State);
         }
+    }
+
+    private void ShowView(Nameplate nameplate)
+    {
+        nameplate.ChangePlayer(_player!, _mainCharacter?.State);
+        nameplate.ChangeNameKeys(_isShowAllNamesHeld, _isShowTeamNamesHeld);
+        ShowPick(nameplate);
+    }
+
+    private void ShowPick(Nameplate nameplate)
+    {
+        var characterId = nameplate.CharacterId;
+
+        nameplate.ChangePick(characterId == _hovered?.State.WorldId || characterId == _attacked?.State.WorldId,
+            _markedIds.Contains(characterId));
     }
 
     private void MoveNameplates()

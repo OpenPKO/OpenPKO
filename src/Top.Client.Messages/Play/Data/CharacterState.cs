@@ -139,5 +139,29 @@ namespace Top.Client.Messages.Play.Data
 
         public bool IsResource => ControlType is >= CharacterControlType.MonsterTree
             and <= CharacterControlType.MonsterDeadShip;
+
+        public bool IsNpc => ControlType == CharacterControlType.Npc;
+
+        public bool IsTeamLeader => TeamLeaderId != 0 && TeamLeaderId == OwnerId;
+
+        public bool IsOwnedBy(CharacterState player)
+        {
+            if (player == null)
+            {
+                throw new ArgumentNullException(nameof(player));
+            }
+
+            return OwnerId == player.WorldId;
+        }
+
+        public bool IsTeamMateOf(CharacterState player)
+        {
+            if (player == null)
+            {
+                throw new ArgumentNullException(nameof(player));
+            }
+
+            return player.TeamLeaderId != 0 && TeamLeaderId == player.TeamLeaderId;
+        }
     }
 }

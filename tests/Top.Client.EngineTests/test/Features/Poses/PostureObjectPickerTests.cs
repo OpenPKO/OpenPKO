@@ -171,7 +171,7 @@ public class PostureObjectPickerTests
 
         _camera.LookAtFromPosition(target + CameraOffset, target);
 
-        return _camera.UnprojectPosition(target + (Vector3.Right * distance));
+        return _camera.UnprojectPosition(target + (Vector3.Right * distance) + (Vector3.Back * distance));
     }
 
     private Vector2 AimAt(MapGrid mapGrid, float mapX, float mapY)

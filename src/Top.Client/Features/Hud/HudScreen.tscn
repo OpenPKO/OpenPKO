@@ -39,8 +39,9 @@
 [ext_resource type="PackedScene" path="res://Features/Chat/ScrollLine.tscn" id="32_scroll_line"]
 [ext_resource type="PackedScene" path="res://Features/Chat/BroadcastBox.tscn" id="33_broadcast_box"]
 [ext_resource type="PackedScene" path="res://Features/Chat/NoticePopup.tscn" id="34_notice_popup"]
+[ext_resource type="PackedScene" path="res://Features/Trade/TradeWindow.tscn" id="35_trade_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "TradeWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -85,6 +86,7 @@ NpcShopTradeBox = NodePath("NpcShopTradeBox")
 SeaTradeWindow = NodePath("SeaTradeWindow")
 BlackMarketWindow = NodePath("BlackMarketWindow")
 BlacksmithWindow = NodePath("BlacksmithWindow")
+TradeWindow = NodePath("TradeWindow")
 PlayerMenu = NodePath("PlayerMenu")
 FightInviteWindow = NodePath("FightInviteWindow")
 RepairConfirmPopup = NodePath("RepairConfirmPopup")
@@ -322,6 +324,12 @@ offset_left = 400.0
 offset_top = 200.0
 
 [node name="BlacksmithWindow" parent="." instance=ExtResource("31_blacksmith_window")]
+visible = false
+layout_mode = 0
+offset_left = 400.0
+offset_top = 200.0
+
+[node name="TradeWindow" parent="." instance=ExtResource("35_trade_window")]
 visible = false
 layout_mode = 0
 offset_left = 400.0

@@ -112,7 +112,7 @@ public class BlacksmithPreviewMapper(ItemTable items, GemTable gems, ItemTooltip
     private List<BlacksmithPreviewRow> ListAddedSocketRows(BlacksmithSession session, PlacedItem main)
     {
         var sockets = ItemGemSockets.Read(main.Instance.ForgeParameter);
-        var change = session.HasAllItems && sockets.OpenCount < session.Rules.SocketLimit
+        var change = session.HasAllItems && sockets.OpenCount < BlacksmithSession.SocketLimit
                                      && sockets.OpenCount < ItemGemSockets.SocketCount
             ? new SocketChange(sockets.OpenCount, localizer.Text("inventory.tooltip.empty-socket"))
             : null;
@@ -174,7 +174,7 @@ public class BlacksmithPreviewMapper(ItemTable items, GemTable gems, ItemTooltip
     private List<BlacksmithPreviewRow> ListCombineRows(BlacksmithSession session, PlacedItem gem)
     {
         var level = gem.Instance.MaxEnergy;
-        var kindKey = gem.Entry.TypeId == BlacksmithRules.AttributeGemTypeId
+        var kindKey = gem.Entry.TypeId == BlacksmithSession.AttributeGemTypeId
             ? "blacksmith.slot.attribute-gem"
             : "blacksmith.slot.refining-gem";
 
@@ -189,7 +189,7 @@ public class BlacksmithPreviewMapper(ItemTable items, GemTable gems, ItemTooltip
     private List<BlacksmithPreviewRow> ListEffectivenessRows(BlacksmithSession session, PlacedItem equipment)
     {
         var level = ItemTooltipMapper.ItemLevelOf(equipment.Instance);
-        var limit = session.Rules.EffectivenessLimit;
+        var limit = BlacksmithSession.EffectivenessLimit;
 
         return
         [

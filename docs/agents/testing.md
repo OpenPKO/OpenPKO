@@ -122,8 +122,9 @@ memory rows do not include the memory of the driver. To read all the dedicated G
 
 `Top.Client.Cli` is a scripted second player on the live server. It runs a scenario file: log in, walk, wait for
 actors and events, party actions, chat and GM commands, item use, attacks on monsters (`attack`, `wait-hit`), a duel
-or party fight ask to a player in sight (`fight duel|party <name>`), a trade request to a player in sight and its
-cancel (`trade <name>`, `cancel-trade`), skill
+or party fight ask to a player in sight (`fight duel|party <name>`), a trade request to a player in sight, the items, gold, lock
+and confirm of the open trade and its cancel (`trade <name>`, `trade-put`, `trade-take`, `trade-gold`, `lock-trade`,
+`confirm-trade`, `cancel-trade`), skill
 casts on a monster, a resource, a building, on self or on a ground point
 (`cast <skill id> <character name | self | x,y>`), gathers from a resource (`gather <resource name>`), ground item
 picks (`pick-up <item name>`, `pick-up-all`), skill upgrades and stat point spends (`spend-stat-point <stat>`).

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
@@ -7,11 +8,32 @@ namespace Top.Client.Features.Trade;
 
 public class TradeRequest
 {
+    public const int MinimumLevel = 6;
+
     private const float RequestRange = 8f;
 
     private const float WalkStopDistance = 6f;
 
+    private static readonly string[] ArenaMapNames = ["starena1", "starena2", "starena3"];
+
     private uint? _targetId;
+
+    public static TradeRequestBlock FindBlock(bool isOnShip, bool isTargetOnShip, int level, string mapName)
+    {
+        if (isOnShip || isTargetOnShip)
+        {
+            return TradeRequestBlock.NotOnLand;
+        }
+
+        if (level < MinimumLevel)
+        {
+            return TradeRequestBlock.LowLevel;
+        }
+
+        return ArenaMapNames.Contains(mapName, StringComparer.OrdinalIgnoreCase)
+            ? TradeRequestBlock.ArenaMap
+            : TradeRequestBlock.None;
+    }
 
     public TradeRequestStep Start(uint targetId, Vector2 playerPosition, Vector2 targetPosition)
     {

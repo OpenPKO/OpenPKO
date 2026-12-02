@@ -138,6 +138,11 @@ public class StepExecutor : IDisposable
         registry.Add<FightStep>();
         registry.Add<TradeStep>();
         registry.Add<CancelTradeStep>();
+        registry.Add<PutTradeItemStep>();
+        registry.Add<TakeTradeItemStep>();
+        registry.Add<SetTradeGoldStep>();
+        registry.Add<LockTradeStep>();
+        registry.Add<ConfirmTradeStep>();
         registry.Add<UpgradeSkillStep>();
         registry.Add<SpendStatPointStep>();
         registry.Add<WaitStateStep>();

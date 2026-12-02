@@ -441,6 +441,17 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<TradeRequestedEvent>(ReceiveTradeRequest));
         _subscriptions.Add(_connection.Subscribe<TradeStartedEvent>(OpenTrade));
         _subscriptions.Add(_connection.Subscribe<TradeCancelledEvent>(CloseTrade));
+        _subscriptions.Add(_connection.Subscribe<TradeItemAddedEvent>(added =>
+            RefreshTradeIf(_tradeSession.AddItem(added))));
+        _subscriptions.Add(_connection.Subscribe<TradeItemRemovedEvent>(removed =>
+            RefreshTradeIf(_tradeSession.RemoveItem(removed))));
+        _subscriptions.Add(_connection.Subscribe<TradeGoldChangedEvent>(changed =>
+            RefreshTradeIf(_tradeSession.ChangeGold(changed))));
+        _subscriptions.Add(_connection.Subscribe<TradeLockedEvent>(locked =>
+            RefreshTradeIf(_tradeSession.ReceiveLock(locked))));
+        _subscriptions.Add(_connection.Subscribe<TradeConfirmedEvent>(confirmed =>
+            RefreshTradeIf(_tradeSession.ReceiveConfirm(confirmed))));
+        _subscriptions.Add(_connection.Subscribe<TradeFinishedEvent>(FinishTrade));
         _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => CloseBlacksmithWithoutCancel()));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<SystemMessageReceivedEvent>(ReceiveSystemMessage));
@@ -550,6 +561,13 @@ public partial class WorldScene : Node
         Hud.FightInviteAnswered += isAccepted => _connection.Send(new FightAnswerCommand(isAccepted));
         Hud.PartyInviteRequested += InviteToParty;
         Hud.TradeRequested += RequestTrade;
+        Hud.TradeCancelRequested += CancelTrade;
+        Hud.TradeItemPutRequested += (tradeSlot, bagSlot, count) =>
+            SendTradeCommand(_tradeSession.Put(tradeSlot, bagSlot, count));
+        Hud.TradeItemTakeRequested += tradeSlot => SendTradeCommand(_tradeSession.Take(tradeSlot));
+        Hud.TradeGoldSetRequested += gold => SendTradeCommand(_tradeSession.SetGold(gold));
+        Hud.TradeLockRequested += () => SendTradeCommand(_tradeSession.Lock());
+        Hud.TradeConfirmRequested += () => SendTradeCommand(_tradeSession.Confirm());
         Hud.PartyLeaveRequested += () => _connection.Send(new LeavePartyCommand());
         Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
         Hud.OwnMenuRequested += OpenOwnMenu;
@@ -825,6 +843,7 @@ public partial class WorldScene : Node
             else
             {
                 _tradeSession.Leave();
+                Hud.CloseTrade();
                 RefreshInvites();
                 ShowTip();
 
@@ -2103,7 +2122,7 @@ public partial class WorldScene : Node
         }
 
         _characterRegistry.Find(changed.WorldId)?.ChangeTeamLeader(changed.TeamLeaderId);
-        ChangeNameplateRule(changed.WorldId);
+        ChangeNameplatePlayer(changed.WorldId);
     }
 
     private void ChangePlayerKilling(PlayerKillingChangedEvent changed)
@@ -2116,7 +2135,7 @@ public partial class WorldScene : Node
         }
 
         _characterRegistry.Find(changed.WorldId)?.ChangePlayerKilling(changed.Flags);
-        ChangeNameplateRule(changed.WorldId);
+        ChangeNameplatePlayer(changed.WorldId);
 
         var mainCharacter = _predictedMotion.Character;
 
@@ -2133,7 +2152,7 @@ public partial class WorldScene : Node
         }
 
         _characterRegistry.Find(changed.WorldId)?.ChangeSide(changed.Side);
-        ChangeNameplateRule(changed.WorldId);
+        ChangeNameplatePlayer(changed.WorldId);
     }
 
     private void ChangeGuild(CharacterGuildChangedEvent changed)
@@ -2159,7 +2178,7 @@ public partial class WorldScene : Node
         Hud.SetShip(_ship?.State);
     }
 
-    private void ChangeNameplateRule(uint worldId)
+    private void ChangeNameplatePlayer(uint worldId)
     {
         if (IsOwnCharacter(worldId))
         {
@@ -2656,21 +2675,42 @@ public partial class WorldScene : Node
         Log.Info($"trade of kind {started.Kind} started, requester {started.RequesterId}, "
                  + $"acceptor {started.AcceptorId}");
 
-        _tradeSession.Open(started);
+        _tradeSession.Open(started, _player!.State.WorldId);
         RefreshInvites();
         Hud.ClosePlayerMenu();
+        CloseBlacksmith();
+        Hud.OpenTrade(_tradeSession, _player.State.Name,
+            _characterRegistry.Find(_tradeSession.PartnerId)?.State.Name ?? string.Empty);
     }
 
     private void CancelTrade()
     {
-        if (_tradeSession.Cancel(_player!.State.WorldId) is { } command)
+        SendTradeCommand(_tradeSession.Cancel());
+    }
+
+    private void SendTradeCommand(IServerCommand? command)
+    {
+        if (command == null)
         {
-            _connection.Send(command);
+            return;
+        }
+
+        _connection.Send(command);
+        Hud.RefreshTrade();
+    }
+
+    private void RefreshTradeIf(bool isChanged)
+    {
+        if (isChanged)
+        {
+            Hud.RefreshTrade();
         }
     }
 
     private void CloseTrade(TradeCancelledEvent cancelled)
     {
+        Hud.CloseTrade();
+
         if (!IsStandingInWorld())
         {
             _tradeSession.Leave();
@@ -2681,9 +2721,24 @@ public partial class WorldScene : Node
         _systemFeed.Write(_tradeSession.Close(cancelled, _player!.State.WorldId));
     }
 
+    private void FinishTrade(TradeFinishedEvent finished)
+    {
+        var freeBagSlots = _inventory.Bag.Take(_inventory.BagCapacity).Count(item => item == null);
+        var outcome = _tradeSession.Finish(finished, freeBagSlots);
+
+        Hud.CloseTrade();
+
+        if (outcome.BagWarning is { } bagWarning)
+        {
+            _systemFeed.Announce(bagWarning);
+        }
+
+        _systemFeed.Write(outcome.Result);
+    }
+
     private TradeRequestBlock CheckTradeRequest(Character target)
     {
-        return TradeRequestRule.Check(_ship != null, target.IsShip, _player!.State.Level, Map.Entry.Name);
+        return TradeRequest.FindBlock(_ship != null, target.IsShip, _player!.State.Level, Map.Entry.Name);
     }
 
     private void OpenPlayerMenu(Character target, Vector2 position)
@@ -3925,7 +3980,7 @@ public partial class WorldScene : Node
         {
             Hud.DeclineFightInvite();
         }
-        else if (_tradeSession.CanCancel)
+        else if (_tradeSession.IsOpen)
         {
             CancelTrade();
         }

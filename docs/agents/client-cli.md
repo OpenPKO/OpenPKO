@@ -43,6 +43,10 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `fight <duel\|party> <name>`        | ask the nearest living player of that name in sight to a duel or a party fight. Does not wait |
 | `trade <name>`                     | ask the nearest living player of that name in sight to trade. Does not wait   |
 | `cancel-trade`                     | cancel the open trade, as Esc does in the game client. Does not wait          |
+| `trade-put <bag slot> <trade slot> <count>` | put the count of the bag item in the trade slot. Does not wait                |
+| `trade-take <trade slot>`          | take the own item of the trade slot back to the bag. Does not wait            |
+| `trade-gold <gold>`                | set the gold of the own side of the trade. Does not wait                      |
+| `lock-trade`, `confirm-trade`      | lock the own side, or confirm the trade. Do not wait                          |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
 | `spend-stat-point <str\|agi\|con\|spr\|acc> [timeout]` | spend one stat point on the base stat and wait for the reassign sync |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
@@ -138,6 +142,12 @@ Rules:
     the trade at once. It fails when no trade is open. The server sends a `TradeCancelledEvent` with the id of the
     player who cancels to both players. `wait-event TradeCancelledEvent` waits for it.
   - A trade ends also with a `TradeCancelledEvent` from the server, for example when the other player logs out.
+  - `trade-put`, `trade-take`, `trade-gold`, `lock-trade` and `confirm-trade` send 316, 316, 319, 317 and 318 to the
+    partner of the open trade, with no check. They fail when no trade is open. `trade-take` takes the bag slot of the
+    own item from the last `TradeItemAddedEvent` of that slot, and fails when the slot has no own item. The server
+    sends `TradeItemAddedEvent`, `TradeItemRemovedEvent` and `TradeGoldChangedEvent` to both players,
+    `TradeLockedEvent` and `TradeConfirmedEvent` to the other player only, and `TradeFinishedEvent` to both when both
+    players confirm. A refusal comes only as a system message. The trade ends at `TradeFinishedEvent`.
 - Skills
   - `upgrade-skill` sends one skill upgrade and waits for the skill bag MODI that holds the skill. The result gives
     its new level. The server sends no reply to a refused upgrade, so a refusal fails the step at its time limit.

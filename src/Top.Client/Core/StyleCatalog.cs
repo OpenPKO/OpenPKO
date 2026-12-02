@@ -27,6 +27,7 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Repair;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SeaTrade;
+using Top.Client.Features.Trade;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
@@ -105,6 +106,7 @@ public static class StyleCatalog
         SeaTradeWindowStyle.Build,
         BlacksmithSlotStyle.Build,
         BlacksmithWindowStyle.Build,
+        TradeWindowStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,
         LaunchListStyle.Build,

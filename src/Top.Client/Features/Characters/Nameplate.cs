@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
@@ -33,9 +34,17 @@ public partial class Nameplate : Control
 
     private CharacterState _character = null!;
 
-    private NameplateRule _rule;
+    private CharacterState _player = null!;
 
-    private NameplateRelation _relation;
+    private CharacterState? _mainCharacter;
+
+    private bool _isShowAllNamesHeld;
+
+    private bool _isShowTeamNamesHeld;
+
+    private bool _isHoveredOrAttacked;
+
+    private bool _isMarked;
 
     private StringName? _nameColor;
 
@@ -79,6 +88,8 @@ public partial class Nameplate : Control
     [Export] public Label ShipNameLabel { get; set; } = null!;
 
     public bool HasParts { get; private set; }
+
+    public NameplateRelation Relation { get; private set; }
 
     public float DrawScale { get; private set; } = 1f;
 
@@ -129,16 +140,23 @@ public partial class Nameplate : Control
 
     public Vector3 HeadPosition => _target.ToGlobal(_headOffset);
 
-    private bool IsTeamLook => _relation is NameplateRelation.Own or NameplateRelation.Team;
+    public uint CharacterId => _character.WorldId;
+
+    private bool IsTeamLook => Relation is NameplateRelation.Own or NameplateRelation.Team;
 
     private bool IsShip => _character.ShipLook != null;
 
-    public void Setup(Node3D target, float height, CharacterState character, NameplateRule rule, Localizer localizer)
+    private bool IsOwn => _character.IsOwnedBy(_player);
+
+    private bool IsPicked => _isHoveredOrAttacked || _isMarked;
+
+    public void Setup(Node3D target, float height, CharacterState character, CharacterState player,
+        Localizer localizer)
     {
         _localizer = localizer;
         _target = target;
         _headOffset = Vector3.Up * height;
-        _rule = rule;
+        _player = player;
 
         ChangeCharacter(character);
     }
@@ -199,11 +217,43 @@ public partial class Nameplate : Control
             : name;
     }
 
-    public void ChangeRule(NameplateRule rule)
+    public void ChangePlayer(CharacterState player, CharacterState? mainCharacter)
     {
-        _rule = rule;
+        if (ReferenceEquals(player, _player) && ReferenceEquals(mainCharacter, _mainCharacter))
+        {
+            return;
+        }
+
+        _player = player;
+        _mainCharacter = mainCharacter;
 
         ShowRelation();
+    }
+
+    public void ChangeNameKeys(bool isShowAllNamesHeld, bool isShowTeamNamesHeld)
+    {
+        if (isShowAllNamesHeld == _isShowAllNamesHeld && isShowTeamNamesHeld == _isShowTeamNamesHeld)
+        {
+            return;
+        }
+
+        _isShowAllNamesHeld = isShowAllNamesHeld;
+        _isShowTeamNamesHeld = isShowTeamNamesHeld;
+
+        Arrange();
+    }
+
+    public void ChangePick(bool isHoveredOrAttacked, bool isMarked)
+    {
+        if (isHoveredOrAttacked == _isHoveredOrAttacked && isMarked == _isMarked)
+        {
+            return;
+        }
+
+        _isHoveredOrAttacked = isHoveredOrAttacked;
+        _isMarked = isMarked;
+
+        Arrange();
     }
 
     public void MoveTo(Vector2 point, int zIndex, float scale)
@@ -254,7 +304,7 @@ public partial class Nameplate : Control
 
     private void ShowRelation()
     {
-        _relation = _rule.RelationOf(_character);
+        Relation = FindRelation();
 
         if (IsShip != _isShipGuildShown)
         {
@@ -264,25 +314,85 @@ public partial class Nameplate : Control
             GuildLabel.Uppercase = IsShip;
         }
 
-        _isLeaderShown = IsTeamLook && NameplateRule.IsTeamLeader(_character);
+        _isLeaderShown = IsTeamLook && _character.IsTeamLeader;
 
-        BarGroup.ShowRelation(_relation, IsTeamLook || _isSpBarShown);
+        BarGroup.ShowRelation(Relation, IsTeamLook || _isSpBarShown);
 
         SetNameColor();
         Arrange();
+    }
+
+    private NameplateRelation FindRelation()
+    {
+        if (IsOwn)
+        {
+            return NameplateRelation.Own;
+        }
+
+        if (_character.IsTeamMateOf(_player))
+        {
+            return NameplateRelation.Team;
+        }
+
+        if (CastCheck.IsPlayerKillingEnemy(_mainCharacter ?? _player, _character))
+        {
+            return NameplateRelation.Enemy;
+        }
+
+        if (CastCheck.FindLifeTarget(_character.ControlType) is not null)
+        {
+            return NameplateRelation.Resource;
+        }
+
+        return _character.ControlType switch
+        {
+            CharacterControlType.Npc => NameplateRelation.Npc,
+            CharacterControlType.Monster => NameplateRelation.Monster,
+            _ => NameplateRelation.Player
+        };
+    }
+
+    private bool ShouldShowName()
+    {
+        if (_isShowAllNamesHeld || IsPicked)
+        {
+            return true;
+        }
+
+        if (_isShowTeamNamesHeld)
+        {
+            return _character.IsTeamLeader;
+        }
+
+        return IsOwn || _character.IsTeamMateOf(_player) || _character.IsNpc;
+    }
+
+    private bool ShouldShowHp()
+    {
+        if (IsPicked || _isShowAllNamesHeld)
+        {
+            return !_character.IsNpc;
+        }
+
+        if (_isShowTeamNamesHeld)
+        {
+            return _character.IsTeamLeader;
+        }
+
+        return IsOwn || _character.IsTeamMateOf(_player);
     }
 
     // TODO: follow the player's level changes too; the monster name color reads the player state of the setup or
     // of the last team leader change.
     private StringName? SelectNameColor()
     {
-        return _relation switch
+        return Relation switch
         {
             NameplateRelation.Team => NameplateStyle.TeamName,
             NameplateRelation.Npc => NameplateStyle.NpcName,
             NameplateRelation.Enemy => NameplateStyle.EnemyName,
             NameplateRelation.Monster =>
-                NameplateStyle.FindLevelColorName(SelectLevelColor(_character.Level - _rule.Player.Level)),
+                NameplateStyle.FindLevelColorName(SelectLevelColor(_character.Level - _player.Level)),
             _ => null
         };
     }
@@ -315,7 +425,7 @@ public partial class Nameplate : Control
             return;
         }
 
-        var shouldShowStates = _rule.ShouldShowStates(_character);
+        var shouldShowStates = (_isShowAllNamesHeld || _isHoveredOrAttacked) && !IsOwn && !_character.IsNpc;
 
         if (shouldShowStates && _areStateIconsStale)
         {
@@ -328,8 +438,8 @@ public partial class Nameplate : Control
 
     private void Arrange()
     {
-        var shouldShowName = _rule.ShouldShowName(_character);
-        var shouldShowBarGroup = _rule.ShouldShowHp(_character) && _hpRatio > 0f;
+        var shouldShowName = ShouldShowName();
+        var shouldShowBarGroup = ShouldShowHp() && _hpRatio > 0f;
 
         GuildLabel.Visible = shouldShowName && _character.GuildName.Length > 0;
         LeaderMark.Visible = shouldShowName && _isLeaderShown;

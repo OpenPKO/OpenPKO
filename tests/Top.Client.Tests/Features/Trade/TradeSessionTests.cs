@@ -72,11 +72,11 @@ public class TradeSessionTests
     [Test]
     public void A_trade_start_opens_the_session_with_the_kind_of_the_trade()
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Ship, PlayerId, PartnerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Ship, PlayerId, PartnerId), PlayerId);
 
         Assert.That(_session.IsOpen, Is.True);
         Assert.That(_session.CanCancel, Is.True);
-        Assert.That(_session.Cancel(PlayerId), Is.EqualTo(new CancelTradeCommand(TradeKind.Ship, PartnerId)));
+        Assert.That(_session.Cancel(), Is.EqualTo(new CancelTradeCommand(TradeKind.Ship, PartnerId)));
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class TradeSessionTests
         _invites.AddInvite(InviteKind.Party, StrangerId, "Gorn", Monday);
         _session.Request(new TradeRequestedEvent(TradeKind.Character, StrangerId), "Gorn", Monday);
 
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId), PlayerId);
 
         Assert.That(_invites.Invites,
             Is.EqualTo(new[] { new PendingInvite(InviteKind.Party, StrangerId, "Gorn", Monday) }));
@@ -96,29 +96,29 @@ public class TradeSessionTests
     [TestCase(PartnerId, PlayerId, PartnerId)]
     public void Cancel_names_the_other_player_of_the_session(uint requesterId, uint acceptorId, uint partnerId)
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Character, requesterId, acceptorId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, requesterId, acceptorId), PlayerId);
 
-        Assert.That(_session.Cancel(PlayerId), Is.EqualTo(new CancelTradeCommand(TradeKind.Character, partnerId)));
+        Assert.That(_session.Cancel(), Is.EqualTo(new CancelTradeCommand(TradeKind.Character, partnerId)));
         Assert.That(_session.IsOpen, Is.True);
     }
 
     [Test]
     public void Cancel_asks_one_time_only_and_not_with_no_session()
     {
-        Assert.That(_session.Cancel(PlayerId), Is.Null);
+        Assert.That(_session.Cancel(), Is.Null);
 
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId), PlayerId);
 
-        Assert.That(_session.Cancel(PlayerId), Is.Not.Null);
+        Assert.That(_session.Cancel(), Is.Not.Null);
         Assert.That(_session.CanCancel, Is.False);
-        Assert.That(_session.Cancel(PlayerId), Is.Null);
+        Assert.That(_session.Cancel(), Is.Null);
     }
 
     [Test]
     public void A_cancel_of_the_own_character_closes_the_session_with_the_own_cancel_notice()
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId));
-        _session.Cancel(PlayerId);
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId), PlayerId);
+        _session.Cancel();
 
         Assert.That(_session.Close(new TradeCancelledEvent(PlayerId), PlayerId),
             Is.EqualTo(new LocalizedText("trade.cancelled.self")));
@@ -128,7 +128,7 @@ public class TradeSessionTests
     [Test]
     public void A_cancel_of_the_other_player_closes_the_session_with_the_partner_cancel_notice()
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId), PlayerId);
 
         Assert.That(_session.Close(new TradeCancelledEvent(PartnerId), PlayerId),
             Is.EqualTo(new LocalizedText("trade.cancelled.partner")));
@@ -138,26 +138,26 @@ public class TradeSessionTests
     [Test]
     public void A_new_session_after_a_cancel_can_be_cancelled_again()
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId));
-        _session.Cancel(PlayerId);
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId), PlayerId);
+        _session.Cancel();
         _session.Close(new TradeCancelledEvent(PlayerId), PlayerId);
 
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PartnerId, PlayerId), PlayerId);
 
-        Assert.That(_session.Cancel(PlayerId), Is.EqualTo(new CancelTradeCommand(TradeKind.Character, PartnerId)));
+        Assert.That(_session.Cancel(), Is.EqualTo(new CancelTradeCommand(TradeKind.Character, PartnerId)));
     }
 
     [Test]
     public void Leave_closes_the_session_with_no_notice_and_removes_the_trade_cards()
     {
-        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId));
+        _session.Open(new TradeStartedEvent(TradeKind.Character, PlayerId, PartnerId), PlayerId);
         _session.Request(new TradeRequestedEvent(TradeKind.Character, StrangerId), "Gorn", Monday);
         _invites.AddInvite(InviteKind.Party, StrangerId, "Gorn", Monday);
 
         _session.Leave();
 
         Assert.That(_session.IsOpen, Is.False);
-        Assert.That(_session.Cancel(PlayerId), Is.Null);
+        Assert.That(_session.Cancel(), Is.Null);
         Assert.That(_invites.Invites.Select(invite => invite.Kind), Is.EqualTo(new[] { InviteKind.Party }));
     }
 

@@ -1,0 +1,251 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Trade/TradeWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="3_item_cell"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="4_gold"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="6_quantity_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="7_message_popup"]
+[ext_resource type="PackedScene" path="res://UI/Buttons/IconCaptionButton.tscn" id="8_icon_caption_button"]
+
+[node name="TradeWindow" node_paths=PackedStringArray("CloseButton", "PartnerName", "PartnerLocked", "PartnerConfirmed", "PartnerGrid", "PartnerGold", "OwnName", "OwnLocked", "OwnConfirmed", "OwnGrid", "OwnGold", "SetGoldButton", "CancelButton", "LockButton", "ConfirmButton", "Tooltip", "QuantityPopup", "MessagePopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(326, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+PartnerName = NodePath("Layout/Body/Sides/Partner/Layout/Header/Name")
+PartnerLocked = NodePath("Layout/Body/Sides/Partner/Layout/Header/Locked")
+PartnerConfirmed = NodePath("Layout/Body/Sides/Partner/Layout/Header/Confirmed")
+PartnerGrid = NodePath("Layout/Body/Sides/Partner/Layout/Slots")
+PartnerGold = NodePath("Layout/Body/Sides/Partner/Layout/GoldRow/Amount")
+OwnName = NodePath("Layout/Body/Sides/Own/Margin/Layout/Header/Name")
+OwnLocked = NodePath("Layout/Body/Sides/Own/Margin/Layout/Header/Locked")
+OwnConfirmed = NodePath("Layout/Body/Sides/Own/Margin/Layout/Header/Confirmed")
+OwnGrid = NodePath("Layout/Body/Sides/Own/Margin/Layout/Slots")
+OwnGold = NodePath("Layout/Body/Sides/Own/Margin/Layout/GoldRow/Amount")
+SetGoldButton = NodePath("Layout/Body/Sides/Own/Margin/Layout/GoldRow/Set")
+CancelButton = NodePath("Layout/Footer/Actions/Cancel")
+LockButton = NodePath("Layout/Footer/Actions/Lock")
+ConfirmButton = NodePath("Layout/Footer/Actions/Confirm")
+Tooltip = NodePath("ItemTooltipGroup")
+QuantityPopup = NodePath("QuantityPopup")
+MessagePopup = NodePath("MessagePopup")
+ItemCellScene = ExtResource("3_item_cell")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Trade"
+metadata/text_key = "trade.window.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Sides" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Partner" type="MarginContainer" parent="Layout/Body/Sides"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Sides/Partner"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Layout/Body/Sides/Partner/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Layout/Body/Sides/Partner/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TradeWindowPlayerName"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Locked" type="CheckBox" parent="Layout/Body/Sides/Partner/Layout/Header"]
+layout_mode = 2
+mouse_filter = 2
+focus_mode = 0
+text = "Locked"
+metadata/text_key = "trade.window.locked"
+
+[node name="Confirmed" type="CheckBox" parent="Layout/Body/Sides/Partner/Layout/Header"]
+layout_mode = 2
+mouse_filter = 2
+focus_mode = 0
+text = "Confirmed"
+metadata/text_key = "trade.window.confirmed"
+
+[node name="Slots" type="GridContainer" parent="Layout/Body/Sides/Partner/Layout"]
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="GoldRow" type="HBoxContainer" parent="Layout/Body/Sides/Partner/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Layout/Body/Sides/Partner/Layout/GoldRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TradeWindowGoldLabel"
+text = "Gold"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "trade.window.gold"
+
+[node name="Icon" type="TextureRect" parent="Layout/Body/Sides/Partner/Layout/GoldRow"]
+custom_minimum_size = Vector2(16, 16)
+texture_filter = 4
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Layout/Body/Sides/Partner/Layout/GoldRow"]
+layout_mode = 2
+theme_type_variation = &"TradeWindowGoldAmount"
+text = "0"
+vertical_alignment = 1
+
+[node name="Own" type="PanelContainer" parent="Layout/Body/Sides"]
+layout_mode = 2
+theme_type_variation = &"TradeWindowSide"
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Sides/Own"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body/Sides/Own/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Layout/Body/Sides/Own/Margin/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Layout/Body/Sides/Own/Margin/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TradeWindowPlayerName"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Locked" type="CheckBox" parent="Layout/Body/Sides/Own/Margin/Layout/Header"]
+layout_mode = 2
+mouse_filter = 2
+focus_mode = 0
+text = "Locked"
+metadata/text_key = "trade.window.locked"
+
+[node name="Confirmed" type="CheckBox" parent="Layout/Body/Sides/Own/Margin/Layout/Header"]
+layout_mode = 2
+mouse_filter = 2
+focus_mode = 0
+text = "Confirmed"
+metadata/text_key = "trade.window.confirmed"
+
+[node name="Slots" type="GridContainer" parent="Layout/Body/Sides/Own/Margin/Layout"]
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="GoldRow" type="HBoxContainer" parent="Layout/Body/Sides/Own/Margin/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TradeWindowGoldLabel"
+text = "Gold"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "trade.window.gold"
+
+[node name="Icon" type="TextureRect" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow"]
+custom_minimum_size = Vector2(16, 16)
+texture_filter = 4
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow"]
+layout_mode = 2
+theme_type_variation = &"TradeWindowGoldAmount"
+text = "0"
+vertical_alignment = 1
+
+[node name="Set" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow" instance=ExtResource("8_icon_caption_button")]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="Icon" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow/Set/Layout/Row" index="0"]
+text = "edit"
+
+[node name="Caption" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow/Set/Layout/Row" index="1"]
+text = "Set"
+metadata/text_key = "trade.window.set-gold"
+
+[node name="Cancel" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+text = "Cancel"
+metadata/text_key = "trade.window.cancel"
+
+[node name="Lock" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Lock"
+metadata/text_key = "trade.window.lock"
+
+[node name="Confirm" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Confirm"
+metadata/text_key = "trade.window.confirm"
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("5_item_tooltip_group")]
+layout_mode = 2
+
+[node name="QuantityPopup" parent="." instance=ExtResource("6_quantity_popup")]
+
+[node name="MessagePopup" parent="." instance=ExtResource("7_message_popup")]

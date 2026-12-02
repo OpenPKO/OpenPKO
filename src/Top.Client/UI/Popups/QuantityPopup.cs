@@ -8,6 +8,8 @@ namespace Top.Client.UI.Popups;
 
 public partial class QuantityPopup : PopupBase
 {
+    private int _minimum = 1;
+
     private int _maximum;
 
     [Signal]
@@ -34,13 +36,15 @@ public partial class QuantityPopup : PopupBase
         CancelButton.Pressed += Close;
     }
 
-    public void Open(string title, string message, string confirmText, int initial, int maximum, bool isDestructive)
+    public void Open(string title, string message, string confirmText, int initial, int maximum, bool isDestructive,
+        int minimum = 1)
     {
         Frame.Title = title;
         MessageLabel.Text = message;
         ConfirmButton.Text = confirmText;
         ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;
 
+        _minimum = minimum;
         _maximum = maximum;
         QuantityEdit.Text = initial.ToString(CultureInfo.InvariantCulture);
 
@@ -99,7 +103,7 @@ public partial class QuantityPopup : PopupBase
 
     private bool TryReadQuantity(out int quantity)
     {
-        return TryParse(QuantityEdit.Text, out quantity) && quantity >= 1 && quantity <= _maximum;
+        return TryParse(QuantityEdit.Text, out quantity) && quantity >= _minimum && quantity <= _maximum;
     }
 
     private static bool TryParse(string text, out int quantity)

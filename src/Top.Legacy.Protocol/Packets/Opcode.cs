@@ -110,6 +110,10 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort CharacterTradeRequest = RoleToGame + 12;
         public const ushort CharacterTradeAccept = RoleToGame + 13;
         public const ushort CharacterTradeCancel = RoleToGame + 15;
+        public const ushort CharacterTradeItem = RoleToGame + 16;
+        public const ushort CharacterTradeValidateData = RoleToGame + 17;
+        public const ushort CharacterTradeValidate = RoleToGame + 18;
+        public const ushort CharacterTradeMoney = RoleToGame + 19;
         public const ushort CharacterTrade = RoleToClient + 11;
 
         public const ushort ItemForgeAsk = ToGame + 25;

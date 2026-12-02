@@ -243,7 +243,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey WindowDivider = new(
         "window.divider",
-        "Line above the footer of a window, the line under the target name of the player menu, and the lines at the two sides of the timer ring of the fight invite, and the line after each section header of the character info window.");
+        "Line above the footer of a window, the line under the target name of the player menu, and the lines at the two sides of the timer ring of the fight invite, the line after each section header of the character info window, and the line between the two sides of the trade window.");
 
     public static readonly ColorKey WindowShadowColor = new(
         "window.shadow",

@@ -3,12 +3,12 @@ using Top.Client.Features.Trade;
 
 namespace Top.Client.Tests.Features.Trade;
 
-public class TradeRequestRuleTests
+public class TradeRequestBlockTests
 {
     [Test]
     public void Two_characters_on_land_of_level_six_or_more_can_trade_out_of_the_arena()
     {
-        Assert.That(TradeRequestRule.Check(false, false, 6, "garner"), Is.EqualTo(TradeRequestBlock.None));
+        Assert.That(TradeRequest.FindBlock(false, false, 6, "garner"), Is.EqualTo(TradeRequestBlock.None));
     }
 
     [TestCase(true, false)]
@@ -16,14 +16,14 @@ public class TradeRequestRuleTests
     [TestCase(true, true)]
     public void A_character_on_a_ship_cannot_trade(bool isOnShip, bool isTargetOnShip)
     {
-        Assert.That(TradeRequestRule.Check(isOnShip, isTargetOnShip, 40, "garner"),
+        Assert.That(TradeRequest.FindBlock(isOnShip, isTargetOnShip, 40, "garner"),
             Is.EqualTo(TradeRequestBlock.NotOnLand));
     }
 
     [Test]
     public void A_character_below_level_six_cannot_ask_for_a_trade()
     {
-        Assert.That(TradeRequestRule.Check(false, false, 5, "garner"), Is.EqualTo(TradeRequestBlock.LowLevel));
+        Assert.That(TradeRequest.FindBlock(false, false, 5, "garner"), Is.EqualTo(TradeRequestBlock.LowLevel));
     }
 
     [TestCase("starena1")]
@@ -31,6 +31,6 @@ public class TradeRequestRuleTests
     [TestCase("StArena3")]
     public void No_trade_on_an_arena_map(string mapName)
     {
-        Assert.That(TradeRequestRule.Check(false, false, 40, mapName), Is.EqualTo(TradeRequestBlock.ArenaMap));
+        Assert.That(TradeRequest.FindBlock(false, false, 40, mapName), Is.EqualTo(TradeRequestBlock.ArenaMap));
     }
 }

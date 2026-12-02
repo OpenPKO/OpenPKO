@@ -163,7 +163,7 @@ also accepts types 4, 6, 8 and 10 (fusion, fairy rebirth, energy, tool repair). 
 - The client checks only the item type of each slot: the equipment types of `Item_CanJinglian_ID`
   (`variable.lua:830-849`), attribute gem 49, refining gem 50, stabilizer 51, catalyst 52, composition scroll 47, gem
   49 or 50, strengthening scroll 62, strengthening crystal 63, upgrade stone 41, and the pliers 1020, 6870 and 6871
-  (`BlacksmithRules`). The server notices report all other errors.
+  (`BlacksmithSession`). The server notices report all other errors.
 - **The original client** sends the ask from the forge form and keeps the form open. The make-equip and purify forms
   close after the ask, so they send the cancel at once after the ask.
 

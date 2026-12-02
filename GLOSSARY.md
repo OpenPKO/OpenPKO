@@ -652,5 +652,29 @@ party invites, and accepts or declines it. The client keeps it in that queue as 
 keeps no request.
 
 **Trade session**:
-The open trade of the client, from the trade page (815) to the trade cancel (813): the trade kind, the requester and
-the acceptor. While it is open, the player menu does not open and Esc cancels the trade.
+The open trade of the client, from the trade page (815) to the trade cancel (813) or the trade result (818): the trade
+kind, the requester, the acceptor and the two trade sides. While it is open, the player menu does not open and Esc
+cancels the trade.
+
+**Trade window**:
+The window that shows the trade session next to the bag: the side of the other player at the top, the own side at the
+bottom, and Cancel, Lock and Confirm. The legacy client calls it `frmPlayertrade`.
+
+**Trade side**:
+The part of a trade that one player gives: 18 trade slots, the gold, the lock and the confirm. The side of the other
+player shows only after that player locks.
+_Avoid_: offer
+
+**Trade slot**:
+One of the 18 places of a trade side for one bag item or stack. The server permits 18 (`ROLE_MAXNUM_TRADEDATA`); the
+legacy client showed 12.
+
+**Lock (trade)**:
+The step that fixes the items and the gold of a trade side. After it, that side cannot change. The legacy protocol
+calls it validate data (`CHARTRADE_VALIDATEDATA`).
+_Avoid_: validate, ready
+
+**Confirm (trade)**:
+The step after both sides lock. When both players confirm, the server makes the trade. The legacy protocol calls it
+validate (`CHARTRADE_VALIDATE`).
+_Avoid_: accept (the word for a trade request), validate

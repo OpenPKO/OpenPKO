@@ -158,6 +158,11 @@ namespace Top.Client.LegacyBridge
             AddEncoder<RequestTradeCommand>(Opcode.CharacterTradeRequest, RequestTradeEncoder.Encode);
             AddEncoder<AcceptTradeCommand>(Opcode.CharacterTradeAccept, AcceptTradeEncoder.Encode);
             AddEncoder<CancelTradeCommand>(Opcode.CharacterTradeCancel, CancelTradeEncoder.Encode);
+            AddEncoder<PutTradeItemCommand>(Opcode.CharacterTradeItem, PutTradeItemEncoder.Encode);
+            AddEncoder<TakeTradeItemCommand>(Opcode.CharacterTradeItem, TakeTradeItemEncoder.Encode);
+            AddEncoder<SetTradeGoldCommand>(Opcode.CharacterTradeMoney, SetTradeGoldEncoder.Encode);
+            AddEncoder<LockTradeCommand>(Opcode.CharacterTradeValidateData, LockTradeEncoder.Encode);
+            AddEncoder<ConfirmTradeCommand>(Opcode.CharacterTradeValidate, ConfirmTradeEncoder.Encode);
             AddDecoder(Opcode.CharacterTrade, TradeDecoder.Decode);
             AddDecoder(Opcode.BeginItemForge, ForgeOpenDecoder.For(ForgeKind.Forge));
             AddDecoder(Opcode.BeginItemMilling, ForgeOpenDecoder.For(ForgeKind.Socket));

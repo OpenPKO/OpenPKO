@@ -45,9 +45,9 @@ public class BlacksmithSessionTests
 
     private static readonly ItemTable Items = new([
         new ItemEntry { Id = SoulOfKylinId, Name = "Soul of Kylin", TypeId = 41 },
-        new ItemEntry { Id = BlacksmithRules.FirstSocketPliersId, Name = "1st Slot Blacksmith's Plier", TypeId = 41 },
-        new ItemEntry { Id = BlacksmithRules.SecondSocketPliersId, Name = "2nd Slot Blacksmith's Plier", TypeId = 41 },
-        new ItemEntry { Id = BlacksmithRules.ThirdSocketPliersId, Name = "3rd Slot Blacksmith's Plier", TypeId = 41 },
+        new ItemEntry { Id = BlacksmithSession.FirstSocketPliersId, Name = "1st Slot Blacksmith's Plier", TypeId = 41 },
+        new ItemEntry { Id = BlacksmithSession.SecondSocketPliersId, Name = "2nd Slot Blacksmith's Plier", TypeId = 41 },
+        new ItemEntry { Id = BlacksmithSession.ThirdSocketPliersId, Name = "3rd Slot Blacksmith's Plier", TypeId = 41 },
         new ItemEntry { Id = StrengtheningScrollId, Name = "Strengthening Scroll", TypeId = 62 },
         new ItemEntry { Id = StrengtheningCrystalId, Name = "Strengthening Crystal", TypeId = 63 },
         new ItemEntry { Id = SwordId, Name = "Sturdy Cutlass", TypeId = 1 },
@@ -419,7 +419,7 @@ public class BlacksmithSessionTests
     [Test]
     public void Gem_extraction_with_pliers_of_a_socket_with_a_gem_and_a_free_bag_slot_can_submit()
     {
-        var inventory = ExtractionInventory(BlacksmithRules.FirstSocketPliersId, TwoGemsForge);
+        var inventory = ExtractionInventory(BlacksmithSession.FirstSocketPliersId, TwoGemsForge);
         var session = OpenReadyExtraction(inventory);
 
         Assert.That(session.FindActionBlock(inventory), Is.EqualTo(BlacksmithActionBlock.None));
@@ -430,7 +430,7 @@ public class BlacksmithSessionTests
     [Test]
     public void Gem_extraction_with_pliers_of_a_socket_with_no_gem_cannot_submit()
     {
-        var inventory = ExtractionInventory(BlacksmithRules.ThirdSocketPliersId, TwoGemsForge);
+        var inventory = ExtractionInventory(BlacksmithSession.ThirdSocketPliersId, TwoGemsForge);
         var session = OpenReadyExtraction(inventory);
 
         Assert.That(session.FindActionBlock(inventory), Is.EqualTo(BlacksmithActionBlock.EmptyPliersSocket));
@@ -442,7 +442,7 @@ public class BlacksmithSessionTests
     [Test]
     public void Gem_extraction_with_a_full_bag_cannot_submit()
     {
-        var inventory = ExtractionInventory(BlacksmithRules.SecondSocketPliersId, TwoGemsForge,
+        var inventory = ExtractionInventory(BlacksmithSession.SecondSocketPliersId, TwoGemsForge,
             Enumerable.Range(2, BagCapacity - 2).Select(slot => new BagSlot(slot, BuildItem(PotionId))).ToArray());
         var session = OpenReadyExtraction(inventory);
 
@@ -453,7 +453,7 @@ public class BlacksmithSessionTests
     [Test]
     public void The_gem_extraction_block_waits_until_each_slot_has_an_item()
     {
-        var inventory = ExtractionInventory(BlacksmithRules.ThirdSocketPliersId, TwoGemsForge);
+        var inventory = ExtractionInventory(BlacksmithSession.ThirdSocketPliersId, TwoGemsForge);
         var session = Open(ForgeKind.GemExtraction);
         session.Put(1, 1, inventory, Items);
 
@@ -464,7 +464,7 @@ public class BlacksmithSessionTests
     public void The_pliers_slot_takes_only_the_blacksmith_pliers()
     {
         var session = Open(ForgeKind.GemExtraction);
-        var inventory = BuildInventory(new BagSlot(1, BuildItem(BlacksmithRules.SecondSocketPliersId)),
+        var inventory = BuildInventory(new BagSlot(1, BuildItem(BlacksmithSession.SecondSocketPliersId)),
             new BagSlot(2, BuildItem(SoulOfKylinId)));
 
         Assert.That(session.Put(1, 2, inventory, Items), Is.False);

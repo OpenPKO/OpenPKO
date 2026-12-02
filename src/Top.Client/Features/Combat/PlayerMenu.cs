@@ -106,7 +106,7 @@ public partial class PlayerMenu : PanelContainer
     {
         var isOther = target.WorldId != player.WorldId;
         var isInParty = player.TeamLeaderId != 0;
-        var isPlayerLeader = NameplateRule.IsTeamLeader(player);
+        var isPlayerLeader = player.IsTeamLeader;
 
         PartyInviteButton.Visible = canParty && isOther
                                              && (!isInParty
@@ -116,7 +116,7 @@ public partial class PlayerMenu : PanelContainer
         TradeButton.Visible = canTrade && isOther && target.ControlType == CharacterControlType.Player;
         KickButton.Visible = false;
         DuelButton.Visible = canParty && isOther && target.ControlType == CharacterControlType.Player;
-        PartyFightButton.Visible = canParty && isOther && isPlayerLeader && NameplateRule.IsTeamLeader(target);
+        PartyFightButton.Visible = canParty && isOther && isPlayerLeader && target.IsTeamLeader;
         ShowBlockEntry(target.Name, isOther);
 
         OpenEntries(new CharacterMenuTarget(target.Name, target.WorldId, target.Handle), position);

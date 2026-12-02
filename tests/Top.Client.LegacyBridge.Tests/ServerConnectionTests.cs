@@ -4558,23 +4558,139 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(TakeSingle<TradeCancelledEvent>(), Is.EqualTo(new TradeCancelledEvent(CrabWorldId)));
         }
 
-        [TestCase((ushort)814)]
-        [TestCase((ushort)816)]
-        [TestCase((ushort)819)]
-        public void A_trade_notice_of_the_trade_window_reports_nothing_and_is_logged(ushort subCommand)
+        [Test]
+        public void A_trade_item_notice_to_the_trade_reports_the_item_with_its_instance_data()
         {
-            Subscribe<TradeStartedEvent>();
+            Subscribe<TradeItemAddedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet => CharacterTradeItemNotice.ToTrade(CrabWorldId,
+                4, 17, 1, new ItemGrid(1440, 0, 0, 1, [12000, 15000], [3, 5], 4, true, true, 1767225600, null,
+                    0x1234, 77, [
+                        new ItemInstanceAttribute(ItemInstanceAttribute.Strength, 3),
+                        new ItemInstanceAttribute(ItemInstanceAttribute.Agility, 2),
+                        new ItemInstanceAttribute(0, 0), new ItemInstanceAttribute(0, 0),
+                        new ItemInstanceAttribute(0, 0),
+                    ])).Write(packet)));
+
+            _connection.Drain();
+
+            var added = TakeSingle<TradeItemAddedEvent>();
+            var noStats = new Dictionary<CharacterStat, float>();
+            Assert.That(added with { Item = added.Item with { InstanceStats = noStats } },
+                Is.EqualTo(new TradeItemAddedEvent(CrabWorldId, 17, 4,
+                    new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats))));
+            Assert.That(added.Item.InstanceStats, Is.EquivalentTo(new Dictionary<CharacterStat, float>
+            {
+                [CharacterStat.Strength] = 3,
+                [CharacterStat.Agility] = 2,
+            }));
+        }
+
+        [Test]
+        public void A_trade_item_notice_of_a_ship_deed_reports_the_deed_with_no_instance_data()
+        {
+            Subscribe<TradeItemAddedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet => CharacterTradeItemNotice.BoatToTrade(
+                CrabWorldId, 3988, 9, 0, 1, new CharacterTradeBoat("Gull", 6, 3, 120, 900, 1000, 80, 100, 10, 20, 5,
+                    400, 900, 2, 10, 50000)).Write(packet)));
+
+            _connection.Drain();
+
+            var added = TakeSingle<TradeItemAddedEvent>();
+            var noStats = new Dictionary<CharacterStat, float>();
+            Assert.That(added with { Item = added.Item with { InstanceStats = noStats } },
+                Is.EqualTo(new TradeItemAddedEvent(CrabWorldId, 0, 9,
+                    new BagItem(3988, 0, 1, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0, noStats))));
+            Assert.That(added.Item.InstanceStats, Is.Empty);
+        }
+
+        [Test]
+        public void A_trade_item_notice_of_a_ship_deed_with_no_boat_data_still_reports_the_deed()
+        {
+            Subscribe<TradeItemAddedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet =>
-            {
-                packet.WriteUShort(subCommand);
-                packet.WriteUInt(CrabWorldId);
-            }));
+                CharacterTradeItemNotice.BoatToTrade(CrabWorldId, 3988, 9, 2, 1, null).Write(packet)));
+
+            _connection.Drain();
+
+            var added = TakeSingle<TradeItemAddedEvent>();
+            Assert.That(added.Item.ItemId, Is.EqualTo(3988));
+            Assert.That(added.TradeSlot, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void A_trade_item_notice_to_the_bag_reports_the_removed_item()
+        {
+            Subscribe<TradeItemRemovedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => CharacterTradeItemNotice.ToBag(CrabWorldId, 4, 17, 1).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeItemRemovedEvent>(), Is.EqualTo(new TradeItemRemovedEvent(CrabWorldId, 17, 4)));
+        }
+
+        [Test]
+        public void A_trade_money_notice_in_gold_reports_the_gold_of_the_side()
+        {
+            Subscribe<TradeGoldChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet =>
+                new CharacterTradeMoneyNotice(CrabWorldId, 3000000000, CharacterTradeCurrency.Gold).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeGoldChangedEvent>(),
+                Is.EqualTo(new TradeGoldChangedEvent(CrabWorldId, 3000000000)));
+        }
+
+        [Test]
+        public void A_trade_money_notice_in_imp_reports_nothing_and_is_logged()
+        {
+            Subscribe<TradeGoldChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade, Pack(packet =>
+                new CharacterTradeMoneyNotice(CrabWorldId, 500, CharacterTradeCurrency.Imp).Write(packet)));
 
             _connection.Drain();
 
             Assert.That(_delivered, Is.Empty);
             Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_trade_lock_notice_and_a_trade_confirm_notice_report_the_player_who_locks_or_confirms()
+        {
+            Subscribe<TradeLockedEvent>();
+            Subscribe<TradeConfirmedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeValidateDataNotice(CrabWorldId).Write(packet)));
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeValidateNotice(ShipWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered,
+                Is.EqualTo(new object[] { new TradeLockedEvent(CrabWorldId), new TradeConfirmedEvent(ShipWorldId) }));
+        }
+
+        [TestCase(CharacterTradeResultNotice.Success, true)]
+        [TestCase(CharacterTradeResultNotice.Failure, false)]
+        [TestCase((byte)0, false)]
+        public void A_trade_result_notice_reports_the_success_only_for_the_success_value(byte result, bool isSuccessful)
+        {
+            Subscribe<TradeFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterTrade,
+                Pack(packet => new CharacterTradeResultNotice(result).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<TradeFinishedEvent>(), Is.EqualTo(new TradeFinishedEvent(isSuccessful)));
         }
 
         [Test]
@@ -4625,6 +4741,66 @@ namespace Top.Client.LegacyBridge.Tests
             var sent = Gate.Sent.Single();
             Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeCancel));
             Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("01" + "B00028CA")));
+        }
+
+        [Test]
+        public void A_trade_item_put_is_sent_as_the_item_to_trade_operation_with_the_trade_slot_the_bag_slot_and_the_count()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new PutTradeItemCommand(TradeKind.Character, CrabWorldId, 17, 5, 99));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeItem));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00" + "B00028CA" + "04" + "11" + "05" + "63")));
+        }
+
+        [Test]
+        public void A_trade_item_put_of_more_than_a_byte_sends_the_largest_count_of_a_byte()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new PutTradeItemCommand(TradeKind.Character, CrabWorldId, 0, 5, 300));
+
+            Assert.That(Gate.Sent.Single().Payload[^1], Is.EqualTo(0xFF));
+        }
+
+        [Test]
+        public void A_trade_item_take_is_sent_as_the_item_to_bag_operation_with_no_count()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new TakeTradeItemCommand(TradeKind.Character, CrabWorldId, 17, 5));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeItem));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00" + "B00028CA" + "03" + "11" + "05" + "00")));
+        }
+
+        [Test]
+        public void A_trade_gold_is_sent_as_the_money_to_trade_operation_in_gold()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SetTradeGoldCommand(TradeKind.Character, CrabWorldId, 1500000));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.CharacterTradeMoney));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00" + "B00028CA" + "06" + "00" + "0016E360")));
+        }
+
+        [Test]
+        public void A_trade_lock_and_a_trade_confirm_are_sent_with_the_trade_type_and_the_other_player()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new LockTradeCommand(TradeKind.Character, CrabWorldId));
+            _connection.Send(new ConfirmTradeCommand(TradeKind.Character, CrabWorldId));
+
+            Assert.That(Gate.Sent.Select(sent => sent.Opcode),
+                Is.EqualTo(new[] { Opcode.CharacterTradeValidateData, Opcode.CharacterTradeValidate }));
+            Assert.That(Gate.Sent.Select(sent => sent.Payload),
+                Is.All.EqualTo(Convert.FromHexString("00" + "B00028CA")));
         }
 
         private static TeamFightMember[] BuildFightMembers(string prefix, int count)

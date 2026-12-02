@@ -198,6 +198,9 @@ public partial class InventoryWindow : WindowFrame
     [Signal]
     public delegate void BlacksmithPutRequestedEventHandler(int bagSlot);
 
+    [Signal]
+    public delegate void TradeItemDroppedEventHandler(int tradeSlot);
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button GearTab { get; set; } = null!;
@@ -1095,6 +1098,7 @@ public partial class InventoryWindow : WindowFrame
             DragSource.Bag => _inventory.CanMoveBagItem(payload.Slot, slot),
             DragSource.NpcShop => FindItem(payload.ItemId) is { } shopItem
                                   && _inventory.CanAddToBagSlot(slot, shopItem, _itemTable),
+            DragSource.Trade => slot < _bagCapacity,
             _ => false,
         };
     }
@@ -1117,6 +1121,10 @@ public partial class InventoryWindow : WindowFrame
                 break;
             case DragSource.NpcShop:
                 EmitSignal(SignalName.ShopItemDropped, payload.Slot, slot, _bagCells[slot].GetGlobalRect());
+
+                break;
+            case DragSource.Trade:
+                EmitSignal(SignalName.TradeItemDropped, payload.Slot);
 
                 break;
         }
