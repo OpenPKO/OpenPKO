@@ -22,6 +22,10 @@ public partial class PlayerAttack : Node
 
     private const MoveStates SendAgainMoveStates = MoveStates.Arrive | MoveStates.Block;
 
+    private const int SetStallSkillId = 241;
+
+    private const int ReadSkillId = 461;
+
     private readonly List<IDisposable> _subscriptions = [];
 
     private readonly SkillRepeat _skillRepeat = new();
@@ -69,6 +73,10 @@ public partial class PlayerAttack : Node
     public SkillEntry? DefaultSkill => _skillTable.TryGetById(DefaultSkillId, out var skill) ? skill : null;
 
     public ArmedSkill ArmedSkill { get; } = new();
+
+    public Action<int>? StallSetupAction { get; set; }
+
+    public Action? ReadBookAction { get; set; }
 
     public override void _Ready()
     {
@@ -241,6 +249,13 @@ public partial class PlayerAttack : Node
             return;
         }
 
+        if (skill.Id is SetStallSkillId or ReadSkillId)
+        {
+            OpenForm(skill, caster);
+
+            return;
+        }
+
         if (ArmedSkill.IsAtOnce(skill))
         {
             Cast(skill, caster);
@@ -389,6 +404,36 @@ public partial class PlayerAttack : Node
         }
 
         return refusal == null;
+    }
+
+    private void OpenForm(SkillEntry skill, Character caster)
+    {
+        ArmedSkill.Cancel();
+
+        if (skill.Id == ReadSkillId)
+        {
+            (ReadBookAction ?? ReportNotAvailable)();
+
+            return;
+        }
+
+        var level = _skillBag.Find(skill.Id)?.Level ?? 0;
+        var job = caster.State.Job;
+
+        if (!SkillBag.IsForJob(skill, job) || level > skill.MaxLevel)
+        {
+            Log.Error($"the stall setup of {caster.State.Name} did not open, because skill {skill.Id} level {level} "
+                      + $"is more than its maximum for job {job}");
+
+            return;
+        }
+
+        (StallSetupAction ?? (_ => ReportNotAvailable()))(level);
+    }
+
+    private void ReportNotAvailable()
+    {
+        CastRefused?.Invoke(new LocalizedText("skill-check.not-available"));
     }
 
     private static bool IsLifeSkill(SkillEntry? skill)

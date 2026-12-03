@@ -26,9 +26,17 @@ public class SkillBag
             throw new ArgumentNullException(nameof(skill));
         }
 
-        var isForJob = skill.RequiredJobIds.Length == 0 || skill.RequiredJobIds.Contains(job);
+        return skill.IsPlayerUpgradable && IsForJob(skill, job) ? skill.MaxLevel : null;
+    }
 
-        return skill.IsPlayerUpgradable && isForJob ? skill.MaxLevel : null;
+    public static bool IsForJob(SkillEntry skill, int job)
+    {
+        if (skill == null)
+        {
+            throw new ArgumentNullException(nameof(skill));
+        }
+
+        return skill.RequiredJobIds.Length == 0 || skill.RequiredJobIds.Contains(job);
     }
 
     public static bool IsDisabled(SkillEntry skill, BagSkill bagSkill)

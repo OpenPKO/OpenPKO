@@ -628,6 +628,7 @@
   "skill-check.no-energy": "Insufficient energy to cast [{name}]",
   "skill-check.no-sp": "Insufficient SP to cast [{name}]",
   "skill-check.not-at-sea": "Skill cannot be use in the sea!",
+  "skill-check.not-available": "This feature is not available yet",
   "skill-check.not-on-land": "Current skill cannot be used on land!",
   "skill-check.not-ready": "{name} is not ready: {seconds} s",
   "skill-check.party-only": "[{name}] can only be casted on party members",

@@ -352,6 +352,16 @@ public class WorldSceneTests
 
     private const int SalvageSkillId = 232;
 
+    private const int SitSkillId = 202;
+
+    private const int SetStallSkillId = 241;
+
+    private const int ReadSkillId = 461;
+
+    private const int AboveSetStallJobMaximum = 4;
+
+    private const string NotAvailableText = "This feature is not available yet";
+
     private const int PineTreeTypeId = 207;
 
     private const int BlueBaseTypeId = 728;
@@ -5600,6 +5610,92 @@ public class WorldSceneTests
         world.GetViewport().PushInput(new InputEventAction { Action = CancelAction, Pressed = true });
 
         AssertThat(world.Hud.IsSkillWindowOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Set_stall_and_read_from_the_hotbar_or_the_skill_window_send_no_skill_and_show_the_fallback()
+    {
+        var world = await EnterWorld(EnterWithHotbarSlots(
+            [BagSkillAt(SetStallSkillId, 1), BagSkillAt(ReadSkillId, 1), BagSkillAt(BreakArmorSkillId, 1)],
+            new Dictionary<int, HotbarSlot>
+            {
+                [0] = new HotbarSlot(HotbarSlotType.LifeSkill, SetStallSkillId),
+                [1] = new HotbarSlot(HotbarSlotType.LifeSkill, ReadSkillId),
+            }));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.PlayerAttack.UseSkill(BreakArmorSkillId);
+        PressKey(world, Key.F1);
+
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+
+        await ClickControl(world, world.Hud.HotbarView.MainSlots[1]);
+        ToggleSkillWindow(world);
+        world.Hud.SkillWindow.LifeTab.ButtonPressed = true;
+        world.Hud.SkillWindow.LifeTab.EmitSignal(BaseButton.SignalName.Pressed);
+        DoubleClickRow(world, SetStallSkillId);
+        DoubleClickRow(world, ReadSkillId);
+
+        AssertThat(SystemMessageTexts(world))
+            .ContainsExactly(NotAvailableText, NotAvailableText, NotAvailableText, NotAvailableText);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.Hud.HotbarView.MainSlots[0].CooldownFill.Visible).IsFalse();
+        AssertThat(world.Hud.HotbarView.MainSlots[1].CooldownFill.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Set_stall_above_the_job_maximum_shows_no_message_and_sends_nothing()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(SetStallSkillId, AboveSetStallJobMaximum)]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task Set_stall_that_fails_a_cast_check_shows_only_the_cast_check_message()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(SetStallSkillId, 1) with { SpCost = AbovePlayerSp }]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+
+        AssertThat(SystemMessageTexts(world)).ContainsExactly("Insufficient SP to cast [Set Stall]");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Sit_from_the_skill_bar_sends_a_self_cast_of_202()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(SitSkillId, 1)]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        world.PlayerAttack.UseSkill(SitSkillId);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(SitSkillId);
+        AssertThat(cast.TargetId).IsEqual(StartPlayerId);
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
     }
 
     [TestCase]
