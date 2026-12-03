@@ -39,6 +39,22 @@ public partial class Character : Node3D, IFollowedObject
 
     private const int FightRunAction = 6;
 
+    private const int ShowAction = 2;
+
+    private const int FlyWaitingAction = 42;
+
+    private const int FlyRunAction = 43;
+
+    private const int FlyShowAction = 44;
+
+    private const int FlySeatAction = 45;
+
+    private const int FlyingWingEnergyPrefix = 95;
+
+    private const int EnergyPerPrefix = 10;
+
+    private const int NoItem = 0;
+
     private const int DieAction = 17;
 
     private const int FallDownAction = 39;
@@ -105,6 +121,12 @@ public partial class Character : Node3D, IFollowedObject
 
     private ItemTable _itemTable = null!;
 
+    private CharacterTable _characterTable = null!;
+
+    private ModelFactory _modelFactory = null!;
+
+    private RigTable _rigTable = null!;
+
     private RefineEffectTable _refineEffectTable = null!;
 
     private GemTable _gemTable = null!;
@@ -123,17 +145,17 @@ public partial class Character : Node3D, IFollowedObject
 
     private int? _lowHpPlayId;
 
-    private readonly List<EffectEntry> _runningEffects = [];
-
-    private readonly List<int> _runningPlayIds = [];
-
-    private readonly List<int> _attachedPlayIds = [];
-
-    private bool _isRunning;
-
-    private int _runChangeCount;
+    private AttachedEffectPlayer _attachedEffectPlayer = null!;
 
     private bool _isInFight = true;
+
+    private bool _hasFlyingWings;
+
+    private bool _isMountShown = true;
+
+    private Mount? _mount;
+
+    private float _rideHeight;
 
     private bool _isDeathEffectPlayed;
 
@@ -180,6 +202,23 @@ public partial class Character : Node3D, IFollowedObject
 
     public float HeightOffset { get; set; }
 
+    public float RideHeight
+    {
+        get => _rideHeight;
+        set
+        {
+            if (value == _rideHeight)
+            {
+                return;
+            }
+
+            _rideHeight = value;
+            Motion.Place();
+        }
+    }
+
+    public bool IsFlying => !IsShip && _mount == null && _hasFlyingWings;
+
     public bool IsBodyShown => _body.IsShown && !_isFadedOut;
 
     public bool IsShip => Entry.Body?.Kind == CharacterKind.Ship;
@@ -187,6 +226,8 @@ public partial class Character : Node3D, IFollowedObject
     public bool IsDead => State.IsDead;
 
     public SkillTargetType? LifeTarget => CastCheck.FindLifeTarget(State.ControlType);
+
+    private bool IsInFightPose => _isInFight && _mount == null;
 
     // TODO: read a boss flag or a boss table when the server has one; until then the table HP marks a boss.
     public bool IsBoss => Entry.ControlType == ControlType.Monster && Entry.Level > 0 &&
@@ -196,7 +237,7 @@ public partial class Character : Node3D, IFollowedObject
         TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
         GemTable gemTable, ShipTable shipTable, ShipPartTable shipPartTable, MapGrid mapGrid,
         NameplateLayer nameplates, EffectRenderer effectRenderer, HitQueue hitQueue, CharacterState player,
-        SkillStateTable skillStateTable)
+        SkillStateTable skillStateTable, CharacterTable characterTable)
     {
         var character = new Character
         {
@@ -204,6 +245,9 @@ public partial class Character : Node3D, IFollowedObject
             State = state,
             Entry = entry,
             _itemTable = itemTable,
+            _characterTable = characterTable,
+            _modelFactory = modelFactory,
+            _rigTable = rigTable,
             _refineEffectTable = refineEffectTable,
             _gemTable = gemTable,
             _textureCache = textureCache,
@@ -247,6 +291,9 @@ public partial class Character : Node3D, IFollowedObject
             }
         };
         character.AddChild(character._body.Root);
+        character._attachedEffectPlayer = new AttachedEffectPlayer(effectRenderer, character,
+            entry.Effects.AttachedEffectIds);
+        character._hasFlyingWings = state.Look is { } look && ReadFlyingWings(look) == true;
 
         character.Nameplate = nameplates.Add(character, entry.Size.Height, state, player);
         character.Nameplate.SetSkillStates(character.SkillStates, textureCache);
@@ -274,6 +321,7 @@ public partial class Character : Node3D, IFollowedObject
     public override void _Ready()
     {
         CheckFightZone();
+        RefreshRide(IsFlying);
 
         if (IsDead)
         {
@@ -312,10 +360,12 @@ public partial class Character : Node3D, IFollowedObject
 
     public override void _ExitTree()
     {
-        foreach (var id in _attachedPlayIds.Concat(_runningPlayIds).Concat(_itemPlayIds))
+        foreach (var id in _itemPlayIds)
         {
             _effectRenderer.Manager.Stop(id);
         }
+
+        _attachedEffectPlayer.Stop();
 
         if (_lowHpPlayId is { } lowHp)
         {
@@ -464,7 +514,6 @@ public partial class Character : Node3D, IFollowedObject
         PlayAction(WaitingAction, PlayMode.Loop, Motion.Crossfade);
     }
 
-    // TODO: Keep the weapons on the back while the character rides a mount out of a player killing zone.
     public void CheckFightZone()
     {
         var position = Motion.MapPosition;
@@ -478,7 +527,7 @@ public partial class Character : Node3D, IFollowedObject
         var playedPose = _playing is { } played ? SelectPose(played.Action) : (int?)null;
 
         _isInFight = isInFight;
-        _body.SwitchStance(isInFight);
+        _body.SwitchStance(IsInFightPose);
 
         if (_playing is { } playing && SelectPose(playing.Action) != playedPose)
         {
@@ -498,6 +547,11 @@ public partial class Character : Node3D, IFollowedObject
     public Transform3D? GetDummyTransform(uint dummyId)
     {
         return _body.GetDummyTransform(dummyId);
+    }
+
+    public Vector3? FindDummyPosition(uint dummyId)
+    {
+        return _body.FindDummyPosition(dummyId);
     }
 
     public Transform3D? GetItemDummyTransform(int slot, uint itemDummyId)
@@ -613,10 +667,25 @@ public partial class Character : Node3D, IFollowedObject
 
     public void ChangeLook(CharacterLook look)
     {
+        var wasFlying = IsFlying;
+
         State = State with { Look = look };
+
+        if (ReadFlyingWings(look) is { } hasFlyingWings)
+        {
+            _hasFlyingWings = hasFlyingWings;
+        }
 
         _body.ChangeLook(look);
         ShowItemEffects();
+        RefreshRide(wasFlying);
+    }
+
+    public void ChangeMountShown(bool isMountShown)
+    {
+        _isMountShown = isMountShown;
+
+        RefreshRide(IsFlying);
     }
 
     public void ChangeFairyCondition(int itemId, int stamina, int growth)
@@ -631,7 +700,7 @@ public partial class Character : Node3D, IFollowedObject
         State = State with
         {
             Look = new CharacterLook(look.HairId, look.EquipmentIds, changedFairy, look.Durabilities,
-                look.ForgeParameters),
+                look.ForgeParameters, look.Energies),
         };
     }
 
@@ -696,6 +765,7 @@ public partial class Character : Node3D, IFollowedObject
         State = State with { PlayerKilling = flags };
 
         Nameplate.ChangeCharacter(State);
+        RefreshRide(IsFlying);
     }
 
     public void ChangeSide(int side)
@@ -778,8 +848,118 @@ public partial class Character : Node3D, IFollowedObject
         }
 
         _playing = new PlayRequest(action, mode, blend, speed, duration, minimumSpeed);
+
+        if (_mount != null)
+        {
+            PlayMount(SelectGroundPose(action), blend, speed);
+        }
+
         _body.PlayAction(SelectPose(action), mode, blend, speed, duration, minimumSpeed);
-        ChangeRunning(action == RunAction);
+        _attachedEffectPlayer.ChangeRunning(action == RunAction);
+        _mount?.ChangeRunning(action == RunAction);
+    }
+
+    private void Replay(PlayRequest playing)
+    {
+        Play(playing.Action, playing.Mode, playing.Blend, playing.Speed, playing.Duration, playing.MinimumSpeed);
+    }
+
+    private void PlayMount(int groundPose, float blend, float speed)
+    {
+        if (MountSeat.SelectMountAction(groundPose) is not { } mountAction)
+        {
+            _mount!.Visible = false;
+            RideHeight = 0f;
+
+            return;
+        }
+
+        _body.SwitchStance(false);
+        _mount!.Visible = true;
+        _mount.PlayAction(mountAction, blend, speed);
+        _mount.SeatRider();
+    }
+
+    private void RefreshRide(bool wasFlying)
+    {
+        var seat = FindMountSeat();
+        var isMountChanged = seat != _mount?.Seat;
+
+        if (isMountChanged)
+        {
+            RemoveMount();
+
+            if (seat != null)
+            {
+                AddMount(seat);
+            }
+        }
+
+        HeadMark.ChangeFlight(IsFlying);
+        Nameplate.IsFlying = IsFlying;
+
+        if ((!isMountChanged && IsFlying == wasFlying) || IsDead || _playing is not { } playing)
+        {
+            return;
+        }
+
+        if (isMountChanged && _mount == null && playing.Action != RunAction)
+        {
+            PlayAction(WaitingAction, PlayMode.Loop, Motion.Crossfade);
+        }
+        else
+        {
+            Replay(playing);
+        }
+    }
+
+    private MountSeat? FindMountSeat()
+    {
+        if (!_isMountShown || IsShip || State.ControlType != CharacterControlType.Player
+            || State.PlayerKilling != PlayerKillingFlags.None || State.Look is not { } look)
+        {
+            return null;
+        }
+
+        var itemId = GetLinkValue(look.EquipmentIds, (int)EquipmentSlot.Mount);
+
+        return itemId != 0 && _itemTable.TryGetById(itemId, out var item) && item.Mount is { } mount
+            ? MountSeat.Find(mount, Entry.Id)
+            : null;
+    }
+
+    private void AddMount(MountSeat seat)
+    {
+        if (!_characterTable.TryGetById(seat.CharacterId, out var entry))
+        {
+            Log.Warning($"{State.Name} rides mount character {seat.CharacterId}, which is not in the character table");
+
+            return;
+        }
+
+        _mount = Mount.Create(this, seat, entry, _modelFactory, _rigTable, _itemTable, _effectRenderer);
+        _mount.Visible = false;
+        AddChild(_mount);
+    }
+
+    private void RemoveMount()
+    {
+        if (_mount == null)
+        {
+            return;
+        }
+
+        RemoveChild(_mount);
+        _mount.QueueFree();
+        _mount = null;
+        RideHeight = 0f;
+
+        if (State.PlayerKilling != PlayerKillingFlags.None)
+        {
+            _isInFight = true;
+        }
+
+        _body.SwitchStance(IsInFightPose);
     }
 
     private void PlayDeathEffect()
@@ -866,13 +1046,9 @@ public partial class Character : Node3D, IFollowedObject
 
     private void ClearEffects()
     {
-        _attachedPlayIds.Clear();
-        _runningPlayIds.Clear();
-        _runningEffects.Clear();
         _itemPlayIds.Clear();
         _itemPlays = [];
         _itemChangeCount++;
-        _runChangeCount++;
         _lowHpEffectId = NoEffect;
         _lowHpPlayId = null;
     }
@@ -912,96 +1088,10 @@ public partial class Character : Node3D, IFollowedObject
         CreateTween().TweenMethod(Callable.From<float>(_body.SetFadeOpacity), 0f, 1f, FadeSeconds);
     }
 
-    private async void StartEffects()
+    private void StartEffects()
     {
         ShowItemEffects();
-
-        foreach (var effectId in Entry.Effects.AttachedEffectIds)
-        {
-            if (await _effectRenderer.FindEntry(effectId) is not { } entry)
-            {
-                continue;
-            }
-
-            if (!entry.ShowsWhileRunning)
-            {
-                StartAttachedEffect(entry, runChangeCount: null);
-
-                continue;
-            }
-
-            _runningEffects.Add(entry);
-
-            if (_isRunning)
-            {
-                StartAttachedEffect(entry, _runChangeCount);
-            }
-        }
-    }
-
-    private void ChangeRunning(bool isRunning)
-    {
-        if (isRunning == _isRunning)
-        {
-            return;
-        }
-
-        _isRunning = isRunning;
-        _runChangeCount++;
-
-        foreach (var id in _runningPlayIds)
-        {
-            _effectRenderer.Manager.Stop(id);
-        }
-
-        _runningPlayIds.Clear();
-
-        if (!isRunning)
-        {
-            return;
-        }
-
-        foreach (var entry in _runningEffects)
-        {
-            StartAttachedEffect(entry, _runChangeCount);
-        }
-    }
-
-    private async void StartAttachedEffect(EffectEntry entry, int? runChangeCount)
-    {
-        foreach (var dummy in entry.Dummies)
-        {
-            var id = await Start(entry, dummy >= 0 ? FollowMode.Bind : FollowMode.Follow, (uint)Math.Max(dummy, 0),
-                entry.Loops);
-
-            if (id is not { } started)
-            {
-                continue;
-            }
-
-            if (!IsInsideTree())
-            {
-                _effectRenderer.Manager.Stop(started);
-
-                continue;
-            }
-
-            if (runChangeCount == null)
-            {
-                _attachedPlayIds.Add(started);
-
-                continue;
-            }
-
-            if (runChangeCount == _runChangeCount)
-            {
-                _runningPlayIds.Add(started);
-            }
-            else
-            {
-                _effectRenderer.Manager.Stop(started);
-            }
-        }
+        _attachedEffectPlayer.Start();
     }
 
     private async void RefreshLowHpEffect()
@@ -1270,6 +1360,32 @@ public partial class Character : Node3D, IFollowedObject
         return index < values.Count ? values[index] : 0;
     }
 
+    private static bool? ReadFlyingWings(CharacterLook look)
+    {
+        if (look.Energies is not { } energies)
+        {
+            return null;
+        }
+
+        const int slot = (int)EquipmentSlot.Wings;
+
+        return GetLinkValue(look.EquipmentIds, slot) != NoItem
+               && (look.Durabilities == null || GetLinkValue(look.Durabilities, slot) > NoDurability)
+               && GetLinkValue(energies, slot) / EnergyPerPrefix == FlyingWingEnergyPrefix;
+    }
+
+    private static int SelectFlyPose(int pose)
+    {
+        return pose switch
+        {
+            WaitingAction or FightWaitingAction => FlyWaitingAction,
+            RunAction or FightRunAction => FlyRunAction,
+            ShowAction => FlyShowAction,
+            SeatAction => FlySeatAction,
+            _ => pose,
+        };
+    }
+
     private async Task<int?> Start(EffectEntry entry, FollowMode follow, uint dummyId, bool loops,
         IFollowedObject? followed = null, Vector3? scale = null, float? alpha = null, Basis? direction = null)
     {
@@ -1291,7 +1407,26 @@ public partial class Character : Node3D, IFollowedObject
 
     private int SelectPose(int action)
     {
-        var pose = (_isInFight, action) switch
+        var pose = SelectGroundPose(action);
+
+        if (_mount != null)
+        {
+            return MountSeat.SelectMountAction(pose) != null ? _mount.Seat.RiderActionId : pose;
+        }
+
+        if (!IsFlying)
+        {
+            return pose;
+        }
+
+        var flyPose = SelectFlyPose(pose);
+
+        return _body.CanPlay(flyPose) ? flyPose : pose;
+    }
+
+    private int SelectGroundPose(int action)
+    {
+        var pose = (IsInFightPose, action) switch
         {
             (true, WaitingAction) => FightWaitingAction,
             (true, RunAction) => FightRunAction,

@@ -86,6 +86,8 @@ public partial class CharacterMotion : Node
 
     public bool IsTurning => _facePoint != null || _yaw != _targetYaw;
 
+    public bool IsWalkDue { get; set; }
+
     public bool IsPathOpen
     {
         get => _isPathOpen;
@@ -291,6 +293,12 @@ public partial class CharacterMotion : Node
         CheckTile();
     }
 
+    public void Place()
+    {
+        _character.Position = MapSpace.ToWorld(MapPosition.X, MapPosition.Y, MeasureHeight());
+        _character.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(_yaw), 0f);
+    }
+
     private static float MeasureYaw(Vector2 direction)
     {
         return Mathf.PosMod(HalfTurn - Mathf.RadToDeg(Mathf.Atan2(direction.X, direction.Y)), FullTurn);
@@ -440,12 +448,6 @@ public partial class CharacterMotion : Node
         _character.CheckFightZone();
     }
 
-    private void Place()
-    {
-        _character.Position = MapSpace.ToWorld(MapPosition.X, MapPosition.Y, MeasureHeight());
-        _character.Rotation = new Vector3(0f, MapSpace.ToWorldYaw(_yaw), 0f);
-    }
-
     private float MeasureHeight()
     {
         if (_character.State.Posture is { } posture)
@@ -458,6 +460,7 @@ public partial class CharacterMotion : Node
             ? entry.Movement.SeaLevelOffset
             : _mapGrid.GroundHeightAt(MapPosition.X, MapPosition.Y);
 
-        return ground + _character.HeightOffset + (_arcEnd != null ? _arcHeight * Mathf.Sin(_arcAngle) : 0f);
+        return ground + _character.HeightOffset + _character.RideHeight
+               + (_arcEnd != null ? _arcHeight * Mathf.Sin(_arcAngle) : 0f);
     }
 }

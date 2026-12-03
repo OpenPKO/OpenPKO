@@ -442,10 +442,12 @@ public class CharacterBody
 
     public Transform3D? GetDummyTransform(uint dummyId)
     {
-        var dummy = _playback?.GetDummyTransform(dummyId)
-                    ?? (_rigidDummies.TryGetValue(dummyId, out var rigid) ? rigid : null);
+        return FindRootDummyTransform(dummyId) is { } found ? Root.CachedGlobalTransform * found : null;
+    }
 
-        return dummy is { } found ? Root.CachedGlobalTransform * found : null;
+    public Vector3? FindDummyPosition(uint dummyId)
+    {
+        return FindRootDummyTransform(dummyId) is { } found ? Root.Transform * found.Origin : null;
     }
 
     public Transform3D? GetItemDummyTransform(int slot, uint itemDummyId)
@@ -467,6 +469,12 @@ public class CharacterBody
         _partPaths = partPaths;
 
         ShowWhenLoaded();
+    }
+
+    private Transform3D? FindRootDummyTransform(uint dummyId)
+    {
+        return _playback?.GetDummyTransform(dummyId)
+               ?? (_rigidDummies.TryGetValue(dummyId, out var rigid) ? rigid : null);
     }
 
     private void ShowRigidParts(IReadOnlyList<string?> partPaths)

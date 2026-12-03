@@ -91,13 +91,23 @@ public class PredictedMotion
 
     public bool IsMoving => _motion.IsMoving || _isAwaitingServerEnd || _isSendPending;
 
-    public bool IsAttacking => _isAttacking || _pendingAttack != null;
+    public bool IsAttacking => _isAttacking || PendingAttack != null;
 
     public float LeadTime { get; set; } = 1f;
 
     public Vector2? WalkTarget => IsMoving && !IsAttacking ? _target : null;
 
     public bool CanMove => _motion.Speed > 0f && !_character.IsDead;
+
+    private AttackRequest? PendingAttack
+    {
+        get => _pendingAttack;
+        set
+        {
+            _pendingAttack = value;
+            _motion.IsWalkDue = value != null;
+        }
+    }
 
     public void MoveTo(Vector2 target)
     {
@@ -194,14 +204,14 @@ public class PredictedMotion
         if (speed <= 0f)
         {
             _isSendPending = false;
-            _pendingAttack = null;
+            PendingAttack = null;
         }
     }
 
     public void Halt()
     {
         _isSendPending = false;
-        _pendingAttack = null;
+        PendingAttack = null;
         _motion.Stop();
         _target = _motion.MapPosition;
     }
@@ -209,7 +219,7 @@ public class PredictedMotion
     public void Stop()
     {
         _isSendPending = false;
-        _pendingAttack = null;
+        PendingAttack = null;
 
         if (_isAwaitingServerEnd && !_isStopSent)
         {
@@ -332,7 +342,7 @@ public class PredictedMotion
             return;
         }
 
-        _pendingAttack = attack;
+        PendingAttack = attack;
         _isSendPending = true;
 
         if (!_isStopSent)
@@ -353,7 +363,7 @@ public class PredictedMotion
 
     private void StartMove(Vector2 target)
     {
-        _pendingAttack = null;
+        PendingAttack = null;
 
         var localPath = FindPath(_returnPoint ?? _motion.MapPosition, target);
 
@@ -431,7 +441,7 @@ public class PredictedMotion
 
     private void SendAttack(AttackRequest attack)
     {
-        _pendingAttack = null;
+        PendingAttack = null;
         _isSendPending = false;
 
         var target = attack.Target ?? _serverPosition;
@@ -474,7 +484,7 @@ public class PredictedMotion
 
     private void SendPending()
     {
-        if (_pendingAttack is { } attack)
+        if (PendingAttack is { } attack)
         {
             SendAttack(attack);
         }
@@ -521,7 +531,7 @@ public class PredictedMotion
 
         _isSendPending = false;
 
-        if (_pendingAttack is { } attack)
+        if (PendingAttack is { } attack)
         {
             SendAttack(attack);
         }

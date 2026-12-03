@@ -7,6 +7,7 @@ using Top.Client.Tools.Debug.Crowd;
 using Top.Client.Tools.Debug.Effects;
 using Top.Client.Tools.Debug.Languages;
 using Top.Client.Tools.Debug.MapOverlays;
+using Top.Client.Tools.Debug.Mounts;
 using Top.Client.Tools.Debug.Packets;
 using Top.Client.Tools.Debug.Performance;
 using Top.Client.Tools.Debug.ServerPaths;
@@ -65,6 +66,7 @@ public partial class DebugOverlay : CanvasLayer
             new ServerPathFeature(this, serverPathRecorder, ServerPathScope.Player),
             new ServerPathFeature(this, serverPathRecorder, ServerPathScope.OtherCharacters),
             _crowdFeature,
+            new MountsFeature(_settings),
             new EffectViewerFeature(this),
             new MapOverlayFeature("Cell grid", (grid, _) => new CellGridMeshBuilder(grid)),
             new MapOverlayFeature("Cell height color", (grid, _) => new CellHeightMeshBuilder(grid)),

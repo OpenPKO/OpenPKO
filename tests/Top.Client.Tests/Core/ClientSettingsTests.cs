@@ -61,6 +61,21 @@ namespace Top.Client.Tests.Core
         }
 
         [Test]
+        public void Mounts_show_by_default_and_a_hidden_mounts_option_is_read_again_after_a_restart()
+        {
+            Assert.That(new ClientSettings(_path).AreMountsShown, Is.True);
+
+            var settings = new ClientSettings(_path);
+            var changes = 0;
+            settings.MountsShownChanged += () => changes++;
+            settings.ChangeMountsShown(false);
+            settings.ChangeMountsShown(false);
+
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(new ClientSettings(_path).AreMountsShown, Is.False);
+        }
+
+        [Test]
         public void With_settings_that_do_not_parse_the_theme_is_navy()
         {
             File.WriteAllText(_path, "{ not json");

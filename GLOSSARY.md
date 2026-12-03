@@ -75,6 +75,20 @@ The ground sit of a player character that the `rest` key (default Insert) turns 
 an NPC click or a scene event click stands the character up first. Not the rest action of a spawned monster.
 _Avoid_: seat, insert state (only the legacy names `POSE_SEAT` and `CInsertState`)
 
+**Mount**:
+The body of the character that a player rides when the player equips a mount item (slot 18). It is a body only, with
+no nameplate, head mark or click target. It follows the rider and plays its waiting or run action, and the rider
+plays the rider action of its mount item and sits higher. An attack, a skill or a death hides the mount for that
+action. The mount item has the seat of the rider: a dummy of the mount, a rider height, an offset and a rider action
+for each body type. A player in the player killing state, on a ship or with the Show mounts option off has no mount.
+_Avoid_: horse, pet
+
+**Flight state**:
+The state of a player character with flying wings and no mount: wings in slot 14 with a durability above 0 and a
+maximum energy from 950 to 959 (the wing prefix 95). The character plays the fly actions 42 to 45, and its head mark and nameplate
+are higher. Only a look with item data changes the flight state.
+_Avoid_: fly mode, levitation
+
 ## Effects
 
 **Particle effect**:

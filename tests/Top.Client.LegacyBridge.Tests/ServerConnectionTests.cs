@@ -119,6 +119,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const uint DockWorldId = 0xB00028D1;
         private const byte SkillAction = 2;
         private const int RightHandLink = 9;
+        private const int WingsLink = 14;
         private const int FairyLink = 16;
         private const int FairyAppearanceLink = 24;
         private const short FairyOfLuck = 231;
@@ -127,6 +128,7 @@ namespace Top.Client.LegacyBridge.Tests
         private const uint PartyMemberCharacterId = 7;
         private const short FairyOfLifeApparel = 5298;
         private const short ShortSword = 1;
+        private const short RebirthWings = 128;
         private const short ShortHair = 2000;
         private const short TotemMarker = 9998;
         private const byte AlreadyActing = 1;
@@ -1870,6 +1872,25 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(changed.Durabilities![RightHandLink], Is.EqualTo(25), "1250 endure in the packet");
             Assert.That(changed.ForgeParameters![RightHandLink], Is.EqualTo(2_001_002));
             Assert.That(changed.ForgeParameters.Count(forge => forge != 0), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_look_action_reports_the_maximum_energy_of_each_link()
+        {
+            Subscribe<CharacterLookChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            var links = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
+            links[WingsLink] = new ItemGrid(RebirthWings, 0xBEEF, 0, 1, new short[] { 5_000, 5_000 },
+                new short[] { 300, 954 }, 0, true, true, 0, null, null, null, null);
+            var look = LookInfo.OfCharacter(LookInfo.FullSync, 1, ShortHair, links);
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new LookNotice(CrabWorldId, 42, look).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<CharacterLookChangedEvent>().Look;
+            Assert.That(changed.Energies![WingsLink], Is.EqualTo(954));
+            Assert.That(changed.Energies.Count(energy => energy != 0), Is.EqualTo(1));
         }
 
         [Test]

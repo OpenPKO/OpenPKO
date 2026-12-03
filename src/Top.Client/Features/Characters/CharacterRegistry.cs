@@ -37,6 +37,8 @@ public class CharacterRegistry(
 
     private readonly Dictionary<uint, FollowedMotion> _followedMotions = new Dictionary<uint, FollowedMotion>();
 
+    private bool _areMountsShown = true;
+
     public event Action<Character>? CharacterAdded;
 
     public event Action<Character>? CharacterRemoved;
@@ -55,8 +57,9 @@ public class CharacterRegistry(
     {
         var character = Character.Create(state, FindEntry(state), modelFactory, textureCache, rigTable, itemTable,
             refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, hitQueue, player,
-            skillStateTable);
+            skillStateTable, characterTable);
 
+        character.ChangeMountShown(_areMountsShown);
         characterRoot.AddChild(character);
 
         _characters[state.WorldId] = character;
@@ -91,6 +94,16 @@ public class CharacterRegistry(
         foreach (var character in _characters.Values)
         {
             character.ChangePlayer(player);
+        }
+    }
+
+    public void ChangeMountsShown(bool areMountsShown)
+    {
+        _areMountsShown = areMountsShown;
+
+        foreach (var character in _characters.Values)
+        {
+            character.ChangeMountShown(areMountsShown);
         }
     }
 

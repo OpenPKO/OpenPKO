@@ -29,6 +29,14 @@ namespace Top.Client.Tests.Features.Characters
             Assert.That(HeadMark.ModelPathOf(CreateNpc() with { QuestMark = mark }), Is.EqualTo(modelPath));
         }
 
+        [TestCase(false, 2.6f)]
+        [TestCase(true, 3.2f)]
+        public void The_head_mark_of_a_flying_character_is_at_1_3_times_its_height_plus_0_6(bool isFlying,
+            float markHeight)
+        {
+            Assert.That(HeadMark.MeasureHeight(2f, isFlying), Is.EqualTo(markHeight).Within(1e-5f));
+        }
+
         [Test]
         public void A_character_with_no_quest_mark_and_no_gm_level_shows_no_head_mark()
         {

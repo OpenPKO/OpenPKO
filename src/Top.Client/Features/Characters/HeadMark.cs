@@ -13,6 +13,8 @@ public partial class HeadMark : Node3D
 
     private const float MarkOffset = 0.6f;
 
+    private const float FlightHeightScale = 1.3f;
+
     private const int LowestEventGmLevel = 21;
 
     private const int HighestEventGmLevel = 30;
@@ -40,7 +42,7 @@ public partial class HeadMark : Node3D
         var mark = new HeadMark
         {
             Name = nameof(HeadMark),
-            Position = Vector3.Up * (character.Entry.Size.Height + MarkOffset),
+            Position = Vector3.Up * MeasureHeight(character.Entry.Size.Height, isFlying: false),
             _character = character,
             _modelFactory = modelFactory,
         };
@@ -50,6 +52,11 @@ public partial class HeadMark : Node3D
         mark.FollowState(character);
 
         return mark;
+    }
+
+    public static float MeasureHeight(float characterHeight, bool isFlying)
+    {
+        return (characterHeight * (isFlying ? FlightHeightScale : 1f)) + MarkOffset;
     }
 
     public static GmMark ToGmMark(int gmLevel)
@@ -76,6 +83,11 @@ public partial class HeadMark : Node3D
                 _ => null,
             },
         };
+    }
+
+    public void ChangeFlight(bool isFlying)
+    {
+        Position = Vector3.Up * MeasureHeight(_character.Entry.Size.Height, isFlying);
     }
 
     public override void _Process(double delta)

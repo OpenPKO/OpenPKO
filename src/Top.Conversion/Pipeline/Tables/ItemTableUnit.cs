@@ -24,7 +24,8 @@ namespace Top.Conversion.Pipeline.Tables
     /// the -2 that pads the legacy lists are left out. The energy column is
     /// split by item type: a fixed rarity on ranked types, start values on
     /// other types. Values that no code reads are dropped, and values the
-    /// data gets wrong are reported.
+    /// data gets wrong are reported. A mount item carries its mount character
+    /// and the seat of its mountinfo row, found by the item id.
     /// </summary>
     public class ItemTableUnit(ClientTables tables, IconWriter icons, SourcePaths source) : ITableUnit
     {
@@ -77,12 +78,15 @@ namespace Top.Conversion.Pipeline.Tables
                     { ModalType: CharacterModalType.MainCharacter, ControlType: CharacterControlType.Player })
                 .Select(row => row.Id)
                 .ToArray();
+            var mounts = (tables.Mounts ?? Enumerable.Empty<MountInfoRecord>())
+                .GroupBy(row => row.ItemId)
+                .ToDictionary(rows => rows.Key, rows => rows.First());
 
-            return tables.Items?.Select(item => Entry(item, playerRigIds, playerCharacterIds));
+            return tables.Items?.Select(item => Entry(item, playerRigIds, playerCharacterIds, mounts));
         }
 
         private ItemEntry Entry(ItemInfoRecord item, Dictionary<int, int> playerRigIds,
-            int[] playerCharacterIds)
+            int[] playerCharacterIds, Dictionary<int, MountInfoRecord> mounts)
         {
             var slots = WithoutPadding(item.EquipSlots);
             var type = (int)item.Type;
@@ -122,9 +126,34 @@ namespace Top.Conversion.Pipeline.Tables
                 Forge = new ItemForge { MaxLevel = item.ForgeLevel, SafeLevel = item.ForgeSteady },
                 Use = SelectUse(item),
                 Effects = SelectEffects(item, playerCharacterIds),
-                Mount = type == MountType && ValueAt(item.ItemEffect, 0) is not 0 and var characterId
-                    ? new ItemMount { CharacterId = characterId }
-                    : null,
+                Mount = type == MountType ? SelectMount(item, mounts) : null,
+            };
+        }
+
+        private static ItemMount SelectMount(ItemInfoRecord item, Dictionary<int, MountInfoRecord> mounts)
+        {
+            var characterId = ValueAt(item.ItemEffect, 0);
+
+            if (characterId == 0)
+            {
+                return null;
+            }
+
+            if (!mounts.TryGetValue(item.Id, out var seat))
+            {
+                Log.Warning($"item {item.Id} '{item.Name}': no mountinfo row seats a rider on character " +
+                            $"{characterId}, the item shows no mount");
+
+                return null;
+            }
+
+            return new ItemMount
+            {
+                CharacterId = characterId,
+                BoneId = seat.BoneId,
+                RiderHeights = seat.Heights.Select(height => height / LegacyUnitsPerUnit).ToArray(),
+                Offset = new Float2(seat.OffsetX / LegacyUnitsPerUnit, seat.OffsetY / LegacyUnitsPerUnit),
+                RiderActionIds = seat.PoseIds,
             };
         }
 

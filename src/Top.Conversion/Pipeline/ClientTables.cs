@@ -61,6 +61,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<SkillEffectRecord>> _skillStates;
         private readonly Lazy<Table<ElfSkillInfoRecord>> _fairySkills;
         private readonly Lazy<AnimLightTable> _lightAnimations;
+        private readonly Lazy<Table<MountInfoRecord>> _mounts;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
 
         public ClientTables(ConversionSettings settings)
@@ -98,6 +99,7 @@ namespace Top.Conversion.Pipeline
             _skillStates = Deferred(() => ReadTable<SkillEffectRecord>(settings.Source.Table("skilleff.txt")));
             _fairySkills = Deferred(() => ReadTable<ElfSkillInfoRecord>(settings.Source.Table("elfskillinfo.txt")));
             _lightAnimations = Deferred(() => Read(settings.Source.LightAnimations, AnimLightTable.Read));
+            _mounts = Deferred(() => ReadTable<MountInfoRecord>(settings.Source.Table("mountinfo.txt")));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -115,7 +117,8 @@ namespace Top.Conversion.Pipeline
             Table<MagicSingleInfoRecord> projectiles = null, Table<MagicGroupInfoRecord> projectileGroups = null,
             Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null,
             Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null,
-            Table<SkillEffectRecord> skillStates = null, Table<ElfSkillInfoRecord> fairySkills = null)
+            Table<SkillEffectRecord> skillStates = null, Table<ElfSkillInfoRecord> fairySkills = null,
+            Table<MountInfoRecord> mounts = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -147,6 +150,7 @@ namespace Top.Conversion.Pipeline
             _skillStates = Ready(skillStates);
             _fairySkills = Ready(fairySkills);
             _lightAnimations = Ready(lightAnimations);
+            _mounts = Ready(mounts);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
         }
 
@@ -207,6 +211,8 @@ namespace Top.Conversion.Pipeline
         public Table<ElfSkillInfoRecord> FairySkills => _fairySkills.Value;
 
         public AnimLightTable LightAnimations => _lightAnimations.Value;
+
+        public Table<MountInfoRecord> Mounts => _mounts.Value;
 
         public string FindSoundPath(int soundId)
         {

@@ -115,7 +115,8 @@ public partial class CharacterAttack : Node
             End();
         }
         else if (isSwingDue && (_phase == SwingPhase.None || (_isNextSwingDue && _phase == SwingPhase.Ended))
-                 && !_character.Motion.IsMoving && (_character.IsShip || !isTurning))
+                 && !_character.Motion.IsMoving && !_character.Motion.IsWalkDue
+                 && (_character.IsShip || !isTurning))
         {
             Swing(MeasureSkillTime());
         }

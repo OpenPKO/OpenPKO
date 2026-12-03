@@ -216,6 +216,15 @@ namespace Top.Conversion.Tests.Pipeline
             },
         ];
 
+        private static readonly MountInfoRecord[] MountRows =
+        [
+            new MountInfoRecord
+            {
+                Id = 1, Name = "Baby Black Dragon Mount", ItemId = 9500, BoneId = 3, Heights = [-10, -10, 20, 20],
+                OffsetX = 5, OffsetY = 30, PoseIds = [30, 30, 16, 16],
+            },
+        ];
+
         private static readonly MusicInfoRecord[] MusicRows =
         [
             new MusicInfoRecord { Id = 272, Name = "music/sound/monster/72.wav", IsSound = true },
@@ -292,7 +301,8 @@ namespace Top.Conversion.Tests.Pipeline
                 spawnAreas: new Top.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
                 monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
                 skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]),
-                fairySkills: ReadFairySkills());
+                fairySkills: ReadFairySkills(),
+                mounts: new Top.Legacy.Tables.Table<MountInfoRecord>([..MountRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -2086,6 +2096,31 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(entry.Mount.CharacterId, Is.EqualTo(791));
             Assert.That(entry.Effects, Is.Empty);
+        }
+
+        [Test]
+        public void A_mount_writes_the_seat_of_its_mountinfo_row_in_metres()
+        {
+            var mount = Item(9500, ItemType.Mount);
+            mount.ItemEffect = [791, 0];
+
+            var entry = EmittedItem(mount).Mount;
+
+            Assert.That(entry.BoneId, Is.EqualTo(3));
+            Assert.That(entry.RiderHeights, Is.EqualTo(new[] { -0.1f, -0.1f, 0.2f, 0.2f }));
+            Assert.That(entry.Offset.X, Is.EqualTo(0.05f));
+            Assert.That(entry.Offset.Y, Is.EqualTo(0.3f));
+            Assert.That(entry.RiderActionIds, Is.EqualTo(new[] { 30, 30, 16, 16 }));
+        }
+
+        [Test]
+        public void A_mount_with_no_mountinfo_row_writes_no_mount_and_is_reported()
+        {
+            var mount = Item(9509, ItemType.Mount);
+            mount.ItemEffect = [1320, 0];
+
+            Assert.That(EmittedItem(mount).Mount, Is.Null);
+            Assert.That(_log.Warnings, Has.Some.Contains("item 9509").And.Contains("mountinfo"));
         }
 
         [Test]

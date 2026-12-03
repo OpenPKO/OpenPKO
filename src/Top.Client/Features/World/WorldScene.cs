@@ -371,6 +371,7 @@ public partial class WorldScene : Node
         _hitQueue = new HitQueue(TimeProvider.System, TimeSpan.FromSeconds(HitWaitLimit));
         _stateListQueue = new StateListQueue(_hitQueue);
 
+        _settings.MountsShownChanged += ChangeMountsShown;
         _subscriptions.Add(_connection.Subscribe<PlayEndedEvent>(ReturnToCharacterSelect));
         _subscriptions.Add(_connection.Subscribe<EndPlayFailedEvent>(ReportEndPlayFailure));
         _subscriptions.Add(_connection.Subscribe<MapEnteredEvent>(SwitchMap));
@@ -752,6 +753,7 @@ public partial class WorldScene : Node
 
     public override void _ExitTree()
     {
+        _settings.MountsShownChanged -= ChangeMountsShown;
         _cancellationTokenSource.Cancel();
         _cancellationTokenSource.Dispose();
         _bossWatch?.Dispose();
@@ -1016,6 +1018,7 @@ public partial class WorldScene : Node
             EffectRenderer, _hitQueue, _skillStateTable);
         _characterRegistry.CharacterAdded += character =>
             character.SkillStates.Changed += _ => FollowSkillStates(character);
+        _characterRegistry.ChangeMountsShown(_settings.AreMountsShown);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
         GroundItems.Setup(_itemTable, _content.ModelFactory, EffectRenderer, Map.Grid, _localizer,
             _settings.FilteredItemIds);
@@ -2123,6 +2126,11 @@ public partial class WorldScene : Node
 
         _characterRegistry.Find(changed.WorldId)?.ChangeTeamLeader(changed.TeamLeaderId);
         ChangeNameplatePlayer(changed.WorldId);
+    }
+
+    private void ChangeMountsShown()
+    {
+        _characterRegistry?.ChangeMountsShown(_settings.AreMountsShown);
     }
 
     private void ChangePlayerKilling(PlayerKillingChangedEvent changed)

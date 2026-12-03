@@ -92,16 +92,18 @@ namespace Top.Client.LegacyBridge.Play
             var equipmentIds = new int[look.Links.Count];
             var durabilities = new int[look.Links.Count];
             var forgeParameters = new int[look.Links.Count];
+            var energies = new int[look.Links.Count];
 
             for (var link = 0; link < equipmentIds.Length; link++)
             {
                 equipmentIds[link] = look.Links[link].Id;
                 durabilities[link] = look.Links[link].Endure[0] / EndurePerDurability;
                 forgeParameters[link] = look.Links[link].Forge ?? 0;
+                energies[link] = look.Links[link].Energy[1];
             }
 
             return new CharacterLook(look.HairId, equipmentIds, FairyMapper.ToFairy(look), durabilities,
-                forgeParameters);
+                forgeParameters, look.IsItemDataSync ? null : energies);
         }
 
         public static ShipLook? ToShipLook(LookInfo look)

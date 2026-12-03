@@ -12,6 +12,9 @@ A new test goes under `test/`, in the folder that follows the client code, with 
 `[RequireGodotRuntime]`. `TestContent` gives the converted content, and `FakeServerConnection` takes the place of the
 server.
 
+The engine test project imports models on one worker (`top/import/worker_count=1`). The headless dummy renderer is
+not thread-safe: two workers that make meshes at the same time crash Godot in `GltfDocument.GenerateScene`.
+
 ## godot-ai
 
 godot-ai connects the agent to the developer's own Godot editor. Through its MCP tools the agent runs the client

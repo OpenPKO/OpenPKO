@@ -31,7 +31,11 @@ public class ClientSettings
         Read();
     }
 
+    public event Action? MountsShownChanged;
+
     public string ThemeId { get; private set; } = ThemeLibrary.NavyId;
+
+    public bool AreMountsShown { get; private set; } = true;
 
     public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
 
@@ -94,6 +98,19 @@ public class ClientSettings
         Save();
     }
 
+    public void ChangeMountsShown(bool areMountsShown)
+    {
+        if (areMountsShown == AreMountsShown)
+        {
+            return;
+        }
+
+        AreMountsShown = areMountsShown;
+
+        Save();
+        MountsShownChanged?.Invoke();
+    }
+
     public void ChangeChatPanelSize(Vector2I size)
     {
         ChatPanelSize = size;
@@ -135,7 +152,8 @@ public class ClientSettings
         {
             JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds],
                 [.. _questAutoPinServers], [.. _pinnedQuests],
-                ChatPanelSize is { } chatPanelSize ? new SavedSize(chatPanelSize.X, chatPanelSize.Y) : null));
+                ChatPanelSize is { } chatPanelSize ? new SavedSize(chatPanelSize.X, chatPanelSize.Y) : null,
+                AreMountsShown));
         }
         catch (IOException exception)
         {
@@ -189,6 +207,11 @@ public class ClientSettings
             {
                 ChatPanelSize = new Vector2I(chatPanelSize.Width, chatPanelSize.Height);
             }
+
+            if (saved?.AreMountsShown is { } areMountsShown)
+            {
+                AreMountsShown = areMountsShown;
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -198,7 +221,7 @@ public class ClientSettings
 
     private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
         IReadOnlyList<int>? FilteredItemIds, IReadOnlyList<string>? QuestAutoPinServers,
-        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize);
+        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize, bool? AreMountsShown);
 
     private record SavedSize(int Width, int Height);
 

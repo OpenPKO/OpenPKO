@@ -24,6 +24,8 @@ public partial class Nameplate : Control
 
     private const string LevelKey = "hud.level";
 
+    private const float FlightLift = 30f;
+
     private static readonly StringName FontColorName = "font_color";
 
     private Localizer _localizer = null!;
@@ -92,6 +94,8 @@ public partial class Nameplate : Control
     public NameplateRelation Relation { get; private set; }
 
     public float DrawScale { get; private set; } = 1f;
+
+    public bool IsFlying { get; set; }
 
     public Vector2 TopCentre => Position + new Vector2(0f, Lines.Position.Y * DrawScale);
 
@@ -258,6 +262,7 @@ public partial class Nameplate : Control
 
     public void MoveTo(Vector2 point, int zIndex, float scale)
     {
+        point.Y -= IsFlying ? FlightLift * scale : 0f;
         Position = point;
         DrawScale = scale;
         RenderingServer.CanvasItemSetTransform(GetCanvasItem(),
