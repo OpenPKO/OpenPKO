@@ -344,6 +344,8 @@ public class WorldSceneTests
 
     private const int WoodcuttingSkillId = 200;
 
+    private const int ManufacturingSkillId = 338;
+
     private const int MiningSkillId = 201;
 
     private const int RepairSkillId = 254;
@@ -2815,6 +2817,36 @@ public class WorldSceneTests
         AssertThat(world.PlayerAttack.Target).IsSame(tree);
         AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
         AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ffb84d", 0.7f))).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_plain_click_on_a_tree_finds_woodcutting_when_manufacturing_is_before_it_in_the_bag()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(ManufacturingSkillId, 1), BagSkillAt(WoodcuttingSkillId, 2)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        AssertThat(world.PlayerAttack.FindLifeSkill(tree)?.Id).IsEqual(WoodcuttingSkillId);
+    }
+
+    [TestCase]
+    public async Task A_plain_click_on_a_tree_finds_woodcutting_when_manufacturing_is_after_it_in_the_bag()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1), BagSkillAt(ManufacturingSkillId, 2)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        AssertThat(world.PlayerAttack.FindLifeSkill(tree)?.Id).IsEqual(WoodcuttingSkillId);
+    }
+
+    [TestCase]
+    public async Task A_plain_click_on_a_tree_finds_no_skill_when_only_manufacturing_is_active()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(ManufacturingSkillId, 1)]));
+        var tree = await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree);
+
+        AssertThat(world.PlayerAttack.FindLifeSkill(tree)).IsNull();
     }
 
     [TestCase]

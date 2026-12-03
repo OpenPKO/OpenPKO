@@ -217,7 +217,7 @@ public partial class PlayerAttack : Node
             ? null
             : _skillBag.Skills.Where(bagSkill => bagSkill.IsActive)
                 .Select(bagSkill => _skillTable.TryGetById(bagSkill.Id, out var skill) ? skill : null)
-                .FirstOrDefault(skill => skill?.Target.Type == lifeTarget);
+                .FirstOrDefault(skill => skill is { IsPlayerUpgradable: true } && skill.Target.Type == lifeTarget);
     }
 
     public void UseSkill(int skillId)
