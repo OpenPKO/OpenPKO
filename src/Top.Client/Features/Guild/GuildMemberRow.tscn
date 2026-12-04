@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildMemberRow.cs" id="1_row"]
+[ext_resource type="Script" path="res://Features/Guild/GuildOnlineIndicator.cs" id="2_online_indicator"]
+[ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="3_leader_mark"]
+
+[node name="GuildMemberRow" type="Button" node_paths=PackedStringArray("OnlineIndicator","NameLabel", "LeaderMark", "PlayerLabel", "JobLabel", "LevelLabel")]
+custom_minimum_size = Vector2(0, 32)
+focus_mode = 0
+theme_type_variation = &"GuildMemberRow"
+toggle_mode = true
+script = ExtResource("1_row")
+OnlineIndicator = NodePath("Layout/OnlineIndicator")
+NameLabel = NodePath("Layout/NameLine/Name")
+LeaderMark = NodePath("Layout/NameLine/LeaderMark")
+PlayerLabel = NodePath("Layout/NameLine/Player")
+JobLabel = NodePath("Layout/Job")
+LevelLabel = NodePath("Layout/Level")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="OnlineIndicator" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildOnlineIndicator"
+script = ExtResource("2_online_indicator")
+
+[node name="NameLine" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Layout/NameLine"]
+layout_mode = 2
+theme_type_variation = &"GuildMemberRowName"
+vertical_alignment = 1
+
+[node name="LeaderMark" type="Control" parent="Layout/NameLine"]
+visible = false
+custom_minimum_size = Vector2(13, 11)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildMemberRowLeaderMark"
+script = ExtResource("3_leader_mark")
+Shape = 1
+
+[node name="Player" type="Label" parent="Layout/NameLine"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "You"
+vertical_alignment = 1
+metadata/text_key = "guild.you"
+
+[node name="Job" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"GuildMemberRowDetail"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Level" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_type_variation = &"GuildMemberRowLevel"
+horizontal_alignment = 2
+vertical_alignment = 1

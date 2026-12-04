@@ -84,6 +84,20 @@ public class StepArguments(IReadOnlyList<string> values)
         throw new StepFailedException($"'{values[index]}' is not a {name} from 0 to {maximum}");
     }
 
+    public uint ReadBitField(int index)
+    {
+        var text = values[index];
+        var isHex = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+
+        if (uint.TryParse(isHex ? text[2..] : text, isHex ? NumberStyles.AllowHexSpecifier : NumberStyles.None,
+                CultureInfo.InvariantCulture, out var bits))
+        {
+            return bits;
+        }
+
+        throw new StepFailedException($"'{text}' is not a bit field such as 33 or 0x21");
+    }
+
     public TimeSpan ReadSeconds(int index)
     {
         if (double.TryParse(values[index], NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) &&

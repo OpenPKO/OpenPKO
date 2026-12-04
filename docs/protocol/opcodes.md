@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 50 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 70 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 65 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 86 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
-| Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 10 | 4 (no sender found) |
+| Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 15 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **141** | **51** |
+| **All** | **383** | **386** | **177** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -61,7 +61,7 @@ of `prototype/godot`.
 | [Chat](#chat) | 27 | 12 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 13 | 2 |
-| [Guild](#guild) | 28 | 1 | 2 |
+| [Guild](#guild) | 28 | 24 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
 | [Master and apprentice](#master-and-apprentice) | 14 | 0 | 4 |
 | [GM mail](#gm-mail) | 5 | 0 | 0 |
@@ -449,32 +449,32 @@ of `prototype/godot`.
 
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
-| 401 | `CMD_CM_GUILD_PUTNAME` | C→S game | Send the name for a new guild. | handled: `CharacterPrl.cpp:751` | sends: `NetPkGuild.cpp:18` | no |
-| 402 | `CMD_CM_GUILD_TRYFOR` | C→S game | Apply to join a guild. | handled: `CharacterPrl.cpp:767` | sends: `NetPkGuild.cpp:54` | no |
-| 403 | `CMD_CM_GUILD_TRYFORCFM` | C→S game | Confirm that a new application replaces the old one. | handled: `CharacterPrl.cpp:772` | sends: `NetPkGuild.cpp:67` | no |
-| 404 | `CMD_CM_GUILD_LISTTRYPLAYER` | C→S game | Ask for the list of applicants. | handled: `CharacterPrl.cpp:777` | sends: `NetPkGuild.cpp:75` | no |
-| 405 | `CMD_CM_GUILD_APPROVE` | C→S game | Approve an applicant. | handled: `CharacterPrl.cpp:782` | sends: `NetPkGuild.cpp:244` | no |
-| 406 | `CMD_CM_GUILD_REJECT` | C→S game | Reject an applicant. | handled: `CharacterPrl.cpp:787` | sends: `NetPkGuild.cpp:252` | no |
-| 407 | `CMD_CM_GUILD_KICK` | C→S game | Kick a member. | handled: `CharacterPrl.cpp:792` | sends: `NetPkGuild.cpp:260` | no |
-| 408 | `CMD_CM_GUILD_LEAVE` | C→S game | Leave the guild. | handled: `CharacterPrl.cpp:797` | sends: `NetPkGuild.cpp:268` | no |
-| 409 | `CMD_CM_GUILD_DISBAND` | C→S game | Disband the guild. | handled: `CharacterPrl.cpp:809` | sends: `NetPkGuild.cpp:275` | no |
-| 410 | `CMD_CM_GUILD_MOTTO` | C→S game | Change the guild motto. | handled: `CharacterPrl.cpp:819` | sends: `NetPkGuild.cpp:283` | no |
-| 411 | `CMD_CM_GUILD_CHALLENGE` | C→S game | Challenge another guild. | handled: `CharacterPrl.cpp:835` | sends: `NetPkGuild.cpp:291` | no |
-| 412 | `CMD_CM_GUILD_LEIZHU` | C→S game | Challenge the arena holder guild. | handled: `CharacterPrl.cpp:842` | sends: `NetPkGuild.cpp:300` | no |
-| 413 | `CMD_CM_GUILD_PERM` | C→S game | Change the permissions of a member. | handled: `CharacterPrl.cpp:722` | sends: `PacketCmd_CS.cpp:1368` | no |
+| 401 | `CMD_CM_GUILD_PUTNAME` | C→S game | Send the name for a new guild. | handled: `CharacterPrl.cpp:751` | sends: `NetPkGuild.cpp:18` | [yes](guild.md#guild-create-answer-401) |
+| 402 | `CMD_CM_GUILD_TRYFOR` | C→S game | Apply to join a guild. | handled: `CharacterPrl.cpp:767` | sends: `NetPkGuild.cpp:54` | [yes](guild.md#guild-apply-402) |
+| 403 | `CMD_CM_GUILD_TRYFORCFM` | C→S game | Confirm that a new application replaces the old one. | handled: `CharacterPrl.cpp:772` | sends: `NetPkGuild.cpp:67` | [yes](guild.md#guild-apply-confirm-answer-403) |
+| 404 | `CMD_CM_GUILD_LISTTRYPLAYER` | C→S game | Ask for the list of applicants. | handled: `CharacterPrl.cpp:777` | sends: `NetPkGuild.cpp:75` | [yes](guild.md#guild-applicant-list-request-404) |
+| 405 | `CMD_CM_GUILD_APPROVE` | C→S game | Approve an applicant. | handled: `CharacterPrl.cpp:782` | sends: `NetPkGuild.cpp:244` | [yes](guild.md#guild-approve-405-and-guild-reject-406) |
+| 406 | `CMD_CM_GUILD_REJECT` | C→S game | Reject an applicant. | handled: `CharacterPrl.cpp:787` | sends: `NetPkGuild.cpp:252` | [yes](guild.md#guild-approve-405-and-guild-reject-406) |
+| 407 | `CMD_CM_GUILD_KICK` | C→S game | Kick a member. | handled: `CharacterPrl.cpp:792` | sends: `NetPkGuild.cpp:260` | [yes](guild.md#guild-kick-407) |
+| 408 | `CMD_CM_GUILD_LEAVE` | C→S game | Leave the guild. | handled: `CharacterPrl.cpp:797` | sends: `NetPkGuild.cpp:268` | [yes](guild.md#guild-leave-408) |
+| 409 | `CMD_CM_GUILD_DISBAND` | C→S game | Disband the guild. | handled: `CharacterPrl.cpp:809` | sends: `NetPkGuild.cpp:275` | [yes](guild.md#guild-disband-409) |
+| 410 | `CMD_CM_GUILD_MOTTO` | C→S game | Change the guild motto. | handled: `CharacterPrl.cpp:819` | sends: `NetPkGuild.cpp:283` | [yes](guild.md#guild-motto-410) |
+| 411 | `CMD_CM_GUILD_CHALLENGE` | C→S game | Bid for a guild war rank that has a holder. | handled: `CharacterPrl.cpp:835` | sends: `NetPkGuild.cpp:291` | [yes](guild.md#guild-challenge-411) |
+| 412 | `CMD_CM_GUILD_LEIZHU` | C→S game | Bid for an empty guild war rank. | handled: `CharacterPrl.cpp:842` | sends: `NetPkGuild.cpp:300` | [yes](guild.md#guild-rank-claim-412) |
+| 413 | `CMD_CM_GUILD_PERM` | C→S game | Change the permissions of a member. | handled: `CharacterPrl.cpp:722` | sends: `PacketCmd_CS.cpp:1368` | [yes](guild.md#guild-permission-413) |
 | 612 | `CMD_MC_GUILDNOTICE` | S→C unknown | Guild notice text. | no sender found | does not read | no |
 | 893 | `CMD_MC_UPDATEGUILDBANKGOLD` | S→C game | Gold in the guild bank. | sent: `GameAppNet.cpp:1444`, `Player.cpp:949` | reads: `NetIF.cpp:137` | no |
-| 901 | `CMD_MC_GUILD_GETNAME` | S→C game | Ask the player for a new guild name. | sent: `Guild.cpp:18` | reads: `NetIF.cpp:171` | no |
-| 902 | `CMD_MC_LISTGUILD` | S→C game | Guild list for the application window. | sent: `GameDB.cpp:4329` | reads: `NetIF.cpp:172` | no |
-| 903 | `CMD_MC_GUILD_TRYFORCFM` | S→C game | Ask if a new application replaces the old one. | sent: `GameDB.cpp:4463` | reads: `NetIF.cpp:173` | no |
-| 904 | `CMD_MC_GUILD_LISTTRYPLAYER` | S→C game | List of applicants. | sent: `GameDB.cpp:4740` | reads: `NetIF.cpp:174` | no |
-| 905 | `CMD_MC_GUILD_LISTCHALL` | S→C game | Guild challenge list. | sent: `GameDB.cpp:5679`, `Addons/packet.lua:77` | reads: `NetIF.cpp:181` | no |
+| 901 | `CMD_MC_GUILD_GETNAME` | S→C game | Ask the player for a new guild name. | sent: `Guild.cpp:18` | reads: `NetIF.cpp:171` | [yes](guild.md#guild-create-ask-901) |
+| 902 | `CMD_MC_LISTGUILD` | S→C game | Guild list for the application window. | sent: `GameDB.cpp:4329` | reads: `NetIF.cpp:172` | [yes](guild.md#guild-list-902) |
+| 903 | `CMD_MC_GUILD_TRYFORCFM` | S→C game | Ask if a new application replaces the old one. | sent: `GameDB.cpp:4463` | reads: `NetIF.cpp:173` | [yes](guild.md#guild-apply-confirm-ask-903) |
+| 904 | `CMD_MC_GUILD_LISTTRYPLAYER` | S→C game | List of applicants. | sent: `GameDB.cpp:4740` | reads: `NetIF.cpp:174` | [yes](guild.md#guild-applicant-list-904) |
+| 905 | `CMD_MC_GUILD_LISTCHALL` | S→C game | Guild war ranks. | sent: `GameDB.cpp:5679`, `Addons/packet.lua:77` | reads: `NetIF.cpp:181` | [yes](guild.md#guild-challenge-list-905) |
 | 910 | `CMD_MC_GUILD_MOTTO` | S→C unknown | Guild motto changed. | no sender found | reads: `NetIF.cpp:177` | no |
-| 911 | `CMD_MC_GUILD_LEAVE` | S→C game | You left the guild. | sent: `GameDB.cpp:5165` | reads: `NetIF.cpp:178` | no |
-| 912 | `CMD_MC_GUILD_KICK` | S→C game | You were kicked from the guild. | sent: `GameDB.cpp:5096` | reads: `NetIF.cpp:179` | no |
+| 911 | `CMD_MC_GUILD_LEAVE` | S→C game | You left the guild. | sent: `GameDB.cpp:5165` | reads: `NetIF.cpp:178` | [yes](guild.md#guild-leave-notice-911-and-guild-kick-notice-912) |
+| 912 | `CMD_MC_GUILD_KICK` | S→C game | You were kicked from the guild. | sent: `GameDB.cpp:5096` | reads: `NetIF.cpp:179` | [yes](guild.md#guild-leave-notice-911-and-guild-kick-notice-912) |
 | 913 | `CMD_MC_GUILD_INFO` | S→C game | Guild id, name and motto of a character. | sent: `Character.cpp:6694` | reads: `NetIF.cpp:180` | [yes](guild.md#guild-info-913) |
-| 5030 | `CMD_PC_GUILD` | S→C group | Guild member list and member changes. | sent: `GroupServer/DBConnect.cpp:1231`, `GroupServer/DBConnect.cpp:1283` | reads: `NetIF.cpp:175` | no |
-| 5031 | `CMD_PC_GUILD_PERM` | S→C group | Permissions of a guild member changed. | sent: `GroupServerAppServ.cpp:404` | reads: `NetIF.cpp:176` | no |
+| 5030 | `CMD_PC_GUILD` | S→C group | Guild member list and member changes. | sent: `GroupServer/DBConnect.cpp:1231`, `GroupServer/DBConnect.cpp:1283` | reads: `NetIF.cpp:175` | [yes](guild.md#guild-member-list-5030) |
+| 5031 | `CMD_PC_GUILD_PERM` | S→C group | Permissions of a guild member changed. | sent: `GroupServerAppServ.cpp:404` | reads: `NetIF.cpp:176` | [yes](guild.md#guild-member-permission-5031) |
 | 5417 | `CMD_PC_GUILDNOTICE` | S→C group | Guild notice text. | sent: `GroupServer/GroupServerAppChat.cpp:317` | reads: `NetIF.cpp:72` | [yes](chat.md#guild-notice-5417) |
 | 6414 | `CMD_CP_GUILDBANK` | C→S group | Guild bank action. | handled: `GroupServerAppServ.cpp:298` | sends: `PacketCmd_CS.cpp:135` | no |
 

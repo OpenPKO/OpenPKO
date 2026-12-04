@@ -22,6 +22,8 @@ using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Friends.Data;
 using Top.Client.Messages.Friends.Events;
+using Top.Client.Messages.Guild.Commands;
+using Top.Client.Messages.Guild.Data;
 using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
@@ -5239,6 +5241,389 @@ namespace Top.Client.LegacyBridge.Tests
 
             Assert.That(TakeSingle<CharacterGuildChangedEvent>(),
                 Is.EqualTo(new CharacterGuildChangedEvent(NpcWorldId, 0, string.Empty, string.Empty, 0)));
+        }
+
+        private const string GuildT1Row = "01" + "0000000C" + "0003" + "543100" + "0001" + "00" + "0009"
+                                          + "4368616D70696F6E00" + "0028" + "0001" + "00002001";
+
+        [Test]
+        public void A_pinned_guild_start_with_no_guild_reports_the_last_page_of_an_empty_list()
+        {
+            Subscribe<GuildMemberPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers, Unhex("01" + "00000000" + "00"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildMemberPageReceivedEvent>();
+            Assert.That(listed.PageIndex, Is.Zero);
+            Assert.That(listed.Header, Is.Null);
+            Assert.That(listed.Members, Is.Empty);
+            Assert.That(listed.IsLastPage, Is.True);
+        }
+
+        [Test]
+        public void A_guild_start_reports_the_guild_and_each_member()
+        {
+            Subscribe<GuildMemberPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers,
+                Unhex("01" + "00000005" + "0005" + "43726577" + "00" + "0000000C" + GuildT1Row + "00000000" + "01"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildMemberPageReceivedEvent>();
+            Assert.That(listed.Header, Is.EqualTo(new GuildHeader(5, "Crew", 12)));
+            Assert.That(listed.Members, Is.EqualTo(new[]
+            {
+                new GuildMember(12, "T1", "Champion", 40, true, GuildPermissions.Speak | GuildPermissions.LeaderMark)
+            }));
+            Assert.That(listed.IsLastPage, Is.True);
+        }
+
+        [Test]
+        public void A_guild_start_of_20_rows_is_not_the_last_page()
+        {
+            Subscribe<GuildMemberPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers,
+                Unhex("01" + string.Concat(Enumerable.Repeat(GuildT1Row, 20)) + "00000001" + "14"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildMemberPageReceivedEvent>();
+            Assert.That(listed.PageIndex, Is.EqualTo(1));
+            Assert.That(listed.Members, Has.Count.EqualTo(20));
+            Assert.That(listed.IsLastPage, Is.False);
+        }
+
+        [Test]
+        public void A_guild_add_reports_the_new_member()
+        {
+            Subscribe<GuildMemberAddedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers, Unhex("02" + GuildT1Row));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildMemberAddedEvent>().Member,
+                Is.EqualTo(new GuildMember(12, "T1", "Champion", 40, true,
+                    GuildPermissions.Speak | GuildPermissions.LeaderMark)));
+        }
+
+        [Test]
+        public void A_guild_delete_reports_the_removed_member()
+        {
+            Subscribe<GuildMemberRemovedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers, Unhex("03" + "0000000C"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildMemberRemovedEvent>(), Is.EqualTo(new GuildMemberRemovedEvent(12)));
+        }
+
+        [TestCase("04", true)]
+        [TestCase("05", false)]
+        public void A_guild_online_or_offline_reports_the_online_state_of_the_member(string subType, bool isOnline)
+        {
+            Subscribe<GuildMemberOnlineChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers, Unhex(subType + "0000000C"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildMemberOnlineChangedEvent>(),
+                Is.EqualTo(new GuildMemberOnlineChangedEvent(12, isOnline)));
+        }
+
+        [Test]
+        public void A_guild_stop_reports_the_guild_stopped()
+        {
+            Subscribe<GuildStoppedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMembers, Unhex("06"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildStoppedEvent>(), Is.EqualTo(new GuildStoppedEvent()));
+        }
+
+        [Test]
+        public void A_guild_member_permission_reports_the_new_permission_of_the_member()
+        {
+            Subscribe<GuildMemberPermissionChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildMemberPermission, Unhex("0000000C" + "00000021"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildMemberPermissionChangedEvent>(),
+                Is.EqualTo(new GuildMemberPermissionChangedEvent(12, GuildPermissions.Speak | GuildPermissions.Recruit)));
+        }
+
+        [Test]
+        public void A_list_guild_applicants_is_sent_as_the_list_try_player_packet_with_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ListGuildApplicantsCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildApplicantsRequest));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_guild_applicant_list_reports_the_guild_data_and_each_applicant()
+        {
+            Subscribe<GuildDetailsReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildApplicants,
+                Unhex("00000005" + "0005" + "43726577" + "00" + "0005" + "59617272" + "00" + "0003" + "543100"
+                      + "0001" + "0050" + "0000000000000000" + "00000000" + "00000001"
+                      + "00000007" + "0007" + "4F64616C797300" + "0009" + "4578706C6F72657200" + "001F"
+                      + "00000001"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildDetailsReceivedEvent>();
+            Assert.That(listed.Guild, Is.EqualTo(new GuildSummary(5, "Crew", "Yarr", "T1", 80, 0, 1)));
+            Assert.That(listed.Applicants, Is.EqualTo(new[] { new GuildApplicant(7, "Odalys", "Explorer", 31) }));
+        }
+
+        private const string CrewListRow = "00000005" + "0005" + "43726577" + "00" + "0005" + "59617272" + "00"
+                                           + "0003" + "543100" + "0002" + "0000000000000000";
+
+        [Test]
+        public void A_guild_create_ask_reports_the_create_asked()
+        {
+            Subscribe<GuildNameRequestedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildCreateAskNotice, Unhex(string.Empty));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildNameRequestedEvent>(), Is.EqualTo(new GuildNameRequestedEvent()));
+        }
+
+        [Test]
+        public void A_created_guild_is_sent_as_the_put_name_packet_with_1_the_name_and_the_password()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CreateGuildCommand("Crew", "pass"));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildCreateAnswer));
+            Assert.That(Convert.ToHexString(sent.Payload),
+                Is.EqualTo("01" + "0005" + "43726577" + "00" + "0005" + "70617373" + "00"));
+        }
+
+        [Test]
+        public void A_cancelled_guild_create_is_sent_as_the_put_name_packet_with_0_and_two_empty_strings()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CancelGuildCreateCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildCreateAnswer));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("00" + "000100" + "000100"));
+        }
+
+        [Test]
+        public void A_last_guild_list_page_reports_each_guild_and_the_last_page()
+        {
+            Subscribe<GuildListPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildList, Unhex(CrewListRow + "00000001"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildListPageReceivedEvent>();
+            Assert.That(listed.Guilds, Is.EqualTo(new[] { new GuildListRow(5, "Crew", "Yarr", "T1", 2) }));
+            Assert.That(listed.IsLastPage, Is.True);
+        }
+
+        [Test]
+        public void A_full_guild_list_page_is_not_the_last_page()
+        {
+            Subscribe<GuildListPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildList,
+                Unhex(string.Concat(Enumerable.Repeat(CrewListRow, 20)) + "14"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildListPageReceivedEvent>();
+            Assert.That(listed.Guilds, Has.Count.EqualTo(20));
+            Assert.That(listed.IsLastPage, Is.False);
+        }
+
+        [Test]
+        public void A_guild_apply_is_sent_as_the_try_for_packet_with_the_guild_id()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ApplyToGuildCommand(5));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildApply));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("00000005"));
+        }
+
+        [Test]
+        public void A_guild_apply_confirm_ask_reports_the_name_of_the_pending_guild()
+        {
+            Subscribe<GuildApplicationPendingEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildApplyConfirmAskNotice, Unhex("0005" + "43726577" + "00"));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<GuildApplicationPendingEvent>(),
+                Is.EqualTo(new GuildApplicationPendingEvent("Crew")));
+        }
+
+        [Test]
+        public void A_guild_application_confirm_is_sent_as_the_apply_confirm_answer_with_1()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ConfirmGuildApplicationCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildApplyConfirmAnswer));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("01"));
+        }
+
+        [Test]
+        public void A_guild_application_cancel_is_sent_as_the_apply_confirm_answer_with_0()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CancelGuildApplicationCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildApplyConfirmAnswer));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("00"));
+        }
+
+        [Test]
+        public void A_pinned_guild_challenge_list_reports_a_leader_and_three_empty_ranks()
+        {
+            Subscribe<GuildWarRanksReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildChallengeList, Unhex("01000000"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildWarRanksReceivedEvent>();
+            Assert.That(listed.IsLeader, Is.True);
+            Assert.That(listed.Ranks, Is.EqualTo(new[]
+            {
+                GuildWarRank.Empty(1), GuildWarRank.Empty(2), GuildWarRank.Empty(3)
+            }));
+        }
+
+        [Test]
+        public void A_guild_challenge_list_reports_a_rank_with_a_holder_and_no_challenger()
+        {
+            Subscribe<GuildWarRanksReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildChallengeList,
+                Unhex("00" + "00" + "02" + "01" + "0005" + "43726577" + "00" + "000100" + "002DC6C0" + "00"));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildWarRanksReceivedEvent>();
+            Assert.That(listed.IsLeader, Is.False);
+            Assert.That(listed.Ranks[1], Is.EqualTo(new GuildWarRank(2, true, true, "Crew", string.Empty, 3_000_000)));
+        }
+
+        [Test]
+        public void A_guild_challenge_list_with_no_fields_reports_three_empty_ranks_and_no_leader()
+        {
+            Subscribe<GuildWarRanksReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildChallengeList, Unhex(string.Empty));
+
+            _connection.Drain();
+
+            var listed = TakeSingle<GuildWarRanksReceivedEvent>();
+            Assert.That(listed.IsLeader, Is.False);
+            Assert.That(listed.Ranks.All(rank => !rank.IsHeld), Is.True);
+        }
+
+        [Test]
+        public void A_guild_war_challenge_is_sent_as_the_challenge_packet_with_the_rank_and_the_bid()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ChallengeGuildWarRankCommand(1, 6_250_000));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildChallenge));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("01" + "005F5E10"));
+        }
+
+        [Test]
+        public void A_guild_war_rank_claim_is_sent_as_the_rank_claim_packet_with_the_rank_and_the_bid()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ClaimGuildWarRankCommand(3, 1_000_000));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildRankClaim));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo("03" + "000F4240"));
+        }
+
+        private static IEnumerable<TestCaseData> GuildManagementCommands()
+        {
+            yield return new TestCaseData(new ApproveGuildApplicantCommand(4), Opcode.GuildApprove, "00000004")
+                .SetArgDisplayNames("Approve");
+            yield return new TestCaseData(new RejectGuildApplicantCommand(4), Opcode.GuildReject, "00000004")
+                .SetArgDisplayNames("Reject");
+            yield return new TestCaseData(new KickGuildMemberCommand(4), Opcode.GuildKick, "00000004")
+                .SetArgDisplayNames("Kick");
+            yield return new TestCaseData(new LeaveGuildCommand(), Opcode.GuildLeave, string.Empty)
+                .SetArgDisplayNames("Leave");
+            yield return new TestCaseData(new DisbandGuildCommand("pass"), Opcode.GuildDisband,
+                "0005" + "70617373" + "00").SetArgDisplayNames("Disband");
+            yield return new TestCaseData(new ChangeGuildMottoCommand("Yarr"), Opcode.GuildMotto,
+                "0005" + "59617272" + "00").SetArgDisplayNames("Motto");
+            yield return new TestCaseData(
+                new ChangeGuildPermissionCommand(4, GuildPermissions.Speak | GuildPermissions.Recruit
+                    | GuildPermissions.LeaderMark), Opcode.GuildPermission, "00000004" + "00002021")
+                .SetArgDisplayNames("Permission");
+        }
+
+        [TestCaseSource(nameof(GuildManagementCommands))]
+        public void A_guild_management_command_is_sent_as_its_packet(IServerCommand command, ushort opcode,
+            string payloadHex)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(command);
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(opcode));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo(payloadHex));
+        }
+
+        [TestCase(Opcode.GuildLeaveNotice)]
+        [TestCase(Opcode.GuildKickNotice)]
+        public void A_guild_leave_or_kick_notice_gives_no_event_and_no_fault(ushort opcode)
+        {
+            var observer = ConnectObserved();
+
+            Gate.Listener.OnReceived(opcode, Unhex(string.Empty));
+
+            var observed = observer.Packets.Single();
+            Assert.That(observed.Messages, Is.Empty);
+            Assert.That(observed.EmptyReason, Is.EqualTo(EmptyPacketReason.DecodedToNothing));
         }
 
         [Test]

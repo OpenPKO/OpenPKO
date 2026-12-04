@@ -52,7 +52,7 @@ public class NameplateTests
 
         var nameplate = AddNameplate(ship, player);
 
-        AssertThat(nameplate.GuildLabel.Visible).IsTrue();
+        AssertThat(nameplate.GuildLine.Visible).IsTrue();
         AssertThat(nameplate.NameLabel.Text).IsEqual("Seawind");
         AssertThat(nameplate.NameLabel.Visible).IsTrue();
         AssertThat(nameplate.ShipNameLabel.Text).IsEqual("Black Pearl");

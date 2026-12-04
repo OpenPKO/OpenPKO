@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Top.Client.Cli.Core;
 using Top.Client.LegacyBridge;
 using Top.Logging;
 
@@ -32,8 +33,10 @@ internal static class Program
 
         Log.Writer = new ConsoleLog();
 
-        using var executor = new StepExecutor(new ServerConnection(), arguments.Account, arguments.SayInterval,
-            ReadContentFolder());
+        var packets = new PacketLog();
+
+        using var executor = new StepExecutor(new ServerConnection(packets), packets, arguments.Account,
+            arguments.SayInterval, ReadContentFolder());
 
         return arguments.IsLive
             ? new LiveListener(executor, arguments.LivePort, Console.Out).RunAsync().GetAwaiter().GetResult()

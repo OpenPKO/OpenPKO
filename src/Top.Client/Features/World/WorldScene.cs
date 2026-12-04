@@ -15,6 +15,7 @@ using Top.Client.Features.Chat;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Friends;
 using Top.Client.Features.GroundItems;
+using Top.Client.Features.Guild;
 using Top.Client.Features.Hud;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
@@ -45,6 +46,7 @@ using Top.Client.Messages.Chat;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Friends.Events;
+using Top.Client.Messages.Guild.Commands;
 using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Events;
 using Top.Client.Messages.Inventory.Commands;
@@ -89,6 +91,8 @@ public partial class WorldScene : Node
 {
     private const string SeaRegionKey = "world.sea-region";
 
+    private const string NotInGuildKey = "guild.not-in-guild";
+
     private const float AnchorTolerance = 0.05f;
 
     private const int CriticalEffectId = 130;
@@ -125,6 +129,8 @@ public partial class WorldScene : Node
 
     private static readonly StringName CharacterInfoAction = "character_info";
 
+    private static readonly StringName GuildWindowAction = "guild_window";
+
     private static readonly StringName RestAction = "rest";
 
     private static readonly StringName PickUpAllAction = "pick_up_all";
@@ -158,6 +164,12 @@ public partial class WorldScene : Node
     private readonly TradeRequest _tradeRequest = new();
 
     private readonly QuestLog _questLog = new();
+
+    private readonly GuildMemberList _guildMembers = new();
+
+    private readonly GuildList _guildList = new();
+
+    private GuildWar? _guildWar;
 
     private readonly SceneEventRequest _sceneEventRequest = new();
 
@@ -413,6 +425,25 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<PlayerKillingChangedEvent>(ChangePlayerKilling));
         _subscriptions.Add(_connection.Subscribe<SideChangedEvent>(ChangeSide));
         _subscriptions.Add(_connection.Subscribe<CharacterGuildChangedEvent>(ChangeGuild));
+        _subscriptions.Add(_connection.Subscribe<GuildMemberPageReceivedEvent>(listed =>
+            RefreshGuildWindowIf(_guildMembers.ReceivePage(listed))));
+        _subscriptions.Add(_connection.Subscribe<GuildMemberAddedEvent>(added =>
+            RefreshGuildWindowIf(_guildMembers.Add(added.Member))));
+        _subscriptions.Add(_connection.Subscribe<GuildMemberRemovedEvent>(removed =>
+            RefreshGuildWindowIf(_guildMembers.Remove(removed.CharacterId))));
+        _subscriptions.Add(_connection.Subscribe<GuildMemberOnlineChangedEvent>(changed =>
+            RefreshGuildWindowIf(_guildMembers.ChangeOnline(changed.CharacterId, changed.IsOnline))));
+        _subscriptions.Add(_connection.Subscribe<GuildMemberPermissionChangedEvent>(changed =>
+            RefreshGuildWindowIf(_guildMembers.ChangePermission(changed.CharacterId, changed.Permission))));
+        _subscriptions.Add(_connection.Subscribe<GuildStoppedEvent>(StopGuild));
+        _subscriptions.Add(_connection.Subscribe<GuildDetailsReceivedEvent>(listed =>
+            Hud.ShowGuildWindow(listed.Guild, listed.Applicants, _guildMembers,
+                _payload.EnteredMap.Character.WorldId)));
+        _subscriptions.Add(_connection.Subscribe<GuildNameRequestedEvent>(_ => Hud.OpenGuildCreate()));
+        _subscriptions.Add(_connection.Subscribe<GuildListPageReceivedEvent>(ReceiveGuildListPage));
+        _subscriptions.Add(_connection.Subscribe<GuildWarRanksReceivedEvent>(ShowGuildWar));
+        _subscriptions.Add(_connection.Subscribe<GuildApplicationPendingEvent>(pending =>
+            Hud.ConfirmGuildApplication(pending.PendingGuildName)));
         _subscriptions.Add(_connection.Subscribe<FightInvitedEvent>(OpenFightInvite));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
         _subscriptions.Add(_connection.Subscribe<ShipInfoReceivedEvent>(OpenShipInfo));
@@ -574,6 +605,24 @@ public partial class WorldScene : Node
         Hud.OwnMenuRequested += OpenOwnMenu;
         Hud.PartyMemberMenuRequested += OpenPartyMemberMenu;
         Hud.ChatNameMenuRequested += OpenNameMenu;
+        Hud.GuildMemberMenuRequested += OpenNameMenu;
+        Hud.GuildCreateRequested += (guildName, password) =>
+            _connection.Send(new CreateGuildCommand(guildName, password));
+        Hud.GuildCreateCancelled += () => _connection.Send(new CancelGuildCreateCommand());
+        Hud.GuildApplyRequested += guildId => _connection.Send(new ApplyToGuildCommand(guildId));
+        Hud.GuildApplicationConfirmed += () => _connection.Send(new ConfirmGuildApplicationCommand());
+        Hud.GuildApplicationCancelled += () => _connection.Send(new CancelGuildApplicationCommand());
+        Hud.GuildApproveRequested += characterId =>
+            SendAndListGuildApplicants(new ApproveGuildApplicantCommand(characterId));
+        Hud.GuildRejectRequested += characterId =>
+            SendAndListGuildApplicants(new RejectGuildApplicantCommand(characterId));
+        Hud.GuildKickRequested += characterId => _connection.Send(new KickGuildMemberCommand(characterId));
+        Hud.GuildPermissionChangeRequested += (characterId, permission) =>
+            _connection.Send(new ChangeGuildPermissionCommand(characterId, permission));
+        Hud.GuildMottoChangeRequested += motto => _connection.Send(new ChangeGuildMottoCommand(motto));
+        Hud.GuildLeaveRequested += () => _connection.Send(new LeaveGuildCommand());
+        Hud.GuildDisbandRequested += password => _connection.Send(new DisbandGuildCommand(password));
+        Hud.GuildWarBidRequested += BidForGuildWarRank;
         Hud.ChatSendRequested += SendChat;
         Hud.ChatPrivateMessageSendRequested += (targetName, text) =>
             _connection.Send(new SendPrivateMessageCommand(targetName, text));
@@ -664,6 +713,12 @@ public partial class WorldScene : Node
             GetViewport().SetInputAsHandled();
 
             Hud.ToggleCharacterInfoWindow();
+        }
+        else if (inputEvent.IsActionPressed(GuildWindowAction) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            ToggleGuildWindow();
         }
         else if (inputEvent.IsActionPressed(RestAction) && !GameMenu.IsOpen)
         {
@@ -2184,6 +2239,66 @@ public partial class WorldScene : Node
         _chat.ChangeGuild(changed.GuildId != 0);
         Hud.SetPlayer(_player.State);
         Hud.SetShip(_ship?.State);
+        Hud.ChangeGuildMotto(changed.GuildMotto);
+    }
+
+    private void ToggleGuildWindow()
+    {
+        if (Hud.IsGuildWindowOpen)
+        {
+            Hud.CloseGuildWindow();
+        }
+        else if (_player?.State.GuildId is null or 0)
+        {
+            _systemFeed.Write(new LocalizedText(NotInGuildKey));
+        }
+        else
+        {
+            _connection.Send(new ListGuildApplicantsCommand());
+        }
+    }
+
+    private void SendAndListGuildApplicants(IServerCommand command)
+    {
+        _connection.Send(command);
+        _connection.Send(new ListGuildApplicantsCommand());
+    }
+
+    private void ReceiveGuildListPage(GuildListPageReceivedEvent listed)
+    {
+        if (_guildList.ReceivePage(listed))
+        {
+            Hud.ShowGuildList(_guildList.Guilds);
+        }
+    }
+
+    private void ShowGuildWar(GuildWarRanksReceivedEvent listed)
+    {
+        _guildWar = new GuildWar(listed, _player?.State.GuildName ?? string.Empty);
+
+        Hud.ShowGuildWar(_guildWar);
+    }
+
+    private void BidForGuildWarRank(int rank, int bid)
+    {
+        if (_guildWar?.CreateBid(rank, bid) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void RefreshGuildWindowIf(bool isChanged)
+    {
+        if (isChanged)
+        {
+            Hud.RefreshGuildWindow();
+        }
+    }
+
+    private void StopGuild(GuildStoppedEvent stopped)
+    {
+        _guildMembers.Clear();
+        Hud.CloseGuildWindow();
     }
 
     private void ChangeNameplatePlayer(uint worldId)
@@ -4047,6 +4162,18 @@ public partial class WorldScene : Node
         else if (Hud.IsShipBuildOpen)
         {
             Hud.CancelShipBuild();
+        }
+        else if (Hud.IsGuildWindowOpen)
+        {
+            Hud.CloseGuildWindow();
+        }
+        else if (Hud.IsGuildListOpen)
+        {
+            Hud.CloseGuildList();
+        }
+        else if (Hud.IsGuildWarOpen)
+        {
+            Hud.CloseGuildWar();
         }
         else if (Hud.IsQuestWindowOpen)
         {

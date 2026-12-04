@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildWarWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildWarRankRow.tscn" id="3_row"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="4_quantity_popup"]
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="5_confirm_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="6_message_popup"]
+
+[node name="GuildWarWindow" node_paths=PackedStringArray("CloseButton", "Rows", "QuantityPopup", "ConfirmPopup", "FaultPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(720, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Rows = NodePath("Layout/Body/List/Margin/Rows")
+RowScene = ExtResource("3_row")
+QuantityPopup = NodePath("QuantityPopup")
+ConfirmPopup = NodePath("ConfirmPopup")
+FaultPopup = NodePath("FaultPopup")
+
+[node name="Heading" parent="Layout/TitleBar/Row" index="0"]
+size_flags_horizontal = 3
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Guild war"
+metadata/text_key = "guild.war.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="List" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Headings" type="MarginContainer" parent="Layout/Body/List"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Bar" type="PanelContainer" parent="Layout/Body/List/Headings"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"GuildWindowHeadingBar"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/List/Headings/Bar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Rank" type="Label" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Rank"
+uppercase = true
+metadata/text_key = "guild.war.column.rank"
+
+[node name="Holder" type="Label" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeader"
+text = "Holder"
+uppercase = true
+metadata/text_key = "guild.war.column.holder"
+
+[node name="Challenger" type="Label" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeader"
+text = "Challenger"
+uppercase = true
+metadata/text_key = "guild.war.column.challenger"
+
+[node name="Bid" type="Label" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Highest bid"
+uppercase = true
+metadata/text_key = "guild.war.column.bid"
+
+[node name="Action" type="Control" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/List"]
+layout_mode = 2
+theme_override_constants/margin_left = 19
+theme_override_constants/margin_right = 19
+theme_override_constants/margin_bottom = 6
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/List/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="QuantityPopup" parent="." instance=ExtResource("4_quantity_popup")]
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("5_confirm_popup")]
+
+[node name="FaultPopup" parent="." instance=ExtResource("6_message_popup")]

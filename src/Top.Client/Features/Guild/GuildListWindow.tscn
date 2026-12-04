@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildListWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildListRowView.tscn" id="3_row"]
+[ext_resource type="Script" path="res://Features/Guild/GuildSortArrows.cs" id="4_arrows"]
+
+[node name="GuildListWindow" node_paths=PackedStringArray("CloseButton", "GuildNameHeading", "LeaderHeading", "MemberCountHeading", "GuildNameArrows", "LeaderArrows", "MemberCountArrows", "Rows", "EmptyLabel", "ApplyButton") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(760, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+GuildNameHeading = NodePath("Layout/Body/List/Headings/Bar/Row/GuildName/Heading")
+LeaderHeading = NodePath("Layout/Body/List/Headings/Bar/Row/Leader/Heading")
+MemberCountHeading = NodePath("Layout/Body/List/Headings/Bar/Row/MemberCount/Heading")
+GuildNameArrows = NodePath("Layout/Body/List/Headings/Bar/Row/GuildName/Arrows")
+LeaderArrows = NodePath("Layout/Body/List/Headings/Bar/Row/Leader/Arrows")
+MemberCountArrows = NodePath("Layout/Body/List/Headings/Bar/Row/MemberCount/Arrows")
+Rows = NodePath("Layout/Body/List/Scroll/Margin/Rows/Items")
+EmptyLabel = NodePath("Layout/Body/List/Scroll/Margin/Rows/Empty")
+ApplyButton = NodePath("Layout/Footer/Actions/Apply")
+RowScene = ExtResource("3_row")
+
+[node name="Heading" parent="Layout/TitleBar/Row" index="0"]
+size_flags_horizontal = 3
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Guilds"
+metadata/text_key = "guild.list.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="List" type="VBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Headings" type="MarginContainer" parent="Layout/Body/List"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Bar" type="PanelContainer" parent="Layout/Body/List/Headings"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"GuildWindowHeadingBar"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/List/Headings/Bar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="GuildName" type="HBoxContainer" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Button" parent="Layout/Body/List/Headings/Bar/Row/GuildName"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Guild"
+metadata/text_key = "guild.list.column.guild"
+
+[node name="Arrows" type="Control" parent="Layout/Body/List/Headings/Bar/Row/GuildName"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="Motto" type="Label" parent="Layout/Body/List/Headings/Bar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeader"
+text = "Motto"
+uppercase = true
+metadata/text_key = "guild.list.column.motto"
+
+[node name="Leader" type="HBoxContainer" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Button" parent="Layout/Body/List/Headings/Bar/Row/Leader"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Leader"
+metadata/text_key = "guild.list.column.leader"
+
+[node name="Arrows" type="Control" parent="Layout/Body/List/Headings/Bar/Row/Leader"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="MemberCount" type="HBoxContainer" parent="Layout/Body/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Heading" type="Button" parent="Layout/Body/List/Headings/Bar/Row/MemberCount"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Members"
+metadata/text_key = "guild.list.column.members"
+
+[node name="Arrows" type="Control" parent="Layout/Body/List/Headings/Bar/Row/MemberCount"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Body/List"]
+custom_minimum_size = Vector2(0, 286)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/List/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/List/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Items" type="VBoxContainer" parent="Layout/Body/List/Scroll/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Empty" type="Label" parent="Layout/Body/List/Scroll/Margin/Rows"]
+visible = false
+custom_minimum_size = Vector2(0, 270)
+layout_mode = 2
+theme_type_variation = &"GuildWindowEmpty"
+text = "This server has no guild."
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/text_key = "guild.list.empty"
+
+[node name="Apply" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Apply"
+metadata/text_key = "guild.list.apply"

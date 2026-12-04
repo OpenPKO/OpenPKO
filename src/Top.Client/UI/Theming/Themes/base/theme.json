@@ -63,7 +63,7 @@
 	"control.checked": "{highlight.normal}",
 	"control.icon": "alpha({ink}, 0.6)",
 	"control.text.disabled": "alpha({ink}, 0.4)",
-	"data.chat.guild": "#c7a8ff",
+	"data.chat.guild": "#5ceeff",
 	"data.chat.local": "#8cc8ff",
 	"data.chat.party": "#9cec7a",
 	"data.chat.pm": "#ff9fd6",

@@ -152,6 +152,28 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort PopupNotice = ToClient + 68;
 
         public const ushort GuildInfo = ToClient + 413;
+        public const ushort GuildCreateAskNotice = ToClient + 401;
+        public const ushort GuildCreateAnswer = ToGame + 401;
+        public const ushort GuildList = ToClient + 402;
+        public const ushort GuildApply = ToGame + 402;
+        public const ushort GuildApplyConfirmAskNotice = ToClient + 403;
+        public const ushort GuildApplyConfirmAnswer = ToGame + 403;
+        public const ushort GuildApplicantsRequest = ToGame + 404;
+        public const ushort GuildApplicants = ToClient + 404;
+        public const ushort GuildApprove = ToGame + 405;
+        public const ushort GuildReject = ToGame + 406;
+        public const ushort GuildKick = ToGame + 407;
+        public const ushort GuildLeave = ToGame + 408;
+        public const ushort GuildDisband = ToGame + 409;
+        public const ushort GuildMotto = ToGame + 410;
+        public const ushort GuildPermission = ToGame + 413;
+        public const ushort GuildChallengeList = ToClient + 405;
+        public const ushort GuildChallenge = ToGame + 411;
+        public const ushort GuildRankClaim = ToGame + 412;
+        public const ushort GuildLeaveNotice = ToClient + 411;
+        public const ushort GuildKickNotice = ToClient + 412;
+        public const ushort GuildMembers = FromGroup + 30;
+        public const ushort GuildMemberPermission = FromGroup + 31;
 
         public const ushort GmInfo = FromGroup + 32;
 

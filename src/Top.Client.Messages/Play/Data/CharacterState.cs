@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Numerics;
+using Top.Client.Messages.Guild.Data;
 using Top.Contracts;
 
 namespace Top.Client.Messages.Play.Data
@@ -143,6 +144,9 @@ namespace Top.Client.Messages.Play.Data
         public bool IsNpc => ControlType == CharacterControlType.Npc;
 
         public bool IsTeamLeader => TeamLeaderId != 0 && TeamLeaderId == OwnerId;
+
+        public bool HasGuildLeaderMark =>
+            GuildId != 0 && ((GuildPermissions)GuildPermission).HasFlag(GuildPermissions.LeaderMark);
 
         public bool IsOwnedBy(CharacterState player)
         {

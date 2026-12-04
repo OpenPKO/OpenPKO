@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildListRowView.cs" id="1_row"]
+
+[node name="GuildListRowView" type="Button" node_paths=PackedStringArray("GuildNameLabel", "MottoLabel", "LeaderLabel", "MemberCountLabel")]
+custom_minimum_size = Vector2(0, 32)
+focus_mode = 0
+theme_type_variation = &"GuildMemberRow"
+toggle_mode = true
+script = ExtResource("1_row")
+GuildNameLabel = NodePath("Layout/GuildName")
+MottoLabel = NodePath("Layout/Motto")
+LeaderLabel = NodePath("Layout/Leader")
+MemberCountLabel = NodePath("Layout/MemberCount")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="GuildName" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_type_variation = &"GuildMemberRowName"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Motto" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GuildMemberRowDetail"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Leader" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_type_variation = &"GuildMemberRowDetail"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="MemberCount" type="Label" parent="Layout"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+horizontal_alignment = 2
+vertical_alignment = 1

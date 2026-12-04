@@ -21,6 +21,7 @@ using Top.Client.LegacyBridge.Trade;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Chat.Commands;
+using Top.Client.Messages.Guild.Commands;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcShop.Commands;
@@ -214,6 +215,32 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.ScrollText, ScrollTextDecoder.Decode);
             AddDecoder(Opcode.PopupNotice, PopupNoticeDecoder.Decode);
             AddDecoder(Opcode.GuildInfo, GuildInfoDecoder.Decode);
+            AddDecoder(Opcode.GuildMembers, GuildMemberDecoder.Decode);
+            AddDecoder(Opcode.GuildMemberPermission, GuildMemberPermissionDecoder.Decode);
+            AddEncoder<ListGuildApplicantsCommand>(Opcode.GuildApplicantsRequest, ListGuildApplicantsEncoder.Encode);
+            AddDecoder(Opcode.GuildApplicants, GuildApplicantsDecoder.Decode);
+            AddDecoder(Opcode.GuildCreateAskNotice, GuildCreateAskDecoder.Decode);
+            AddEncoder<CreateGuildCommand>(Opcode.GuildCreateAnswer, GuildCreateAnswerEncoder.EncodeCreate);
+            AddEncoder<CancelGuildCreateCommand>(Opcode.GuildCreateAnswer, GuildCreateAnswerEncoder.EncodeCancel);
+            AddDecoder(Opcode.GuildList, GuildListDecoder.Decode);
+            AddEncoder<ApplyToGuildCommand>(Opcode.GuildApply, ApplyToGuildEncoder.Encode);
+            AddDecoder(Opcode.GuildApplyConfirmAskNotice, GuildApplyConfirmAskDecoder.Decode);
+            AddEncoder<ConfirmGuildApplicationCommand>(Opcode.GuildApplyConfirmAnswer,
+                GuildApplyConfirmAnswerEncoder.EncodeConfirm);
+            AddEncoder<CancelGuildApplicationCommand>(Opcode.GuildApplyConfirmAnswer,
+                GuildApplyConfirmAnswerEncoder.EncodeCancel);
+            AddEncoder<ApproveGuildApplicantCommand>(Opcode.GuildApprove, ApproveGuildApplicantEncoder.Encode);
+            AddEncoder<RejectGuildApplicantCommand>(Opcode.GuildReject, RejectGuildApplicantEncoder.Encode);
+            AddEncoder<KickGuildMemberCommand>(Opcode.GuildKick, KickGuildMemberEncoder.Encode);
+            AddDecoder(Opcode.GuildKickNotice, GuildKickDecoder.Decode);
+            AddEncoder<LeaveGuildCommand>(Opcode.GuildLeave, LeaveGuildEncoder.Encode);
+            AddDecoder(Opcode.GuildLeaveNotice, GuildLeaveDecoder.Decode);
+            AddEncoder<DisbandGuildCommand>(Opcode.GuildDisband, DisbandGuildEncoder.Encode);
+            AddEncoder<ChangeGuildMottoCommand>(Opcode.GuildMotto, ChangeGuildMottoEncoder.Encode);
+            AddEncoder<ChangeGuildPermissionCommand>(Opcode.GuildPermission, ChangeGuildPermissionEncoder.Encode);
+            AddDecoder(Opcode.GuildChallengeList, GuildWarRanksDecoder.Decode);
+            AddEncoder<ChallengeGuildWarRankCommand>(Opcode.GuildChallenge, ChallengeGuildWarRankEncoder.Encode);
+            AddEncoder<ClaimGuildWarRankCommand>(Opcode.GuildRankClaim, ClaimGuildWarRankEncoder.Encode);
             AddDecoder(Opcode.GmInfo, GmInfoDecoder.Decode);
         }
     }

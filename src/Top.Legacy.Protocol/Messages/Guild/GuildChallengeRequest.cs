@@ -1,0 +1,41 @@
+using System;
+using Top.Legacy.Protocol.Packets;
+
+namespace Top.Legacy.Protocol.Messages.Guild
+{
+    public class GuildChallengeRequest
+    {
+        public GuildChallengeRequest(byte rank, int bid)
+        {
+            Rank = rank;
+            Bid = bid;
+        }
+
+        public byte Rank { get; }
+
+        public int Bid { get; }
+
+        public static GuildChallengeRequest Read(PacketReader packet)
+        {
+            if (packet == null)
+            {
+                throw new ArgumentNullException(nameof(packet));
+            }
+
+            var rank = packet.ReadByte();
+
+            return new GuildChallengeRequest(rank, packet.ReadInt());
+        }
+
+        public void Write(PacketWriter packet)
+        {
+            if (packet == null)
+            {
+                throw new ArgumentNullException(nameof(packet));
+            }
+
+            packet.WriteByte(Rank);
+            packet.WriteInt(Bid);
+        }
+    }
+}

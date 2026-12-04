@@ -32,12 +32,18 @@ public partial class ConfirmPopup : PopupBase
         CancelButton.FocusNext = CancelButton.GetPathTo(ConfirmButton);
     }
 
-    public void Open(string title, string question, string confirmText, bool isDestructive)
+    public void Open(string title, string question, string confirmText, bool isDestructive,
+        string? cancelText = null)
     {
         Frame.Title = title;
         MessageLabel.Text = question;
 
         ConfirmButton.Text = confirmText;
+
+        if (cancelText != null)
+        {
+            CancelButton.Text = cancelText;
+        }
 
         ConfirmButton.ThemeTypeVariation = isDestructive ? ButtonStyle.Destructive : ButtonStyle.Primary;
 

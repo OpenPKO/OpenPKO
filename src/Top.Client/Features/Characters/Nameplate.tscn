@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="6_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="7_small_state_icon"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("Lines", "StateIconLine", "StateIcons", "LeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("Lines", "StateIconLine", "StateIcons", "LeaderMark", "GuildLine", "GuildLeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
@@ -18,7 +18,9 @@ Lines = NodePath("Lines")
 StateIconLine = NodePath("Lines/StateIconLine")
 StateIcons = NodePath("Lines/StateIconLine/StateIcons")
 LeaderMark = NodePath("Lines/NameLine/LeaderMark")
-GuildLabel = NodePath("Lines/GuildLabel")
+GuildLine = NodePath("Lines/GuildLine")
+GuildLeaderMark = NodePath("Lines/GuildLine/GuildLeaderMark")
+GuildLabel = NodePath("Lines/GuildLine/GuildLabel")
 NameLabel = NodePath("Lines/NameLine/NameLabel")
 BarGroup = NodePath("Lines/BarGroup")
 ShipBar = NodePath("Lines/ShipBar")
@@ -57,8 +59,24 @@ reverse_fill = true
 script = ExtResource("6_state_icon_row")
 IconScene = ExtResource("7_small_state_icon")
 
-[node name="GuildLabel" type="Label" parent="Lines"]
+[node name="GuildLine" type="HBoxContainer" parent="Lines"]
 visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="GuildLeaderMark" type="Control" parent="Lines/GuildLine"]
+visible = false
+custom_minimum_size = Vector2(10, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"NameplateLeaderMark"
+script = ExtResource("2_leader_mark")
+Shape = 1
+
+[node name="GuildLabel" type="Label" parent="Lines/GuildLine"]
 layout_mode = 2
 theme_type_variation = &"GuildNameplateText"
 horizontal_alignment = 1
@@ -71,7 +89,7 @@ theme_override_constants/separation = 4
 
 [node name="LeaderMark" type="Control" parent="Lines/NameLine"]
 visible = false
-custom_minimum_size = Vector2(11, 9)
+custom_minimum_size = Vector2(9, 10)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

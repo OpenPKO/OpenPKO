@@ -31,11 +31,15 @@ A packet has many senders, and a section with one sender is not complete.
 
 ## Capturing packets from the server
 
-Pin reader tests on real server bytes. The tool is a net10.0 console project in the scratchpad with one
-`ProjectReference` to `src/Top.Legacy.Protocol`. It opens a `GateConnection` to the test server, implements
-`IGateListener`, sends `LoginRequest` and `BeginPlayRequest`, and prints `Convert.ToHexString` of every packet it
-wants. Read the bytes with `PacketReader.ReadByte` up to `Remaining`. Pass the server address and the credentials in
-environment variables, never in a file.
+Pin reader tests on real server bytes. Use `Top.Client.Cli` (`docs/agents/client-cli.md`): its `wait-packet <opcode>`
+step shows the bytes of the next server packet with that opcode in hex, and the other steps make the server send it.
+Run 2 instances in live mode for 2 players. Pass the server address and the credentials in environment variables,
+never in a file.
+
+When a packet needs a step that the CLI does not have, add the step to the CLI. Write a scratchpad tool only for a
+packet that the bridge cannot send. That tool is a net10.0 console project with one `ProjectReference` to
+`src/Top.Legacy.Protocol`. It opens a `GateConnection`, implements `IGateListener`, sends `LoginRequest` and
+`BeginPlayRequest`, and prints `Convert.ToHexString` of every packet it wants.
 
 - Send end play (opcode 434, empty body) before closing. The server then sends one disappear (505) for each
   character in view, before the end-play reply.

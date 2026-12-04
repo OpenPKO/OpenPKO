@@ -8,6 +8,7 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
 using Top.Client.Features.Chat;
 using Top.Client.Features.Combat;
+using Top.Client.Features.Guild;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
@@ -27,6 +28,7 @@ using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Messages.Chat;
+using Top.Client.Messages.Guild.Data;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -36,6 +38,7 @@ using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
+using Top.Client.UI.Popups;
 using Top.Content;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
@@ -100,6 +103,7 @@ public partial class HudScreen : Screen
     private WorldCursorService _worldCursorService = null!;
     private readonly RepairState _repair = new();
     private bool _isRepairAnswerPending;
+    private bool _isGuildApplicationConfirmPending;
 
     private CharacterState? _player;
 
@@ -268,6 +272,34 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void ChatNameMenuRequestedEventHandler(string playerName, Vector2 position);
 
+    [Signal] public delegate void GuildMemberMenuRequestedEventHandler(string memberName, Vector2 position);
+
+    [Signal] public delegate void GuildCreateRequestedEventHandler(string guildName, string password);
+
+    [Signal] public delegate void GuildCreateCancelledEventHandler();
+
+    [Signal] public delegate void GuildApplyRequestedEventHandler(int guildId);
+
+    [Signal] public delegate void GuildApplicationConfirmedEventHandler();
+
+    [Signal] public delegate void GuildApplicationCancelledEventHandler();
+
+    [Signal] public delegate void GuildApproveRequestedEventHandler(uint characterId);
+
+    [Signal] public delegate void GuildRejectRequestedEventHandler(uint characterId);
+
+    [Signal] public delegate void GuildKickRequestedEventHandler(uint characterId);
+
+    [Signal] public delegate void GuildPermissionChangeRequestedEventHandler(uint characterId, GuildPermissions permission);
+
+    [Signal] public delegate void GuildMottoChangeRequestedEventHandler(string motto);
+
+    [Signal] public delegate void GuildLeaveRequestedEventHandler();
+
+    [Signal] public delegate void GuildDisbandRequestedEventHandler(string password);
+
+    [Signal] public delegate void GuildWarBidRequestedEventHandler(int rank, int bid);
+
     [Signal] public delegate void FightInviteAnsweredEventHandler(bool isAccepted);
 
     [Signal] public delegate void ChatSendRequestedEventHandler(ChatChannel channel, string text);
@@ -327,6 +359,16 @@ public partial class HudScreen : Screen
     [Export] public SkillWindow SkillWindow { get; set; } = null!;
 
     [Export] public CharacterInfoWindow CharacterInfoWindow { get; set; } = null!;
+
+    [Export] public GuildWindow GuildWindow { get; set; } = null!;
+
+    [Export] public GuildCreateWindow GuildCreateWindow { get; set; } = null!;
+
+    [Export] public GuildListWindow GuildListWindow { get; set; } = null!;
+
+    [Export] public ConfirmPopup GuildApplicationConfirmPopup { get; set; } = null!;
+
+    [Export] public GuildWarWindow GuildWarWindow { get; set; } = null!;
 
     [Export] public HotbarView HotbarView { get; set; } = null!;
 
@@ -404,6 +446,12 @@ public partial class HudScreen : Screen
 
     public bool IsCharacterInfoOpen => CharacterInfoWindow.Visible;
 
+    public bool IsGuildWindowOpen => GuildWindow.Visible;
+
+    public bool IsGuildListOpen => GuildListWindow.Visible;
+
+    public bool IsGuildWarOpen => GuildWarWindow.Visible;
+
     public void Setup(JobTable jobs, ItemTable items, GemTable gems, ItemTooltipMapper itemTooltipMapper,
         TextureCache textures, CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
         ShipTable ships, ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar,
@@ -447,6 +495,9 @@ public partial class HudScreen : Screen
         BossPanel.Setup(localizer);
         SkillWindow.Setup(skills, skillBag, textures, localizer);
         CharacterInfoWindow.Setup(jobs, localizer);
+        GuildWindow.Setup(localizer);
+        GuildCreateWindow.Setup(localizer);
+        GuildWarWindow.Setup(localizer);
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
         HelpfulStateIcons.Setup(textures, localizer);
         HarmfulStateIcons.Setup(textures, localizer);
@@ -587,6 +638,26 @@ public partial class HudScreen : Screen
             EmitSignal(SignalName.ChatPrivateMessageSendRequested, targetName, text);
         ChatPanel.NameMenuRequested += (playerName, position) =>
             EmitSignal(SignalName.ChatNameMenuRequested, playerName, position);
+        GuildWindow.CloseRequested += CloseGuildWindow;
+        GuildWindow.MemberMenuRequested += (memberName, position) =>
+            EmitSignal(SignalName.GuildMemberMenuRequested, memberName, position);
+        GuildWindow.ApproveRequested += characterId => EmitSignal(SignalName.GuildApproveRequested, characterId);
+        GuildWindow.RejectRequested += characterId => EmitSignal(SignalName.GuildRejectRequested, characterId);
+        GuildWindow.KickRequested += characterId => EmitSignal(SignalName.GuildKickRequested, characterId);
+        GuildWindow.PermissionChangeRequested += (characterId, permission) =>
+            EmitSignal(SignalName.GuildPermissionChangeRequested, characterId, Variant.From(permission));
+        GuildWindow.MottoChangeRequested += motto => EmitSignal(SignalName.GuildMottoChangeRequested, motto);
+        GuildWindow.LeaveRequested += () => EmitSignal(SignalName.GuildLeaveRequested);
+        GuildWindow.DisbandRequested += password => EmitSignal(SignalName.GuildDisbandRequested, password);
+        GuildCreateWindow.CreateRequested += (guildName, password) =>
+            EmitSignal(SignalName.GuildCreateRequested, guildName, password);
+        GuildCreateWindow.Cancelled += () => EmitSignal(SignalName.GuildCreateCancelled);
+        GuildListWindow.CloseRequested += CloseGuildList;
+        GuildListWindow.ApplyRequested += guildId => EmitSignal(SignalName.GuildApplyRequested, guildId);
+        GuildApplicationConfirmPopup.Confirmed += () => AnswerGuildApplicationConfirm(true);
+        GuildApplicationConfirmPopup.Closed += () => AnswerGuildApplicationConfirm(false);
+        GuildWarWindow.CloseRequested += CloseGuildWar;
+        GuildWarWindow.BidRequested += (rank, bid) => EmitSignal(SignalName.GuildWarBidRequested, rank, bid);
 
         _zoneBannerDefaultY = ZoneBanner.Position.Y;
     }
@@ -1293,6 +1364,65 @@ public partial class HudScreen : Screen
         CharacterInfoWindow.Hide();
     }
 
+    public void ShowGuildWindow(GuildSummary summary, IReadOnlyList<GuildApplicant> applicants,
+        GuildMemberList members, uint playerId)
+    {
+        GuildWindow.ShowGuild(summary, applicants, members, playerId);
+    }
+
+    public void RefreshGuildWindow()
+    {
+        GuildWindow.Refresh();
+    }
+
+    public void ChangeGuildMotto(string motto)
+    {
+        GuildWindow.ChangeMotto(motto);
+    }
+
+    public void CloseGuildWindow()
+    {
+        GuildWindow.Hide();
+    }
+
+    public void OpenGuildCreate()
+    {
+        GuildCreateWindow.Open();
+    }
+
+    public void ShowGuildList(IReadOnlyList<GuildListRow> guilds)
+    {
+        GuildListWindow.ShowGuilds(guilds);
+    }
+
+    public void CloseGuildList()
+    {
+        GuildListWindow.Hide();
+    }
+
+    public void ShowGuildWar(GuildWar war)
+    {
+        GuildWarWindow.ShowWar(war);
+    }
+
+    public void CloseGuildWar()
+    {
+        GuildWarWindow.Hide();
+    }
+
+    public void ConfirmGuildApplication(string pendingGuildName)
+    {
+        _isGuildApplicationConfirmPending = true;
+        GuildApplicationConfirmPopup.Open(_localizer.Text("guild.application-confirm.title"),
+            _localizer.Text("guild.application-confirm.question", new Dictionary<string, object>
+            {
+                ["pending"] = pendingGuildName,
+                ["guild"] = GuildListWindow.AppliedGuildName,
+            }),
+            _localizer.Text("guild.application-confirm.yes"), false,
+            _localizer.Text("guild.application-confirm.no"));
+    }
+
     public void CloseWindows()
     {
         GetViewport().GuiCancelDrag();
@@ -1310,6 +1440,11 @@ public partial class HudScreen : Screen
         CloseNpcList();
         CloseSkillWindow();
         CloseCharacterInfoWindow();
+        CloseGuildWindow();
+        CloseGuildList();
+        CloseGuildWar();
+        GuildCreateWindow.Hide();
+        CancelGuildApplicationConfirm();
         ClosePlayerMenu();
     }
 
@@ -1391,6 +1526,28 @@ public partial class HudScreen : Screen
 
         _isRepairAnswerPending = false;
         EmitSignal(SignalName.ItemRepairAnswered, isAccepted);
+    }
+
+    private void AnswerGuildApplicationConfirm(bool isConfirmed)
+    {
+        if (!_isGuildApplicationConfirmPending)
+        {
+            return;
+        }
+
+        _isGuildApplicationConfirmPending = false;
+        EmitSignal(isConfirmed ? SignalName.GuildApplicationConfirmed : SignalName.GuildApplicationCancelled);
+    }
+
+    private void CancelGuildApplicationConfirm()
+    {
+        if (!_isGuildApplicationConfirmPending)
+        {
+            return;
+        }
+
+        GuildApplicationConfirmPopup.Hide();
+        AnswerGuildApplicationConfirm(false);
     }
 
     private void DeclineRepairOnBagClose()

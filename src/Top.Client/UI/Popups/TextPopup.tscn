@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Popups/PopupBase.tscn" id="1_base"]
+[ext_resource type="Script" path="res://UI/Popups/TextPopup.cs" id="2_text"]
+
+[node name="TextPopup" node_paths=PackedStringArray("MessageLabel", "TextEdit", "ConfirmButton", "CancelButton") instance=ExtResource("1_base")]
+script = ExtResource("2_text")
+MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Message")
+TextEdit = NodePath("Center/Frame/Layout/Body/Layout/Text")
+ConfirmButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Confirm")
+CancelButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Cancel")
+
+[node name="Frame" parent="Center" index="0"]
+custom_minimum_size = Vector2(400, 0)
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"WindowText"
+autowrap_mode = 3
+
+[node name="Text" type="LineEdit" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"SecondaryButton"
+text = "Cancel"
+metadata/text_key = "common.cancel"
+
+[node name="Confirm" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"PrimaryButton"
+text = "OK"
+
+[editable path="Center/Frame"]

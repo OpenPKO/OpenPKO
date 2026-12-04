@@ -21,6 +21,7 @@ Each guideline starts with one of these words:
 **DO** favor readability over brevity.
 **DO NOT** use abbreviations or contractions as part of identifier names. For example, use GetWindow rather than GetWin.
 **DO NOT** use any acronyms that are not widely accepted, and even if they are, only when necessary.
+**DO** take each name from the words of the spec and the domain.
 
 ### Classes, Structs, and Interfaces
 
@@ -84,6 +85,8 @@ public class Control {
 deconstruction, also in tests.
 **DO** put a feature aggregate in its feature folder. `Top.Client.Core` is app plumbing only.
 **DO** design types for the game. Tests use the public seams; no type, split or visibility exists only for a test.
+For each new type, name the reason it exists apart from its tests. A type with no such reason, for example a static
+check that one window calls, exists only for a test: keep its code private in its caller.
 
 ## Per-frame code
 

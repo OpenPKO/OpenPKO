@@ -25,6 +25,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `stop`                             | ask the server to end the current move or fight, as a ground click does during an action. Does not wait |
 | `wait-actor <name> [timeout]`      | wait until the actor is in sight. Ends at once when it is already in sight    |
 | `wait-event <EventName> [timeout]` | wait for a server event by its type name, such as `PartyInvitedEvent`         |
+| `wait-packet <opcode> [timeout]`   | wait for a server packet by its decimal opcode, such as `5030`, and show its bytes in hex |
 | `sleep <seconds>`                  | wait a fixed time. `sleep 0` is permitted                                     |
 | `accept`, `decline`                | answer the newest open invite: a party invite, a fight invite or a trade request |
 | `invite <name>`                    | invite the character with that name to the party                              |
@@ -47,6 +48,10 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `trade-take <trade slot>`          | take the own item of the trade slot back to the bag. Does not wait            |
 | `trade-gold <gold>`                | set the gold of the own side of the trade. Does not wait                      |
 | `lock-trade`, `confirm-trade`      | lock the own side, or confirm the trade. Do not wait                          |
+| `guild-apply <guild id>`           | apply to the guild with that id. Does not wait                                |
+| `guild-approve <name> [timeout]`   | ask for the applicant list (404), wait for it (904) and approve the applicant with that name |
+| `guild-kick <name>`                | kick the guild member with that name. Fails on the own row and on the leader. Does not wait |
+| `guild-permission <name> <bits> [timeout]` | set the permission bits of the guild member, such as `33` or `0x21`, and wait for the 5031 reply |
 | `upgrade-skill <skill id> [timeout]` | ask for one more level of the skill and wait for the skill bag change       |
 | `spend-stat-point <str\|agi\|con\|spr\|acc> [timeout]` | spend one stat point on the base stat and wait for the reassign sync |
 | `wait-state <state id> <on\|off> [timeout]` | wait for a state list of the own character with (`on`) or without (`off`) the state |
@@ -69,6 +74,12 @@ Rules:
     of all kinds. A party invite ends when the server cancels it. A fight invite and a trade request stay open until a
     step answers them, a newer invite comes, or the client logs in again. `decline` of a trade request sends nothing,
     as the game client does.
+  - `wait-packet` takes the first server packet with the opcode after the packet of the previous `wait-packet`, in the
+    same way. It does not see the packets that the client sends. The client keeps the newest 10,000 packets, also
+    from an earlier login.
+- Guild
+  - `guild-kick` and `guild-permission` find the member by name in the member list of the last 5030 start, with the
+    5030 changes after it. The group server sends the list at the first map entry. A 5030 stop clears the list.
 - Steps that do not wait
   - `invite` and `say` send and do not wait. The server tells about a refusal only with a system message, which arrives
     as `SystemMessageReceivedEvent` with the text. To know the result, wait for an event: `PartyChangedEvent` when the other

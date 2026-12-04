@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Popups/PopupBase.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Features/Guild/GuildCreateWindow.cs" id="2_window"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="3_message_popup"]
+
+[node name="GuildCreateWindow" node_paths=PackedStringArray("NameEdit", "PasswordEdit", "RepeatedPasswordEdit", "CancelButton", "CreateButton", "FaultPopup") instance=ExtResource("1_base")]
+script = ExtResource("2_window")
+exclusive = false
+theme_type_variation = &"WindowPopup"
+NameEdit = NodePath("Center/Frame/Layout/Body/Layout/Name/Edit")
+PasswordEdit = NodePath("Center/Frame/Layout/Body/Layout/Password/Edit")
+RepeatedPasswordEdit = NodePath("Center/Frame/Layout/Body/Layout/Repeat/Edit")
+CancelButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Cancel")
+CreateButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Create")
+FaultPopup = NodePath("FaultPopup")
+
+[node name="Scrim" parent="." index="0"]
+visible = false
+
+[node name="Frame" parent="Center" index="0"]
+custom_minimum_size = Vector2(360, 0)
+theme_type_variation = &"WindowFrame"
+
+[node name="Title" parent="Center/Frame/Layout/TitleBar/Row/Heading" index="0"]
+text = "Create guild"
+metadata/text_key = "guild.create.title"
+
+[node name="Body" parent="Center/Frame/Layout" index="1"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Name" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Name"]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Guild name"
+uppercase = true
+metadata/text_key = "guild.create.name"
+
+[node name="Edit" type="LineEdit" parent="Center/Frame/Layout/Body/Layout/Name"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="Password" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Password"]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Password"
+uppercase = true
+metadata/text_key = "guild.create.password"
+
+[node name="Edit" type="LineEdit" parent="Center/Frame/Layout/Body/Layout/Password"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+secret = true
+
+[node name="Repeat" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Repeat"]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Password again"
+uppercase = true
+metadata/text_key = "guild.create.repeat"
+
+[node name="Edit" type="LineEdit" parent="Center/Frame/Layout/Body/Layout/Repeat"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+secret = true
+
+[node name="Note" type="Label" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_type_variation = &"SecondaryWindowText"
+text = "You need this password to disband the guild."
+autowrap_mode = 3
+metadata/text_key = "guild.create.note"
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"SecondaryButton"
+text = "Cancel"
+metadata/text_key = "common.cancel"
+
+[node name="Create" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"PrimaryButton"
+text = "Create"
+metadata/text_key = "guild.create.confirm"
+
+[node name="FaultPopup" parent="." instance=ExtResource("3_message_popup")]
+
+[editable path="Center/Frame"]

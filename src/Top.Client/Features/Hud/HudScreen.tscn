@@ -40,8 +40,13 @@
 [ext_resource type="PackedScene" path="res://Features/Chat/BroadcastBox.tscn" id="33_broadcast_box"]
 [ext_resource type="PackedScene" path="res://Features/Chat/NoticePopup.tscn" id="34_notice_popup"]
 [ext_resource type="PackedScene" path="res://Features/Trade/TradeWindow.tscn" id="35_trade_window"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildWindow.tscn" id="36_guild_window"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildListWindow.tscn" id="37_guild_list_window"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildCreateWindow.tscn" id="38_guild_create_window"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="39_confirm_popup"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildWarWindow.tscn" id="40_guild_war_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "TradeWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "TradeWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -77,6 +82,11 @@ ShipInfoWindow = NodePath("ShipInfoWindow")
 ShipBuildWindow = NodePath("ShipBuildWindow")
 SkillWindow = NodePath("SkillWindow")
 CharacterInfoWindow = NodePath("CharacterInfoWindow")
+GuildWindow = NodePath("GuildWindow")
+GuildCreateWindow = NodePath("GuildCreateWindow")
+GuildListWindow = NodePath("GuildListWindow")
+GuildApplicationConfirmPopup = NodePath("GuildApplicationConfirmPopup")
+GuildWarWindow = NodePath("GuildWarWindow")
 HotbarView = NodePath("HotbarView")
 HelpfulStateIcons = NodePath("StateIcons/Helpful")
 HarmfulStateIcons = NodePath("StateIcons/Harmful")
@@ -387,6 +397,24 @@ layout_mode = 0
 offset_left = 40.0
 offset_top = 140.0
 
+[node name="GuildWindow" parent="." instance=ExtResource("36_guild_window")]
+visible = false
+layout_mode = 0
+offset_left = 280.0
+offset_top = 140.0
+
+[node name="GuildListWindow" parent="." instance=ExtResource("37_guild_list_window")]
+visible = false
+layout_mode = 0
+offset_left = 260.0
+offset_top = 140.0
+
+[node name="GuildWarWindow" parent="." instance=ExtResource("40_guild_war_window")]
+visible = false
+layout_mode = 0
+offset_left = 280.0
+offset_top = 160.0
+
 [node name="ZoneBanner" parent="." instance=ExtResource("11_zone_banner")]
 layout_mode = 1
 
@@ -419,3 +447,7 @@ layout_mode = 0
 [node name="RepairConfirmPopup" parent="." instance=ExtResource("27_repair_confirm_popup")]
 
 [node name="NoticePopup" parent="." instance=ExtResource("34_notice_popup")]
+
+[node name="GuildCreateWindow" parent="." instance=ExtResource("38_guild_create_window")]
+
+[node name="GuildApplicationConfirmPopup" parent="." instance=ExtResource("39_confirm_popup")]

@@ -20,6 +20,18 @@ public class CharacterStateTests
         Assert.That(CreateCharacter(PlayerWorldId).IsTeamLeader, Is.False);
     }
 
+    [TestCase(5, 0x2000, true)]
+    [TestCase(5, 0x3FFF, true)]
+    [TestCase(5, 0x1FFF, false)]
+    [TestCase(0, 0x2000, false)]
+    public void Only_a_character_in_a_guild_with_the_leader_mark_bit_has_the_guild_leader_mark(int guildId,
+        int permission, bool hasMark)
+    {
+        var character = CreateCharacter(5) with { GuildId = guildId, GuildPermission = permission };
+
+        Assert.That(character.HasGuildLeaderMark, Is.EqualTo(hasMark));
+    }
+
     [Test]
     public void The_ship_of_a_team_leader_is_a_team_leader()
     {

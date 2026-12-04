@@ -28,6 +28,10 @@ public partial class Nameplate : Control
 
     private static readonly StringName FontColorName = "font_color";
 
+    private static readonly Vector2 GuildLeaderMarkSize = new Vector2(10f, 8f);
+
+    private static readonly Vector2 ShipGuildLeaderMarkSize = new Vector2(9f, 7f);
+
     private Localizer _localizer = null!;
 
     private Node3D _target = null!;
@@ -78,6 +82,10 @@ public partial class Nameplate : Control
     [Export] public StateIconRow StateIcons { get; set; } = null!;
 
     [Export] public Control LeaderMark { get; set; } = null!;
+
+    [Export] public Control GuildLine { get; set; } = null!;
+
+    [Export] public Control GuildLeaderMark { get; set; } = null!;
 
     [Export] public Label GuildLabel { get; set; } = null!;
 
@@ -203,6 +211,7 @@ public partial class Nameplate : Control
         UpdateNameText();
         NameLabel.ThemeTypeVariation = IsShip ? NameplateStyle.ShipOwnerText : NameplateStyle.Text;
         GuildLabel.Text = character.GuildName;
+        GuildLeaderMark.Visible = character.HasGuildLeaderMark;
         ShipNameLabel.Text = character.Name;
 
         BarGroup.SetLevel(character.Level);
@@ -317,6 +326,7 @@ public partial class Nameplate : Control
 
             GuildLabel.ThemeTypeVariation = IsShip ? NameplateStyle.ShipGuildText : NameplateStyle.GuildText;
             GuildLabel.Uppercase = IsShip;
+            GuildLeaderMark.CustomMinimumSize = IsShip ? ShipGuildLeaderMarkSize : GuildLeaderMarkSize;
         }
 
         _isLeaderShown = IsTeamLook && _character.IsTeamLeader;
@@ -446,7 +456,7 @@ public partial class Nameplate : Control
         var shouldShowName = ShouldShowName();
         var shouldShowBarGroup = ShouldShowHp() && _hpRatio > 0f;
 
-        GuildLabel.Visible = shouldShowName && _character.GuildName.Length > 0;
+        GuildLine.Visible = shouldShowName && _character.GuildName.Length > 0;
         LeaderMark.Visible = shouldShowName && _isLeaderShown;
         NameLabel.Visible = shouldShowName || _isSpeaking;
         ShipNameLabel.Visible = shouldShowName && IsShip;

@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildWarRankRow.cs" id="1_row"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="2_gold"]
+
+[node name="GuildWarRankRow" type="HBoxContainer" node_paths=PackedStringArray("RankLabel", "HolderLabel", "ChallengerLabel", "FirstBidLabel", "BidLabel", "BidButton", "ClosedLabel")]
+custom_minimum_size = Vector2(0, 60)
+theme_override_constants/separation = 16
+script = ExtResource("1_row")
+RankLabel = NodePath("Rank")
+HolderLabel = NodePath("Holder")
+ChallengerLabel = NodePath("Challenger")
+FirstBidLabel = NodePath("Bid/FirstBid")
+BidLabel = NodePath("Bid/Gold/Amount")
+BidButton = NodePath("Action/Bid")
+ClosedLabel = NodePath("Action/Closed")
+
+[node name="Rank" type="Label" parent="."]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"GuildWarRankNumber"
+vertical_alignment = 1
+
+[node name="Holder" type="Label" parent="."]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GuildWarName"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Challenger" type="Label" parent="."]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GuildWarName"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Bid" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="FirstBid" type="Label" parent="Bid"]
+layout_mode = 2
+theme_type_variation = &"GuildWarCaption"
+text = "First bid"
+uppercase = true
+metadata/text_key = "guild.war.first-bid"
+
+[node name="Gold" type="HBoxContainer" parent="Bid"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Bid/Gold"]
+custom_minimum_size = Vector2(16, 16)
+texture_filter = 4
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Bid/Gold"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+text = "0"
+
+[node name="Action" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+alignment = 2
+
+[node name="Bid" type="Button" parent="Action"]
+custom_minimum_size = Vector2(72, 30)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Bid"
+metadata/text_key = "guild.war.bid.confirm"
+
+[node name="Closed" type="Label" parent="Action"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GuildWarCaption"
+text = "Closed"
+uppercase = true
+metadata/text_key = "guild.war.closed"

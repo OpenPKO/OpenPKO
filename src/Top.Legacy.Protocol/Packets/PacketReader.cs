@@ -38,9 +38,17 @@ namespace Top.Legacy.Protocol.Packets
 
         public byte ReadByte()
         {
+            var value = PeekByte();
+            _at += sizeof(byte);
+
+            return value;
+        }
+
+        public byte PeekByte()
+        {
             Require(sizeof(byte));
 
-            return _packet[_at++];
+            return _packet[_at];
         }
 
         public ushort ReadUShort()
@@ -78,6 +86,13 @@ namespace Top.Legacy.Protocol.Packets
         public int ReadInt()
         {
             return unchecked((int)ReadUInt());
+        }
+
+        public long ReadLong()
+        {
+            var high = (ulong)ReadUInt();
+
+            return unchecked((long)((high << 32) | ReadUInt()));
         }
 
         public float ReadFloat()

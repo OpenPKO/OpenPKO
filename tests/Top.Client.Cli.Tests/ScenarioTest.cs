@@ -24,6 +24,8 @@ public abstract class ScenarioTest
 
     protected FakeServerConnection Connection { get; private set; }
 
+    protected PacketLog Packets { get; private set; }
+
     protected StringWriter Output { get; private set; }
 
     protected string ContentFolder { get; private set; }
@@ -32,6 +34,7 @@ public abstract class ScenarioTest
     public void CreateConnection()
     {
         Connection = new FakeServerConnection();
+        Packets = new PacketLog();
         Output = new StringWriter();
         ContentFolder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
     }
@@ -54,7 +57,7 @@ public abstract class ScenarioTest
 
     protected StepExecutor CreateExecutor()
     {
-        return new StepExecutor(Connection, Account, SayInterval, ContentFolder);
+        return new StepExecutor(Connection, Packets, Account, SayInterval, ContentFolder);
     }
 
     protected void ReplyToLogIn(params string[] characterNames)

@@ -1,0 +1,444 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/GuildWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildMemberRow.tscn" id="3_row"]
+[ext_resource type="Script" path="res://Features/Guild/GuildSortArrows.cs" id="4_arrows"]
+[ext_resource type="PackedScene" path="res://Features/Guild/GuildPermissionEditor.tscn" id="5_permission_editor"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/TextPopup.tscn" id="7_text_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="8_message_popup"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
+
+[node name="GuildWindow" node_paths=PackedStringArray("CloseButton", "MembersTab", "ApplicantsTab", "GuildNameLabel", "LeaderLabel", "MemberCountLabel", "OnlineCountLabel", "LevelLabel", "ExperienceLabel", "MottoLabel", "NameHeading", "JobHeading", "LevelHeading", "NameArrows", "JobArrows", "LevelArrows", "Rows", "EmptyLabel", "MottoButton", "LeaveButton", "DisbandButton", "PermissionsButton", "KickButton", "RejectButton", "ApproveButton", "PermissionEditor", "ConfirmPopup", "TextPopup", "FaultPopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(720, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+MembersTab = NodePath("Layout/TitleBar/Row/Tabs/Members")
+ApplicantsTab = NodePath("Layout/TitleBar/Row/Tabs/Applicants")
+GuildNameLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/GuildName/Value")
+LeaderLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Leader/Value")
+MemberCountLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Counts/Members/Value")
+OnlineCountLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Counts/Online/Value")
+LevelLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Progress/Level/Value")
+ExperienceLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Progress/Experience/Value")
+MottoLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Motto/Value")
+NameHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Name/Heading")
+JobHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Job/Heading")
+LevelHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Level/Heading")
+NameArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Name/Arrows")
+JobArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Job/Arrows")
+LevelArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Level/Arrows")
+Rows = NodePath("Layout/Body/Content/List/Scroll/Margin/Rows/Items")
+EmptyLabel = NodePath("Layout/Body/Content/List/Scroll/Margin/Rows/Empty")
+RowScene = ExtResource("3_row")
+MottoButton = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Actions/Motto")
+LeaveButton = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Actions/Leave")
+DisbandButton = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Actions/Disband")
+PermissionsButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Permissions")
+KickButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Kick")
+RejectButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Reject")
+ApproveButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Approve")
+PermissionEditor = NodePath("PermissionEditor")
+ConfirmPopup = NodePath("ConfirmPopup")
+TextPopup = NodePath("TextPopup")
+FaultPopup = NodePath("FaultPopup")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Guild"
+metadata/text_key = "guild.title"
+
+[node name="Tabs" type="HBoxContainer" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Members" type="Button" parent="Layout/TitleBar/Row/Tabs"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"InventoryTab"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Members"
+metadata/text_key = "guild.tab.members"
+
+[node name="Applicants" type="Button" parent="Layout/TitleBar/Row/Tabs"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"InventoryTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Applicants (0)"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Content" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="GuildDetails" type="MarginContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="DetailRows" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GuildName" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/GuildName"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Guild name"
+metadata/text_key = "guild.guild-name"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/GuildName"]
+custom_minimum_size = Vector2(188, 0)
+layout_mode = 2
+theme_type_variation = &"GuildWindowValue"
+autowrap_mode = 3
+
+[node name="Leader" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Leader"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Leader"
+metadata/text_key = "guild.leader"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Leader"]
+custom_minimum_size = Vector2(188, 0)
+layout_mode = 2
+theme_type_variation = &"GuildWindowValue"
+autowrap_mode = 3
+
+[node name="Counts" type="HBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Members" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts/Members"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Members"
+metadata/text_key = "guild.members"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts/Members"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+
+[node name="Online" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts/Online"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Online"
+metadata/text_key = "guild.online"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Counts/Online"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+
+[node name="Progress" type="HBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Level" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress/Level"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Level"
+metadata/text_key = "guild.level"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress/Level"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+
+[node name="Experience" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress/Experience"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Experience"
+metadata/text_key = "guild.experience"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress/Experience"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowNumber"
+
+[node name="Motto" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Motto"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Motto"
+metadata/text_key = "guild.motto"
+
+[node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Motto"]
+custom_minimum_size = Vector2(188, 0)
+layout_mode = 2
+theme_type_variation = &"GuildWindowValue"
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Motto" type="Button" parent="Layout/Body/Content/GuildDetails/DetailRows/Actions"]
+custom_minimum_size = Vector2(188, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Change motto"
+metadata/text_key = "guild.action.motto"
+
+[node name="Leave" type="Button" parent="Layout/Body/Content/GuildDetails/DetailRows/Actions"]
+custom_minimum_size = Vector2(188, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Leave guild"
+metadata/text_key = "guild.action.leave"
+
+[node name="Disband" type="Button" parent="Layout/Body/Content/GuildDetails/DetailRows/Actions"]
+custom_minimum_size = Vector2(188, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Disband guild"
+metadata/text_key = "guild.action.disband"
+
+[node name="DetailsDivider" type="Panel" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="List" type="VBoxContainer" parent="Layout/Body/Content"]
+custom_minimum_size = Vector2(0, 435)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Headings" type="MarginContainer" parent="Layout/Body/Content/List"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Bar" type="PanelContainer" parent="Layout/Body/Content/List/Headings"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"GuildWindowHeadingBar"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/Content/List/Headings/Bar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="IndicatorSpace" type="Control" parent="Layout/Body/Content/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="HBoxContainer" parent="Layout/Body/Content/List/Headings/Bar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Button" parent="Layout/Body/Content/List/Headings/Bar/Row/Name"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Name"
+metadata/text_key = "guild.column.name"
+
+[node name="Arrows" type="Control" parent="Layout/Body/Content/List/Headings/Bar/Row/Name"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="Job" type="HBoxContainer" parent="Layout/Body/Content/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Button" parent="Layout/Body/Content/List/Headings/Bar/Row/Job"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Job"
+metadata/text_key = "guild.column.job"
+
+[node name="Arrows" type="Control" parent="Layout/Body/Content/List/Headings/Bar/Row/Job"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="Level" type="HBoxContainer" parent="Layout/Body/Content/List/Headings/Bar/Row"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Heading" type="Button" parent="Layout/Body/Content/List/Headings/Bar/Row/Level"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GuildWindowHeading"
+text = "Lv"
+metadata/text_key = "guild.column.level"
+
+[node name="Arrows" type="Control" parent="Layout/Body/Content/List/Headings/Bar/Row/Level"]
+custom_minimum_size = Vector2(8, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GuildSortArrows"
+script = ExtResource("4_arrows")
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Body/Content/List"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Content/List/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Content/List/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Items" type="VBoxContainer" parent="Layout/Body/Content/List/Scroll/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Empty" type="Label" parent="Layout/Body/Content/List/Scroll/Margin/Rows"]
+visible = false
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+theme_type_variation = &"GuildWindowEmpty"
+text = "No one has applied to the guild."
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/text_key = "guild.applicants-empty"
+
+[node name="ActionDivider" type="Panel" parent="Layout/Body/Content/List"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowDivider"
+
+[node name="ActionBar" type="MarginContainer" parent="Layout/Body/Content/List"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Buttons" type="HBoxContainer" parent="Layout/Body/Content/List/ActionBar"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Permissions" type="Button" parent="Layout/Body/Content/List/ActionBar/Buttons"]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Permissions"
+metadata/text_key = "guild.action.permissions"
+
+[node name="Kick" type="Button" parent="Layout/Body/Content/List/ActionBar/Buttons"]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Kick"
+metadata/text_key = "guild.action.kick"
+
+[node name="Reject" type="Button" parent="Layout/Body/Content/List/ActionBar/Buttons"]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Reject"
+metadata/text_key = "guild.action.reject"
+
+[node name="Approve" type="Button" parent="Layout/Body/Content/List/ActionBar/Buttons"]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Approve"
+metadata/text_key = "guild.action.approve"
+
+[node name="PermissionEditor" parent="." instance=ExtResource("5_permission_editor")]
+visible = false
+top_level = true
+layout_mode = 2
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("6_confirm_popup")]
+
+[node name="TextPopup" parent="." instance=ExtResource("7_text_popup")]
+
+[node name="FaultPopup" parent="." instance=ExtResource("8_message_popup")]

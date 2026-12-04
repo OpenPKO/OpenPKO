@@ -7,6 +7,8 @@ using Top.Client.Cli.Features.Chat.Steps;
 using Top.Client.Cli.Features.Combat.Steps;
 using Top.Client.Cli.Features.GroundItems;
 using Top.Client.Cli.Features.GroundItems.Steps;
+using Top.Client.Cli.Features.Guild;
+using Top.Client.Cli.Features.Guild.Steps;
 using Top.Client.Cli.Features.Inventory.Steps;
 using Top.Client.Cli.Features.Party;
 using Top.Client.Cli.Features.Party.Steps;
@@ -28,17 +30,19 @@ public class StepExecutor : IDisposable
 
     private readonly StepRegistry _registry = CreateStepRegistry();
 
-    public StepExecutor(IServerConnection connection, ServerAccount account, TimeSpan sayInterval,
+    public StepExecutor(IServerConnection connection, PacketLog packets, ServerAccount account, TimeSpan sayInterval,
         string contentFolder)
     {
         _session = new ScenarioSession(connection, account);
 
+        _session.AddState(packets);
         _session.AddState(new PlayState(_session));
         _session.AddState(new SightState(_session));
         _session.AddState(new GroundItemState(_session, contentFolder));
         _session.AddState(new InviteState(_session));
         _session.AddState(new PartyState(_session));
         _session.AddState(new TradeState(_session));
+        _session.AddState(new GuildState(_session));
         _session.AddState(new ChatState(sayInterval));
     }
 
@@ -116,6 +120,7 @@ public class StepExecutor : IDisposable
         registry.Add<StopStep>();
         registry.Add<WaitActorStep>();
         registry.Add<WaitEventStep>();
+        registry.Add<WaitPacketStep>();
         registry.Add<SleepStep>();
         registry.Add<AcceptStep>();
         registry.Add<DeclineStep>();
@@ -143,6 +148,10 @@ public class StepExecutor : IDisposable
         registry.Add<SetTradeGoldStep>();
         registry.Add<LockTradeStep>();
         registry.Add<ConfirmTradeStep>();
+        registry.Add<ApplyToGuildStep>();
+        registry.Add<ApproveGuildApplicantStep>();
+        registry.Add<KickGuildMemberStep>();
+        registry.Add<ChangeGuildPermissionStep>();
         registry.Add<UpgradeSkillStep>();
         registry.Add<SpendStatPointStep>();
         registry.Add<WaitStateStep>();

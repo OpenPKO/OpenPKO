@@ -48,6 +48,12 @@ namespace Top.Legacy.Protocol.Packets
             WriteUInt(unchecked((uint)value));
         }
 
+        public void WriteLong(long value)
+        {
+            WriteUInt(unchecked((uint)((ulong)value >> 32)));
+            WriteUInt(unchecked((uint)value));
+        }
+
         public void WriteFloat(float value)
         {
             var raw = new byte[sizeof(float)];

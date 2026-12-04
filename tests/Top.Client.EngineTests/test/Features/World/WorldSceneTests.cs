@@ -2875,7 +2875,7 @@ public class WorldSceneTests
         AssertThat(plate.NameLabel.Visible).IsTrue();
         AssertThat(plate.NameLabel.Text).IsEqual($"Resource {TreeId}");
         AssertThat(plate.NameLabel.HasThemeColorOverride(FontColorName)).IsFalse();
-        AssertThat(plate.GuildLabel.Visible).IsFalse();
+        AssertThat(plate.GuildLine.Visible).IsFalse();
         AssertThat(plate.BarGroup.Visible).IsTrue();
         AssertThat(plate.BarGroup.LevelCell.Visible).IsFalse();
         AssertThat(plate.BarGroup.CustomMinimumSize).IsEqual(new Vector2(84f, 8f));
@@ -4557,14 +4557,14 @@ public class WorldSceneTests
         await WaitUntil(() => stranger.IsBodyShown);
 
         AssertThat(stranger.Nameplate.NameLabel.Visible).IsFalse();
-        AssertThat(stranger.Nameplate.GuildLabel.Visible).IsFalse();
+        AssertThat(stranger.Nameplate.GuildLine.Visible).IsFalse();
 
         var start = Stopwatch.GetTimestamp();
 
         _connection.Publish(new LocalMessageReceivedEvent(StrangerId, "hello"));
 
         AssertThat(stranger.Nameplate.NameLabel.Visible).IsTrue();
-        AssertThat(stranger.Nameplate.GuildLabel.Visible).IsFalse();
+        AssertThat(stranger.Nameplate.GuildLine.Visible).IsFalse();
 
         await WaitUntil(() => SpeechBubbles(world).Count == 0);
 
