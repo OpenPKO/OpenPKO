@@ -117,18 +117,6 @@ public partial class WorldScene : Node
 
     private const long ExperienceScale = 50;
 
-    private static readonly StringName InventoryAction = "inventory";
-
-    private static readonly StringName QuestLogAction = "quest_log";
-
-    private static readonly StringName MapAction = "map";
-
-    private static readonly StringName NpcListAction = "npc_list";
-
-    private static readonly StringName SkillWindowAction = "skill_window";
-
-    private static readonly StringName CharacterInfoAction = "character_info";
-
     private static readonly StringName GuildWindowAction = "guild_window";
 
     private static readonly StringName RestAction = "rest";
@@ -626,6 +614,8 @@ public partial class WorldScene : Node
         Hud.ChatSendRequested += SendChat;
         Hud.ChatPrivateMessageSendRequested += (targetName, text) =>
             _connection.Send(new SendPrivateMessageCommand(targetName, text));
+        Hud.WindowToggleRequested += ToggleWindow;
+        Hud.GameMenuRequested += OpenGameMenu;
 
         PlayerDied += ShowDeathPrompt;
         _systemFeed.Announced += Hud.ShowScreenText;
@@ -678,41 +668,11 @@ public partial class WorldScene : Node
                 StepBack();
             }
         }
-        else if (inputEvent.IsActionPressed(InventoryAction) && !GameMenu.IsOpen)
+        else if (Hud.FindWindowAction(inputEvent) is { } windowAction)
         {
             GetViewport().SetInputAsHandled();
 
-            Hud.ToggleInventory();
-        }
-        else if (inputEvent.IsActionPressed(QuestLogAction) && !GameMenu.IsOpen)
-        {
-            GetViewport().SetInputAsHandled();
-
-            Hud.ToggleQuestWindow();
-        }
-        else if (inputEvent.IsActionPressed(MapAction) && !GameMenu.IsOpen)
-        {
-            GetViewport().SetInputAsHandled();
-
-            Hud.ToggleMap();
-        }
-        else if (inputEvent.IsActionPressed(NpcListAction) && !GameMenu.IsOpen)
-        {
-            GetViewport().SetInputAsHandled();
-
-            Hud.ToggleNpcList();
-        }
-        else if (inputEvent.IsActionPressed(SkillWindowAction) && !GameMenu.IsOpen)
-        {
-            GetViewport().SetInputAsHandled();
-
-            Hud.ToggleSkillWindow();
-        }
-        else if (inputEvent.IsActionPressed(CharacterInfoAction) && !GameMenu.IsOpen)
-        {
-            GetViewport().SetInputAsHandled();
-
-            Hud.ToggleCharacterInfoWindow();
+            ToggleWindow(windowAction);
         }
         else if (inputEvent.IsActionPressed(GuildWindowAction) && !GameMenu.IsOpen)
         {
@@ -742,6 +702,30 @@ public partial class WorldScene : Node
         {
             UseHotbarKey(inputEvent);
         }
+    }
+
+    private void ToggleWindow(StringName action)
+    {
+        if (CanToggleWindow())
+        {
+            Hud.ToggleWindow(action);
+        }
+    }
+
+    private bool CanToggleWindow()
+    {
+        return !LoadingScreen.Visible && !GameMenu.IsLocked && !GameMenu.IsOpen && IsStandingInWorld();
+    }
+
+    private void OpenGameMenu()
+    {
+        if (LoadingScreen.Visible || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        GameMenu.Open();
+        UpdateInputGate();
     }
 
     private void UseHotbarKey(InputEvent inputEvent)

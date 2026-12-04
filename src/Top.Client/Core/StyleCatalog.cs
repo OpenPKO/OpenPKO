@@ -121,6 +121,7 @@ public static class StyleCatalog
         AreaMarkerStyle.Build,
         HotbarSlotCellStyle.Build,
         HotbarViewStyle.Build,
+        WindowBarStyle.Build,
         ItemTooltipStyle.Build,
         BusyIndicatorStyle.Build,
         ToastStyle.Build,

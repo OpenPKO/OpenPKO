@@ -45,8 +45,9 @@
 [ext_resource type="PackedScene" path="res://Features/Guild/GuildCreateWindow.tscn" id="38_guild_create_window"]
 [ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="39_confirm_popup"]
 [ext_resource type="PackedScene" path="res://Features/Guild/GuildWarWindow.tscn" id="40_guild_war_window"]
+[ext_resource type="PackedScene" path="res://Features/Hud/WindowBar.tscn" id="41_window_bar"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestLogButton", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "TradeWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "WindowBar", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "TradeWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -67,7 +68,6 @@ InviteCardScene = ExtResource("4_invite_card")
 InventoryWindow = NodePath("InventoryWindow")
 NpcDialogWindow = NodePath("NpcDialogWindow")
 QuestWindow = NodePath("QuestWindow")
-QuestLogButton = NodePath("QuestLogButton")
 QuestCards = NodePath("QuestCards")
 QuestCardScene = ExtResource("10_quest_card")
 ZoneBanner = NodePath("ZoneBanner")
@@ -88,6 +88,7 @@ GuildListWindow = NodePath("GuildListWindow")
 GuildApplicationConfirmPopup = NodePath("GuildApplicationConfirmPopup")
 GuildWarWindow = NodePath("GuildWarWindow")
 HotbarView = NodePath("HotbarView")
+WindowBar = NodePath("WindowBar")
 HelpfulStateIcons = NodePath("StateIcons/Helpful")
 HarmfulStateIcons = NodePath("StateIcons/Harmful")
 BossPanel = NodePath("BossPanel")
@@ -139,6 +140,20 @@ offset_top = -108.0
 offset_right = 286.0
 offset_bottom = -16.0
 grow_horizontal = 2
+grow_vertical = 0
+
+[node name="WindowBar" parent="." instance=ExtResource("41_window_bar")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -252.0
+offset_top = -52.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
 grow_vertical = 0
 
 [node name="StateIcons" type="HBoxContainer" parent="."]
@@ -269,22 +284,6 @@ offset_right = -23.0
 offset_bottom = 266.0
 grow_horizontal = 0
 
-[node name="QuestLogButton" type="Button" parent="."]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -44.0
-offset_top = 259.0
-offset_right = -16.0
-offset_bottom = 287.0
-grow_horizontal = 0
-focus_mode = 0
-theme_type_variation = &"IconButton"
-text = "menu_book"
-metadata/tooltip_key = "quest-log.open"
-
 [node name="QuestCards" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 1
@@ -314,6 +313,7 @@ visible = false
 layout_mode = 0
 offset_left = 835.0
 offset_top = 200.0
+ToggleAction = &"inventory"
 
 [node name="NpcShopWindow" parent="." instance=ExtResource("23_npc_shop_window")]
 visible = false
@@ -354,6 +354,7 @@ visible = false
 layout_mode = 0
 offset_left = 320.0
 offset_top = 160.0
+ToggleAction = &"quest_log"
 
 [node name="ShipInfoWindow" parent="." instance=ExtResource("19_ship_info_window")]
 visible = false
@@ -372,12 +373,14 @@ visible = false
 layout_mode = 0
 offset_left = 479.0
 offset_top = 189.0
+ToggleAction = &"map"
 
 [node name="NpcListWindow" parent="." instance=ExtResource("17_npc_list_window")]
 visible = false
 layout_mode = 0
 offset_left = 240.0
 offset_top = 160.0
+ToggleAction = &"npc_list"
 
 [node name="MonsterInfoWindow" parent="." instance=ExtResource("19_monster_info_window")]
 visible = false
@@ -390,12 +393,14 @@ visible = false
 layout_mode = 0
 offset_left = 400.0
 offset_top = 160.0
+ToggleAction = &"skill_window"
 
 [node name="CharacterInfoWindow" parent="." instance=ExtResource("27_character_info_window")]
 visible = false
 layout_mode = 0
 offset_left = 40.0
 offset_top = 140.0
+ToggleAction = &"character_info"
 
 [node name="GuildWindow" parent="." instance=ExtResource("36_guild_window")]
 visible = false

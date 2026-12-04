@@ -48,6 +48,7 @@ using Top.Contracts.Tables.Rigs;
 using Top.Contracts.Tables.Ships;
 using Top.Contracts.Tables.Skills;
 using Top.Contracts.Tables.World;
+using Top.Logging;
 
 namespace Top.Client.Features.Hud;
 
@@ -68,6 +69,8 @@ public partial class HudScreen : Screen
     private readonly List<QuestCard> _questCards = [];
 
     private readonly HashSet<int> _collapsedQuestIds = [];
+
+    private readonly Dictionary<StringName, WindowFrame> _windowsByAction = [];
 
     private JobTable _jobTable = null!;
 
@@ -306,6 +309,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void ChatPrivateMessageSendRequestedEventHandler(string targetName, string text);
 
+    [Signal] public delegate void WindowToggleRequestedEventHandler(StringName action);
+
+    [Signal] public delegate void GameMenuRequestedEventHandler();
+
     [Export] public PlayerFrame PlayerFrame { get; set; } = null!;
 
     [Export] public ShipFrame ShipFrame { get; set; } = null!;
@@ -329,8 +336,6 @@ public partial class HudScreen : Screen
     [Export] public NpcDialogWindow NpcDialogWindow { get; set; } = null!;
 
     [Export] public QuestWindow QuestWindow { get; set; } = null!;
-
-    [Export] public Button QuestLogButton { get; set; } = null!;
 
     [Export] public Container QuestCards { get; set; } = null!;
 
@@ -371,6 +376,8 @@ public partial class HudScreen : Screen
     [Export] public GuildWarWindow GuildWarWindow { get; set; } = null!;
 
     [Export] public HotbarView HotbarView { get; set; } = null!;
+
+    [Export] public WindowBar WindowBar { get; set; } = null!;
 
     [Export] public StateIconRow HelpfulStateIcons { get; set; } = null!;
 
@@ -505,6 +512,7 @@ public partial class HudScreen : Screen
         PlayerMenu.Setup(blockList);
         BroadcastBox.Setup(emoticons);
         ScrollLine.Setup(emoticons);
+        WindowBar.Setup(localizer, new ActionKeyText(localizer));
     }
 
     public override void _Ready()
@@ -593,7 +601,6 @@ public partial class HudScreen : Screen
         QuestWindow.AutoPinToggled += isOn => EmitSignal(SignalName.QuestAutoPinToggled, isOn);
         QuestWindow.LinkClicked += partIndex => EmitSignal(SignalName.QuestLinkClicked, partIndex);
         QuestWindow.ObjectiveLinkClicked += EmitQuestObjectiveLinkClicked;
-        QuestLogButton.Pressed += ToggleQuestWindow;
         DeathWindow.TownRespawnRequested += () => EmitSignal(SignalName.TownRespawnRequested);
         DeathWindow.ReviveOfferAnswered += isAccepted => EmitSignal(SignalName.ReviveOfferAnswered, isAccepted);
         LaunchListWindow.ShipSelected += (npcId, listType, shipIndex) =>
@@ -659,7 +666,45 @@ public partial class HudScreen : Screen
         GuildWarWindow.CloseRequested += CloseGuildWar;
         GuildWarWindow.BidRequested += (rank, bid) => EmitSignal(SignalName.GuildWarBidRequested, rank, bid);
 
+        WindowBar.WindowToggleRequested += action => EmitSignal(SignalName.WindowToggleRequested, action);
+        WindowBar.GameMenuRequested += () => EmitSignal(SignalName.GameMenuRequested);
+
         _zoneBannerDefaultY = ZoneBanner.Position.Y;
+
+        LinkWindowActions();
+    }
+
+    public StringName? FindWindowAction(InputEvent inputEvent)
+    {
+        return _windowsByAction.Keys.FirstOrDefault(action => inputEvent.IsActionPressed(action, exactMatch: true));
+    }
+
+    public void ToggleWindow(StringName action)
+    {
+        _windowsByAction[action].Toggle();
+    }
+
+    private void LinkWindowActions()
+    {
+        foreach (var window in GetChildren().OfType<WindowFrame>())
+        {
+            var action = window.ToggleAction;
+
+            if (action.IsEmpty)
+            {
+                continue;
+            }
+
+            if (_windowsByAction.TryGetValue(action, out var linked))
+            {
+                Log.Error($"{window.Name} is not linked to {action}: {linked.Name} has the same toggle action");
+            }
+            else
+            {
+                _windowsByAction.Add(action, window);
+                window.VisibilityChanged += () => WindowBar.SetActionPressed(action, window.Visible);
+            }
+        }
     }
 
     public void SetPlayer(CharacterState player)
@@ -1193,19 +1238,9 @@ public partial class HudScreen : Screen
         NpcListWindow.SetPlayerLevel(player.Level);
     }
 
-    public void ToggleMap()
-    {
-        MapWindow.Visible = !MapWindow.Visible;
-    }
-
     public void CloseMap()
     {
         MapWindow.Hide();
-    }
-
-    public void ToggleNpcList()
-    {
-        NpcListWindow.Visible = !NpcListWindow.Visible;
     }
 
     public void CloseNpcList()
@@ -1313,16 +1348,6 @@ public partial class HudScreen : Screen
         }
     }
 
-    public void ToggleQuestWindow()
-    {
-        QuestWindow.Visible = !QuestWindow.Visible;
-
-        if (QuestWindow.Visible && _questLog?.SelectedQuestId is { } questId)
-        {
-            EmitSignal(SignalName.QuestSelected, questId);
-        }
-    }
-
     public void OpenQuestWindow(int questId)
     {
         QuestWindow.Show();
@@ -1334,29 +1359,14 @@ public partial class HudScreen : Screen
         QuestWindow.Hide();
     }
 
-    public void ToggleInventory()
-    {
-        InventoryWindow.Visible = !InventoryWindow.Visible;
-    }
-
     public void CloseInventory()
     {
         InventoryWindow.Hide();
     }
 
-    public void ToggleSkillWindow()
-    {
-        SkillWindow.Visible = !SkillWindow.Visible;
-    }
-
     public void CloseSkillWindow()
     {
         SkillWindow.Hide();
-    }
-
-    public void ToggleCharacterInfoWindow()
-    {
-        CharacterInfoWindow.Visible = !CharacterInfoWindow.Visible;
     }
 
     public void CloseCharacterInfoWindow()

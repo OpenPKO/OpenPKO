@@ -303,6 +303,7 @@
 	"toast.text": "{scene.text.primary}",
 	"toggle-frame.corner": "{overlay.accent}",
 	"toggle-frame.corner.shadow": "darken({overlay.accent}, 0.7)",
+	"window-bar.button.glow.hover": "alpha({hud.accent}, 0.35)",
 	"window.background": "{surface.window}",
 	"window.border": "mix({ink}, {surface.window}, 0.134)",
 	"window.divider": "{border.faint}",

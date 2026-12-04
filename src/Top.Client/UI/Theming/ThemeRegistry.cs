@@ -43,7 +43,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey OverlayShade = new(
         "overlay.shade",
-        "Dark color of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this color in different alphas. Also the disc of a pressed zoom or layers button of the big map.");
+        "Dark color of the backgrounds over the 3D world and on scenes, for example a row, a field, a toast and the HUD frame. The backgrounds are this color in different alphas. Also the disc of a pressed zoom or layers button of the big map, and the fill of a window bar button pressed or with its window open.");
 
     public static readonly ColorKey OverlayAccent = new(
         "overlay.accent",
@@ -283,7 +283,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneTextPrimary = new(
         "scene.text.primary",
-        "Main text on scenes, for example the text in a scene field and a menu item under the pointer.");
+        "Main text on scenes, for example the text in a scene field and a menu item under the pointer. Also the icon of a window bar button at rest.");
 
     public static readonly ColorKey SceneAccentText = new(
         "scene.accent.text",
@@ -303,7 +303,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneTextDisabled = new(
         "scene.text.disabled",
-        "Text of a disabled button on a scene, for example a disabled scene action or menu item. Also the text and the ring of a disabled zoom or layers button of the big map.");
+        "Text of a disabled button on a scene, for example a disabled scene action or menu item. Also the text and the ring of a disabled zoom or layers button of the big map, and the icon of a disabled window bar button.");
 
     public static readonly ColorKey SceneFieldTextReadOnly = new(
         "scene.field.text.read-only",
@@ -595,7 +595,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
-        "Gold of the HUD: the party leader, the title of the fairy tip, the title of the small tooltip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list.");
+        "Gold of the HUD: the party leader, the title of the fairy tip, the title of the small tooltip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list. Also the edge and the icon of a window bar button on hover, pressed or with its window open.");
 
     public static readonly ColorKey HudAccentHover = new(
         "hud.accent.hover",
@@ -827,11 +827,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HotbarSlotCellBackground = new(
         "hotbar-slot-cell.background",
-        "Dark fill of a slot of the hotbar, also of an empty slot, of the page sign of the main bar and of a state icon.");
+        "Dark fill of a slot of the hotbar, also of an empty slot, of the page sign of the main bar, of a state icon and of a window bar button at rest or on hover.");
 
     public static readonly ColorKey HotbarSlotCellBorder = new(
         "hotbar-slot-cell.border",
-        "Edge of a slot of the hotbar, of the page sign of the main bar and of a helpful state icon.");
+        "Edge of a slot of the hotbar, of the page sign of the main bar, of a helpful state icon and of a window bar button at rest.");
 
     public static readonly ColorKey HotbarSlotCellKeyBackground = new(
         "hotbar-slot-cell.key.background",
@@ -853,6 +853,10 @@ public static class ThemeRegistry
         "hotbar-slot-cell.tint.low-sp",
         "Tint over the skill art of a slot of the hotbar when the skill costs more SP than the character has.");
 
+    public static readonly ColorKey WindowBarButtonGlowHover = new(
+        "window-bar.button.glow.hover",
+        "Glow around a window bar button under the pointer.");
+
     public static readonly ColorKey StateIconBorderHarmful = new(
         "state-icon.border.harmful",
         "Edge of a harmful state icon, 2 px wide.");
@@ -867,15 +871,15 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ItemTooltipBackground = new(
         "item-tooltip.background",
-        "Background of an item tooltip, of the small tooltip, and of the tip and the layer list of the big map.");
+        "Background of an item tooltip, of the small tooltip, of the tooltip of a control, and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipBorder = new(
         "item-tooltip.border",
-        "Border of an item tooltip, of the small tooltip, and of the tip and the layer list of the big map.");
+        "Border of an item tooltip, of the small tooltip, of the tooltip of a control, and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextPrimary = new(
         "item-tooltip.text.primary",
-        "Main text in an item tooltip, for example a stat row and the level chip. Also the text of the small tooltip and of the tip and the layer list of the big map.");
+        "Main text in an item tooltip, for example a stat row and the level chip. Also the text of the small tooltip, of the tooltip of a control, and of the tip and the layer list of the big map.");
 
     public static readonly ColorKey ItemTooltipTextSecondary = new(
         "item-tooltip.text.secondary",
@@ -1331,11 +1335,11 @@ public static class ThemeRegistry
 
     public static readonly ShapeKey ItemCellRadius = new(
         "radius.item-cell",
-        "Corner radius of item cells, skill icon cells, the slots of the hotbar and their key plates, state icons, the toggle frame, the page sign of the main bar and the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
+        "Corner radius of item cells, skill icon cells, the slots of the hotbar and their key plates, state icons, the toggle frame, the page sign of the main bar, the window bar buttons and the rarity mark on a cell, in pixels. The focus ring around a cell under a dragged item adds the focus ring width.");
 
     public static readonly ShapeKey ItemTooltipRadius = new(
         "radius.item-tooltip",
-        "Corner radius of item tooltips, of the small tooltip, and of the tip and the layer list of the big map, in pixels.");
+        "Corner radius of item tooltips, of the small tooltip, of the tooltip of a control, and of the tip and the layer list of the big map, in pixels.");
 
     public static readonly ShapeKey ItemTooltipChipRadius = new(
         "radius.item-tooltip.chip",
@@ -1549,6 +1553,7 @@ public static class ThemeRegistry
         ItemCellCountShadowColor, ItemCellTintFaded, ItemCellIconDisabled, ToggleFrameCorner, ToggleFrameCornerShadow,
         HotbarSlotCellBackground, HotbarSlotCellBorder, HotbarSlotCellKeyBackground, HotbarSlotCellBorderArmed,
         HotbarSlotCellGlowArmed, HotbarSlotCellHighlightArmed, HotbarSlotCellTintLowSp,
+        WindowBarButtonGlowHover,
         StateIconBorderHarmful, StateIconBorderHover, StateIconGlowHover,
         ItemTooltipBackground, ItemTooltipBorder,
         ItemTooltipTextPrimary, ItemTooltipTextSecondary, ItemTooltipTextTertiary, ItemTooltipTextLabel,

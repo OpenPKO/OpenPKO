@@ -58,6 +58,7 @@ using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
 using Top.Client.Rendering.Models.Animations;
+using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
@@ -250,6 +251,12 @@ public class WorldSceneTests
 
     private const string InventoryAction = "inventory";
 
+    private const string NpcListAction = "npc_list";
+
+    private const uint GroundAppleWorldId = 900;
+
+    private const int GroundAppleHandle = 1900;
+
     private const double LoadSecondsLimit = 120;
 
     private const int SceneChangeFrames = 2;
@@ -399,6 +406,8 @@ public class WorldSceneTests
     private WorldCursorService _cursorService = null!;
 
     private SceneRouter _router = null!;
+
+    private Localizer _localizer = null!;
 
     [BeforeTest]
     public void StartFromEmptyScene()
@@ -733,7 +742,7 @@ public class WorldSceneTests
         AssertThat(inventory.Tooltip.EquippedTooltips.Visible).IsFalse();
 
         world.Hud.EndRepair();
-        world.Hud.ToggleInventory();
+        ToggleInventory(world);
         cell.EmitSignal(Control.SignalName.MouseEntered);
 
         AssertThat(inventory.Tooltip.EquippedTooltips.Visible).IsTrue();
@@ -4242,14 +4251,14 @@ public class WorldSceneTests
         AssertThat(LastSystemMessageText(world)).IsEqual("[Tempest Slash] cannot be placed on the hotbar");
 
         ToggleSkillWindow(world);
-        world.Hud.ToggleNpcList();
+        ToggleNpcList(world);
         world.Hud.NpcListWindow.SearchField.GrabFocus();
         PressKey(world, Key.F1);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
 
         world.Hud.NpcListWindow.SearchField.ReleaseFocus();
-        world.Hud.ToggleNpcList();
+        ToggleNpcList(world);
         PressKey(world, Key.F1);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
@@ -6200,6 +6209,11 @@ public class WorldSceneTests
         world.GetViewport().PushInput(new InputEventAction { Action = InventoryAction, Pressed = true });
     }
 
+    private static void ToggleNpcList(WorldScene world)
+    {
+        world.GetViewport().PushInput(new InputEventAction { Action = NpcListAction, Pressed = true });
+    }
+
     private static void DoubleClickBagCell(WorldScene world, int slot)
     {
         world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot).EmitSignal(Control.SignalName.GuiInput,
@@ -6765,6 +6779,297 @@ public class WorldSceneTests
         }
     }
 
+    [TestCase(Key.A, "CharacterInfoWindow")]
+    [TestCase(Key.E, "InventoryWindow")]
+    [TestCase(Key.S, "SkillWindow")]
+    [TestCase(Key.Q, "QuestWindow")]
+    [TestCase(Key.W, "MapWindow")]
+    [TestCase(Key.Z, "NpcListWindow")]
+    public async Task A_window_key_opens_its_window_and_a_second_press_closes_it(Key key, string windowName)
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.GetNode<WindowFrame>(windowName);
+
+        PressAltKey(world, key);
+
+        AssertThat(window.Visible).IsTrue();
+
+        PressAltKey(world, key);
+
+        AssertThat(window.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_key_does_nothing_while_the_game_menu_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressKey(world, Key.Escape);
+        PressAltKey(world, Key.E);
+
+        AssertThat(world.GameMenu.IsOpen).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_key_does_nothing_while_the_loading_screen_shows()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        world.LoadingScreen.Show();
+        PressAltKey(world, Key.E);
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_key_does_nothing_after_a_log_out_confirm()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressKey(world, Key.Escape);
+        world.GameMenu.LogOutItem.EmitSignal(BaseButton.SignalName.Pressed);
+        world.GameMenu.Confirmation.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        PressAltKey(world, Key.E);
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+
+        await WaitForFrames(SceneChangeFrames);
+    }
+
+    [TestCase]
+    public async Task Alt_shift_e_does_not_open_the_inventory()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        world.GetViewport().PushInput(new InputEventKey
+        {
+            Keycode = Key.E, AltPressed = true, ShiftPressed = true, Pressed = true,
+        });
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Ctrl_a_picks_up_the_ground_items_and_does_not_open_the_character_info_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(new GroundItemAppearedEvent(GroundAppleWorldId, GroundAppleHandle, AppleItemId,
+            StartPosition + new System.Numerics.Vector2(1f, 0f), 0, 1, GroundItemAppearType.Natural, 0, null));
+
+        world.GetViewport().PushInput(new InputEventKey { Keycode = Key.A, CtrlPressed = true, Pressed = true });
+
+        AssertThat(_connection.Sent.OfType<PickUpItemCommand>().Select(command => command.ItemWorldId))
+            .ContainsExactly(GroundAppleWorldId);
+        AssertThat(world.Hud.CharacterInfoWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_quest_log_key_opens_the_quest_log_and_asks_for_the_selected_quest()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721, 726));
+        var sentCount = _connection.Sent.OfType<SyncQuestDetailsCommand>().Count();
+
+        PressAltKey(world, Key.Q);
+
+        AssertThat(world.Hud.QuestWindow.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<SyncQuestDetailsCommand>().Skip(sentCount)
+            .Select(command => command.QuestId)).ContainsExactly(721);
+    }
+
+    [TestCase("CharacterButton", "CharacterInfoWindow")]
+    [TestCase("InventoryButton", "InventoryWindow")]
+    [TestCase("SkillsButton", "SkillWindow")]
+    [TestCase("QuestsButton", "QuestWindow")]
+    [TestCase("MapButton", "MapWindow")]
+    public async Task A_click_on_a_window_bar_button_opens_its_window_and_a_second_click_closes_it(string buttonName,
+        string windowName)
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var window = world.Hud.GetNode<WindowFrame>(windowName);
+
+        ClickWindowBarButton(world, buttonName);
+
+        AssertThat(window.Visible).IsTrue();
+
+        ClickWindowBarButton(world, buttonName);
+
+        AssertThat(window.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_key_and_a_window_bar_click_close_the_window_that_the_other_opened()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        ClickWindowBarButton(world, "InventoryButton");
+        PressAltKey(world, Key.E);
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+
+        PressAltKey(world, Key.E);
+        ClickWindowBarButton(world, "InventoryButton");
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_bar_button_stays_pressed_while_its_window_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var button = world.Hud.WindowBar.GetNode<Button>("InventoryButton");
+
+        PressAltKey(world, Key.E);
+
+        AssertThat(button.ButtonPressed).IsTrue();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+        AssertThat(button.ButtonPressed).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_bar_click_does_nothing_while_the_game_menu_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressKey(world, Key.Escape);
+        ClickWindowBarButton(world, "InventoryButton");
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+        AssertThat(world.Hud.WindowBar.GetNode<Button>("InventoryButton").ButtonPressed).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_bar_click_does_nothing_while_the_loading_screen_shows()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        world.LoadingScreen.Show();
+        ClickWindowBarButton(world, "InventoryButton");
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_window_bar_click_does_nothing_after_a_log_out_confirm()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressKey(world, Key.Escape);
+        world.GameMenu.LogOutItem.EmitSignal(BaseButton.SignalName.Pressed);
+        world.GameMenu.Confirmation.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        ClickWindowBarButton(world, "InventoryButton");
+
+        AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
+
+        await WaitForFrames(SceneChangeFrames);
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_game_menu_button_opens_the_game_menu_while_a_window_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressAltKey(world, Key.E);
+        ClickWindowBarButton(world, "GameMenuButton");
+
+        AssertThat(world.GameMenu.IsOpen).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_window_bar_does_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await ClickControl(world, world.Hud.WindowBar.GetNode<Control>("SkillsButton"));
+
+        AssertThat(world.Hud.SkillWindow.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+    }
+
+    [TestCase("CharacterButton", "Character (Alt+A)")]
+    [TestCase("InventoryButton", "Inventory (Alt+E)")]
+    [TestCase("SkillsButton", "Skills (Alt+S)")]
+    [TestCase("QuestsButton", "Quests (Alt+Q)")]
+    [TestCase("MapButton", "Map (Alt+W)")]
+    [TestCase("GameMenuButton", "Game menu (Esc)")]
+    public async Task A_window_bar_tooltip_shows_the_window_name_and_its_key(string buttonName, string tooltip)
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(world.Hud.WindowBar.GetNode<Control>(buttonName).TooltipText).IsEqual(tooltip);
+    }
+
+    [TestCase]
+    public async Task A_language_change_rebuilds_the_window_bar_tooltip_from_the_input_bindings()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var boundEvents = InputMap.ActionGetEvents(InventoryAction);
+
+        InputMap.ActionEraseEvents(InventoryAction);
+        InputMap.ActionAddEvent(InventoryAction, new InputEventKey { Keycode = Key.Escape, AltPressed = true });
+
+        try
+        {
+            _localizer.Select("en");
+
+            AssertThat(world.Hud.WindowBar.GetNode<Control>("InventoryButton").TooltipText)
+                .IsEqual("Inventory (Alt+Esc)");
+        }
+        finally
+        {
+            InputMap.ActionEraseEvents(InventoryAction);
+
+            foreach (var boundEvent in boundEvents)
+            {
+                InputMap.ActionAddEvent(InventoryAction, boundEvent);
+            }
+        }
+    }
+
+    [TestCase]
+    public async Task The_guild_help_and_friend_places_of_the_window_bar_are_hidden()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(world.Hud.WindowBar.GetNode<Control>("GuildButton").Visible).IsFalse();
+        AssertThat(world.Hud.WindowBar.GetNode<Control>("HelpButton").Visible).IsFalse();
+        AssertThat(world.Hud.WindowBar.GetNode<Control>("FriendButton").Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_quests_button_opens_the_quest_log_and_asks_for_the_selected_quest()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        _connection.Publish(ListedQuests(721, 726));
+        var sentCount = _connection.Sent.OfType<SyncQuestDetailsCommand>().Count();
+
+        ClickWindowBarButton(world, "QuestsButton");
+
+        AssertThat(world.Hud.QuestWindow.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<SyncQuestDetailsCommand>().Skip(sentCount)
+            .Select(command => command.QuestId)).ContainsExactly(721);
+    }
+
+    private static void ClickWindowBarButton(WorldScene world, string buttonName)
+    {
+        var center = Center(world.Hud.WindowBar.GetNode<Control>(buttonName));
+
+        world.GetViewport().PushInput(MouseButtonAt(center, isPressed: true), true);
+        world.GetViewport().PushInput(MouseButtonAt(center, isPressed: false), true);
+    }
+
+    private static void PressAltKey(WorldScene world, Key key)
+    {
+        world.GetViewport().PushInput(new InputEventKey { Keycode = key, AltPressed = true, Pressed = true });
+    }
+
     private static void CtrlClickMouse(WorldScene world, Vector2 position)
     {
         ClickMouse(world, position, isPressed: true, isCtrlPressed: true);
@@ -6990,6 +7295,7 @@ public class WorldSceneTests
     private async Task<WorldScene> EnterWorld(MapEnteredEvent entered)
     {
         _cursorService = new WorldCursorService(new CursorSkin());
+        _localizer = new Localizer("en");
 
         var session = new Session
         {
@@ -6998,7 +7304,7 @@ public class WorldSceneTests
         _router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
-            TestContent.ServerContent, _cursorService, new Localizer("en"),
+            TestContent.ServerContent, _cursorService, _localizer,
             new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
 
         _router.GoToWorld(new WorldPayload(entered));

@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Hud/WindowBar.cs" id="1_bar"]
+[ext_resource type="Script" path="res://UI/Buttons/ActionButton.cs" id="2_action_button"]
+
+[node name="WindowBar" type="HBoxContainer" node_paths=PackedStringArray("GameMenuButton")]
+mouse_filter = 0
+theme_override_constants/separation = 4
+script = ExtResource("1_bar")
+GameMenuButton = NodePath("GameMenuButton")
+
+[node name="CharacterButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+toggle_mode = true
+text = "person"
+script = ExtResource("2_action_button")
+InputAction = &"character_info"
+NameTextKey = "character-info.title"
+
+[node name="InventoryButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+toggle_mode = true
+text = "money_bag"
+script = ExtResource("2_action_button")
+InputAction = &"inventory"
+NameTextKey = "inventory.window.title"
+
+[node name="SkillsButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+toggle_mode = true
+text = "contract"
+script = ExtResource("2_action_button")
+InputAction = &"skill_window"
+NameTextKey = "skill-window.title"
+
+[node name="QuestsButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+toggle_mode = true
+text = "priority_high"
+script = ExtResource("2_action_button")
+InputAction = &"quest_log"
+NameTextKey = "quest-log.title"
+
+[node name="MapButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+toggle_mode = true
+text = "map"
+script = ExtResource("2_action_button")
+InputAction = &"map"
+NameTextKey = "big-map.title"
+
+[node name="GuildButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+text = "flag"
+
+[node name="HelpButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+text = "help"
+
+[node name="GameMenuButton" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+text = "settings"
+script = ExtResource("2_action_button")
+InputAction = &"ui_cancel"
+NameTextKey = "game-menu.title"
+
+[node name="FriendButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"WindowBarButton"
+text = "chat_bubble"

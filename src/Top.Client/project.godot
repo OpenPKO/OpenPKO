@@ -38,6 +38,7 @@ enabled=PackedStringArray("res://addons/ProjectTheme/plugin.cfg", "res://addons/
 
 [gui]
 
+timers/tooltip_delay_sec=0.05
 theme/default_font_antialiasing=2
 theme/custom="uid://2f5qk5a4enlf"
 

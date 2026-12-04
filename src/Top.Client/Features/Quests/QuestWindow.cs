@@ -125,6 +125,16 @@ public partial class QuestWindow : WindowFrame
         QuestDetails.SetPlayer(player);
     }
 
+    public override void Toggle()
+    {
+        base.Toggle();
+
+        if (Visible && _selectedQuestId is { } questId)
+        {
+            EmitSignal(SignalName.QuestSelected, questId);
+        }
+    }
+
     public string? FindName(LoggedQuest quest)
     {
         return _questTable.TryGetById(quest.QuestId, out var entry) ? entry.Name : quest.Title;

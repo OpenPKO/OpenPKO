@@ -21,6 +21,8 @@ public partial class WindowFrame : PanelContainer
 
     [Export] public bool IsDraggable { get; set; }
 
+    [Export] public StringName ToggleAction { get; set; } = new StringName();
+
     public event Action<Vector2>? TitleBarDragged;
 
     public string Title
@@ -44,6 +46,11 @@ public partial class WindowFrame : PanelContainer
         Footer.Visible = FooterActions.GetChildCount() > 0;
 
         TitleBar.GuiInput += DragByTitleBar;
+    }
+
+    public virtual void Toggle()
+    {
+        Visible = !Visible;
     }
 
     public void PlaceAt(Vector2 position)

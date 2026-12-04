@@ -90,9 +90,10 @@ check that one window calls, exists only for a test: keep its code private in it
 
 ## Per-frame code
 
-**DO** pass `StringName` and `NodePath` values from `static readonly` fields in code that runs every frame, never a
-`string`. This covers input action names, animation names, signal names and node paths in `_Process`, `_Input`,
-`_UnhandledInput`, `_GuiInput` and mixer callbacks. A `string` converts to a new `StringName` on each call.
+**DO** pass `StringName` and `NodePath` values in code that runs every frame, never a `string`. Take them from
+`static readonly` fields, or from a `StringName` that is made one time from scene data, for example an exported
+`StringName` property. This covers input action names, animation names, signal names and node paths in `_Process`,
+`_Input`, `_UnhandledInput`, `_GuiInput` and mixer callbacks. A `string` converts to a new `StringName` on each call.
 
 ## Porting
 
