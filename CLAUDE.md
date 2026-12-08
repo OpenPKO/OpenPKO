@@ -6,7 +6,7 @@ The project aims to port D3D9 C++ game Tales of Pirates to Godot.
 
 The original game reference code is at https://github.com/mothannakhzaleh/TalesOfPirateDX9: C++ sources in `sources/`,
 server binaries and Lua scripts in `server/`, database schema in `mssql/`. All reference paths in the docs are relative
-to the root of that repo. If `CLAUDE.local.md` names a local copy, read the code there. If not, read it from GitHub.
+to the root of that repo. If your instructions name a local copy, read the code there. If not, read it from GitHub.
 Do not change the reference code.
 
 ## Read before you act
@@ -19,8 +19,3 @@ Do not change the reference code.
 | Adding world hover, click interactions, NPC actions or UI drag  | `docs/agents/cursors.md`         |
 | Adding or renaming a UI component, style variation or theme key | `docs/agents/ui-standards.md`    |
 | Changing the converter or the converted content                 | `docs/agents/content.md`         |
-
-## Communication
-
-Talk in ASD-STE100 Simplified Technical English.
-Use approved words with one meaning only. Do not use idioms.

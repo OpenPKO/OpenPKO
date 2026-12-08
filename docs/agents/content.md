@@ -2,12 +2,15 @@
 
 The client reads `artifacts/content`. A conversion into a different folder does not change what the client shows.
 
+The converter reads the original client: `<client root>` in the commands below is the `Client` folder of the reference
+repo.
+
 ## After a converter change
 
 Convert the changed kind into `artifacts/content` again:
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --kinds <kind>
+dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds <kind>
 ```
 
 ## Map images
@@ -18,7 +21,7 @@ on the CPU from the converted map, the tables and the scene models. Bake them ag
 
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --kinds mapimage
+dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds mapimage
 ```
 
 

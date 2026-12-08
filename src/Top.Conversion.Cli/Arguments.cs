@@ -10,16 +10,14 @@ namespace Top.Conversion.Cli
     /// </summary>
     internal class Arguments
     {
-        public const string DefaultSource = "reference/assets";
-
         public const string DefaultOutput = "artifacts/content";
 
         private const int WaterQuadTiles = 4;
 
         public static readonly string Usage = $"""
-            usage: Top.Conversion.Cli [--source <dir>] [--out <dir>] [--kinds <list>] [--chunk-size <n>]
+            usage: Top.Conversion.Cli --source <dir> [--out <dir>] [--kinds <list>] [--chunk-size <n>]
 
-              --source <dir>    original client root, default {DefaultSource}
+              --source <dir>    original client root, required
               --out <dir>       converted tree root, default {DefaultOutput}
               --kinds <list>    comma separated, any of {string.Join(", ", ContentKind.All)}.
                                 default {string.Join(", ", ContentKind.Defaults)}. {ContentKind.Cursor} is
@@ -51,7 +49,7 @@ namespace Top.Conversion.Cli
 
         public static bool TryParse(IReadOnlyList<string> args, out Arguments arguments, out string error)
         {
-            var source = DefaultSource;
+            string source = null;
             var output = DefaultOutput;
             var kinds = ContentKind.Defaults;
             var mapChunkSize = Pipeline.Maps.MapBuilder.DefaultChunkSize;
@@ -104,6 +102,13 @@ namespace Top.Conversion.Cli
 
                         return false;
                 }
+            }
+
+            if (source == null)
+            {
+                error = "--source is required";
+
+                return false;
             }
 
             arguments = new Arguments(source, output, kinds, mapChunkSize);

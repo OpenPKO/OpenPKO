@@ -8,7 +8,7 @@ namespace Top.Client.EngineTests.Test;
 
 public static class TestContent
 {
-    private const string ConversionCommand = "dotnet run --project src/Top.Conversion.Cli";
+    private const string ConversionCommand = "dotnet run --project src/Top.Conversion.Cli -- --source <client root>";
 
     private static readonly Lazy<ServerContent> LoadedContent = new Lazy<ServerContent>(Load);
 
