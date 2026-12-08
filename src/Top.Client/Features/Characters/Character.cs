@@ -8,6 +8,7 @@ using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
@@ -198,6 +199,8 @@ public partial class Character : Node3D, IFollowedObject
 
     public HeadMark HeadMark { get; private set; } = null!;
 
+    public StallStand StallStand { get; private set; } = null!;
+
     public Node3D CameraTarget { get; } = new Node3D { Name = nameof(CameraTarget) };
 
     public float HeightOffset { get; set; }
@@ -309,6 +312,9 @@ public partial class Character : Node3D, IFollowedObject
 
         character.HeadMark = HeadMark.Create(character, modelFactory);
         character.AddChild(character.HeadMark);
+
+        character.StallStand = StallStand.Create(character, modelFactory);
+        character.AddChild(character.StallStand);
 
         character._body.Shown += character.ShowNameplate;
         character._body.Shown += () => character.EmitSignal(SignalName.BodyShown);
@@ -681,6 +687,12 @@ public partial class Character : Node3D, IFollowedObject
         RefreshRide(wasFlying);
     }
 
+    public void ChangeStallShown(bool isStallShown)
+    {
+        StallStand.ChangeShown(isStallShown);
+        Nameplate.ChangeStallSignShown(isStallShown);
+    }
+
     public void ChangeMountShown(bool isMountShown)
     {
         _isMountShown = isMountShown;
@@ -771,6 +783,13 @@ public partial class Character : Node3D, IFollowedObject
     public void ChangeSide(int side)
     {
         State = State with { Side = side };
+
+        Nameplate.ChangeCharacter(State);
+    }
+
+    public void ChangeStallName(string stallName)
+    {
+        State = State with { StallName = stallName };
 
         Nameplate.ChangeCharacter(State);
     }

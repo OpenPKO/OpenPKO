@@ -64,7 +64,7 @@ public partial class PlayerAttack : Node
 
     public event Action? TargetChanged;
 
-    public event Action<LocalizedText>? CastRefused;
+    public event Action<LocalizedText>? CastFailed;
 
     public Character? Target { get; private set; }
 
@@ -396,14 +396,14 @@ public partial class PlayerAttack : Node
         }
     }
 
-    private bool Report(CastRefusal? refusal)
+    private bool Report(CastFailure? failure)
     {
-        if (refusal?.Text is { } text)
+        if (failure?.Text is { } text)
         {
-            CastRefused?.Invoke(text);
+            CastFailed?.Invoke(text);
         }
 
-        return refusal == null;
+        return failure == null;
     }
 
     private void OpenForm(SkillEntry skill, Character caster)
@@ -433,7 +433,7 @@ public partial class PlayerAttack : Node
 
     private void ReportNotAvailable()
     {
-        CastRefused?.Invoke(new LocalizedText("skill-check.not-available"));
+        CastFailed?.Invoke(new LocalizedText("skill-check.not-available"));
     }
 
     private static bool IsLifeSkill(SkillEntry? skill)

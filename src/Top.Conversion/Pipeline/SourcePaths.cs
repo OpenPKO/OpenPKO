@@ -30,6 +30,8 @@ namespace Top.Conversion.Pipeline
 
         public string Tips => Path.Combine(_root, "scripts", "txt", "tips.tx");
 
+        public string NameFilter => Path.Combine(_root, "scripts", "lua", "filter.clu");
+
         public string ItemLights => Path.Combine(_root, "scripts", "txt", "item.lit");
 
         public string LightAnimations => Path.Combine(_root, "scripts", "txt", "aaa.tx");

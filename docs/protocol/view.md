@@ -152,9 +152,10 @@ player menu opens only while it is on (see [party.md](party.md#team-fight-ask-21
 - The mapper maps CommunityId and CommunityName (really the main character id and name) to `CharacterState.OwnerId`
   and `OwnerName`.
 - The mapper drops all attributes except the 11 it maps. GmLevel goes to `CharacterState.GmLevel`. It also drops
-  these actor fields: Motto, Icon, StallName, Radius, IsPlayer, EntityEvent, AppendLooks, and for ships BoatLook.PoseId,
+  these actor fields: Motto, Icon, Radius, IsPlayer, EntityEvent, AppendLooks, and for ships BoatLook.PoseId,
   Body, Cannon and Equipment. Side goes to `CharacterState.Side`, Handle to `CharacterState.Handle`, PkControl to
-  `CharacterState.PlayerKilling` (see [ActorCreate](#actorcreate)).
+  `CharacterState.PlayerKilling`, StallName to `CharacterState.StallName` (see [ActorCreate](#actorcreate) and
+  [stall.md](stall.md#stall-name-859-and-the-stall-name-of-the-appear-packet)).
 - The server writes the EnterMap actor before `pCMap->Enter` (`CharacterCmd.cpp:291`), and `SubMap::Add` sets the
   Map and Guild bits of the new map only then (`SubMap.cpp:378-383`). So these two bits are off in EnterMap. The bits
   of the new map come in a [PK_CTRL](actions.md#pk_ctrl-22) notice right after it (`CharacterCmd.cpp:293`).
@@ -522,7 +523,7 @@ After a portal trigger, the server sends ItemEndSee for the portal before the En
 | 12 | guildName | string | |
 | 13 | guildMotto | string | |
 | 14 | guildPermission | int | |
-| 15 | stallName | string | |
+| 15 | stallName | string | the stall name of a seller, empty with no stall |
 | 16 | existState | short | |
 | 17 | x, y | int, int | centimetres |
 | 18 | radius | int | |

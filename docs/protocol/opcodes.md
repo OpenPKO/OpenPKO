@@ -34,18 +34,18 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 65 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 86 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 70 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 91 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 15 | 4 (no sender found) |
-| Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 0 | 0 (no sender found) |
-| **All** | **383** | **386** | **177** | **51** |
+| Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 1 | 0 (no sender found) |
+| **All** | **383** | **386** | **188** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
 | Feature group | Opcodes | Implemented | No sender or handler |
 |---|---|---|---|
-| [Session](#session) | 35 | 21 | 2 |
+| [Session](#session) | 35 | 22 | 2 |
 | [Map and view](#map-and-view) | 14 | 8 | 2 |
 | [Actions and movement](#actions-and-movement) | 5 | 5 | 0 |
 | [Combat](#combat) | 4 | 3 | 0 |
@@ -55,7 +55,7 @@ of `prototype/godot`.
 | [Item mall](#item-mall) | 16 | 0 | 2 |
 | [NPC trade](#npc-trade) | 14 | 3 | 3 |
 | [Player trade](#player-trade) | 17 | 16 | 0 |
-| [Stall](#stall) | 13 | 0 | 1 |
+| [Stall](#stall) | 13 | 10 | 1 |
 | [Quests and NPC dialogue](#quests-and-npc-dialogue) | 25 | 17 | 5 |
 | [Ship](#ship) | 18 | 11 | 3 |
 | [Chat](#chat) | 27 | 12 | 2 |
@@ -124,7 +124,7 @@ of `prototype/godot`.
 | 5418 | `CMD_PC_REFRESH_SELECT` | S→C group | Refresh the character list on other connections of the same account. | sent: `GroupServerAppServ.cpp:1591` | reads: `NetIF.cpp:271` | no |
 | 6022 | `CMD_CP_PING` | C→S gate → group | Answer to group ping 5022. | handled: `ToClient.cpp:469`, `GroupServerAppServ.cpp:421` | sends: `PacketCmd_SC.cpp:440` | [yes](session.md#groupping-5022-server-to-client--grouppingreply-6022-client-to-server) |
 | 6415 | `CMD_CP_CHANGEPASS` | C→S gate → group | Change the account password. | handled: `ToClient.cpp:455`, `ToClient.cpp:724` | sends: `PacketCmd_CS.cpp:174` | no |
-| 7502 | `CMD_TC_DISCONNECT` | S→C gate | The gate tells the client why it closes the connection. | sent: `GateServer/GateServer.cpp:625` | reads: `NetIF.cpp:270` | no |
+| 7502 | `CMD_TC_DISCONNECT` | S→C gate | The gate tells the client why it closes the connection. | sent: `GateServer/GateServer.cpp:625` | reads: `NetIF.cpp:270` | [yes](session.md#gatedisconnect-7502-server-to-client) |
 
 ## Map and view
 
@@ -304,18 +304,18 @@ of `prototype/godot`.
 | Opcode | Name | Direction | Purpose | Server | Original client | Ours |
 |---|---|---|---|---|---|---|
 | 87 | `CMD_CM_STALLSEARCH` | C→S game | Search the stalls for an item. | handled: `CharacterPrl.cpp:43` | sends: `PacketCmd_CS.cpp:204` | no |
-| 330 | `CMD_CM_STALL_ALLDATA` | C→S game | Open the stall of another player. | handled: `CharacterPrl.cpp:625` | sends: `PacketCmd_CS.cpp:709` | no |
-| 331 | `CMD_CM_STALL_OPEN` | C→S game | Open own stall with name and goods. | handled: `CharacterPrl.cpp:630` | sends: `PacketCmd_CS.cpp:725` | no |
-| 332 | `CMD_CM_STALL_BUY` | C→S game | Buy from a stall. | handled: `CharacterPrl.cpp:635` | sends: `PacketCmd_CS.cpp:733` | no |
-| 333 | `CMD_CM_STALL_CLOSE` | C→S game | Close own stall. | handled: `CharacterPrl.cpp:640` | sends: `PacketCmd_CS.cpp:744` | no |
-| 358 | `CMD_CM_OFFLINE_MODE` | C→S gate | Keep the stall open after the player goes offline. | handled: `ToClient.cpp:532` | sends: `PacketCmd_CS.cpp:73` | no |
+| 330 | `CMD_CM_STALL_ALLDATA` | C→S game | Open own stall with name and goods. | handled: `CharacterPrl.cpp:625` | sends: `PacketCmd_CS.cpp:709` | [yes](stall.md#stall-setup-330) |
+| 331 | `CMD_CM_STALL_OPEN` | C→S game | Open the stall of another player. | handled: `CharacterPrl.cpp:630` | sends: `PacketCmd_CS.cpp:725` | [yes](stall.md#stall-view-331-and-stall-data-854) |
+| 332 | `CMD_CM_STALL_BUY` | C→S game | Buy from a stall. | handled: `CharacterPrl.cpp:635` | sends: `PacketCmd_CS.cpp:733` | [yes](stall.md#stall-buy-332-and-delete-goods-856) |
+| 333 | `CMD_CM_STALL_CLOSE` | C→S game | Close own stall. | handled: `CharacterPrl.cpp:640` | sends: `PacketCmd_CS.cpp:744` | [yes](stall.md#stall-close-333-and-stall-close-notice-857) |
+| 358 | `CMD_CM_OFFLINE_MODE` | C→S gate | Keep the stall open after the player goes offline. | handled: `ToClient.cpp:532` | sends: `PacketCmd_CS.cpp:73` | [yes](stall.md#offline-mode-358) |
 | 588 | `CMD_MC_STALLSEARCH` | S→C game | Stall search result. | sent: `CharStall.cpp:467` | reads: `NetIF.cpp:136` | no |
-| 854 | `CMD_MC_STALL_ALLDATA` | S→C game | Name and goods of a stall. | sent: `CharStall.cpp:942` | reads: `NetIF.cpp:128` | no |
+| 854 | `CMD_MC_STALL_ALLDATA` | S→C game | Name and goods of a stall. | sent: `CharStall.cpp:942` | reads: `NetIF.cpp:128` | [yes](stall.md#stall-view-331-and-stall-data-854) |
 | 855 | `CMD_MC_STALL_UPDATE` | S→C unknown | Stall goods update. | no sender found | does not read | no |
-| 856 | `CMD_MC_STALL_DELGOODS` | S→C game | Remove goods from a stall slot. | sent: `CharStall.cpp:932` | reads: `NetIF.cpp:130` | no |
-| 857 | `CMD_MC_STALL_CLOSE` | S→C game | A stall closed. | sent: `CharStall.cpp:419` | reads: `NetIF.cpp:131` | no |
-| 858 | `CMD_MC_STALL_START` | S→C game | Own stall opened. | sent: `CharStall.cpp:401` | reads: `NetIF.cpp:132` | no |
-| 859 | `CMD_MC_STALL_NAME` | S→C game | Stall name of a character in view. | sent: `Character.cpp:6706` | reads: `NetIF.cpp:205` | no |
+| 856 | `CMD_MC_STALL_DELGOODS` | S→C game | Remove goods from a stall slot. | sent: `CharStall.cpp:932` | reads: `NetIF.cpp:130` | [yes](stall.md#stall-buy-332-and-delete-goods-856) |
+| 857 | `CMD_MC_STALL_CLOSE` | S→C game | A stall closed. | sent: `CharStall.cpp:419` | reads: `NetIF.cpp:131` | [yes](stall.md#stall-close-333-and-stall-close-notice-857) |
+| 858 | `CMD_MC_STALL_START` | S→C game | Own stall opened. | sent: `CharStall.cpp:401` | reads: `NetIF.cpp:132` | [yes](stall.md#stall-start-858) |
+| 859 | `CMD_MC_STALL_NAME` | S→C game | Stall name of a character in view. | sent: `Character.cpp:6706` | reads: `NetIF.cpp:205` | [yes](stall.md#stall-name-859-and-the-stall-name-of-the-appear-packet) |
 
 ## Quests and NPC dialogue
 

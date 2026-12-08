@@ -185,6 +185,22 @@ HasSecondPassword = the account has a stored second password and the account row
   (`:875-884`). Our reader misreads this row, with the same result.
 - Packet 503 (MAPCRASH) has no decoder.
 
+## GateDisconnect (7502, server to client)
+
+- **Type:** S→C from the gate, opcode 7502 (`CMD_TC_DISCONNECT`). Reader: `GateDisconnectNotice`
+  (`Messages/Account/GateDisconnectNotice.cs`) through `GateDisconnectDecoder` (`LegacyBridge/Stall`).
+- **Payload:** `i32` reason. `GateDisconnectNoticeTests` pins the bytes `FFFFFFDF` (-33) of the test server.
+- **Server:** `ToClient::TC_DISCONNECT` (`GateServer/GateServer.cpp:615-628`) starts the disconnect, then sends the
+  reason. Only the offline mode (358) sends it, with -33 (`ToClient.cpp:579`). The connection closes after the packet.
+- **Client:**
+  - The original client keeps the reason (`NetIF.cpp:270`) and shows its text in the disconnect box
+    (`GameAppNet.cpp:106`): "Offline mode has been successfully established, you may now close the client" for -33
+    (`NetIF.cpp:510-519`), and the general text for other reasons.
+  - Our decoder gives `OfflineModeStartedEvent` for -33 and no event for other reasons. `ConnectionWatch` keeps it,
+    and at the close that comes next it shows "Offline mode is on. Your stall stays open. You can close the client
+    now." on the main menu, in place of the close reason.
+- **Gaps:** other reasons have no sender and get the text of the close.
+
 ## Logout (432, client to server)
 
 - **Type:** `Opcode.Logout` exists. There is no command, encoder or message type. **We never send it.**

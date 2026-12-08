@@ -28,6 +28,8 @@ public partial class PlayerMenu : PanelContainer
 
     [Signal] public delegate void TradeRequestedEventHandler(uint targetId);
 
+    [Signal] public delegate void StallViewRequestedEventHandler(uint sellerId);
+
     [Export] public Label TargetNameLabel { get; set; } = null!;
 
     [Export] public Button DuelButton { get; set; } = null!;
@@ -43,6 +45,8 @@ public partial class PlayerMenu : PanelContainer
     [Export] public Button PrivateMessageButton { get; set; } = null!;
 
     [Export] public Button TradeButton { get; set; } = null!;
+
+    [Export] public Button ViewStallButton { get; set; } = null!;
 
     [Export] public Button BlockButton { get; set; } = null!;
 
@@ -64,6 +68,8 @@ public partial class PlayerMenu : PanelContainer
             EmitSignal(SignalName.PrivateMessageRequested, target.Name));
         TradeButton.Pressed += () => RunCharacterEntry(target =>
             EmitSignal(SignalName.TradeRequested, target.WorldId));
+        ViewStallButton.Pressed += () => RunCharacterEntry(target =>
+            EmitSignal(SignalName.StallViewRequested, target.WorldId));
         KickButton.Pressed += () => RunCharacterEntry(target =>
             EmitSignal(SignalName.PartyKickRequested, target.WorldId));
         DuelButton.Pressed += () => RunCharacterEntry(target =>
@@ -101,8 +107,8 @@ public partial class PlayerMenu : PanelContainer
         }
     }
 
-    // TODO: a stall of the player or of the target hides Party fight, once the client knows the stall state.
-    public void Open(CharacterState player, CharacterState target, bool canParty, bool canTrade, Vector2 position)
+    public void Open(CharacterState player, CharacterState target, bool canParty, bool canTrade,
+        bool isPlayerSelling, bool isTargetSelling, Vector2 position)
     {
         var isOther = target.WorldId != player.WorldId;
         var isInParty = player.TeamLeaderId != 0;
@@ -114,9 +120,11 @@ public partial class PlayerMenu : PanelContainer
         LeavePartyButton.Visible = canParty && isInParty && target.TeamLeaderId == player.TeamLeaderId;
         PrivateMessageButton.Visible = isOther;
         TradeButton.Visible = canTrade && isOther && target.ControlType == CharacterControlType.Player;
+        ViewStallButton.Visible = isOther && isTargetSelling && !isPlayerSelling;
         KickButton.Visible = false;
         DuelButton.Visible = canParty && isOther && target.ControlType == CharacterControlType.Player;
-        PartyFightButton.Visible = canParty && isOther && isPlayerLeader && target.IsTeamLeader;
+        PartyFightButton.Visible = canParty && isOther && isPlayerLeader && target.IsTeamLeader && !isPlayerSelling
+                                   && !isTargetSelling;
         ShowBlockEntry(target.Name, isOther);
 
         OpenEntries(new CharacterMenuTarget(target.Name, target.WorldId, target.Handle), position);
@@ -128,6 +136,7 @@ public partial class PlayerMenu : PanelContainer
         LeavePartyButton.Visible = false;
         PrivateMessageButton.Visible = true;
         TradeButton.Visible = false;
+        ViewStallButton.Visible = false;
         KickButton.Visible = canParty && isPlayerLeader;
         DuelButton.Visible = false;
         PartyFightButton.Visible = false;
@@ -145,6 +154,7 @@ public partial class PlayerMenu : PanelContainer
         LeavePartyButton.Visible = false;
         PrivateMessageButton.Visible = true;
         TradeButton.Visible = false;
+        ViewStallButton.Visible = false;
         KickButton.Visible = false;
         DuelButton.Visible = false;
         PartyFightButton.Visible = false;
@@ -164,8 +174,8 @@ public partial class PlayerMenu : PanelContainer
     {
         Button[] entries =
         [
-            PartyInviteButton, LeavePartyButton, PrivateMessageButton, TradeButton, KickButton, DuelButton,
-            PartyFightButton, BlockButton, UnblockButton
+            PartyInviteButton, LeavePartyButton, PrivateMessageButton, TradeButton, ViewStallButton, KickButton,
+            DuelButton, PartyFightButton, BlockButton, UnblockButton
         ];
 
         if (!entries.Any(entry => entry.Visible))

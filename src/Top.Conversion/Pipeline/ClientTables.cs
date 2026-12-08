@@ -41,6 +41,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<Table<ShipItemInfoRecord>> _shipParts;
         private readonly Lazy<Table<AreaRecord>> _areas;
         private readonly Lazy<TipsList> _tips;
+        private readonly Lazy<NameFilterScript> _nameFilter;
         private readonly Lazy<ClientAttributeScript> _clientAttributes;
         private readonly Lazy<Table<StoneInfoRecord>> _stones;
         private readonly Lazy<Table<ItemPreRecord>> _itemPrefixes;
@@ -76,6 +77,7 @@ namespace Top.Conversion.Pipeline
             _shipParts = Deferred(() => ReadTable<ShipItemInfoRecord>(settings.Source.Table("shipiteminfo.txt")));
             _areas = Deferred(() => ReadTable<AreaRecord>(settings.Source.Table("areaset.txt")));
             _tips = Deferred(() => Read(settings.Source.Tips, TipsList.Read));
+            _nameFilter = Deferred(() => Read(settings.Source.NameFilter, NameFilterScript.Read));
             _clientAttributes = Deferred(() => Read(settings.Source.ClientAttributes, ClientAttributeScript.Read));
             _stones = Deferred(() => ReadTable<StoneInfoRecord>(settings.Source.Table("stoneinfo.txt")));
             _itemPrefixes = Deferred(() => ReadTable<ItemPreRecord>(settings.Source.Table("itempre.txt")));
@@ -118,7 +120,7 @@ namespace Top.Conversion.Pipeline
             Table<SkillInfoRecord> skills = null, AnimLightTable lightAnimations = null,
             Table<MonsterInfoRecord> spawnAreas = null, Table<MonsterListRecord> monsterList = null,
             Table<SkillEffectRecord> skillStates = null, Table<ElfSkillInfoRecord> fairySkills = null,
-            Table<MountInfoRecord> mounts = null)
+            Table<MountInfoRecord> mounts = null, NameFilterScript nameFilter = null)
         {
             _characters = Ready(characters);
             _items = Ready(items);
@@ -130,6 +132,7 @@ namespace Top.Conversion.Pipeline
             _shipParts = Ready(shipParts);
             _areas = Ready(areas);
             _tips = Ready(tips);
+            _nameFilter = Ready(nameFilter);
             _clientAttributes = Ready(clientAttributes);
             _stones = Ready(stones);
             _itemPrefixes = Ready(itemPrefixes);
@@ -173,6 +176,8 @@ namespace Top.Conversion.Pipeline
         public Table<AreaRecord> Areas => _areas.Value;
 
         public TipsList Tips => _tips.Value;
+
+        public NameFilterScript NameFilter => _nameFilter.Value;
 
         public ClientAttributeScript ClientAttributes => _clientAttributes.Value;
 

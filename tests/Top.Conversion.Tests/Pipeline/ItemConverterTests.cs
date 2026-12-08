@@ -174,6 +174,10 @@ namespace Top.Conversion.Tests.Pipeline
 
         [TestCase("target.lgo")]
         [TestCase("targeta.lgo")]
+
+        [TestCase("baitan1.lgo")]
+
+        [TestCase("baitan3.lgo")]
         public void A_system_model_converts_with_no_lit_subset(string fileName)
         {
             _client.AddModel("item", "lgo/01010021.lgo", fileName);

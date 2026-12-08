@@ -1,6 +1,6 @@
 namespace Top.Client.Features.BlackMarket;
 
-public enum BlackMarketRefusal
+public enum BlackMarketFailure
 {
     NotEnoughItems,
     BagFull,

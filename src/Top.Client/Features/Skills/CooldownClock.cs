@@ -50,7 +50,7 @@ public class CooldownClock
             : 0f;
     }
 
-    public CastRefusal? Check(SkillEntry skill, DateTime now)
+    public CastFailure? Check(SkillEntry skill, DateTime now)
     {
         if (skill == null)
         {
@@ -64,7 +64,7 @@ public class CooldownClock
 
         var seconds = TakeNoticeSeconds(skill.Id, now);
 
-        return new CastRefusal(seconds == null
+        return new CastFailure(seconds == null
             ? null
             : new LocalizedText(NotReadyKey, new Dictionary<string, object> { ["name"] = skill.Name, ["seconds"] = seconds }));
     }

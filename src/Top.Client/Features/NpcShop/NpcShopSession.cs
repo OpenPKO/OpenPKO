@@ -82,9 +82,9 @@ public class NpcShopSession
     }
 
     public PreparedBuy? PrepareBuy(int shopItemIndex, int? destination, CharacterInventory inventory, ItemTable items,
-        long gold, out BuyRefusal? refusal)
+        long gold, out BuyFailure? failure)
     {
-        refusal = null;
+        failure = null;
 
         if (!IsOpen || ShopItemAt(shopItemIndex) is not { } itemId || !items.TryGetById(itemId, out var item))
         {
@@ -93,7 +93,7 @@ public class NpcShopSession
 
         if (gold < item.Price)
         {
-            refusal = BuyRefusal.NotEnoughGold;
+            failure = BuyFailure.NotEnoughGold;
 
             return null;
         }
@@ -105,7 +105,7 @@ public class NpcShopSession
 
         if (bagSlot is not { } freeSlot || room == 0)
         {
-            refusal = BuyRefusal.BagFull;
+            failure = BuyFailure.BagFull;
 
             return null;
         }

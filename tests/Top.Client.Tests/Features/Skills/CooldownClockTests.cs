@@ -167,7 +167,7 @@ public class CooldownClockTests
         Assert.That(first?.Text?.Key, Is.EqualTo("skill-check.not-ready"));
         Assert.That(first?.Text?.Arguments,
             Is.EquivalentTo(new Dictionary<string, object> { ["name"] = "Frost Shield", ["seconds"] = 3 }));
-        Assert.That(second, Is.EqualTo(new CastRefusal(null)));
+        Assert.That(second, Is.EqualTo(new CastFailure(null)));
         Assert.That(clock.Check(skill, At(5)), Is.Null);
     }
 

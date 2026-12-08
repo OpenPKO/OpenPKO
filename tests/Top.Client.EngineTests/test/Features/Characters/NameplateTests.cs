@@ -36,6 +36,8 @@ public class NameplateTests
 
     private const int StateId = 1;
 
+    private const int SetStallStateId = 99;
+
     private static SceneTree Tree => (SceneTree)Engine.GetMainLoop();
 
     [TestCase]
@@ -335,6 +337,24 @@ public class NameplateTests
         }
     }
 
+    [TestCase]
+    public void A_hovered_seller_shows_its_sign_and_name_but_no_hp_bar_and_no_states()
+    {
+        var player = Solo();
+        var nameplate = AddNameplate(Stranger(CharacterControlType.Player), player);
+
+        GiveStates(nameplate, [
+            new CharacterSkillState(StateId, 1, TimeSpan.FromSeconds(30)),
+            new CharacterSkillState(SetStallStateId, 1),
+        ]);
+        nameplate.ChangePick(true, false);
+
+        AssertThat(nameplate.StallSignLine.Visible).IsTrue();
+        AssertThat(nameplate.NameLabel.Visible).IsTrue();
+        AssertThat(nameplate.BarGroup.Visible).IsFalse();
+        AssertThat(nameplate.StateIconLine.Visible).IsFalse();
+    }
+
     private static void AssertShows(Nameplate nameplate, bool isNamed, bool isBarred)
     {
         AssertThat(nameplate.NameLabel.Visible).IsEqual(isNamed);
@@ -343,13 +363,18 @@ public class NameplateTests
 
     private static void GiveState(Nameplate nameplate)
     {
-        var states = new SkillStateList(new SkillStateTable([
+        GiveStates(nameplate, [new CharacterSkillState(StateId, 1, TimeSpan.FromSeconds(30))]);
+    }
+
+    private static void GiveStates(Nameplate nameplate, CharacterSkillState[] states)
+    {
+        var list = new SkillStateList(new SkillStateTable([
             new SkillStateEntry { Id = StateId, Name = "Cripple", LevelIconPaths = ["icons/cripple.png"] },
+            new SkillStateEntry { Id = SetStallStateId, Name = "Set Stall", LevelIconPaths = ["icons/stall.png"] },
         ]));
 
-        states.Change([new CharacterSkillState(StateId, 1, TimeSpan.FromSeconds(30))], SkillStateListType.Full,
-            DateTime.UtcNow);
-        nameplate.SetSkillStates(states, new TextureCache(new TextureReader(new ResourceContentSource("res://"))));
+        list.Change(states, SkillStateListType.Full, DateTime.UtcNow);
+        nameplate.SetSkillStates(list, new TextureCache(new TextureReader(new ResourceContentSource("res://"))));
     }
 
     private static CharacterState Solo()

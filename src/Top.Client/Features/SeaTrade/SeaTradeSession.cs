@@ -114,29 +114,29 @@ public class SeaTradeSession
     }
 
     public PreparedBuy? PrepareBuy(int index, int? destination, ShipCargo cargo, ItemTable items, long gold,
-        CommercePermit? permit, out SeaTradeRefusal? refusal)
+        CommercePermit? permit, out SeaTradeFailure? failure)
     {
-        refusal = null;
+        failure = null;
 
         if (!IsOpen || ItemAt(index) is not { } saleItem || !items.TryGetById(saleItem.ItemId, out var item))
         {
             return null;
         }
 
-        refusal = saleItem.Stock <= 0 ? SeaTradeRefusal.SoldOut
-            : !CanBuyLevelOf(saleItem, permit) ? SeaTradeRefusal.PermitLevelTooLow
-            : gold < saleItem.Price ? SeaTradeRefusal.NotEnoughGold
+        failure = saleItem.Stock <= 0 ? SeaTradeFailure.SoldOut
+            : !CanBuyLevelOf(saleItem, permit) ? SeaTradeFailure.PermitLevelTooLow
+            : gold < saleItem.Price ? SeaTradeFailure.NotEnoughGold
             : null;
 
         var cargoSlot = destination is { } slot && cargo.CanAddToSlot(slot, item) ? slot : cargo.FindSlotFor(item);
         var room = cargo.RoomFor(item);
 
-        if (refusal == null && (cargoSlot == null || room == 0))
+        if (failure == null && (cargoSlot == null || room == 0))
         {
-            refusal = SeaTradeRefusal.CargoFull;
+            failure = SeaTradeFailure.CargoFull;
         }
 
-        if (refusal != null)
+        if (failure != null)
         {
             return null;
         }
@@ -156,9 +156,9 @@ public class SeaTradeSession
     }
 
     public PreparedSale? PrepareSale(int cargoSlot, ShipCargo cargo, ItemTable items, CommercePermit? permit,
-        out SeaTradeRefusal? refusal)
+        out SeaTradeFailure? failure)
     {
-        refusal = null;
+        failure = null;
 
         if (!IsOpen || !cargo.CanMoveItemFrom(cargoSlot) || cargo.ItemAt(cargoSlot) is not { } stack
             || !items.TryGetById(stack.ItemId, out var item))
@@ -168,7 +168,7 @@ public class SeaTradeSession
 
         if (PurchaseOf(stack.ItemId) is not { } purchase)
         {
-            refusal = SeaTradeRefusal.NotBought;
+            failure = SeaTradeFailure.NotBought;
 
             return null;
         }

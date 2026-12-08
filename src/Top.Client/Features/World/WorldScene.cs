@@ -36,6 +36,7 @@ using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
@@ -72,6 +73,8 @@ using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
 using Top.Client.Messages.Trade.Events;
+using Top.Client.Messages.Stall.Commands;
+using Top.Client.Messages.Stall.Events;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
@@ -125,6 +128,8 @@ public partial class WorldScene : Node
 
     private static readonly StringName AutoPickAction = "auto_pick";
 
+    private static readonly StringName StallSignsAction = "stall_signs";
+
     private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
     private readonly List<IDisposable> _subscriptions = [];
@@ -150,6 +155,14 @@ public partial class WorldScene : Node
     private TradeSession _tradeSession = null!;
 
     private readonly TradeRequest _tradeRequest = new();
+
+    private readonly StallSetup _stallSetup = new();
+
+    private readonly StallView _stallView = new();
+
+    private readonly StallRequest _stallRequest = new();
+
+    private NameFilterTable _nameFilterTable = null!;
 
     private readonly QuestLog _questLog = new();
 
@@ -472,6 +485,13 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<TradeConfirmedEvent>(confirmed =>
             RefreshTradeIf(_tradeSession.ReceiveConfirm(confirmed))));
         _subscriptions.Add(_connection.Subscribe<TradeFinishedEvent>(FinishTrade));
+        _subscriptions.Add(_connection.Subscribe<StallOpenedEvent>(OpenStall));
+        _subscriptions.Add(_connection.Subscribe<OfflineModeStartedEvent>(_ => Hud.ShowStallOfflineModeClosing()));
+        _subscriptions.Add(_connection.Subscribe<StallClosedEvent>(CloseStallByServer));
+        _subscriptions.Add(_connection.Subscribe<StallShownEvent>(ShowStall));
+        _subscriptions.Add(_connection.Subscribe<StallItemSoldEvent>(SellStallItem));
+        _subscriptions.Add(_connection.Subscribe<StallNameChangedEvent>(changed =>
+            _characterRegistry?.Find(changed.CharacterId)?.ChangeStallName(changed.Name)));
         _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ => CloseBlacksmithWithoutCancel()));
         _subscriptions.Add(_connection.Subscribe<QuestPageShownEvent>(ShowQuestPage));
         _subscriptions.Add(_connection.Subscribe<SystemMessageReceivedEvent>(ReceiveSystemMessage));
@@ -588,6 +608,14 @@ public partial class WorldScene : Node
         Hud.TradeGoldSetRequested += gold => SendTradeCommand(_tradeSession.SetGold(gold));
         Hud.TradeLockRequested += () => SendTradeCommand(_tradeSession.Lock());
         Hud.TradeConfirmRequested += () => SendTradeCommand(_tradeSession.Confirm());
+        Hud.StallSetUpRequested += SetUpStall;
+        Hud.StallOfflineModeRequested += StartStallOfflineMode;
+        Hud.StallItemPutRequested += PutStallItem;
+        Hud.StallItemTakeRequested += slot => RefreshStallSetupIf(_stallSetup.Take(slot));
+        Hud.StallCloseRequested += CloseStall;
+        Hud.StallViewCloseRequested += CloseStallView;
+        Hud.StallBuyRequested += BuyStallItem;
+        Hud.StallViewRequested += RequestStallView;
         Hud.PartyLeaveRequested += () => _connection.Send(new LeavePartyCommand());
         Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
         Hud.OwnMenuRequested += OpenOwnMenu;
@@ -624,13 +652,15 @@ public partial class WorldScene : Node
         PlayerController.SceneEventClicked += ClickSceneEvent;
         PlayerController.GroundClicked += ClickGround;
         PlayerController.TargetClicked += ClickTarget;
-        PlayerAttack.CastRefused += _systemFeed.Write;
+        PlayerAttack.CastFailed += _systemFeed.Write;
         PlayerAttack.ArmedSkill.Changed += () => Hud.ChangeChatClickThrough(PlayerAttack.ArmedSkill.Skill != null);
         PlayerController.MonsterInfoRequested += monster => OpenMonsterInfo(monster.Entry);
         PlayerController.PlayerMenuRequested += OpenPlayerMenu;
         PlayerController.PostureObjectClicked += ClickPostureObject;
         PlayerController.RestClicked += TurnInRest;
         PlayerController.GroundItemClicked += ClickGroundItem;
+        PlayerController.StallSignClicked += RequestStallView;
+        PlayerAttack.StallSetupAction = OpenStallSetup;
 
         GroundItemCollector.WalkRequested += WalkToGroundItem;
         GroundItemCollector.PickUpRequested += PickUpGroundItem;
@@ -697,6 +727,12 @@ public partial class WorldScene : Node
             GetViewport().SetInputAsHandled();
 
             PickUpAllGroundItems();
+        }
+        else if (inputEvent.IsActionPressed(StallSignsAction, exactMatch: true) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            ToggleStallSigns();
         }
         else if (!GameMenu.IsOpen)
         {
@@ -781,6 +817,8 @@ public partial class WorldScene : Node
                 _predictedMotion.IsMoving, FindSceneEvent));
             RunTradeRequestStep(_tradeRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving, FindPlayerPosition));
+            RunStallRequestStep(_stallRequest.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
+                mainCharacter.Motion.IsMoving, FindSellerPosition));
             RunMainCharacterPoseStep(_mainCharacterPose.Update(ToContractPoint(mainCharacter.Motion.MapPosition),
                 _predictedMotion.IsMoving));
 
@@ -885,6 +923,7 @@ public partial class WorldScene : Node
             {
                 _tradeSession.Leave();
                 Hud.CloseTrade();
+                LeaveStall();
                 RefreshInvites();
                 ShowTip();
 
@@ -981,6 +1020,7 @@ public partial class WorldScene : Node
     {
         var tableReader = _content.TableReader;
         _tipTable = await tableReader.ReadTips(cancellationToken);
+        _nameFilterTable = await tableReader.ReadNameFilter(cancellationToken);
 
         ShowTip();
 
@@ -1333,6 +1373,11 @@ public partial class WorldScene : Node
         }
 
         ReleaseQuestProgress(worldId);
+
+        if (_stallView.IsOpen && _stallView.SellerId == worldId)
+        {
+            CloseStallView();
+        }
 
         if (disappeared.SeeType == SeeType.Switch)
         {
@@ -1875,6 +1920,11 @@ public partial class WorldScene : Node
 
     private void FollowSkillStates(Character character)
     {
+        if (_stallView.IsOpen && character.State.WorldId == _stallView.SellerId && !IsSelling(character))
+        {
+            CloseStallView();
+        }
+
         Hud.SetPartyMemberStates(character.State.WorldId, character.SkillStates.States);
         FollowMainCharacterStates(character);
     }
@@ -2414,6 +2464,7 @@ public partial class WorldScene : Node
         }
 
         _blacksmith.ClearChangedItems(_inventory);
+        _stallSetup.RemoveChangedItems(_inventory.Bag);
 
         foreach (var command in _questLog.SyncItemObjectives(_inventory.CountInBag))
         {
@@ -2763,6 +2814,7 @@ public partial class WorldScene : Node
                 StopNavigator();
                 _npcDialogRequest.Cancel();
                 _sceneEventRequest.Cancel();
+                _stallRequest.Cancel();
                 GroundItemCollector.Cancel();
                 RunTradeRequestStep(_tradeRequest.Start(targetId,
                     ToContractPoint(_predictedMotion.Character.Motion.MapPosition),
@@ -2854,7 +2906,8 @@ public partial class WorldScene : Node
         {
             var canTrade = CheckTradeRequest(target) == TradeRequestBlock.None;
 
-            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, canTrade, position);
+            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, canTrade, IsSelling(_player), IsSelling(target),
+                position);
         }
     }
 
@@ -2862,7 +2915,8 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
-            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, false, position);
+            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, false, IsSelling(_player), IsSelling(_player),
+                position);
         }
     }
 
@@ -2936,6 +2990,11 @@ public partial class WorldScene : Node
 
     private void ToggleRest()
     {
+        if (IsSelling(_player!))
+        {
+            return;
+        }
+
         var mainCharacter = _predictedMotion!.Character;
 
         RunMainCharacterPoseStep(_mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _ship != null,
@@ -3047,12 +3106,14 @@ public partial class WorldScene : Node
 
     private void ClickNpc(uint npcId)
     {
-        if (IsStandingInWorld() && _characterRegistry.Find(npcId) is { } npc)
+        if (IsStandingInWorld() && _stateRestrictions is { CanTalkToNpcs: true }
+                                && _characterRegistry.Find(npcId) is { } npc)
         {
             StandUp();
             StopNavigator();
             _sceneEventRequest.Cancel();
             _tradeRequest.Cancel();
+            _stallRequest.Cancel();
             GroundItemCollector.Cancel();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
                 ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
@@ -3070,6 +3131,7 @@ public partial class WorldScene : Node
         StopNavigator();
         _npcDialogRequest.Cancel();
         _tradeRequest.Cancel();
+        _stallRequest.Cancel();
         GroundItemCollector.Cancel();
 
         var mainCharacter = _predictedMotion.Character;
@@ -3135,6 +3197,7 @@ public partial class WorldScene : Node
         _npcDialogRequest.Cancel();
         _sceneEventRequest.Cancel();
         _tradeRequest.Cancel();
+        _stallRequest.Cancel();
         GroundItemCollector.Cancel();
     }
 
@@ -3193,6 +3256,246 @@ public partial class WorldScene : Node
         }
 
         GroundItems.ApplyLootFilter();
+    }
+
+    private static bool IsSelling(Character character)
+    {
+        return StallStand.FindLevel(character.SkillStates) != null;
+    }
+
+    private void OpenStallSetup(int level)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        _stallView.Close();
+        _stallSetup.Begin(level);
+        Hud.ClosePlayerMenu();
+        Hud.OpenStallSetup(_stallSetup, _player.State.Name);
+    }
+
+    private void PutStallItem(int slot, int bagSlot, int count, long price)
+    {
+        if (bagSlot < 0 || bagSlot >= _inventory.BagCapacity || _inventory.Bag[bagSlot] is not { } instance
+            || !_itemTable.TryGetById(instance.ItemId, out var item)
+            || !_stallSetup.CanPut(slot, bagSlot, instance, item))
+        {
+            return;
+        }
+
+        _stallSetup.Put(slot, bagSlot, instance, count, price);
+        Hud.RefreshStallSetup();
+    }
+
+    private void RefreshStallSetupIf(bool isChanged)
+    {
+        if (isChanged)
+        {
+            Hud.RefreshStallSetup();
+        }
+    }
+
+    private void SetUpStall(string name)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        var step = _stallSetup.SetUp(name, _nameFilterTable);
+
+        if (step.Failure is { } failure)
+        {
+            Hud.ShowStallSetupFailure(_localizer.Text(failure));
+        }
+
+        if (step.Command is not { } command)
+        {
+            return;
+        }
+
+        CancelWalkRequests();
+        PlayerAttack.Stop();
+        _predictedMotion.Stop();
+
+        Log.Info($"stall setup '{command.Name}' with {command.Items.Count} items");
+        _connection.Send(command);
+    }
+
+    private void OpenStall(StallOpenedEvent opened)
+    {
+        if (!IsStandingInWorld() || opened.SellerId != _player.State.WorldId)
+        {
+            return;
+        }
+
+        _stallSetup.Open();
+        Hud.RefreshStallSetup();
+    }
+
+    private void StartStallOfflineMode()
+    {
+        if (!IsStandingInWorld() || _stallSetup.StartOfflineMode() is not { } command)
+        {
+            return;
+        }
+
+        Log.Info("stall offline mode requested");
+        _connection.Send(command);
+        Hud.WaitForStallOfflineMode();
+    }
+
+    private void CloseStall()
+    {
+        var command = _stallSetup.Close();
+
+        Hud.CloseStallSetup();
+
+        if (command == null || !IsStandingInWorld())
+        {
+            return;
+        }
+
+        _player.StallStand.StandUp();
+        _connection.Send(command);
+    }
+
+    private void CloseStallByServer(StallClosedEvent closed)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (closed.SellerId == _player.State.WorldId)
+        {
+            _stallSetup.End();
+            Hud.CloseStallSetup();
+        }
+
+        if (_stallView.CloseFor(closed.SellerId))
+        {
+            Hud.CloseStallView();
+            _systemFeed.Announce(new LocalizedText("stall.closed-by-seller", new Dictionary<string, object>
+            {
+                ["name"] = _characterRegistry.Find(closed.SellerId)?.State.Name ?? string.Empty,
+            }));
+        }
+    }
+
+    private void SellStallItem(StallItemSoldEvent sold)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (sold.SellerId == _player.State.WorldId && _stallSetup.Sell(sold.Slot, sold.Count))
+        {
+            Hud.RefreshStallSetup();
+        }
+
+        if (_stallView.Sell(sold))
+        {
+            Hud.RefreshStallView();
+        }
+    }
+
+    private void RequestStallView(uint sellerId)
+    {
+        if (!IsStandingInWorld() || sellerId == _player.State.WorldId || IsSelling(_player)
+            || _characterRegistry.Find(sellerId) is not { } seller || !IsSelling(seller))
+        {
+            return;
+        }
+
+        StandUp();
+        StopNavigator();
+        _npcDialogRequest.Cancel();
+        _sceneEventRequest.Cancel();
+        _tradeRequest.Cancel();
+        GroundItemCollector.Cancel();
+        var playerPosition = ToContractPoint(_predictedMotion.Character.Motion.MapPosition);
+
+        RunStallRequestStep(_stallRequest.Start(sellerId, playerPosition, ToContractPoint(seller.Motion.MapPosition)));
+    }
+
+    private void RunStallRequestStep(StallRequestStep step)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (step.Request is { } request)
+        {
+            _connection.Send(request);
+        }
+
+        if (step.FaceTarget is { } faceTarget)
+        {
+            _predictedMotion.Character.Motion.FaceToward(ToMapPoint(faceTarget));
+        }
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion.MoveTo(ToMapPoint(walkTarget));
+        }
+    }
+
+    private System.Numerics.Vector2? FindSellerPosition(uint sellerId)
+    {
+        return _characterRegistry.Find(sellerId) is { } seller && IsSelling(seller)
+            ? ToContractPoint(seller.Motion.MapPosition)
+            : null;
+    }
+
+    private void ShowStall(StallShownEvent shown)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        Log.Info($"stall '{shown.Name}' of {shown.SellerId} shown with {shown.Items.Count} items");
+
+        _stallSetup.End();
+        _stallView.Open(shown);
+        Hud.ClosePlayerMenu();
+        Hud.OpenStallView(_stallView, _characterRegistry.Find(shown.SellerId)?.State.Name ?? string.Empty);
+    }
+
+    private void BuyStallItem(int slot, int count, int bagSlot)
+    {
+        if (_stallView.Buy(slot, count, bagSlot).Command is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void CloseStallView()
+    {
+        _stallView.Close();
+        Hud.CloseStallView();
+    }
+
+    private void LeaveStall()
+    {
+        _stallSetup.End();
+        _stallView.Close();
+        _stallRequest.Cancel();
+        Hud.CloseStallSetup();
+        Hud.CloseStallView();
+    }
+
+    private void ToggleStallSigns()
+    {
+        var areShown = !_characterRegistry.AreStallsShown;
+
+        _characterRegistry.ChangeStallsShown(areShown);
+        _systemFeed.Write(new LocalizedText(areShown ? "stall.signs-shown" : "stall.signs-hidden"));
     }
 
     private void ToggleAutoPick()
@@ -4091,6 +4394,14 @@ public partial class WorldScene : Node
         {
             CancelTrade();
         }
+        else if (Hud.IsStallViewOpen)
+        {
+            CloseStallView();
+        }
+        else if (Hud.IsStallSetupOpen && !_stallSetup.IsOpen)
+        {
+            CloseStall();
+        }
         else if (Hud.IsRepairing)
         {
             Hud.EndRepair();
@@ -4206,6 +4517,14 @@ public partial class WorldScene : Node
 
     private void SwitchCharacter()
     {
+        if (_player != null && IsSelling(_player))
+        {
+            GameMenu.Dismiss();
+            _systemFeed.Announce(new LocalizedText("stall.switch-character"));
+
+            return;
+        }
+
         LoadingScreen.Return();
 
         EndPlay();

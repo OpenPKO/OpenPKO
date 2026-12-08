@@ -59,9 +59,9 @@ public class BlackMarketSessionTests
     [Test]
     public void An_exchange_command_names_the_npc_the_exchange_and_its_index()
     {
-        var command = OpenMarket().Exchange(0, BuildInventory(new BagSlot(0, BuildItem(LogId, 3))), out var refusal);
+        var command = OpenMarket().Exchange(0, BuildInventory(new BagSlot(0, BuildItem(LogId, 3))), out var failure);
 
-        Assert.That(refusal, Is.Null);
+        Assert.That(failure, Is.Null);
         Assert.That(command?.NpcId, Is.EqualTo(NpcId));
         Assert.That(command?.Exchange, Is.EqualTo(LogsForPlank));
         Assert.That(command?.Index, Is.Zero);
@@ -71,10 +71,10 @@ public class BlackMarketSessionTests
     public void An_exchange_the_bag_cannot_pay_for_is_refused()
     {
         var command = OpenMarket().Exchange(1, BuildInventory(new BagSlot(0, BuildItem(CoinId, 599))),
-            out var refusal);
+            out var failure);
 
         Assert.That(command, Is.Null);
-        Assert.That(refusal, Is.EqualTo(BlackMarketRefusal.NotEnoughItems));
+        Assert.That(failure, Is.EqualTo(BlackMarketFailure.NotEnoughItems));
     }
 
     [Test]
@@ -83,8 +83,8 @@ public class BlackMarketSessionTests
         var inventory = BuildInventory(Enumerable.Range(0, BagCapacity)
             .Select(slot => new BagSlot(slot, BuildItem(LogId, 3))).ToArray());
 
-        Assert.That(OpenMarket().Exchange(0, inventory, out var refusal), Is.Null);
-        Assert.That(refusal, Is.EqualTo(BlackMarketRefusal.BagFull));
+        Assert.That(OpenMarket().Exchange(0, inventory, out var failure), Is.Null);
+        Assert.That(failure, Is.EqualTo(BlackMarketFailure.BagFull));
     }
 
     [Test]
@@ -92,8 +92,8 @@ public class BlackMarketSessionTests
     {
         var inventory = BuildInventory(true, new BagSlot(0, BuildItem(LogId, 3)));
 
-        Assert.That(OpenMarket().Exchange(0, inventory, out var refusal), Is.Null);
-        Assert.That(refusal, Is.EqualTo(BlackMarketRefusal.BagLocked));
+        Assert.That(OpenMarket().Exchange(0, inventory, out var failure), Is.Null);
+        Assert.That(failure, Is.EqualTo(BlackMarketFailure.BagLocked));
     }
 
     [Test]

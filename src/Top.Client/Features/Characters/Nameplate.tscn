@@ -8,13 +8,16 @@
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="6_state_icon_row"]
 [ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="7_small_state_icon"]
 
-[node name="Nameplate" type="Control" node_paths=PackedStringArray("Lines", "StateIconLine", "StateIcons", "LeaderMark", "GuildLine", "GuildLeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
+[node name="Nameplate" type="Control" node_paths=PackedStringArray("Lines", "StallSignLine", "StallSign", "StallSignLabel", "StateIconLine", "StateIcons", "LeaderMark", "GuildLine", "GuildLeaderMark", "GuildLabel", "NameLabel", "BarGroup", "ShipBar", "ShipNameLabel")]
 visible = false
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
 Lines = NodePath("Lines")
+StallSignLine = NodePath("Lines/StallSignLine")
+StallSign = NodePath("Lines/StallSignLine/StallSign")
+StallSignLabel = NodePath("Lines/StallSignLine/StallSign/Name")
 StateIconLine = NodePath("Lines/StateIconLine")
 StateIcons = NodePath("Lines/StateIconLine/StateIcons")
 LeaderMark = NodePath("Lines/NameLine/LeaderMark")
@@ -40,6 +43,27 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 2
+
+[node name="StallSignLine" type="MarginContainer" parent="Lines"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/margin_bottom = 4
+
+[node name="StallSign" type="PanelContainer" parent="Lines/StallSignLine"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StallSign"
+
+[node name="Name" type="Label" parent="Lines/StallSignLine/StallSign"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_type_variation = &"StallSignName"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
 
 [node name="StateIconLine" type="MarginContainer" parent="Lines"]
 visible = false

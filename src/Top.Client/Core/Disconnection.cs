@@ -8,6 +8,8 @@ public static class Disconnection
 {
     public const string TitleKey = "error.connection.title";
 
+    public const string OfflineModeKey = "error.connection.offline-mode";
+
     public static LocalizedText GetLocalizedText(DisconnectReason reason)
     {
         return reason switch

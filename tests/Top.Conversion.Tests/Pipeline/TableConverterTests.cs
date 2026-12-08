@@ -302,9 +302,17 @@ namespace Top.Conversion.Tests.Pipeline
                 monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
                 skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]),
                 fairySkills: ReadFairySkills(),
-                mounts: new Top.Legacy.Tables.Table<MountInfoRecord>([..MountRows]));
+                mounts: new Top.Legacy.Tables.Table<MountInfoRecord>([..MountRows]),
+                nameFilter: ReadNameFilter());
 
             return new TableConverter(_client.Settings(overwrite), tables);
+        }
+
+        private static NameFilterScript ReadNameFilter()
+        {
+            using var stream = new MemoryStream(Encoding.ASCII.GetBytes("UI_AddFilterTextToNameTable(\"GM\")\r\n"));
+
+            return NameFilterScript.Read(stream);
         }
 
         private static readonly ItemPreRecord[] PrefixRows =
@@ -2560,7 +2568,8 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(results.Select(result => result.Name), Is.EqualTo(new[]
             {
-                "scene-objects", "terrains", "maps", "areas", "npcs", "spawn-areas", "monster-list", "quests", "tips", "scene-events",
+                "scene-objects", "terrains", "maps", "areas", "npcs", "spawn-areas", "monster-list", "quests", "tips",
+                "name-filter", "scene-events",
                 "characters", "jobs", "items", "item-types", "item-prefixes", "gems", "rigs", "ships", "ship-parts",
                 "effects", "refine-effects", "projectiles", "projectile-groups", "skills", "skill-states",
                 "fairy-skills",

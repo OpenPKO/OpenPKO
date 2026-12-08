@@ -75,10 +75,10 @@ public class NpcShopSessionTests
     [TestCase(305, 30)]
     public void The_largest_buy_count_is_the_lowest_of_gold_by_price_and_the_stack_limit(long gold, int expected)
     {
-        var buy = OpenShop().PrepareBuy(OtherPage(AppleId), null, BuildInventory(), Items, gold, out var refusal);
+        var buy = OpenShop().PrepareBuy(OtherPage(AppleId), null, BuildInventory(), Items, gold, out var failure);
 
         Assert.That(buy?.MaximumCount, Is.EqualTo(expected));
-        Assert.That(refusal, Is.Null);
+        Assert.That(failure, Is.Null);
     }
 
     [Test]
@@ -92,10 +92,10 @@ public class NpcShopSessionTests
     [Test]
     public void Shop_items_with_no_price_have_no_gold_limit()
     {
-        var buy = OpenShop().PrepareBuy(OtherPage(FreeAppleId), null, BuildInventory(), Items, 0, out var refusal);
+        var buy = OpenShop().PrepareBuy(OtherPage(FreeAppleId), null, BuildInventory(), Items, 0, out var failure);
 
         Assert.That(buy?.MaximumCount, Is.EqualTo(99));
-        Assert.That(refusal, Is.Null);
+        Assert.That(failure, Is.Null);
     }
 
     [Test]
@@ -158,18 +158,18 @@ public class NpcShopSessionTests
     [Test]
     public void A_buy_that_the_player_cannot_pay_for_is_refused_for_gold()
     {
-        var buy = OpenShop(0).PrepareBuy(0, null, BuildInventory(), Items, 2_479, out var refusal);
+        var buy = OpenShop(0).PrepareBuy(0, null, BuildInventory(), Items, 2_479, out var failure);
 
-        Assert.That(refusal, Is.EqualTo(BuyRefusal.NotEnoughGold));
+        Assert.That(failure, Is.EqualTo(BuyFailure.NotEnoughGold));
     }
 
     [Test]
     public void A_buy_into_a_full_bag_is_refused_for_room()
     {
         var buy = OpenShop().PrepareBuy(OtherPage(AppleId), null, BuildFullInventoryExcept(), Items, 12_345,
-            out var refusal);
+            out var failure);
 
-        Assert.That(refusal, Is.EqualTo(BuyRefusal.BagFull));
+        Assert.That(failure, Is.EqualTo(BuyFailure.BagFull));
     }
 
     [Test]

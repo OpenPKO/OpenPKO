@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Stall/StallSetupWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Stall/StallSlot.tscn" id="3_slot"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://Features/Stall/StallPricePopup.tscn" id="5_price_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="6_message_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="7_confirm_popup"]
+[ext_resource type="PackedScene" path="res://Features/Stall/StallOfflinePopup.tscn" id="8_offline_popup"]
+
+[node name="StallSetupWindow" node_paths=PackedStringArray("CloseButton", "SellerNameLabel", "NameEdit", "SlotGrid", "SetUpButton", "OfflineModeButton", "CloseStallButton", "Tooltip", "PricePopup", "MessagePopup", "ConfirmPopup", "OfflinePopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(336, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+SellerNameLabel = NodePath("Layout/Body/Layout/Seller/Name")
+NameEdit = NodePath("Layout/Body/Layout/StallName/Edit")
+SlotGrid = NodePath("Layout/Body/Layout/Slots")
+SetUpButton = NodePath("Layout/Footer/Actions/SetUp")
+OfflineModeButton = NodePath("Layout/Footer/Actions/OfflineMode")
+CloseStallButton = NodePath("Layout/Footer/Actions/CloseStall")
+Tooltip = NodePath("ItemTooltipGroup")
+PricePopup = NodePath("StallPricePopup")
+MessagePopup = NodePath("MessagePopup")
+ConfirmPopup = NodePath("ConfirmPopup")
+OfflinePopup = NodePath("StallOfflinePopup")
+SlotScene = ExtResource("3_slot")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Set Stall"
+metadata/text_key = "stall.setup.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Seller" type="HBoxContainer" parent="Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Layout/Body/Layout/Seller"]
+layout_mode = 2
+theme_type_variation = &"StallWindowLabel"
+text = "Seller"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "stall.window.seller"
+
+[node name="Name" type="Label" parent="Layout/Body/Layout/Seller"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StallWindowSellerName"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="StallName" type="VBoxContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Layout/Body/Layout/StallName"]
+layout_mode = 2
+theme_type_variation = &"StallWindowLabel"
+text = "Stall name"
+uppercase = true
+metadata/text_key = "stall.setup.name"
+
+[node name="Edit" type="LineEdit" parent="Layout/Body/Layout/StallName"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+placeholder_text = "Name your stall"
+max_length = 32
+metadata/placeholder_key = "stall.setup.name-placeholder"
+
+[node name="Slots" type="GridContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="SetUp" type="Button" parent="Layout/Footer/Actions"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Set stall"
+metadata/text_key = "stall.setup.set-up"
+
+[node name="OfflineMode" type="Button" parent="Layout/Footer/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Offline mode"
+metadata/text_key = "stall.setup.offline-mode"
+metadata/tooltip_key = "stall.setup.offline-mode-hint"
+
+[node name="CloseStall" type="Button" parent="Layout/Footer/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DestructiveButton"
+text = "Close stall"
+metadata/text_key = "stall.setup.close-stall"
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("4_item_tooltip_group")]
+layout_mode = 2
+
+[node name="StallPricePopup" parent="." instance=ExtResource("5_price_popup")]
+
+[node name="MessagePopup" parent="." instance=ExtResource("6_message_popup")]
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("7_confirm_popup")]
+
+[node name="StallOfflinePopup" parent="." instance=ExtResource("8_offline_popup")]

@@ -25,7 +25,7 @@ public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
 
     public bool IsResting => _state == PoseState.Rest;
 
-    // TODO: ignore the key while a stall is open and while the character fights, once the client knows both states.
+    // TODO: ignore the key while the character fights, once the client knows the fight state.
     public MainCharacterPoseStep ToggleRest(int angle, bool isOnShip, bool isMoving, bool canMove)
     {
         if (isOnShip || isMoving || !canMove)

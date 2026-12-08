@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI.Localization;
@@ -26,7 +27,15 @@ public partial class Nameplate : Control
 
     private const float FlightLift = 30f;
 
+    private const float StallSignNameMinimumWidth = 40f;
+
+    private const float StallSignNameWidthLimit = 248f;
+
     private static readonly StringName FontColorName = "font_color";
+
+    private static readonly StringName ThemeFontName = "font";
+
+    private static readonly StringName ThemeFontSizeName = "font_size";
 
     private static readonly Vector2 GuildLeaderMarkSize = new Vector2(10f, 8f);
 
@@ -70,12 +79,24 @@ public partial class Nameplate : Control
 
     private bool _isSpeaking;
 
+    private bool _isStallSignHidden;
+
+    private bool _isStallSignHovered;
+
+    private int? _stallLevel;
+
     // Copies of Visible and ZIndex skip an engine call in each frame where they do not change.
     private bool _isOnScreen;
 
     private int _zIndex;
 
     [Export] public Control Lines { get; set; } = null!;
+
+    [Export] public Control StallSignLine { get; set; } = null!;
+
+    [Export] public PanelContainer StallSign { get; set; } = null!;
+
+    [Export] public Label StallSignLabel { get; set; } = null!;
 
     [Export] public Control StateIconLine { get; set; } = null!;
 
@@ -154,6 +175,8 @@ public partial class Nameplate : Control
 
     public uint CharacterId => _character.WorldId;
 
+    public bool HasStallSign => _stallLevel != null && !_isStallSignHidden;
+
     private bool IsTeamLook => Relation is NameplateRelation.Own or NameplateRelation.Team;
 
     private bool IsShip => _character.ShipLook != null;
@@ -161,6 +184,8 @@ public partial class Nameplate : Control
     private bool IsOwn => _character.IsOwnedBy(_player);
 
     private bool IsPicked => _isHoveredOrAttacked || _isMarked;
+
+    private bool IsSelling => _stallLevel != null;
 
     public void Setup(Node3D target, float height, CharacterState character, CharacterState player,
         Localizer localizer)
@@ -191,9 +216,11 @@ public partial class Nameplate : Control
         {
             _areStateIconsStale = true;
             UpdateStateIcons();
+            UpdateStallSign();
         };
 
         UpdateStateIcons();
+        UpdateStallSign();
     }
 
     public void ChangeCharacter(CharacterState character)
@@ -213,6 +240,9 @@ public partial class Nameplate : Control
         GuildLabel.Text = character.GuildName;
         GuildLeaderMark.Visible = character.HasGuildLeaderMark;
         ShipNameLabel.Text = character.Name;
+
+        StallSignLabel.Text = character.StallName;
+        FitStallSignWidth();
 
         BarGroup.SetLevel(character.Level);
         BarGroup.ShowAmounts(_hpRatio, maxSp > 0 ? (float)sp / maxSp : 0f);
@@ -254,6 +284,41 @@ public partial class Nameplate : Control
         _isShowTeamNamesHeld = isShowTeamNamesHeld;
 
         Arrange();
+    }
+
+    public void ChangeStallSignShown(bool isShown)
+    {
+        if (_isStallSignHidden == !isShown)
+        {
+            return;
+        }
+
+        _isStallSignHidden = !isShown;
+
+        Arrange();
+    }
+
+    public void ChangeStallSignHovered(bool isHovered)
+    {
+        if (isHovered == _isStallSignHovered)
+        {
+            return;
+        }
+
+        _isStallSignHovered = isHovered;
+        StallSign.ThemeTypeVariation = isHovered ? StallSignStyle.HoveredSign : StallSignStyle.Sign;
+    }
+
+    public bool HasStallSignAt(Vector2 point)
+    {
+        if (!HasStallSign || !Visible)
+        {
+            return false;
+        }
+
+        var rect = StallSign.GetGlobalRect();
+
+        return new Rect2(Position + ((rect.Position - Position) * DrawScale), rect.Size * DrawScale).HasPoint(point);
     }
 
     public void ChangePick(bool isHoveredOrAttacked, bool isMarked)
@@ -369,7 +434,7 @@ public partial class Nameplate : Control
 
     private bool ShouldShowName()
     {
-        if (_isShowAllNamesHeld || IsPicked)
+        if (_isShowAllNamesHeld || IsPicked || HasStallSign)
         {
             return true;
         }
@@ -384,7 +449,7 @@ public partial class Nameplate : Control
 
     private bool ShouldShowHp()
     {
-        if (IsPicked || _isShowAllNamesHeld)
+        if ((IsPicked && !IsSelling) || _isShowAllNamesHeld)
         {
             return !_character.IsNpc;
         }
@@ -440,7 +505,8 @@ public partial class Nameplate : Control
             return;
         }
 
-        var shouldShowStates = (_isShowAllNamesHeld || _isHoveredOrAttacked) && !IsOwn && !_character.IsNpc;
+        var shouldShowStates = (_isShowAllNamesHeld || (_isHoveredOrAttacked && !IsSelling)) && !IsOwn
+            && !_character.IsNpc;
 
         if (shouldShowStates && _areStateIconsStale)
         {
@@ -449,6 +515,35 @@ public partial class Nameplate : Control
         }
 
         StateIconLine.Visible = shouldShowStates && StateIcons.Icons.Count > 0;
+    }
+
+    private void UpdateStallSign()
+    {
+        var level = _skillStates != null ? StallStand.FindLevel(_skillStates) : null;
+
+        if (level == _stallLevel)
+        {
+            return;
+        }
+
+        _stallLevel = level;
+        StallSignLabel.ThemeTypeVariation = level == StallStand.HighestLevel
+            ? StallSignStyle.HighestLevelName
+            : StallSignStyle.Name;
+        FitStallSignWidth();
+
+        Arrange();
+    }
+
+    private void FitStallSignWidth()
+    {
+        var font = StallSignLabel.GetThemeFont(ThemeFontName);
+        var fontSize = StallSignLabel.GetThemeFontSize(ThemeFontSizeName);
+        var width = font.GetStringSize(StallSignLabel.Text, HorizontalAlignment.Left, -1, fontSize).X;
+
+        StallSignLabel.CustomMinimumSize = new Vector2(
+            Mathf.Clamp(Mathf.Ceil(width), StallSignNameMinimumWidth, StallSignNameWidthLimit),
+            StallSignLabel.CustomMinimumSize.Y);
     }
 
     private void Arrange()
@@ -463,7 +558,9 @@ public partial class Nameplate : Control
         BarGroup.Visible = shouldShowBarGroup && !IsShip;
         ShipBar.Visible = shouldShowBarGroup && IsShip;
 
-        HasParts = _isBodyShown && (shouldShowName || _isSpeaking || shouldShowBarGroup);
+        StallSignLine.Visible = HasStallSign;
+
+        HasParts = _isBodyShown && (shouldShowName || _isSpeaking || shouldShowBarGroup || HasStallSign);
 
         UpdateStateIcons();
 

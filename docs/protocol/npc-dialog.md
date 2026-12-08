@@ -59,7 +59,9 @@ See [README.md](README.md) for the file path conventions.
 
 **Gaps**
 
-- The request has no answer when the server drops it (trade, ship, stall, bag lock). The client shows nothing.
+- The request has no answer when the server drops it (trade, ship, stall, bag lock). The client shows nothing. With
+  a stall open, or another state that turns off NPC talk (`StateRestriction.NpcDialog`), the client sends no request
+  (`StateRestrictions.CanTalkToNpcs`).
 
 ---
 

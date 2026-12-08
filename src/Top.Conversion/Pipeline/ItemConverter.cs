@@ -56,8 +56,10 @@ namespace Top.Conversion.Pipeline
         public static readonly IReadOnlyList<string> HeadMarkModels =
             ["sighyellow.lgo", "sighgreen.lgo", "sighgray.lgo", "gm.lgo", "hd.lgo"];
 
+        public static readonly IReadOnlyList<string> StallModels = ["baitan1.lgo", "baitan2.lgo", "baitan3.lgo"];
+
         public static readonly IReadOnlyList<string> SystemModels =
-            ["target.lgo", "targeta.lgo", "rot.lgo", .. HeadMarkModels];
+            ["target.lgo", "targeta.lgo", "rot.lgo", .. HeadMarkModels, .. StallModels];
 
         private readonly ConversionSettings _settings;
         private readonly ClientTables _tables;

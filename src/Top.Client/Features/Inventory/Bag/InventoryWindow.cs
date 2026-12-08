@@ -201,6 +201,9 @@ public partial class InventoryWindow : WindowFrame
     [Signal]
     public delegate void TradeItemDroppedEventHandler(int tradeSlot);
 
+    [Signal]
+    public delegate void StallItemDroppedEventHandler(int stallSlot, int bagSlot);
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button GearTab { get; set; } = null!;
@@ -1098,7 +1101,7 @@ public partial class InventoryWindow : WindowFrame
             DragSource.Bag => _inventory.CanMoveBagItem(payload.Slot, slot),
             DragSource.NpcShop => FindItem(payload.ItemId) is { } shopItem
                                   && _inventory.CanAddToBagSlot(slot, shopItem, _itemTable),
-            DragSource.Trade => slot < _bagCapacity,
+            DragSource.Trade or DragSource.Stall => slot < _bagCapacity,
             _ => false,
         };
     }
@@ -1125,6 +1128,10 @@ public partial class InventoryWindow : WindowFrame
                 break;
             case DragSource.Trade:
                 EmitSignal(SignalName.TradeItemDropped, payload.Slot);
+
+                break;
+            case DragSource.Stall:
+                EmitSignal(SignalName.StallItemDropped, payload.Slot, slot);
 
                 break;
         }

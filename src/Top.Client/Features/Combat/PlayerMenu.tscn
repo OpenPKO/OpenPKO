@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/Combat/PlayerMenu.cs" id="1_menu"]
 
-[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton", "PrivateMessageButton", "TradeButton", "BlockButton", "UnblockButton")]
+[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton", "PrivateMessageButton", "TradeButton", "ViewStallButton", "BlockButton", "UnblockButton")]
 visible = false
 top_level = true
 custom_minimum_size = Vector2(150, 0)
@@ -16,6 +16,7 @@ LeavePartyButton = NodePath("Rows/LeaveParty")
 KickButton = NodePath("Rows/Kick")
 PrivateMessageButton = NodePath("Rows/PrivateMessage")
 TradeButton = NodePath("Rows/Trade")
+ViewStallButton = NodePath("Rows/ViewStall")
 BlockButton = NodePath("Rows/Block")
 UnblockButton = NodePath("Rows/Unblock")
 
@@ -70,6 +71,14 @@ focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Trade"
 metadata/text_key = "player-menu.trade"
+alignment = 0
+
+[node name="ViewStall" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "View Stall"
+metadata/text_key = "player-menu.view-stall"
 alignment = 0
 
 [node name="Kick" type="Button" parent="Rows"]

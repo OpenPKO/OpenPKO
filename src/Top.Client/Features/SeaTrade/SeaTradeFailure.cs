@@ -1,6 +1,6 @@
 namespace Top.Client.Features.SeaTrade;
 
-public enum SeaTradeRefusal
+public enum SeaTradeFailure
 {
     SoldOut,
     PermitLevelTooLow,

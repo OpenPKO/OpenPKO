@@ -32,6 +32,7 @@ using Top.Client.Features.Trade;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -105,6 +106,8 @@ public static class StyleCatalog
         NpcShopTradeBoxStyle.Build,
         RepairConfirmPopupStyle.Build,
         SeaTradeWindowStyle.Build,
+        StallWindowStyle.Build,
+        StallSignStyle.Build,
         BlacksmithSlotStyle.Build,
         BlacksmithWindowStyle.Build,
         TradeWindowStyle.Build,

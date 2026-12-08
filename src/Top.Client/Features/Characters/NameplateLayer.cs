@@ -35,6 +35,8 @@ public partial class NameplateLayer : CanvasLayer
 
     private Character? _hovered;
 
+    private Nameplate? _hoveredStallSign;
+
     private Character? _attacked;
 
     private Character[] _marked = [];
@@ -75,6 +77,11 @@ public partial class NameplateLayer : CanvasLayer
 
         ReadNameActions();
         MoveNameplates();
+    }
+
+    public uint? FindStallSign(Vector2 point)
+    {
+        return FindStallSignNameplate(point)?.CharacterId;
     }
 
     public Nameplate Add(Node3D target, float height, CharacterState character, CharacterState player)
@@ -185,6 +192,41 @@ public partial class NameplateLayer : CanvasLayer
         {
             nameplate.ChangeNameKeys(isShowAllNamesHeld, isShowTeamNamesHeld);
         }
+    }
+
+    private Nameplate? FindStallSignNameplate(Vector2 point)
+    {
+        Nameplate? found = null;
+
+        foreach (var nameplate in _nameplates)
+        {
+            if (nameplate.HasStallSignAt(point) && (found == null || nameplate.ZIndex > found.ZIndex))
+            {
+                found = nameplate;
+            }
+        }
+
+        return found;
+    }
+
+    public void ChangeHoveredStallSign(uint? sellerId)
+    {
+        var hovered = sellerId is { } id
+            ? _nameplates.FirstOrDefault(nameplate => nameplate.CharacterId == id && nameplate.HasStallSign)
+            : null;
+
+        if (hovered == _hoveredStallSign)
+        {
+            return;
+        }
+
+        if (_hoveredStallSign != null && IsInstanceValid(_hoveredStallSign))
+        {
+            _hoveredStallSign.ChangeStallSignHovered(false);
+        }
+
+        _hoveredStallSign = hovered;
+        hovered?.ChangeStallSignHovered(true);
     }
 
     private void UnsubscribeLanguageChanged()

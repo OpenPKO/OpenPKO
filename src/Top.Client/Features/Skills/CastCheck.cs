@@ -16,13 +16,13 @@ public class CastCheck(
     IReadOnlySet<int> itemSkillIds,
     StateRestrictions restrictions,
     Func<CharacterState> findPlayerCharacter,
-    Func<SkillEntry, CastRefusal?>? checkCooldown = null)
+    Func<SkillEntry, CastFailure?>? checkCooldown = null)
 {
     private const int FirstConchSlot = (int)EquipmentSlot.Necklace;
 
     private const int LastConchSlot = (int)EquipmentSlot.Ring2;
 
-    private static readonly Dictionary<SkillTargetType, string> LifeTargetRefusalKeys = new()
+    private static readonly Dictionary<SkillTargetType, string> LifeTargetFailureKeys = new()
     {
         [SkillTargetType.Tree] = "skill-check.tree-only",
         [SkillTargetType.Mine] = "skill-check.mine-only",
@@ -33,45 +33,45 @@ public class CastCheck(
 
     public bool IsBankOpen { get; set; }
 
-    public CastRefusal? CheckArmPress(SkillEntry skill)
+    public CastFailure? CheckArmPress(SkillEntry skill)
     {
         return CheckSkill(skill,
-            restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.cannot-use")));
+            restrictions.CanUseSkills ? null : new CastFailure(new LocalizedText("skill-check.cannot-use")));
     }
 
-    public CastRefusal? CheckFireClick(SkillEntry skill)
+    public CastFailure? CheckFireClick(SkillEntry skill)
     {
         return CheckSkill(skill, CheckFireRestriction(skill));
     }
 
-    public CastRefusal? CheckAttackRestriction()
+    public CastFailure? CheckAttackRestriction()
     {
-        return restrictions.CanAttack ? null : new CastRefusal(new LocalizedText("skill-check.attack-stopped"));
+        return restrictions.CanAttack ? null : new CastFailure(new LocalizedText("skill-check.attack-stopped"));
     }
 
-    public CastRefusal? CheckFireRestriction(SkillEntry skill)
+    public CastFailure? CheckFireRestriction(SkillEntry skill)
     {
         if (skill.Id == skillBag.DefaultSkillId)
         {
             return CheckAttackRestriction();
         }
 
-        return restrictions.CanUseSkills ? null : new CastRefusal(new LocalizedText("skill-check.skill-stopped"));
+        return restrictions.CanUseSkills ? null : new CastFailure(new LocalizedText("skill-check.skill-stopped"));
     }
 
-    public CastRefusal? CheckCooldown(SkillEntry skill)
+    public CastFailure? CheckCooldown(SkillEntry skill)
     {
         return checkCooldown?.Invoke(skill);
     }
 
-    public static CastRefusal? CheckForm(SkillEntry skill, bool isOnShip)
+    public static CastFailure? CheckForm(SkillEntry skill, bool isOnShip)
     {
         if (skill.IsShipSkill == isOnShip)
         {
             return null;
         }
 
-        return new CastRefusal(new LocalizedText(isOnShip ? "skill-check.not-at-sea" : "skill-check.not-on-land"));
+        return new CastFailure(new LocalizedText(isOnShip ? "skill-check.not-at-sea" : "skill-check.not-on-land"));
     }
 
     public float? FindCooldown(SkillEntry skill)
@@ -84,7 +84,7 @@ public class CastCheck(
         return skill.Cast.Cooldown is { Script: null, Number: > 0f and var cooldown } ? cooldown : null;
     }
 
-    public static CastRefusal? CheckTarget(SkillEntry skill, CharacterState caster, CharacterState target)
+    public static CastFailure? CheckTarget(SkillEntry skill, CharacterState caster, CharacterState target)
     {
         var isCaster = target.WorldId == caster.WorldId;
 
@@ -92,29 +92,29 @@ public class CastCheck(
         {
             return target is { ControlType: CharacterControlType.Player, IsDead: true }
                 ? null
-                : Refuse("skill-check.dead-player-only", skill);
+                : Fail("skill-check.dead-player-only", skill);
         }
 
         if (target.IsDead)
         {
-            return Refuse("skill-check.dead-target", skill);
+            return Fail("skill-check.dead-target", skill);
         }
 
-        if (skill.Target.Type is { } targetType && LifeTargetRefusalKeys.TryGetValue(targetType, out var lifeTargetKey))
+        if (skill.Target.Type is { } targetType && LifeTargetFailureKeys.TryGetValue(targetType, out var lifeTargetKey))
         {
-            return FindLifeTarget(target.ControlType) == targetType ? null : Refuse(lifeTargetKey, skill);
+            return FindLifeTarget(target.ControlType) == targetType ? null : Fail(lifeTargetKey, skill);
         }
 
         switch (skill.Target.Type)
         {
             case SkillTargetType.Self:
-                return isCaster ? null : Refuse("skill-check.self-only", skill);
+                return isCaster ? null : Fail("skill-check.self-only", skill);
             case SkillTargetType.Team:
-                return isCaster || IsPartyMember(caster, target) ? null : Refuse("skill-check.party-only", skill);
+                return isCaster || IsPartyMember(caster, target) ? null : Fail("skill-check.party-only", skill);
             default:
                 if (target.IsResource)
                 {
-                    return Refuse("skill-check.wrong-target", skill);
+                    return Fail("skill-check.wrong-target", skill);
                 }
 
                 break;
@@ -123,11 +123,11 @@ public class CastCheck(
         if (skill.IsHelpful)
         {
             return target.ControlType == CharacterControlType.Monster
-                ? Refuse("skill-check.helpful-on-monster", skill)
+                ? Fail("skill-check.helpful-on-monster", skill)
                 : null;
         }
 
-        return FindHarmfulRefusal(caster, target) is { } key ? Refuse(key, skill) : null;
+        return FindHarmfulFailure(caster, target) is { } key ? Fail(key, skill) : null;
     }
 
     public static SkillTargetType? FindLifeTarget(CharacterControlType controlType) => controlType switch
@@ -143,7 +143,7 @@ public class CastCheck(
     public static bool IsPlayerKillingEnemy(CharacterState attacker, CharacterState target)
     {
         return target is { ControlType: CharacterControlType.Player, IsDead: false }
-               && FindHarmfulRefusal(attacker, target) == null;
+               && FindHarmfulFailure(attacker, target) == null;
     }
 
     private static bool IsPartyMember(CharacterState caster, CharacterState target)
@@ -151,7 +151,7 @@ public class CastCheck(
         return caster.TeamLeaderId > 0 && caster.TeamLeaderId == target.TeamLeaderId;
     }
 
-    private static string? FindHarmfulRefusal(CharacterState caster, CharacterState target)
+    private static string? FindHarmfulFailure(CharacterState caster, CharacterState target)
     {
         if (target.WorldId == caster.WorldId)
         {
@@ -175,11 +175,11 @@ public class CastCheck(
             : null;
     }
 
-    private CastRefusal? CheckSkill(SkillEntry skill, CastRefusal? restriction)
+    private CastFailure? CheckSkill(SkillEntry skill, CastFailure? restriction)
     {
         if (IsBankOpen)
         {
-            return new CastRefusal(new LocalizedText("skill-check.cannot-use"));
+            return new CastFailure(new LocalizedText("skill-check.cannot-use"));
         }
 
         if (restriction != null)
@@ -189,24 +189,24 @@ public class CastCheck(
 
         if (skillBag.Find(skill.Id) is { } bagSkill)
         {
-            if (CheckBagSkill(skill, bagSkill) is { } refusal)
+            if (CheckBagSkill(skill, bagSkill) is { } failure)
             {
-                return refusal;
+                return failure;
             }
         }
         else if (!itemSkillIds.Contains(skill.Id))
         {
-            return Refuse("skill-check.inactive", skill);
+            return Fail("skill-check.inactive", skill);
         }
 
         return CheckCooldown(skill);
     }
 
-    private CastRefusal? CheckBagSkill(SkillEntry skill, BagSkill bagSkill)
+    private CastFailure? CheckBagSkill(SkillEntry skill, BagSkill bagSkill)
     {
         if (!bagSkill.IsActive)
         {
-            return Refuse("skill-check.inactive", skill);
+            return Fail("skill-check.inactive", skill);
         }
 
         var conchSlots = skill.RequiredEquipment.SelectMany(group => group)
@@ -217,14 +217,14 @@ public class CastCheck(
 
         if (conchSlots.Count > 0 && bagSkill.EnergyCost > conchSlots.Sum(slot => equipment[slot]?.Energy ?? 0))
         {
-            return Refuse("skill-check.no-energy", skill);
+            return Fail("skill-check.no-energy", skill);
         }
 
-        return bagSkill.SpCost > findPlayerCharacter().Sp ? Refuse("skill-check.no-sp", skill) : null;
+        return bagSkill.SpCost > findPlayerCharacter().Sp ? Fail("skill-check.no-sp", skill) : null;
     }
 
-    private static CastRefusal Refuse(string key, SkillEntry skill)
+    private static CastFailure Fail(string key, SkillEntry skill)
     {
-        return new CastRefusal(new LocalizedText(key, new Dictionary<string, object> { ["name"] = skill.Name }));
+        return new CastFailure(new LocalizedText(key, new Dictionary<string, object> { ["name"] = skill.Name }));
     }
 }

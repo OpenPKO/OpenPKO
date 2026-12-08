@@ -18,6 +18,9 @@ using Top.Client.Messages.Forge.Events;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
+using Top.Client.Messages.Stall.Commands;
+using Top.Client.Messages.Stall.Data;
+using Top.Client.Messages.Stall.Events;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
 using Top.Client.Messages.Friends.Data;
@@ -65,6 +68,7 @@ using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
 using Top.Legacy.Protocol.Messages.Repair;
+using Top.Legacy.Protocol.Messages.Stall;
 using Top.Legacy.Protocol.Messages.Talk;
 using Top.Legacy.Protocol.Messages.Trade;
 using Top.Legacy.Protocol.Packets;
@@ -1698,6 +1702,19 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(appeared.Character.Hp, Is.EqualTo(40));
             Assert.That(appeared.Character.MaxHp, Is.EqualTo(65));
             Assert.That(appeared.Character.Look!.EquipmentIds, Has.Count.EqualTo(LookInfo.LinkCount).And.All.Zero);
+        }
+
+        [Test]
+        public void An_appear_packet_reports_the_stall_name_of_the_character()
+        {
+            Subscribe<CharacterAppearedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterBeginSee,
+                Pack(packet => BuildCrabBeginSee(stallName: "Fresh fruit").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterAppearedEvent>().Character.StallName, Is.EqualTo("Fresh fruit"));
         }
 
         [Test]
@@ -4540,6 +4557,155 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
         }
 
+        [Test]
+        public void A_stall_setup_is_sent_as_the_name_and_the_grid_price_count_and_bag_slot_of_each_item()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new SetUpStallCommand("Potions",
+                [new SetUpStallItem(0, 5, 20, 120), new SetUpStallItem(4, 12, 1, 45000)]));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.StallAllData));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("0008" + "506F74696F6E7300" + "02"
+                                                                       + "00" + "00000078" + "14" + "05"
+                                                                       + "04" + "0000AFC8" + "01" + "0C")));
+        }
+
+        [Test]
+        public void A_stall_view_buy_and_close_are_sent_with_the_seller_the_grid_the_count_and_the_bag_slot()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new ViewStallCommand(CrabWorldId));
+            _connection.Send(new BuyStallItemCommand(CrabWorldId, 4, 3, 11));
+            _connection.Send(new CloseStallCommand());
+
+            Assert.That(Gate.Sent.Select(sent => sent.Opcode),
+                Is.EqualTo(new[] { Opcode.StallOpen, Opcode.StallBuy, Opcode.StallClose }));
+            Assert.That(Gate.Sent[0].Payload, Is.EqualTo(Convert.FromHexString("B00028CA")));
+            Assert.That(Gate.Sent[1].Payload, Is.EqualTo(Convert.FromHexString("B00028CA" + "04" + "03" + "0B")));
+            Assert.That(Gate.Sent[2].Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_stall_data_notice_reports_the_stall_with_each_item_its_slot_count_and_unit_price()
+        {
+            Subscribe<StallShownEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.StallAllDataNotice, Pack(packet => new StallAllDataNotice(CrabWorldId,
+                "Fresh fruit", [
+                    StallGoodsData.Goods(4, 45000, 1, new ItemGrid(1440, 0, 0, 1, [12000, 15000], [3, 5], 4, true, true,
+                        1767225600, null, 0x1234, 77, null)),
+                    StallGoodsData.BoatDeed(17, 3988, 1, 29490, new CharacterTradeBoat("Gull", 6, 3, 120, 900, 1000, 80,
+                        100, 10, 20, 5, 400, 900, 2, 10, 50000)),
+                ]).Write(packet)));
+
+            _connection.Drain();
+
+            var shown = TakeSingle<StallShownEvent>();
+            var noStats = new Dictionary<CharacterStat, float>();
+            Assert.That(shown.SellerId, Is.EqualTo(CrabWorldId));
+            Assert.That(shown.Name, Is.EqualTo("Fresh fruit"));
+            Assert.That(shown.Items.Select(item => item with { Item = item.Item with { InstanceStats = noStats } }),
+                Is.EqualTo(new[]
+                {
+                    new StallItem(4, 1, 45000,
+                        new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats)),
+                    new StallItem(17, 1, 29490,
+                        new BagItem(3988, 0, 1, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0, noStats)),
+                }));
+        }
+
+        [Test]
+        public void A_stall_delete_goods_notice_reports_the_sold_count_of_the_slot()
+        {
+            Subscribe<StallItemSoldEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.StallDeleteGoods,
+                Pack(packet => new StallDeleteGoodsNotice(CrabWorldId, 4, 2).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<StallItemSoldEvent>(), Is.EqualTo(new StallItemSoldEvent(CrabWorldId, 4, 2)));
+        }
+
+        [Test]
+        public void A_stall_start_notice_reports_the_opened_stall_of_the_seller()
+        {
+            Subscribe<StallOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.StallStart,
+                Pack(packet => new StallStartNotice(CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<StallOpenedEvent>(), Is.EqualTo(new StallOpenedEvent(CrabWorldId)));
+        }
+
+        [Test]
+        public void An_offline_mode_start_is_sent_with_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new StartOfflineModeCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.OfflineMode));
+            Assert.That(sent.Payload, Is.Empty);
+        }
+
+        [Test]
+        public void A_gate_disconnect_notice_for_offline_mode_reports_that_offline_mode_started()
+        {
+            Subscribe<OfflineModeStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GateDisconnect, new PacketReader(Convert.FromHexString("FFFFFFDF")));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<OfflineModeStartedEvent>(), Is.EqualTo(new OfflineModeStartedEvent()));
+        }
+
+        [Test]
+        public void A_gate_disconnect_notice_for_another_reason_reports_nothing()
+        {
+            Subscribe<OfflineModeStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GateDisconnect, new PacketReader(Convert.FromHexString("FFFFFFFE")));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+        }
+
+        [Test]
+        public void A_stall_close_notice_reports_the_closed_stall_of_the_seller()
+        {
+            Subscribe<StallClosedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.StallCloseNotice,
+                Pack(packet => new StallCloseNotice(CrabWorldId).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<StallClosedEvent>(), Is.EqualTo(new StallClosedEvent(CrabWorldId)));
+        }
+
+        [Test]
+        public void A_stall_name_notice_reports_the_new_stall_name_of_the_character()
+        {
+            Subscribe<StallNameChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.StallName,
+                Pack(packet => new StallNameNotice(CrabWorldId, "Fresh fruit").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<StallNameChangedEvent>(),
+                Is.EqualTo(new StallNameChangedEvent(CrabWorldId, "Fresh fruit")));
+        }
+
         [TestCase(CharacterTradeType.Character, TradeKind.Character)]
         [TestCase(CharacterTradeType.Boat, TradeKind.Ship)]
         public void A_trade_request_notice_reports_the_kind_and_the_requester(byte type, TradeKind kind)
@@ -6729,11 +6895,11 @@ namespace Top.Client.LegacyBridge.Tests
         private static CharacterBeginSee BuildCrabBeginSee(LookInfo look = null,
             CharacterAttribute[] attributes = null, EntityEvent entityEvent = null, byte npcType = 0, byte side = 0,
             Face seat = null, LeanInfo lean = null, uint serverTime = 0, SkillState[] skillStates = null,
-            byte npcState = 0, byte gmLevel = 0, byte pkControl = 0)
+            byte npcState = 0, byte gmLevel = 0, byte pkControl = 0, string stallName = "")
         {
             var noLinks = Enumerable.Repeat(ItemGrid.Empty, LookInfo.LinkCount).ToArray();
             var actor = new ActorCreate(107, CrabWorldId, CrabWorldId, string.Empty, gmLevel, 67108867, 5, "Crab",
-                string.Empty, 0, 0, string.Empty, string.Empty, 0, string.Empty, 1, new Point(219220, 276700), 40, 90,
+                string.Empty, 0, 0, string.Empty, string.Empty, 0, stallName, 1, new Point(219220, 276700), 40, 90,
                 0, false, side, entityEvent ?? new EntityEvent(0, 1, 0, string.Empty),
                 look ?? LookInfo.OfCharacter(0, 107, 0, noLinks), pkControl,
                 Enumerable.Repeat(new AppendLook(0, false), AppendLook.Slots).ToArray());

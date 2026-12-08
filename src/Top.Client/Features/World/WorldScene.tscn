@@ -90,7 +90,7 @@ script = ExtResource("16_area")
 
 [node name="SkillRangeIndicator" parent="WorldRoot" instance=ExtResource("17_skill_range_indicator")]
 
-[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign", "SkillRangeIndicator", "AreaMarker", "GroundItems")]
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("MoveTargetMarker", "ClickRing", "PlayerAttack", "AttackSign", "SkillRangeIndicator", "AreaMarker", "GroundItems", "Nameplates")]
 script = ExtResource("5_player")
 MoveTargetMarker = NodePath("../WorldRoot/MoveTargetMarker")
 ClickRing = NodePath("../WorldRoot/ClickRing")
@@ -99,6 +99,7 @@ AttackSign = NodePath("../WorldRoot/AttackSign")
 SkillRangeIndicator = NodePath("../WorldRoot/SkillRangeIndicator")
 AreaMarker = NodePath("../WorldRoot/AreaMarker")
 GroundItems = NodePath("../WorldRoot/GroundItems")
+Nameplates = NodePath("../Nameplates")
 
 [node name="GroundItemCollector" type="Node" parent="." node_paths=PackedStringArray("Spawner", "AutoPickTimer")]
 script = ExtResource("20_ground_item_collector")

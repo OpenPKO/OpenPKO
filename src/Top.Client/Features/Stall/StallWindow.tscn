@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Stall/StallWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Stall/StallSlot.tscn" id="3_slot"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="4_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://Features/Stall/StallBuyPopup.tscn" id="5_buy_popup"]
+[ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="6_message_popup"]
+
+[node name="StallWindow" node_paths=PackedStringArray("CloseButton", "SellerNameLabel", "SlotGrid", "Tooltip", "BuyPopup", "MessagePopup") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(336, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+SellerNameLabel = NodePath("Layout/Body/Layout/Seller/Name")
+SlotGrid = NodePath("Layout/Body/Layout/Slots")
+Tooltip = NodePath("ItemTooltipGroup")
+BuyPopup = NodePath("StallBuyPopup")
+MessagePopup = NodePath("MessagePopup")
+SlotScene = ExtResource("3_slot")
+
+[node name="Heading" parent="Layout/TitleBar/Row" index="0"]
+size_flags_horizontal = 3
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Layout" type="VBoxContainer" parent="Layout/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Seller" type="HBoxContainer" parent="Layout/Body/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Layout/Body/Layout/Seller"]
+layout_mode = 2
+theme_type_variation = &"StallWindowLabel"
+text = "Seller"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "stall.window.seller"
+
+[node name="Name" type="Label" parent="Layout/Body/Layout/Seller"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StallWindowSellerName"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Slots" type="GridContainer" parent="Layout/Body/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("4_item_tooltip_group")]
+layout_mode = 2
+
+[node name="StallBuyPopup" parent="." instance=ExtResource("5_buy_popup")]
+
+[node name="MessagePopup" parent="." instance=ExtResource("6_message_popup")]

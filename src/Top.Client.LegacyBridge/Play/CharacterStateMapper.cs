@@ -59,6 +59,7 @@ namespace Top.Client.LegacyBridge.Play
                 PlayerKilling = ToPlayerKilling(actor.PkControl),
                 Handle = actor.Handle,
                 GmLevel = actor.GmLevel,
+                StallName = actor.StallName,
                 AttackTime = values.AttackTime ?? TimeSpan.Zero,
                 SkillPoints = values.SkillPoints ?? 0,
                 LifeSkillPoints = values.LifeSkillPoints ?? 0,

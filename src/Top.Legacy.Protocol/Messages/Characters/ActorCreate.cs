@@ -86,7 +86,6 @@ namespace Top.Legacy.Protocol.Messages.Characters
 
         public int GuildPermission { get; }
 
-        // TODO: stall frames publish the stall name.
         public string StallName { get; }
 
         public short ExistState { get; }

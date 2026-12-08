@@ -51,7 +51,7 @@ public class CastCheckTests
 
     private SkillBag _skillBag = null!;
 
-    private CastRefusal? _cooldown;
+    private CastFailure? _cooldown;
 
     private SkillStateList _states = null!;
 
@@ -97,25 +97,25 @@ public class CastCheckTests
 
         _castCheck.IsBankOpen = true;
         Learn(isActive: false, spCost: CasterSp + 1, energyCost: ConchEnergy + 1);
-        _cooldown = new CastRefusal(new LocalizedText(CooldownKey));
+        _cooldown = new CastFailure(new LocalizedText(CooldownKey));
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.cannot-use", hasName: false);
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.cannot-use", hasName: false);
 
         _castCheck.IsBankOpen = false;
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.inactive");
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.inactive");
 
         Learn(isActive: true, spCost: CasterSp + 1, energyCost: ConchEnergy + 1);
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
 
         Learn(isActive: true, spCost: CasterSp + 1, energyCost: ConchEnergy);
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
 
         Learn(isActive: true, spCost: CasterSp, energyCost: ConchEnergy);
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), CooldownKey, hasName: false);
+        AssertFailure(_castCheck.CheckArmPress(skill), CooldownKey, hasName: false);
 
         _cooldown = null;
 
@@ -131,15 +131,15 @@ public class CastCheckTests
         ChangeStates(Stun);
         _castCheck.IsBankOpen = true;
 
-        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.cannot-use", hasName: false);
+        AssertFailure(_castCheck.CheckFireClick(skill), "skill-check.cannot-use", hasName: false);
 
         _castCheck.IsBankOpen = false;
 
-        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.skill-stopped", hasName: false);
+        AssertFailure(_castCheck.CheckFireClick(skill), "skill-check.skill-stopped", hasName: false);
 
         ChangeStates();
 
-        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.inactive");
+        AssertFailure(_castCheck.CheckFireClick(skill), "skill-check.inactive");
     }
 
     [Test]
@@ -148,16 +148,16 @@ public class CastCheckTests
         Learn(isActive: false, spCost: 0, energyCost: 0);
         ChangeStates(SkillForbidden);
 
-        AssertRefusal(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.cannot-use",
+        AssertFailure(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.cannot-use",
             hasName: false);
-        AssertRefusal(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.cannot-use",
+        AssertFailure(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.cannot-use",
             hasName: false);
-        AssertRefusal(_castCheck.CheckArmPress(DefaultSkill()), "skill-check.cannot-use",
+        AssertFailure(_castCheck.CheckArmPress(DefaultSkill()), "skill-check.cannot-use",
             hasName: false);
 
         ChangeStates();
 
-        AssertRefusal(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.inactive");
+        AssertFailure(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.inactive");
     }
 
     [Test]
@@ -176,7 +176,7 @@ public class CastCheckTests
         Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(SkillForbidden);
 
-        AssertRefusal(_castCheck.CheckFireClick(Skill(SkillTargetType.Enemy)), "skill-check.skill-stopped",
+        AssertFailure(_castCheck.CheckFireClick(Skill(SkillTargetType.Enemy)), "skill-check.skill-stopped",
             hasName: false);
         Assert.That(_castCheck.CheckFireClick(DefaultSkill()), Is.Null);
         Assert.That(_castCheck.CheckAttackRestriction(), Is.Null);
@@ -188,8 +188,8 @@ public class CastCheckTests
         Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(AttackForbidden);
 
-        AssertRefusal(_castCheck.CheckAttackRestriction(), "skill-check.attack-stopped", hasName: false);
-        AssertRefusal(_castCheck.CheckFireClick(DefaultSkill()), "skill-check.attack-stopped",
+        AssertFailure(_castCheck.CheckAttackRestriction(), "skill-check.attack-stopped", hasName: false);
+        AssertFailure(_castCheck.CheckFireClick(DefaultSkill()), "skill-check.attack-stopped",
             hasName: false);
         Assert.That(_castCheck.CheckFireClick(Skill(SkillTargetType.Enemy)), Is.Null);
     }
@@ -200,21 +200,21 @@ public class CastCheckTests
         Learn(isActive: true, spCost: 0, energyCost: 0);
         ChangeStates(AttackForbidden);
 
-        AssertRefusal(_castCheck.CheckFireRestriction(DefaultSkill()), "skill-check.attack-stopped",
+        AssertFailure(_castCheck.CheckFireRestriction(DefaultSkill()), "skill-check.attack-stopped",
             hasName: false);
         Assert.That(_castCheck.CheckFireRestriction(Skill(SkillTargetType.Enemy)), Is.Null);
 
         ChangeStates(SkillForbidden);
 
         Assert.That(_castCheck.CheckFireRestriction(DefaultSkill()), Is.Null);
-        AssertRefusal(_castCheck.CheckFireRestriction(Skill(SkillTargetType.Enemy)), "skill-check.skill-stopped",
+        AssertFailure(_castCheck.CheckFireRestriction(Skill(SkillTargetType.Enemy)), "skill-check.skill-stopped",
             hasName: false);
     }
 
     [Test]
     public void A_skill_that_is_not_in_the_skill_bag_cannot_be_cast()
     {
-        AssertRefusal(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.inactive");
+        AssertFailure(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), "skill-check.inactive");
     }
 
     [Test]
@@ -243,14 +243,14 @@ public class CastCheckTests
 
         Learn(isActive: true, spCost: 0, energyCost: ConchEnergy + 6);
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.no-energy");
     }
 
     [Test]
-    public void A_silent_cooldown_refusal_refuses_with_no_message()
+    public void A_silent_cooldown_failure_has_no_message()
     {
         Learn(isActive: true, spCost: 0, energyCost: 0);
-        _cooldown = new CastRefusal(null);
+        _cooldown = new CastFailure(null);
 
         Assert.That(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy))?.Text, Is.Null);
         Assert.That(_castCheck.CheckArmPress(Skill(SkillTargetType.Enemy)), Is.Not.Null);
@@ -266,9 +266,9 @@ public class CastCheckTests
 
         Assert.That(_castCheck.CheckArmPress(skill), Is.Null);
 
-        _cooldown = new CastRefusal(new LocalizedText(CooldownKey));
+        _cooldown = new CastFailure(new LocalizedText(CooldownKey));
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), CooldownKey, hasName: false);
+        AssertFailure(_castCheck.CheckArmPress(skill), CooldownKey, hasName: false);
     }
 
     [Test]
@@ -277,7 +277,7 @@ public class CastCheckTests
         _skillBag.Change(new SkillBagChangedEvent(CasterId, SkillBagSyncType.Add, 25,
             [new BagSkill(ItemSkillId, true, 1, CasterSp + 1, 0, 0, 0f, CastArea.None)]));
 
-        AssertRefusal(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.no-sp",
+        AssertFailure(_castCheck.CheckArmPress(ItemSkill(ItemSkillCooldown)), "skill-check.no-sp",
             hasName: false);
     }
 
@@ -294,8 +294,8 @@ public class CastCheckTests
 
         _player = Caster() with { Sp = CasterSp - 1 };
 
-        AssertRefusal(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
-        AssertRefusal(_castCheck.CheckFireClick(skill), "skill-check.no-sp");
+        AssertFailure(_castCheck.CheckArmPress(skill), "skill-check.no-sp");
+        AssertFailure(_castCheck.CheckFireClick(skill), "skill-check.no-sp");
     }
 
     [TestCase(false, false, null, TestName = "a land skill on land")]
@@ -343,7 +343,7 @@ public class CastCheckTests
     {
         var skill = Skill(targetType, isHelpful);
 
-        AssertRefusal(CastCheck.CheckTarget(skill, Caster(), Character(controlType, isDead)), key);
+        AssertFailure(CastCheck.CheckTarget(skill, Caster(), Character(controlType, isDead)), key);
     }
 
     [TestCase(CharacterControlType.MonsterTree, SkillTargetType.Tree)]
@@ -384,13 +384,13 @@ public class CastCheckTests
     public void A_life_skill_on_a_wrong_target_fails_with_its_message(SkillTargetType targetType,
         CharacterControlType controlType, string key)
     {
-        AssertRefusal(CastCheck.CheckTarget(Skill(targetType), Caster(), Character(controlType)), key);
+        AssertFailure(CastCheck.CheckTarget(Skill(targetType), Caster(), Character(controlType)), key);
     }
 
     [Test]
     public void A_life_skill_on_a_dead_resource_fails_with_the_dead_target_message()
     {
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.Tree), Caster(),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.Tree), Caster(),
             Character(CharacterControlType.MonsterTree, isDead: true)), "skill-check.dead-target");
     }
 
@@ -400,7 +400,7 @@ public class CastCheckTests
     [TestCase(CharacterControlType.MonsterDeadShip)]
     public void A_fight_skill_on_a_resource_fails_with_the_wrong_target_message(CharacterControlType controlType)
     {
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.Enemy), Caster(), Character(controlType)),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.Enemy), Caster(), Character(controlType)),
             "skill-check.wrong-target");
     }
 
@@ -409,7 +409,7 @@ public class CastCheckTests
     {
         var caster = Caster() with { TeamLeaderId = TeamLeaderId };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, caster), "skill-check.harmful-on-self");
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, caster), "skill-check.harmful-on-self");
     }
 
     [Test]
@@ -418,7 +418,7 @@ public class CastCheckTests
         var caster = Caster() with { TeamLeaderId = TeamLeaderId };
         var member = Character(CharacterControlType.Player) with { TeamLeaderId = TeamLeaderId };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
             "skill-check.harmful-on-party");
     }
 
@@ -441,7 +441,7 @@ public class CastCheckTests
         var caster = Caster() with { Side = SideId, PlayerKilling = PlayerKillingFlags.Map, GuildId = GuildId };
         var target = Character(CharacterControlType.Player) with { Side = SideId, GuildId = GuildId };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
             "skill-check.harmful-on-party");
     }
 
@@ -451,7 +451,7 @@ public class CastCheckTests
         var caster = Caster() with { TeamLeaderId = TeamLeaderId, Side = SideId };
         var member = Character(CharacterControlType.Player) with { TeamLeaderId = TeamLeaderId, Side = SideId + 1 };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, member),
             "skill-check.harmful-on-party");
     }
 
@@ -464,7 +464,7 @@ public class CastCheckTests
         var caster = Caster() with { PlayerKilling = flags, GuildId = GuildId };
         var target = Character(CharacterControlType.Player) with { GuildId = GuildId };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, target),
             "skill-check.harmful-on-guild");
     }
 
@@ -498,14 +498,14 @@ public class CastCheckTests
             ShipLook = isShip ? new ShipLook(1, 0, 0) : null,
         };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), target),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), target),
             "skill-check.harmful-on-player");
     }
 
     [Test]
     public void The_default_skill_on_a_player_fails_while_the_attacker_has_no_player_killing_flag()
     {
-        AssertRefusal(CastCheck.CheckTarget(DefaultSkill(), Caster(), Character(CharacterControlType.Player)),
+        AssertFailure(CastCheck.CheckTarget(DefaultSkill(), Caster(), Character(CharacterControlType.Player)),
             "skill-check.harmful-on-player", hasName: false);
     }
 
@@ -530,7 +530,7 @@ public class CastCheckTests
         var unflagged = Character(CharacterControlType.Player);
         var caster = Caster() with { PlayerKilling = PlayerKillingFlags.Map };
 
-        AssertRefusal(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), flagged),
+        AssertFailure(CastCheck.CheckTarget(Skill(SkillTargetType.All), Caster(), flagged),
             "skill-check.harmful-on-player");
         Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.All), caster, unflagged), Is.Null);
     }
@@ -542,13 +542,13 @@ public class CastCheckTests
         Assert.That(CastCheck.CheckTarget(Skill(SkillTargetType.Team, isHelpful: true), Caster(), Caster()), Is.Null);
     }
 
-    private static void AssertRefusal(CastRefusal? refusal, string key, bool hasName = true)
+    private static void AssertFailure(CastFailure? failure, string key, bool hasName = true)
     {
-        Assert.That(refusal?.Text?.Key, Is.EqualTo(key));
+        Assert.That(failure?.Text?.Key, Is.EqualTo(key));
 
         if (hasName)
         {
-            Assert.That(refusal!.Text!.Arguments?["name"], Is.EqualTo(SkillName));
+            Assert.That(failure!.Text!.Arguments?["name"], Is.EqualTo(SkillName));
         }
     }
 

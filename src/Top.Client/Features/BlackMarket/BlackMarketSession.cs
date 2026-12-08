@@ -73,21 +73,21 @@ public class BlackMarketSession
     }
 
     public ExchangeBlackMarketItemsCommand? Exchange(int index, CharacterInventory inventory,
-        out BlackMarketRefusal? refusal)
+        out BlackMarketFailure? failure)
     {
-        refusal = null;
+        failure = null;
 
         if (!IsOpen || ExchangeAt(index) is not { } exchange)
         {
             return null;
         }
 
-        refusal = !CanPay(index, inventory) ? BlackMarketRefusal.NotEnoughItems
-            : inventory.IsBagLocked ? BlackMarketRefusal.BagLocked
-            : !inventory.HasFreeBagSlot ? BlackMarketRefusal.BagFull
+        failure = !CanPay(index, inventory) ? BlackMarketFailure.NotEnoughItems
+            : inventory.IsBagLocked ? BlackMarketFailure.BagLocked
+            : !inventory.HasFreeBagSlot ? BlackMarketFailure.BagFull
             : null;
 
-        return refusal == null ? new ExchangeBlackMarketItemsCommand(NpcId, exchange, index) : null;
+        return failure == null ? new ExchangeBlackMarketItemsCommand(NpcId, exchange, index) : null;
     }
 
     public bool Receive(BlackMarketExchangedEvent exchanged)

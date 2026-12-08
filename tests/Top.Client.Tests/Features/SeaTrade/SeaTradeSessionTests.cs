@@ -142,14 +142,14 @@ public class SeaTradeSessionTests
         Assert.That(trade.PrepareBuy(2, null, cargo, Items, 1_000, null, out _)?.BagSlot, Is.EqualTo(1));
     }
 
-    [TestCase(0, 99, SeaTradeRefusal.NotEnoughGold)]
-    [TestCase(1, 100_000, SeaTradeRefusal.PermitLevelTooLow)]
-    public void A_buy_that_the_server_refuses_is_not_prepared(int index, long gold, SeaTradeRefusal expected)
+    [TestCase(0, 99, SeaTradeFailure.NotEnoughGold)]
+    [TestCase(1, 100_000, SeaTradeFailure.PermitLevelTooLow)]
+    public void A_buy_that_the_server_refuses_is_not_prepared(int index, long gold, SeaTradeFailure expected)
     {
-        var buy = OpenTrade().PrepareBuy(index, null, BuildCargo(), Items, gold, null, out var refusal);
+        var buy = OpenTrade().PrepareBuy(index, null, BuildCargo(), Items, gold, null, out var failure);
 
         Assert.That(buy, Is.Null);
-        Assert.That(refusal, Is.EqualTo(expected));
+        Assert.That(failure, Is.EqualTo(expected));
     }
 
     [Test]
@@ -158,8 +158,8 @@ public class SeaTradeSessionTests
         var cargo = BuildCargo(new BagSlot(0, BuildItem(RumId)), new BagSlot(1, BuildItem(RumId)),
             new BagSlot(2, BuildItem(RumId)), new BagSlot(3, BuildItem(RumId)));
 
-        Assert.That(OpenTrade().PrepareBuy(0, null, cargo, Items, 1_000, null, out var refusal), Is.Null);
-        Assert.That(refusal, Is.EqualTo(SeaTradeRefusal.CargoFull));
+        Assert.That(OpenTrade().PrepareBuy(0, null, cargo, Items, 1_000, null, out var failure), Is.Null);
+        Assert.That(failure, Is.EqualTo(SeaTradeFailure.CargoFull));
     }
 
     [Test]
@@ -168,8 +168,8 @@ public class SeaTradeSessionTests
         var trade = OpenTrade();
         trade.Change(new SeaTradeItemChangedEvent(NpcId, SeaTradeList.Sale, 0, SilkId, 0, 100));
 
-        Assert.That(trade.PrepareBuy(0, null, BuildCargo(), Items, 1_000, null, out var refusal), Is.Null);
-        Assert.That(refusal, Is.EqualTo(SeaTradeRefusal.SoldOut));
+        Assert.That(trade.PrepareBuy(0, null, BuildCargo(), Items, 1_000, null, out var failure), Is.Null);
+        Assert.That(failure, Is.EqualTo(SeaTradeFailure.SoldOut));
     }
 
     [Test]
@@ -207,9 +207,9 @@ public class SeaTradeSessionTests
     {
         var cargo = BuildCargo(new BagSlot(1, BuildItem(RumId, 12)));
 
-        var sale = OpenTrade().PrepareSale(1, cargo, Items, null, out var refusal);
+        var sale = OpenTrade().PrepareSale(1, cargo, Items, null, out var failure);
 
-        Assert.That(refusal, Is.Null);
+        Assert.That(failure, Is.Null);
         Assert.That(sale?.BagSlot, Is.EqualTo(1));
         Assert.That(sale?.MaximumCount, Is.EqualTo(12));
         Assert.That(sale?.SaleTax, Is.EqualTo(27));
@@ -223,8 +223,8 @@ public class SeaTradeSessionTests
         var cargo = BuildCargo(new BagSlot(0, BuildItem(CannonId)));
 
         Assert.That(trade.Buys(CannonId), Is.False);
-        Assert.That(trade.PrepareSale(0, cargo, Items, null, out var refusal), Is.Null);
-        Assert.That(refusal, Is.EqualTo(SeaTradeRefusal.NotBought));
+        Assert.That(trade.PrepareSale(0, cargo, Items, null, out var failure), Is.Null);
+        Assert.That(failure, Is.EqualTo(SeaTradeFailure.NotBought));
         Assert.That(trade.Sell(0, 1, cargo), Is.Null);
     }
 

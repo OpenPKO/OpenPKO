@@ -692,3 +692,36 @@ _Avoid_: validate, ready
 The step after both sides lock. When both players confirm, the server makes the trade. The legacy protocol calls it
 validate (`CHARTRADE_VALIDATE`).
 _Avoid_: accept (the word for a trade request), validate
+
+## Stall
+
+**Stall**:
+The items that a player sells to the players near, with a count and a unit price for each, while the player stands
+in one place. The life skill Set Stall (241) sets it up, and the skill state Set Stall (99) marks the seller. The
+legacy client calls it booth (`CBoothMgr`, `frmBooth`); the legacy protocol and the server call it stall.
+_Avoid_: booth, shop (for a player), vendor
+
+**Seller**:
+The player who has the stall open. The seller cannot walk, attack, use skills or items, or talk to an NPC.
+
+**Stall setup**:
+The seller side of the client (`StallSetup`) from the click of Set Stall to the close of the stall: 6 slots for each
+level of the skill, the stall setup items, and the open state after the stall start (858). The stall setup window
+shows it.
+
+**Stall setup item**:
+One bag item in a slot of the stall setup (`StallSetupItem`), with the count and the unit price. The bag item shows
+faded while it is in the stall setup.
+
+**Offline mode**:
+The state in which the seller and the stall stay in the world after the client disconnects. The seller asks for it
+with the Offline mode button of the open stall. The server ends it after the stall interval (48 hours on the test
+server), when the last item is sold, or at a new login to the account.
+
+**Stall view**:
+The buyer side of the client (`StallView`): the stall of one seller in 18 slots, from the stall data (854) to the close.
+The stall window shows it.
+
+**Stall sign**:
+The board with the stall name over the head of each seller. A click on it views the stall. The stall signs key hides
+the signs and the stall models of all sellers.

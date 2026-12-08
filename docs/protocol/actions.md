@@ -741,7 +741,9 @@ character.
   stand. The packet id comes from the same counter as MOVE.
 - `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
   - The `rest` input action (default key Insert) calls `ToggleRest`. It sends a sit, or a stand during Rest. It sends
-    nothing on a ship, while the main character moves, or while it cannot move (`PredictedMotion.CanMove`).
+    nothing on a ship, while the main character moves, while it cannot move (`PredictedMotion.CanMove`), or while it
+    has a stall open (Set Stall state 99, `WorldScene.ToggleRest`), as the original client does (`IsShop`,
+    `STPose.cpp:68-69`, `:115`).
   - A left click in the world during Rest (ground, NPC, scene event, posture object) does not stand the character
     up. `PlayerController` sends it to `TurnInRest`: the character turns to the click point, and the client sends the
     sit again with the new angle (`CMouseDown::MouseButtonDown`, `MouseDown.cpp:156-162`). A click within 500 ms of
@@ -760,9 +762,8 @@ character.
 
 **Gaps:**
 
-- The client does not know the fight state or a stall, so the Rest key is not ignored in a fight or with a stall
-  open. In a fight the server ignores the sit with no relay (`CharacterPrl.cpp:2521-2522`), but our client shows it.
-  The original client ignores the key with a stall open (`IsShop`, `STPose.cpp:68-69`, `:115`).
+- The client does not know the fight state, so the Rest key is not ignored in a fight. In a fight the server ignores
+  the sit with no relay (`CharacterPrl.cpp:2521-2522`), but our client shows it.
 - A remote stand fades to waiting. The original ends the `CInsertState` (`ServerEnd`).
 - In the follow-cursor mode during Rest, the next left press on an NPC, a scene event or a posture object does that
   click after the stand. The original always moves to the point (`ActMove`).

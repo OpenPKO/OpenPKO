@@ -76,6 +76,12 @@ public class TableReader(IContentSource contentSource)
             entries => new TipTable(entries), cancellationToken, isOptional: true);
     }
 
+    public Task<NameFilterTable> ReadNameFilter(CancellationToken cancellationToken = default)
+    {
+        return Resolve<NameFilterEntry, NameFilterTable>(NameFilterTable.Path,
+            entries => new NameFilterTable(entries), cancellationToken, isOptional: true);
+    }
+
     public Task<SceneEventTable> ReadSceneEvents(CancellationToken cancellationToken = default)
     {
         return Resolve<SceneEventEntry, SceneEventTable>(SceneEventTable.Path,

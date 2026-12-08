@@ -92,6 +92,8 @@ public partial class PlayerController : Node
 
     [Export] public GroundItemSpawner GroundItems { get; set; } = null!;
 
+    [Export] public NameplateLayer Nameplates { get; set; } = null!;
+
     public Character? HoveredCharacter { get; private set; }
 
     public GroundItem? HoveredGroundItem { get; private set; }
@@ -122,6 +124,8 @@ public partial class PlayerController : Node
     public event Action<Character>? MonsterInfoRequested;
 
     public event Action<Character, Vector2>? PlayerMenuRequested;
+
+    public event Action<uint>? StallSignClicked;
 
     public override void _Ready()
     {
@@ -161,6 +165,7 @@ public partial class PlayerController : Node
 
         _state = MoveInputState.Idle;
         _resumesHeldWalk = false;
+        Nameplates.ChangeHoveredStallSign(null);
         HoveredCharacter = null;
         HoveredGroundItem = null;
         HighlightedCharacter = null;
@@ -221,6 +226,16 @@ public partial class PlayerController : Node
 
         if (!_stateRestrictions.CanWalk)
         {
+            return;
+        }
+
+        if (Nameplates.FindStallSign(press.Position) is { } sellerId)
+        {
+            _state = MoveInputState.Idle;
+
+            PlayerAttack.Stop();
+            StallSignClicked?.Invoke(sellerId);
+
             return;
         }
 
@@ -438,6 +453,12 @@ public partial class PlayerController : Node
         AimedGroundPoint = null;
         AreaMarker.Clear();
 
+        var signSellerId = IsPointerOnWorld() && _stateRestrictions.CanWalk
+            ? Nameplates.FindStallSign(viewport.GetMousePosition())
+            : null;
+
+        Nameplates.ChangeHoveredStallSign(signSellerId);
+
         if (!IsPointerOnWorld())
         {
             return;
@@ -449,6 +470,13 @@ public partial class PlayerController : Node
         {
             HoveredCharacter = _characterPicker.Pick(ray);
             _worldCursorService.SetCursor(WorldCursor.Forbid);
+
+            return;
+        }
+
+        if (signSellerId != null)
+        {
+            _worldCursorService.SetCursor(WorldCursor.Active);
 
             return;
         }

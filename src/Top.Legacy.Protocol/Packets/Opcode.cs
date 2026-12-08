@@ -6,6 +6,7 @@ namespace Top.Legacy.Protocol.Packets
         private const ushort ToClient = 500;
         private const ushort FromGroup = 5000;
         private const ushort ToGroup = 6000;
+        private const ushort GateToClient = 7500;
         private const ushort RoleToGame = ToGame + 300;
         private const ushort RoleToClient = ToClient + 300;
         private const ushort CharacterToGame = ToGame + 430;
@@ -115,6 +116,18 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort CharacterTradeValidate = RoleToGame + 18;
         public const ushort CharacterTradeMoney = RoleToGame + 19;
         public const ushort CharacterTrade = RoleToClient + 11;
+
+        public const ushort StallAllData = RoleToGame + 30;
+        public const ushort StallOpen = RoleToGame + 31;
+        public const ushort StallBuy = RoleToGame + 32;
+        public const ushort StallClose = RoleToGame + 33;
+        public const ushort StallAllDataNotice = RoleToClient + 54;
+        public const ushort StallDeleteGoods = RoleToClient + 56;
+        public const ushort StallCloseNotice = RoleToClient + 57;
+        public const ushort StallStart = RoleToClient + 58;
+        public const ushort StallName = RoleToClient + 59;
+        public const ushort OfflineMode = RoleToGame + 58;
+        public const ushort GateDisconnect = GateToClient + 2;
 
         public const ushort ItemForgeAsk = ToGame + 25;
         public const ushort ItemForgeAnswer = ToGame + 26;

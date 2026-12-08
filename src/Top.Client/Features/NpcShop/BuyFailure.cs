@@ -1,6 +1,6 @@
 namespace Top.Client.Features.NpcShop;
 
-public enum BuyRefusal
+public enum BuyFailure
 {
     NotEnoughGold,
     BagFull,

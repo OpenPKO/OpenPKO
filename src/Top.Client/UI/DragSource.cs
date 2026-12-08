@@ -13,4 +13,5 @@ public enum DragSource
     BlackMarket,
     Blacksmith,
     Trade,
+    Stall,
 }

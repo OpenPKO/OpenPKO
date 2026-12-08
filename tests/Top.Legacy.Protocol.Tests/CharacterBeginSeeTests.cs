@@ -137,9 +137,23 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(packet.Remaining, Is.Zero);
         }
 
+        [Test]
+        public void A_captured_appear_of_a_seller_carries_the_stall_name_and_the_set_stall_state()
+        {
+            var packet = new PacketReader(Fixtures.ReadPacket("stall-seller-begin-see"));
+
+            var appeared = CharacterBeginSee.Read(packet);
+
+            Assert.That(appeared.Actor.StallName, Is.EqualTo("Fresh fruit"));
+            Assert.That(appeared.SkillStates.Single().Id, Is.EqualTo(99));
+            Assert.That(appeared.SkillStates.Single().Level, Is.EqualTo(3));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
         [TestCase("boat-switch-begin-see")]
         [TestCase("player-switch-begin-see")]
         [TestCase("berth-begin-see")]
+        [TestCase("stall-seller-begin-see")]
         public void A_captured_appear_writes_back_the_bytes_the_server_sent(string capture)
         {
             var bytes = Fixtures.ReadPacket(capture);

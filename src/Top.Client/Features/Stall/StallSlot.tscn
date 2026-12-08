@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Stall/StallSlot.cs" id="1_slot"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="2_item_cell"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="3_gold"]
+
+[node name="StallSlot" type="VBoxContainer" node_paths=PackedStringArray("Cell", "PriceRow", "PriceLabel")]
+custom_minimum_size = Vector2(0, 66)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 5
+script = ExtResource("1_slot")
+Cell = NodePath("Cell")
+PriceRow = NodePath("Price")
+PriceLabel = NodePath("Price/Amount")
+
+[node name="Cell" parent="." instance=ExtResource("2_item_cell")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Price" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Price"]
+custom_minimum_size = Vector2(10, 10)
+texture_filter = 4
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Price"]
+layout_mode = 2
+theme_type_variation = &"StallWindowPrice"

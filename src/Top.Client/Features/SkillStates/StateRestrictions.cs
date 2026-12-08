@@ -13,6 +13,8 @@ public class StateRestrictions(SkillStateList states)
 
     public bool CanUseItems => Allows(StateRestriction.UseItem);
 
+    public bool CanTalkToNpcs => Allows(StateRestriction.NpcDialog);
+
     private bool Allows(StateRestriction restriction)
     {
         return !states.States.Any(state => state.Entry.Restrictions.Contains(restriction));

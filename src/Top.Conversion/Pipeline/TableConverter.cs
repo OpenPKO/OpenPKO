@@ -80,6 +80,7 @@ namespace Top.Conversion.Pipeline
                 new MonsterListTableUnit(tables),
                 new QuestTableUnit(tables),
                 new TipTableUnit(tables),
+                new NameFilterTableUnit(tables),
                 new SceneEventTableUnit(tables),
                 new CharacterTableUnit(tables),
                 new JobTableUnit(),

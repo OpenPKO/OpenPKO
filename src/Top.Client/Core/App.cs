@@ -7,6 +7,7 @@ using Top.Client.Features.MainMenu.Servers;
 using Top.Client.LegacyBridge;
 using Top.Client.Messages;
 using Top.Client.Messages.Events;
+using Top.Client.Messages.Stall.Events;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Crowd;
 using Top.Client.Tools.Debug.Models;
@@ -116,6 +117,7 @@ public partial class App : Node
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 
+        _connection.Subscribe<OfflineModeStartedEvent>(_connectionWatch.ReportOfflineMode);
         _connection.Subscribe<DisconnectedEvent>(_connectionWatch.ReportLostConnection);
 
         if (IsDebugModeOn())

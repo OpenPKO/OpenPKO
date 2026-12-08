@@ -27,6 +27,7 @@ using Top.Client.Features.Trade;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Messages.Chat;
 using Top.Client.Messages.Guild.Data;
 using Top.Client.Messages.Ships.Data;
@@ -101,6 +102,10 @@ public partial class HudScreen : Screen
     private BlacksmithSession? _blacksmith;
 
     private TradeSession? _trade;
+
+    private StallSetup? _stallSetup;
+
+    private StallView? _stallView;
 
     private CharacterInventory? _inventory;
     private WorldCursorService _worldCursorService = null!;
@@ -178,6 +183,22 @@ public partial class HudScreen : Screen
     [Signal] public delegate void TradeLockRequestedEventHandler();
 
     [Signal] public delegate void TradeConfirmRequestedEventHandler();
+
+    [Signal] public delegate void StallSetUpRequestedEventHandler(string name);
+
+    [Signal] public delegate void StallOfflineModeRequestedEventHandler();
+
+    [Signal] public delegate void StallItemPutRequestedEventHandler(int slot, int bagSlot, int count, long price);
+
+    [Signal] public delegate void StallItemTakeRequestedEventHandler(int slot);
+
+    [Signal] public delegate void StallCloseRequestedEventHandler();
+
+    [Signal] public delegate void StallViewCloseRequestedEventHandler();
+
+    [Signal] public delegate void StallBuyRequestedEventHandler(int slot, int count, int bagSlot);
+
+    [Signal] public delegate void StallViewRequestedEventHandler(uint sellerId);
 
     [Signal] public delegate void NpcShopBuyRequestedEventHandler(int shopItemIndex, int bagSlot, int count);
 
@@ -397,6 +418,10 @@ public partial class HudScreen : Screen
 
     [Export] public TradeWindow TradeWindow { get; set; } = null!;
 
+    [Export] public StallSetupWindow StallSetupWindow { get; set; } = null!;
+
+    [Export] public StallWindow StallWindow { get; set; } = null!;
+
     [Export] public PlayerMenu PlayerMenu { get; set; } = null!;
 
     [Export] public FightInviteWindow FightInviteWindow { get; set; } = null!;
@@ -428,6 +453,10 @@ public partial class HudScreen : Screen
     public bool IsBlacksmithOpen => BlacksmithWindow.IsOpen;
 
     public bool IsTradeOpen => TradeWindow.IsOpen;
+
+    public bool IsStallSetupOpen => StallSetupWindow.IsOpen;
+
+    public bool IsStallViewOpen => StallWindow.IsOpen;
 
     public bool IsInventoryOpen => InventoryWindow.Visible;
 
@@ -487,6 +516,8 @@ public partial class HudScreen : Screen
         BlackMarketWindow.Setup(items, itemTooltipMapper, textures, localizer);
         BlacksmithWindow.Setup(items, gems, itemTooltipMapper, textures, localizer);
         TradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        StallSetupWindow.Setup(items, itemTooltipMapper, textures, localizer);
+        StallWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcDialogWindow.Setup(localizer, items, characters, itemTooltipMapper, textures);
         QuestWindow.Setup(localizer, items, characters, itemTooltipMapper, textures, quests);
         MapWindow.Setup(localizer, settings);
@@ -583,6 +614,15 @@ public partial class HudScreen : Screen
         TradeWindow.LockRequested += () => EmitSignal(SignalName.TradeLockRequested);
         TradeWindow.ConfirmRequested += () => EmitSignal(SignalName.TradeConfirmRequested);
         InventoryWindow.TradeItemDropped += tradeSlot => EmitSignal(SignalName.TradeItemTakeRequested, tradeSlot);
+        StallSetupWindow.CloseRequested += () => EmitSignal(SignalName.StallCloseRequested);
+        StallSetupWindow.SetUpRequested += name => EmitSignal(SignalName.StallSetUpRequested, name);
+        StallSetupWindow.OfflineModeRequested += () => EmitSignal(SignalName.StallOfflineModeRequested);
+        StallSetupWindow.ItemPutRequested += (slot, bagSlot, count, price) =>
+            EmitSignal(SignalName.StallItemPutRequested, slot, bagSlot, count, price);
+        StallWindow.CloseRequested += () => EmitSignal(SignalName.StallViewCloseRequested);
+        StallWindow.BuyRequested += (slot, count, bagSlot) =>
+            EmitSignal(SignalName.StallBuyRequested, slot, count, bagSlot);
+        InventoryWindow.StallItemDropped += DropStallItem;
         NpcDialogWindow.CloseRequested += () => EmitSignal(SignalName.NpcDialogCloseRequested);
         NpcDialogWindow.OptionSelected += index => EmitSignal(SignalName.NpcDialogOptionSelected, index);
         NpcDialogWindow.FocusMoveRequested += step => EmitSignal(SignalName.NpcDialogFocusMoveRequested, step);
@@ -634,6 +674,7 @@ public partial class HudScreen : Screen
             EmitSignal(SignalName.FightRequested, Variant.From(kind), targetId, targetHandle);
         PlayerMenu.PartyInviteRequested += targetName => EmitSignal(SignalName.PartyInviteRequested, targetName);
         PlayerMenu.TradeRequested += targetId => EmitSignal(SignalName.TradeRequested, targetId);
+        PlayerMenu.StallViewRequested += sellerId => EmitSignal(SignalName.StallViewRequested, sellerId);
         PlayerMenu.PartyLeaveRequested += () => EmitSignal(SignalName.PartyLeaveRequested);
         PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
         PlayerMenu.PrivateMessageRequested += ChatPanel.OpenPrivateMessageTab;
@@ -716,6 +757,8 @@ public partial class HudScreen : Screen
         BlackMarketWindow.SetPlayer(player);
         BlacksmithWindow.SetPlayer(player);
         TradeWindow.SetPlayer(player);
+        StallSetupWindow.SetPlayer(player);
+        StallWindow.SetPlayer(player);
         NpcShopTradeBox.SetGold(player.Gold);
         PlayerFrame.ShowCharacter(player, _jobTable);
         FairyFrame.ShowFairy(player.Look?.Fairy);
@@ -931,6 +974,9 @@ public partial class HudScreen : Screen
         RefreshBlackMarket();
         RefreshBlacksmith();
         RefreshTrade();
+        StallSetupWindow.SetInventory(inventory);
+        StallWindow.SetInventory(inventory);
+        RefreshStallSetup();
     }
 
     public void OpenBlacksmith(BlacksmithSession blacksmith)
@@ -1029,6 +1075,113 @@ public partial class HudScreen : Screen
         InventoryWindow.SetUsedBagSlots([]);
         InventoryWindow.Hide();
         TradeWindow.Hide();
+    }
+
+    public void OpenStallSetup(StallSetup setup, string sellerName)
+    {
+        EndRepair();
+        CloseStallView();
+
+        _stallSetup = setup;
+
+        CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
+        InventoryWindow.Show();
+        StallSetupWindow.Show();
+
+        if (_inventory != null)
+        {
+            StallSetupWindow.ShowSetup(setup, _inventory, sellerName);
+        }
+
+        RefreshStallSetup();
+        StallSetupWindow.ResetSize();
+        StallSetupWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - StallSetupWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshStallSetup()
+    {
+        if (_stallSetup is not { IsActive: true } setup || !StallSetupWindow.IsOpen)
+        {
+            return;
+        }
+
+        StallSetupWindow.Refresh();
+        InventoryWindow.SetUsedBagSlots(setup.UsedBagSlots);
+    }
+
+    public void WaitForStallOfflineMode()
+    {
+        if (StallSetupWindow.IsOpen)
+        {
+            StallSetupWindow.WaitForOfflineMode();
+        }
+    }
+
+    public void ShowStallOfflineModeClosing()
+    {
+        StallSetupWindow.ShowOfflineModeClosing();
+    }
+
+    public void ShowStallSetupFailure(string text)
+    {
+        if (StallSetupWindow.IsOpen)
+        {
+            StallSetupWindow.ShowFailure(text);
+        }
+    }
+
+    public void CloseStallSetup()
+    {
+        if (_stallSetup == null)
+        {
+            return;
+        }
+
+        _stallSetup = null;
+
+        InventoryWindow.SetUsedBagSlots([]);
+        StallSetupWindow.Hide();
+    }
+
+    public void OpenStallView(StallView view, string sellerName)
+    {
+        EndRepair();
+        CloseStallSetup();
+
+        _stallView = view;
+
+        CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
+        InventoryWindow.Show();
+        StallWindow.Show();
+
+        if (_inventory != null)
+        {
+            StallWindow.ShowStall(view, _inventory, sellerName);
+        }
+
+        StallWindow.ResetSize();
+        StallWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - StallWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshStallView()
+    {
+        if (_stallView is { IsOpen: true } && StallWindow.IsOpen)
+        {
+            StallWindow.Refresh();
+        }
+    }
+
+    public void CloseStallView()
+    {
+        _stallView = null;
+
+        StallWindow.Hide();
     }
 
     public void OpenNpcShop(NpcShopSession shop)
@@ -1269,9 +1422,9 @@ public partial class HudScreen : Screen
     }
 
     public void OpenPlayerMenu(CharacterState player, CharacterState target, bool canParty, bool canTrade,
-        Vector2 position)
+        bool isPlayerSelling, bool isTargetSelling, Vector2 position)
     {
-        PlayerMenu.Open(player, target, canParty, canTrade, position);
+        PlayerMenu.Open(player, target, canParty, canTrade, isPlayerSelling, isTargetSelling, position);
     }
 
     public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
@@ -1476,6 +1629,18 @@ public partial class HudScreen : Screen
         }
     }
 
+    private void DropStallItem(int stallSlot, int bagSlot)
+    {
+        if (StallSetupWindow.IsOpen)
+        {
+            EmitSignal(SignalName.StallItemTakeRequested, stallSlot);
+        }
+        else if (StallWindow.IsOpen)
+        {
+            StallWindow.OpenBuy(stallSlot, bagSlot);
+        }
+    }
+
     private void SelectNpcShopPage(int index)
     {
         if (_npcShop is not { IsOpen: true } shop)
@@ -1496,11 +1661,11 @@ public partial class HudScreen : Screen
             return null;
         }
 
-        var buy = shop.PrepareBuy(shopItemIndex, destination, _inventory, _itemTable, _player.Gold, out var refusal);
+        var buy = shop.PrepareBuy(shopItemIndex, destination, _inventory, _itemTable, _player.Gold, out var failure);
 
-        if (refusal is { } reason)
+        if (failure is { } reason)
         {
-            _systemFeed.Announce(new LocalizedText(reason == BuyRefusal.NotEnoughGold
+            _systemFeed.Announce(new LocalizedText(reason == BuyFailure.NotEnoughGold
                 ? "npc-shop.not-enough-gold"
                 : "error.item.bag-full"));
         }
@@ -1608,20 +1773,20 @@ public partial class HudScreen : Screen
         return _inventory != null ? CommercePermit.Find(_inventory, _itemTable) : null;
     }
 
-    private void AnnounceSeaTradeRefusal(SeaTradeRefusal refusal)
+    private void AnnounceSeaTradeFailure(SeaTradeFailure failure)
     {
-        _systemFeed.Announce(new LocalizedText(refusal switch
+        _systemFeed.Announce(new LocalizedText(failure switch
         {
-            SeaTradeRefusal.SoldOut => "sea-trade.sold-out",
-            SeaTradeRefusal.PermitLevelTooLow => "sea-trade.permit-level-too-low",
-            SeaTradeRefusal.NotEnoughGold => "npc-shop.not-enough-gold",
-            SeaTradeRefusal.CargoFull => "sea-trade.cargo-full",
-            SeaTradeRefusal.NotBought => "sea-trade.not-bought",
-            _ => throw new System.ArgumentOutOfRangeException(nameof(refusal), refusal, null),
+            SeaTradeFailure.SoldOut => "sea-trade.sold-out",
+            SeaTradeFailure.PermitLevelTooLow => "sea-trade.permit-level-too-low",
+            SeaTradeFailure.NotEnoughGold => "npc-shop.not-enough-gold",
+            SeaTradeFailure.CargoFull => "sea-trade.cargo-full",
+            SeaTradeFailure.NotBought => "sea-trade.not-bought",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(failure), failure, null),
         }));
     }
 
-    private PreparedBuy? PrepareSeaTradeBuy(int index, int? cargoSlot, bool showsRefusal)
+    private PreparedBuy? PrepareSeaTradeBuy(int index, int? cargoSlot, bool showsFailure)
     {
         if (_seaTrade is not { IsOpen: true } trade || _seaTradeCargo == null || _player == null)
         {
@@ -1629,11 +1794,11 @@ public partial class HudScreen : Screen
         }
 
         var buy = trade.PrepareBuy(index, cargoSlot, _seaTradeCargo, _itemTable, _player.Gold, FindCommercePermit(),
-            out var refusal);
+            out var failure);
 
-        if (showsRefusal && refusal is { } reason)
+        if (showsFailure && failure is { } reason)
         {
-            AnnounceSeaTradeRefusal(reason);
+            AnnounceSeaTradeFailure(reason);
         }
 
         return buy;
@@ -1665,14 +1830,14 @@ public partial class HudScreen : Screen
             return;
         }
 
-        if (trade.PrepareSale(cargoSlot, _seaTradeCargo, _itemTable, FindCommercePermit(), out var refusal) is
+        if (trade.PrepareSale(cargoSlot, _seaTradeCargo, _itemTable, FindCommercePermit(), out var failure) is
             { } sale)
         {
             NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, stack), anchor);
         }
-        else if (refusal is { } reason)
+        else if (failure is { } reason)
         {
-            AnnounceSeaTradeRefusal(reason);
+            AnnounceSeaTradeFailure(reason);
         }
     }
 
@@ -1718,20 +1883,20 @@ public partial class HudScreen : Screen
             return;
         }
 
-        if (market.Exchange(index, _inventory, out var refusal) != null)
+        if (market.Exchange(index, _inventory, out var failure) != null)
         {
             BlackMarketWindow.RequestExchange(index);
 
             return;
         }
 
-        if (refusal is { } reason)
+        if (failure is { } reason)
         {
             _systemFeed.Announce(new LocalizedText(reason switch
             {
-                BlackMarketRefusal.NotEnoughItems => "black-market.not-enough-items",
-                BlackMarketRefusal.BagFull => "error.item.bag-full",
-                BlackMarketRefusal.BagLocked => "error.item.bag-locked",
+                BlackMarketFailure.NotEnoughItems => "black-market.not-enough-items",
+                BlackMarketFailure.BagFull => "error.item.bag-full",
+                BlackMarketFailure.BagLocked => "error.item.bag-locked",
                 _ => throw new System.ArgumentOutOfRangeException(nameof(reason), reason, null),
             }));
         }

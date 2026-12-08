@@ -22,6 +22,7 @@ using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
+using Top.Client.Features.Stall;
 using Top.Client.Features.World;
 using Top.Client.Messages.Chat;
 using Top.Client.Messages.Chat.Commands;
@@ -54,6 +55,9 @@ using Top.Client.Messages.Quests.Data;
 using Top.Client.Messages.Quests.Events;
 using Top.Client.Messages.Repair.Commands;
 using Top.Client.Messages.Repair.Events;
+using Top.Client.Messages.Stall.Commands;
+using Top.Client.Messages.Stall.Data;
+using Top.Client.Messages.Stall.Events;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
@@ -368,6 +372,10 @@ public class WorldSceneTests
     private const int AboveSetStallJobMaximum = 4;
 
     private const string NotAvailableText = "This feature is not available yet";
+
+    private const int SetStallStateId = 99;
+
+    private const string StallSignsAction = "stall_signs";
 
     private const int PineTreeTypeId = 207;
 
@@ -5622,7 +5630,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task Set_stall_and_read_from_the_hotbar_or_the_skill_window_send_no_skill_and_show_the_fallback()
+    public async Task Read_from_the_hotbar_or_the_skill_window_sends_no_skill_and_shows_the_fallback()
     {
         var world = await EnterWorld(EnterWithHotbarSlots(
             [BagSkillAt(SetStallSkillId, 1), BagSkillAt(ReadSkillId, 1), BagSkillAt(BreakArmorSkillId, 1)],
@@ -5636,7 +5644,7 @@ public class WorldSceneTests
         await WaitForFrames(SceneChangeFrames);
 
         world.PlayerAttack.UseSkill(BreakArmorSkillId);
-        PressKey(world, Key.F1);
+        PressKey(world, Key.F2);
 
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
 
@@ -5644,11 +5652,9 @@ public class WorldSceneTests
         ToggleSkillWindow(world);
         world.Hud.SkillWindow.LifeTab.ButtonPressed = true;
         world.Hud.SkillWindow.LifeTab.EmitSignal(BaseButton.SignalName.Pressed);
-        DoubleClickRow(world, SetStallSkillId);
         DoubleClickRow(world, ReadSkillId);
 
-        AssertThat(SystemMessageTexts(world))
-            .ContainsExactly(NotAvailableText, NotAvailableText, NotAvailableText, NotAvailableText);
+        AssertThat(SystemMessageTexts(world)).ContainsExactly(NotAvailableText, NotAvailableText, NotAvailableText);
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
@@ -5687,6 +5693,388 @@ public class WorldSceneTests
         AssertThat(SystemMessageTexts(world)).ContainsExactly("Insufficient SP to cast [Set Stall]");
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(_connection.Sent.OfType<CastSkillOnGroundCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Set_stall_opens_the_setup_window_with_six_slots_for_each_level_at_the_left_of_the_bag()
+    {
+        var world = await EnterWorld(EnterWithStallSkill(2));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+        await WaitForFrames(1);
+
+        var window = world.Hud.StallSetupWindow;
+
+        AssertThat(window.Visible).IsTrue();
+        AssertThat(world.Hud.InventoryWindow.Visible).IsTrue();
+        AssertThat(StallSlots(window.SlotGrid).Count(slot => slot.Visible)).IsEqual(12);
+        AssertThat(window.Position.X + window.Size.X).IsLessEqual(world.Hud.InventoryWindow.Position.X);
+        AssertThat(window.SetUpButton.Disabled).IsTrue();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_stall_setup_sends_the_name_and_the_items_and_the_start_opens_the_stall_until_close_stall()
+    {
+        var world = await EnterWorld(EnterWithStallSkill(1, new BagSlot(5, BuildStack(AppleItemId, 20))));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+
+        var window = world.Hud.StallSetupWindow;
+
+        window.EmitSignal(StallSetupWindow.SignalName.ItemPutRequested, 0, 5, 5, 120L);
+        await WaitForFrames(1);
+
+        AssertThat(StallSlots(window.SlotGrid)[0].PriceLabel.Text).IsEqual("120");
+        AssertThat(StallSlots(window.SlotGrid)[0].Cell.Count.Text).IsEqual("5");
+
+        TypeStallName(window, "GM goods");
+        await ClickControl(world, window.SetUpButton);
+
+        AssertThat(window.MessagePopup.Visible).IsTrue();
+        AssertThat(window.MessagePopup.MessageLabel.Text).IsEqual("Illegal Stall name. Please input again");
+        AssertThat(_connection.Sent.OfType<SetUpStallCommand>()).IsEmpty();
+
+        window.MessagePopup.Hide();
+        TypeStallName(window, "Fresh fruit");
+        await ClickControl(world, window.SetUpButton);
+
+        var setup = _connection.Sent.OfType<SetUpStallCommand>().Single();
+
+        AssertThat(setup.Name).IsEqual("Fresh fruit");
+        AssertThat(setup.Items).ContainsExactly(new SetUpStallItem(0, 5, 5, 120));
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SetStallStateId, 1));
+        _connection.Publish(new StallOpenedEvent(StartPlayerId));
+        await WaitForFrames(1);
+
+        AssertThat(window.Note).IsEqual("Open");
+        AssertThat(window.SetUpButton.Visible).IsFalse();
+        AssertThat(window.CloseStallButton.Visible).IsTrue();
+        AssertThat(window.NameEdit.Editable).IsFalse();
+        AssertThat(world.Player!.StallStand.ModelPath).IsEqual("models/item/baitan1.glb");
+
+        _connection.Publish(new StallItemSoldEvent(StartPlayerId, 0, 2));
+        await WaitForFrames(1);
+
+        AssertThat(StallSlots(window.SlotGrid)[0].Cell.Count.Text).IsEqual("3");
+
+        await ClickControl(world, window.CloseStallButton);
+
+        AssertThat(_connection.Sent.OfType<CloseStallCommand>()).HasSize(1);
+        AssertThat(window.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_offline_mode_button_of_an_open_stall_asks_first_then_sends_and_shows_the_close_progress()
+    {
+        var world = await OpenStallForOfflineMode();
+        var window = world.Hud.StallSetupWindow;
+
+        await ClickControl(world, window.OfflineModeButton);
+
+        AssertThat(window.ConfirmPopup.Visible).IsTrue();
+        AssertThat(window.ConfirmPopup.MessageLabel.Text).Contains("The connection to the server closes");
+
+        window.ConfirmPopup.CancelButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitForFrames(1);
+
+        AssertThat(_connection.Sent.OfType<StartOfflineModeCommand>()).IsEmpty();
+        AssertThat(window.OfflinePopup.Visible).IsFalse();
+
+        await ClickControl(world, window.OfflineModeButton);
+        window.ConfirmPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitForFrames(1);
+
+        AssertThat(_connection.Sent.OfType<StartOfflineModeCommand>()).HasSize(1);
+        AssertThat(window.OfflinePopup.Visible).IsTrue();
+        AssertThat(window.OfflinePopup.MessageLabel.Text).IsEqual("The server is starting offline mode.");
+        AssertThat(window.OfflinePopup.ProgressLine.Indeterminate).IsTrue();
+        AssertThat(window.OfflinePopup.OkButton.Visible).IsFalse();
+
+        _connection.Publish(new OfflineModeStartedEvent());
+        await WaitForFrames(3);
+
+        AssertThat(window.OfflinePopup.MessageLabel.Text)
+            .IsEqual("Offline mode is on. The connection to the server closes in a few seconds.");
+        AssertThat(window.OfflinePopup.ProgressLine.Indeterminate).IsFalse();
+        AssertThat(window.OfflinePopup.ProgressLine.Value).IsGreater(0);
+        AssertThat(window.OfflinePopup.OkButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task An_offline_mode_with_no_answer_tells_that_the_stall_stays_open()
+    {
+        var world = await OpenStallForOfflineMode();
+        var window = world.Hud.StallSetupWindow;
+
+        window.OfflinePopup.AnswerSeconds = 0.05;
+        await ClickControl(world, window.OfflineModeButton);
+        window.ConfirmPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitUntil(() => window.OfflinePopup.OkButton.Visible);
+
+        AssertThat(window.OfflinePopup.MessageLabel.Text)
+            .IsEqual("The server did not start offline mode. Your stall stays open.");
+        AssertThat(window.OfflinePopup.ProgressLine.Visible).IsFalse();
+
+        window.OfflinePopup.OkButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await WaitUntil(() => !window.OfflinePopup.Visible);
+
+        AssertThat(window.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_set_stall_state_blocks_the_rest_key_npc_talk_and_the_change_of_character()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = NpcId, ControlType = CharacterControlType.Npc, Name = "Trader", OwnerId = 0,
+            Position = StartPosition + new System.Numerics.Vector2(-1.5f, 0f),
+        }, SeeType.New, null));
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SetStallStateId, 2));
+        await WaitForFrames(1);
+
+        PressRestKey(world);
+        world.PlayerController.EmitSignal(PlayerController.SignalName.NpcClicked, NpcId);
+        world.GameMenu.EmitSignal(GameMenu.SignalName.SwitchCharacterConfirmed);
+
+        AssertThat(_connection.Sent.OfType<RestCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<EndPlayCommand>()).IsEmpty();
+        AssertThat(world.Hud.ScreenText.Text).IsEqual("Please close your stall before switching characters.");
+    }
+
+    [TestCase]
+    public async Task A_seller_shows_the_stall_model_and_the_stall_sign_and_the_sign_key_hides_both()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var seller = await AddSeller(world, StartPosition + new System.Numerics.Vector2(2f, 0f), 3);
+
+        AssertThat(seller.StallStand.ModelPath).IsEqual("models/item/baitan3.glb");
+        AssertThat(seller.Nameplate.HasStallSign).IsTrue();
+        AssertThat(seller.Nameplate.StallSignLabel.Text).IsEqual("Fresh fruit");
+        AssertThat(seller.Nameplate.StallSignLabel.ThemeTypeVariation).IsEqual(StallSignStyle.HighestLevelName);
+
+        _connection.Publish(new StallNameChangedEvent(StrangerId, "Blades"));
+        PressStallSignsKey(world);
+
+        AssertThat(seller.Nameplate.StallSignLabel.Text).IsEqual("Blades");
+        AssertThat(seller.Nameplate.HasStallSign).IsFalse();
+        AssertThat(seller.StallStand.ModelPath).IsNull();
+        AssertThat(SystemMessageTexts(world)).ContainsExactly("Stall signs are hidden");
+
+        PressStallSignsKey(world);
+
+        AssertThat(seller.Nameplate.HasStallSign).IsTrue();
+        AssertThat(seller.StallStand.ModelPath).IsEqual("models/item/baitan3.glb");
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_stall_sign_views_the_stall_and_a_buy_sends_the_slot_the_count_and_the_bag_slot()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(2f, 0f), 1);
+
+        ClickMouse(world, StallSignPoint(seller), isPressed: true);
+        ClickMouse(world, StallSignPoint(seller), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).ContainsExactly(new ViewStallCommand(StrangerId));
+
+        _connection.Publish(new StallShownEvent(StrangerId, "Fresh fruit",
+            [
+                new StallItem(0, 5, 120, BuildStack(AppleItemId, 5)),
+                new StallItem(4, 1, 4500, BuildItem(ShortSwordItemId)),
+            ]));
+        await WaitForFrames(1);
+
+        var window = world.Hud.StallWindow;
+
+        AssertThat(window.Visible).IsTrue();
+        AssertThat(window.Title).IsEqual("Fresh fruit");
+        AssertThat(window.SellerNameLabel.Text).IsEqual(StrangerName);
+        AssertThat(StallSlots(window.SlotGrid)).HasSize(18);
+        AssertThat(StallSlots(window.SlotGrid)[4].PriceLabel.Text).IsEqual("4,500");
+
+        window.OpenBuy(4, 7);
+        window.BuyPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<BuyStallItemCommand>())
+            .ContainsExactly(new BuyStallItemCommand(StrangerId, 4, 1, 7));
+
+        _connection.Publish(new StallItemSoldEvent(StrangerId, 4, 1));
+        await WaitForFrames(1);
+
+        AssertThat(StallSlots(window.SlotGrid)[4].PriceRow.Visible).IsFalse();
+
+        window.OpenBuy(0, 7);
+        _connection.Publish(new StallItemSoldEvent(StrangerId, 0, 5));
+        await WaitForFrames(1);
+        window.BuyPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(window.MessagePopup.Visible).IsTrue();
+        AssertThat(window.MessagePopup.MessageLabel.Text).IsEqual("Item has already been bought by another player");
+        AssertThat(window.BuyPopup.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<BuyStallItemCommand>()).HasSize(1);
+
+        _connection.Publish(new StallClosedEvent(StrangerId));
+        await WaitForFrames(1);
+
+        AssertThat(window.Visible).IsFalse();
+        AssertThat(world.Hud.ScreenText.Text).IsEqual($"{StrangerName} closed the stall");
+    }
+
+    [TestCase]
+    public async Task The_pointer_on_a_stall_sign_hovers_no_character_and_a_click_there_views_the_stall()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(2f, 0f), 1);
+
+        AssertThat(seller.Nameplate.NameLabel.Visible).IsTrue();
+
+        var signPoint = StallSignPoint(seller);
+
+        await MoveMouse(world, PointAt(world, seller));
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HoveredCharacter).IsSame(seller);
+        AssertThat(StallSignPoint(seller)).IsEqual(signPoint);
+
+        await MoveMouse(world, signPoint);
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HoveredCharacter).IsNull();
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Active);
+        AssertThat(seller.Nameplate.StallSign.ThemeTypeVariation).OverrideFailureMessage(
+                $"DIAG mouse {world.GetViewport().GetMousePosition()} sign {signPoint} found "
+                + $"{world.Nameplates.FindStallSign(world.GetViewport().GetMousePosition())} has {seller.Nameplate.HasStallSign} "
+                + $"visible {seller.Nameplate.Visible} hovered {world.PlayerController.HoveredCharacter?.State.Name}")
+            .IsEqual(StallSignStyle.HoveredSign);
+        AssertThat(StallSignPoint(seller)).IsEqual(signPoint);
+
+        ClickMouse(world, signPoint, isPressed: true);
+        ClickMouse(world, signPoint, isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).ContainsExactly(new ViewStallCommand(StrangerId));
+    }
+
+    [TestCase]
+    public async Task View_stall_of_the_player_menu_walks_to_a_seller_further_than_3_meters_and_then_sends_the_view()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(8f, 0f), 2);
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, seller));
+        await WaitForFrames(1);
+
+        AssertThat(VisibleEntryTexts(menu)).Contains("View Stall");
+
+        await ClickControl(world, menu.ViewStallButton);
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).IsEmpty();
+        AssertThat(world.Player!.Motion.IsMoving).IsTrue();
+
+        await WaitUntil(() => _connection.Sent.OfType<ViewStallCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).ContainsExactly(new ViewStallCommand(StrangerId));
+        AssertThat(world.Player.Motion.MapPosition.DistanceTo(seller.Motion.MapPosition)).IsLessEqual(5f);
+    }
+
+    private static MapEnteredEvent EnterWithStallSkill(int level, params BagSlot[] slots)
+    {
+        var entered = Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(SetStallSkillId, level)]);
+
+        return new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character, new BagSync(24, slots),
+            entered.IsBagLocked, entered.Equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        };
+    }
+
+    private async Task<Character> AddSeller(WorldScene world, System.Numerics.Vector2 position, int level)
+    {
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = StrangerId, Name = StrangerName, OwnerId = StrangerId, OwnerName = StrangerName,
+            Handle = StrangerHandle, Position = position, StallName = "Fresh fruit",
+        }, SeeType.New, null)
+        {
+            SkillStates = [new CharacterSkillState(SetStallStateId, level)],
+        });
+
+        var seller = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => seller.IsBodyShown && world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return seller;
+    }
+
+    private async Task<WorldScene> OpenStallForOfflineMode()
+    {
+        var world = await EnterWorld(EnterWithStallSkill(1, new BagSlot(5, BuildStack(AppleItemId, 20))));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+
+        var window = world.Hud.StallSetupWindow;
+
+        window.EmitSignal(StallSetupWindow.SignalName.ItemPutRequested, 0, 5, 5, 120L);
+        await WaitForFrames(1);
+        TypeStallName(window, "Fresh fruit");
+
+        AssertThat(window.OfflineModeButton.Visible).IsFalse();
+
+        await ClickControl(world, window.SetUpButton);
+
+        AssertThat(window.OfflineModeButton.Visible).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SetStallStateId, 1));
+        _connection.Publish(new StallOpenedEvent(StartPlayerId));
+        await WaitForFrames(1);
+
+        AssertThat(window.OfflineModeButton.Visible).IsTrue();
+        AssertThat(window.OfflineModeButton.GetParent()).IsSame(window.CloseStallButton.GetParent());
+
+        return world;
+    }
+
+    private static List<StallSlot> StallSlots(GridContainer grid)
+    {
+        return [.. grid.GetChildren().OfType<StallSlot>()];
+    }
+
+    private static void TypeStallName(StallSetupWindow window, string name)
+    {
+        window.NameEdit.Text = name;
+        window.NameEdit.EmitSignal(LineEdit.SignalName.TextChanged, name);
+    }
+
+    private static Vector2 StallSignPoint(Character seller)
+    {
+        var nameplate = seller.Nameplate;
+        var rect = nameplate.StallSign.GetGlobalRect();
+
+        return nameplate.Position + ((rect.GetCenter() - nameplate.Position) * nameplate.DrawScale);
+    }
+
+    private static void PressStallSignsKey(WorldScene world)
+    {
+        world.GetViewport().PushInput(new InputEventAction { Action = StallSignsAction, Pressed = true });
+    }
+
+    private static BagItem BuildStack(int itemId, int count)
+    {
+        return BuildItem(itemId) with { Count = count };
     }
 
     [TestCase]

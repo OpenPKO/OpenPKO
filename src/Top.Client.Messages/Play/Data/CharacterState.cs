@@ -99,6 +99,8 @@ namespace Top.Client.Messages.Play.Data
 
         public string OwnerName { get; init; }
 
+        public string StallName { get; init; } = string.Empty;
+
         public int NpcType { get; init; }
 
         public NpcQuestMark QuestMark { get; init; }
