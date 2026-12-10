@@ -14,11 +14,11 @@ namespace Top.Client.Features.Maps.Views;
 
 public partial class MapWindow : WindowFrame
 {
-    private const float LargestScale = 2f;
+    private const float LargestScale = 4f;
 
-    private const float OpenScale = 1f;
+    private const float OpenScale = 1.5f;
 
-    private const float DetailScale = 1f;
+    private const float DetailScale = 0.5f;
 
     private const float DragDistance = 4f;
 

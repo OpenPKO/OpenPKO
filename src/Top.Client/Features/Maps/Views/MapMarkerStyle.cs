@@ -9,6 +9,8 @@ public static class MapMarkerStyle
 
     public static readonly StringName PlayerName = "player";
 
+    public static readonly StringName CameraConeName = "camera_cone";
+
     public static readonly StringName OutlineName = "outline";
 
     public static readonly StringName PartyName = "party";
@@ -41,6 +43,7 @@ public static class MapMarkerStyle
     {
         theme.SetTypeVariation(Layer, ControlType);
         theme.SetColor(PlayerName, Layer, context.Get(ThemeRegistry.MapMarkerPlayer));
+        theme.SetColor(CameraConeName, Layer, context.Get(ThemeRegistry.MapMarkerCameraCone));
         theme.SetColor(OutlineName, Layer, context.Get(ThemeRegistry.MapMarkerOutline));
         theme.SetColor(PartyName, Layer, context.Get(ThemeRegistry.MapMarkerParty));
         theme.SetColor(OtherPlayerName, Layer, context.Get(ThemeRegistry.MapMarkerOtherPlayer));

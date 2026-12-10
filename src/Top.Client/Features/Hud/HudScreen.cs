@@ -1384,9 +1384,10 @@ public partial class HudScreen : Screen
         MapWindow.SetQuestPoints(questPoints);
     }
 
-    public void UpdateMapPlayer(MapPlayer player, IEnumerable<MapCharacter> characters, Vector2? walkTarget)
+    public void UpdateMapPlayer(MapPlayer player, IEnumerable<MapCharacter> characters, Vector2? walkTarget,
+        float cameraYaw)
     {
-        Minimap.UpdatePlayer(player, characters, walkTarget);
+        Minimap.UpdatePlayer(player, characters, walkTarget, cameraYaw);
         MapWindow.UpdatePlayer(player, characters, walkTarget);
         NpcListWindow.SetPlayerLevel(player.Level);
     }

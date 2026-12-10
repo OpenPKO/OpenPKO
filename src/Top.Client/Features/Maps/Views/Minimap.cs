@@ -104,7 +104,8 @@ public partial class Minimap : Control
         }
     }
 
-    public void UpdatePlayer(MapPlayer player, IEnumerable<MapCharacter> characters, Vector2? walkTarget)
+    public void UpdatePlayer(MapPlayer player, IEnumerable<MapCharacter> characters, Vector2? walkTarget,
+        float cameraYaw)
     {
         if (_view == null || _imageSource == null)
         {
@@ -114,7 +115,7 @@ public partial class Minimap : Control
         _view.Centre = player.Position;
         _imageSource.Keep(_view.FindImages(ImageMargin));
 
-        Markers.SetMarkers(_view.PlaceMarkers(player, characters, walkTarget));
+        Markers.SetMarkers(_view.PlaceMarkers(player, characters, walkTarget, cameraYaw));
         Images.QueueRedraw();
         Markers.Offset = _view.SubpixelOffset;
 

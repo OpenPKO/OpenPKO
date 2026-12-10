@@ -801,7 +801,7 @@ public partial class WorldScene : Node
 
             Hud.UpdateMapPlayer(new MapPlayer(mainCharacter.Motion.MapPosition, mainCharacter.Motion.Yaw,
                     _player.State.TeamLeaderId, _player.State.Side, _player.State.Level), FindMapCharacters(mainCharacter),
-                _navigator.Target ?? _predictedMotion.WalkTarget);
+                _navigator.Target ?? _predictedMotion.WalkTarget, FindCameraYaw());
 
             CloseNpcDialogByDistance();
             CloseNpcShopByDistance();
@@ -3172,6 +3172,13 @@ public partial class WorldScene : Node
         }
 
         StartNavigator(mapPoint);
+    }
+
+    private float FindCameraYaw()
+    {
+        var forward = -Camera.GlobalBasis.Z;
+
+        return MapSpace.ToMapYaw(Mathf.Atan2(forward.X, forward.Z));
     }
 
     private IReadOnlyList<MapCharacter> FindMapCharacters(Character mainCharacter)

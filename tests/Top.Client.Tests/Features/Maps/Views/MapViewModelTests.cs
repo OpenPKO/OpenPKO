@@ -295,6 +295,30 @@ public class MapViewModelTests
     }
 
     [Test]
+    public void The_camera_cone_comes_right_before_the_player_arrow_with_the_camera_yaw()
+    {
+        var view = CreateView(96f);
+        var target = PlayerPosition + new Vector2(-12f, 30f);
+
+        var markers = view.PlaceMarkers(Player, [], target, cameraYaw: 135f);
+
+        Assert.That(markers, Is.EqualTo(new[]
+        {
+            new MapMarker(MapMarkerKind.WalkTarget, view.ToViewPoint(target)),
+            new MapMarker(MapMarkerKind.CameraCone, new Vector2(ViewSize / 2f, ViewSize / 2f), Heading: 135f),
+            new MapMarker(MapMarkerKind.Player, new Vector2(ViewSize / 2f, ViewSize / 2f), Heading: 20f)
+        }));
+    }
+
+    [Test]
+    public void Without_a_camera_yaw_there_is_no_camera_cone()
+    {
+        var markers = CreateView(96f).PlaceMarkers(Player, [], null);
+
+        Assert.That(markers.Select(marker => marker.Kind), Has.No.Member(MapMarkerKind.CameraCone));
+    }
+
+    [Test]
     public void A_far_npc_from_the_table_shows_the_generic_icon_and_an_npc_that_the_client_has_shows_its_role()
     {
         var near = CreateCharacter(2, CharacterControlType.Npc) with { Name = "Blacksmith - Goldie", NpcType = 1 };

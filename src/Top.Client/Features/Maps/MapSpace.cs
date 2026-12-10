@@ -18,4 +18,9 @@ public static class MapSpace
     {
         return Mathf.DegToRad(180f - mapYawDegrees);
     }
+
+    public static float ToMapYaw(float worldYawRadians)
+    {
+        return Mathf.PosMod(180f - Mathf.RadToDeg(worldYawRadians), 360f);
+    }
 }

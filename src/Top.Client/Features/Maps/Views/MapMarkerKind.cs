@@ -14,4 +14,5 @@ public enum MapMarkerKind
     EnemySide,
     Quest,
     WalkTarget,
+    CameraCone,
 }

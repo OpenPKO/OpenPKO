@@ -160,7 +160,7 @@ public class MapViewModel(MapImages images, Vector2I mapSize)
     }
 
     public IReadOnlyList<MapMarker> PlaceMarkers(MapPlayer player, IEnumerable<MapCharacter> characters,
-        Vector2? walkTarget)
+        Vector2? walkTarget, float? cameraYaw = null)
     {
         _markers.Clear();
         _shownCharacters.Clear();
@@ -203,6 +203,11 @@ public class MapViewModel(MapImages images, Vector2I mapSize)
         if (walkTarget is { } target)
         {
             AddInView(new MapMarker(MapMarkerKind.WalkTarget, ToViewPoint(target)));
+        }
+
+        if (cameraYaw is { } yaw)
+        {
+            _markers.Add(new MapMarker(MapMarkerKind.CameraCone, ToViewPoint(player.Position), Heading: yaw));
         }
 
         _markers.Add(new MapMarker(MapMarkerKind.Player, ToViewPoint(player.Position), Heading: player.Yaw));

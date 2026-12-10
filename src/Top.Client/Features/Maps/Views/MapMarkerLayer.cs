@@ -7,54 +7,72 @@ public partial class MapMarkerLayer : Control
 {
     private const int RoleTileSize = 128;
 
-    private const int RolePadding = 16;
+    private const int RolePadding = 12;
 
     private const int PaddedRoleTileSize = RoleTileSize + (2 * RolePadding);
 
-    private const float RoleSize = 18f;
+    private const float RoleSize = 12f;
 
     private const float PaddedRoleSize = RoleSize * PaddedRoleTileSize / RoleTileSize;
 
-    private const float OutlineWidth = 1.5f;
+    private const float OutlineWidth = 1f;
 
-    private const float PartyMemberRadius = 3f;
+    private const float PartyMemberRadius = 2.5f;
 
-    private const float SideRadius = 3.5f;
+    private const float SideRadius = 3f;
 
-    private const float DotRadius = 3f;
+    private const float DotRadius = 2.5f;
 
     private const float PetRadius = 2.5f;
 
-    private const float GenericNpcRadius = 6f;
+    private const float GenericNpcRadius = 4.5f;
 
-    private const float GenericNpcRingWidth = 2f;
+    private const float GenericNpcRingWidth = 1f;
 
-    private const float GenericNpcDotRadius = 2f;
+    private const float GenericNpcDotRadius = 1.5f;
 
-    private const float WalkTargetRadius = 4.5f;
+    private const float WalkTargetRadius = 2.5f;
 
-    private const float WalkTargetWidth = 1.5f;
+    private const float WalkTargetWidth = 1f;
 
-    private const float WalkTargetDotRadius = 1.5f;
+    private const float WalkTargetDotRadius = 1f;
 
-    private const float QuestHalfSize = 5f;
+    private const float QuestHalfSize = 4f;
 
-    private const float QuestCentreHalfSize = 1.5f;
+    private const float QuestCentreHalfSize = 1f;
 
     private const int ArcPoints = 32;
 
+    private const float CameraConeLength = 56f;
+
+    private const float CameraConeSolidLength = 32f;
+
+    private const float CameraConeHalfAngle = 35f;
+
+    private const int CameraConeArcPoints = 16;
+
     private static readonly Vector2[] ArrowShape =
     [
-        new Vector2(0f, -8f), new Vector2(7f, 8f), new Vector2(0f, 4.16f), new Vector2(-7f, 8f)
+        new Vector2(0f, -6f), new Vector2(5f, 6f), new Vector2(0f, 3.12f), new Vector2(-5f, 6f)
     ];
 
     private readonly List<MapMarker> _markers = [];
 
     private readonly Vector2[] _arrow = new Vector2[ArrowShape.Length];
 
+    private readonly Vector2[] _arrowEdge = new Vector2[ArrowShape.Length + 1];
+
     private readonly Vector2[] _diamond = new Vector2[4];
 
     private readonly Vector2[] _diamondEdge = new Vector2[5];
+
+    private readonly Vector2[] _cameraCone = new Vector2[CameraConeArcPoints + 1];
+
+    private readonly Vector2[] _cameraConeOuterArc = new Vector2[CameraConeArcPoints];
+
+    private readonly Vector2[] _cameraConeFade = new Vector2[4];
+
+    private readonly Color[] _cameraConeFadeColors = new Color[4];
 
     private Vector2 _offset;
 
@@ -93,6 +111,9 @@ public partial class MapMarkerLayer : Control
             {
                 case MapMarkerKind.Player:
                     DrawArrow(marker);
+                    break;
+                case MapMarkerKind.CameraCone:
+                    DrawCameraCone(marker);
                     break;
                 case MapMarkerKind.Npc:
                     DrawRole(marker);
@@ -140,7 +161,48 @@ public partial class MapMarkerLayer : Control
             _arrow[index] = marker.Position + ArrowShape[index].Rotated(rotation);
         }
 
-        DrawColoredPolygon(_arrow, GetThemeColor(MapMarkerStyle.PlayerName));
+        _arrow.CopyTo(_arrowEdge, 0);
+        _arrowEdge[^1] = _arrow[0];
+
+        DrawPolyline(_arrowEdge, GetThemeColor(MapMarkerStyle.OutlineName), 2f * OutlineWidth, true);
+        var color = GetThemeColor(MapMarkerStyle.PlayerName);
+
+        DrawColoredPolygon(_arrow, color);
+        DrawPolyline(_arrowEdge, color, 1f, true);
+    }
+
+    private void DrawCameraCone(MapMarker marker)
+    {
+        var rotation = Mathf.DegToRad(marker.Heading);
+        var halfAngle = Mathf.DegToRad(CameraConeHalfAngle);
+        var color = GetThemeColor(MapMarkerStyle.CameraConeName);
+
+        _cameraCone[0] = marker.Position;
+
+        for (var index = 0; index < CameraConeArcPoints; index++)
+        {
+            var angle = rotation + Mathf.Lerp(-halfAngle, halfAngle, index / (CameraConeArcPoints - 1f));
+
+            _cameraCone[index + 1] = marker.Position + new Vector2(0f, -CameraConeSolidLength).Rotated(angle);
+            _cameraConeOuterArc[index] = marker.Position + new Vector2(0f, -CameraConeLength).Rotated(angle);
+        }
+
+        DrawColoredPolygon(_cameraCone, color);
+
+        _cameraConeFadeColors[0] = color;
+        _cameraConeFadeColors[1] = color;
+        _cameraConeFadeColors[2] = color with { A = 0f };
+        _cameraConeFadeColors[3] = color with { A = 0f };
+
+        for (var index = 1; index < CameraConeArcPoints; index++)
+        {
+            _cameraConeFade[0] = _cameraCone[index];
+            _cameraConeFade[1] = _cameraCone[index + 1];
+            _cameraConeFade[2] = _cameraConeOuterArc[index];
+            _cameraConeFade[3] = _cameraConeOuterArc[index - 1];
+
+            DrawPolygon(_cameraConeFade, _cameraConeFadeColors);
+        }
     }
 
     private void DrawRole(MapMarker marker)
@@ -150,7 +212,8 @@ public partial class MapMarkerLayer : Control
         var region = new Rect2((marker.Role - 1) * PaddedRoleTileSize, 0f, PaddedRoleTileSize, PaddedRoleTileSize);
 
         DrawTextureRectRegion(_paddedRoleTiles, new Rect2(
-            marker.Position - new Vector2(PaddedRoleSize / 2f, PaddedRoleSize / 2f), PaddedRoleSize, PaddedRoleSize),
+                marker.Position - new Vector2(PaddedRoleSize / 2f, PaddedRoleSize / 2f), PaddedRoleSize,
+                PaddedRoleSize),
             region);
     }
 

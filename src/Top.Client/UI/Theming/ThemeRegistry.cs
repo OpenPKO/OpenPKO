@@ -1085,9 +1085,13 @@ public static class ThemeRegistry
         "map-marker.player",
         "Arrow of the player on the minimap and the big map.");
 
+    public static readonly ColorKey MapMarkerCameraCone = new(
+        "map-marker.camera-cone",
+        "Fill of the camera cone at the player arrow on the minimap, which shows which way the screen faces. The fill is even near the arrow and fades out over the outer part.");
+
     public static readonly ColorKey MapMarkerOutline = new(
         "map-marker.outline",
-        "Dark ring around the dots, the walk target and its center dot on the minimap and the big map, and the outline of the area names on the big map.");
+        "Dark ring around the dots, the walk target and its center dot, and the edge of the player arrow on the minimap and the big map, and the outline of the area names on the big map.");
 
     public static readonly ColorKey MapMarkerParty = new(
         "map-marker.party",
@@ -1567,7 +1571,7 @@ public static class ThemeRegistry
         FairyStamina, FairyGrowth, FairyGrowthFull,
         ZoneSafe, ZoneBattle, ZoneCity, ZoneField,
         LoadingBackground, LoadingBarTrack, LoadingBarFill, LoadingBarFillFailed, LoadingTextStage,
-        LoadingTextZone, ZoneBannerBackground, MinimapHalo, MapWater, MapMarkerPlayer, MapMarkerOutline,
+        LoadingTextZone, ZoneBannerBackground, MinimapHalo, MapWater, MapMarkerPlayer, MapMarkerCameraCone, MapMarkerOutline,
         MapMarkerParty, MapMarkerOtherPlayer, MapMarkerMonster, MapMarkerPet, MapMarkerResource, MapMarkerSideSame,
         MapMarkerSideEnemy, MapMarkerWalkTarget, MapMarkerQuest, MapMarkerNpcBackground, MapMarkerNpcRing, MapMarkerNpcGeneric,
         AreaMarkerEdgeHarmful, AreaMarkerFillHarmful, AreaMarkerEdgeHelpful, AreaMarkerFillHelpful,
