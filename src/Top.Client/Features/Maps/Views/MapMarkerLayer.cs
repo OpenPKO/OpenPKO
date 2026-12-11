@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -51,10 +52,56 @@ public partial class MapMarkerLayer : Control
 
     private const int CameraConeArcPoints = 16;
 
+    private const float DotCellSize = 12f;
+
+    private const int DotCellPixels = 96;
+
+    private const float DotPixelsPerUnit = DotCellPixels / DotCellSize;
+
     private static readonly Vector2[] ArrowShape =
     [
         new Vector2(0f, -6f), new Vector2(5f, 6f), new Vector2(0f, 3.12f), new Vector2(-5f, 6f)
     ];
+
+    private static readonly DotStyle[] DotStyles =
+    [
+        new DotStyle(MapMarkerKind.Monster, [
+            new DotLayer(DotRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(DotRadius, MapMarkerStyle.MonsterName)
+        ]),
+        new DotStyle(MapMarkerKind.PartyMember, [
+            new DotLayer(PartyMemberRadius + (2f * OutlineWidth), MapMarkerStyle.OutlineName),
+            new DotLayer(PartyMemberRadius + OutlineWidth, MapMarkerStyle.WalkTargetName),
+            new DotLayer(PartyMemberRadius, MapMarkerStyle.PartyName)
+        ]),
+        new DotStyle(MapMarkerKind.Pet, [
+            new DotLayer(PetRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(PetRadius, MapMarkerStyle.PetName)
+        ]),
+        new DotStyle(MapMarkerKind.SameSide, [
+            new DotLayer(SideRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(SideRadius, MapMarkerStyle.SameSideName)
+        ]),
+        new DotStyle(MapMarkerKind.EnemySide, [
+            new DotLayer(SideRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(SideRadius, MapMarkerStyle.EnemySideName)
+        ]),
+        new DotStyle(MapMarkerKind.OtherPlayer, [
+            new DotLayer(DotRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(DotRadius, MapMarkerStyle.OtherPlayerName)
+        ]),
+        new DotStyle(MapMarkerKind.Resource, [
+            new DotLayer(DotRadius + OutlineWidth, MapMarkerStyle.OutlineName),
+            new DotLayer(DotRadius, MapMarkerStyle.ResourceName)
+        ]),
+        new DotStyle(MapMarkerKind.GenericNpc, [
+            new DotLayer(GenericNpcRadius, MapMarkerStyle.NpcRingName),
+            new DotLayer(GenericNpcRadius - GenericNpcRingWidth, MapMarkerStyle.NpcBackgroundName),
+            new DotLayer(GenericNpcDotRadius, MapMarkerStyle.NpcGenericName)
+        ])
+    ];
+
+    private static readonly int[] DotCells = ListDotCells();
 
     private readonly List<MapMarker> _markers = [];
 
@@ -77,6 +124,18 @@ public partial class MapMarkerLayer : Control
     private Vector2 _offset;
 
     private ImageTexture? _paddedRoleTiles;
+
+    private ImageTexture? _dots;
+
+    private Color _outlineColor;
+
+    private Color _playerColor;
+
+    private Color _cameraConeColor;
+
+    private Color _walkTargetColor;
+
+    private Color _questColor;
 
     [Export] public Texture2D RoleTiles { get; set; } = null!;
 
@@ -101,8 +160,28 @@ public partial class MapMarkerLayer : Control
         QueueRedraw();
     }
 
+    public override void _Ready()
+    {
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationThemeChanged)
+        {
+            _dots = null;
+            QueueRedraw();
+        }
+    }
+
     public override void _Draw()
     {
+        if (_dots == null)
+        {
+            ReadThemeColors();
+            _dots = MakeDots();
+        }
+
         DrawSetTransform(_offset);
 
         foreach (var marker in _markers)
@@ -118,35 +197,14 @@ public partial class MapMarkerLayer : Control
                 case MapMarkerKind.Npc:
                     DrawRole(marker);
                     break;
-                case MapMarkerKind.GenericNpc:
-                    DrawGenericNpc(marker.Position);
-                    break;
                 case MapMarkerKind.WalkTarget:
                     DrawWalkTarget(marker.Position);
                     break;
                 case MapMarkerKind.Quest:
                     DrawQuest(marker.Position);
                     break;
-                case MapMarkerKind.PartyMember:
-                    DrawDot(marker.Position, PartyMemberRadius, MapMarkerStyle.PartyName, isRinged: true);
-                    break;
-                case MapMarkerKind.Pet:
-                    DrawDot(marker.Position, PetRadius, MapMarkerStyle.PetName);
-                    break;
-                case MapMarkerKind.SameSide:
-                    DrawDot(marker.Position, SideRadius, MapMarkerStyle.SameSideName);
-                    break;
-                case MapMarkerKind.EnemySide:
-                    DrawDot(marker.Position, SideRadius, MapMarkerStyle.EnemySideName);
-                    break;
-                case MapMarkerKind.OtherPlayer:
-                    DrawDot(marker.Position, DotRadius, MapMarkerStyle.OtherPlayerName);
-                    break;
-                case MapMarkerKind.Resource:
-                    DrawDot(marker.Position, DotRadius, MapMarkerStyle.ResourceName);
-                    break;
                 default:
-                    DrawDot(marker.Position, DotRadius, MapMarkerStyle.MonsterName);
+                    DrawDot(marker);
                     break;
             }
         }
@@ -164,18 +222,16 @@ public partial class MapMarkerLayer : Control
         _arrow.CopyTo(_arrowEdge, 0);
         _arrowEdge[^1] = _arrow[0];
 
-        DrawPolyline(_arrowEdge, GetThemeColor(MapMarkerStyle.OutlineName), 2f * OutlineWidth, true);
-        var color = GetThemeColor(MapMarkerStyle.PlayerName);
-
-        DrawColoredPolygon(_arrow, color);
-        DrawPolyline(_arrowEdge, color, 1f, true);
+        DrawPolyline(_arrowEdge, _outlineColor, 2f * OutlineWidth, true);
+        DrawColoredPolygon(_arrow, _playerColor);
+        DrawPolyline(_arrowEdge, _playerColor, 1f, true);
     }
 
     private void DrawCameraCone(MapMarker marker)
     {
         var rotation = Mathf.DegToRad(marker.Heading);
         var halfAngle = Mathf.DegToRad(CameraConeHalfAngle);
-        var color = GetThemeColor(MapMarkerStyle.CameraConeName);
+        var color = _cameraConeColor;
 
         _cameraCone[0] = marker.Position;
 
@@ -238,39 +294,101 @@ public partial class MapMarkerLayer : Control
         return ImageTexture.CreateFromImage(padded);
     }
 
-    private void DrawDot(Vector2 position, float radius, StringName colorName, bool isRinged = false)
+    private void DrawDot(MapMarker marker)
     {
-        var outline = GetThemeColor(MapMarkerStyle.OutlineName);
+        var cell = DotCells[(int)marker.Kind];
 
-        if (isRinged)
-        {
-            DrawCircle(position, radius + (2f * OutlineWidth), outline, antialiased: true);
-            DrawCircle(position, radius + OutlineWidth, GetThemeColor(MapMarkerStyle.WalkTargetName),
-                antialiased: true);
-        }
-        else
-        {
-            DrawCircle(position, radius + OutlineWidth, outline, antialiased: true);
-        }
-
-        DrawCircle(position, radius, GetThemeColor(colorName), antialiased: true);
+        DrawTextureRectRegion(_dots, new Rect2(
+                marker.Position - new Vector2(DotCellSize / 2f, DotCellSize / 2f), DotCellSize, DotCellSize),
+            new Rect2(cell * DotCellPixels, 0f, DotCellPixels, DotCellPixels));
     }
 
-    private void DrawGenericNpc(Vector2 position)
+    private void ReadThemeColors()
     {
-        DrawCircle(position, GenericNpcRadius, GetThemeColor(MapMarkerStyle.NpcRingName), antialiased: true);
-        DrawCircle(position, GenericNpcRadius - GenericNpcRingWidth, GetThemeColor(MapMarkerStyle.NpcBackgroundName),
-            antialiased: true);
-        DrawCircle(position, GenericNpcDotRadius, GetThemeColor(MapMarkerStyle.NpcGenericName), antialiased: true);
+        _outlineColor = GetThemeColor(MapMarkerStyle.OutlineName);
+        _playerColor = GetThemeColor(MapMarkerStyle.PlayerName);
+        _cameraConeColor = GetThemeColor(MapMarkerStyle.CameraConeName);
+        _walkTargetColor = GetThemeColor(MapMarkerStyle.WalkTargetName);
+        _questColor = GetThemeColor(MapMarkerStyle.QuestName);
+    }
+
+    private ImageTexture MakeDots()
+    {
+        var pixels = new byte[DotStyles.Length * DotCellPixels * DotCellPixels * 4];
+        var rowPixels = DotStyles.Length * DotCellPixels;
+
+        for (var cell = 0; cell < DotStyles.Length; cell++)
+        {
+            var layers = DotStyles[cell].Layers;
+            var colors = Array.ConvertAll(layers, layer => GetThemeColor(layer.ColorName));
+
+            for (var y = 0; y < DotCellPixels; y++)
+            {
+                for (var x = 0; x < DotCellPixels; x++)
+                {
+                    var distance = new Vector2(x + 0.5f - (DotCellPixels / 2f), y + 0.5f - (DotCellPixels / 2f))
+                        .Length() / DotPixelsPerUnit;
+                    var color = colors[0] with { A = 0f };
+
+                    for (var index = 0; index < layers.Length; index++)
+                    {
+                        var coverage = Mathf.Clamp(((layers[index].Radius - distance) * DotPixelsPerUnit) + 0.5f, 0f,
+                            1f);
+
+                        color = Blend(color, colors[index], coverage * colors[index].A);
+                    }
+
+                    var offset = (((y * rowPixels) + (cell * DotCellPixels) + x) * 4);
+
+                    pixels[offset] = (byte)color.R8;
+                    pixels[offset + 1] = (byte)color.G8;
+                    pixels[offset + 2] = (byte)color.B8;
+                    pixels[offset + 3] = (byte)color.A8;
+                }
+            }
+        }
+
+        var image = Image.CreateFromData(rowPixels, DotCellPixels, false, Image.Format.Rgba8, pixels);
+
+        image.GenerateMipmaps();
+
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    private static Color Blend(Color below, Color above, float alpha)
+    {
+        var resultAlpha = alpha + (below.A * (1f - alpha));
+
+        if (resultAlpha <= 0f)
+        {
+            return below;
+        }
+
+        var belowWeight = below.A * (1f - alpha) / resultAlpha;
+        var aboveWeight = alpha / resultAlpha;
+
+        return new Color((above.R * aboveWeight) + (below.R * belowWeight),
+            (above.G * aboveWeight) + (below.G * belowWeight), (above.B * aboveWeight) + (below.B * belowWeight),
+            resultAlpha);
+    }
+
+    private static int[] ListDotCells()
+    {
+        var cells = new int[Enum.GetValues<MapMarkerKind>().Length];
+
+        for (var cell = 0; cell < DotStyles.Length; cell++)
+        {
+            cells[(int)DotStyles[cell].Kind] = cell;
+        }
+
+        return cells;
     }
 
     private void DrawQuest(Vector2 position)
     {
-        var outline = GetThemeColor(MapMarkerStyle.OutlineName);
-
-        DrawDiamond(position, QuestHalfSize + OutlineWidth, outline);
-        DrawDiamond(position, QuestHalfSize, GetThemeColor(MapMarkerStyle.QuestName));
-        DrawDiamond(position, QuestCentreHalfSize, outline);
+        DrawDiamond(position, QuestHalfSize + OutlineWidth, _outlineColor);
+        DrawDiamond(position, QuestHalfSize, _questColor);
+        DrawDiamond(position, QuestCentreHalfSize, _outlineColor);
     }
 
     private void DrawDiamond(Vector2 position, float halfSize, Color color)
@@ -292,12 +410,13 @@ public partial class MapMarkerLayer : Control
 
     private void DrawWalkTarget(Vector2 position)
     {
-        var outline = GetThemeColor(MapMarkerStyle.OutlineName);
-        var color = GetThemeColor(MapMarkerStyle.WalkTargetName);
-
-        DrawArc(position, WalkTargetRadius, 0f, Mathf.Tau, ArcPoints, outline, WalkTargetWidth + 2f, true);
-        DrawArc(position, WalkTargetRadius, 0f, Mathf.Tau, ArcPoints, color, WalkTargetWidth, true);
-        DrawCircle(position, WalkTargetDotRadius + 1f, outline, antialiased: true);
-        DrawCircle(position, WalkTargetDotRadius, color, antialiased: true);
+        DrawArc(position, WalkTargetRadius, 0f, Mathf.Tau, ArcPoints, _outlineColor, WalkTargetWidth + 2f, true);
+        DrawArc(position, WalkTargetRadius, 0f, Mathf.Tau, ArcPoints, _walkTargetColor, WalkTargetWidth, true);
+        DrawCircle(position, WalkTargetDotRadius + 1f, _outlineColor, antialiased: true);
+        DrawCircle(position, WalkTargetDotRadius, _walkTargetColor, antialiased: true);
     }
+
+    private record DotLayer(float Radius, StringName ColorName);
+
+    private record DotStyle(MapMarkerKind Kind, DotLayer[] Layers);
 }
