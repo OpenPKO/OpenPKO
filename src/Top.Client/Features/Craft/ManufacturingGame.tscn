@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Craft/ManufacturingGame.cs" id="1_game"]
+
+[node name="ManufacturingGame" type="CenterContainer" node_paths=PackedStringArray("QualityWord")]
+custom_minimum_size = Vector2(0, 56)
+mouse_filter = 2
+script = ExtResource("1_game")
+QualityWord = NodePath("QualityWord")
+
+[node name="QualityWord" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"IdleManufacturingGameQualityWord"
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true

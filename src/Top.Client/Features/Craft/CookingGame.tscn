@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Craft/CookingGame.cs" id="1_game"]
+
+[node name="CookingGame" type="VBoxContainer" node_paths=PackedStringArray("Bar", "Mark", "MarkCaption")]
+custom_minimum_size = Vector2(0, 56)
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+script = ExtResource("1_game")
+Bar = NodePath("Track/Bar")
+Mark = NodePath("Track/Mark")
+MarkCaption = NodePath("Captions/MarkCaption")
+
+[node name="Track" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bar" type="ProgressBar" parent="Track"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CookingGameBar"
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Mark" type="Panel" parent="Track"]
+layout_mode = 1
+anchor_left = 0.75
+anchor_right = 0.75
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = -4.0
+offset_right = 1.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CookingGameMark"
+
+[node name="Captions" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MarkCaption" type="Label" parent="Captions"]
+layout_mode = 1
+anchor_left = 0.75
+anchor_right = 0.75
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_right = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"CookingGameMarkCaption"
+text = "75 %"
+horizontal_alignment = 1
+vertical_alignment = 1

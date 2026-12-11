@@ -38,6 +38,7 @@ and times are in seconds. A `[timeout]` must be more than 0. A step with no `[ti
 | `attack <name> [timeout]`          | attack the nearest living actor of that name and wait for its death           |
 | `cast <skill id> <character name \| self \| x,y> [timeout]` | cast the skill and wait for its SKILL_SRC (`CharacterCastEvent`) |
 | `gather <resource name> [timeout]` | gather from the nearest living resource of that name until the gather stops |
+| `craft <skill> <npc id \| name> <bag slots> <stop seconds \| big \| small> [timeout]` | talk to the craft NPC, start the craft with the bag slots, answer the game and wait for the result |
 | `wait-hit <name> [timeout]`        | wait for a hit on an actor with that name, also on the own character          |
 | `pick-up <item name> [timeout]`    | walk to the nearest ground item of that name when it is more than 7 m away, pick it up and wait for the bag change |
 | `pick-up-all`                      | send a pick for each ground item with no scene event in 7 m. Does not wait    |
@@ -143,6 +144,29 @@ Rules:
     waits for the map change to `teampk`.
   - Put a name with a space in double quotes: `gather "Iron Ore"`. `say` sends its full text, quotes included.
   - `&summon` in a town gives no monster. Teleport out of town first.
+- Craft
+  - `craft` runs one craft of a craft skill, `manufacturing`, `analyze`, `crafting` or `cooking`, as the craft window
+    does. It talks to the NPC, by its world id or by the name of the nearest NPC in sight, and waits for the craft
+    window (600). It fails when the NPC opens the window of another craft skill.
+  - The bag slots are one word with a comma between slots, in the order of the window: fairy, blueprint, tool and 3
+    materials (6 slots), for `analyze` fairy, tool, equipment and catalyst (4 slots). `-` is an empty slot, for example
+    `15,22,16,17,-,-`.
+  - It sends Start (80) and waits for the run time (601). A run time of 0 fails the step with the server notices
+    that came during the step, for example `the server rejected the run (Fairy skill level do not match tool level)`.
+  - The answer: `manufacturing`, `analyze` and `cooking` take the seconds after which the step sends Stop. A stop
+    time that is not less than the run time sends the Finish at the end of the run time. `cooking` sends the percent
+    of the run time that passed, truncated, so 100 at the end of the run time. `crafting` takes `big` (1) or `small`
+    (0) and bets at once after the run time arrives. The Start of `crafting` and `cooking` has the extra short of
+    the game client.
+  - It waits for the result (602) and gives the product bag slot, the result text and the run time, for example
+    `product in bag slot 27, text "11" after a run of 6 s`. The text is the quality for `manufacturing`, the dice
+    `d1,d2,d3` for `crafting` and the cooking value for `cooking`. `analyze` gives `result <n>` in place of the bag
+    slot and the target number of the 601 as `with the run text "<n>"`. A result with no product fails the step. The
+    server notices of the step come at the end in brackets.
+  - The step always ends with the unlock (29) after the window opened, also when it fails, so the character can
+    move again. Each of the three waits (600, 601, 602) has the time limit of the step.
+  - The step does not check the slots. The server checks them: a Start with bag slots that do not fit the blueprint
+    fails the step with the notice.
 - Trade
   - `trade` sends one trade request (312) with the world id of the player and does not check it. The server finds
     the target only within 10 m of the requester. A target that is further away gives the system message "Invited

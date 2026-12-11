@@ -307,7 +307,7 @@ public class TradeWindowTests
                 new ItemEntry { Id = PotionItemId, Name = "Weightless Potion", TypeId = 31, MaxStackSize = 99 },
                 new ItemEntry { Id = DeedItemId, Name = "Vessel Deed", TypeId = 43, MaxStackSize = 1 },
             ]),
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]), characters),
             null!, new Localizer("en"));
         window.SetPlayer(player);

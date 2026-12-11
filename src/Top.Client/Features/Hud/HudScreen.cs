@@ -19,6 +19,7 @@ using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
 using Top.Client.Features.Blacksmith;
+using Top.Client.Features.Craft;
 using Top.Client.Features.Party;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Repair;
@@ -101,6 +102,8 @@ public partial class HudScreen : Screen
 
     private BlacksmithSession? _blacksmith;
 
+    private CraftSession? _craft;
+
     private TradeSession? _trade;
 
     private StallSetup? _stallSetup;
@@ -171,6 +174,24 @@ public partial class HudScreen : Screen
     [Signal] public delegate void BlacksmithCombineCancelledEventHandler();
 
     [Signal] public delegate void BlacksmithCostAnsweredEventHandler(bool isAccepted);
+
+    [Signal] public delegate void CraftCloseRequestedEventHandler();
+
+    [Signal] public delegate void CraftSlotDroppedEventHandler(int slot, int bagSlot);
+
+    [Signal] public delegate void CraftSlotTakeRequestedEventHandler(int slot);
+
+    [Signal] public delegate void CraftBagItemPutRequestedEventHandler(int bagSlot);
+
+    [Signal] public delegate void CraftStartRequestedEventHandler();
+
+    [Signal] public delegate void CraftStopRequestedEventHandler();
+
+    [Signal] public delegate void CraftBetRequestedEventHandler(bool isBig);
+
+    [Signal] public delegate void CraftRunAddedEventHandler();
+
+    [Signal] public delegate void CraftRunRemovedEventHandler();
 
     [Signal] public delegate void TradeCancelRequestedEventHandler();
 
@@ -416,6 +437,8 @@ public partial class HudScreen : Screen
 
     [Export] public BlacksmithWindow BlacksmithWindow { get; set; } = null!;
 
+    [Export] public CraftWindow CraftWindow { get; set; } = null!;
+
     [Export] public TradeWindow TradeWindow { get; set; } = null!;
 
     [Export] public StallSetupWindow StallSetupWindow { get; set; } = null!;
@@ -451,6 +474,8 @@ public partial class HudScreen : Screen
     public bool IsBlackMarketConfirming => BlackMarketWindow.IsConfirming;
 
     public bool IsBlacksmithOpen => BlacksmithWindow.IsOpen;
+
+    public bool IsCraftOpen => CraftWindow.IsOpen;
 
     public bool IsTradeOpen => TradeWindow.IsOpen;
 
@@ -515,6 +540,7 @@ public partial class HudScreen : Screen
         SeaTradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
         BlackMarketWindow.Setup(items, itemTooltipMapper, textures, localizer);
         BlacksmithWindow.Setup(items, gems, itemTooltipMapper, textures, localizer);
+        CraftWindow.Setup(items, itemTooltipMapper, textures, localizer);
         TradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
         StallSetupWindow.Setup(items, itemTooltipMapper, textures, localizer);
         StallWindow.Setup(items, itemTooltipMapper, textures, localizer);
@@ -607,6 +633,16 @@ public partial class HudScreen : Screen
         BlacksmithWindow.CostAnswered += isAccepted => EmitSignal(SignalName.BlacksmithCostAnswered, isAccepted);
         InventoryWindow.BlacksmithPutRequested += bagSlot =>
             EmitSignal(SignalName.BlacksmithBagItemPutRequested, bagSlot);
+        CraftWindow.CloseRequested += () => EmitSignal(SignalName.CraftCloseRequested);
+        CraftWindow.SlotDropped += (slot, bagSlot) => EmitSignal(SignalName.CraftSlotDropped, slot, bagSlot);
+        CraftWindow.SlotTakeRequested += slot => EmitSignal(SignalName.CraftSlotTakeRequested, slot);
+        CraftWindow.SlotRejected += text => _systemFeed.Announce(text);
+        CraftWindow.StartRequested += () => EmitSignal(SignalName.CraftStartRequested);
+        CraftWindow.StopRequested += () => EmitSignal(SignalName.CraftStopRequested);
+        CraftWindow.BetRequested += isBig => EmitSignal(SignalName.CraftBetRequested, isBig);
+        CraftWindow.RunAdded += () => EmitSignal(SignalName.CraftRunAdded);
+        CraftWindow.RunRemoved += () => EmitSignal(SignalName.CraftRunRemoved);
+        InventoryWindow.CraftPutRequested += bagSlot => EmitSignal(SignalName.CraftBagItemPutRequested, bagSlot);
         TradeWindow.CancelRequested += () => EmitSignal(SignalName.TradeCancelRequested);
         TradeWindow.ItemPutRequested += (tradeSlot, bagSlot, count) =>
             EmitSignal(SignalName.TradeItemPutRequested, tradeSlot, bagSlot, count);
@@ -756,6 +792,7 @@ public partial class HudScreen : Screen
         SeaTradeWindow.SetPlayer(player);
         BlackMarketWindow.SetPlayer(player);
         BlacksmithWindow.SetPlayer(player);
+        CraftWindow.SetPlayer(player);
         TradeWindow.SetPlayer(player);
         StallSetupWindow.SetPlayer(player);
         StallWindow.SetPlayer(player);
@@ -973,6 +1010,7 @@ public partial class HudScreen : Screen
         RefreshSeaTrade();
         RefreshBlackMarket();
         RefreshBlacksmith();
+        RefreshCraft();
         RefreshTrade();
         StallSetupWindow.SetInventory(inventory);
         StallWindow.SetInventory(inventory);
@@ -1027,6 +1065,44 @@ public partial class HudScreen : Screen
         InventoryWindow.IsBlacksmithOpen = false;
         InventoryWindow.SetUsedBagSlots([]);
         BlacksmithWindow.Hide();
+    }
+
+    public void OpenCraft(CraftSession craft)
+    {
+        EndRepair();
+
+        _craft = craft;
+
+        CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
+        InventoryWindow.Show();
+        InventoryWindow.IsCraftOpen = true;
+        CraftWindow.Show();
+        RefreshCraft();
+        CraftWindow.ResetSize();
+        CraftWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - CraftWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshCraft()
+    {
+        if (_craft is not { IsOpen: true } craft || _inventory == null || !CraftWindow.IsOpen)
+        {
+            return;
+        }
+
+        CraftWindow.SetSession(craft, _inventory);
+        InventoryWindow.SetUsedBagSlots(craft.UsedBagSlots);
+    }
+
+    public void CloseCraft()
+    {
+        _craft = null;
+
+        InventoryWindow.IsCraftOpen = false;
+        InventoryWindow.SetUsedBagSlots([]);
+        CraftWindow.Hide();
     }
 
     public void OpenTrade(TradeSession trade, string ownName, string partnerName)

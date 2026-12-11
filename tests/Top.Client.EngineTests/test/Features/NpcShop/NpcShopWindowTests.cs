@@ -228,7 +228,7 @@ public class NpcShopWindowTests
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(window);
         window.Position = WindowPosition;
         window.Setup(Items,
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]), new CharacterTable([])),
             null!, localizer);
         localizer.BindTree(window);

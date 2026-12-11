@@ -335,7 +335,7 @@ public class HotbarViewTests
         hotbarView.Theme = TestTheme.Navy;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(hotbarView);
         hotbarView.Setup(bar, Skills,
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]), new CharacterTable([])),
             TestContent.ServerContent.TextureCache, new Localizer("en"));
         hotbarView.SetPlayer(Player(PlayerSp));

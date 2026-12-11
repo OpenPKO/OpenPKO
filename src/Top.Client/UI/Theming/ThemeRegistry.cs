@@ -55,7 +55,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey BorderFaint = new(
         "border.faint",
-        "Weakest border step: disabled and read-only borders, dividers, and the border of a ship row in the launch list. Not a role: the other border keys follow it.");
+        "Weakest border step: disabled and read-only borders, dividers, the border of a ship row in the launch list, the border of the game panel of the craft window and of an idle die of the Crafting game. Not a role: the other border keys follow it.");
 
     public static readonly ColorKey BorderNormal = new(
         "border.normal",
@@ -955,7 +955,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey RarityWhite = new(
         "data.rarity.white",
-        "Name of a common item in its tooltip and on the ground, and the name of a blocked bag slot.");
+        "Name of a common item in its tooltip and on the ground, the name of a blocked bag slot, and the name of the product that the craft window made.");
 
     public static readonly ColorKey RarityGrey = new(
         "data.rarity.grey",
@@ -1051,11 +1051,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey LoadingBarTrack = new(
         "loading.bar.track",
-        "Empty part of the progress bar on the loading screen and of the forge progress line of the Blacksmith window.");
+        "Empty part of the progress bar on the loading screen, of the forge progress line of the Blacksmith window, and of the run line and the Cooking bar of the craft window.");
 
     public static readonly ColorKey LoadingBarFill = new(
         "loading.bar.fill",
-        "Filled part of the progress bar on the loading screen and of the forge progress line of the Blacksmith window, and the diamond that pulses on the loading screen and in the busy indicator, with its glow.");
+        "Filled part of the progress bar on the loading screen, of the forge progress line of the Blacksmith window, and of the run line and the Cooking bar of the craft window, and the diamond that pulses on the loading screen and in the busy indicator, with its glow.");
 
     public static readonly ColorKey LoadingBarFillFailed = new(
         "loading.bar.fill.failed",

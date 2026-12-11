@@ -231,7 +231,7 @@ public class QuestWindowTests
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
         host.AddChild(window);
         window.Setup(new Localizer("en"), new ItemTable([]), Characters,
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]), Characters),
             TestContent.ServerContent.TextureCache, Quests);
 

@@ -86,7 +86,9 @@ namespace Top.Client.LegacyBridge.Inventory
                 Expiration: grid.Expiration,
                 ForgeParameter: grid.Forge ?? 0,
                 InstanceParameter: grid.InstanceId ?? 0,
-                InstanceStats: ToInstanceStats(grid.InstanceAttributes));
+                InstanceStats: ToInstanceStats(grid.InstanceAttributes),
+                RawDurability: grid.Endure[0],
+                RawMaxDurability: grid.Endure[1]);
         }
 
         private static IReadOnlyDictionary<CharacterStat, float> ToInstanceStats(

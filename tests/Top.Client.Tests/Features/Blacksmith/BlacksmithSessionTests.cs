@@ -336,12 +336,12 @@ public class BlacksmithSessionTests
         var session = AskForgeCost();
         session.AcceptCost();
 
-        Assert.That(session.AdvanceForging(TimeSpan.FromSeconds(6)), Is.Empty);
+        Assert.That(session.TickForging(TimeSpan.FromSeconds(6)), Is.Empty);
         Assert.That(session.ForgeTimeLeft, Is.EqualTo(TimeSpan.FromSeconds(4)));
-        Assert.That(session.AdvanceForging(TimeSpan.FromSeconds(4)),
+        Assert.That(session.TickForging(TimeSpan.FromSeconds(4)),
             Is.EqualTo(new[] { new AnswerForgeCostCommand(true) }));
         Assert.That(session.Stage, Is.EqualTo(BlacksmithStage.WaitingForResult));
-        Assert.That(session.AdvanceForging(TimeSpan.FromSeconds(1)), Is.Empty);
+        Assert.That(session.TickForging(TimeSpan.FromSeconds(1)), Is.Empty);
     }
 
     [Test]
@@ -380,11 +380,11 @@ public class BlacksmithSessionTests
     {
         var session = AskForgeCost();
         session.AcceptCost();
-        session.AdvanceForging(TimeSpan.FromSeconds(3));
+        session.TickForging(TimeSpan.FromSeconds(3));
 
         Assert.That(session.Close(),
             Is.EqualTo(new IServerCommand[] { new AnswerForgeCostCommand(false), new CancelForgeCommand() }));
-        Assert.That(session.AdvanceForging(TimeSpan.FromSeconds(10)), Is.Empty);
+        Assert.That(session.TickForging(TimeSpan.FromSeconds(10)), Is.Empty);
     }
 
     [Test]
@@ -525,7 +525,7 @@ public class BlacksmithSessionTests
     {
         var session = AskForgeCost();
         session.AcceptCost();
-        session.AdvanceForging(BlacksmithSession.ForgeDuration);
+        session.TickForging(BlacksmithSession.ForgeDuration);
 
         var commands = session.ReceiveResult(
             new ForgeFinishedEvent(PlayerId, ForgeKind.Forge, ForgeOutcome.Success), PlayerId);

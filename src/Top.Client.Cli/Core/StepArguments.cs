@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 
 namespace Top.Client.Cli.Core;
@@ -10,6 +11,8 @@ public class StepArguments(IReadOnlyList<string> values)
     private const double MaximumSeconds = 24 * 60 * 60;
 
     private const int MaximumBagSlot = short.MaxValue;
+
+    private const string EmptyBagSlot = "-";
 
     private const int MaximumSkillId = short.MaxValue;
 
@@ -60,6 +63,18 @@ public class StepArguments(IReadOnlyList<string> values)
         }
 
         throw new StepFailedException($"'{values[index]}' is not a bag slot from 0 to {MaximumBagSlot}");
+    }
+
+    public IReadOnlyList<int?> ReadBagSlotList(int index)
+    {
+        return values[index].Split(',').Select(text => text == EmptyBagSlot
+            ? (int?)null
+            : int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var bagSlot) &&
+              bagSlot <= MaximumBagSlot
+                ? bagSlot
+                : throw new StepFailedException(
+                    $"'{text}' is not a bag slot from 0 to {MaximumBagSlot} or {EmptyBagSlot} for an empty slot"))
+            .ToArray();
     }
 
     public int ReadSkillId(int index)

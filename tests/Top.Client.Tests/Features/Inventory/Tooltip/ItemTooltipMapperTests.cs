@@ -29,6 +29,12 @@ public class ItemTooltipMapperTests
     private static readonly DateTimeOffset Now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
 
     private static readonly ItemTooltipMapper Mapper = new(
+        new ItemTable([
+            new ItemEntry { Id = 1143, Name = "Ship Flamer Lv1", TypeId = 71 },
+            new ItemEntry { Id = 4423, Name = "Pointed Goat Horn", TypeId = 41 },
+            new ItemEntry { Id = 3999, Name = "Ash Wood Strip", TypeId = 41 },
+            new ItemEntry { Id = 3116, Name = "Elven Fruit", TypeId = 31 },
+        ]),
         new ItemTypeTable([
             new ItemTypeEntry { Id = 1, Name = "Sword" },
             new ItemTypeEntry { Id = 22, Name = "Body armor" },
@@ -36,6 +42,7 @@ public class ItemTooltipMapperTests
             new ItemTypeEntry { Id = 26, Name = "Ring" },
             new ItemTypeEntry { Id = 31, Name = "Consumable" },
             new ItemTypeEntry { Id = 49, Name = "Gem" },
+            new ItemTypeEntry { Id = 69, Name = "Blueprint" },
         ]),
         new ItemPrefixTable([new ItemPrefixEntry { Id = 36, Name = "Uncommon" }]),
         new GemTable([
@@ -130,6 +137,12 @@ public class ItemTooltipMapperTests
     };
 
     private static readonly ItemEntry Pouch = new() { Id = 949, Name = "Herbal Pouch", TypeId = 42, MaxStackSize = 99 };
+
+    private static readonly ItemEntry ManufacturingBlueprint = new()
+    {
+        Id = 2300, Name = "Manufacturing Blueprint", TypeId = 69, MaxStackSize = 1, CanTrade = true,
+        Description = "Used for manufacturing.",
+    };
 
     [TestCase(0, 0)]
     [TestCase(1_000, 1)]
@@ -373,7 +386,7 @@ public class ItemTooltipMapperTests
     [Test]
     public void A_character_requirement_shows_the_names_of_the_character_table()
     {
-        var mapper = new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+        var mapper = new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
             new FairySkillTable([]), new JobTable([]), Characters("Captain Lance", "Carsise", "Lady Phyllis"));
         var robe = new ItemEntry { Id = 5341, TypeId = 22, EquipSlots = [21], RequiredCharacterIds = [1, 3] };
 
@@ -662,6 +675,56 @@ public class ItemTooltipMapperTests
         Assert.That(Map(Potion, BuildItem(Potion)).Expiry, Is.Null, "expiration 0 is no expiration");
     }
 
+    [Test]
+    public void A_blueprint_shows_its_level_product_quality_materials_uses_success_and_fairy_coins()
+    {
+        var description = Map(ManufacturingBlueprint, BuildBlueprint());
+
+        Assert.That(description.Level, Is.EqualTo(1));
+        Assert.That(description.TypeLine, Is.EqualTo("Blueprint"));
+        Assert.That(description.Text, Is.Null);
+        Assert.That(description.Rows.Select(BlueprintLineOf), Is.EqualTo(new[]
+        {
+            new BlueprintLine("inventory.row.product", null, "Ship Flamer Lv1", ItemRowKind.Stat),
+            new BlueprintLine("inventory.row.quality", null, "1", ItemRowKind.Stat),
+            new BlueprintLine("inventory.row.blueprint-material", "Pointed Goat Horn", "× 5", ItemRowKind.Requirement),
+            new BlueprintLine("inventory.row.blueprint-material", "Ash Wood Strip", "× 3", ItemRowKind.Requirement),
+            new BlueprintLine("inventory.row.blueprint-material", "Elven Fruit", "× 1", ItemRowKind.Requirement),
+            new BlueprintLine("inventory.row.uses-left", null, "6", ItemRowKind.Stat),
+            new BlueprintLine("inventory.row.base-success", null, "90%", ItemRowKind.Stat),
+            new BlueprintLine("inventory.row.fairy-coins", null, "1", ItemRowKind.Stat),
+        }));
+    }
+
+    [Test]
+    public void A_blueprint_with_no_product_and_a_material_that_the_item_table_does_not_have_skips_those_rows()
+    {
+        var description = Map(ManufacturingBlueprint, BuildBlueprint(productId: 0, thirdMaterialId: 9_999));
+
+        Assert.That(description.Rows.Select(row => row.Label.Key), Has.No.Member("inventory.row.product"));
+        Assert.That(description.Rows.Count(row => row.Label.Key == "inventory.row.blueprint-material"),
+            Is.EqualTo(2));
+    }
+
+    [Test]
+    public void A_blueprint_with_no_instance_attributes_shows_no_recipe_rows()
+    {
+        var description = Mapper.Map(ManufacturingBlueprint, Wearer, Now);
+
+        Assert.That(description.Rows, Is.Empty);
+        Assert.That(description.Level, Is.Null);
+    }
+
+    [Test]
+    public void A_blueprint_with_a_negative_forge_value_reads_it_as_unsigned()
+    {
+        var description = Map(ManufacturingBlueprint,
+            BuildBlueprint(forgeParameter: unchecked((int)3_050_030_010u)));
+
+        Assert.That(description.Rows.Where(row => row.Kind == ItemRowKind.Requirement).Select(row => row.Value),
+            Is.EqualTo(new[] { "× 5", "× 3", "× 1" }));
+    }
+
     private static void AssertSocket(ItemSocket? socket, int level, string name, Color color, BonusLine[] bonuses)
     {
         Assert.That(socket, Is.Not.Null);
@@ -685,7 +748,14 @@ public class ItemTooltipMapperTests
             string.Join(", ", gemLevel.Bonuses.Select(bonus => $"{bonus.Label.Key} {bonus.Value}")), gemLevel.IsCurrent);
     }
 
+    private static BlueprintLine BlueprintLineOf(ItemRow row)
+    {
+        return new BlueprintLine(row.Label.Key, row.Label.Arguments?.Values.Single(), row.Value, row.Kind);
+    }
+
     private record BonusLine(string StatKey, string Value);
+
+    private record BlueprintLine(string Key, object? Argument, string Value, ItemRowKind Kind);
 
     private record LadderLine(int Level, string Bonus, bool IsCurrent);
 
@@ -701,6 +771,18 @@ public class ItemTooltipMapperTests
     {
         return new BagItem(item.Id, needLevel, count, durability, maxDurability, 0, maxEnergy, 0, true, isTradable,
             isLocked, expiration, forgeParameter, instanceParameter, stats ?? new Dictionary<CharacterStat, float>());
+    }
+
+    private static BagItem BuildBlueprint(int productId = 1143, int thirdMaterialId = 3116,
+        int forgeParameter = 50_030_010)
+    {
+        return new BagItem(ManufacturingBlueprint.Id, 0, 1, 0, 0, 9, 101, 0, true, true, false, 0, forgeParameter, 0,
+            new Dictionary<CharacterStat, float>
+            {
+                [CharacterStat.Strength] = 4423, [CharacterStat.Constitution] = 3999,
+                [CharacterStat.Accuracy] = thirdMaterialId, [CharacterStat.Agility] = productId,
+                [CharacterStat.Spirit] = 6,
+            }, RawDurability: 1, RawMaxDurability: 1);
     }
 
     private static CharacterState BuildWearer(int typeId, int level, int job)

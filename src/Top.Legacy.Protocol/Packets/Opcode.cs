@@ -139,6 +139,13 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort BeginItemMilling = RoleToClient + 37;
         public const ushort BeginItemPurify = RoleToClient + 49;
         public const ushort BeginGetStone = RoleToClient + 72;
+        public const ushort ItemForgeCanAction = ToGame + 29;
+
+        public const ushort LifeSkillAnswer = ToGame + 80;
+        public const ushort LifeSkillAsk = ToGame + 81;
+        public const ushort BeginLifeSkill = ToClient + 100;
+        public const ushort LifeSkillAnswerNotice = ToClient + 101;
+        public const ushort LifeSkillAskNotice = ToClient + 102;
 
         public const ushort RequestDropRate = RoleToGame + 56;
         public const ushort RequestDropRateReply = ToClient + 123;

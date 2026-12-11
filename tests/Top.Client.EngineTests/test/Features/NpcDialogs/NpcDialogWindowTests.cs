@@ -549,7 +549,7 @@ public class NpcDialogWindowTests
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(host);
         host.AddChild(window);
         window.Setup(new Localizer("en"), Items, Characters,
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]),
                 Characters),
             TestContent.ServerContent.TextureCache);

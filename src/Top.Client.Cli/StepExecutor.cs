@@ -5,6 +5,7 @@ using Top.Client.Cli.Core;
 using Top.Client.Cli.Features.Chat;
 using Top.Client.Cli.Features.Chat.Steps;
 using Top.Client.Cli.Features.Combat.Steps;
+using Top.Client.Cli.Features.Craft.Steps;
 using Top.Client.Cli.Features.GroundItems;
 using Top.Client.Cli.Features.GroundItems.Steps;
 using Top.Client.Cli.Features.Guild;
@@ -137,6 +138,7 @@ public class StepExecutor : IDisposable
         registry.Add<AttackStep>();
         registry.Add<CastStep>();
         registry.Add<GatherStep>();
+        registry.Add<CraftStep>();
         registry.Add<WaitHitStep>();
         registry.Add<PickUpStep>();
         registry.Add<PickUpAllStep>();

@@ -396,7 +396,7 @@ public class InventoryWindowTests
                 },
             ]),
             new SkillTable([]), new SkillBag(),
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]),
                 characters),
             null!, new Localizer("en"), characters, null!, new RigTable([]));

@@ -426,7 +426,7 @@ public class ShipInfoWindowTests
                 new ItemEntry { Id = RumItemId, Name = "Rum", TypeId = 1, MaxStackSize = 20, CanThrow = true },
                 new ItemEntry { Id = ShipDeedItemId, Name = "Vessel Deed", TypeId = ShipDeedTypeId, CanThrow = true },
             ]),
-            new ItemTooltipMapper(new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
+            new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]),
                 characters),
             null!, new Localizer("en"));

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Top.Client.Features.Chat;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Blacksmith;
+using Top.Client.Features.Craft;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
 using Top.Client.Features.Combat;
@@ -110,6 +111,12 @@ public static class StyleCatalog
         StallSignStyle.Build,
         BlacksmithSlotStyle.Build,
         BlacksmithWindowStyle.Build,
+        CraftWindowStyle.Build,
+        CraftGamePanelStyle.Build,
+        ManufacturingGameStyle.Build,
+        CookingGameStyle.Build,
+        CraftingGameStyle.Build,
+        AnalyzeGameStyle.Build,
         TradeWindowStyle.Build,
         BagUnlockFormStyle.Build,
         DeathWindowStyle.Build,

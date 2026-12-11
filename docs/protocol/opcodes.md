@@ -34,12 +34,12 @@ of `prototype/godot`.
 
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
-| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 70 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 91 | 30 (no sender found) |
+| Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 73 | 13 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 94 | 30 (no sender found) |
 | Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 15 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 1 | 0 (no sender found) |
-| **All** | **383** | **386** | **188** | **51** |
+| **All** | **383** | **386** | **194** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -51,7 +51,7 @@ of `prototype/godot`.
 | [Combat](#combat) | 4 | 3 | 0 |
 | [Character: attributes, skills, look](#character-attributes-skills-look) | 16 | 5 | 2 |
 | [Items and kitbag](#items-and-kitbag) | 15 | 5 | 1 |
-| [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 14 | 1 |
+| [Crafting: forge, repair, life skills](#crafting-forge-repair-life-skills) | 27 | 20 | 1 |
 | [Item mall](#item-mall) | 16 | 0 | 2 |
 | [NPC trade](#npc-trade) | 14 | 3 | 3 |
 | [Player trade](#player-trade) | 17 | 16 | 0 |
@@ -213,18 +213,18 @@ of `prototype/godot`.
 | 24 | `CMD_CM_ITEM_REPAIR_ASR` | C→S game | Confirm or cancel an item repair. | handled: `CharacterPrl.cpp:904` | sends: `PacketCmd_CS.cpp:811` | [yes](repair.md#item-repair-answer-24) |
 | 25 | `CMD_CM_ITEM_FORGE_ASK` | C→S game | Send a forge, fusion or other item process request. | handled: `CharacterPrl.cpp:916` | sends: `PacketCmd_CS.cpp:819` | [yes](forge.md#item-forge-ask-25) |
 | 26 | `CMD_CM_ITEM_FORGE_ASR` | C→S game | Confirm or cancel an item process. | handled: `CharacterPrl.cpp:969` | sends: `PacketCmd_CS.cpp:845` | [yes](forge.md#item-forge-answer-26) |
-| 29 | `CMD_CM_ITEM_FORGE_CANACTION` | C→S game | Tell the server that the item process animation is done. | handled: `CharacterPrl.cpp:909` | sends: `PacketCmd_CS.cpp:1321` | no |
-| 80 | `CMD_CM_LIFESKILL_ASR` | C→S game | Do a life skill step: compose, break, cook and more. | handled: `CharacterPrl.cpp:1037` | sends: `PacketCmd_CS.cpp:1229` | no |
-| 81 | `CMD_CM_LIFESKILL_ASK` | C→S game | Ask for the result or cost of a life skill step. | handled: `CharacterPrl.cpp:979` | sends: `PacketCmd_CS.cpp:1245` | no |
+| 29 | `CMD_CM_ITEM_FORGE_CANACTION` | C→S game | Tell the server that the item process animation is done. | handled: `CharacterPrl.cpp:909` | sends: `PacketCmd_CS.cpp:1321` | [yes](craft.md#unlock-29) |
+| 80 | `CMD_CM_LIFESKILL_ASR` | C→S game | Do a life skill step: compose, break, cook and more. | handled: `CharacterPrl.cpp:1037` | sends: `PacketCmd_CS.cpp:1229` | [yes](craft.md#craft-start-80-and-craft-finish-81) |
+| 81 | `CMD_CM_LIFESKILL_ASK` | C→S game | Finish a life skill step and get its result. | handled: `CharacterPrl.cpp:979` | sends: `PacketCmd_CS.cpp:1245` | [yes](craft.md#craft-start-80-and-craft-finish-81) |
 | 335 | `CMD_CM_FORGE` | C→S game | Forge an item at an NPC. | handled: `CharacterPrl.cpp:461` | sends: `PacketCmd_CS.cpp:607` | no |
 | 544 | `CMD_MC_ITEM_REPAIR_ASK` | S→C game | Repair price; asks for a confirm. | sent: `CharacterCmd.cpp:2823` | reads: `NetIF.cpp:210` | [yes](repair.md#item-repair-price-544) |
 | 545 | `CMD_MC_ITEM_REPAIR_ASR` | S→C unknown | Result of an item repair. | no sender found | does not read | no |
 | 546 | `CMD_MC_BEGIN_ITEM_REPAIR` | S→C game | Open the repair window. | sent: `Character.cpp:6715` | reads: `NetIF.cpp:211` | [yes](repair.md#begin-item-repair-546) |
 | 548 | `CMD_MC_ITEM_FORGE_ASK` | S→C game | Item process cost; asks for a confirm. | sent: `CharacterCmd.cpp:3072` | reads: `NetIF.cpp:213` | [yes](forge.md#item-forge-cost-548) |
 | 549 | `CMD_MC_ITEM_FORGE_ASR` | S→C game | Result of an item process. | sent: `CharacterCmd.cpp:3096`, `CharacterCmd.cpp:3697` | reads: `NetIF.cpp:214` | [yes](forge.md#item-forge-result-549) |
-| 600 | `CMD_CM_ITEM_UNLOCK_ASR` / `CMD_MC_LIFESKILL_BGING` (same value) | S→C game | `LIFESKILL_BGING`: open a life skill window. `CMD_CM_ITEM_UNLOCK_ASR` is not used; the item unlock result is 595. | sent: `CharScript.cpp:5488` | reads: `NetIF.cpp:238` | no |
-| 601 | `CMD_MC_LIFESKILL_ASR` | S→C game | Result of a life skill step. | sent: `CharacterCmd.cpp:3422` | reads: `NetIF.cpp:240` | no |
-| 602 | `CMD_MC_LIFESKILL_ASK` | S→C game | Life skill cost or preview; asks for a confirm. | sent: `CharacterCmd.cpp:3290` | reads: `NetIF.cpp:239` | no |
+| 600 | `CMD_CM_ITEM_UNLOCK_ASR` / `CMD_MC_LIFESKILL_BGING` (same value) | S→C game | `LIFESKILL_BGING`: open a life skill window. `CMD_CM_ITEM_UNLOCK_ASR` is not used; the item unlock result is 595. | sent: `CharScript.cpp:5488` | reads: `NetIF.cpp:238` | [yes](craft.md#craft-window-open-600) |
+| 601 | `CMD_MC_LIFESKILL_ASR` | S→C game | Run time of a life skill step; 0 is a rejection. | sent: `CharacterCmd.cpp:3422` | reads: `NetIF.cpp:240` | [yes](craft.md#craft-run-601) |
+| 602 | `CMD_MC_LIFESKILL_ASK` | S→C game | Result of a life skill step: the product bag slot or -1. | sent: `CharacterCmd.cpp:3290` | reads: `NetIF.cpp:239` | [yes](craft.md#craft-result-602) |
 | 833 | `CMD_MC_BEGIN_ITEM_FUSION` | S→C game | Open the fusion window. | sent: `Character.cpp:6752` | reads: `NetIF.cpp:108` | no |
 | 834 | `CMD_MC_BEGIN_ITEM_UPGRADE` | S→C game | Open the upgrade window. | sent: `Character.cpp:6759` | reads: `NetIF.cpp:109` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |
 | 835 | `CMD_MC_BEGIN_ITEM_FORGE` | S→C game | Open the forge window. | sent: `Character.cpp:6722` | reads: `NetIF.cpp:104` | [yes](forge.md#begin-commands-834-835-836-837-849-872) |

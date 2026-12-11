@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Craft/CraftGamePanel.cs" id="1_panel"]
+
+[node name="CraftGamePanel" type="PanelContainer" node_paths=PackedStringArray("Title", "Time", "ResultLabel", "GameArea", "ProgressRow", "ProgressLine")]
+custom_minimum_size = Vector2(328, 0)
+mouse_filter = 2
+theme_type_variation = &"CraftGamePanel"
+script = ExtResource("1_panel")
+Title = NodePath("Layout/Heading/Title")
+Time = NodePath("Layout/Heading/Time")
+ResultLabel = NodePath("Layout/Heading/ResultLabel")
+GameArea = NodePath("Layout/GameArea")
+ProgressRow = NodePath("Layout/LineRow")
+ProgressLine = NodePath("Layout/LineRow/Line")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="HBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Layout/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CraftGamePanelTitle"
+vertical_alignment = 1
+uppercase = true
+
+[node name="Time" type="Label" parent="Layout/Heading"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"CraftGamePanelTime"
+vertical_alignment = 1
+
+[node name="ResultLabel" type="Label" parent="Layout/Heading"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"CraftGamePanelResult"
+vertical_alignment = 1
+
+[node name="GameArea" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LineRow" type="VBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Line" type="ProgressBar" parent="Layout/LineRow"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CraftGamePanelProgressLine"
+max_value = 1.0
+step = 0.0
+show_percentage = false

@@ -14,6 +14,7 @@ using Top.Contracts.Tables.Skills;
 namespace Top.Client.Features.Inventory.Tooltip;
 
 public class ItemTooltipMapper(
+    ItemTable items,
     ItemTypeTable itemTypes,
     ItemPrefixTable prefixes,
     GemTable gems,
@@ -209,8 +210,18 @@ public class ItemTooltipMapper(
         {
             AddLevelRequirement(rows, item.RequiredLevel, wearer);
         }
+        else if (item.TypeId == Blueprint.TypeId && instance.InstanceStats.Count > 0)
+        {
+            var blueprint = Blueprint.Read(instance);
 
-        if (!isApparel && item.TypeId != NoBonusType && item.TypeId is not (GemType or RefiningGemType))
+            level = blueprint.Level > 0 ? blueprint.Level : null;
+            text = null;
+
+            AddBlueprintRows(rows, blueprint);
+        }
+
+        if (!isApparel && item.TypeId != NoBonusType
+                       && item.TypeId is not (GemType or RefiningGemType or Blueprint.TypeId))
         {
             AddBonuses(rows, stats);
         }
@@ -432,6 +443,38 @@ public class ItemTooltipMapper(
                 rows.Add(new ItemRow(StatNames[stat], FlatBonusText(stat, value), ItemRowKind.Bonus));
             }
         }
+    }
+
+    private void AddBlueprintRows(List<ItemRow> rows, Blueprint blueprint)
+    {
+        if (blueprint.ProductId is { } productId && items.TryGetById(productId, out var product))
+        {
+            rows.Add(new ItemRow(new LocalizedText("inventory.row.product"), product.Name, ItemRowKind.Stat));
+        }
+
+        rows.Add(new ItemRow(new LocalizedText("inventory.row.quality"), Number(blueprint.Quality), ItemRowKind.Stat));
+
+        foreach (var material in blueprint.Materials)
+        {
+            if (material != null && items.TryGetById(material.ItemId, out var entry))
+            {
+                rows.Add(new ItemRow(new LocalizedText("inventory.row.blueprint-material",
+                        new Dictionary<string, object> { ["name"] = entry.Name }),
+                    string.Create(CultureInfo.InvariantCulture, $"× {material.Count}"), ItemRowKind.Requirement));
+            }
+        }
+
+        rows.Add(new ItemRow(new LocalizedText("inventory.row.uses-left"), Number(blueprint.UsesLeft),
+            ItemRowKind.Stat));
+        rows.Add(new ItemRow(new LocalizedText("inventory.row.base-success"),
+            string.Create(CultureInfo.InvariantCulture, $"{blueprint.BaseSuccessPercent}%"), ItemRowKind.Stat));
+        rows.Add(new ItemRow(new LocalizedText("inventory.row.fairy-coins"), Number(blueprint.FairyCoins),
+            ItemRowKind.Stat));
+    }
+
+    private static string Number(int value)
+    {
+        return value.ToString(CultureInfo.InvariantCulture);
     }
 
     private void AddFairySkills(List<ItemRow> rows, int fairySkillNumber)

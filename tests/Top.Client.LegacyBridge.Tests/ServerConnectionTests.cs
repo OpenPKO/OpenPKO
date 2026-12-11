@@ -15,6 +15,9 @@ using Top.Client.Messages.Chat;
 using Top.Client.Messages.Forge.Commands;
 using Top.Client.Messages.Forge.Data;
 using Top.Client.Messages.Forge.Events;
+using Top.Client.Messages.Craft.Commands;
+using Top.Client.Messages.Craft.Data;
+using Top.Client.Messages.Craft.Events;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
@@ -64,6 +67,7 @@ using Top.Legacy.Protocol.Messages.Chat;
 using Top.Legacy.Protocol.Messages.Friends;
 using Top.Legacy.Protocol.Messages.CharacterTrade;
 using Top.Legacy.Protocol.Messages.Forge;
+using Top.Legacy.Protocol.Messages.LifeSkill;
 using Top.Legacy.Protocol.Messages.Mission;
 using Top.Legacy.Protocol.Messages.Party;
 using Top.Legacy.Protocol.Messages.Play;
@@ -987,6 +991,8 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(item.NeedLevel, Is.EqualTo(10));
             Assert.That(item.Count, Is.EqualTo(1));
             Assert.That((item.Durability, item.MaxDurability), Is.EqualTo((180, 200)), "the server sends 1/50 of a point");
+            Assert.That((item.RawDurability, item.RawMaxDurability), Is.EqualTo((9_000, 10_000)),
+                "a blueprint keeps its level and its Fairy Coins here");
             Assert.That((item.Energy, item.MaxEnergy), Is.EqualTo((120, 3_450)));
             Assert.That(item.ForgeLevel, Is.EqualTo(2));
             Assert.That(item.IsValid, Is.True);
@@ -4557,6 +4563,185 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(sent.Payload, Is.EqualTo(new[] { answer }));
         }
 
+        [TestCase(0, CraftSkill.Manufacturing)]
+        [TestCase(1, CraftSkill.Analyze)]
+        [TestCase(2, CraftSkill.Crafting)]
+        [TestCase(3, CraftSkill.Cooking)]
+        public void A_life_skill_start_opens_the_craft_window_of_its_type(int type, CraftSkill skill)
+        {
+            Subscribe<CraftWindowOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BeginLifeSkill,
+                Pack(packet => new BeginLifeSkillNotice(type).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CraftWindowOpenedEvent>(), Is.EqualTo(new CraftWindowOpenedEvent(skill)));
+        }
+
+        [Test]
+        public void A_life_skill_start_of_an_unknown_type_reports_nothing_and_is_logged()
+        {
+            Subscribe<CraftWindowOpenedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.BeginLifeSkill,
+                Pack(packet => new BeginLifeSkillNotice(4).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_life_skill_run_with_a_run_time_starts_the_run_for_that_many_seconds()
+        {
+            Subscribe<CraftRunStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.LifeSkillAnswerNotice,
+                Pack(packet => new LifeSkillAnswerNotice(1, 12, "48213").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CraftRunStartedEvent>(),
+                Is.EqualTo(new CraftRunStartedEvent(CraftSkill.Analyze, TimeSpan.FromSeconds(12), "48213")));
+        }
+
+        [TestCase((short)0)]
+        [TestCase((short)-1)]
+        public void A_life_skill_run_with_no_run_time_is_a_rejection(short runTime)
+        {
+            Subscribe<CraftRunStartedEvent>();
+            Subscribe<CraftRunRejectedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.LifeSkillAnswerNotice,
+                Pack(packet => new LifeSkillAnswerNotice(0, runTime, string.Empty).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CraftRunRejectedEvent>(),
+                Is.EqualTo(new CraftRunRejectedEvent(CraftSkill.Manufacturing)));
+        }
+
+        [Test]
+        public void A_life_skill_result_with_a_bag_slot_reports_the_product_and_the_text()
+        {
+            Subscribe<CraftFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.LifeSkillAskNotice,
+                Pack(packet => new LifeSkillAskNotice(0, 0, "11").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CraftFinishedEvent>(),
+                Is.EqualTo(new CraftFinishedEvent(CraftSkill.Manufacturing, 0, "11")));
+        }
+
+        [Test]
+        public void A_life_skill_result_of_minus_one_reports_no_product()
+        {
+            Subscribe<CraftFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.LifeSkillAskNotice,
+                Pack(packet => new LifeSkillAskNotice(2, -1, "1,2,3").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CraftFinishedEvent>(),
+                Is.EqualTo(new CraftFinishedEvent(CraftSkill.Crafting, null, "1,2,3")));
+        }
+
+        [Test]
+        public void A_life_skill_result_of_an_unknown_type_reports_nothing_and_is_logged()
+        {
+            Subscribe<CraftFinishedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.LifeSkillAskNotice,
+                Pack(packet => new LifeSkillAskNotice(7, 3, "5").Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(_delivered, Is.Empty);
+            Assert.That(_log.Entries.Single().Level, Is.EqualTo(LogLevel.Info));
+        }
+
+        [Test]
+        public void A_manufacturing_start_is_sent_as_the_type_the_npc_and_six_bag_slots_with_minus_one_for_empty()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new StartCraftCommand(CraftSkill.Manufacturing, 0x2C,
+                [3, 0, 12, null, 7, 31]));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.LifeSkillAnswer));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00000000" + "0000002C" + "0003" + "0000"
+                                                                      + "000C" + "FFFF" + "0007" + "001F")));
+        }
+
+        [Test]
+        public void An_analyze_start_is_sent_with_four_bag_slots()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new StartCraftCommand(CraftSkill.Analyze, 0x2C, [3, 0, 12, 5]));
+
+            Assert.That(Gate.Sent.Single().Payload, Is.EqualTo(Convert.FromHexString("00000001" + "0000002C" + "0003"
+                                                                                     + "0000" + "000C" + "0005")));
+        }
+
+        [TestCase(CraftSkill.Crafting, "00000002", "0001")]
+        [TestCase(CraftSkill.Cooking, "00000003", "0000")]
+        public void A_crafting_or_cooking_start_ends_with_the_short_of_the_original(CraftSkill skill, string type,
+            string answer)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new StartCraftCommand(skill, 0x2C, [0, 1, 2, 3, 4, 5]));
+
+            Assert.That(Gate.Sent.Single().Payload, Is.EqualTo(Convert.FromHexString(type + "0000002C" + "0000"
+                + "0001" + "0002" + "0003" + "0004" + "0005" + answer)));
+        }
+
+        [Test]
+        public void A_manufacturing_finish_is_sent_as_the_ask_with_the_start_layout()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new FinishCraftCommand(CraftSkill.Manufacturing, 0x2C, [3, 0, 12, null, 7, 31],
+                null));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.LifeSkillAsk));
+            Assert.That(sent.Payload, Is.EqualTo(Convert.FromHexString("00000000" + "0000002C" + "0003" + "0000"
+                                                                      + "000C" + "FFFF" + "0007" + "001F")));
+        }
+
+        [TestCase(CraftSkill.Crafting, "00000002", 0, "0000")]
+        [TestCase(CraftSkill.Cooking, "00000003", 100, "0064")]
+        public void A_crafting_or_cooking_finish_ends_with_the_answer(CraftSkill skill, string type, int answer,
+            string answerBytes)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new FinishCraftCommand(skill, 0x2C, [0, 1, 2, 3, 4, 5], answer));
+
+            Assert.That(Gate.Sent.Single().Payload, Is.EqualTo(Convert.FromHexString(type + "0000002C" + "0000"
+                + "0001" + "0002" + "0003" + "0004" + "0005" + answerBytes)));
+        }
+
+        [Test]
+        public void A_craft_unlock_is_sent_as_the_forge_can_action_with_the_short_zero()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new UnlockCraftCommand());
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.ItemForgeCanAction));
+            Assert.That(sent.Payload, Is.EqualTo(new byte[] { 0, 0 }));
+        }
+
         [Test]
         public void A_stall_setup_is_sent_as_the_name_and_the_grid_price_count_and_bag_slot_of_each_item()
         {
@@ -4611,7 +4796,8 @@ namespace Top.Client.LegacyBridge.Tests
                 Is.EqualTo(new[]
                 {
                     new StallItem(4, 1, 45000,
-                        new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats)),
+                        new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats,
+                            12_000, 15_000)),
                     new StallItem(17, 1, 29490,
                         new BagItem(3988, 0, 1, 0, 0, 0, 0, 0, true, true, false, 0, 0, 0, noStats)),
                 }));
@@ -4767,7 +4953,8 @@ namespace Top.Client.LegacyBridge.Tests
             var noStats = new Dictionary<CharacterStat, float>();
             Assert.That(added with { Item = added.Item with { InstanceStats = noStats } },
                 Is.EqualTo(new TradeItemAddedEvent(CrabWorldId, 17, 4,
-                    new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats))));
+                    new BagItem(1440, 0, 1, 240, 300, 3, 5, 4, true, true, false, 1767225600, 0x1234, 77, noStats,
+                            12_000, 15_000))));
             Assert.That(added.Item.InstanceStats, Is.EquivalentTo(new Dictionary<CharacterStat, float>
             {
                 [CharacterStat.Strength] = 3,

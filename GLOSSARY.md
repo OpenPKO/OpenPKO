@@ -154,6 +154,15 @@ The state that a repair NPC option starts. While it is active, a left click on a
 of an item repair, and the repair cursor shows. It stays active after each repair, until the player ends it.
 _Avoid_: repair mode, repair window
 
+**Blueprint**:
+An item of type 69: Manufacturing, Crafting or Cooking Blueprint. It holds one recipe: up to three materials with their
+counts, the product, the uses left and the Fairy Coin cost. It goes into the blueprint slot of a craft window.
+_Avoid_: recipe, formula
+
+**Sealed blueprint**:
+An item that turns into a random blueprint when the player uses it: Blurry, Encrypted, Sealed or Invocation Blueprint.
+It never goes into a craft window.
+
 ## World
 
 **Scene event**:
@@ -633,6 +642,18 @@ _Avoid_: node, resource node
 
 **Gather**:
 One cast of a life skill on a resource.
+
+**Craft skill**:
+One of the four life skills Manufacturing, Cooking, Crafting and Analyze. The player never casts it: an NPC opens its
+craft window, and the skill level only gates what the player can make there.
+_Avoid_: crafting skill (Crafting is one of the four), compose, make item
+
+**Craft window**:
+The window that a craft NPC opens for one craft skill.
+_Avoid_: compose form, life skill form
+
+**Crafting**:
+Only the craft skill 340, at the Big Furnace. Not a name for the four craft skills together.
 
 **Hotbar**:
 The slots that the player fills with skills and items, in two bars: the main bar and the second bar. A key or a click on a

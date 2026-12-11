@@ -1,5 +1,6 @@
 using Top.Client.LegacyBridge.Account;
 using Top.Client.LegacyBridge.BlackMarket;
+using Top.Client.LegacyBridge.Craft;
 using Top.Client.LegacyBridge.Forge;
 using Top.Client.Messages.Forge.Commands;
 using Top.Client.Messages.Forge.Data;
@@ -22,6 +23,7 @@ using Top.Client.LegacyBridge.Trade;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Chat.Commands;
+using Top.Client.Messages.Craft.Commands;
 using Top.Client.Messages.Guild.Commands;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.NpcDialog.Commands;
@@ -189,6 +191,12 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.ItemForgeAskNotice, ForgeCostDecoder.Decode);
             AddEncoder<AnswerForgeCostCommand>(Opcode.ItemForgeAnswer, AnswerForgeCostEncoder.Encode);
             AddDecoder(Opcode.ItemForgeAnswerNotice, ForgeResultDecoder.Decode);
+            AddDecoder(Opcode.BeginLifeSkill, CraftOpenDecoder.Decode);
+            AddEncoder<StartCraftCommand>(Opcode.LifeSkillAnswer, CraftItemsEncoder.Encode);
+            AddDecoder(Opcode.LifeSkillAnswerNotice, CraftRunDecoder.Decode);
+            AddEncoder<FinishCraftCommand>(Opcode.LifeSkillAsk, CraftItemsEncoder.Encode);
+            AddDecoder(Opcode.LifeSkillAskNotice, CraftResultDecoder.Decode);
+            AddEncoder<UnlockCraftCommand>(Opcode.ItemForgeCanAction, UnlockCraftEncoder.Encode);
             AddEncoder<OpenNpcDialogCommand>(Opcode.RequestTalk, OpenNpcDialogEncoder.Encode);
             AddEncoder<SelectNpcDialogOptionCommand>(Opcode.RequestTalk, SelectNpcDialogOptionEncoder.Encode);
             AddDecoder(Opcode.TalkPage, TalkPageDecoder.Decode);

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Craft/CraftingGame.cs" id="1_game"]
+[ext_resource type="Script" path="res://Features/Craft/CraftingDie.cs" id="2_die"]
+
+[node name="CraftingGame" type="VBoxContainer" node_paths=PackedStringArray("FirstDie", "SecondDie", "ThirdDie", "Sum")]
+custom_minimum_size = Vector2(0, 56)
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+script = ExtResource("1_game")
+FirstDie = NodePath("DiceRow/FirstDie")
+SecondDie = NodePath("DiceRow/SecondDie")
+ThirdDie = NodePath("DiceRow/ThirdDie")
+Sum = NodePath("Sum")
+
+[node name="DiceRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="FirstDie" type="Control" parent="DiceRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"IdleCraftingGameDie"
+script = ExtResource("2_die")
+
+[node name="SecondDie" type="Control" parent="DiceRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"IdleCraftingGameDie"
+script = ExtResource("2_die")
+
+[node name="ThirdDie" type="Control" parent="DiceRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"IdleCraftingGameDie"
+script = ExtResource("2_die")
+
+[node name="Sum" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_type_variation = &"CraftingGameSum"
+horizontal_alignment = 1

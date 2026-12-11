@@ -234,7 +234,7 @@ also accepts types 4, 6, 8 and 10 (fusion, fairy rebirth, energy, tool repair). 
 
 - Yes on the cost confirm sends `AnswerForgeCostCommand(true)`, except for Forge: Yes starts a 10 s progress
   (`FORGE_PRO_TIME` of the original client), the slots lock, and the answer yes goes at the end
-  (`BlacksmithSession.AdvanceForging`). A close during the progress sends the answer no.
+  (`BlacksmithSession.TickForging`). A close during the progress sends the answer no.
 - No on the cost confirm sends the answer no and then the cancel (25, sure 0), and the window closes.
 
 **Gaps**
@@ -339,7 +339,8 @@ The change rows of the window follow these rules.
 
 ### CMD_CM_ITEM_FORGE_CANACTION (29)
 
-The Blacksmith does not send 29. The server reads `u8` and adds or removes state 101 (`CharacterPrl.cpp:909-915`).
+The Blacksmith does not send 29. The craft window sends it at its close ([craft.md](craft.md#unlock-29)). The
+server reads `u8` and adds or removes state 101 (`CharacterPrl.cpp:909-915`).
 The original client sends it only from the close events of the life skill forms (`UIBreakForm.cpp:369`,
 `UIComposeForm.cpp:448`, `UICookingForm.cpp:330`, `UIFoundForm.cpp:436`). The Blacksmith forms remove state 101 with
 the ask sure 0. The server adds state 101 in `CPlayer::Open*` and removes it on the ask with sure 0, on each answer and

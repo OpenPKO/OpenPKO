@@ -199,6 +199,9 @@ public partial class InventoryWindow : WindowFrame
     public delegate void BlacksmithPutRequestedEventHandler(int bagSlot);
 
     [Signal]
+    public delegate void CraftPutRequestedEventHandler(int bagSlot);
+
+    [Signal]
     public delegate void TradeItemDroppedEventHandler(int tradeSlot);
 
     [Signal]
@@ -277,6 +280,8 @@ public partial class InventoryWindow : WindowFrame
     public bool IsSellingToShop { get; set; }
 
     public bool IsBlacksmithOpen { get; set; }
+
+    public bool IsCraftOpen { get; set; }
 
     public bool IsRepairing
     {
@@ -892,6 +897,10 @@ public partial class InventoryWindow : WindowFrame
             else if (IsBlacksmithOpen)
             {
                 EmitSignal(SignalName.BlacksmithPutRequested, slot);
+            }
+            else if (IsCraftOpen)
+            {
+                EmitSignal(SignalName.CraftPutRequested, slot);
             }
             else
             {

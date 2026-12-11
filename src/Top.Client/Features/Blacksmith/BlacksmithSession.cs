@@ -192,7 +192,7 @@ public class BlacksmithSession
         return IsOpen && Stage == BlacksmithStage.ConfirmingCost ? Close() : [];
     }
 
-    public IReadOnlyList<IServerCommand> AdvanceForging(TimeSpan elapsed)
+    public IReadOnlyList<IServerCommand> TickForging(TimeSpan elapsed)
     {
         if (!IsOpen || Stage != BlacksmithStage.Forging)
         {
