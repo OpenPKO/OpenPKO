@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using Top.Client.Features.NpcDialogs;
+using Top.Client.UI;
 using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
@@ -12,14 +13,18 @@ public class ChoiceRowTests
 {
     private const string ScenePath = "res://Features/NpcDialogs/ChoiceRow.tscn";
 
+    private static readonly StringName FontColorName = "font_color";
+
+    private static readonly Rect2 RowBox = new(20, 20, 300, 40);
+
     [TestCase]
     public void A_row_at_rest_shows_secondary_text_on_no_background()
     {
         var loaded = TestTheme.LoadedNavy;
         var row = AddRow();
 
-        AssertThat(row.GetThemeStylebox("normal")).IsInstanceOf<StyleBoxEmpty>();
-        AssertThat(row.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
+        AssertThat(row.GetThemeStylebox(PressablePanelStyle.NormalName)).IsInstanceOf<StyleBoxEmpty>();
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
         AssertThat(row.MouseDefaultCursorShape).IsEqual(Control.CursorShape.PointingHand);
     }
 
@@ -29,9 +34,24 @@ public class ChoiceRowTests
         var loaded = TestTheme.LoadedNavy;
         var row = AddRow();
 
-        AssertThat(((StyleBoxFlat)row.GetThemeStylebox("hover")).BgColor)
+        PointAt(RowBox.GetCenter());
+
+        AssertThat(row.IsHovered()).IsTrue();
+        AssertThat(((StyleBoxFlat)row.GetThemeStylebox(PressablePanelStyle.HoverName)).BgColor)
             .IsEqual(loaded.Theme.Get(ThemeRegistry.ControlBackgroundHover));
-        AssertThat(row.GetThemeColor("font_hover_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextPrimary));
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextPrimary));
+    }
+
+    [TestCase]
+    public void A_row_that_the_pointer_leaves_shows_secondary_text_again()
+    {
+        var loaded = TestTheme.LoadedNavy;
+        var row = AddRow();
+        PointAt(RowBox.GetCenter());
+
+        PointAt(RowBox.End + new Vector2(20, 20));
+
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
     }
 
     [TestCase]
@@ -42,10 +62,10 @@ public class ChoiceRowTests
 
         row.IsFocused = true;
 
-        AssertThat(((StyleBoxFlat)row.GetThemeStylebox("normal")).BgColor)
+        AssertThat(((StyleBoxFlat)row.GetThemeStylebox(PressablePanelStyle.NormalName)).BgColor)
             .IsEqual(loaded.Theme.Get(ThemeRegistry.ControlBackgroundHover));
-        AssertThat(row.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextPrimary));
-        AssertThat(((StyleBoxFlat)row.GetThemeStylebox("focus")).BorderColor)
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextPrimary));
+        AssertThat(((StyleBoxFlat)row.GetThemeStylebox(PressablePanelStyle.FocusName)).BorderColor)
             .IsEqual(loaded.Theme.Get(ThemeRegistry.FocusRing));
     }
 
@@ -58,8 +78,8 @@ public class ChoiceRowTests
 
         row.IsFocused = false;
 
-        AssertThat(row.GetThemeStylebox("normal")).IsInstanceOf<StyleBoxEmpty>();
-        AssertThat(row.GetThemeColor("font_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
+        AssertThat(row.GetThemeStylebox(PressablePanelStyle.NormalName)).IsInstanceOf<StyleBoxEmpty>();
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextSecondary));
     }
 
     [TestCase]
@@ -71,18 +91,26 @@ public class ChoiceRowTests
         row.IsEnabled = false;
 
         AssertThat(row.Disabled).IsTrue();
-        AssertThat(row.GetThemeColor("font_disabled_color")).IsEqual(loaded.Theme.Get(ThemeRegistry.TextDisabled));
+        AssertThat(row.TextLabel.GetThemeColor(FontColorName)).IsEqual(loaded.Theme.Get(ThemeRegistry.TextDisabled));
         AssertThat(row.MouseDefaultCursorShape).IsEqual(Control.CursorShape.Arrow);
     }
 
-    private static NpcDialogRow AddRow()
+    private static ChoiceRow AddRow()
     {
-        var row = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<NpcDialogRow>())!;
+        var row = AutoFree(GD.Load<PackedScene>(ScenePath).Instantiate<ChoiceRow>())!;
 
         row.Theme = TestTheme.Navy;
         row.IsEnabled = true;
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(row);
+        row.Position = RowBox.Position;
+        row.Size = RowBox.Size;
 
         return row;
+    }
+
+    private static void PointAt(Vector2 point)
+    {
+        ((SceneTree)Engine.GetMainLoop()).Root.PushInput(
+            new InputEventMouseMotion { Position = point, GlobalPosition = point }, true);
     }
 }

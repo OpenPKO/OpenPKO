@@ -48,7 +48,7 @@ public class ConnectionWatchTests
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
                 Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, new FakeServerConnection(),
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), localizer,
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
 
         _watch = new ConnectionWatch(session, router, localizer);
     }

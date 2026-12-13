@@ -23,7 +23,8 @@ public class SceneRouter(
     ServerContent content,
     WorldCursorService worldCursorService,
     Localizer localizer,
-    ClientSettings settings)
+    ClientSettings settings,
+    AudioSystem audio)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
@@ -61,7 +62,7 @@ public class SceneRouter(
     public void GoToCharacterSelect(CharacterSelectPayload payload)
     {
         GoTo<CharacterSelectScene>(CharacterSelectScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, localizer));
+            scene => scene.Setup(session, connection, content, this, payload, localizer, audio));
     }
 
     public void GoToCharacterCreation(CharacterSelectPayload returnPayload)
@@ -77,7 +78,7 @@ public class SceneRouter(
 
         GoTo<WorldScene>(WorldScenePath,
             scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer,
-                settings, new SharedRandomSource(), serverStore.FindFolderPath(server)));
+                settings, new SharedRandomSource(), serverStore.FindFolderPath(server), audio));
     }
 
     public void LeaveServer()
@@ -106,7 +107,7 @@ public class SceneRouter(
 
     private void SetupMainMenu(MainMenuScene scene, MainMenuPayload payload)
     {
-        scene.Setup(serverStore, session, connection, this, content, payload, localizer);
+        scene.Setup(serverStore, session, connection, this, content, payload, localizer, audio);
     }
 
     private void GoTo<TScene>(string path, Action<TScene> setup, PackedScene? loaded = null) where TScene : Node

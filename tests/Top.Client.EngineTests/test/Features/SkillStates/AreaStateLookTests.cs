@@ -226,7 +226,7 @@ public class AreaStateLookTests
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
 
         _router.GoToWorld(new WorldPayload(CreateMapEntry()));
 

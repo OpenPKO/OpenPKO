@@ -9,7 +9,7 @@ namespace Top.Contracts.Tables.World
         [JsonProperty("trigger")] public SceneEventTrigger Trigger;
         [JsonProperty("triggerRadius")] public float TriggerRadius;
         [JsonProperty("effectId", NullValueHandling = NullValueHandling.Ignore)] public int? EffectId;
-        [JsonProperty("soundId", NullValueHandling = NullValueHandling.Ignore)] public int? SoundId;
+        [JsonProperty("soundPath", NullValueHandling = NullValueHandling.Ignore)] public string SoundPath;
         [JsonProperty("bornEffectId", NullValueHandling = NullValueHandling.Ignore)] public int? BornEffectId;
         [JsonProperty("cursor")] public SceneEventCursor Cursor;
         [JsonProperty("usableBy")] public SceneEventUser UsableBy;

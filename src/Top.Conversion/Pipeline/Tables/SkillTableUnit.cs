@@ -10,7 +10,7 @@ using Original = Top.Legacy.Tables.Records;
 
 namespace Top.Conversion.Pipeline.Tables
 {
-    public class SkillTableUnit(ClientTables tables, IconWriter icons) : ITableUnit
+    public class SkillTableUnit(ClientTables tables, IconWriter icons, SoundFileLookup sounds) : ITableUnit
     {
         private const float CentimetresPerMetre = 100f;
 
@@ -166,7 +166,9 @@ namespace Top.Conversion.Pipeline.Tables
                     Script = Text(row.EffectScript),
                     TargetDummy = Dummy(row.TargetDummyLink),
                     EffectId = trigger != HitTrigger.None && row.TargetEffectId > 0 ? row.TargetEffectId : null,
-                    SoundPath = trigger != HitTrigger.None ? tables.FindSoundPath(row.HitSound) : null,
+                    SoundPath = trigger != HitTrigger.None
+                        ? sounds.Find(row.HitSound, Context(row), "the skill has no hit sound")
+                        : null,
                     GroundEffectId = row.AgroundEffectId > 0 ? row.AgroundEffectId : null,
                     WaterEffectId = row.WaterEffectId > 0 ? row.WaterEffectId : null,
                 },
@@ -325,7 +327,7 @@ namespace Top.Conversion.Pipeline.Tables
 
         private CastSound[] SelectCastSounds(Original.SkillInfoRecord row, CastEvent at)
         {
-            var path = tables.FindSoundPath(row.AttackSound);
+            var path = sounds.Find(row.AttackSound, Context(row), "the skill has no cast sound");
 
             return path != null ? [new CastSound { At = at, Path = path }] : [];
         }

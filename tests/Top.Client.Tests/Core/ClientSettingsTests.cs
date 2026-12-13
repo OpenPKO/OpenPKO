@@ -116,5 +116,61 @@ namespace Top.Client.Tests.Core
             Assert.That(new ClientSettings(_path).FindPinnedQuestIds(FirstServer, "Sailor"), Is.EqualTo(new[] { 215 }));
             Assert.That(new ClientSettings(_path).FindPinnedQuestIds(SecondServer, "Hero"), Is.Empty);
         }
+
+        [Test]
+        public void With_no_saved_settings_the_music_volume_is_5_and_the_sound_volume_is_10()
+        {
+            var settings = new ClientSettings(_path);
+
+            Assert.That(settings.MusicVolume, Is.EqualTo(5));
+            Assert.That(settings.SoundVolume, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Changed_volumes_are_read_again_after_a_restart()
+        {
+            var settings = new ClientSettings(_path);
+            settings.ChangeMusicVolume(0);
+            settings.ChangeSoundVolume(3);
+
+            Assert.That(new ClientSettings(_path).MusicVolume, Is.EqualTo(0));
+            Assert.That(new ClientSettings(_path).SoundVolume, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void A_volume_stays_from_0_to_10()
+        {
+            var settings = new ClientSettings(_path);
+            settings.ChangeMusicVolume(11);
+            settings.ChangeSoundVolume(-1);
+
+            Assert.That(new ClientSettings(_path).MusicVolume, Is.EqualTo(10));
+            Assert.That(new ClientSettings(_path).SoundVolume, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void A_volume_change_reports_a_change_only_when_a_volume_changes()
+        {
+            var settings = new ClientSettings(_path);
+            var changes = 0;
+            settings.VolumesChanged += () => changes++;
+            settings.ChangeMusicVolume(3);
+            settings.ChangeMusicVolume(3);
+            settings.ChangeSoundVolume(12);
+            settings.ChangeSoundVolume(4);
+
+            Assert.That(changes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void A_saved_volume_out_of_range_is_read_as_the_nearest_volume()
+        {
+            File.WriteAllText(_path, """{ "MusicVolume": 20, "SoundVolume": -4 }""");
+
+            var settings = new ClientSettings(_path);
+
+            Assert.That(settings.MusicVolume, Is.EqualTo(10));
+            Assert.That(settings.SoundVolume, Is.EqualTo(0));
+        }
     }
 }

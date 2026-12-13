@@ -24,8 +24,6 @@ public static class RewardRowStyle
 
     private const int HorizontalContentMargin = Spacing.Space4;
 
-    private static readonly StringName ButtonType = "Button";
-
     public static void Build(Theme theme, ThemeContext context)
     {
         var radius = context.Get(ThemeRegistry.ControlRadius);
@@ -38,7 +36,7 @@ public static class RewardRowStyle
         LabelStyleFactory.Add(theme, Amount, context.Get(ThemeRegistry.TextPrimary),
             context.Get(ThemeRegistry.Mono, FontWeight.SemiBold), AmountFontSize);
 
-        theme.SetTypeVariation(Row, ButtonType);
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
         ButtonStates.SetBoxes(theme, Row, rest, rest, StyleBoxFactory.CreateEmpty());
 
         theme.SetTypeVariation(SelectableRow, Row);

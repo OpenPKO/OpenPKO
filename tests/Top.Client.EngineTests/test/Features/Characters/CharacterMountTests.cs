@@ -10,6 +10,7 @@ using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI.Localization;
@@ -367,7 +368,8 @@ public class CharacterMountTests
             await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
             await tables.ReadShipParts(),
             new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
-            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates(),
+            new PositionalSound(TestAudioSystem.Shared, camera, _characterRoot));
     }
 
 }

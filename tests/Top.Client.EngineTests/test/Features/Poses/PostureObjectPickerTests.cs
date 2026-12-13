@@ -242,7 +242,8 @@ public class PostureObjectPickerTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), mapGrid, effectRenderer,
-            new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
+            new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates(),
+            new PositionalSound(TestAudioSystem.Shared, _camera, _root));
     }
 
     private static CharacterState CreatePlayerState(uint worldId, System.Numerics.Vector2 position)

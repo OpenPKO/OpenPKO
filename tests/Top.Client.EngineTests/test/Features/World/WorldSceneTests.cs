@@ -16,6 +16,8 @@ using Top.Client.Features.Hud;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Inventory;
+using Top.Client.Features.Lobby.Select;
+using Top.Client.Features.MainMenu;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
 using Top.Client.Features.MainMenu.Servers;
@@ -61,6 +63,7 @@ using Top.Client.Messages.Stall.Events;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
@@ -98,6 +101,14 @@ public class WorldSceneTests
     private const string OtherMapName = "magicsea";
 
     private const string PlayerKillingMapName = "teampk";
+
+    private const string NoMusicMapName = "07xmas";
+
+    private const string NoAreaNamesMapName = "darkswamp";
+
+    private const string ArgentCityTrack = "music/02.ogg";
+
+    private const string BelmontPlainsTrack = "music/12.ogg";
 
     private const string PlayerName = "Sailor";
 
@@ -389,6 +400,34 @@ public class WorldSceneTests
 
     private const int BuildingHandle = 14;
 
+    private const string BanditFootstepSound = "music/sound/monster/205.wav";
+
+    private const string BanditBreathSound = "music/sound/monster/206.wav";
+
+    private const string BanditDeathSound = "music/sound/monster/207.wav";
+
+    private const uint PortalWorldId = 910;
+
+    private const int PortalHandle = 1910;
+
+    private const int PortalSceneEventId = 1;
+
+    private const string PortalSound = "music/sound/combat/108.wav";
+
+    private const string PortalEffect = "born";
+
+    private const double OneShotEffectSeconds = 1.5;
+
+    private const int CuddlyLambMountId = 9501;
+
+    private const int LookSlotCount = 34;
+
+    private const string BareHandCastSound = "music/sound/combat/79.wav";
+
+    private const string BareHandHitSound = "music/sound/combat/80.wav";
+
+    private const string CuddlyLambFootstepSound = "music/sound/monster/30.wav";
+
     private static readonly System.Numerics.Vector2 StartPosition = new System.Numerics.Vector2(2300f, 2900f);
 
     private static readonly System.Numerics.Vector2 LandPosition = new System.Numerics.Vector2(2100f, 2600f);
@@ -400,6 +439,12 @@ public class WorldSceneTests
     private static readonly System.Numerics.Vector2 OtherMapPosition = new System.Numerics.Vector2(60f, 2900f);
 
     private static readonly System.Numerics.Vector2 PlayerKillingMapPosition = new System.Numerics.Vector2(44f, 21f);
+
+    private static readonly System.Numerics.Vector2 ArgentCityPosition = new System.Numerics.Vector2(2239f, 2768f);
+
+    private static readonly System.Numerics.Vector2 XmasVillagePosition = new System.Numerics.Vector2(142f, 151f);
+
+    private static readonly System.Numerics.Vector2 DarkSwampPosition = new System.Numerics.Vector2(206f, 205f);
 
     private static readonly int[] BareHandActions = [7, 8, 9];
 
@@ -416,6 +461,8 @@ public class WorldSceneTests
     private SceneRouter _router = null!;
 
     private Localizer _localizer = null!;
+
+    private AudioSystem? _audio;
 
     [BeforeTest]
     public void StartFromEmptyScene()
@@ -444,6 +491,13 @@ public class WorldSceneTests
         }
 
         _tree.CurrentScene = _runnerScene;
+
+        if (_audio != null && GodotObject.IsInstanceValid(_audio))
+        {
+            _audio.Free();
+        }
+
+        _audio = null;
     }
 
     [TestCase]
@@ -5241,6 +5295,123 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task Entering_a_map_that_shows_area_names_plays_the_music_of_the_area()
+    {
+        await EnterWorldWithAudio(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack != null);
+
+        AssertThat(_audio!.MusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingIn);
+    }
+
+    [TestCase]
+    public async Task A_walk_into_a_different_area_fades_to_the_music_of_that_area()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        await WaitUntil(() => _audio!.RequestedMusicTrack == BelmontPlainsTrack);
+
+        AssertThat(_audio!.RequestedMusicTrack).IsEqual(BelmontPlainsTrack);
+        AssertThat(_audio!.MusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingOut);
+
+        await WaitUntil(() => _audio!.MusicTrack == BelmontPlainsTrack);
+
+        AssertThat(_audio!.MusicTrack).IsEqual(BelmontPlainsTrack);
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingIn);
+    }
+
+    [TestCase]
+    public async Task An_area_with_no_music_fades_the_music_to_silence()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        await SwitchMap(world, EnterOnFoot(NoMusicMapName, StartPlayerId, StartShipId, XmasVillagePosition));
+        await WaitUntil(() => _audio!.RequestedMusicTrack == null);
+
+        AssertThat(_audio!.RequestedMusicTrack).IsNull();
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingOut);
+
+        await WaitUntil(() => _audio!.MusicTrack == null);
+
+        AssertThat(_audio!.MusicTrack).IsNull();
+    }
+
+    [TestCase]
+    public async Task An_area_change_on_a_map_that_shows_no_area_names_keeps_the_track()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        await SwitchMap(world, EnterOnFoot(NoAreaNamesMapName, StartPlayerId, StartShipId, DarkSwampPosition));
+        await WaitForFrames(HoverFrames);
+
+        AssertThat(_audio!.RequestedMusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicFade).IsNotEqual(MusicFade.FadingOut);
+    }
+
+    [TestCase]
+    public async Task At_sea_the_last_track_continues()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        await SwitchMap(world, EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        await WaitForFrames(HoverFrames);
+
+        AssertThat(_audio!.RequestedMusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicTrack).IsEqual(ArgentCityTrack);
+        AssertThat(_audio!.MusicFade).IsNotEqual(MusicFade.FadingOut);
+    }
+
+    [TestCase]
+    public async Task A_character_change_stops_the_music_at_once_and_character_select_plays_track_1()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        world.GameMenu.EmitSignal(GameMenu.SignalName.SwitchCharacterConfirmed);
+
+        AssertThat(_audio!.MusicTrack).IsNull();
+        AssertThat(_audio!.RequestedMusicTrack).IsNull();
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.None);
+
+        _connection.Publish(new PlayEndedEvent([], 3));
+        await WaitUntil(() => _tree.CurrentScene is CharacterSelectScene);
+
+        AssertThat(_audio!.MusicTrack).IsEqual(AudioSystem.LoginTrack);
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingIn);
+    }
+
+    [TestCase]
+    public async Task A_log_out_stops_the_music_at_once_and_the_login_screen_plays_track_1()
+    {
+        var world = await EnterWorldWithAudio(
+            EnterOnFoot(StartMapName, StartPlayerId, StartShipId, ArgentCityPosition));
+        await WaitUntil(() => _audio!.MusicTrack == ArgentCityTrack);
+
+        world.GameMenu.EmitSignal(GameMenu.SignalName.LogOutConfirmed);
+
+        AssertThat(_audio!.MusicTrack).IsNull();
+        AssertThat(_audio!.RequestedMusicTrack).IsNull();
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.None);
+
+        await WaitUntil(() => _tree.CurrentScene is MainMenuScene);
+
+        AssertThat(_audio!.MusicTrack).IsEqual(AudioSystem.LoginTrack);
+        AssertThat(_audio!.MusicFade).IsEqual(MusicFade.FadingIn);
+    }
+
+    [TestCase]
     public async Task A_lost_connection_with_an_armed_skill_releases_the_skill_pointer()
     {
         await EnterWithArmedSkill();
@@ -7603,6 +7774,424 @@ public class WorldSceneTests
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(title);
     }
 
+    [TestCase]
+    public async Task A_click_on_a_window_bar_button_plays_the_click()
+    {
+        var world = await EnterWorldWithAudio();
+
+        world.Hud.WindowBar.GameMenuButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(AudioSystem.ClickSound);
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_bag_slot_or_on_the_ground_plays_no_click()
+    {
+        var world = await EnterWorldWithAudio();
+
+        ClickBagCell(world, 0);
+        ClickGround(world, StartPosition + new System.Numerics.Vector2(2f, 0f));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_level_up_of_the_player_plays_the_level_up_sound()
+    {
+        await EnterWorldWithAudio();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = 2 }));
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(AudioSystem.LevelUpSound);
+    }
+
+    [TestCase]
+    public async Task A_level_in_the_first_attribute_sync_plays_no_sound()
+    {
+        await EnterWorldWithAudio();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Initial,
+            new ChangedAttributes { Level = 2 }));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_level_up_of_another_character_plays_the_level_up_sound_only_from_a_skill()
+    {
+        var world = await EnterWorldWithAudio();
+        AddNearStranger(world);
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StrangerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { Level = 2 }));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StrangerId, AttributeChangeReason.SkillState,
+            new ChangedAttributes { Level = 3 }));
+        _connection.Publish(new CharacterCastEvent(StrangerId, 1, BareHandSkillId, AttackTime, null, null,
+            FightStates.None, new ChangedAttributes { Level = 4 }, []));
+
+        AssertThat(_audio.PlayingSounds).ContainsExactly(AudioSystem.LevelUpSound, AudioSystem.LevelUpSound);
+    }
+
+    [TestCase]
+    public async Task A_rebirth_level_up_of_the_player_plays_the_level_up_sound()
+    {
+        var world = await EnterWorldWithAudio();
+        AddNearStranger(world);
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { RebirthLevel = 1 }));
+        _connection.Publish(new CharacterAttributesChangedEvent(StrangerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { RebirthLevel = 1, RebirthExperience = 10 }));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Combat,
+            new ChangedAttributes { RebirthLevel = 2, RebirthExperience = 10 }));
+
+        AssertThat(_audio.PlayingSounds).ContainsExactly(AudioSystem.LevelUpSound);
+    }
+
+    [TestCase]
+    public async Task A_potion_of_the_player_plays_the_potion_sound()
+    {
+        var world = await EnterWorldWithAudio();
+        AddNearStranger(world);
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StrangerId, AttributeChangeReason.ItemUse,
+            new ChangedAttributes { Hp = 90 }));
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.ItemUse,
+            new ChangedAttributes { MaxHp = 120 }));
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Regeneration,
+            new ChangedAttributes { Hp = 95 }));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.ItemUse,
+            new ChangedAttributes { Hp = 100 }));
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.ItemUse,
+            new ChangedAttributes { Sp = 100 }));
+
+        AssertThat(_audio.PlayingSounds).ContainsExactly(AudioSystem.PotionSound, AudioSystem.PotionSound);
+    }
+
+    [TestCase]
+    public async Task An_item_pick_or_throw_plays_the_item_sound()
+    {
+        await EnterWorldWithAudio();
+
+        PublishBagChange(StartPlayerId, BagSyncType.Pick);
+        PublishBagChange(StartPlayerId, BagSyncType.Throw);
+
+        AssertThat(_audio!.PlayingSounds)
+            .ContainsExactly(AudioSystem.ItemPickOrThrowSound, AudioSystem.ItemPickOrThrowSound);
+    }
+
+    [TestCase]
+    public async Task A_bag_switch_and_the_other_bag_changes_play_the_bag_sound()
+    {
+        await EnterWorldWithAudio();
+
+        BagSyncType[] types =
+        [
+            BagSyncType.Switch, BagSyncType.Unequip, BagSyncType.Trade, BagSyncType.FromNpc, BagSyncType.ToNpc,
+            BagSyncType.System, BagSyncType.ForgeSuccess, BagSyncType.ForgeFailure, BagSyncType.Bank,
+        ];
+
+        foreach (var type in types)
+        {
+            PublishBagChange(StartPlayerId, type);
+        }
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(types.Select(_ => AudioSystem.BagChangeSound).ToArray());
+    }
+
+    [TestCase]
+    public async Task An_equip_and_the_first_and_attribute_bag_syncs_play_no_sound()
+    {
+        await EnterWorldWithAudio();
+
+        PublishBagChange(StartPlayerId, BagSyncType.Equip);
+        PublishBagChange(StartPlayerId, BagSyncType.Initial);
+        PublishBagChange(StartPlayerId, BagSyncType.Attribute);
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_cargo_and_the_temporary_bag_play_the_bag_sounds_and_a_bag_of_another_character_does_not()
+    {
+        var world = await EnterWorldWithAudio(EnterOnShipWithCargo());
+        AddNearStranger(world);
+
+        PublishBagChange(StrangerId, BagSyncType.Switch);
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        PublishBagChange(StartShipId, BagSyncType.Switch);
+        _connection.Publish(new TemporaryBagChangedEvent(new BagSync(null, []) { Type = BagSyncType.Pick }));
+
+        AssertThat(_audio.PlayingSounds)
+            .ContainsExactly(AudioSystem.BagChangeSound, AudioSystem.ItemPickOrThrowSound);
+    }
+
+    [TestCase]
+    public async Task A_monster_plays_its_death_sound_when_it_dies()
+    {
+        var world = await EnterWorldWithAudio();
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await KillByUnseenAttacker(bandit);
+
+        AssertThat(_audio!.PlayingSounds).Contains(BanditDeathSound);
+    }
+
+    [TestCase]
+    public async Task A_sound_at_14_m_from_the_camera_focus_plays_as_in_the_original()
+    {
+        var world = await EnterWorldWithAudio();
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(0f, 14f));
+
+        await KillByUnseenAttacker(bandit);
+
+        AssertThat(_audio!.PlayingSounds).Contains(BanditDeathSound);
+    }
+
+    [TestCase]
+    public async Task A_sound_more_than_14_m_from_the_camera_focus_does_not_play()
+    {
+        var world = await EnterWorldWithAudio();
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(0f, 14.02f));
+
+        await KillByUnseenAttacker(bandit);
+
+        AssertThat(_audio!.PlayingSounds).NotContains(BanditDeathSound);
+    }
+
+    [TestCase]
+    public async Task A_triggered_scene_event_plays_its_sound()
+    {
+        var world = await EnterWorldWithAudio();
+        AddPortal(StartPosition + new System.Numerics.Vector2(1f, 0f));
+
+        world.PlayerController.EmitSignal(PlayerController.SignalName.SceneEventClicked, PortalWorldId);
+
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>().Count()).IsEqual(1);
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(PortalSound);
+    }
+
+    [TestCase]
+    public async Task A_triggered_scene_event_plays_its_effect_on_the_main_character()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var portalKeys = (await TestContent.ServerContent.EffectLibrary.ReadParticleEffect(PortalEffect))!
+            .Systems.SelectMany(system => system.ModelEffect?.SubEffects.SelectMany(subEffect => subEffect.DrawKeys)
+                                          ?? [system.DrawKey!.Value])
+            .ToHashSet();
+        AddPortal(StartPosition + new System.Numerics.Vector2(1f, 0f));
+        await WaitForSeconds(OneShotEffectSeconds);
+        var running = world.EffectRenderer.Manager.EffectCount;
+
+        world.PlayerController.EmitSignal(PlayerController.SignalName.SceneEventClicked, PortalWorldId);
+        await WaitUntil(() => world.EffectRenderer.Manager.EffectCount > running);
+
+        AssertThat(world.EffectRenderer.Manager.EffectCount).IsEqual(running + 1);
+        AssertThat(world.EffectRenderer.Manager.Batches.Where(batch => batch.Count > 0).Select(batch => batch.Key))
+            .Contains(portalKeys.ToArray());
+    }
+
+    [TestCase]
+    public async Task A_scene_event_out_of_trigger_range_plays_no_sound_when_the_player_starts_to_walk_to_it()
+    {
+        var world = await EnterWorldWithAudio();
+        AddPortal(StartPosition + new System.Numerics.Vector2(5f, 0f));
+
+        world.PlayerController.EmitSignal(PlayerController.SignalName.SceneEventClicked, PortalWorldId);
+
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).IsEmpty();
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_monster_plays_its_breath_when_its_fight_waiting_starts()
+    {
+        var world = await EnterWorldWithAudio();
+
+        AddMonster(world, BanditId, BanditHandle, "Bandit", StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(BanditBreathSound);
+    }
+
+    [TestCase]
+    public async Task A_running_monster_plays_its_footstep_at_the_footstep_key_of_its_run()
+    {
+        var world = await EnterWorldWithAudio();
+        var start = StartPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", start);
+        var footstepFrame = 0UL;
+
+        await WaitUntil(() => bandit.IsBodyShown);
+
+        bandit.AnimationEvent += (_, name) =>
+        {
+            if (name == AnimationEvent.Footstep && footstepFrame == 0)
+            {
+                footstepFrame = Engine.GetProcessFrames();
+            }
+        };
+
+        _connection.Publish(new CharacterMovedEvent(BanditId, [start, start + new System.Numerics.Vector2(6f, 0f)],
+            MoveStates.None, null));
+        await WaitUntil(() => _audio!.PlayingSounds.Contains(BanditFootstepSound));
+
+        AssertThat(footstepFrame).IsNotEqual(0UL);
+        AssertThat(Engine.GetProcessFrames() - footstepFrame).IsLessEqual(1UL);
+    }
+
+    [TestCase]
+    public async Task A_mount_plays_its_footstep_when_its_rider_runs()
+    {
+        var world = await EnterWorldWithAudio();
+        var start = StartPosition + new System.Numerics.Vector2(1.5f, 0f);
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Position = start, Look = WearMount(CuddlyLambMountId),
+        }, SeeType.New, null));
+
+        var rider = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => rider.GetNodeOrNull<Node3D>("Mount") != null && rider.IsBodyShown);
+
+        _connection.Publish(new CharacterMovedEvent(StrangerId, [start, start + new System.Numerics.Vector2(6f, 0f)],
+            MoveStates.None, null));
+        await WaitUntil(() => _audio!.PlayingSounds.Contains(CuddlyLambFootstepSound));
+
+        AssertThat(_audio!.PlayingSounds).Contains(CuddlyLambFootstepSound);
+    }
+
+    [TestCase]
+    public async Task A_skill_plays_its_cast_sound_at_the_cast_event_and_its_hit_sound_at_the_impact()
+    {
+        var world = await EnterWorldWithAudio();
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var hitFrame = 0UL;
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+
+        bandit.AnimationEvent += (_, name) =>
+        {
+            if (name == AnimationEvent.Hit && hitFrame == 0)
+            {
+                hitFrame = Engine.GetProcessFrames();
+            }
+        };
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StartPlayerId,
+            StartPosition, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(StartPlayerId, BanditId, BareHandSkillId,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = 70 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+        await WaitUntil(() => _audio!.PlayingSounds.Contains(BareHandCastSound));
+
+        AssertThat(hitFrame).IsNotEqual(0UL);
+        AssertThat(Engine.GetProcessFrames() - hitFrame).IsLessEqual(1UL);
+        AssertThat(_audio!.PlayingSounds).Contains(BareHandHitSound);
+    }
+
+    [TestCase]
+    public async Task A_cast_sound_plays_at_the_caster_and_a_hit_sound_at_the_impact_point()
+    {
+        var world = await EnterWorldWithAudio();
+        var banditPosition = StartPosition + new System.Numerics.Vector2(13f, 0f);
+        var impactPoint = StartPosition + new System.Numerics.Vector2(14.5f, 0f);
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", banditPosition);
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with { Position = impactPoint },
+            SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+        var isHitShown = false;
+
+        await WaitUntil(() => bandit.IsBodyShown && stranger.IsBodyShown);
+
+        bandit.AnimationEvent += (_, name) => isHitShown |= name == AnimationEvent.Hit;
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, StrangerId,
+            impactPoint, FightStates.None, new ChangedAttributes(), []));
+        _connection.Publish(new CharacterHitEvent(StrangerId, BanditId, BareHandSkillId,
+            new HitResult(IsDead: false, new ChangedAttributes { Hp = 70 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null) { FightId = FightId });
+        await WaitUntil(() => isHitShown);
+        await WaitForFrames(1);
+
+        AssertThat(_audio!.PlayingSounds).Contains(BareHandCastSound);
+        AssertThat(_audio.PlayingSounds).NotContains(BareHandHitSound);
+    }
+
+    [TestCase]
+    public async Task A_skill_with_no_target_plays_its_cast_sound()
+    {
+        var world = await EnterWorldWithAudio();
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var isHitShown = false;
+
+        await WaitUntil(() => bandit.IsBodyShown);
+
+        bandit.AnimationEvent += (_, name) => isHitShown |= name == AnimationEvent.Hit;
+
+        _connection.Publish(new CharacterCastEvent(BanditId, FightId, BareHandSkillId, AttackTime, null,
+            StartPosition, FightStates.None, new ChangedAttributes(), []));
+        await WaitUntil(() => isHitShown);
+        await WaitForFrames(1);
+
+        AssertThat(_audio!.PlayingSounds).Contains(BareHandCastSound);
+    }
+
+    private static CharacterLook WearMount(int mountId)
+    {
+        var equipment = new int[LookSlotCount];
+
+        equipment[(int)EquipmentSlot.Mount] = mountId;
+
+        return new CharacterLook(0, equipment);
+    }
+
+    private async Task KillByUnseenAttacker(Character character)
+    {
+        _connection.Publish(new CharacterHitEvent(character.State.WorldId, AttackerId, 0,
+            new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
+            isMissed: false, knockBackPosition: null));
+
+        await WaitUntil(() => character.IsDead);
+    }
+
+    private async Task<WorldScene> EnterWorldWithAudio(MapEnteredEvent? entered = null)
+    {
+        _audio = TestAudioSystem.Create();
+
+        return await EnterWorld(entered ?? EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+    }
+
+    private void AddPortal(System.Numerics.Vector2 position)
+    {
+        _connection.Publish(new GroundItemAppearedEvent(PortalWorldId, PortalHandle, AppleItemId, position, 0, 1,
+            GroundItemAppearType.Natural, 0, new SceneEvent(PortalSceneEventId, "Portal")));
+    }
+
+    private void PublishBagChange(uint worldId, BagSyncType type)
+    {
+        _connection.Publish(new BagChangedEvent(worldId, new BagSync(null, []) { Type = type }));
+    }
+
     private static MapEnteredEvent EnterOnShip(string mapName, uint playerId, uint shipId,
         System.Numerics.Vector2 position)
     {
@@ -7693,7 +8282,7 @@ public class WorldSceneTests
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, _cursorService, _localizer,
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), _audio ?? TestAudioSystem.Shared);
 
         _router.GoToWorld(new WorldPayload(entered));
 

@@ -253,6 +253,8 @@ public partial class WorldScene : Node
 
     private ClientSettings _settings = null!;
 
+    private AudioSystem _audio = null!;
+
     private FloatingOrigin _floatingOrigin = null!;
 
     private CharacterRegistry _characterRegistry = null!;
@@ -260,6 +262,8 @@ public partial class WorldScene : Node
     private BossWatch? _bossWatch;
 
     private SceneEventRegistry _sceneEventRegistry = null!;
+
+    private PositionalSound _positionalSound = null!;
 
     private Character? _player;
 
@@ -360,7 +364,7 @@ public partial class WorldScene : Node
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
         SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer,
-        ClientSettings settings, IRandomSource random, string serverFolderPath)
+        ClientSettings settings, IRandomSource random, string serverFolderPath, AudioSystem audio)
     {
         _session = session;
         _connection = connection;
@@ -371,6 +375,7 @@ public partial class WorldScene : Node
         _localizer = localizer;
         _settings = settings;
         _random = random;
+        _audio = audio;
         _serverAddress = session.CurrentServer?.Address ?? string.Empty;
         _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
             settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
@@ -1099,6 +1104,7 @@ public partial class WorldScene : Node
 
         _zoneWatcher = new ZoneWatcher(Map.Entry, mapGrid, zoneLookup);
         _zoneWatcher.AreaAnnounced += ShowAnnouncedZone;
+        _zoneWatcher.AreaEntered += PlayAreaMusic;
         _zoneWatcher.RuleChanged += WriteFightZoneChange;
         WriteFightZoneChange(mapGrid.ZoneRuleAt((int)Math.Floor(spawnPoint.X), (int)Math.Floor(spawnPoint.Y)));
 
@@ -1116,9 +1122,10 @@ public partial class WorldScene : Node
 
         Nameplates.Setup(Camera, _inputGate, _localizer);
 
+        _positionalSound = new PositionalSound(_audio, Camera, WorldRoot);
         _characterRegistry = new CharacterRegistry(Characters, Nameplates, _characterTable, _content.ModelFactory,
             _content.TextureCache, _rigTable, _itemTable, _refineEffectTable, _gemTable, _shipTable, _shipPartTable, Map.Grid,
-            EffectRenderer, _hitQueue, _skillStateTable);
+            EffectRenderer, _hitQueue, _skillStateTable, _positionalSound);
         _characterRegistry.CharacterAdded += character =>
             character.SkillStates.Changed += _ => FollowSkillStates(character);
         _characterRegistry.ChangeMountsShown(_settings.AreMountsShown);
@@ -1163,6 +1170,14 @@ public partial class WorldScene : Node
 
         _isInFightZone = isInFightZone;
         _systemFeed.Write(new LocalizedText(isInFightZone ? "world.zone-entered.battle" : "world.zone-entered.safe"));
+    }
+
+    private void PlayAreaMusic(byte areaId)
+    {
+        if (Map.Entry.ShowsAreaNames && _areaTable.TryGetById(areaId, out var area))
+        {
+            _audio.PlayMusic(area.MusicPath);
+        }
     }
 
     private void ShowAnnouncedZone(Destination destination)
@@ -1753,8 +1768,18 @@ public partial class WorldScene : Node
             WriteExperienceGain(_predictedMotion!.Character, experience);
         }
 
-        var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes,
-            showsLevelUp: changed.Reason != AttributeChangeReason.Initial);
+        var character = ChangeCharacterAttributes(changed.WorldId, changed.Attributes, changed.Reason switch
+        {
+            AttributeChangeReason.Initial => AttributeChangeSource.InitialSync,
+            AttributeChangeReason.SkillState => AttributeChangeSource.Skill,
+            _ => AttributeChangeSource.Sync,
+        });
+
+        if (changed is { Reason: AttributeChangeReason.ItemUse, Attributes: { Hp: not null } or { Sp: not null } }
+            && changed.WorldId == _player?.State.WorldId)
+        {
+            _audio.PlaySound(AudioSystem.PotionSound);
+        }
 
         if (changed.Reason != AttributeChangeReason.Initial && character is { IsDead: false, State.Hp: <= 0 })
         {
@@ -1762,7 +1787,8 @@ public partial class WorldScene : Node
         }
     }
 
-    private Character? ChangeCharacterAttributes(uint worldId, ChangedAttributes attributes, bool showsLevelUp = true)
+    private Character? ChangeCharacterAttributes(uint worldId, ChangedAttributes attributes,
+        AttributeChangeSource source)
     {
         var character = _characterRegistry.Find(worldId);
 
@@ -1771,19 +1797,34 @@ public partial class WorldScene : Node
             return null;
         }
 
+        var showsLevelUp = source != AttributeChangeSource.InitialSync;
+        var isFromSkill = source == AttributeChangeSource.Skill;
         var isLevelUp = showsLevelUp && attributes.Level is { } level && level != character.State.Level;
+        var isRebirthLevelUp = showsLevelUp && attributes.RebirthLevel is { } rebirthLevel
+                                            && rebirthLevel != character.State.RebirthLevel;
 
         character.ChangeAttributes(attributes);
 
         if (isLevelUp && !character.IsShip)
         {
-            // TODO: Play the level-up sound 21, once the client plays sounds.
+            if (isFromSkill || IsMainCharacter(worldId))
+            {
+                _audio.PlaySound(AudioSystem.LevelUpSound);
+            }
+
             _ = character.PlayEffect(LevelUpEffectId, Character.NoDummy, loops: null);
 
             if (character == _player)
             {
                 Hud.ShowLevelUp(character.State.Level);
             }
+        }
+
+        if (isRebirthLevelUp && character.State.RebirthExperience > 0
+                             && (isFromSkill ? IsMainCharacter(worldId) : character == _player))
+        {
+            // TODO: show the rebirth level text and effect 132 (HMAttack.cpp:566-587).
+            _audio.PlaySound(AudioSystem.LevelUpSound);
         }
 
         if (character == _player)
@@ -1830,7 +1871,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        var character = ChangeCharacterAttributes(cast.WorldId, cast.Attributes);
+        var character = ChangeCharacterAttributes(cast.WorldId, cast.Attributes, AttributeChangeSource.Skill);
 
         QueueStateList(cast.WorldId, cast.SkillStates, SkillStateListType.Cast);
 
@@ -2062,7 +2103,7 @@ public partial class WorldScene : Node
             WriteExperienceGain(_predictedMotion!.Character, experience);
         }
 
-        var character = ChangeCharacterAttributes(worldId, result.Attributes);
+        var character = ChangeCharacterAttributes(worldId, result.Attributes, AttributeChangeSource.Skill);
 
         if (result.Attributes.Hp is { } hp && _party.ChangeHp(worldId, hp))
         {
@@ -2477,6 +2518,7 @@ public partial class WorldScene : Node
             if (IsOwnShip(changed.WorldId))
             {
                 Hud.ShowCargo(_shipCargo.Change(changed));
+                PlayBagSound(changed.Sync.Type);
             }
 
             return;
@@ -2500,6 +2542,19 @@ public partial class WorldScene : Node
 
         _hotbar.FollowBag(changed.Sync.Type);
         RefreshInventory();
+        PlayBagSound(changed.Sync.Type);
+    }
+
+    private void PlayBagSound(BagSyncType type)
+    {
+        var sound = type switch
+        {
+            BagSyncType.Initial or BagSyncType.Attribute or BagSyncType.Equip => null,
+            BagSyncType.Pick or BagSyncType.Throw => AudioSystem.ItemPickOrThrowSound,
+            _ => AudioSystem.BagChangeSound,
+        };
+
+        _audio.PlaySound(sound);
     }
 
     private void WriteObtainedItems(BagSync sync)
@@ -2542,6 +2597,7 @@ public partial class WorldScene : Node
     {
         _inventory.ChangeTemporaryBag(changed);
         RefreshInventory();
+        PlayBagSound(changed.Sync.Type);
     }
 
     private void ChangeBagLock(BagLockReportedEvent reported)
@@ -3168,12 +3224,21 @@ public partial class WorldScene : Node
             ToContractPoint(mainCharacter.Motion.MapPosition), _ship != null, _predictedMotion.IsMoving));
     }
 
-    // TODO: Play the trigger effect and sound of the scene event entry, once the client renders effects.
     private void RunSceneEventRequestStep(SceneEventRequestStep step)
     {
         if (!IsStandingInWorld())
         {
             return;
+        }
+
+        if (step.TriggeredSpot is { } spot)
+        {
+            if (spot.Entry.EffectId is { } effectId)
+            {
+                _ = _predictedMotion.Character.PlayEffect(effectId, Character.NoDummy, loops: null);
+            }
+
+            _positionalSound.Play(spot.Entry.SoundPath, ToMapPoint(spot.Position));
         }
 
         if (step.Trigger is { } trigger)
@@ -4698,6 +4763,7 @@ public partial class WorldScene : Node
 
     private void LogOut()
     {
+        _audio.StopMusic();
         _skillBag.Clear();
         ClearSkillStates();
         _router.LeaveServer();
@@ -4722,6 +4788,7 @@ public partial class WorldScene : Node
             return;
         }
 
+        _audio.StopMusic();
         LoadingScreen.Return();
 
         EndPlay();
@@ -4784,5 +4851,12 @@ public partial class WorldScene : Node
         }
 
         _subscriptions.Clear();
+    }
+
+    private enum AttributeChangeSource
+    {
+        InitialSync,
+        Sync,
+        Skill,
     }
 }

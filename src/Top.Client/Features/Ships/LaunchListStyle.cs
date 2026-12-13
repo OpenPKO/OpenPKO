@@ -30,8 +30,6 @@ public static class LaunchListStyle
 
     private const int TagGlyphSpacing = 1;
 
-    private static readonly StringName ButtonType = "Button";
-
     private static readonly StringName PanelContainerType = "PanelContainer";
 
     public static void Build(Theme theme, ThemeContext context)
@@ -39,14 +37,14 @@ public static class LaunchListStyle
         var rest = CreateRowStyleBox(context, ThemeRegistry.CardBackground, ThemeRegistry.BorderFaint);
         var selected = CreateRowStyleBox(context, ThemeRegistry.ControlBackgroundToggled, ThemeRegistry.FocusRing);
 
-        theme.SetTypeVariation(Row, ButtonType);
-        theme.SetStylebox("normal", Row, rest);
-        theme.SetStylebox("disabled", Row, rest);
-        theme.SetStylebox("hover", Row,
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
+        theme.SetStylebox(PressablePanelStyle.NormalName, Row, rest);
+        theme.SetStylebox(PressablePanelStyle.DisabledName, Row, rest);
+        theme.SetStylebox(PressablePanelStyle.HoverName, Row,
             CreateRowStyleBox(context, ThemeRegistry.ControlBackgroundHover, ThemeRegistry.BorderFaint));
-        theme.SetStylebox("pressed", Row, selected);
-        theme.SetStylebox("hover_pressed", Row, selected);
-        theme.SetStylebox("focus", Row, StyleBoxFactory.CreateEmpty());
+        theme.SetStylebox(PressablePanelStyle.PressedName, Row, selected);
+        theme.SetStylebox(PressablePanelStyle.HoverPressedName, Row, selected);
+        theme.SetStylebox(PressablePanelStyle.FocusName, Row, StyleBoxFactory.CreateEmpty());
 
         theme.SetTypeVariation(Thumbnail, PanelContainerType);
         theme.SetStylebox("panel", Thumbnail, StyleBoxFactory.CreateFlat(

@@ -1,8 +1,9 @@
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Lobby.Create.Widgets;
 
-public partial class CharacterArea : Button
+public partial class CharacterArea : PressablePanel
 {
     public void Cover(Rect2 box)
     {

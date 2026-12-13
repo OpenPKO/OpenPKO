@@ -92,7 +92,7 @@ public class ProfileLauncherTests
 
         _router = new SceneRouter(_tree, _serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
 
         _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router, _serverStore);
     }

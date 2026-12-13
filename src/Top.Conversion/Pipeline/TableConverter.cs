@@ -68,21 +68,22 @@ namespace Top.Conversion.Pipeline
         {
             var projectiles = new ProjectileTableUnit(tables, settings.Source);
             var icons = new IconWriter(settings);
+            var sounds = new SoundFileLookup(tables, settings.Source);
 
             return
             [
                 new SceneObjectTableUnit(tables, settings.Source),
                 new TerrainTableUnit(tables),
                 new MapTableUnit(tables),
-                new AreaTableUnit(tables),
+                new AreaTableUnit(tables, sounds),
                 new NpcTableUnit(tables),
                 new SpawnAreaTableUnit(tables),
                 new MonsterListTableUnit(tables),
                 new QuestTableUnit(tables),
                 new TipTableUnit(tables),
                 new NameFilterTableUnit(tables),
-                new SceneEventTableUnit(tables),
-                new CharacterTableUnit(tables),
+                new SceneEventTableUnit(tables, sounds),
+                new CharacterTableUnit(tables, sounds),
                 new JobTableUnit(),
                 new ItemTableUnit(tables, icons, settings.Source),
                 new ItemTypeTableUnit(),
@@ -95,7 +96,7 @@ namespace Top.Conversion.Pipeline
                 new RefineEffectTableUnit(tables, settings),
                 projectiles,
                 new ProjectileGroupTableUnit(tables, projectiles),
-                new SkillTableUnit(tables, icons),
+                new SkillTableUnit(tables, icons, sounds),
                 new SkillStateTableUnit(tables, icons),
                 new FairySkillTableUnit(tables)
             ];

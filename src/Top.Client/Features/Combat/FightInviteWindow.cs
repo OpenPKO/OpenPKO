@@ -99,7 +99,6 @@ public partial class FightInviteWindow : WindowFrame
         AcceptButton.Visible = !isInviter;
         CancelButton.Visible = isInviter;
 
-        // TODO: play the open sound of the fight invite, once the client plays sounds.
         Show();
     }
 

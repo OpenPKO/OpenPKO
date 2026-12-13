@@ -44,8 +44,6 @@ public static class QuestRowStyle
 
     private const int HorizontalContentMargin = 10;
 
-    private static readonly StringName ButtonType = "Button";
-
     private static readonly StringName LabelType = "Label";
 
     private static readonly StringName PanelType = "Panel";
@@ -55,7 +53,7 @@ public static class QuestRowStyle
         var radius = context.Get(ThemeRegistry.ControlRadius);
         var accent = context.Get(ThemeRegistry.AccentNormal);
 
-        theme.SetTypeVariation(Row, ButtonType);
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
         ButtonStates.SetBoxes(theme, Row,
             rest: StyleBoxFactory.CreateEmpty(HorizontalContentMargin),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover), radius,

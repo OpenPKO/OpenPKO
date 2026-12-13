@@ -18,7 +18,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// A row on a model cut with the action set of another row takes the rig of
     /// that action set, and is reported.
     /// </summary>
-    public class CharacterTableUnit(ClientTables tables) : ITableUnit
+    public class CharacterTableUnit(ClientTables tables, SoundFileLookup sounds) : ITableUnit
     {
         private const float CentimetresPerMetre = 100f;
 
@@ -78,9 +78,9 @@ namespace Top.Conversion.Pipeline.Tables
                 Portrait = playable?.Portrait ?? FindPortrait(row.Id),
                 Sounds = new CharacterSounds
                 {
-                    FootstepPath = tables.FindSoundPath(row.FootfallSound),
-                    BreathPath = tables.FindSoundPath(row.BreathSound),
-                    DeathPath = tables.FindSoundPath(row.DeathSound),
+                    FootstepPath = FindSoundPath(row, row.FootfallSound, "footstep"),
+                    BreathPath = FindSoundPath(row, row.BreathSound, "breath"),
+                    DeathPath = FindSoundPath(row, row.DeathSound, "death"),
                 },
                 Effects = new CharacterEffects
                 {
@@ -114,6 +114,11 @@ namespace Top.Conversion.Pipeline.Tables
                 QuestLoot = CreateLoot(row.QuestDropIds, row.QuestDropRates),
                 StartingStats = playable != null ? CreateStartingStats(row) : null,
             };
+        }
+
+        private string FindSoundPath(Original.CharacterInfoRecord row, int soundId, string sound)
+        {
+            return sounds.Find(soundId, $"characterinfo {row.Id} '{row.Name}'", $"the character has no {sound} sound");
         }
 
         private Body CreateBody(Original.CharacterInfoRecord row)

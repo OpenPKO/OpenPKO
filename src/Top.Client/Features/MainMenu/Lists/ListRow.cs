@@ -5,7 +5,7 @@ using Top.Client.UI;
 
 namespace Top.Client.Features.MainMenu.Lists;
 
-public partial class ListRow : Button
+public partial class ListRow : PressablePanel
 {
     private bool _isHovered;
 
@@ -34,6 +34,8 @@ public partial class ListRow : Button
 
     public override void _Notification(int what)
     {
+        base._Notification(what);
+
         switch (what)
         {
             case (int)NotificationThemeChanged when Layout is not null:
@@ -79,10 +81,10 @@ public partial class ListRow : Button
     {
         _isHovered = isHovered;
 
-        var hover = isHovered ? GetThemeStylebox("hover") : null;
-        var hoverPressed = isHovered ? GetThemeStylebox("hover_pressed") : null;
+        var hover = isHovered ? GetThemeStylebox(PressablePanelStyle.HoverName) : null;
+        var hoverPressed = isHovered ? GetThemeStylebox(PressablePanelStyle.HoverPressedName) : null;
 
-        if (FindStyleOverride("normal") == hover && FindStyleOverride("pressed") == hoverPressed)
+        if (FindStyleOverride(PressablePanelStyle.NormalName) == hover && FindStyleOverride(PressablePanelStyle.PressedName) == hoverPressed)
         {
             return;
         }
@@ -91,13 +93,13 @@ public partial class ListRow : Button
 
         if (isHovered)
         {
-            AddThemeStyleboxOverride("normal", hover);
-            AddThemeStyleboxOverride("pressed", hoverPressed);
+            AddThemeStyleboxOverride(PressablePanelStyle.NormalName, hover);
+            AddThemeStyleboxOverride(PressablePanelStyle.PressedName, hoverPressed);
         }
         else
         {
-            RemoveThemeStyleboxOverride("normal");
-            RemoveThemeStyleboxOverride("pressed");
+            RemoveThemeStyleboxOverride(PressablePanelStyle.NormalName);
+            RemoveThemeStyleboxOverride(PressablePanelStyle.PressedName);
         }
 
         EndBulkThemeOverride();
@@ -118,7 +120,7 @@ public partial class ListRow : Button
 
     private void FitLayout()
     {
-        var padding = GetThemeStylebox("normal");
+        var padding = GetThemeStylebox(PressablePanelStyle.NormalName);
 
         Layout.OffsetLeft = padding.GetMargin(Side.Left);
         Layout.OffsetTop = padding.GetMargin(Side.Top);

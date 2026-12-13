@@ -381,16 +381,13 @@ public partial class ChatPanel : Control
         return EmoticonCharacter.RestoreCodes(text).Length <= ChatLog.LongestTextLength;
     }
 
-    private static Button CreateEmoticonCell(Emoticon emoticon)
+    private static EmoticonCell CreateEmoticonCell(Emoticon emoticon)
     {
-        return new Button
+        return new EmoticonCell
         {
             ThemeTypeVariation = ChatPanelStyle.PickerCell,
             FocusMode = FocusModeEnum.None,
-            Icon = emoticon.Picture,
-            ExpandIcon = true,
-            IconAlignment = HorizontalAlignment.Center,
-            VerticalIconAlignment = VerticalAlignment.Center,
+            Picture = emoticon.Picture,
             CustomMinimumSize = EmoticonCellSize,
             TextureFilter = TextureFilterEnum.Nearest
         };

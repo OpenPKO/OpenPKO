@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://Features/Guild/GuildOnlineIndicator.cs" id="2_online_indicator"]
 [ext_resource type="Script" path="res://Features/Characters/NameplateLeaderMark.cs" id="3_leader_mark"]
 
-[node name="GuildMemberRow" type="Button" node_paths=PackedStringArray("OnlineIndicator","NameLabel", "LeaderMark", "PlayerLabel", "JobLabel", "LevelLabel")]
+[node name="GuildMemberRow" type="BaseButton" node_paths=PackedStringArray("OnlineIndicator","NameLabel", "LeaderMark", "PlayerLabel", "JobLabel", "LevelLabel")]
 custom_minimum_size = Vector2(0, 32)
 focus_mode = 0
 theme_type_variation = &"GuildMemberRow"

@@ -1,9 +1,10 @@
 using System.Globalization;
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Guild;
 
-public partial class GuildMemberRow : Button
+public partial class GuildMemberRow : PressablePanel
 {
     [Signal]
     public delegate void MenuRequestedEventHandler(uint characterId, Vector2 position);

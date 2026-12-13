@@ -3,6 +3,7 @@ using Godot;
 using Top.Client.Messages.Ships.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
+using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
@@ -11,7 +12,7 @@ using Top.Contracts.Tables.Ships;
 
 namespace Top.Client.Features.Ships;
 
-public partial class LaunchListRow : Button
+public partial class LaunchListRow : PressablePanel
 {
     private const int VesselDeedItemId = 3988;
 

@@ -42,7 +42,7 @@ public partial class AccountsScreen : Screen
     [Export] public Button NextButton { get; set; } = null!;
 
     protected override Control NavigationStart =>
-        _rows.ElementAtOrDefault(Math.Max(FindRowIndex(_selected), 0))?.Row ?? OtherAccountRow;
+        (Control?)_rows.ElementAtOrDefault(Math.Max(FindRowIndex(_selected), 0))?.Row ?? OtherAccountRow;
 
     public void Setup(ServerStore serverStore, ServerEntry server, Localizer localizer)
     {
@@ -242,12 +242,13 @@ public partial class AccountsScreen : Screen
             AccountRow row = _rows[index];
             AccountRow? upper = index > 0 ? _rows[index - 1] : null;
             AccountRow? lower = index < _rows.Count - 1 ? _rows[index + 1] : null;
+            Control below = lower is null ? OtherAccountRow : lower.Row;
 
-            LinkVertically(row.Row, upper?.Row, lower?.Row ?? OtherAccountRow);
+            LinkVertically(row.Row, upper?.Row, below);
             LinkVertically(row.ForgetButton, upper?.ForgetButton, lower?.ForgetButton ?? OtherAccountRow);
 
-            LinkVertically(row.InlineConfirmation.ConfirmButton, row.Row, lower?.Row ?? OtherAccountRow);
-            LinkVertically(row.InlineConfirmation.CancelButton, row.Row, lower?.Row ?? OtherAccountRow);
+            LinkVertically(row.InlineConfirmation.ConfirmButton, row.Row, below);
+            LinkVertically(row.InlineConfirmation.CancelButton, row.Row, below);
 
             order.AddRange([row.Row, row.ForgetButton]);
         }

@@ -45,6 +45,23 @@ namespace Top.Client.Tests.Features.Maps
         }
 
         [Test]
+        public void The_first_tile_and_each_new_area_report_the_entered_area()
+        {
+            SetTile(1, 1, area: 1, NotFightRegion);
+            SetTile(2, 1, area: 1, NotFightRegion);
+            SetTile(3, 1, area: 2, NotFightRegion);
+            var watcher = CreateWatcher(showsAreaNames: false);
+            var entered = new List<byte>();
+            watcher.AreaEntered += entered.Add;
+
+            watcher.CheckZoneAt(new Vector2(1.5f, 1.5f));
+            watcher.CheckZoneAt(new Vector2(2.5f, 1.5f));
+            watcher.CheckZoneAt(new Vector2(3.5f, 1.5f));
+
+            Assert.That(entered, Is.EqualTo(new byte[] { 1, 2 }));
+        }
+
+        [Test]
         public void A_map_that_does_not_show_area_names_shows_no_banner()
         {
             SetTile(1, 1, area: 1, NotFightRegion);

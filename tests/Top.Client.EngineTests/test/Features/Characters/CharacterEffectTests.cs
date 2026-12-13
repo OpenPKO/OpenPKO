@@ -10,6 +10,7 @@ using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI.Localization;
@@ -420,15 +421,15 @@ public class CharacterEffectTests
 
         _renderer.Manager.Stop(caster);
         _renderer.Manager.Stop(target);
-        await caster.PlaySkill(skill, CastEvent.Begin, target);
+        await caster.PlayCastEffects(skill, CastEvent.Begin, target);
         await WaitFor(() => InstanceCount() > 0);
 
         AssertThat(InstanceCount()).IsGreater(0);
 
         _renderer.Manager.Stop(caster);
         await WaitFor(() => InstanceCount() == 0);
-        await caster.PlaySkill(skill, CastEvent.Hit, target);
-        await caster.PlaySkill(skill, CastEvent.End, target);
+        await caster.PlayCastEffects(skill, CastEvent.Hit, target);
+        await caster.PlayCastEffects(skill, CastEvent.End, target);
         await WaitForFrames(30);
 
         AssertThat(InstanceCount()).IsEqual(0);
@@ -507,7 +508,7 @@ public class CharacterEffectTests
 
     private static async void PlayUntilImpact(Character caster, SkillEntry skill, Character target)
     {
-        await caster.PlaySkill(skill, CastEvent.Hit, target);
+        await caster.PlayCastEffects(skill, CastEvent.Hit, target);
 
         caster.PlayImpact(skill.Impact, target, target.Motion.MapPosition);
     }
@@ -607,7 +608,8 @@ public class CharacterEffectTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), _mapGrid, _renderer,
-            new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
+            new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates(),
+            new PositionalSound(TestAudioSystem.Shared, camera, _root));
     }
 
     private static async Task WaitFor(Func<bool> condition)

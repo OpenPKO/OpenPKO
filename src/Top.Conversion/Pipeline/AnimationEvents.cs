@@ -10,6 +10,8 @@ namespace Top.Conversion.Pipeline
     /// <summary>
     /// The key frames of a pose as events of its logical action, named after
     /// that action. An action the names do not cover gets <see cref="AnimationEvent.Mark"/>.
+    /// A run steps only at its first key frame, as the original plays the
+    /// footstep at key frame 0 alone; its other key frames are marks.
     /// </summary>
     public static class AnimationEvents
     {
@@ -18,18 +20,20 @@ namespace Top.Conversion.Pipeline
         public static AnimationEvent[] FromKeyFrames(string owner, int action, CharacterAction pose)
         {
             var events = pose.KeyFrames
-                .Where(frame => IsInRange(owner, pose, frame))
-                .Select(frame => new AnimationEvent { Name = NameFor(action), Time = ToSeconds(frame - pose.StartFrame) })
+                .Select((frame, index) => new KeyFrame(frame, NameFor(action, index)))
+                .Where(key => IsInRange(owner, pose, key.Frame))
+                .Select(key => new AnimationEvent { Name = key.Name, Time = ToSeconds(key.Frame - pose.StartFrame) })
                 .ToArray();
 
             return events.Length > 0 ? events : null;
         }
 
-        private static string NameFor(int action)
+        private static string NameFor(int action, int keyFrameIndex)
         {
             return action switch
             {
-                5 or 6 => AnimationEvent.Footstep,
+                5 or 6 when keyFrameIndex == 0 => AnimationEvent.Footstep,
+                5 or 6 => AnimationEvent.Mark,
                 >= 7 and <= 15 or 40 or 41 => AnimationEvent.Hit,
                 28 => AnimationEvent.Mine,
                 29 => AnimationEvent.Gather,
@@ -57,5 +61,7 @@ namespace Top.Conversion.Pipeline
         {
             return MathF.Round(frames / AnimationRate.FramesPerSecond, SecondsDecimals);
         }
+
+        private record KeyFrame(int Frame, string Name);
     }
 }

@@ -9,6 +9,7 @@ using Top.Client.Features.Maps;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
@@ -134,6 +135,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private TextureCache _textureCache = null!;
 
+    private PositionalSound _positionalSound = null!;
+
     private Dictionary<int, HandItem> _handItems = [];
 
     private readonly List<int> _itemPlayIds = [];
@@ -165,6 +168,8 @@ public partial class Character : Node3D, IFollowedObject
     private CharacterState _state = null!;
 
     private PlayRequest? _playing;
+
+    private int? _pose;
 
     [Signal]
     public delegate void AnimationEventEventHandler(int action, string name);
@@ -240,7 +245,7 @@ public partial class Character : Node3D, IFollowedObject
         TextureCache textureCache, RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable,
         GemTable gemTable, ShipTable shipTable, ShipPartTable shipPartTable, MapGrid mapGrid,
         NameplateLayer nameplates, EffectRenderer effectRenderer, HitQueue hitQueue, CharacterState player,
-        SkillStateTable skillStateTable, CharacterTable characterTable)
+        SkillStateTable skillStateTable, CharacterTable characterTable, PositionalSound positionalSound)
     {
         var character = new Character
         {
@@ -260,6 +265,7 @@ public partial class Character : Node3D, IFollowedObject
             _nameplates = nameplates,
             _effectRenderer = effectRenderer,
             _player = player,
+            _positionalSound = positionalSound,
             SkillStates = new SkillStateList(skillStateTable),
         };
 
@@ -285,6 +291,8 @@ public partial class Character : Node3D, IFollowedObject
             }
         };
         character._body.AnimationEvent += (_, name) => character.PlayAnimationEventEffects(name);
+        character._body.AnimationEvent += (_, name) =>
+            positionalSound.Play(entry.Sounds.SelectAnimationEventSound(name), character.Motion.MapPosition);
         character._body.AnimationEvent += (action, name) =>
         {
             if (action == TreeShakeAction && name == RigAnimationEvent.End
@@ -463,6 +471,7 @@ public partial class Character : Node3D, IFollowedObject
 
         Motion.Stop();
         SkillStates.Clear();
+        _positionalSound.Play(Entry.Sounds.DeathPath, Motion.MapPosition);
 
         if (!_body.CanPlay(DieAction))
         {
@@ -472,7 +481,6 @@ public partial class Character : Node3D, IFollowedObject
             return;
         }
 
-        // TODO: Play the death sound (sounds.deathPath) with the die pose, once the client plays sounds.
         Play(DieAction, PlayMode.Once);
 
         if (_body.CountEvents(SelectPose(DieAction), RigAnimationEvent.Death) == 0)
@@ -578,8 +586,18 @@ public partial class Character : Node3D, IFollowedObject
                _body.CountEvents(pose, RigAnimationEvent.Gather);
     }
 
-    // TODO: Play the cast sounds (cast.sounds) at their events, once the client plays sounds.
-    public async Task PlaySkill(SkillEntry skill, CastEvent castEvent, Character target)
+    public void PlaySkillSounds(SkillEntry skill, CastEvent castEvent)
+    {
+        foreach (var sound in skill.Cast.Sounds)
+        {
+            if (sound.At == castEvent)
+            {
+                _positionalSound.Play(sound.Path, Motion.MapPosition);
+            }
+        }
+    }
+
+    public async Task PlayCastEffects(SkillEntry skill, CastEvent castEvent, Character target)
     {
         foreach (var effect in skill.Cast.Effects)
         {
@@ -618,9 +636,10 @@ public partial class Character : Node3D, IFollowedObject
         PlayImpact(skill.Impact, this, Motion.MapPosition);
     }
 
-    // TODO: Play the hit sound (impact.soundPath), once the client plays sounds.
     public void PlayImpact(SkillImpact impact, Character target, Vector2 attackPoint)
     {
+        _positionalSound.Play(impact.SoundPath, attackPoint);
+
         if (!IsInstanceValid(target) || !target.IsInsideTree())
         {
             return;
@@ -873,7 +892,15 @@ public partial class Character : Node3D, IFollowedObject
             PlayMount(SelectGroundPose(action), blend, speed);
         }
 
-        _body.PlayAction(SelectPose(action), mode, blend, speed, duration, minimumSpeed);
+        var pose = SelectPose(action);
+
+        if (pose != _pose && pose == FightWaitingAction)
+        {
+            _positionalSound.Play(Entry.Sounds.BreathPath, Motion.MapPosition);
+        }
+
+        _pose = pose;
+        _body.PlayAction(pose, mode, blend, speed, duration, minimumSpeed);
         _attachedEffectPlayer.ChangeRunning(action == RunAction);
         _mount?.ChangeRunning(action == RunAction);
     }
@@ -956,7 +983,8 @@ public partial class Character : Node3D, IFollowedObject
             return;
         }
 
-        _mount = Mount.Create(this, seat, entry, _modelFactory, _rigTable, _itemTable, _effectRenderer);
+        _mount = Mount.Create(this, seat, entry, _modelFactory, _rigTable, _itemTable, _effectRenderer,
+            _positionalSound);
         _mount.Visible = false;
         AddChild(_mount);
     }

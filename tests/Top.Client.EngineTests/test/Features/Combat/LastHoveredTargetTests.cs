@@ -7,6 +7,7 @@ using Top.Client.Features.Camera;
 using Top.Client.EngineTests.Test.Features.Maps;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.UI.Localization;
@@ -159,6 +160,7 @@ public class LastHoveredTargetTests
         return new CharacterRegistry(_root, nameplates, await tables.ReadCharacters(), content.ModelFactory,
             content.TextureCache, await tables.ReadRigs(), await tables.ReadItems(), await tables.ReadRefineEffects(),
             await tables.ReadGems(), await tables.ReadShips(), await tables.ReadShipParts(), WrittenMap.Read(map),
-            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates(),
+            new PositionalSound(TestAudioSystem.Shared, camera, _root));
     }
 }

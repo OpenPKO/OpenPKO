@@ -48,6 +48,8 @@ public partial class CharacterSelectScene : Node
 
     private Localizer _localizer = null!;
 
+    private AudioSystem _audio = null!;
+
     [Export] public CharacterSelectScreen CharacterSelectScreen { get; set; } = null!;
 
     [Export] public Camera3D Camera { get; set; } = null!;
@@ -59,7 +61,7 @@ public partial class CharacterSelectScene : Node
     [Export] public float VerticalFovDegrees { get; set; } = 70f;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content, SceneRouter router,
-        CharacterSelectPayload payload, Localizer localizer)
+        CharacterSelectPayload payload, Localizer localizer, AudioSystem audio)
     {
         _session = session;
         _connection = connection;
@@ -67,6 +69,7 @@ public partial class CharacterSelectScene : Node
         _router = router;
         _payload = payload;
         _localizer = localizer;
+        _audio = audio;
 
         _characters.AddRange(payload.Characters);
         _characterToSelect = payload.SelectedIndex;
@@ -164,6 +167,8 @@ public partial class CharacterSelectScene : Node
         _stands.AddRange(Stands.GetChildren().OfType<CharacterStand>());
 
         _restingCamera = Camera.Transform;
+
+        _audio.PlayMusic(AudioSystem.LoginTrack);
 
         GetViewport().SizeChanged += KeepAspectRatio;
         KeepAspectRatio();

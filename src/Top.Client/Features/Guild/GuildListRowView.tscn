@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/Guild/GuildListRowView.cs" id="1_row"]
 
-[node name="GuildListRowView" type="Button" node_paths=PackedStringArray("GuildNameLabel", "MottoLabel", "LeaderLabel", "MemberCountLabel")]
+[node name="GuildListRowView" type="BaseButton" node_paths=PackedStringArray("GuildNameLabel", "MottoLabel", "LeaderLabel", "MemberCountLabel")]
 custom_minimum_size = Vector2(0, 32)
 focus_mode = 0
 theme_type_variation = &"GuildMemberRow"

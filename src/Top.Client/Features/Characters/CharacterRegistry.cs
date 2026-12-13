@@ -4,6 +4,7 @@ using Godot;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
@@ -31,7 +32,8 @@ public class CharacterRegistry(
     MapGrid mapGrid,
     EffectRenderer effectRenderer,
     HitQueue hitQueue,
-    SkillStateTable skillStateTable)
+    SkillStateTable skillStateTable,
+    PositionalSound positionalSound)
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
@@ -59,7 +61,7 @@ public class CharacterRegistry(
     {
         var character = Character.Create(state, FindEntry(state), modelFactory, textureCache, rigTable, itemTable,
             refineEffectTable, gemTable, shipTable, shipPartTable, mapGrid, nameplates, effectRenderer, hitQueue, player,
-            skillStateTable, characterTable);
+            skillStateTable, characterTable, positionalSound);
 
         character.ChangeMountShown(_areMountsShown);
         character.ChangeStallShown(_areStallsShown);

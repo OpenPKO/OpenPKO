@@ -10,7 +10,7 @@ namespace Top.Conversion.Pipeline.Tables
     /// Maps objevent rows to scene event entries: how the client triggers the event, the cursor it shows and who can
     /// use it.
     /// </summary>
-    public class SceneEventTableUnit(ClientTables tables) : ITableUnit
+    public class SceneEventTableUnit(ClientTables tables, SoundFileLookup sounds) : ITableUnit
     {
         private const float CentimetersPerMeter = 100f;
 
@@ -33,7 +33,7 @@ namespace Top.Conversion.Pipeline.Tables
             return tables.SceneEvents?.Select(Entry);
         }
 
-        private static SceneEventEntry Entry(ObjectEventRecord row)
+        private SceneEventEntry Entry(ObjectEventRecord row)
         {
             return new SceneEventEntry
             {
@@ -43,7 +43,7 @@ namespace Top.Conversion.Pipeline.Tables
                 Trigger = (SceneEventTrigger)row.ArouseType,
                 TriggerRadius = row.ArouseRadius / CentimetersPerMeter,
                 EffectId = ToOptionalId(row.Effect),
-                SoundId = ToOptionalId(row.Music),
+                SoundPath = sounds.Find(row.Music, $"objevent {row.Id}", "the scene event has no sound"),
                 BornEffectId = ToOptionalId(row.BornEffect),
                 Cursor = row.Cursor >= 0 && row.Cursor < Cursors.Length ? Cursors[row.Cursor] : SceneEventCursor.Normal,
                 UsableBy = (SceneEventUser)row.MainCharacterType,

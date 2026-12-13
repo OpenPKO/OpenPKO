@@ -32,8 +32,10 @@ namespace Top.Conversion.Pipeline
 
         public const string Ui = "ui";
 
+        public const string Audio = "audio";
+
         public static readonly IReadOnlyList<string> Defaults =
-            [Character, Item, Scene, Table, Map, MapImage, Effect, Ui];
+            [Character, Item, Scene, Table, Map, MapImage, Effect, Ui, Audio];
 
         public static readonly IReadOnlyList<string> All = [..Defaults, Cursor];
     }

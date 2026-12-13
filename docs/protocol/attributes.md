@@ -213,8 +213,17 @@ Ids 31, 32, 42 and 44 also go into `Stats`. `Stats` and `BaseStats` hold only th
    the main character it also emits `PlayerDied`, which opens the death window. This is the original `ChaDied` call
    (`HMAttack.cpp:500-503`).
 
-**The sync type is read only for a death.** `WorldScene.ChangeAttributes` reads `Reason` only to skip a death on an
-`Initial` sync (step 5).
+6. If the level changes on a character that is not a ship, and the type is not `Initial`, the character plays effect
+   132, and the player gets the level-up banner (`Hud.ShowLevelUp`). Sound 21 plays for the main character, and for
+   any character on a SKILL_STATE sync (see the table below).
+7. If `RebirthLevel` changes, `RebirthExperience` is above 0 and the type is not `Initial`, sound 21 plays for the
+   player. On a SKILL_STATE sync it plays for the main character instead.
+8. If the type is `ItemUse`, the character is the player (also when the player sails), and HP or SP is in the sync,
+   sound 23 plays.
+
+**The sync type is read for a death, the level-up and the potion sound.** `WorldScene.ChangeAttributes` reads `Reason`
+to skip a death and a level-up on an `Initial` sync (steps 5 to 7), for the level-up sound of other characters on a
+SKILL_STATE sync (steps 6 and 7), and for the potion sound (step 8).
 
 **The original client handles types differently** (`HMAttack.cpp:399-603`):
 
@@ -223,9 +232,9 @@ Ids 31, 32, 42 and 44 also go into `Stats`. `Stats` and `BaseStats` hold only th
 | SKILL_STATE | `CAttackEffect::ExecHarm` (`HMAttack.cpp:415-423`, `:135-260`): floating +/- HP numbers, the EXP message and the level-up effect. If HP ≤ 0, `ChaDied`. |
 | Not INIT, main character | EXP gain system message with the level-80 multiplier (`:435-474`) |
 | Not INIT, HP ≤ 0 | `CAttackEffect::ChaDied` (`:500-503`) |
-| LV changed, not INIT | Sound 21, big "level up" text, effect 132, level help button. Others get effect 132. `RefreshLevel` runs for the level labels of others (`:486-489`, `:530-564`). |
-| SAILLV changed, not INIT | "reborn level" text and effect (`:566-587`) |
-| ITEM_MEDICINE, main character, HP or SP changed | Effect 133 and sound 23 (`:516-524`) |
+| LV changed, not INIT | Main character: sound 21, big "level up" text, effect 132, level help button. Others get effect 132 and no sound. `RefreshLevel` runs for the level labels of others (`:486-489`, `:537-564`). On SKILL_STATE (and on the hit and cast attributes, also `ExecHarm`) every character that is not a ship gets sound 21 and effect 132 (`:247-263`). |
+| SAILLV changed, CSAILEXP > 0, not INIT | Player that is not a ship: sound 21, "reborn level" text and effect 132 (`:566-587`). On SKILL_STATE (`ExecHarm`, `:266-277`) the same for the main character. |
+| ITEM_MEDICINE, player, HP or SP in the sync | Effect 133 and sound 23 (`:522-529`) |
 | MSPD changed, main character | Camera follow speed update (`:506-509`) |
 | JOB changed on a player | Team member job name update (`:488-499`) |
 | Mine monster | Pose 1, 10 or 11 by HP fraction (`:591-601`) |
@@ -241,9 +250,10 @@ Ids 31, 32, 42 and 44 also go into `Stats`. `Stats` and `BaseStats` hold only th
 2. **ASPD (42) is read but used only for the main character.** `PlayerAttack` plays the swing of the main character in
    `CharacterState.AttackTime`. BeginSee sends it for every monster, and the swing of other characters uses the skill
    time of SKILL_SRC.
-3. **The sync type is read only for a death.** Of the original behaviours in the table above, only the death on
-   HP ≤ 0 exists: no floating numbers for SKILL_STATE HP changes, no level-up effect or text, no EXP message, no potion effect, no camera
-   speed update, no team job update.
+3. **Not all original behaviours by sync type exist.** Of the table above, the death on HP ≤ 0, the floating numbers
+   for SKILL_STATE HP changes, the EXP message, the level-up effect 132, banner and sound 21, the rebirth level-up
+   sound 21 and the potion sound 23 exist. Missing: the potion effect 133, the rebirth level text and effect 132, the
+   level help button, the camera speed update and the team job update.
 4. **No death from HP ≤ 0.** `DeathAction` is loaded (`Character.cs:23, 75`), but attribute changes never start it.
 5. **Ship world ids.** `SyncBoatAttr` sends the attributes of each ship with the ship's world id, also for docked
    ships. `WorldScene` drops them when the ship is not in `_characterRegistry` (`:307-309`).

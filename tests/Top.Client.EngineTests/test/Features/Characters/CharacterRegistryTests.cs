@@ -12,6 +12,7 @@ using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Effects;
@@ -1782,7 +1783,8 @@ public class CharacterRegistryTests
             await tables.ReadRefineEffects(), await tables.ReadGems(), await tables.ReadShips(),
             await tables.ReadShipParts(),
             new MapGrid(await new MapReader(source).Open(mapEntry.MapPath), chunkCacheCapacity: 64),
-            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates());
+            effectRenderer, new HitQueue(TimeProvider.System, HitWaitLimit), await tables.ReadSkillStates(),
+            new PositionalSound(TestAudioSystem.Shared, _camera, _characterRoot));
     }
 
     private record PlacedPose(Vector2 Position, float Yaw, float Height);

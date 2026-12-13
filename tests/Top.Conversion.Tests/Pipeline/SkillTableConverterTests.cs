@@ -25,6 +25,9 @@ namespace Top.Conversion.Tests.Pipeline
         {
             _client = new FakeClient();
             _log = new CaptureLog();
+            AddSound("music/sound/combat/79.wav", WaveBytes.PcmFormat);
+            AddSound("music/sound/combat/80.wav", WaveBytes.PcmFormat);
+            AddSound("music/sound/combat/99.wav", WaveBytes.AdpcmFormat);
         }
 
         [TearDown]
@@ -38,6 +41,8 @@ namespace Top.Conversion.Tests.Pipeline
         [
             new MusicInfoRecord { Id = 79, Name = "music/sound/combat/79.wav", IsSound = true },
             new MusicInfoRecord { Id = 80, Name = "music/sound/combat/80.wav", IsSound = true },
+            new MusicInfoRecord { Id = 81, Name = "music/sound/combat/81.wav", IsSound = true },
+            new MusicInfoRecord { Id = 99, Name = "music/sound/combat/99.wav", IsSound = true },
         ];
 
         private static SkillInfoRecord InfernoBlast()
@@ -120,6 +125,14 @@ namespace Top.Conversion.Tests.Pipeline
             using var stream = File.OpenRead(TablePath(fileName));
 
             return new TableFormat().Read<TEntry>(stream).ToDictionary(entry => entry.Id);
+        }
+
+        private void AddSound(string contentPath, ushort formatTag)
+        {
+            var path = Path.Combine(_client.ClientRoot, contentPath);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, WaveBytes.Write(formatTag));
         }
 
         private byte[] AddIcon(string fileName)
@@ -466,6 +479,38 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(impact.EffectId, Is.EqualTo(trigger == HitTrigger.None ? null : 130));
             Assert.That(impact.SoundPath,
                 Is.EqualTo(trigger == HitTrigger.None ? null : "music/sound/combat/80.wav"));
+        }
+
+        [Test]
+        public void A_cast_sound_with_no_musicinfo_row_is_left_out_and_logged()
+        {
+            var skill = Skill(1);
+            skill.AttackSound = 150;
+
+            Assert.That(EmittedSkill(skill).Cast.Sounds, Is.Empty);
+            Assert.That(_log.Warnings, Has.One.Contains("skillinfo 1").And.Contains("musicinfo").And.Contains("150"));
+        }
+
+        [Test]
+        public void A_cast_sound_whose_file_is_not_pcm_is_left_out_and_logged()
+        {
+            var skill = Skill(1);
+            skill.AttackSound = 99;
+
+            Assert.That(EmittedSkill(skill).Cast.Sounds, Is.Empty);
+            Assert.That(_log.Warnings,
+                Has.One.Contains("skillinfo 1").And.Contains("music/sound/combat/99.wav").And.Contains("not PCM"));
+        }
+
+        [Test]
+        public void A_hit_sound_whose_file_is_missing_has_no_path_and_is_logged()
+        {
+            var skill = Skill(1);
+            skill.ActionHarm = 1;
+            skill.HitSound = 81;
+
+            Assert.That(EmittedSkill(skill).Impact.SoundPath, Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("skillinfo 1").And.Contains("music/sound/combat/81.wav"));
         }
 
         [Test]

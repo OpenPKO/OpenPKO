@@ -1,8 +1,9 @@
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.NpcDialogs;
 
-public partial class NpcDialogRow : Button
+public partial class NpcDialogRow : PressablePanel
 {
     private bool _isFocused;
 
@@ -13,7 +14,7 @@ public partial class NpcDialogRow : Button
         {
             _isFocused = value;
 
-            SetFocus();
+            ShowState();
         }
     }
 
@@ -24,59 +25,53 @@ public partial class NpcDialogRow : Button
         {
             Disabled = !value;
             MouseDefaultCursorShape = value ? CursorShape.PointingHand : CursorShape.Arrow;
+
+            ShowState();
         }
     }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationThemeChanged)
+        base._Notification(what);
+
+        if (what is (int)NotificationThemeChanged or (int)NotificationMouseEnter or (int)NotificationMouseExit
+            or (int)NotificationMouseEnterSelf or (int)NotificationMouseExitSelf)
         {
-            SetFocus();
+            ShowState();
         }
     }
 
     public override void _Draw()
     {
+        base._Draw();
+
         if (_isFocused && !Disabled)
         {
-            DrawStyleBox(GetThemeStylebox("focus"), new Rect2(Vector2.Zero, Size));
+            DrawStyleBox(GetThemeStylebox(PressablePanelStyle.FocusName), new Rect2(Vector2.Zero, Size));
         }
     }
 
-    private void SetFocus()
+    protected virtual void ShowState()
     {
-        var focusedBox = _isFocused ? GetThemeStylebox("hover") : null;
-        var focusedColor = _isFocused ? GetThemeColor("font_hover_color") : (Color?)null;
+        var focusedBox = _isFocused ? GetThemeStylebox(PressablePanelStyle.HoverName) : null;
+        var shownBox = HasThemeStyleboxOverride(PressablePanelStyle.NormalName)
+            ? GetThemeStylebox(PressablePanelStyle.NormalName)
+            : null;
 
-        if (FindStyleOverride("normal") == focusedBox && FindColorOverride("font_color") == focusedColor)
+        if (shownBox == focusedBox)
         {
             return;
         }
 
-        BeginBulkThemeOverride();
-
-        if (focusedBox is not null && focusedColor is { } color)
+        if (focusedBox is not null)
         {
-            AddThemeStyleboxOverride("normal", focusedBox);
-            AddThemeColorOverride("font_color", color);
+            AddThemeStyleboxOverride(PressablePanelStyle.NormalName, focusedBox);
         }
         else
         {
-            RemoveThemeStyleboxOverride("normal");
-            RemoveThemeColorOverride("font_color");
+            RemoveThemeStyleboxOverride(PressablePanelStyle.NormalName);
         }
 
-        EndBulkThemeOverride();
         QueueRedraw();
-    }
-
-    private StyleBox? FindStyleOverride(StringName name)
-    {
-        return HasThemeStyleboxOverride(name) ? GetThemeStylebox(name) : null;
-    }
-
-    private Color? FindColorOverride(StringName name)
-    {
-        return HasThemeColorOverride(name) ? GetThemeColor(name) : null;
     }
 }

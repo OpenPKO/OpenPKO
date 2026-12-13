@@ -55,5 +55,7 @@ namespace Top.Conversion.Pipeline
         public string Skeleton(string name) => Path.Combine(Animations, name + ".lab");
 
         public string Table(string name) => Path.Combine(_root, "scripts", "table", name);
+
+        public string File(string relativePath) => Path.Combine(_root, relativePath);
     }
 }

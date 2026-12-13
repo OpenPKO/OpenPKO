@@ -17,6 +17,8 @@ public class ZoneWatcher(MapEntry map, MapGrid mapGrid, DestinationLookup lookup
 
     public event Action<Destination>? AreaAnnounced;
 
+    public event Action<byte>? AreaEntered;
+
     public event Action<ZoneRule>? RuleChanged;
 
     public void CheckZoneAt(Vector2 mapPoint)
@@ -37,6 +39,11 @@ public class ZoneWatcher(MapEntry map, MapGrid mapGrid, DestinationLookup lookup
         _tile = tile;
         _areaId = areaId;
         _rule = rule;
+
+        if (isFirstTile || isNewArea)
+        {
+            AreaEntered?.Invoke(areaId);
+        }
 
         if (isFirstTile)
         {

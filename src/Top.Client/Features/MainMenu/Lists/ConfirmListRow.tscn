@@ -12,7 +12,7 @@ Row = NodePath("Row")
 TitleLabel = NodePath("Row/Layout/Text/Title")
 InlineConfirmation = NodePath("InlineConfirmation")
 
-[node name="Row" type="Button" parent="." node_paths=PackedStringArray("Layout", "SelectedMark")]
+[node name="Row" type="BaseButton" parent="." node_paths=PackedStringArray("Layout", "SelectedMark")]
 layout_mode = 2
 theme_type_variation = &"ListRow"
 toggle_mode = true

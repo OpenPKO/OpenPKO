@@ -73,6 +73,7 @@ public class SceneEventRequestTests
         Assert.That(step.Trigger?.TargetId, Is.EqualTo(PortalId));
         Assert.That(step.Trigger?.TargetHandle, Is.EqualTo(PortalHandle));
         Assert.That(step.Trigger?.SceneEventId, Is.EqualTo(1));
+        Assert.That(step.TriggeredSpot, Is.EqualTo(Portal));
     }
 
     [Test]
@@ -83,6 +84,7 @@ public class SceneEventRequestTests
 
         Assert.That(step.Trigger, Is.Null);
         Assert.That(step.WalkTarget, Is.EqualTo(PortalPosition));
+        Assert.That(step.TriggeredSpot, Is.Null);
     }
 
     [Test]
@@ -211,6 +213,7 @@ public class SceneEventRequestTests
         Assert.That(step.Trigger, Is.Null);
         Assert.That(step.WalkTarget, Is.Null);
         Assert.That(step.EntityTrigger?.EntityId, Is.EqualTo(DockId));
+        Assert.That(step.TriggeredSpot, Is.EqualTo(Dock));
     }
 
     [Test]

@@ -1,9 +1,10 @@
 using System.Globalization;
 using Godot;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Maps.Views;
 
-public partial class NpcListRow : Button
+public partial class NpcListRow : PressablePanel
 {
     private static readonly Vector2 MarkerCentre = new Vector2(8f, 8f);
 

@@ -53,6 +53,7 @@ public static class StyleCatalog
         CheckBoxStyle.Build,
         IconStyle.Build,
         ButtonStyle.Build,
+        PressablePanelStyle.Build,
         IconCaptionButtonStyle.Build,
         IconButtonStyle.Build,
         SceneMenuItemStyle.Build,

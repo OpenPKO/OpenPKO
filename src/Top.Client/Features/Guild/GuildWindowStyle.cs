@@ -141,14 +141,16 @@ public static class GuildWindowStyle
             context.Get(ThemeRegistry.FocusRing), context.Get(ThemeRegistry.BorderWidth), radius,
             RowHorizontalContentMargin);
 
-        theme.SetTypeVariation(Row, ButtonType);
-        theme.SetStylebox("normal", Row, StyleBoxFactory.CreateEmpty(RowHorizontalContentMargin));
-        theme.SetStylebox("disabled", Row, StyleBoxFactory.CreateEmpty(RowHorizontalContentMargin));
-        theme.SetStylebox("hover", Row, StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover),
-            radius, RowHorizontalContentMargin));
-        theme.SetStylebox("pressed", Row, selected);
-        theme.SetStylebox("hover_pressed", Row, selected);
-        theme.SetStylebox("focus", Row, StyleBoxFactory.CreateEmpty());
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
+        theme.SetStylebox(PressablePanelStyle.NormalName, Row, StyleBoxFactory.CreateEmpty(RowHorizontalContentMargin));
+        theme.SetStylebox(PressablePanelStyle.DisabledName, Row,
+            StyleBoxFactory.CreateEmpty(RowHorizontalContentMargin));
+        theme.SetStylebox(PressablePanelStyle.HoverName, Row,
+            StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover), radius,
+                RowHorizontalContentMargin));
+        theme.SetStylebox(PressablePanelStyle.PressedName, Row, selected);
+        theme.SetStylebox(PressablePanelStyle.HoverPressedName, Row, selected);
+        theme.SetStylebox(PressablePanelStyle.FocusName, Row, StyleBoxFactory.CreateEmpty());
 
         var tertiary = context.Get(ThemeRegistry.TextTertiary);
         var secondary = context.Get(ThemeRegistry.TextSecondary);

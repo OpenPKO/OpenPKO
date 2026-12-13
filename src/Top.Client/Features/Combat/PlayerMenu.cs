@@ -192,7 +192,6 @@ public partial class PlayerMenu : PanelContainer
         ResetSize();
         GlobalPosition = position.Clamp(Vector2.Zero, GetViewportRect().Size - Size);
 
-        // TODO: play the open sound of the player menu, once the client plays sounds.
         Show();
     }
 

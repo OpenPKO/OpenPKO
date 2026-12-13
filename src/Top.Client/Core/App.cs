@@ -66,6 +66,8 @@ public partial class App : Node
 
     private Localizer _localizer = null!;
 
+    private AudioSystem _audio = null!;
+
     public ServerContent Content { get; private set; } = null!;
 
     public ServerStore ServerStore { get; private set; } = null!;
@@ -98,6 +100,12 @@ public partial class App : Node
 
         _localizer = new Localizer(_settings.LanguageId);
 
+        _audio = new AudioSystem();
+
+        _audio.Setup(Content.ContentRoot, _settings);
+
+        AddChild(_audio);
+
         GetTree().NodeAdded += _localizer.BindNode;
 
         _localizer.BindTree(GetTree().Root);
@@ -113,7 +121,7 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _localizer, _settings);
+            Content, _worldCursorService, _localizer, _settings, _audio);
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 

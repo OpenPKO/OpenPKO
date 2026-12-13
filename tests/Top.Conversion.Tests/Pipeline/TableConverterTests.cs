@@ -66,9 +66,18 @@ namespace Top.Conversion.Tests.Pipeline
 
         private static readonly AreaRecord[] AreaRows =
         [
-            new AreaRecord { Id = 1, Name = "Argent City", IsCity = true },
-            new AreaRecord { Id = 2, Name = "Andes Forest Haven" },
-            new AreaRecord { Id = 3, Name = "" },
+            new AreaRecord { Id = 1, Name = "Argent City", IsCity = true, Music = 2 },
+            new AreaRecord { Id = 2, Name = "Andes Forest Haven", Music = -1 },
+            new AreaRecord { Id = 3, Name = "", Music = 15 },
+            new AreaRecord { Id = 4, Name = "Shaitan City", IsCity = true, Music = 4 },
+        ];
+
+        private static readonly MusicInfoRecord[] MusicInfoRows =
+        [
+            new MusicInfoRecord { Id = 2, Name = "music/02.ogg" },
+            new MusicInfoRecord { Id = 4, Name = "music/04.ogg" },
+            new MusicInfoRecord { Id = 147, Name = "music/sound/combat/108.wav", IsSound = true },
+            new MusicInfoRecord { Id = 148, Name = "music/sound/combat/109.wav", IsSound = true },
         ];
 
         private static readonly NpcListRecord[] NpcRows =
@@ -120,6 +129,21 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 4, Name = "Portal (sea)", EventType = EventType.Action, ArouseType = EventArouseType.Distance,
                 ArouseRadius = 350, Effect = 399, Music = 147, BornEffect = 494, Cursor = 10, MainCharacterType = 2
+            },
+            new ObjectEventRecord
+            {
+                Id = 5, Name = "Portal (no sound file)", EventType = EventType.Action,
+                ArouseType = EventArouseType.Click, ArouseRadius = 200, Music = 148, Cursor = 9,
+            },
+            new ObjectEventRecord
+            {
+                Id = 6, Name = "Portal (no sound row)", EventType = EventType.Action,
+                ArouseType = EventArouseType.Click, ArouseRadius = 200, Music = 150, Cursor = 9,
+            },
+            new ObjectEventRecord
+            {
+                Id = 7, Name = "Portal (no sound)", EventType = EventType.Action, ArouseType = EventArouseType.Click,
+                ArouseRadius = 200, Music = -1, Cursor = 9,
             },
         ];
 
@@ -229,6 +253,7 @@ namespace Top.Conversion.Tests.Pipeline
         [
             new MusicInfoRecord { Id = 272, Name = "music/sound/monster/72.wav", IsSound = true },
             new MusicInfoRecord { Id = 274, Name = "music/sound/monster/74.wav", IsSound = true },
+            new MusicInfoRecord { Id = 27, Name = "music/sound/pc/07.wav", IsSound = true },
         ];
 
         private static CharacterInfoRecord ForestSpirit()
@@ -303,7 +328,8 @@ namespace Top.Conversion.Tests.Pipeline
                 skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]),
                 fairySkills: ReadFairySkills(),
                 mounts: new Top.Legacy.Tables.Table<MountInfoRecord>([..MountRows]),
-                nameFilter: ReadNameFilter());
+                nameFilter: ReadNameFilter(),
+                music: new Top.Legacy.Tables.Table<MusicInfoRecord>([..MusicInfoRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -958,10 +984,68 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(entries.Select(entry => (entry.Id, entry.Name, entry.Kind)), Is.EqualTo(new[]
             {
                 (1, "Argent City", AreaKind.City), (2, "Andes Forest Haven", AreaKind.Field),
-                (3, (string)null, AreaKind.Field),
+                (3, (string)null, AreaKind.Field), (4, "Shaitan City", AreaKind.City),
             }));
+        }
+
+        [Test]
+        public void An_area_emits_the_path_of_its_music_track()
+        {
+            AddMusicFile("music/02.ogg");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "areas");
+
+            Assert.That(EmittedAreas()[0].MusicPath, Is.EqualTo("music/02.ogg"));
             Assert.That(EmittedJson("areas.json")[0].ToString(Formatting.None),
-                Is.EqualTo("{\"id\":1,\"name\":\"Argent City\",\"kind\":\"city\"}"));
+                Is.EqualTo("{\"id\":1,\"name\":\"Argent City\",\"kind\":\"city\",\"musicPath\":\"music/02.ogg\"}"));
+        }
+
+        [Test]
+        public void An_area_with_no_music_id_has_no_music_and_logs_no_warning()
+        {
+            AddMusicFile("music/02.ogg");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "areas");
+
+            Assert.That(EmittedAreas()[1].MusicPath, Is.Null);
+            Assert.That(EmittedJson("areas.json")[1].ToString(Formatting.None),
+                Is.EqualTo("{\"id\":2,\"name\":\"Andes Forest Haven\",\"kind\":\"field\"}"));
+            Assert.That(_log.Warnings, Has.None.Contains("areaset 2"));
+        }
+
+        [Test]
+        public void An_area_whose_music_has_no_musicinfo_row_has_no_music_and_logs_a_warning()
+        {
+            AddMusicFile("music/02.ogg");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "areas");
+
+            Assert.That(EmittedAreas()[2].MusicPath, Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("areaset 3").And.Contains("musicinfo").And.Contains("15"));
+        }
+
+        [Test]
+        public void An_area_whose_music_file_is_missing_has_no_music_and_logs_a_warning()
+        {
+            AddMusicFile("music/02.ogg");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "areas");
+
+            Assert.That(EmittedAreas()[3].MusicPath, Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("areaset 4").And.Contains("music/04.ogg"));
+        }
+
+        private void AddSoundFile(string contentPath, byte[] bytes)
+        {
+            var path = Path.Combine(_client.ClientRoot, contentPath);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, bytes);
+        }
+
+        private void AddMusicFile(string contentPath)
+        {
+            AddSoundFile(contentPath, contentPath.EndsWith(".wav") ? WaveBytes.Write(WaveBytes.PcmFormat) : []);
         }
 
         [Test]
@@ -1032,18 +1116,62 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void Every_object_event_row_emits_how_the_scene_event_triggers_and_who_can_use_it()
         {
+            AddMusicFile("music/sound/combat/108.wav");
+
             Run(Converter(rows: Row(42, "Stone01.lgo")), "scene-events");
 
-            Assert.That(EmittedJson("scene-events.json").Select(entry => entry.ToString(Formatting.None)),
+            Assert.That(EmittedJson("scene-events.json").Take(3).Select(entry => entry.ToString(Formatting.None)),
                 Is.EqualTo(new[]
                 {
                     "{\"id\":1,\"name\":\"Portal\",\"kind\":\"action\",\"trigger\":\"click\",\"triggerRadius\":2.0,"
-                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":468,\"cursor\":\"land\",\"usableBy\":\"any\"}",
+                    + "\"effectId\":399,\"soundPath\":\"music/sound/combat/108.wav\",\"bornEffectId\":468,"
+                    + "\"cursor\":\"land\",\"usableBy\":\"any\"}",
                     "{\"id\":3,\"name\":\"Survey\",\"kind\":\"entity\",\"trigger\":\"click\",\"triggerRadius\":0.0,"
                     + "\"cursor\":\"search\",\"usableBy\":\"any\"}",
                     "{\"id\":4,\"name\":\"Portal (sea)\",\"kind\":\"action\",\"trigger\":\"distance\",\"triggerRadius\":3.5,"
-                    + "\"effectId\":399,\"soundId\":147,\"bornEffectId\":494,\"cursor\":\"board\",\"usableBy\":\"ship\"}",
+                    + "\"effectId\":399,\"soundPath\":\"music/sound/combat/108.wav\",\"bornEffectId\":494,"
+                    + "\"cursor\":\"board\",\"usableBy\":\"ship\"}",
                 }));
+        }
+
+        [Test]
+        public void A_scene_event_with_no_sound_has_no_sound_path_and_logs_no_warning()
+        {
+            AddMusicFile("music/sound/combat/108.wav");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "scene-events");
+
+            Assert.That(EmittedSceneEvent(3)["soundPath"], Is.Null);
+            Assert.That(EmittedSceneEvent(7)["soundPath"], Is.Null);
+            Assert.That(_log.Warnings, Has.None.Contains("objevent 3").And.None.Contains("objevent 7"));
+        }
+
+        [Test]
+        public void A_scene_event_whose_sound_has_no_musicinfo_row_has_no_sound_path_and_logs_a_warning()
+        {
+            AddMusicFile("music/sound/combat/108.wav");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "scene-events");
+
+            Assert.That(EmittedSceneEvent(6)["soundPath"], Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("objevent 6").And.Contains("musicinfo").And.Contains("150"));
+        }
+
+        [Test]
+        public void A_scene_event_whose_sound_file_is_missing_has_no_sound_path_and_logs_a_warning()
+        {
+            AddMusicFile("music/sound/combat/108.wav");
+
+            Run(Converter(rows: Row(42, "Stone01.lgo")), "scene-events");
+
+            Assert.That(EmittedSceneEvent(5)["soundPath"], Is.Null);
+            Assert.That(_log.Warnings,
+                Has.One.Contains("objevent 5").And.Contains("music/sound/combat/109.wav"));
+        }
+
+        private JToken EmittedSceneEvent(int id)
+        {
+            return EmittedJson("scene-events.json").Single(entry => (int)entry["id"] == id);
         }
 
         [Test]
@@ -1076,6 +1204,9 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_creature_writes_every_field_of_the_format()
         {
+            AddMusicFile("music/sound/monster/72.wav");
+            AddMusicFile("music/sound/monster/74.wav");
+
             Run(CharacterConverter(ForestSpirit()), "characters");
 
             Assert.That(EmittedJson("characters.json")[0].ToString(Formatting.None), Is.EqualTo(Compact("""
@@ -1116,6 +1247,61 @@ namespace Top.Conversion.Tests.Pipeline
                   "startingStats": null
                 }
                 """)));
+        }
+
+        [Test]
+        public void A_character_sound_with_no_musicinfo_row_has_no_path_and_logs_a_warning()
+        {
+            var spirit = ForestSpirit();
+            spirit.FootfallSound = 182;
+
+            Run(CharacterConverter(spirit), "characters");
+
+            Assert.That(EmittedCharacters().Single().Sounds.FootstepPath, Is.Null);
+            Assert.That(_log.Warnings,
+                Has.One.Contains("characterinfo 103").And.Contains("musicinfo").And.Contains("182"));
+        }
+
+        [Test]
+        public void A_character_sound_whose_file_is_missing_has_no_path_and_logs_a_warning()
+        {
+            AddMusicFile("music/sound/monster/72.wav");
+
+            Run(CharacterConverter(ForestSpirit()), "characters");
+
+            Assert.That(EmittedCharacters().Single().Sounds.DeathPath, Is.Null);
+            Assert.That(_log.Warnings,
+                Has.One.Contains("characterinfo 103").And.Contains("music/sound/monster/74.wav"));
+        }
+
+        [Test]
+        public void A_character_sound_whose_file_is_not_pcm_has_no_path_and_logs_a_warning()
+        {
+            AddMusicFile("music/sound/monster/72.wav");
+            AddSoundFile("music/sound/pc/07.wav", WaveBytes.Write(WaveBytes.AdpcmFormat));
+            var spirit = ForestSpirit();
+            spirit.DeathSound = 27;
+
+            Run(CharacterConverter(spirit), "characters");
+
+            Assert.That(EmittedCharacters().Single().Sounds.DeathPath, Is.Null);
+            Assert.That(_log.Warnings, Has.One.Contains("characterinfo 103").And.Contains("music/sound/pc/07.wav")
+                .And.Contains("not PCM"));
+        }
+
+        [Test]
+        public void A_character_with_no_sound_ids_has_no_sound_paths_and_logs_no_warning()
+        {
+            var spirit = ForestSpirit();
+            spirit.FootfallSound = -1;
+            spirit.DeathSound = -1;
+
+            Run(CharacterConverter(spirit), "characters");
+
+            var sounds = EmittedCharacters().Single().Sounds;
+
+            Assert.That(new[] { sounds.FootstepPath, sounds.BreathPath, sounds.DeathPath }, Is.All.Null);
+            Assert.That(_log.Warnings, Has.None.Contains("characterinfo 103"));
         }
 
         [Test]
@@ -2306,7 +2492,8 @@ namespace Top.Conversion.Tests.Pipeline
                 Is.EqualTo(new Stance?[] { null, Stance.Firegun, Stance.Bow, Stance.Dagger }),
                 "mining keeps its range in every stance, but only these three carry its key frame");
             Assert.That(lance.Actions.Single(action => action.Id == 5).Events.Select(e => (e.Name, e.Time)),
-                Is.EqualTo(new[] { ("footstep", 0f), ("footstep", 0.267f) }), "a run cycle takes two steps");
+                Is.EqualTo(new[] { ("footstep", 0f), ("mark", 0.267f) }),
+                "a run cycle has two key frames, and the original steps only at the first");
 
             foreach (var rig in rigs.Values)
             {
@@ -2530,6 +2717,22 @@ namespace Top.Conversion.Tests.Pipeline
                     (15, "hit"), (16, "mark"), (17, "death"), (28, "mine"), (29, "gather"), (38, "beat"), (40, "hit"),
                     (41, "hit"), (42, "mark"),
                 }));
+        }
+
+        [Test]
+        public void Only_the_first_key_frame_of_a_run_is_a_footstep_and_the_others_are_marks()
+        {
+            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1]]),
+                null, null, ReadActions("9\n\\t5\\t10\\t20\\t11\\t15\\t18\n\\t6\\t30\\t40\\t29\\t33\n"));
+
+            Run(new TableConverter(_client.Settings(), tables), "rigs");
+
+            Assert.That(EmittedRigs().Single().Actions.Select(action => action.Events.Select(e => (e.Name, e.Time))),
+                Is.EqualTo(new[]
+                {
+                    new[] { ("footstep", 0.033f), ("mark", 0.167f), ("mark", 0.267f) },
+                    new[] { ("mark", 0.1f) },
+                }), "the original plays the footstep only at key frame 0, and key frame 29 is outside its pose");
         }
 
         [Test]

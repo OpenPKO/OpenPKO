@@ -6,5 +6,8 @@ namespace Top.Contracts.Tables.World
     {
         [JsonProperty("name")] public string Name;
         [JsonProperty("kind")] public AreaKind Kind;
+
+        [JsonProperty("musicPath", NullValueHandling = NullValueHandling.Ignore)]
+        public string MusicPath;
     }
 }

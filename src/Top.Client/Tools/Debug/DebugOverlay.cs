@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Top.Client.Core;
 using Top.Client.Messages;
+using Top.Client.Tools.Debug.Audio;
 using Top.Client.Tools.Debug.Crowd;
 using Top.Client.Tools.Debug.Effects;
 using Top.Client.Tools.Debug.Languages;
@@ -81,7 +82,11 @@ public partial class DebugOverlay : CanvasLayer
 
         languagePicker.Setup(_localizer, _settings);
 
-        _menu.Setup(_features, themePicker, languagePicker);
+        var volumePanel = new VolumePanel();
+
+        volumePanel.Setup(_settings);
+
+        _menu.Setup(_features, themePicker, languagePicker, volumePanel);
 
         AddWindow(_menu);
     }

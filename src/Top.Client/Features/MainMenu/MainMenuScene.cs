@@ -29,6 +29,8 @@ public partial class MainMenuScene : Node
 
     private Localizer _localizer = null!;
 
+    private AudioSystem _audio = null!;
+
     private Screen? _screen;
 
     private Tween? _fade;
@@ -50,7 +52,7 @@ public partial class MainMenuScene : Node
     [Export] public PackedScene LoginScreen { get; set; } = null!;
 
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
-        SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer)
+        SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer, AudioSystem audio)
     {
         _serverStore = serverStore;
         _session = session;
@@ -59,11 +61,14 @@ public partial class MainMenuScene : Node
         _content = content;
         _payload = payload;
         _localizer = localizer;
+        _audio = audio;
     }
 
     public override void _Ready()
     {
         ExitPopup.Confirmed += Quit;
+
+        _audio.PlayMusic(AudioSystem.LoginTrack);
 
         ShowStart();
 

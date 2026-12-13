@@ -1,10 +1,11 @@
 using System.Globalization;
 using Godot;
 using Top.Client.Messages.Guild.Data;
+using Top.Client.UI;
 
 namespace Top.Client.Features.Guild;
 
-public partial class GuildListRowView : Button
+public partial class GuildListRowView : PressablePanel
 {
     [Export] public Label GuildNameLabel { get; set; } = null!;
 

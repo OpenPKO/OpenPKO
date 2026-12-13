@@ -28,14 +28,12 @@ public static class NpcListRowStyle
 
     private const int CoordinatesFontSize = 12;
 
-    private static readonly StringName ButtonType = "Button";
-
     public static void Build(Theme theme, ThemeContext context)
     {
         var radius = context.Get(ThemeRegistry.ControlRadius);
         var text = context.Get(ThemeRegistry.TextPrimary);
 
-        theme.SetTypeVariation(Row, ButtonType);
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
         ButtonStates.SetBoxes(theme, Row,
             rest: StyleBoxFactory.CreateEmpty(HorizontalContentMargin),
             hover: StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.ControlBackgroundHover), radius,

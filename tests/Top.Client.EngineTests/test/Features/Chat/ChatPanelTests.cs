@@ -263,11 +263,32 @@ public class ChatPanelTests
         var emoticons = await EmoticonSet.Load(TestContent.ServerContent.TextureCache);
         var panel = AddPanel(new ClientSettings(_settingsPath), emoticons: emoticons);
 
-        var pictures = panel.EmoticonPicker.Cells.GetChildren().Cast<Button>().Select(cell => cell.Icon).ToArray();
+        var pictures = panel.EmoticonPicker.Cells.GetChildren().Cast<EmoticonCell>().Select(cell => cell.Picture)
+            .ToArray();
 
         AssertThat(pictures.Length).IsEqual(EmoticonCount);
         AssertThat(pictures).ContainsExactly(emoticons.Emoticons.Select(emoticon => emoticon.Picture).ToArray());
         AssertThat(pictures.All(picture => picture != null)).IsTrue();
+    }
+
+    [TestCase]
+    public void A_press_on_a_picture_plays_no_click()
+    {
+        var audio = TestAudioSystem.Create();
+
+        try
+        {
+            var panel = AddPanel(new ClientSettings(_settingsPath), emoticons: CreateEmoticons());
+
+            panel.EmoticonButton.EmitSignal(BaseButton.SignalName.Pressed);
+            PressEmoticonCell(panel, 5);
+
+            AssertThat(audio.PlayingSounds).ContainsExactly(AudioSystem.ClickSound);
+        }
+        finally
+        {
+            audio.Free();
+        }
     }
 
     [TestCase]
@@ -500,7 +521,7 @@ public class ChatPanelTests
 
     private static void PressEmoticonCell(ChatPanel panel, int index)
     {
-        panel.EmoticonPicker.Cells.GetChild<Button>(index).EmitSignal(BaseButton.SignalName.Pressed);
+        panel.EmoticonPicker.Cells.GetChild<EmoticonCell>(index).EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     private static async Task Settle()

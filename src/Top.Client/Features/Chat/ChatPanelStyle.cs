@@ -530,14 +530,9 @@ public static class ChatPanelStyle
         theme.SetConstant("h_separation", PickerCells, PickerCellSpacing);
         theme.SetConstant("v_separation", PickerCells, PickerCellSpacing);
 
-        theme.SetTypeVariation(PickerCell, ButtonType);
+        theme.SetTypeVariation(PickerCell, PressablePanelStyle.PressablePanel);
         ButtonStates.SetBoxes(theme, PickerCell, rest: rest, hover: hover, focus: StyleBoxFactory.CreateEmpty());
-        theme.SetStylebox("pressed", PickerCell, pressed);
-        theme.SetStylebox("hover_pressed", PickerCell, pressed);
-
-        foreach (var name in IconColorNames)
-        {
-            theme.SetColor(name, PickerCell, Colors.White);
-        }
+        theme.SetStylebox(PressablePanelStyle.PressedName, PickerCell, pressed);
+        theme.SetStylebox(PressablePanelStyle.HoverPressedName, PickerCell, pressed);
     }
 }

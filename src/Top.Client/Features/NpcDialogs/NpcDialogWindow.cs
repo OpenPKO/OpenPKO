@@ -297,7 +297,7 @@ public partial class NpcDialogWindow : WindowFrame
 
     private void ShowOptions(NpcDialog dialog)
     {
-        var rows = FitRows<NpcDialogRow>(OptionRows, ChoiceRowScene, dialog.Options.Count,
+        var rows = FitRows<ChoiceRow>(OptionRows, ChoiceRowScene, dialog.Options.Count,
             row => row.Pressed += () => EmitSignal(SignalName.OptionSelected, row.GetIndex()));
 
         for (var index = 0; index < rows.Count; index++)

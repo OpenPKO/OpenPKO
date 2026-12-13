@@ -1,11 +1,12 @@
 using Godot;
 using Top.Client.Features.Inventory;
 using Top.Client.Rendering.Textures;
+using Top.Client.UI;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Quests;
 
-public partial class RewardRow : Button
+public partial class RewardRow : PressablePanel
 {
     private const float ItemRowHeight = 48f;
 

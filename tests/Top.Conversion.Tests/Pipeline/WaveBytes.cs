@@ -1,0 +1,37 @@
+using System.IO;
+using System.Text;
+
+namespace Top.Conversion.Tests.Pipeline
+{
+    internal static class WaveBytes
+    {
+        public const ushort PcmFormat = 1;
+
+        public const ushort AdpcmFormat = 2;
+
+        public static byte[] Write(ushort formatTag)
+        {
+            using var stream = new MemoryStream();
+            using var writer = new BinaryWriter(stream);
+            byte[] samples = [0, 0, 1, 0, 2, 0, 3, 0];
+
+            writer.Write(Encoding.ASCII.GetBytes("RIFF"));
+            writer.Write(4 + 8 + 16 + 8 + samples.Length);
+            writer.Write(Encoding.ASCII.GetBytes("WAVE"));
+            writer.Write(Encoding.ASCII.GetBytes("fmt "));
+            writer.Write(16);
+            writer.Write(formatTag);
+            writer.Write((ushort)1);
+            writer.Write(22050);
+            writer.Write(44100);
+            writer.Write((ushort)2);
+            writer.Write((ushort)16);
+            writer.Write(Encoding.ASCII.GetBytes("data"));
+            writer.Write(samples.Length);
+            writer.Write(samples);
+            writer.Flush();
+
+            return stream.ToArray();
+        }
+    }
+}

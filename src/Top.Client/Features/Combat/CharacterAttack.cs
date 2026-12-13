@@ -344,6 +344,8 @@ public partial class CharacterAttack : Node
             _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
         }
 
+        _character.PlaySkillSounds(skill, moment.CastEvent);
+
         if (target != null)
         {
             PlayCast(skill, moment.CastEvent, target);
@@ -357,7 +359,7 @@ public partial class CharacterAttack : Node
 
     private async void PlayCast(SkillEntry skill, CastEvent castEvent, Character target)
     {
-        await _character.PlaySkill(skill, castEvent, target);
+        await _character.PlayCastEffects(skill, castEvent, target);
 
         if (skill.Cast.Projectile?.At != castEvent || skill.Impact.Trigger != HitTrigger.Projectile)
         {

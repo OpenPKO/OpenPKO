@@ -13,6 +13,17 @@ Convert the changed kind into `artifacts/content` again:
 dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds <kind>
 ```
 
+## Audio
+
+The `audio` kind copies the music tracks (`music/*.ogg`) and the sounds (`music/sound/**/*.wav`) unchanged into
+`music/`, in the original folder layout with lowercase paths. It skips a `.wav` that is not PCM, with a warning: the
+original sound loader rejects it. Core audio picks the loader from the file extension, so the presentation layer can
+use `.wav` and `.ogg` files.
+
+```sh
+dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds audio
+```
+
 ## Map images
 
 The minimap and the big map read the images in `maps/<name>/`, next to each map file. The `mapimage` kind bakes them

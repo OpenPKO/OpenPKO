@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Features/Ships/LaunchListRow.cs" id="1_row"]
 [ext_resource type="PackedScene" path="res://Features/Ships/ShipPortrait.tscn" id="2_portrait"]
 
-[node name="LaunchListRow" type="Button" node_paths=PackedStringArray("Portrait", "DeedIcon", "NameLabel", "TypeLabel", "TagLabel")]
+[node name="LaunchListRow" type="BaseButton" node_paths=PackedStringArray("Portrait", "DeedIcon", "NameLabel", "TypeLabel", "TagLabel")]
 custom_minimum_size = Vector2(0, 68)
 focus_mode = 0
 theme_type_variation = &"LaunchListRow"

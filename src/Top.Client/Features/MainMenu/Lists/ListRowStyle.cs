@@ -26,8 +26,6 @@ public static class ListRowStyle
 
     private const int VerticalContentMargin = Spacing.Space12;
 
-    private static readonly StringName ButtonType = "Button";
-
     private static readonly StringName LabelType = "Label";
 
     private static readonly StringName PanelType = "Panel";
@@ -36,16 +34,16 @@ public static class ListRowStyle
     {
         var rest = CreateRowStyleBox(context, ThemeRegistry.SceneRowBackground, ThemeRegistry.SceneRowBorder);
 
-        theme.SetTypeVariation(Row, ButtonType);
-        theme.SetStylebox("normal", Row, rest);
-        theme.SetStylebox("disabled", Row, rest);
-        theme.SetStylebox("hover", Row,
+        theme.SetTypeVariation(Row, PressablePanelStyle.PressablePanel);
+        theme.SetStylebox(PressablePanelStyle.NormalName, Row, rest);
+        theme.SetStylebox(PressablePanelStyle.DisabledName, Row, rest);
+        theme.SetStylebox(PressablePanelStyle.HoverName, Row,
             CreateRowStyleBox(context, ThemeRegistry.SceneControlBackgroundHover, ThemeRegistry.SceneRowBorder));
-        theme.SetStylebox("pressed", Row, CreateRowStyleBox(context,
+        theme.SetStylebox(PressablePanelStyle.PressedName, Row, CreateRowStyleBox(context,
             ThemeRegistry.SceneRowBackgroundSelected, ThemeRegistry.SceneRowBorderSelected));
-        theme.SetStylebox("hover_pressed", Row,
+        theme.SetStylebox(PressablePanelStyle.HoverPressedName, Row,
             CreateRowStyleBox(context, ThemeRegistry.SceneControlBackgroundHover, ThemeRegistry.SceneRowBorderSelected));
-        theme.SetStylebox("focus", Row, StyleBoxFactory.CreateEmpty());
+        theme.SetStylebox(PressablePanelStyle.FocusName, Row, StyleBoxFactory.CreateEmpty());
 
         theme.SetTypeVariation(Title, LabelType);
         theme.SetColor("font_color", Title, context.Get(ThemeRegistry.SceneTextPrimary));

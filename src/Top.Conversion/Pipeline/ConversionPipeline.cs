@@ -34,6 +34,7 @@ namespace Top.Conversion.Pipeline
             Cursors = new CursorConverter(settings);
             Effects = new EffectConverter(settings, Models);
             UiTextures = new UiTextureConverter(settings);
+            Audio = new AudioConverter(settings);
         }
 
         public ConversionSettings Settings { get; }
@@ -62,6 +63,8 @@ namespace Top.Conversion.Pipeline
 
         public UiTextureConverter UiTextures { get; }
 
+        public AudioConverter Audio { get; }
+
         public IEnumerable<UnitResult> ConvertAll(string kind, IProgress<ConversionProgress> progress = null,
             CancellationToken cancellation = default)
         {
@@ -76,6 +79,7 @@ namespace Top.Conversion.Pipeline
                 ContentKind.Cursor => Cursors.ConvertAll(progress, cancellation),
                 ContentKind.Effect => Effects.ConvertAll(progress, cancellation),
                 ContentKind.Ui => UiTextures.ConvertAll(progress, cancellation),
+                ContentKind.Audio => Audio.ConvertAll(progress, cancellation),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
             };
         }

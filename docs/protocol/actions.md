@@ -508,6 +508,11 @@ are not read.
 - **KITBAGTMP:** `TemporaryBagChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
   `CharacterInventory.ChangeTemporaryBag`.
 - **BANK, GUILDBANK:** not read, dropped.
+- **Sounds:** after a KITBAG sync of the player or of an own ship, and after each KITBAGTMP sync, `WorldScene` plays a
+  sound by the sync type, as the original (`NetProtocol.cpp:2321-2375`): PICK and THROW play sound 31, INIT, ATTR and
+  EQUIP play none, and every other type plays sound 22 (SWITCH and the `default` branch: UNFIX, TRADE, FROM_NPC,
+  TO_NPC, SYSTEM, FORGES, FORGEF, BANK). A KITBAG sync of another character plays none (the original finds no grid
+  for it and returns, `:2184`).
 
 Captured on 2026-09-28 from the local stack after an item move (ITEM_POS from slot 0 to slot 6): a KITBAG SWITCH with
 slot 0 empty and slot 6 holding item 437. It is pinned in `ServerConnectionTests`.
@@ -517,8 +522,9 @@ KITBAGTMP SWITCH. Both are pinned in `ServerConnectionTests`.
 
 **Gaps:**
 
-- The sync type is read only by the hotbar. The original shows a system message for PICK, SYSTEM, TRADE,
-  FORGES and FORGEF (`NetProtocol.cpp:2281-2286`). We show none.
+- The sync type is read by the hotbar, the obtained-item system messages for PICK, SYSTEM, TRADE, FORGES and FORGEF
+  (`NetProtocol.cpp:2281-2286`) and the bag sounds.
+- BANK and GUILDBANK syncs play no sound, because they are not read. The original plays sound 22 for their BANK syncs.
 - `boatWorldId` is dropped. A ship item is out of scope for the inventory feature.
 - Instance attribute ids outside 26-47 are dropped.
 - The KITBAGTMP world id is dropped. The server writes the temporary bag for the main character only.
@@ -1499,6 +1505,10 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
   (`MouseDown.cpp:667-674`).
 - The request ends with no send when the walk ends further than 2 m away, the item goes out of view, the player clicks
   the ground or an NPC, or the map switches.
+- Sound: when the request sends, `WorldScene` plays the sound of the row (`soundPath` of `scene-events.json`, musicinfo
+  147 = `music/sound/combat/108.wav` for a portal) at the position of the event, through `PositionalSound`: only within
+  14 m of the camera focus, at full volume. The original plays it in `CEvent::ExecEvent` before the switch on the event
+  type, for ACTION and ENTITY rows (`Event.cpp:63-66`).
 
 **Server reaction.** `CCharacter::ExecuteEvent` (`Character.cpp:4782-4843`):
 
@@ -1532,7 +1542,8 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 
 **Gaps:**
 
-- The trigger effect and sound of the row (399, 147) do not play. The client renders no effects.
+- The trigger effect of the row (399) does not play. The original plays it on the player's character
+  (`Event.cpp:58-61`).
 - Arouse type distance is not implemented. No row of `objevent.txt` uses it.
 - Entity type events and scene events on characters are in [EntityEvent (345)](#entityevent-345).
 - The original blocks a second click on the same event for `DELAY_TIME` (`MouseDown.cpp:653-657`). We have no delay.
@@ -1758,13 +1769,14 @@ EndSee 505 of the ship.
   clip a `turnTime` of frame 25, and `RigBaker` maps the clip time through `RigClip.ToSourceTime`.
 - `SceneEventSpot.IsClickableBy` takes ACTION and ENTITY rows with trigger click. `SceneEventRequest` sends
   `TriggerEntityEventCommand(spot.WorldId)` for an ENTITY row, in the same walk and range flow as a portal (2 m).
+  It plays the sound of the row at the event, as for [EVENT](#event-18).
 
 **Gaps:**
 
 - The survey event (row 3) also sends 345 now. Its server reaction is not documented here.
 - The bridge drops the entityId and the entityType of the EntityEvent block, and the event state in the top 4 bits of
   eventId. A dock is always in state 1 (`ENTITY_ENABLE`, `EventEntity.cpp:247-250`).
-- The trigger effect and sound of the row do not play.
+- The trigger effect of the row does not play.
 
 ## EndAction (7)
 

@@ -11,6 +11,12 @@ namespace Top.Client.Core;
 
 public class ClientSettings
 {
+    public const int MaxVolume = 10;
+
+    private const int DefaultMusicVolume = 5;
+
+    private const int DefaultSoundVolume = MaxVolume;
+
     private readonly string _path;
 
     private readonly HashSet<MapLayer> _mapLayers = [.. Enum.GetValues<MapLayer>()];
@@ -33,9 +39,15 @@ public class ClientSettings
 
     public event Action? MountsShownChanged;
 
+    public event Action? VolumesChanged;
+
     public string ThemeId { get; private set; } = ThemeLibrary.NavyId;
 
     public bool AreMountsShown { get; private set; } = true;
+
+    public int MusicVolume { get; private set; } = DefaultMusicVolume;
+
+    public int SoundVolume { get; private set; } = DefaultSoundVolume;
 
     public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
 
@@ -111,6 +123,16 @@ public class ClientSettings
         MountsShownChanged?.Invoke();
     }
 
+    public void ChangeMusicVolume(int volume)
+    {
+        ChangeVolumes(ClampVolume(volume), SoundVolume);
+    }
+
+    public void ChangeSoundVolume(int volume)
+    {
+        ChangeVolumes(MusicVolume, ClampVolume(volume));
+    }
+
     public void ChangeChatPanelSize(Vector2I size)
     {
         ChatPanelSize = size;
@@ -153,7 +175,7 @@ public class ClientSettings
             JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds],
                 [.. _questAutoPinServers], [.. _pinnedQuests],
                 ChatPanelSize is { } chatPanelSize ? new SavedSize(chatPanelSize.X, chatPanelSize.Y) : null,
-                AreMountsShown));
+                AreMountsShown, MusicVolume, SoundVolume));
         }
         catch (IOException exception)
         {
@@ -212,6 +234,16 @@ public class ClientSettings
             {
                 AreMountsShown = areMountsShown;
             }
+
+            if (saved?.MusicVolume is { } musicVolume)
+            {
+                MusicVolume = ClampVolume(musicVolume);
+            }
+
+            if (saved?.SoundVolume is { } soundVolume)
+            {
+                SoundVolume = ClampVolume(soundVolume);
+            }
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -219,9 +251,29 @@ public class ClientSettings
         }
     }
 
+    private void ChangeVolumes(int musicVolume, int soundVolume)
+    {
+        if (musicVolume == MusicVolume && soundVolume == SoundVolume)
+        {
+            return;
+        }
+
+        MusicVolume = musicVolume;
+        SoundVolume = soundVolume;
+
+        Save();
+        VolumesChanged?.Invoke();
+    }
+
+    private static int ClampVolume(int volume)
+    {
+        return Math.Clamp(volume, 0, MaxVolume);
+    }
+
     private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
         IReadOnlyList<int>? FilteredItemIds, IReadOnlyList<string>? QuestAutoPinServers,
-        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize, bool? AreMountsShown);
+        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize, bool? AreMountsShown,
+        int? MusicVolume, int? SoundVolume);
 
     private record SavedSize(int Width, int Height);
 

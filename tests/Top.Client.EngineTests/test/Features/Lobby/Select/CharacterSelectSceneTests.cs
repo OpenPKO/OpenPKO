@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.Features.Lobby.Create;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Login;
@@ -176,6 +177,40 @@ public class CharacterSelectSceneTests
         AssertThat(IsCreationSceneInMemory(content)).IsTrue();
     }
 
+    [TestCase]
+    public async Task Track_1_plays_from_the_login_screen_through_character_select_and_create_character()
+    {
+        var audio = TestAudioSystem.Create();
+        var router = CreateRouter(CreateColdContent(), audio);
+
+        try
+        {
+            await PressLogIn(router);
+
+            AssertThat(audio.MusicTrack).IsEqual(AudioSystem.LoginTrack);
+
+            var characters = new[] { CreateSlot(LanceTypeId) };
+
+            await OpenSelect(() =>
+                _connection.Publish(new LoginSucceededEvent(characters, SlotCap, hasSecurityCode: false)));
+
+            AssertThat(audio.MusicTrack).IsEqual(AudioSystem.LoginTrack);
+            AssertThat(audio.MusicFade).IsNotEqual(MusicFade.FadingOut);
+
+            router.GoToCharacterCreation(new CharacterSelectPayload(characters, SlotCap, HasSecurityCode: false));
+
+            await WaitForFrames(SceneChangeFrames);
+
+            AssertThat(_tree.CurrentScene).IsInstanceOf<CharacterCreationScene>();
+            AssertThat(audio.MusicTrack).IsEqual(AudioSystem.LoginTrack);
+            AssertThat(audio.MusicFade).IsNotEqual(MusicFade.FadingOut);
+        }
+        finally
+        {
+            audio.Free();
+        }
+    }
+
     private static bool IsCreationSceneInMemory(ServerContent content)
     {
         if (content.ModelFactory.Instantiate(CreationSceneModelPath) is not { } model)
@@ -223,11 +258,11 @@ public class CharacterSelectSceneTests
         return new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
     }
 
-    private SceneRouter CreateRouter(ServerContent content)
+    private SceneRouter CreateRouter(ServerContent content, AudioSystem? audio = null)
     {
         return new SceneRouter(_tree, _serverStore, _session, _connection, content,
             new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())));
+            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), audio ?? TestAudioSystem.Shared);
     }
 
     private static CharacterSlot CreateSlot(int typeId)

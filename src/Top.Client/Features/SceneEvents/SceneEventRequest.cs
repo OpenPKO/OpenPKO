@@ -73,8 +73,9 @@ public class SceneEventRequest
     private SceneEventRequestStep Trigger(SceneEventSpot spot)
     {
         return spot.Entry.Kind == SceneEventKind.Entity
-            ? new SceneEventRequestStep(EntityTrigger: new TriggerEntityEventCommand(spot.WorldId))
+            ? new SceneEventRequestStep(EntityTrigger: new TriggerEntityEventCommand(spot.WorldId),
+                TriggeredSpot: spot)
             : new SceneEventRequestStep(new TriggerSceneEventCommand(_playerId, spot.WorldId, spot.Handle,
-                spot.Entry.Id));
+                spot.Entry.Id), TriggeredSpot: spot);
     }
 }

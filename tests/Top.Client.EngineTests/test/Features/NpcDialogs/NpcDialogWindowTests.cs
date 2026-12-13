@@ -536,9 +536,9 @@ public class NpcDialogWindowTests
         return new NpcDialogPageShownEvent(42, 0, text, options, quests);
     }
 
-    private static List<NpcDialogRow> OptionRows(NpcDialogWindow window)
+    private static List<ChoiceRow> OptionRows(NpcDialogWindow window)
     {
-        return window.OptionRows.GetChildren().Cast<NpcDialogRow>().ToList();
+        return window.OptionRows.GetChildren().Cast<ChoiceRow>().ToList();
     }
 
     private static NpcDialogWindow AddWindow()

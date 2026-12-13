@@ -1,4 +1,5 @@
 using Godot;
+using Top.Client.Features.World;
 using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Contracts.Tables.Characters;
@@ -7,8 +8,6 @@ using Top.Contracts.Tables.Rigs;
 
 namespace Top.Client.Features.Characters;
 
-// TODO: Play the footstep and breath sounds of the mount (sounds.footstepPath, sounds.breathPath), once the client
-// plays sounds.
 public partial class Mount : Node3D, IFollowedObject
 {
     private const uint PelvisDummy = 3;
@@ -26,7 +25,7 @@ public partial class Mount : Node3D, IFollowedObject
     public MountSeat Seat { get; private set; } = null!;
 
     public static Mount Create(Character rider, MountSeat seat, CharacterEntry entry, ModelFactory modelFactory,
-        RigTable rigTable, ItemTable itemTable, EffectRenderer effectRenderer)
+        RigTable rigTable, ItemTable itemTable, EffectRenderer effectRenderer, PositionalSound positionalSound)
     {
         var mount = new Mount
         {
@@ -38,6 +37,8 @@ public partial class Mount : Node3D, IFollowedObject
         };
 
         mount._body.Root.Name = BodyName;
+        mount._body.AnimationEvent += (_, name) =>
+            positionalSound.Play(entry.Sounds.SelectAnimationEventSound(name), rider.Motion.MapPosition);
         mount._attachedEffectPlayer = new AttachedEffectPlayer(effectRenderer, mount, entry.Effects.AttachedEffectIds);
         mount.AddChild(mount._body.Root);
 

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/NpcDialogs/QuestRow.cs" id="1_row"]
 
-[node name="QuestRow" type="Button" node_paths=PackedStringArray("Mark", "PinMark", "TitleLabel", "StatusLabel")]
+[node name="QuestRow" type="BaseButton" node_paths=PackedStringArray("Mark", "PinMark", "TitleLabel", "StatusLabel")]
 custom_minimum_size = Vector2(0, 40)
 focus_mode = 0
 theme_type_variation = &"QuestRow"
