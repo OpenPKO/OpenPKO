@@ -34,6 +34,8 @@ public static class QuestCardStyle
 
     public static readonly StringName MeterClip = "QuestCardMeterClip";
 
+    public static readonly StringName MeterFrame = "QuestCardMeterFrame";
+
     private const int TitleFontSize = 12;
 
     private const int TitleGlyphSpacing = 2;
@@ -54,7 +56,7 @@ public static class QuestCardStyle
 
     private static readonly StringName ProgressBarType = "ProgressBar";
 
-    private static readonly StringName PanelType = "Panel";
+    private static readonly StringName MarginContainerType = "MarginContainer";
 
     public static void Build(Theme theme, ThemeContext context)
     {
@@ -104,18 +106,24 @@ public static class QuestCardStyle
         theme.SetStylebox("fill", Meter,
             StyleBoxFactory.CreateFlat(context.Get(ThemeRegistry.HighlightNormal), StyleBoxFactory.SquareCorner));
 
-        BuildMeterClip(theme, radius - borderWidth);
+        BuildMeterClip(theme, borderWidth, radius - borderWidth);
     }
 
-    private static void BuildMeterClip(Theme theme, int innerRadius)
+    private static void BuildMeterClip(Theme theme, int borderWidth, int innerRadius)
     {
+        theme.SetTypeVariation(MeterFrame, MarginContainerType);
+        theme.SetConstant("margin_left", MeterFrame, borderWidth);
+        theme.SetConstant("margin_top", MeterFrame, -innerRadius);
+        theme.SetConstant("margin_right", MeterFrame, borderWidth);
+        theme.SetConstant("margin_bottom", MeterFrame, borderWidth);
+
         var mask = StyleBoxFactory.CreateFlat(Colors.White, StyleBoxFactory.SquareCorner);
 
         mask.CornerRadiusBottomLeft = innerRadius;
         mask.CornerRadiusBottomRight = innerRadius;
-        mask.ExpandMarginTop = innerRadius;
+        mask.ContentMarginTop = innerRadius;
 
-        theme.SetTypeVariation(MeterClip, PanelType);
+        theme.SetTypeVariation(MeterClip, PanelContainerType);
         theme.SetStylebox("panel", MeterClip, mask);
     }
 

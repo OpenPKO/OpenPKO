@@ -72,13 +72,15 @@ public class QuestCardTests
 
         AssertThat(card.Meter.Visible && card.MeterFrame.Visible).IsTrue();
         AssertThat(card.MeterClip.ClipChildren).IsEqual(CanvasItem.ClipChildrenMode.Only);
-        AssertThat(card.Meter.GetGlobalRect()).IsEqual(clipRect);
+        AssertThat(card.Meter.GetGlobalRect().Position.X).IsEqual(clipRect.Position.X);
+        AssertThat(card.Meter.GetGlobalRect().End).IsEqual(clipRect.End);
         AssertThat(clipRect.Position.X - cardRect.Position.X).IsEqual(border);
         AssertThat(cardRect.End.X - clipRect.End.X).IsEqual(border);
         AssertThat(cardRect.End.Y - clipRect.End.Y).IsEqual(border);
         AssertThat(mask.CornerRadiusBottomLeft).IsEqual(innerRadius);
         AssertThat(mask.CornerRadiusBottomRight).IsEqual(innerRadius);
-        AssertThat(clipRect.Size.Y + mask.ExpandMarginTop).IsGreaterEqual(innerRadius);
+        AssertThat(mask.ExpandMarginTop).IsEqual(0);
+        AssertThat(clipRect.Size.Y).IsGreaterEqual(innerRadius);
     }
 
     [TestCase]

@@ -1091,6 +1091,8 @@ public partial class WorldScene : Node
 
     private async Task LoadMap(MapEnteredEvent entered, CancellationToken cancellationToken)
     {
+        var shaderWarmUp = EffectRenderer.WarmShaders(cancellationToken);
+
         await Map.Load(lookup => lookup.FindByName(entered.MapName),
             LoadingScreen.Visible ? LoadingScreen.SetStage : null,
             (mapEntry, mapGrid) => ShowDestination(mapEntry, mapGrid, entered), cancellationToken);
@@ -1136,6 +1138,7 @@ public partial class WorldScene : Node
         var player = PlacePlayer(entered);
 
         await WaitForBody(player, cancellationToken);
+        await shaderWarmUp;
 
         LoadingScreen.Finish();
     }

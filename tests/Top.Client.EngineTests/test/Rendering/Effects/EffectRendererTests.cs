@@ -412,4 +412,18 @@ public class EffectRendererTests
 
         AssertThat(log.Warnings.Count(warning => warning.Contains("hit effect 'gone'"))).IsEqual(1);
     }
+
+    [TestCase]
+    public async Task Warming_the_shaders_draws_them_in_a_view_that_it_frees_and_logs_the_count_once()
+    {
+        using var log = new CaptureLog();
+
+        await _renderer.WarmShaders(System.Threading.CancellationToken.None);
+        await _renderer.WarmShaders(System.Threading.CancellationToken.None);
+        await _renderer.ToSignal(_renderer.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+        AssertThat(_renderer.GetChildren().OfType<SubViewport>().Count()).IsEqual(0);
+        AssertThat(log.Messages.Count(message =>
+            message.StartsWith("compiled ") && message.Contains(" effect shaders of "))).IsEqual(1);
+    }
 }

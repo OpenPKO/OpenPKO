@@ -278,6 +278,8 @@ public class WorldSceneTests
 
     private const int HoverFrames = 3;
 
+    private const int LayoutFrames = 2;
+
     private const int MissingSkillId = 999;
 
     private const int SecondBarFirstSlot = 24;
@@ -7385,11 +7387,12 @@ public class WorldSceneTests
     public async Task A_window_key_does_nothing_after_a_log_out_confirm()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var viewport = world.GetViewport();
 
         PressKey(world, Key.Escape);
         world.GameMenu.LogOutItem.EmitSignal(BaseButton.SignalName.Pressed);
         world.GameMenu.Confirmation.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
-        PressAltKey(world, Key.E);
+        viewport.PushInput(new InputEventKey { Keycode = Key.E, AltPressed = true, Pressed = true });
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
 
@@ -7448,11 +7451,11 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var window = world.Hud.GetNode<WindowFrame>(windowName);
 
-        ClickWindowBarButton(world, buttonName);
+        await ClickWindowBarButton(world, buttonName);
 
         AssertThat(window.Visible).IsTrue();
 
-        ClickWindowBarButton(world, buttonName);
+        await ClickWindowBarButton(world, buttonName);
 
         AssertThat(window.Visible).IsFalse();
     }
@@ -7462,13 +7465,13 @@ public class WorldSceneTests
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        ClickWindowBarButton(world, "InventoryButton");
+        await ClickWindowBarButton(world, "InventoryButton");
         PressAltKey(world, Key.E);
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
 
         PressAltKey(world, Key.E);
-        ClickWindowBarButton(world, "InventoryButton");
+        await ClickWindowBarButton(world, "InventoryButton");
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
     }
@@ -7495,7 +7498,7 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         PressKey(world, Key.Escape);
-        ClickWindowBarButton(world, "InventoryButton");
+        await ClickWindowBarButton(world, "InventoryButton");
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
         AssertThat(world.Hud.WindowBar.GetNode<Button>("InventoryButton").ButtonPressed).IsFalse();
@@ -7507,7 +7510,7 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         world.LoadingScreen.Show();
-        ClickWindowBarButton(world, "InventoryButton");
+        await ClickWindowBarButton(world, "InventoryButton");
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
     }
@@ -7516,11 +7519,17 @@ public class WorldSceneTests
     public async Task A_window_bar_click_does_nothing_after_a_log_out_confirm()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var viewport = world.GetViewport();
+
+        await WaitForFrames(LayoutFrames);
+
+        var center = Center(world.Hud.WindowBar.GetNode<Control>("InventoryButton"));
 
         PressKey(world, Key.Escape);
         world.GameMenu.LogOutItem.EmitSignal(BaseButton.SignalName.Pressed);
         world.GameMenu.Confirmation.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
-        ClickWindowBarButton(world, "InventoryButton");
+        viewport.PushInput(MouseButtonAt(center, isPressed: true), true);
+        viewport.PushInput(MouseButtonAt(center, isPressed: false), true);
 
         AssertThat(world.Hud.InventoryWindow.Visible).IsFalse();
 
@@ -7533,7 +7542,7 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
         PressAltKey(world, Key.E);
-        ClickWindowBarButton(world, "GameMenuButton");
+        await ClickWindowBarButton(world, "GameMenuButton");
 
         AssertThat(world.GameMenu.IsOpen).IsTrue();
         AssertThat(world.Hud.InventoryWindow.Visible).IsTrue();
@@ -7552,6 +7561,11 @@ public class WorldSceneTests
         AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
     }
 
+    private static string WithPlatformAltName(string tooltip)
+    {
+        return OS.GetName() == "macOS" ? tooltip.Replace("Alt+", "Option+") : tooltip;
+    }
+
     [TestCase("CharacterButton", "Character (Alt+A)")]
     [TestCase("InventoryButton", "Inventory (Alt+E)")]
     [TestCase("SkillsButton", "Skills (Alt+S)")]
@@ -7562,7 +7576,7 @@ public class WorldSceneTests
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        AssertThat(world.Hud.WindowBar.GetNode<Control>(buttonName).TooltipText).IsEqual(tooltip);
+        AssertThat(world.Hud.WindowBar.GetNode<Control>(buttonName).TooltipText).IsEqual(WithPlatformAltName(tooltip));
     }
 
     [TestCase]
@@ -7579,7 +7593,7 @@ public class WorldSceneTests
             _localizer.Select("en");
 
             AssertThat(world.Hud.WindowBar.GetNode<Control>("InventoryButton").TooltipText)
-                .IsEqual("Inventory (Alt+Esc)");
+                .IsEqual(WithPlatformAltName("Inventory (Alt+Esc)"));
         }
         finally
         {
@@ -7609,15 +7623,17 @@ public class WorldSceneTests
         _connection.Publish(ListedQuests(721, 726));
         var sentCount = _connection.Sent.OfType<SyncQuestDetailsCommand>().Count();
 
-        ClickWindowBarButton(world, "QuestsButton");
+        await ClickWindowBarButton(world, "QuestsButton");
 
         AssertThat(world.Hud.QuestWindow.Visible).IsTrue();
         AssertThat(_connection.Sent.OfType<SyncQuestDetailsCommand>().Skip(sentCount)
             .Select(command => command.QuestId)).ContainsExactly(721);
     }
 
-    private static void ClickWindowBarButton(WorldScene world, string buttonName)
+    private async Task ClickWindowBarButton(WorldScene world, string buttonName)
     {
+        await WaitForFrames(LayoutFrames);
+
         var center = Center(world.Hud.WindowBar.GetNode<Control>(buttonName));
 
         world.GetViewport().PushInput(MouseButtonAt(center, isPressed: true), true);

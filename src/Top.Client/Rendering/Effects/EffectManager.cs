@@ -137,12 +137,16 @@ public class EffectManager : IDisposable
             _findBatch), start, followedTarget);
     }
 
+    public static DrawKey DamageNumberKey(string texture)
+    {
+        return new DrawKey(BuiltInMesh.RectPlane, texture, BlendClass.Normal, Billboard: true,
+            BaseMaterial3D.TextureFilterEnum.Linear, DepthTest: false);
+    }
+
     public int StartDamageNumber(string texture, int? amount, Vector3 position, float delay)
     {
-        var key = new DrawKey(BuiltInMesh.RectPlane, texture, BlendClass.Normal, Billboard: true,
-            BaseMaterial3D.TextureFilterEnum.Linear, DepthTest: false);
-
-        return Add(new DamageNumberPlayback(FindBatch(key), amount, delay), new Transform3D(Basis.Identity, position));
+        return Add(new DamageNumberPlayback(FindBatch(DamageNumberKey(texture)), amount, delay),
+            new Transform3D(Basis.Identity, position));
     }
 
     public bool TryGetEmitter(int id, out Transform3D emitter)

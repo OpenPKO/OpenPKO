@@ -17,6 +17,8 @@ public partial class NameplateLevelCell : Control
 
     private string _levelText = string.Empty;
 
+    private NameplateDrawing? _drawing;
+
     public void SetArea(Rect2 area)
     {
         if (area == _area)
@@ -26,14 +28,14 @@ public partial class NameplateLevelCell : Control
 
         _area = area;
 
-        QueueRedraw();
+        QueueDrawingRedraw();
     }
 
     public void SetLevel(int level)
     {
         _levelText = System.Math.Max(level, 0).ToString(CultureInfo.InvariantCulture);
 
-        QueueRedraw();
+        QueueDrawingRedraw();
     }
 
     public float MeasureWidth(NameplateAtlasTexture? atlas)
@@ -46,12 +48,29 @@ public partial class NameplateLevelCell : Control
         return Mathf.Max(MinimumWidth, Mathf.Ceil(MeasureTextWidth(atlas)) + (2f * TextPadding));
     }
 
-    public override void _Draw()
+    public override void _Notification(int what)
+    {
+        if (what == NotificationThemeChanged)
+        {
+            QueueDrawingRedraw();
+        }
+        else if (what == NotificationPredelete)
+        {
+            _drawing?.Free();
+        }
+    }
+
+    private void QueueDrawingRedraw()
+    {
+        _drawing ??= new NameplateDrawing(this, 0, DrawCell);
+        _drawing.QueueRedraw();
+    }
+
+    private void DrawCell(Rid item)
     {
         var atlas = (NameplateAtlasTexture)GetThemeIcon(NameplateStyle.AtlasName);
 
-        NameplateAtlas.CellBox.Draw(GetCanvasItem(), atlas.GetRid(), _area,
-            GetThemeColor(NameplateStyle.BackgroundName));
+        NameplateAtlas.CellBox.Draw(item, atlas.GetRid(), _area, GetThemeColor(NameplateStyle.BackgroundName));
 
         var centre = _area.GetCenter();
         var color = GetThemeColor(NameplateStyle.LevelName);
@@ -62,9 +81,9 @@ public partial class NameplateLevelCell : Control
         {
             var glyph = atlas.Digits[digit - '0'];
 
-            DrawTextureRectRegion(atlas,
-                new Rect2(pen + (glyph.Offset * AtlasToScreen), glyph.Region.Size * AtlasToScreen), glyph.Region,
-                color);
+            RenderingServer.CanvasItemAddTextureRectRegion(item,
+                new Rect2(pen + (glyph.Offset * AtlasToScreen), glyph.Region.Size * AtlasToScreen), atlas.GetRid(),
+                glyph.Region, color);
             pen.X += glyph.Advance * AtlasToScreen;
         }
     }

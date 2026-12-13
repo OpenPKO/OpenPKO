@@ -11,6 +11,10 @@ public class ActionKeyText(Localizer localizer)
 
     private const string KeyTextKeyPrefix = "input.key.";
 
+    private const string OptionTextKey = "input.key.option";
+
+    private const string MacOsName = "macOS";
+
     public string Format(StringName action)
     {
         if (InputMap.ActionGetEvents(action).OfType<InputEventKey>().FirstOrDefault() is not { } keyEvent)
@@ -59,6 +63,11 @@ public class ActionKeyText(Localizer localizer)
 
     private string FormatKey(Key keycode)
     {
+        if (keycode == Key.Alt && OS.GetName() == MacOsName)
+        {
+            return localizer.Text(OptionTextKey);
+        }
+
         if (keycode < Key.Special && Rune.IsValid((int)keycode) && new Rune((int)keycode) is var character &&
             !Rune.IsControl(character) && !Rune.IsWhiteSpace(character))
         {

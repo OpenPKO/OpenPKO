@@ -32,6 +32,8 @@ public class CharacterInfoWindowTests
 
     private const char MiddleDot = '\u00B7';
 
+    private const int SettleFrames = 3;
+
     private static readonly Vector2 WindowPosition = new(120, 80);
 
     [TestCase]
@@ -189,7 +191,7 @@ public class CharacterInfoWindowTests
 
         window.SetPlayer(BuildPlayer() with { Job = SwordsmanJob + 1 });
         window.Show();
-        await NextFrame();
+        await Settle();
         window.JobValue.EmitSignal(Control.SignalName.MouseEntered);
 
         AssertThat(window.LineTooltip.Visible).IsTrue();
@@ -208,7 +210,7 @@ public class CharacterInfoWindowTests
 
         window.SetPlayer(BuildPlayer());
         window.Show();
-        await NextFrame();
+        await Settle();
         window.JobValue.EmitSignal(Control.SignalName.MouseEntered);
 
         AssertThat(window.LineTooltip.Visible).IsFalse();
@@ -289,17 +291,16 @@ public class CharacterInfoWindowTests
     public async Task At_zero_stat_points_the_spend_point_buttons_hide_and_the_columns_do_not_move()
     {
         var window = AddWindow();
-        var tree = (SceneTree)Engine.GetMainLoop();
 
         window.SetPlayer(BuildPlayer());
         window.Show();
-        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await Settle();
 
         var totals = AllRows(window).Select(row => row.Total.GlobalPosition).ToList();
         var size = window.Size;
 
         window.SetPlayer(BuildPlayer() with { StatPoints = 0 });
-        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await Settle();
 
         AssertThat(BaseRows(window).Select(row => row.SpendPointButton!.Visible))
             .ContainsExactly(false, false, false, false, false);
@@ -353,11 +354,12 @@ public class CharacterInfoWindowTests
         AssertThat(texts.Where(text => text.Contains(MiddleDot))).IsEmpty();
     }
 
-    private static async Task NextFrame()
+    private static async Task Settle()
     {
-        var tree = (SceneTree)Engine.GetMainLoop();
-
-        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        for (var frame = 0; frame < SettleFrames; frame++)
+        {
+            await ISceneRunner.SyncProcessFrame;
+        }
     }
 
     private static List<string> TooltipRowsOf(CharacterInfoWindow window)

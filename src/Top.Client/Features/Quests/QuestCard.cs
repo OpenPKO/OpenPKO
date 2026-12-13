@@ -39,7 +39,7 @@ public partial class QuestCard : PanelContainer
 
     [Export] public Control MeterFrame { get; set; } = null!;
 
-    [Export] public Panel MeterClip { get; set; } = null!;
+    [Export] public PanelContainer MeterClip { get; set; } = null!;
 
     [Export] public ProgressBar Meter { get; set; } = null!;
 

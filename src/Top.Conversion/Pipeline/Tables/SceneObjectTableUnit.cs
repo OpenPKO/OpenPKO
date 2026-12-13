@@ -117,7 +117,7 @@ namespace Top.Conversion.Pipeline.Tables
             {
                 Posture = posture,
                 Anchor = new Float3(anchor.M41, anchor.M42, anchor.M43),
-                Yaw = MathF.Atan2(anchor.M22, anchor.M21) * (180f / MathF.PI),
+                Yaw = (float)(Math.Atan2(anchor.M22, anchor.M21) * (180.0 / Math.PI)),
             };
         }
 

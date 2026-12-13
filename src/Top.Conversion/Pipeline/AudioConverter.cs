@@ -20,7 +20,9 @@ namespace Top.Conversion.Pipeline
     /// Copies the original music tracks (music/*.ogg) and the sounds under
     /// music/sound unchanged, in the original folder layout. A sound that is
     /// not PCM is skipped with a warning, because the original sound loader
-    /// rejects it (DSoundManager.cpp).
+    /// rejects it (DSoundManager.cpp). A sound whose last chunk has an odd
+    /// size and no pad byte gets the pad byte, because Godot reads past the
+    /// end of the file without it.
     /// </summary>
     public class AudioConverter(ConversionSettings settings)
     {
@@ -98,6 +100,11 @@ namespace Top.Conversion.Pipeline
                 return new AudioResult(unit.ContentPath, ConversionOutcome.Skipped);
             }
 
+            if (unit.ContentPath.EndsWith(SoundExtension, StringComparison.Ordinal))
+            {
+                bytes = PadLastChunk(bytes);
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, bytes);
 
@@ -138,6 +145,37 @@ namespace Top.Conversion.Pipeline
             }
 
             return null;
+        }
+
+        private static byte[] PadLastChunk(byte[] bytes)
+        {
+            var offset = 12;
+
+            while (offset + 8 <= bytes.Length)
+            {
+                var chunkSize = BitConverter.ToInt32(bytes, offset + 4);
+
+                if (chunkSize < 0)
+                {
+                    return bytes;
+                }
+
+                var end = offset + 8 + chunkSize;
+
+                if (end == bytes.Length && (chunkSize & 1) == 1)
+                {
+                    var padded = new byte[bytes.Length + 1];
+
+                    bytes.CopyTo(padded, 0);
+                    BitConverter.GetBytes(padded.Length - 8).CopyTo(padded, 4);
+
+                    return padded;
+                }
+
+                offset = end + (chunkSize & 1);
+            }
+
+            return bytes;
         }
 
         private record AudioUnit(string Source, string ContentPath);

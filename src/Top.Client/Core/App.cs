@@ -144,6 +144,7 @@ public partial class App : Node
     public override void _Ready()
     {
         GetViewport().GuiFocusChanged += PlaceCaretAtEnd;
+        AddChild(new TrackpadScroll { Name = nameof(TrackpadScroll) });
 
         if (_debugOverlay != null)
         {

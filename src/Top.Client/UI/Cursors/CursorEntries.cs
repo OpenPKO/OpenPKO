@@ -7,6 +7,7 @@ namespace Top.Client.UI.Cursors;
 
 public class CursorEntries
 {
+    // TODO: Read the base height from the project setting display/window/size/viewport_height.
     private const int BaseWindowHeight = 1080;
 
     private readonly IReadOnlyDictionary<string, CursorEntry> _entries;

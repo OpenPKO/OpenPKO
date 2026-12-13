@@ -52,6 +52,23 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_sound_that_ends_in_an_odd_chunk_with_no_pad_byte_gets_the_pad_byte()
+        {
+            var bytes = WaveBytes.Write(WaveBytes.PcmFormat, lastChunk: [1, 2, 3]);
+
+            AddSource("music/sound/monster/74.wav", bytes);
+
+            Convert();
+
+            var converted = File.ReadAllBytes(Converted("music/sound/monster/74.wav"));
+
+            Assert.That(converted, Has.Length.EqualTo(bytes.Length + 1));
+            Assert.That(converted[^1], Is.Zero);
+            Assert.That(BitConverter.ToInt32(converted, 4), Is.EqualTo(converted.Length - 8));
+            Assert.That(converted[8..^1], Is.EqualTo(bytes[8..]));
+        }
+
+        [Test]
         public void A_sound_that_is_not_pcm_is_skipped_with_a_warning()
         {
             AddSource("music/sound/combat/99.wav", WaveBytes.Write(WaveBytes.AdpcmFormat));

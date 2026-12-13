@@ -31,6 +31,10 @@ public partial class NameplateBarGroup : Control
 
     private const float LowTierRatio = 0.25f;
 
+    private const int BackgroundDrawIndex = -1;
+
+    private const int ForegroundDrawIndex = 0;
+
     private const double TrailHoldSeconds = 0.5;
 
     private const double TrailFollowSeconds = 0.8;
@@ -57,7 +61,11 @@ public partial class NameplateBarGroup : Control
 
     private NameplateAtlasTexture? _atlas;
 
-    [Export] public Control Fills { get; set; } = null!;
+    private NameplateDrawing? _background;
+
+    private NameplateDrawing? _foreground;
+
+    [Export] public Control Foreground { get; set; } = null!;
 
     [Export] public NameplateLevelCell LevelCell { get; set; } = null!;
 
@@ -66,12 +74,18 @@ public partial class NameplateBarGroup : Control
     public override void _Ready()
     {
         SetProcess(false);
-
-        Fills.Draw += DrawFills;
     }
 
     public override void _Notification(int what)
     {
+        if (what == NotificationPredelete)
+        {
+            _background?.Free();
+            _foreground?.Free();
+
+            return;
+        }
+
         if (what != NotificationThemeChanged)
         {
             return;
@@ -136,7 +150,7 @@ public partial class NameplateBarGroup : Control
             FollowTrail();
         }
 
-        Fills.QueueRedraw();
+        QueueForegroundRedraw();
     }
 
     public override void _Process(double delta)
@@ -157,17 +171,28 @@ public partial class NameplateBarGroup : Control
             SetProcess(false);
         }
 
-        Fills.QueueRedraw();
+        QueueForegroundRedraw();
     }
 
-    public override void _Draw()
+    private void QueueBackgroundRedraw()
+    {
+        _background ??= new NameplateDrawing(this, BackgroundDrawIndex, DrawBackground);
+        _background.QueueRedraw();
+    }
+
+    private void QueueForegroundRedraw()
+    {
+        _foreground ??= new NameplateDrawing(Foreground, ForegroundDrawIndex, DrawForeground);
+        _foreground.QueueRedraw();
+    }
+
+    private void DrawBackground(Rid item)
     {
         if (_layout == null || _atlas == null)
         {
             return;
         }
 
-        var item = GetCanvasItem();
         var atlas = _atlas.GetRid();
 
         _layout.Shape.Draw(item, atlas, _layout.Box, _colors.Edge);
@@ -216,8 +241,8 @@ public partial class NameplateBarGroup : Control
         CustomMinimumSize = new Vector2(_layout.Box.End.X,
             HasLevelCell ? TopMargin + NameplateLevelCell.Height : _layout.Box.End.Y);
 
-        QueueRedraw();
-        Fills.QueueRedraw();
+        QueueBackgroundRedraw();
+        QueueForegroundRedraw();
     }
 
     private float MeasureFill(float ratio, Bar bar)
@@ -233,14 +258,12 @@ public partial class NameplateBarGroup : Control
         return Mathf.Max(Mathf.Round(fill), bar.Shape.Radius + 1);
     }
 
-    private void DrawFills()
+    private void DrawForeground(Rid item)
     {
         if (_layout == null || _atlas == null)
         {
             return;
         }
-
-        var item = Fills.GetCanvasItem();
 
         if (_trail > _hp)
         {

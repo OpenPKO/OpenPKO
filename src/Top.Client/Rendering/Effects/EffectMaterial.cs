@@ -26,7 +26,7 @@ public static class EffectMaterial
     public static ShaderMaterial Create(DrawKey key, Texture2D texture, EffectMeshClip? clip = null)
     {
         var material = new ShaderMaterial
-            { Shader = ResolveShader(key, clip), RenderPriority = SelectRenderPriority(key) };
+            { Shader = ResolveShader(key, clip?.MovesUv), RenderPriority = SelectRenderPriority(key) };
 
         material.SetShaderParameter(BaseMap, texture);
 
@@ -37,6 +37,19 @@ public static class EffectMaterial
         }
 
         return material;
+    }
+
+    public static IEnumerable<Shader> ShaderList(DrawKey key)
+    {
+        yield return ResolveShader(key, clipMovesUv: null);
+
+        if (key.IsBuiltInMesh || key.IsStrip)
+        {
+            yield break;
+        }
+
+        yield return ResolveShader(key, clipMovesUv: false);
+        yield return ResolveShader(key, clipMovesUv: true);
     }
 
     private static int SelectRenderPriority(DrawKey key)
@@ -52,9 +65,9 @@ public static class EffectMaterial
             : BlendedPriority;
     }
 
-    private static Shader ResolveShader(DrawKey key, EffectMeshClip? clip)
+    private static Shader ResolveShader(DrawKey key, bool? clipMovesUv)
     {
-        var code = BuildCode(key, clip);
+        var code = BuildCode(key, clipMovesUv);
 
         if (!Shaders.TryGetValue(code, out var shader))
         {
@@ -65,7 +78,7 @@ public static class EffectMaterial
         return shader;
     }
 
-    private static string BuildCode(DrawKey key, EffectMeshClip? clip)
+    private static string BuildCode(DrawKey key, bool? clipMovesUv)
     {
         var blend = SelectBlendVariant(key.Alpha ? key.Blend : BlendClass.Normal);
         var code = new StringBuilder("shader_type spatial;\n")
@@ -103,9 +116,9 @@ public static class EffectMaterial
             code.Append("#define EFFECT_STRIP\n");
         }
 
-        if (clip != null)
+        if (clipMovesUv is { } movesUv)
         {
-            code.Append(clip.MovesUv ? "#define EFFECT_UV_ANIMATED\n" : "#define EFFECT_ANIMATED\n");
+            code.Append(movesUv ? "#define EFFECT_UV_ANIMATED\n" : "#define EFFECT_ANIMATED\n");
         }
 
         return code.Append("#include \"").Append(BodyPath).Append("\"\n").ToString();

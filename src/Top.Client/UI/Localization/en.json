@@ -327,6 +327,7 @@
   "input.chord": "{modifier}+{key}",
   "input.key.alt": "Alt",
   "input.key.escape": "Esc",
+  "input.key.option": "Option",
   "input.tooltip": "{name} ({keys})",
   "inventory.apparel-slot.body": "Apparel · Body",
   "inventory.apparel-slot.bow": "Apparel · Bow",

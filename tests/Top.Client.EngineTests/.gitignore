@@ -1,2 +1,6 @@
-/*/
+/*
+!/.gitignore
+!/.runsettings
+!/Top.Client.EngineTests.csproj
+!/project.godot
 !/test/

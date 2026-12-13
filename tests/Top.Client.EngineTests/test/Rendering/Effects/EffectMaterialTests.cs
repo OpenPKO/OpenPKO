@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using Top.Client.Rendering.Effects;
@@ -41,5 +42,31 @@ public class EffectMaterialTests
 
         AssertThat(material.Shader.Code).Contains($"#define {define}\n");
         AssertThat(material.GetShaderParameter("bone_frames").As<Texture2D>()).IsSame(frames);
+    }
+
+    [TestCase]
+    public void The_shaders_of_an_effect_mesh_are_the_ones_its_material_takes_with_and_without_a_clip()
+    {
+        var key = new DrawKey("models/effect/gelf.glb", "textures/effect/ffr.png", BlendClass.Additive,
+            Billboard: false, BaseMaterial3D.TextureFilterEnum.Linear);
+        var frames = new PlaceholderTexture2D();
+        var taken = new[]
+        {
+            EffectMaterial.Create(key, new PlaceholderTexture2D()).Shader,
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, false)).Shader,
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, true)).Shader
+        };
+
+        AssertThat(EffectMaterial.ShaderList(key).ToArray()).ContainsExactly(taken);
+    }
+
+    [TestCase]
+    public void A_built_in_mesh_has_one_shader()
+    {
+        var key = new DrawKey(BuiltInMesh.RectPlane, "textures/effect/ffr.png", BlendClass.Additive,
+            Billboard: true, BaseMaterial3D.TextureFilterEnum.Linear);
+
+        AssertThat(EffectMaterial.ShaderList(key).ToArray())
+            .ContainsExactly(EffectMaterial.Create(key, new PlaceholderTexture2D()).Shader);
     }
 }

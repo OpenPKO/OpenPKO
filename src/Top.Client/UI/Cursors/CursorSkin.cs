@@ -34,15 +34,10 @@ public class CursorSkin
         _context = context;
         _entries = null;
         _frames.Clear();
-        _shown.Clear();
         _animationStartMilliseconds = Time.GetTicksMsec();
         _scaleFactor = CursorEntries.ScaleFactorFor(GetWindowHeight());
 
-        foreach (var shape in Shapes)
-        {
-            Input.SetCustomMouseCursor(null, shape);
-        }
-
+        ClearShownShapes();
         WatchTree();
 
         if (context == null)
@@ -72,6 +67,9 @@ public class CursorSkin
         ShowCurrentShape();
     }
 
+    // TODO: On a HiDPI screen (macOS Retina, screen scale 2) the window height is in pixels, so a fullscreen window
+    // doubles the cursor, and the OS doubles the cursor image again: the cursor shows 4 times its size. Size the
+    // cursor from the UI scale setting of #468, or from the window height in points.
     private static int GetWindowHeight()
     {
         return Engine.GetMainLoop() is SceneTree tree ? tree.Root.Size.Y : 0;
@@ -176,6 +174,16 @@ public class CursorSkin
         _shown[shape] = (key, frameIndex);
 
         Input.SetCustomMouseCursor(frames[frameIndex], shape, pose.Hotspot);
+    }
+
+    private void ClearShownShapes()
+    {
+        foreach (var shape in _shown.Keys)
+        {
+            Input.SetCustomMouseCursor(null, shape);
+        }
+
+        _shown.Clear();
     }
 
     private void ClearShape(Input.CursorShape shape)

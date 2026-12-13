@@ -126,17 +126,17 @@ layout_mode = 2
 theme_type_variation = &"NameplateText"
 horizontal_alignment = 1
 
-[node name="BarGroup" type="Control" parent="Lines" node_paths=PackedStringArray("Fills", "LevelCell")]
+[node name="BarGroup" type="Control" parent="Lines" node_paths=PackedStringArray("Foreground", "LevelCell")]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"NameplateBarGroup"
 script = ExtResource("3_bar_group")
-Fills = NodePath("Fills")
+Foreground = NodePath("Foreground")
 LevelCell = NodePath("LevelCell")
 
-[node name="Fills" type="Control" parent="Lines/BarGroup"]
+[node name="Foreground" type="Control" parent="Lines/BarGroup"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

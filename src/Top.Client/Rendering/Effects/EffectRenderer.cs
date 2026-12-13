@@ -26,6 +26,10 @@ public partial class EffectRenderer : Node3D
 
     private const float EffectLightColorScale = 1;
 
+    private const int ShadersPerFrame = 8;
+
+    private static readonly Vector2I ShaderViewSize = new Vector2I(16, 16);
+
     private readonly List<BatchView> _views = [];
 
     private readonly List<StripView> _stripViews = [];
@@ -57,6 +61,8 @@ public partial class EffectRenderer : Node3D
     private EffectLibrary _library = null!;
 
     private TableReader _tables = null!;
+
+    private Task? _shaderWarmUp;
 
     public EffectManager Manager { get; } = new EffectManager(workerCount: WorkerCount);
 
@@ -104,6 +110,13 @@ public partial class EffectRenderer : Node3D
             .Select(key => key.Mesh)
             .Distinct()
             .Select(contentPath => _models.WarmCache(contentPath, cancellationToken)));
+    }
+
+    public Task WarmShaders(CancellationToken cancellationToken)
+    {
+        _shaderWarmUp ??= CompileShaders();
+
+        return _shaderWarmUp.WaitAsync(cancellationToken);
     }
 
     public async Task<int?> Start(int effectId, Transform3D emitter, bool? loops = null)
@@ -432,6 +445,74 @@ public partial class EffectRenderer : Node3D
         }
 
         return effect;
+    }
+
+    private async Task CompileShaders()
+    {
+        try
+        {
+            var started = Stopwatch.GetTimestamp();
+            var effects = await Task.WhenAll(_library.ListParticleEffects().Select(_library.ReadParticleEffect));
+            var shaders = effects
+                .OfType<ParticleEffectDefinition>()
+                .SelectMany(effect => effect.Systems.SelectMany(ListDrawKeys)
+                    .Concat(effect.Strips.Select(strip => strip.Key)))
+                .Append(EffectManager.DamageNumberKey(""))
+                .Where(key => !key.IsDecal)
+                .Distinct()
+                .SelectMany(EffectMaterial.ShaderList)
+                .Distinct()
+                .ToList();
+            var listed = Stopwatch.GetElapsedTime(started);
+
+            await DrawShaders(shaders);
+
+            Log.Info($"compiled {shaders.Count} effect shaders of {effects.Length} effects: list "
+                     + $"{listed.TotalMilliseconds:0} ms, "
+                     + $"total {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
+        }
+        catch (Exception exception)
+        {
+            Log.Warning("the effect shader warm-up stopped", exception);
+        }
+    }
+
+    private async Task DrawShaders(IReadOnlyList<Shader> shaders)
+    {
+        var view = new SubViewport
+        {
+            Size = ShaderViewSize,
+            OwnWorld3D = true,
+            TransparentBg = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always
+        };
+        var quad = new QuadMesh();
+
+        view.AddChild(new Camera3D { Current = true, Position = Vector3.Back });
+        AddChild(view);
+
+        try
+        {
+            foreach (var batch in shaders.Chunk(ShadersPerFrame))
+            {
+                var instances = batch.Select(shader => new MeshInstance3D
+                {
+                    Mesh = quad,
+                    MaterialOverride = new ShaderMaterial { Shader = shader },
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+                }).ToList();
+
+                instances.ForEach(instance => view.AddChild(instance));
+
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+                instances.ForEach(instance => instance.QueueFree());
+            }
+        }
+        finally
+        {
+            view.QueueFree();
+        }
     }
 
     private static IEnumerable<DrawKey> ListDrawKeys(ParticleSystemDefinition system)
