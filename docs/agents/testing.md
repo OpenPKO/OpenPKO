@@ -54,7 +54,7 @@ In a debug build, or in a release export started with `--debug-mode`, a launch p
 ```
 
 - Shell: `<godot> --path src/Top.Client -- --launch-profile <name>`.
-- Release export: `artifacts/Top.Client.exe -- --debug-mode --launch-profile <name>`.
+- Release export: `artifacts/OpenPKO.exe -- --debug-mode --launch-profile <name>`.
 - Editor: `project_run`, then `game_eval` with `get_node("/root/App").StartProfileLaunch("<name>")` at the main menu.
   Do not await in that eval: the scene change removes the eval node and stops the game at a debugger break.
 
@@ -62,10 +62,10 @@ A failure logs `launch profile failed: <reason>` and shows the main menu.
 
 ## Release export
 
-The `Windows Release` preset exports the client to `artifacts/Top.Client.exe`, next to `artifacts/content`:
+The `Windows x64` preset exports the client to `artifacts/OpenPKO.exe`, next to `artifacts/content`:
 
 ```sh
-"$GODOT_BIN" --headless --path src/Top.Client --export-release "Windows Release"
+"$GODOT_BIN" --headless --path src/Top.Client --export-release "Windows x64"
 ```
 
 ## Crowd benchmark
@@ -76,7 +76,7 @@ timeout: a failed launch profile does not quit. Measure with the window in focus
 ignores the saved FPS limits.
 
 ```sh
-artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark count=300,seed=1,area=square,walkers=50
+artifacts/OpenPKO.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark count=300,seed=1,area=square,walkers=50
 ```
 
 | Setting   | Default  | Values                  |
@@ -102,7 +102,7 @@ started with` row. Use a list such as A;B;A;B to compare two scenes, also for GP
 run to run.
 
 ```sh
-artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark "count=1000,steps=Idle,idle=30;count=1000,effects=true,steps=Idle,idle=30"
+artifacts/OpenPKO.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark "count=1000,steps=Idle,idle=30;count=1000,effects=true,steps=Idle,idle=30"
 ```
 
 Steps: `Spawn` (until the last body shows), `Idle` (`idle` s), `SecondIdle` (`idle` s), `NamesHeld` (10 s, Shift held),
@@ -120,7 +120,7 @@ The performance panel of the debug menu shows the GPU memory of the engine and t
 memory rows do not include the memory of the driver. To read all the dedicated GPU memory of the process, in MiB:
 
 ```powershell
-((Get-Counter "\GPU Process Memory(pid_$((Get-Process Top.Client).Id)_*)\Dedicated Usage").CounterSamples | Measure-Object CookedValue -Sum).Sum / 1MB
+((Get-Counter "\GPU Process Memory(pid_$((Get-Process OpenPKO).Id)_*)\Dedicated Usage").CounterSamples | Measure-Object CookedValue -Sum).Sum / 1MB
 ```
 
 ## Top.Client.Cli

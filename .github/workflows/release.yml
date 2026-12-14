@@ -1,0 +1,170 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version
+        required: true
+        default: 0.0.0
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  GODOT_VERSION: 4.7.2
+  GODOT_EDITOR_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+  GODOT_TEMPLATES_SHA512: bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          INPUT: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = push ]; then version="${TAG#v}"; else version="$INPUT"; fi
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::'$version' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          if [ "$EVENT" = push ] && ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop; then
+            echo "::error::$TAG is not on develop"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  client:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Install Godot
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          editor="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64"
+          curl -fsSL -o "$RUNNER_TEMP/editor.zip" "$base/$editor.zip"
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          echo "$GODOT_EDITOR_SHA512  $RUNNER_TEMP/editor.zip" | sha512sum -c
+          echo "$GODOT_TEMPLATES_SHA512  $RUNNER_TEMP/templates.tpz" | sha512sum -c
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          GODOT="$RUNNER_TEMP/$editor/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono"
+          mkdir -p "$templates"
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" -d "$templates" \
+            templates/version.txt templates/windows_release_x86_64.exe templates/linux_release.x86_64
+          "$GODOT" --version
+      - name: Set version
+        run: |
+          sed -i -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/Top.Client/project.godot
+          grep -qx "config/version=\"$VERSION\"" src/Top.Client/project.godot
+      - run: dotnet build src/Top.Client/Top.Client.csproj
+      - run: '"$GODOT" --headless --path src/Top.Client --import'
+      - name: Export
+        run: |
+          out="$RUNNER_TEMP/export"
+          mkdir -p "$out/windows/OpenPKO" "$out/linux/OpenPKO"
+          "$GODOT" --headless --path src/Top.Client --export-release "Windows x64" "$out/windows/OpenPKO/OpenPKO.exe"
+          "$GODOT" --headless --path src/Top.Client --export-release "Linux x64" "$out/linux/OpenPKO/OpenPKO.x86_64"
+      - name: Archive
+        run: |
+          out="$RUNNER_TEMP/export"
+          mkdir dist
+          (cd "$out/windows" && zip -qr9 "$GITHUB_WORKSPACE/dist/OpenPKO-$VERSION-windows-x64.zip" OpenPKO)
+          chmod +x "$out/linux/OpenPKO/OpenPKO.x86_64"
+          tar -czf "dist/OpenPKO-$VERSION-linux-x64.tar.gz" -C "$out/linux" OpenPKO
+          tar -tvzf "dist/OpenPKO-$VERSION-linux-x64.tar.gz" OpenPKO/OpenPKO.x86_64 | grep -q '^-rwx'
+          ls -l dist
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*-windows-x64.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*-linux-x64.tar.gz
+          archive: false
+          if-no-files-found: error
+
+  conversion:
+    needs: version
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, platform: windows-x64 }
+          - { rid: linux-x64, platform: linux-x64 }
+          - { rid: osx-arm64, platform: macos-arm64 }
+          - { rid: osx-x64, platform: macos-x64 }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      RID: ${{ matrix.rid }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Publish
+        run: >
+          dotnet publish src/Top.Conversion.Cli/Top.Conversion.Cli.csproj -c Release -r "$RID" --self-contained
+          -p:PublishSingleFile=true -p:DebugType=embedded -p:Version="$VERSION"
+          -o "$RUNNER_TEMP/publish"
+      - name: Archive
+        run: |
+          name="OpenPKO-Conversion-$VERSION-$PLATFORM"
+          tool=Top.Conversion.Cli
+          if [ "$PLATFORM" = windows-x64 ]; then tool="$tool.exe"; fi
+          mkdir dist
+          if [ "$PLATFORM" = linux-x64 ]; then
+            tar -czf "dist/$name.tar.gz" -C "$RUNNER_TEMP/publish" "$tool"
+            mkdir "$RUNNER_TEMP/unpacked"
+            tar -xzf "dist/$name.tar.gz" -C "$RUNNER_TEMP/unpacked"
+            "$RUNNER_TEMP/unpacked/$tool" --help
+          else
+            (cd "$RUNNER_TEMP/publish" && zip -q9 "$GITHUB_WORKSPACE/dist/$name.zip" "$tool")
+          fi
+          ls -l dist
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: [version, client, conversion]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: >
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag
+          --title "OpenPKO $VERSION"
