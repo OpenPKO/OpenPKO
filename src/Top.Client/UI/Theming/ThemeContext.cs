@@ -9,8 +9,6 @@ namespace Top.Client.UI.Theming;
 
 public class ThemeContext
 {
-    private static readonly string[] FallbackFontPaths = ["res://UI/Theming/Themes/base/fonts/simsun.ttc"];
-
     private readonly ResolvedTheme _theme;
 
     private readonly Func<string, FontFile> _openFile;
@@ -22,8 +20,6 @@ public class ThemeContext
     private readonly Dictionary<string, Image?> _images = new();
 
     private readonly Dictionary<(FontKey Key, FontWeight Weight, int GlyphSpacing), FontVariation> _fonts = new();
-
-    private Godot.Collections.Array<Font>? _fallbacks;
 
     private ThemeContext(ResolvedTheme theme, Func<string, FontFile> openFile, Func<string, Image?> openImage)
     {
@@ -100,7 +96,6 @@ public class ThemeContext
         font = new FontVariation
         {
             BaseFont = OpenFile(source.VariableFile ?? source.Files[weight]),
-            Fallbacks = _fallbacks ??= new Godot.Collections.Array<Font>(FallbackFontPaths.Select(GD.Load<FontFile>)),
             SpacingGlyph = glyphSpacing
         };
 

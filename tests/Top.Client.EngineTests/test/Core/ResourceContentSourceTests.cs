@@ -15,7 +15,7 @@ public class ResourceContentSourceTests
     [TestCase]
     public void List_gives_the_paths_of_all_files_under_the_prefix()
     {
-        AssertThat(_source.List("")).Contains("base/theme.json", "navy/theme.json", "base/fonts/simsun.ttc");
+        AssertThat(_source.List("")).Contains("base/theme.json", "navy/theme.json", "base/fonts/Barlow-Bold.ttf");
         AssertThat(_source.List("navy")).ContainsExactly("navy/theme.json");
     }
 
