@@ -8,6 +8,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
@@ -332,11 +333,15 @@ public class SkillStateLookTests
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
 
+        var settings = new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
         _router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
+            settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
 
         _router.GoToWorld(new WorldPayload(entered));
 

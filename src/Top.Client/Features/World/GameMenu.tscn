@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://UI/Buttons/SceneMenuItem.tscn" id="3_item"]
 [ext_resource type="Script" path="res://UI/InlineConfirmation.cs" id="4_confirm"]
 
-[node name="GameMenu" type="Control" node_paths=PackedStringArray("ActionArea", "Items", "SwitchCharacterItem", "LogOutItem", "ExitItem", "Confirmation", "ConfirmTitle")]
+[node name="GameMenu" type="Control" node_paths=PackedStringArray("ActionArea", "Items", "SettingsItem", "SwitchCharacterItem", "LogOutItem", "ExitItem", "Confirmation", "ConfirmTitle")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,6 +16,7 @@ mouse_filter = 2
 script = ExtResource("1_menu")
 ActionArea = NodePath("ActionArea")
 Items = NodePath("ActionArea/Items")
+SettingsItem = NodePath("ActionArea/Items/Settings")
 SwitchCharacterItem = NodePath("ActionArea/Items/SwitchCharacter")
 LogOutItem = NodePath("ActionArea/Items/LogOut")
 ExitItem = NodePath("ActionArea/Items/Exit")
@@ -51,6 +52,15 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
 theme_override_constants/separation = 4
+
+[node name="Settings" parent="ActionArea/Items" instance=ExtResource("3_item")]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="Caption" parent="ActionArea/Items/Settings/Layout" index="0"]
+text = "Settings"
+uppercase = true
+metadata/text_key = "world.game-menu.settings"
 
 [node name="SwitchCharacter" parent="ActionArea/Items" instance=ExtResource("3_item")]
 layout_mode = 2
@@ -134,4 +144,5 @@ theme_type_variation = &"PrimaryButton"
 
 [editable path="ActionArea/Items/Exit"]
 [editable path="ActionArea/Items/LogOut"]
+[editable path="ActionArea/Items/Settings"]
 [editable path="ActionArea/Items/SwitchCharacter"]

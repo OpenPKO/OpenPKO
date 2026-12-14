@@ -43,6 +43,8 @@ public class CharacterRegistry(
 
     private bool _areStallsShown = true;
 
+    private bool _areShadowsCast = true;
+
     public event Action<Character>? CharacterAdded;
 
     public event Action<Character>? CharacterRemoved;
@@ -65,6 +67,7 @@ public class CharacterRegistry(
 
         character.ChangeMountShown(_areMountsShown);
         character.ChangeStallShown(_areStallsShown);
+        character.ChangeShadowCast(_areShadowsCast);
         characterRoot.AddChild(character);
 
         _characters[state.WorldId] = character;
@@ -109,6 +112,16 @@ public class CharacterRegistry(
         foreach (var character in _characters.Values)
         {
             character.ChangeMountShown(areMountsShown);
+        }
+    }
+
+    public void ChangeShadowCast(bool areShadowsCast)
+    {
+        _areShadowsCast = areShadowsCast;
+
+        foreach (var character in _characters.Values)
+        {
+            character.ChangeShadowCast(areShadowsCast);
         }
     }
 

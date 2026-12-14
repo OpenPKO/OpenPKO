@@ -1,268 +1,397 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+using System.Linq;
 using Godot;
 using Top.Client.Features.Maps.Views;
+using Top.Client.Features.Settings;
 using Top.Client.UI.Theming;
-using Top.Logging;
 
 namespace Top.Client.Core;
 
 public class ClientSettings
 {
+    public const WindowMode DefaultWindowMode = WindowMode.Windowed;
+
     public const int MaxVolume = 10;
 
     private const int DefaultMusicVolume = 5;
 
     private const int DefaultSoundVolume = MaxVolume;
 
-    private readonly string _path;
+    public static readonly IReadOnlyList<int> RenderScales = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
 
-    private readonly HashSet<MapLayer> _mapLayers = [.. Enum.GetValues<MapLayer>()];
+    private readonly Setting<string> _themeId;
 
-    private readonly HashSet<int> _filteredItemIds = [];
+    private readonly Setting<string?> _languageId;
 
-    private readonly HashSet<string> _questAutoPinServers = [];
+    private readonly Setting<bool> _areMountsShown;
+
+    private readonly Setting<int> _musicVolume;
+
+    private readonly Setting<int> _soundVolume;
+
+    private readonly Setting<HashSet<MapLayer>> _mapLayers;
+
+    private readonly Setting<HashSet<int>> _filteredItemIds;
+
+    private readonly Setting<HashSet<string>> _questAutoPinServers;
 
     // TODO: Move the pinned quests from the client settings to the storage.
-    private readonly List<PinnedQuests> _pinnedQuests = [];
+    private readonly Setting<List<PinnedQuests>> _pinnedQuests;
 
-    private string? _savedLanguageId;
+    // TODO: Move the chat panel size from the client settings to the storage.
+    private readonly Setting<SavedSize?> _chatPanelSize;
+
+    private readonly Setting<SavedSize?> _windowSize;
+
+    private readonly Setting<WindowMode> _windowMode;
+
+    private readonly Setting<bool> _isVsyncOn;
+
+    private readonly Setting<FpsLimit> _fpsLimit;
+
+    private readonly Setting<BackgroundFpsLimit> _backgroundFpsLimit;
+
+    private readonly Setting<int?> _displayIndex;
+
+    private readonly Setting<AntiAliasing?> _antiAliasing;
+
+    private readonly Setting<int?> _renderScale;
+
+    private readonly Setting<ShadowQuality?> _shadowQuality;
 
     public ClientSettings(string path)
     {
-        _path = path;
+        var file = new SettingsFile(path);
 
-        Read();
+        _themeId = file.Read("ThemeId", () => ThemeLibrary.NavyId);
+        _languageId = file.Read("LanguageId", () => (string?)null);
+        _areMountsShown = file.Read("AreMountsShown", () => true);
+        _musicVolume = file.Read("MusicVolume", () => DefaultMusicVolume);
+        _soundVolume = file.Read("SoundVolume", () => DefaultSoundVolume);
+        _mapLayers = file.Read("MapLayers", () => new HashSet<MapLayer>(Enum.GetValues<MapLayer>()));
+        _filteredItemIds = file.Read("FilteredItemIds", () => new HashSet<int>());
+        _questAutoPinServers = file.Read("QuestAutoPinServers", () => new HashSet<string>());
+        _pinnedQuests = file.Read("PinnedQuests", () => new List<PinnedQuests>());
+        _chatPanelSize = file.Read("ChatPanelSize", () => (SavedSize?)null);
+        _windowSize = file.Read("WindowSize", () => (SavedSize?)null);
+        _windowMode = file.Read("WindowMode", () => DefaultWindowMode);
+        _isVsyncOn = file.Read("IsVsyncOn", () => true);
+        _fpsLimit = file.Read("FpsLimit", () => FpsLimit.None);
+        _backgroundFpsLimit = file.Read("BackgroundFpsLimit", () => BackgroundFpsLimit.Fps30);
+        _displayIndex = file.Read("Display", () => (int?)null);
+        _antiAliasing = file.Read("AntiAliasing", () => (AntiAliasing?)null);
+        _renderScale = file.Read("RenderScale", () => (int?)null);
+        _shadowQuality = file.Read("ShadowQuality", () => (ShadowQuality?)null);
     }
 
-    public event Action? MountsShownChanged;
+    public event Action? MountsShownChanged
+    {
+        add => _areMountsShown.Changed += value;
+        remove => _areMountsShown.Changed -= value;
+    }
 
-    public event Action? VolumesChanged;
+    public event Action? VolumesChanged
+    {
+        add
+        {
+            _musicVolume.Changed += value;
+            _soundVolume.Changed += value;
+        }
+        remove
+        {
+            _musicVolume.Changed -= value;
+            _soundVolume.Changed -= value;
+        }
+    }
 
-    public string ThemeId { get; private set; } = ThemeLibrary.NavyId;
+    public event Action? WindowSizeChanged
+    {
+        add => _windowSize.Changed += value;
+        remove => _windowSize.Changed -= value;
+    }
 
-    public bool AreMountsShown { get; private set; } = true;
+    public event Action? DisplayChanged
+    {
+        add => _displayIndex.Changed += value;
+        remove => _displayIndex.Changed -= value;
+    }
 
-    public int MusicVolume { get; private set; } = DefaultMusicVolume;
+    public event Action? AntiAliasingChanged
+    {
+        add => _antiAliasing.Changed += value;
+        remove => _antiAliasing.Changed -= value;
+    }
 
-    public int SoundVolume { get; private set; } = DefaultSoundVolume;
+    public event Action? RenderScaleChanged
+    {
+        add => _renderScale.Changed += value;
+        remove => _renderScale.Changed -= value;
+    }
 
-    public string LanguageId => _savedLanguageId ?? OS.GetLocaleLanguage();
+    public event Action? ShadowQualityChanged
+    {
+        add => _shadowQuality.Changed += value;
+        remove => _shadowQuality.Changed -= value;
+    }
 
-    public IReadOnlySet<MapLayer> MapLayers => _mapLayers;
+    public event Action? VsyncChanged
+    {
+        add => _isVsyncOn.Changed += value;
+        remove => _isVsyncOn.Changed -= value;
+    }
 
-    public IReadOnlySet<int> FilteredItemIds => _filteredItemIds;
+    public event Action? FpsLimitChanged
+    {
+        add => _fpsLimit.Changed += value;
+        remove => _fpsLimit.Changed -= value;
+    }
 
-    // TODO: Move the chat panel size from the client settings to the storage.
-    public Vector2I? ChatPanelSize { get; private set; }
+    public event Action? BackgroundFpsLimitChanged
+    {
+        add => _backgroundFpsLimit.Changed += value;
+        remove => _backgroundFpsLimit.Changed -= value;
+    }
+
+    public string ThemeId => _themeId.Value;
+
+    public bool AreMountsShown => _areMountsShown.Value;
+
+    public int MusicVolume => ClampVolume(_musicVolume.Value);
+
+    public int SoundVolume => ClampVolume(_soundVolume.Value);
+
+    public string LanguageId => _languageId.Value ?? OS.GetLocaleLanguage();
+
+    public IReadOnlySet<MapLayer> MapLayers => _mapLayers.Value;
+
+    public IReadOnlySet<int> FilteredItemIds => _filteredItemIds.Value;
+
+    public Vector2I? ChatPanelSize => _chatPanelSize.Value?.ToVector2I();
+
+    public Vector2I? WindowSize => _windowSize.Value?.ToVector2I();
+
+    public WindowMode WindowMode => _windowMode.Value;
+
+    public bool IsVsyncOn => _isVsyncOn.Value;
+
+    public FpsLimit FpsLimit => _fpsLimit.Value;
+
+    public BackgroundFpsLimit BackgroundFpsLimit => _backgroundFpsLimit.Value;
+
+    public int? DisplayIndex => _displayIndex.Value;
+
+    public AntiAliasing AntiAliasing => _antiAliasing.Value ?? DefaultGraphics.AntiAliasing;
+
+    public int RenderScale => _renderScale.Value is { } percent && RenderScales.Contains(percent)
+        ? percent
+        : DefaultGraphics.RenderScale;
+
+    public ShadowQuality ShadowQuality => _shadowQuality.Value ?? DefaultGraphics.ShadowQuality;
+
+    private static GraphicsSettings DefaultGraphics =>
+        GraphicsSettings.GetDefault(RenderingServer.GetVideoAdapterType());
 
     public bool IsQuestAutoPinOn(string serverAddress)
     {
-        return _questAutoPinServers.Contains(serverAddress);
+        return _questAutoPinServers.Value.Contains(serverAddress);
     }
 
     public IReadOnlyList<int> FindPinnedQuestIds(string serverAddress, string characterName)
     {
-        return _pinnedQuests.Find(pinned => pinned.ServerAddress == serverAddress
-                                            && pinned.CharacterName == characterName)?.QuestIds ?? [];
+        return _pinnedQuests.Value.Find(pinned => pinned.ServerAddress == serverAddress
+                                                  && pinned.CharacterName == characterName)?.QuestIds ?? [];
     }
 
     public void ChangeQuestAutoPin(string serverAddress, bool isOn)
     {
         if (isOn)
         {
-            _questAutoPinServers.Add(serverAddress);
+            _questAutoPinServers.Change(servers => servers.Add(serverAddress));
         }
         else
         {
-            _questAutoPinServers.Remove(serverAddress);
+            _questAutoPinServers.Change(servers => servers.Remove(serverAddress));
         }
-
-        Save();
     }
 
     public void ChangePinnedQuestIds(string serverAddress, string characterName, IReadOnlyList<int> questIds)
     {
-        _pinnedQuests.RemoveAll(pinned => pinned.ServerAddress == serverAddress
-                                          && pinned.CharacterName == characterName);
-
-        if (questIds.Count > 0)
+        _pinnedQuests.Change(pinnedQuests =>
         {
-            _pinnedQuests.Add(new PinnedQuests(serverAddress, characterName, [.. questIds]));
-        }
+            pinnedQuests.RemoveAll(pinned => pinned.ServerAddress == serverAddress
+                                             && pinned.CharacterName == characterName);
 
-        Save();
+            if (questIds.Count > 0)
+            {
+                pinnedQuests.Add(new PinnedQuests(serverAddress, characterName, [.. questIds]));
+            }
+        });
     }
 
     public void ChangeTheme(string id)
     {
-        ThemeId = id;
+        _themeId.Change(id);
+    }
 
-        Save();
+    public void ResetTheme()
+    {
+        _themeId.Reset();
     }
 
     public void ChangeLanguage(string id)
     {
-        _savedLanguageId = id;
+        _languageId.Change(id);
+    }
 
-        Save();
+    public void ResetLanguage()
+    {
+        _languageId.Reset();
     }
 
     public void ChangeMountsShown(bool areMountsShown)
     {
-        if (areMountsShown == AreMountsShown)
-        {
-            return;
-        }
+        _areMountsShown.Change(areMountsShown);
+    }
 
-        AreMountsShown = areMountsShown;
-
-        Save();
-        MountsShownChanged?.Invoke();
+    public void ResetMountsShown()
+    {
+        _areMountsShown.Reset();
     }
 
     public void ChangeMusicVolume(int volume)
     {
-        ChangeVolumes(ClampVolume(volume), SoundVolume);
+        _musicVolume.Change(ClampVolume(volume));
+    }
+
+    public void ResetMusicVolume()
+    {
+        _musicVolume.Reset();
     }
 
     public void ChangeSoundVolume(int volume)
     {
-        ChangeVolumes(MusicVolume, ClampVolume(volume));
+        _soundVolume.Change(ClampVolume(volume));
+    }
+
+    public void ResetSoundVolume()
+    {
+        _soundVolume.Reset();
+    }
+
+    public void ChangeShadowQuality(ShadowQuality quality)
+    {
+        _shadowQuality.Change(quality);
+    }
+
+    public void ResetShadowQuality()
+    {
+        _shadowQuality.Reset();
     }
 
     public void ChangeChatPanelSize(Vector2I size)
     {
-        ChatPanelSize = size;
+        _chatPanelSize.Change(SavedSize.From(size));
+    }
 
-        Save();
+    public void ChangeWindowSize(Vector2I size)
+    {
+        if (size == WindowSize)
+        {
+            return;
+        }
+
+        _windowSize.Change(SavedSize.From(size));
+    }
+
+    public void ResetWindowSize()
+    {
+        _windowSize.Reset();
+    }
+
+    public void ChangeWindowMode(WindowMode mode)
+    {
+        _windowMode.Change(mode);
+    }
+
+    public void ChangeDisplay(int displayIndex)
+    {
+        _displayIndex.Change(displayIndex);
+    }
+
+    public void ResetDisplay()
+    {
+        _displayIndex.Reset();
+    }
+
+    public void ChangeAntiAliasing(AntiAliasing antiAliasing)
+    {
+        _antiAliasing.Change(antiAliasing);
+    }
+
+    public void ResetAntiAliasing()
+    {
+        _antiAliasing.Reset();
+    }
+
+    public void ChangeRenderScale(int percent)
+    {
+        _renderScale.Change(percent);
+    }
+
+    public void ResetRenderScale()
+    {
+        _renderScale.Reset();
+    }
+
+    public void ChangeVsync(bool isOn)
+    {
+        _isVsyncOn.Change(isOn);
+    }
+
+    public void ResetVsync()
+    {
+        _isVsyncOn.Reset();
+    }
+
+    public void ChangeFpsLimit(FpsLimit limit)
+    {
+        _fpsLimit.Change(limit);
+    }
+
+    public void ResetFpsLimit()
+    {
+        _fpsLimit.Reset();
+    }
+
+    public void ChangeBackgroundFpsLimit(BackgroundFpsLimit limit)
+    {
+        _backgroundFpsLimit.Change(limit);
+    }
+
+    public void ResetBackgroundFpsLimit()
+    {
+        _backgroundFpsLimit.Reset();
     }
 
     public void AddMapLayer(MapLayer layer)
     {
-        _mapLayers.Add(layer);
-
-        Save();
+        _mapLayers.Change(layers => layers.Add(layer));
     }
 
     public void RemoveMapLayer(MapLayer layer)
     {
-        _mapLayers.Remove(layer);
-
-        Save();
+        _mapLayers.Change(layers => layers.Remove(layer));
     }
 
     public void AddFilteredItem(int itemId)
     {
-        _filteredItemIds.Add(itemId);
-
-        Save();
+        _filteredItemIds.Change(itemIds => itemIds.Add(itemId));
     }
 
     public void RemoveFilteredItem(int itemId)
     {
-        _filteredItemIds.Remove(itemId);
-
-        Save();
-    }
-
-    private void Save()
-    {
-        try
-        {
-            JsonFile.Write(_path, new SavedSettings(ThemeId, _savedLanguageId, [.. _mapLayers], [.. _filteredItemIds],
-                [.. _questAutoPinServers], [.. _pinnedQuests],
-                ChatPanelSize is { } chatPanelSize ? new SavedSize(chatPanelSize.X, chatPanelSize.Y) : null,
-                AreMountsShown, MusicVolume, SoundVolume));
-        }
-        catch (IOException exception)
-        {
-            Log.Error($"{_path} did not save", exception);
-        }
-    }
-
-    private void Read()
-    {
-        if (!File.Exists(_path))
-        {
-            return;
-        }
-
-        try
-        {
-            var saved = JsonFile.Read<SavedSettings>(_path);
-
-            if (saved?.ThemeId is { Length: > 0 } themeId)
-            {
-                ThemeId = themeId;
-            }
-
-            if (saved?.LanguageId is { Length: > 0 } languageId)
-            {
-                _savedLanguageId = languageId;
-            }
-
-            if (saved?.MapLayers is { } mapLayers)
-            {
-                _mapLayers.Clear();
-                _mapLayers.UnionWith(mapLayers);
-            }
-
-            if (saved?.FilteredItemIds is { } filteredItemIds)
-            {
-                _filteredItemIds.UnionWith(filteredItemIds);
-            }
-
-            if (saved?.QuestAutoPinServers is { } questAutoPinServers)
-            {
-                _questAutoPinServers.UnionWith(questAutoPinServers);
-            }
-
-            if (saved?.PinnedQuests is { } pinnedQuests)
-            {
-                _pinnedQuests.AddRange(pinnedQuests);
-            }
-
-            if (saved?.ChatPanelSize is { } chatPanelSize)
-            {
-                ChatPanelSize = new Vector2I(chatPanelSize.Width, chatPanelSize.Height);
-            }
-
-            if (saved?.AreMountsShown is { } areMountsShown)
-            {
-                AreMountsShown = areMountsShown;
-            }
-
-            if (saved?.MusicVolume is { } musicVolume)
-            {
-                MusicVolume = ClampVolume(musicVolume);
-            }
-
-            if (saved?.SoundVolume is { } soundVolume)
-            {
-                SoundVolume = ClampVolume(soundVolume);
-            }
-        }
-        catch (Exception exception) when (exception is JsonException or IOException)
-        {
-            Log.Error($"{_path} did not read, starting with the default settings", exception);
-        }
-    }
-
-    private void ChangeVolumes(int musicVolume, int soundVolume)
-    {
-        if (musicVolume == MusicVolume && soundVolume == SoundVolume)
-        {
-            return;
-        }
-
-        MusicVolume = musicVolume;
-        SoundVolume = soundVolume;
-
-        Save();
-        VolumesChanged?.Invoke();
+        _filteredItemIds.Change(itemIds => itemIds.Remove(itemId));
     }
 
     private static int ClampVolume(int volume)
@@ -270,12 +399,18 @@ public class ClientSettings
         return Math.Clamp(volume, 0, MaxVolume);
     }
 
-    private record SavedSettings(string? ThemeId, string? LanguageId, IReadOnlyList<MapLayer>? MapLayers,
-        IReadOnlyList<int>? FilteredItemIds, IReadOnlyList<string>? QuestAutoPinServers,
-        IReadOnlyList<PinnedQuests>? PinnedQuests, SavedSize? ChatPanelSize, bool? AreMountsShown,
-        int? MusicVolume, int? SoundVolume);
+    private record SavedSize(int Width, int Height)
+    {
+        public static SavedSize From(Vector2I size)
+        {
+            return new SavedSize(size.X, size.Y);
+        }
 
-    private record SavedSize(int Width, int Height);
+        public Vector2I ToVector2I()
+        {
+            return new Vector2I(Width, Height);
+        }
+    }
 
     private record PinnedQuests(string ServerAddress, string CharacterName, IReadOnlyList<int> QuestIds);
 }

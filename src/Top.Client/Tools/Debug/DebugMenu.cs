@@ -9,8 +9,7 @@ public partial class DebugMenu : DebugWindow
 {
     private readonly Dictionary<DebugFeature, CheckBox> _checkBoxes = [];
 
-    public void Setup(IReadOnlyList<DebugFeature> features, Control themePicker, Control languagePicker,
-        Control volumePanel)
+    public void Setup(IReadOnlyList<DebugFeature> features)
     {
         Name = nameof(DebugMenu);
         Title = "Debug";
@@ -42,12 +41,6 @@ public partial class DebugMenu : DebugWindow
                 _checkBoxes.Add(feature, checkBox);
             }
         }
-
-        list.AddChild(new Label { Text = "Theme" });
-        list.AddChild(themePicker);
-        list.AddChild(new Label { Text = "Language" });
-        list.AddChild(languagePicker);
-        list.AddChild(volumePanel);
 
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 

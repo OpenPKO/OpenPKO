@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text.Json;
 
@@ -17,6 +18,25 @@ public static class JsonFile
 
     public static void Write<T>(string path, T value)
     {
-        File.WriteAllText(path, JsonSerializer.Serialize(value, Options));
+        var text = JsonSerializer.Serialize(value, Options);
+        var temporaryPath = $"{path}.{Path.GetRandomFileName()}.tmp";
+
+        try
+        {
+            File.WriteAllText(temporaryPath, text);
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
+    }
+
+    public static bool IsFileError(Exception exception)
+    {
+        return exception is IOException or UnauthorizedAccessException;
     }
 }

@@ -16,6 +16,9 @@ public partial class GameMenu : Screen
     private Tween? _fade;
 
     [Signal]
+    public delegate void SettingsRequestedEventHandler();
+
+    [Signal]
     public delegate void SwitchCharacterConfirmedEventHandler();
 
     [Signal]
@@ -27,6 +30,8 @@ public partial class GameMenu : Screen
     [Export] public ActionArea ActionArea { get; set; } = null!;
 
     [Export] public Control Items { get; set; } = null!;
+
+    [Export] public SceneMenuItem SettingsItem { get; set; } = null!;
 
     [Export] public SceneMenuItem SwitchCharacterItem { get; set; } = null!;
 
@@ -44,7 +49,9 @@ public partial class GameMenu : Screen
 
     public bool IsConfirming => Confirmation.IsOpen;
 
-    protected override Control? NavigationStart => IsOpen && !IsLocked && !IsConfirming ? SwitchCharacterItem : null;
+    protected override Control? NavigationStart => CanChoose ? SettingsItem : null;
+
+    private bool CanChoose => IsOpen && !IsLocked && !IsConfirming;
 
     private SceneMenuItem ChoiceItem => _choice switch
     {
@@ -60,13 +67,14 @@ public partial class GameMenu : Screen
 
     public override void _Ready()
     {
+        SettingsItem.Pressed += RequestSettings;
         SwitchCharacterItem.Pressed += () => Ask(Choice.SwitchCharacter);
         LogOutItem.Pressed += () => Ask(Choice.LogOut);
         ExitItem.Pressed += () => Ask(Choice.Exit);
         Confirmation.Confirmed += ConfirmChoice;
         Confirmation.Cancelled += ShowItems;
 
-        StackFocus(SwitchCharacterItem, LogOutItem, ExitItem);
+        StackFocus(SettingsItem, SwitchCharacterItem, LogOutItem, ExitItem);
 
         Hide();
     }
@@ -115,9 +123,20 @@ public partial class GameMenu : Screen
         }
     }
 
+    private void RequestSettings()
+    {
+        if (!CanChoose)
+        {
+            return;
+        }
+
+        FadeOut();
+        EmitSignal(SignalName.SettingsRequested);
+    }
+
     private void Ask(Choice choice)
     {
-        if (!IsOpen || IsLocked || IsConfirming)
+        if (!CanChoose)
         {
             return;
         }

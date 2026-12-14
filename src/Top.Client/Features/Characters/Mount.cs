@@ -74,6 +74,11 @@ public partial class Mount : Node3D, IFollowedObject
         _body.PlayAction(action, PlayMode.Loop, blend, speed);
     }
 
+    public void ChangeShadowCast(bool castsShadow)
+    {
+        _body.ChangeShadowCast(castsShadow);
+    }
+
     public void ChangeRunning(bool isRunning)
     {
         _attachedEffectPlayer.ChangeRunning(isRunning);

@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Settings/DisplayTab.cs" id="1_display_tab"]
+[ext_resource type="PackedScene" path="res://UI/Dropdown.tscn" id="2_dropdown"]
+[ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="3_confirm_popup"]
+
+[node name="DisplayTab" type="VBoxContainer" node_paths=PackedStringArray("WindowModeRow", "WindowModeDropdown", "WindowModePopup", "WindowModeTimer", "DisplayRow", "DisplayDropdown", "WindowSizeRow", "WindowSizeDropdown", "VsyncCheckBox", "FpsLimitDropdown", "BackgroundFpsLimitDropdown")]
+theme_override_constants/separation = 8
+script = ExtResource("1_display_tab")
+WindowModeRow = NodePath("WindowMode")
+WindowModeDropdown = NodePath("WindowMode/Dropdown")
+WindowModePopup = NodePath("WindowModePopup")
+WindowModeTimer = NodePath("WindowModeTimer")
+DisplayRow = NodePath("Display")
+DisplayDropdown = NodePath("Display/Dropdown")
+WindowSizeRow = NodePath("WindowSize")
+WindowSizeDropdown = NodePath("WindowSize/Dropdown")
+VsyncCheckBox = NodePath("Vsync/CheckBox")
+FpsLimitDropdown = NodePath("FpsLimit/Dropdown")
+BackgroundFpsLimitDropdown = NodePath("BackgroundFpsLimit/Dropdown")
+
+[node name="WindowMode" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="WindowMode"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Window mode"
+metadata/text_key = "settings.window-mode"
+
+[node name="Dropdown" parent="WindowMode" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="Display" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Display"
+metadata/text_key = "settings.display"
+
+[node name="Dropdown" parent="Display" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="WindowSize" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="WindowSize"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Window size"
+metadata/text_key = "settings.window-size"
+
+[node name="Dropdown" parent="WindowSize" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="Vsync" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Vsync"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "V-sync"
+metadata/text_key = "settings.vsync"
+
+[node name="CheckBox" type="CheckBox" parent="Vsync"]
+layout_mode = 2
+button_pressed = true
+
+[node name="FpsLimit" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="FpsLimit"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FPS limit"
+metadata/text_key = "settings.fps-limit"
+
+[node name="Dropdown" parent="FpsLimit" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="BackgroundFpsLimit" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="BackgroundFpsLimit"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Background FPS limit"
+metadata/text_key = "settings.background-fps-limit"
+
+[node name="Dropdown" parent="BackgroundFpsLimit" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="WindowModePopup" parent="." instance=ExtResource("3_confirm_popup")]
+
+[node name="WindowModeTimer" type="Timer" parent="."]
+wait_time = 15.0
+one_shot = true

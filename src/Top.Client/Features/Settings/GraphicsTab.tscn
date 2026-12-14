@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Settings/GraphicsTab.cs" id="1_graphics_tab"]
+[ext_resource type="PackedScene" path="res://UI/Dropdown.tscn" id="2_dropdown"]
+
+[node name="GraphicsTab" type="VBoxContainer" node_paths=PackedStringArray("PresetDropdown", "AntiAliasingDropdown", "RenderScaleDropdown", "ShadowQualityDropdown")]
+theme_override_constants/separation = 8
+script = ExtResource("1_graphics_tab")
+PresetDropdown = NodePath("Preset/Dropdown")
+AntiAliasingDropdown = NodePath("AntiAliasing/Dropdown")
+RenderScaleDropdown = NodePath("RenderScale/Dropdown")
+ShadowQualityDropdown = NodePath("ShadowQuality/Dropdown")
+
+[node name="Preset" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Preset"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Preset"
+metadata/text_key = "settings.graphics-preset"
+
+[node name="Dropdown" parent="Preset" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="AntiAliasing" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="AntiAliasing"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Anti-aliasing"
+metadata/text_key = "settings.anti-aliasing"
+
+[node name="Dropdown" parent="AntiAliasing" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="RenderScale" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="RenderScale"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Render scale"
+metadata/text_key = "settings.render-scale"
+
+[node name="Dropdown" parent="RenderScale" instance=ExtResource("2_dropdown")]
+layout_mode = 2
+
+[node name="ShadowQuality" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="ShadowQuality"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shadow quality"
+metadata/text_key = "settings.shadow-quality"
+
+[node name="Dropdown" parent="ShadowQuality" instance=ExtResource("2_dropdown")]
+layout_mode = 2

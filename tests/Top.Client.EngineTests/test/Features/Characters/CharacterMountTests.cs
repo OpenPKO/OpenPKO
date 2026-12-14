@@ -169,7 +169,7 @@ public class CharacterMountTests
     }
 
     [TestCase]
-    public async Task Hidden_mounts_option_removes_the_mounts_of_all_players_and_adds_them_again_when_shown()
+    public async Task Hidden_mounts_setting_removes_the_mounts_of_all_players_and_adds_them_again_when_shown()
     {
         var registry = await CreateRegistry();
         var player = await AddShown(registry, CreatePlayerState(Wear(mountId: CuddlyLambMount)));

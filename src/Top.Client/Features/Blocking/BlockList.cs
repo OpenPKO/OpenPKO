@@ -75,7 +75,7 @@ public class BlockList
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             JsonFile.Write(_path, _playerNames.Order(StringComparer.Ordinal).ToArray());
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (JsonFile.IsFileError(exception))
         {
             Log.Error($"{_path} did not save", exception);
         }

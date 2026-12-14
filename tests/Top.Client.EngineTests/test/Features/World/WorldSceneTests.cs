@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using Top.Client.Core;
+using Top.Client.EngineTests.Test.UI;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -15,6 +16,7 @@ using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Quests;
+using Top.Client.Features.Settings;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
@@ -129,6 +131,14 @@ public class WorldSceneTests
     private const uint MissingCharacterId = 22;
 
     private const string StrangerName = "Drifter";
+
+    private const int CuddlyLambMountItemId = 9501;
+
+    private const int EquipmentSlotCount = 34;
+
+    private const string MountName = "Mount";
+
+    private const float SunShadowDistance = 70;
 
     private const int TradeLevel = 6;
 
@@ -465,6 +475,8 @@ public class WorldSceneTests
     private Localizer _localizer = null!;
 
     private AudioSystem? _audio;
+
+    private string _settingsPath = null!;
 
     [BeforeTest]
     public void StartFromEmptyScene()
@@ -5131,6 +5143,12 @@ public class WorldSceneTests
             .Cast<GeometryInstance3D>();
     }
 
+    private static IEnumerable<GeometryInstance3D> MountMeshes(Character character)
+    {
+        return character.GetNodeOrNull($"{MountName}/Body")?.FindChildren("*", nameof(GeometryInstance3D), owned: false)
+            .Cast<GeometryInstance3D>() ?? [];
+    }
+
     private static void ClickGround(WorldScene world, System.Numerics.Vector2 mapPoint)
     {
         var screenPoint = PointAtGround(world, mapPoint);
@@ -7361,6 +7379,221 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task The_settings_item_of_the_game_menu_opens_the_settings_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressKey(world, Key.Escape);
+        world.GameMenu.SettingsItem.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.SettingsWindow.Visible).IsTrue();
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_settings_item_is_the_first_item_of_the_game_menu()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(world.GameMenu.SettingsItem.GetIndex()).IsEqual(0);
+        AssertThat(world.GameMenu.SwitchCharacterItem.GetIndex()).IsEqual(1);
+    }
+
+    [TestCase]
+    public async Task The_settings_key_opens_and_closes_the_settings_window()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressAltKey(world, Key.O);
+
+        AssertThat(world.SettingsWindow.Visible).IsTrue();
+
+        PressAltKey(world, Key.O);
+
+        AssertThat(world.SettingsWindow.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Escape_closes_the_settings_window_and_does_not_open_the_game_menu()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressAltKey(world, Key.O);
+        PressKey(world, Key.Escape);
+
+        AssertThat(world.SettingsWindow.Visible).IsFalse();
+        AssertThat(world.GameMenu.IsOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Show_mounts_on_the_game_tab_hides_and_shows_the_mounts_in_view_and_is_saved()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var equipment = new int[EquipmentSlotCount];
+
+        equipment[(int)EquipmentSlot.Mount] = CuddlyLambMountItemId;
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Look = new CharacterLook(0, equipment),
+        }, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.GetNodeOrNull(MountName) != null);
+
+        AssertThat(stranger.GetNodeOrNull(MountName)).IsNotNull();
+
+        PressAltKey(world, Key.O);
+        world.SettingsWindow.GameTab.MountsCheckBox.ButtonPressed = false;
+        await WaitForFrames(1);
+
+        AssertThat(stranger.GetNodeOrNull(MountName)).IsNull();
+        AssertThat(new ClientSettings(_settingsPath).AreMountsShown).IsFalse();
+
+        world.SettingsWindow.GameTab.MountsCheckBox.ButtonPressed = true;
+
+        AssertThat(stranger.GetNodeOrNull(MountName)).IsNotNull();
+        AssertThat(new ClientSettings(_settingsPath).AreMountsShown).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Shadow_quality_on_the_graphics_tab_sets_the_shadows_of_the_map_sun_and_is_saved()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var sun = world.Map.Sun;
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
+
+        PressAltKey(world, Key.O);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
+
+        AssertThat(sun.ShadowEnabled).IsFalse();
+        AssertThat(sun.DirectionalShadowMaxDistance).IsEqual(SunShadowDistance);
+        AssertThat(new ClientSettings(_settingsPath).ShadowQuality).IsEqual(ShadowQuality.Off);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Low");
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel2Splits);
+        AssertThat(sun.DirectionalShadowMaxDistance).IsEqual(SunShadowDistance);
+        AssertThat(new ClientSettings(_settingsPath).ShadowQuality).IsEqual(ShadowQuality.Low);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Medium");
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
+        AssertThat(sun.DirectionalShadowMaxDistance).IsEqual(SunShadowDistance);
+        AssertThat(new ClientSettings(_settingsPath).ShadowQuality).IsEqual(ShadowQuality.Medium);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("High");
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
+        AssertThat(sun.DirectionalShadowMaxDistance).IsEqual(SunShadowDistance);
+        AssertThat(new ClientSettings(_settingsPath).ShadowQuality).IsEqual(ShadowQuality.High);
+    }
+
+    [TestCase]
+    public async Task A_map_that_loads_after_a_shadow_quality_change_uses_the_level()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        PressAltKey(world, Key.O);
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Low");
+        await SwitchMap(world, EnterOnShip(OtherMapName, OtherMapPlayerId, OtherMapShipId, OtherMapPosition));
+
+        AssertThat(world.Map.Sun.ShadowEnabled).IsTrue();
+        AssertThat(world.Map.Sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel2Splits);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
+
+        var entered = EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition);
+        _router.GoToWorld(new WorldPayload(entered));
+        await WaitForFrames(SceneChangeFrames);
+
+        var nextWorld = (WorldScene)_tree.CurrentScene;
+        await WaitForPlacement(nextWorld, null, entered.MapName);
+
+        AssertThat(nextWorld).IsNotSame(world);
+        AssertThat(nextWorld.Map.Sun.ShadowEnabled).IsFalse();
+        AssertThat(nextWorld.Map.Sun.DirectionalShadowMaxDistance).IsEqual(SunShadowDistance);
+    }
+
+    [TestCase]
+    public async Task Shadow_quality_off_on_the_graphics_tab_turns_the_shadows_of_the_characters_in_view_off_and_back_on()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(0f, 1.5f));
+        var characters = new[] { world.Player!, stranger };
+
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+
+        PressAltKey(world, Key.O);
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
+
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Low");
+
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+    }
+
+    [TestCase]
+    public async Task A_graphics_preset_on_the_graphics_tab_sets_the_sun_and_the_shadows_of_the_characters_in_view()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(0f, 1.5f));
+        var characters = new[] { world.Player!, stranger };
+        var sun = world.Map.Sun;
+
+        PressAltKey(world, Key.O);
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
+        world.SettingsWindow.GraphicsTab.PresetDropdown.Choose("Low");
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel2Splits);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+
+        world.SettingsWindow.GraphicsTab.PresetDropdown.Choose("High");
+
+        AssertThat(sun.ShadowEnabled).IsTrue();
+        AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(GraphicsSettings.FindPreset(new ClientSettings(_settingsPath)))
+            .IsEqual(GraphicsPreset.High);
+    }
+
+    [TestCase]
+    public async Task A_character_and_its_mount_that_appear_after_shadow_quality_off_cast_no_shadows()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var equipment = new int[EquipmentSlotCount];
+
+        PressAltKey(world, Key.O);
+        world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
+
+        equipment[(int)EquipmentSlot.Mount] = CuddlyLambMountItemId;
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Look = new CharacterLook(0, equipment),
+        }, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown && MountMeshes(stranger).Any());
+
+        AssertThat(BodyMeshes(stranger).Concat(MountMeshes(stranger)).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+    }
+
+    [TestCase]
     public async Task A_window_key_does_nothing_while_the_game_menu_is_open()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -8289,16 +8522,20 @@ public class WorldSceneTests
     {
         _cursorService = new WorldCursorService(new CursorSkin());
         _localizer = new Localizer("en");
+        _settingsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
         var session = new Session
         {
             CurrentServer = new ServerEntry { Name = "Test", Host = "127.0.0.1", Port = ServerEntry.DefaultPort },
         };
+        var settings = new ClientSettings(_settingsPath);
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
         _router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
-            TestContent.ServerContent, _cursorService, _localizer,
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), _audio ?? TestAudioSystem.Shared);
+            TestContent.ServerContent, _cursorService, _localizer, settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), _audio ?? TestAudioSystem.Shared);
 
         _router.GoToWorld(new WorldPayload(entered));
 

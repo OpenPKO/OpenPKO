@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Settings/AudioTab.cs" id="1_audio_tab"]
+
+[node name="AudioTab" type="VBoxContainer" node_paths=PackedStringArray("MusicVolumeSlider", "SoundVolumeSlider")]
+theme_override_constants/separation = 8
+script = ExtResource("1_audio_tab")
+MusicVolumeSlider = NodePath("MusicVolume/Slider")
+SoundVolumeSlider = NodePath("SoundVolume/Slider")
+
+[node name="MusicVolume" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="MusicVolume"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Music volume"
+metadata/text_key = "settings.music-volume"
+
+[node name="Slider" type="HSlider" parent="MusicVolume"]
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+ticks_on_borders = true
+
+[node name="SoundVolume" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SoundVolume"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sound volume"
+metadata/text_key = "settings.sound-volume"
+
+[node name="Slider" type="HSlider" parent="SoundVolume"]
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+ticks_on_borders = true

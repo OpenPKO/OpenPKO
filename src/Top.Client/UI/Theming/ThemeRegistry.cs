@@ -119,7 +119,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HighlightNormal = new(
         "highlight.normal",
-        "The neutral highlight on windows: the focus ring, the mark of a checked check box and the line under the selected tab.");
+        "The neutral highlight on windows: the focus ring, the mark of a checked check box, the line under the selected tab, and the fill and the thumb of a slider.");
 
     public static readonly ColorKey SceneHighlightNormal = new(
         "scene.highlight.normal",
@@ -225,6 +225,26 @@ public static class ThemeRegistry
         "scroll-bar.thumb.pressed",
         "The part of a scroll bar that moves, while it is dragged.");
 
+    public static readonly ColorKey SliderTrack = new(
+        "slider.track",
+        "Empty part of the track of a slider, for example a volume slider in the settings window.");
+
+    public static readonly ColorKey SliderFill = new(
+        "slider.fill",
+        "Filled part of the track of a slider, from its start to the thumb.");
+
+    public static readonly ColorKey SliderThumb = new(
+        "slider.thumb",
+        "The part of a slider that moves.");
+
+    public static readonly ColorKey SliderThumbDisabled = new(
+        "slider.thumb.disabled",
+        "The part of a disabled slider that moves.");
+
+    public static readonly ColorKey SliderTick = new(
+        "slider.tick",
+        "The marks under the track of a slider, one at each step.");
+
     public static readonly ColorKey WindowBackground = new(
         "window.background",
         "Background of windows and popups.");
@@ -259,7 +279,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control on a window that has the keyboard focus, and the border of the selected ship in the launch list.");
+        "Ring around the control on a window that has the keyboard focus, and the border of the selected ship in the launch list. Also the ring around the thumb of a slider under the pointer.");
 
     public static readonly ColorKey RaisedShadowColor = new(
         "raised.shadow",
@@ -1520,6 +1540,7 @@ public static class ThemeRegistry
         ButtonBorder, ButtonBorderHover, ButtonBorderDisabled,
         FieldBackground, FieldBackgroundReadOnly, FieldBorder, FieldBorderReadOnly, FieldSelection,
         ScrollBarTrack, ScrollBarThumb, ScrollBarThumbHover, ScrollBarThumbPressed,
+        SliderTrack, SliderFill, SliderThumb, SliderThumbDisabled, SliderTick,
         WindowBackground, WindowBorder, WindowHeaderBackground, WindowHeaderBorder, WindowDivider,
         WindowShadowColor, ModalShadowColor, Scrim,
         FocusRing, RaisedShadowColor,

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,7 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Login;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages.Account.Data;
 using Top.Client.Messages.Account.Events;
@@ -113,6 +115,26 @@ public class CharacterSelectSceneTests
     }
 
     [TestCase]
+    public async Task With_shadow_quality_off_the_characters_on_the_stands_cast_no_shadows()
+    {
+        var settings = CreateSettings();
+
+        settings.ChangeShadowQuality(ShadowQuality.Off);
+
+        var router = CreateRouter(CreateColdContent(), settings);
+
+        await LogInAndOpenSelect(router, CreateSlot(LanceTypeId), CreateSlot(CarsiseTypeId));
+
+        var scene = (CharacterSelectScene)_tree.CurrentScene;
+        var stands = scene.Stands.GetChildren().OfType<CharacterStand>().Where(stand => stand.IsOccupied).ToList();
+
+        await WaitUntil(() => stands.All(stand => StandMeshes(stand).Any()));
+
+        AssertThat(stands.SelectMany(StandMeshes).Select(mesh => mesh.CastShadow))
+            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+    }
+
+    [TestCase]
     public async Task Failed_table_read_logs_one_error_and_the_select_screen_shows_placeholders()
     {
         using var log = new CaptureLog();
@@ -181,7 +203,7 @@ public class CharacterSelectSceneTests
     public async Task Track_1_plays_from_the_login_screen_through_character_select_and_create_character()
     {
         var audio = TestAudioSystem.Create();
-        var router = CreateRouter(CreateColdContent(), audio);
+        var router = CreateRouter(CreateColdContent(), audio: audio);
 
         try
         {
@@ -258,11 +280,22 @@ public class CharacterSelectSceneTests
         return new ServerContent(TestContent.ServerContent.ContentRoot.Folder);
     }
 
-    private SceneRouter CreateRouter(ServerContent content, AudioSystem? audio = null)
+    private SceneRouter CreateRouter(ServerContent content, ClientSettings? settings = null,
+        AudioSystem? audio = null)
     {
+        settings ??= CreateSettings();
+
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
+
         return new SceneRouter(_tree, _serverStore, _session, _connection, content,
-            new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), audio ?? TestAudioSystem.Shared);
+            new WorldCursorService(new CursorSkin()), new Localizer("en"), settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), audio ?? TestAudioSystem.Shared);
+    }
+
+    private static ClientSettings CreateSettings()
+    {
+        return new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
     }
 
     private static CharacterSlot CreateSlot(int typeId)
@@ -357,6 +390,13 @@ public class CharacterSelectSceneTests
     private static StandShows[] ReadStands(CharacterSelectScene scene)
     {
         return scene.Stands.GetChildren().OfType<CharacterStand>().Select(ReadStand).ToArray();
+    }
+
+    private static IEnumerable<GeometryInstance3D> StandMeshes(CharacterStand stand)
+    {
+        return stand.FindChildren("*", nameof(GeometryInstance3D), owned: false)
+            .Cast<GeometryInstance3D>()
+            .Where(mesh => mesh != stand.Placeholder);
     }
 
     private static StandShows ReadStand(CharacterStand stand)

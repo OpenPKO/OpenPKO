@@ -117,7 +117,7 @@ public class ServerStore
                 Directory.Delete(folderPath, true);
             }
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (JsonFile.IsFileError(exception))
         {
             Log.Error($"{folderPath} of the removed server did not delete", exception);
         }
@@ -129,7 +129,7 @@ public class ServerStore
         {
             JsonFile.Write(_path, _entries);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (JsonFile.IsFileError(exception))
         {
             Log.Error($"{_path} did not save", exception);
         }

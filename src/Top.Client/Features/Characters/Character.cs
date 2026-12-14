@@ -165,6 +165,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private bool _isFadedOut;
 
+    private bool _castsShadow = true;
+
     private CharacterState _state = null!;
 
     private PlayRequest? _playing;
@@ -712,6 +714,14 @@ public partial class Character : Node3D, IFollowedObject
         Nameplate.ChangeStallSignShown(isStallShown);
     }
 
+    public void ChangeShadowCast(bool castsShadow)
+    {
+        _castsShadow = castsShadow;
+
+        _body.ChangeShadowCast(castsShadow && !_isFadedOut);
+        _mount?.ChangeShadowCast(castsShadow);
+    }
+
     public void ChangeMountShown(bool isMountShown)
     {
         _isMountShown = isMountShown;
@@ -985,6 +995,7 @@ public partial class Character : Node3D, IFollowedObject
 
         _mount = Mount.Create(this, seat, entry, _modelFactory, _rigTable, _itemTable, _effectRenderer,
             _positionalSound);
+        _mount.ChangeShadowCast(_castsShadow);
         _mount.Visible = false;
         AddChild(_mount);
     }
@@ -1070,12 +1081,8 @@ public partial class Character : Node3D, IFollowedObject
 
         tween.Chain().TweenCallback(Callable.From(() =>
         {
-            foreach (var mesh in meshes.Where(IsInstanceValid))
-            {
-                mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            }
-
             _isFadedOut = true;
+            _body.ChangeShadowCast(false);
             Nameplate.IsBodyShown = false;
             _effectRenderer.Manager.Stop(this);
         }));

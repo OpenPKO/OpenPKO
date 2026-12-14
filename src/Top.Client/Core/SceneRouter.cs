@@ -5,12 +5,14 @@ using Top.Client.Features.Lobby.Create;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Rendering.Effects;
 using Top.Client.Tools;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
+using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.Core;
@@ -24,6 +26,8 @@ public class SceneRouter(
     WorldCursorService worldCursorService,
     Localizer localizer,
     ClientSettings settings,
+    MainWindow mainWindow,
+    ActiveTheme activeTheme,
     AudioSystem audio)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
@@ -62,7 +66,7 @@ public class SceneRouter(
     public void GoToCharacterSelect(CharacterSelectPayload payload)
     {
         GoTo<CharacterSelectScene>(CharacterSelectScenePath,
-            scene => scene.Setup(session, connection, content, this, payload, localizer, audio));
+            scene => scene.Setup(session, connection, content, this, payload, localizer, settings, audio));
     }
 
     public void GoToCharacterCreation(CharacterSelectPayload returnPayload)
@@ -78,7 +82,8 @@ public class SceneRouter(
 
         GoTo<WorldScene>(WorldScenePath,
             scene => scene.Setup(session, connection, content, this, payload, worldCursorService, localizer,
-                settings, new SharedRandomSource(), serverStore.FindFolderPath(server), audio));
+                settings, mainWindow, activeTheme, new SharedRandomSource(), serverStore.FindFolderPath(server),
+                audio));
     }
 
     public void LeaveServer()
@@ -107,7 +112,8 @@ public class SceneRouter(
 
     private void SetupMainMenu(MainMenuScene scene, MainMenuPayload payload)
     {
-        scene.Setup(serverStore, session, connection, this, content, payload, localizer, audio);
+        scene.Setup(serverStore, session, connection, this, content, payload, localizer, settings, mainWindow,
+            activeTheme, audio);
     }
 
     private void GoTo<TScene>(string path, Action<TScene> setup, PackedScene? loaded = null) where TScene : Node

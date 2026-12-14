@@ -8,6 +8,7 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Lobby.Create;
+using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Data;
@@ -48,6 +49,8 @@ public partial class CharacterSelectScene : Node
 
     private Localizer _localizer = null!;
 
+    private ClientSettings _settings = null!;
+
     private AudioSystem _audio = null!;
 
     [Export] public CharacterSelectScreen CharacterSelectScreen { get; set; } = null!;
@@ -61,7 +64,7 @@ public partial class CharacterSelectScene : Node
     [Export] public float VerticalFovDegrees { get; set; } = 70f;
 
     public void Setup(Session session, IServerConnection connection, ServerContent content, SceneRouter router,
-        CharacterSelectPayload payload, Localizer localizer, AudioSystem audio)
+        CharacterSelectPayload payload, Localizer localizer, ClientSettings settings, AudioSystem audio)
     {
         _session = session;
         _connection = connection;
@@ -69,6 +72,7 @@ public partial class CharacterSelectScene : Node
         _router = router;
         _payload = payload;
         _localizer = localizer;
+        _settings = settings;
         _audio = audio;
 
         _characters.AddRange(payload.Characters);
@@ -176,6 +180,7 @@ public partial class CharacterSelectScene : Node
         foreach (var stand in _stands)
         {
             stand.Nameplate.Setup(_localizer);
+            stand.ChangeShadowCast(_settings.ShadowQuality != ShadowQuality.Off);
             stand.Nameplate.Clicked += isDoubleClick => ClickStand(stand, isDoubleClick);
         }
 

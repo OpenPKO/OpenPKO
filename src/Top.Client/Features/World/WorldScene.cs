@@ -36,6 +36,7 @@ using Top.Client.Features.Poses;
 using Top.Client.Features.Quests;
 using Top.Client.Features.Respawn;
 using Top.Client.Features.SceneEvents;
+using Top.Client.Features.Settings;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
 using Top.Client.Features.Hotbars;
@@ -82,6 +83,7 @@ using Top.Client.Rendering.Effects;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
+using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
@@ -124,6 +126,8 @@ public partial class WorldScene : Node
     private const long ExperienceScale = 50;
 
     private static readonly StringName GuildWindowAction = "guild_window";
+
+    private static readonly StringName SettingsWindowAction = "settings";
 
     private static readonly StringName RestAction = "rest";
 
@@ -348,6 +352,8 @@ public partial class WorldScene : Node
 
     [Export] public GameMenu GameMenu { get; set; } = null!;
 
+    [Export] public SettingsWindow SettingsWindow { get; set; } = null!;
+
     [Export] public double HitWaitLimit { get; set; } = 1.5;
 
     public Character? Player => _player;
@@ -364,7 +370,8 @@ public partial class WorldScene : Node
 
     public void Setup(Session session, IServerConnection connection, ServerContent content,
         SceneRouter router, WorldPayload payload, WorldCursorService worldCursorService, Localizer localizer,
-        ClientSettings settings, IRandomSource random, string serverFolderPath, AudioSystem audio)
+        ClientSettings settings, MainWindow mainWindow, ActiveTheme activeTheme, IRandomSource random,
+        string serverFolderPath, AudioSystem audio)
     {
         _session = session;
         _connection = connection;
@@ -389,6 +396,7 @@ public partial class WorldScene : Node
 
         LoadingScreen.Setup(localizer);
         GameMenu.Setup(localizer);
+        SettingsWindow.Setup(settings, mainWindow, activeTheme, localizer);
     }
 
     public override void _Ready()
@@ -397,6 +405,8 @@ public partial class WorldScene : Node
         _stateListQueue = new StateListQueue(_hitQueue);
 
         _settings.MountsShownChanged += ChangeMountsShown;
+        _settings.ShadowQualityChanged += ChangeShadows;
+        ChangeShadows();
         _subscriptions.Add(_connection.Subscribe<PlayEndedEvent>(ReturnToCharacterSelect));
         _subscriptions.Add(_connection.Subscribe<EndPlayFailedEvent>(ReportEndPlayFailure));
         _subscriptions.Add(_connection.Subscribe<MapEnteredEvent>(SwitchMap));
@@ -542,6 +552,7 @@ public partial class WorldScene : Node
         PlayerController.ClickRing.Setup(_content.TextureCache);
         PlayerController.AttackSign.Setup(_content.ModelFactory, _content.TextureCache);
 
+        GameMenu.SettingsRequested += OpenSettingsWindow;
         GameMenu.SwitchCharacterConfirmed += SwitchCharacter;
         GameMenu.LogOutConfirmed += LogOut;
         GameMenu.ExitConfirmed += Exit;
@@ -736,6 +747,12 @@ public partial class WorldScene : Node
 
             ToggleGuildWindow();
         }
+        else if (inputEvent.IsActionPressed(SettingsWindowAction, exactMatch: true) && !GameMenu.IsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+
+            SettingsWindow.Toggle();
+        }
         else if (inputEvent.IsActionPressed(RestAction) && !GameMenu.IsOpen)
         {
             GetViewport().SetInputAsHandled();
@@ -788,6 +805,12 @@ public partial class WorldScene : Node
 
         GameMenu.Open();
         UpdateInputGate();
+    }
+
+    private void OpenSettingsWindow()
+    {
+        UpdateInputGate();
+        SettingsWindow.Show();
     }
 
     private void UseHotbarKey(InputEvent inputEvent)
@@ -859,6 +882,7 @@ public partial class WorldScene : Node
     public override void _ExitTree()
     {
         _settings.MountsShownChanged -= ChangeMountsShown;
+        _settings.ShadowQualityChanged -= ChangeShadows;
         _cancellationTokenSource.Cancel();
         _cancellationTokenSource.Dispose();
         _bossWatch?.Dispose();
@@ -1131,6 +1155,7 @@ public partial class WorldScene : Node
         _characterRegistry.CharacterAdded += character =>
             character.SkillStates.Changed += _ => FollowSkillStates(character);
         _characterRegistry.ChangeMountsShown(_settings.AreMountsShown);
+        _characterRegistry.ChangeShadowCast(_settings.ShadowQuality != ShadowQuality.Off);
         _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
         GroundItems.Setup(_itemTable, _content.ModelFactory, EffectRenderer, Map.Grid, _localizer,
             _settings.FilteredItemIds);
@@ -2285,6 +2310,18 @@ public partial class WorldScene : Node
 
         _characterRegistry.Find(changed.WorldId)?.ChangeTeamLeader(changed.TeamLeaderId);
         ChangeNameplatePlayer(changed.WorldId);
+    }
+
+    private void ChangeShadows()
+    {
+        var quality = _settings.ShadowQuality;
+        var areShadowsOn = quality != ShadowQuality.Off;
+
+        Map.Sun.ShadowEnabled = areShadowsOn;
+        Map.Sun.DirectionalShadowMode = quality is ShadowQuality.Medium or ShadowQuality.High
+            ? DirectionalLight3D.ShadowMode.Parallel4Splits
+            : DirectionalLight3D.ShadowMode.Parallel2Splits;
+        _characterRegistry?.ChangeShadowCast(areShadowsOn);
     }
 
     private void ChangeMountsShown()

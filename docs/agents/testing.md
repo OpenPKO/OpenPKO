@@ -72,6 +72,8 @@ The `Windows Release` preset exports the client to `artifacts/Top.Client.exe`, n
 
 Runs in a release export with `--debug-mode`, after the launch profile enters the world, then quits. Give the shell a
 timeout: a failed launch profile does not quit. Measure with the window in focus, vsync off, on mains power.
+`--disable-vsync` wins over the saved V-sync setting for the run and does not change it. A crowd benchmark run
+ignores the saved FPS limits.
 
 ```sh
 artifacts/Top.Client.exe --disable-vsync -- --debug-mode --launch-profile <name> --crowd-benchmark count=300,seed=1,area=square,walkers=50

@@ -35,6 +35,8 @@ public partial class CharacterStand : StaticBody3D
 
     private uint _layers = DefaultLayers;
 
+    private bool _castsShadow = true;
+
     [Export] public MeshInstance3D Placeholder { get; set; } = null!;
 
     [Export] public CollisionShape3D Shape { get; set; } = null!;
@@ -95,6 +97,7 @@ public partial class CharacterStand : StaticBody3D
             usesMainThreadBudget: false);
 
         body.SwitchStance(false);
+        body.ChangeShadowCast(_castsShadow);
 
         _body = body;
         body.Shown += () => TintBody(body);
@@ -117,6 +120,13 @@ public partial class CharacterStand : StaticBody3D
 
         Occupy(characterSlot, entry.Size.Height);
         Deselect();
+    }
+
+    public void ChangeShadowCast(bool castsShadow)
+    {
+        _castsShadow = castsShadow;
+
+        _body?.ChangeShadowCast(castsShadow);
     }
 
     public void ShowPlaceholder(CharacterSlot characterSlot)

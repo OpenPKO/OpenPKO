@@ -199,6 +199,8 @@ public class CharacterBody
 
     private float _fadeOpacity = 1f;
 
+    private bool _castsShadow = true;
+
     private CharacterBody(CharacterEntry entry, ModelFactory modelFactory, RigEntry? rigEntry, ItemTable? itemTable,
         CharacterLook? look, IReadOnlyList<string?>? partPaths, bool holdsItems)
     {
@@ -365,6 +367,13 @@ public class CharacterBody
         ApplyTransparency();
     }
 
+    public void ChangeShadowCast(bool castsShadow)
+    {
+        _castsShadow = castsShadow;
+
+        ApplyShadowCast();
+    }
+
     public void SetFadeOpacity(float opacity)
     {
         _fadeOpacity = opacity;
@@ -377,6 +386,18 @@ public class CharacterBody
         foreach (var mesh in ListMeshes())
         {
             mesh.Transparency = 1f - ((1f - _transparency) * _fadeOpacity);
+        }
+    }
+
+    private void ApplyShadowCast()
+    {
+        var shadowCast = _castsShadow
+            ? GeometryInstance3D.ShadowCastingSetting.On
+            : GeometryInstance3D.ShadowCastingSetting.Off;
+
+        foreach (var mesh in ListMeshes())
+        {
+            mesh.CastShadow = shadowCast;
         }
     }
 
@@ -660,6 +681,11 @@ public class CharacterBody
             SetHighlight();
         }
 
+        if (!_castsShadow)
+        {
+            ApplyShadowCast();
+        }
+
         ApplyTransparency();
 
         Shown?.Invoke();
@@ -686,6 +712,11 @@ public class CharacterBody
         if (_isHighlighted)
         {
             SetHighlight();
+        }
+
+        if (!_castsShadow)
+        {
+            ApplyShadowCast();
         }
 
         ApplyTransparency();

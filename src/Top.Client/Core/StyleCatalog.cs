@@ -51,6 +51,7 @@ public static class StyleCatalog
     [
         BaseControlStyle.Build,
         CheckBoxStyle.Build,
+        SliderStyle.Build,
         IconStyle.Build,
         ButtonStyle.Build,
         PressablePanelStyle.Build,

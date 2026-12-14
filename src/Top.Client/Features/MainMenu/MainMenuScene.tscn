@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
 [ext_resource type="Script" uid="uid://u32k4f144ur2" path="res://UI/VersionLabel.cs" id="9_version"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/MissingContentScreen.tscn" id="10_missing_content"]
+[ext_resource type="PackedScene" path="res://Features/Settings/SettingsWindow.tscn" id="10_settings_window"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -20,12 +21,13 @@ gradient = SubResource("Gradient_scrim")
 width = 260
 height = 1
 
-[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallLogo", "MessagePopup", "ExitPopup")]
+[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallLogo", "MessagePopup", "ExitPopup", "SettingsWindow")]
 script = ExtResource("1_scene")
 ScreenSlot = NodePath("Ui/Root/ScreenSlot")
 SmallLogo = NodePath("Ui/Root/SmallLogo")
 MessagePopup = NodePath("Ui/Root/MessagePopup")
 ExitPopup = NodePath("Ui/Root/ExitPopup")
+SettingsWindow = NodePath("Ui/Root/SettingsWindow")
 MainMenuScreen = ExtResource("2_menu")
 ServersScreen = ExtResource("3_servers")
 AccountsScreen = ExtResource("6_accounts")
@@ -107,6 +109,21 @@ offset_bottom = -28.0
 grow_vertical = 0
 theme_type_variation = &"MonoSecondarySceneText"
 script = ExtResource("9_version")
+
+[node name="SettingsWindow" parent="Ui/Root" unique_id=900597337 instance=ExtResource("10_settings_window")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -240.0
+offset_right = 320.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="MessagePopup" parent="Ui/Root" unique_id=1713795409 instance=ExtResource("7_message_popup")]
 

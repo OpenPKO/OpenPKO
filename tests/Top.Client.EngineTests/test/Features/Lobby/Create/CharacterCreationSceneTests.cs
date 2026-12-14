@@ -11,6 +11,7 @@ using Top.Client.Features.Lobby.Create;
 using Top.Client.Features.Lobby.Create.Widgets;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Commands;
 using Top.Client.Messages.Account.Data;
@@ -80,11 +81,15 @@ public class CharacterCreationSceneTests
 
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
 
+        var settings = new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
         _router = new SceneRouter(_tree, new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())),
             _session, _connection, TestContent.ServerContent, new WorldCursorService(new CursorSkin()),
-            new Localizer("en"), new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())),
-            TestAudioSystem.Shared);
+            new Localizer("en"),
+            settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
     }
 
     [AfterTest]

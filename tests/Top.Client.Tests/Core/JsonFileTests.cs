@@ -81,5 +81,15 @@ namespace Top.Client.Tests.Core
             Assert.That(read, Has.Count.EqualTo(1));
             Assert.That(read[0].Name, Is.EqualTo("Second"));
         }
+
+        [Test]
+        public void A_write_over_a_file_leaves_no_other_file_next_to_it()
+        {
+            JsonFile.Write(_path, new List<ServerEntry> { new ServerEntry { Name = "First", Host = "a", Port = 1 } });
+            JsonFile.Write(_path, new List<ServerEntry> { new ServerEntry { Name = "Second", Host = "b", Port = 2 } });
+
+            Assert.That(Directory.GetFiles(Path.GetDirectoryName(_path)!, Path.GetFileName(_path) + "*"),
+                Is.EqualTo(new[] { _path }));
+        }
     }
 }

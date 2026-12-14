@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.LegacyBridge;
 using Top.Client.Messages;
 using Top.Client.Messages.Events;
@@ -42,6 +43,8 @@ public partial class App : Node
     private const string CrowdBenchmarkArgument = "--crowd-benchmark";
 
     private const string ModelCacheMeasurementArgument = "--model-cache-measurement";
+
+    private const string DisableVsyncArgument = "--disable-vsync";
 
     private static readonly Key[] ModifierKeys = [Key.Alt, Key.Shift, Key.Ctrl, Key.Meta];
 
@@ -99,6 +102,16 @@ public partial class App : Node
 
         _settings = new ClientSettings(ProjectSettings.GlobalizePath(SettingsFilePath));
 
+        var mainWindow = new MainWindow();
+        mainWindow.Setup(_settings, GetWindow(),
+            isVsyncDisabledForRun: OS.GetCmdlineArgs().Contains(DisableVsyncArgument),
+            areFpsLimitsIgnored: OS.GetCmdlineUserArgs().Contains(CrowdBenchmarkArgument));
+        AddChild(mainWindow);
+
+        var graphics = new Graphics();
+        graphics.Setup(_settings);
+        AddChild(graphics);
+
         _activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
 
         var themeNotice = _activeTheme.Start(_settings.ThemeId);
@@ -126,7 +139,7 @@ public partial class App : Node
         _worldCursorService.Start(GetTree());
 
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _localizer, _settings, _audio);
+            Content, _worldCursorService, _localizer, _settings, mainWindow, _activeTheme, _audio);
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 
@@ -153,7 +166,7 @@ public partial class App : Node
 
         if (_debugOverlay != null)
         {
-            _debugOverlay.Setup(_connection, _activeTheme, _localizer, _settings);
+            _debugOverlay.Setup(_connection);
 
             AddChild(_debugOverlay);
         }

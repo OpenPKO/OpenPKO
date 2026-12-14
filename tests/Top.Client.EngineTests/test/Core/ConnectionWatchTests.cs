@@ -5,12 +5,14 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Messages.Account.Events;
 using Top.Client.Messages.Events;
 using Top.Client.Messages.Stall.Events;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
+using Top.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
 namespace Top.Client.EngineTests.Test.Core;
@@ -44,11 +46,15 @@ public class ConnectionWatchTests
             CurrentLogin = new LoginSucceededEvent([], 3, hasSecurityCode: false),
         };
         var localizer = new Localizer("en");
+        var settings = new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
         var router = new SceneRouter(_tree,
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
                 Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, new FakeServerConnection(),
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), localizer,
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
+            settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
 
         _watch = new ConnectionWatch(session, router, localizer);
     }

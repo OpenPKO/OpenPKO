@@ -80,7 +80,7 @@ The body of the character that a player rides when the player equips a mount ite
 no nameplate, head mark or click target. It follows the rider and plays its waiting or run action, and the rider
 plays the rider action of its mount item and sits higher. An attack, a skill or a death hides the mount for that
 action. The mount item has the seat of the rider: a dummy of the mount, a rider height, an offset and a rider action
-for each body type. A player in the player killing state, on a ship or with the Show mounts option off has no mount.
+for each body type. A player in the player killing state, on a ship or with the Show mounts setting off has no mount.
 _Avoid_: horse, pet
 
 **Flight state**:
@@ -746,3 +746,9 @@ The stall window shows it.
 **Stall sign**:
 The board with the stall name over the head of each seller. A click on it views the stall. The stall signs key hides
 the signs and the stall models of all sellers.
+
+## Settings
+
+**Setting**:
+A value that the player changes in the settings window, for example the theme or the anti-aliasing.
+_Avoid_: option (only an NPC dialog option or a ship part option)

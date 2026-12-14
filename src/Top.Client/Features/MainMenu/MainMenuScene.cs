@@ -3,10 +3,12 @@ using Godot;
 using Top.Client.Core;
 using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Messages;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
+using Top.Client.UI.Theming;
 using Top.Logging;
 
 namespace Top.Client.Features.MainMenu;
@@ -43,6 +45,8 @@ public partial class MainMenuScene : Node
 
     [Export] public ConfirmPopup ExitPopup { get; set; } = null!;
 
+    [Export] public SettingsWindow SettingsWindow { get; set; } = null!;
+
     [Export] public PackedScene MainMenuScreen { get; set; } = null!;
 
     [Export] public PackedScene ServersScreen { get; set; } = null!;
@@ -54,7 +58,8 @@ public partial class MainMenuScene : Node
     [Export] public PackedScene MissingContentScreen { get; set; } = null!;
 
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
-        SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer, AudioSystem audio)
+        SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer,
+        ClientSettings settings, MainWindow mainWindow, ActiveTheme activeTheme, AudioSystem audio)
     {
         _serverStore = serverStore;
         _session = session;
@@ -64,6 +69,8 @@ public partial class MainMenuScene : Node
         _payload = payload;
         _localizer = localizer;
         _audio = audio;
+
+        SettingsWindow.Setup(settings, mainWindow, activeTheme, localizer);
     }
 
     public override void _Ready()
@@ -132,6 +139,7 @@ public partial class MainMenuScene : Node
 
             screen.ContinuePressed += Continue;
             screen.OnlinePressed += ShowServers;
+            screen.SettingsPressed += SettingsWindow.Show;
             screen.ExitPressed += AskToQuit;
         });
     }

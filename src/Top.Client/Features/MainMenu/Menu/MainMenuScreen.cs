@@ -16,6 +16,9 @@ public partial class MainMenuScreen : Screen
     public delegate void OnlinePressedEventHandler();
 
     [Signal]
+    public delegate void SettingsPressedEventHandler();
+
+    [Signal]
     public delegate void ExitPressedEventHandler();
 
     [Export] public ContinueButton ContinueButton { get; set; } = null!;
@@ -37,6 +40,7 @@ public partial class MainMenuScreen : Screen
     {
         ContinueButton.Pressed += RaiseContinuePressed;
         OnlineItem.Pressed += RaiseOnlinePressed;
+        SettingsItem.Pressed += RaiseSettingsPressed;
         ExitItem.Pressed += RaiseExitPressed;
 
         if (_lastServer is { LastAccount: { } account } server)
@@ -61,6 +65,11 @@ public partial class MainMenuScreen : Screen
     private void RaiseOnlinePressed()
     {
         EmitSignal(SignalName.OnlinePressed);
+    }
+
+    private void RaiseSettingsPressed()
+    {
+        EmitSignal(SignalName.SettingsPressed);
     }
 
     private void RaiseExitPressed()

@@ -9,6 +9,7 @@ using Top.Client.Core;
 using Top.Client.Features.Characters;
 using Top.Client.Features.MainMenu;
 using Top.Client.Features.MainMenu.Servers;
+using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Commands;
@@ -90,9 +91,13 @@ public class ProfileLauncherTests
 
         StartNavy();
 
+        var settings = new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        var mainWindow = AutoFree(new MainWindow())!;
+        mainWindow.Setup(settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
         _router = new SceneRouter(_tree, _serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
-            new ClientSettings(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), TestAudioSystem.Shared);
+            settings, mainWindow,
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
 
         _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router, _serverStore);
     }
