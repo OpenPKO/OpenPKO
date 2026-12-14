@@ -201,6 +201,21 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void Map_files_whose_names_differ_in_case_convert_under_a_lowercase_name()
+        {
+            var objects = LegacyMaps.Objects(64, 64);
+            objects.Sections[0] = new Original.ObjSection { Objects = [LegacyMaps.Model(501, 250, 700, 20, 90)] };
+
+            _client.AddMap("DreamIsland", LegacyMaps.FilledTerrain(LegacyMaps.NewFormat, 64, 64), extension: ".MAP");
+            _client.AddMapObjects("dreamisland", objects);
+
+            var result = Converter().ConvertAll().Single();
+
+            Assert.That(result.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(Read("dreamisland").ReadChunk(0, 0).Placements.Single().Id, Is.EqualTo(501));
+        }
+
+        [Test]
         public void A_chunk_gathers_the_placements_of_every_section_it_covers()
         {
             var terrain = LegacyMaps.FilledTerrain(LegacyMaps.NewFormat, 64, 64);

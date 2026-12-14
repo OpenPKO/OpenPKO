@@ -41,7 +41,7 @@ namespace Top.Conversion.Pipeline
                 return new UiTextureResult(unit.Source, ConversionOutcome.Skipped);
             }
 
-            var folder = TextureConversion.FindFolder(settings.Source.TextureDir(SourceFolder),
+            var folder = CaseInsensitivePath.FindFolder(settings.Source.TextureDir(SourceFolder),
                 Path.GetDirectoryName(unit.Source));
             var source = folder == null ? null : TextureConversion.FindSource(folder, Path.GetFileName(unit.Source));
 

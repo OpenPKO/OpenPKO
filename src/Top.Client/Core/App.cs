@@ -16,6 +16,7 @@ using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Theming;
+using Top.Contracts.Tables.Characters;
 using Top.Logging;
 
 namespace Top.Client.Core;
@@ -28,11 +29,11 @@ public partial class App : Node
 
     private const string SettingsFilePath = "user://settings.json";
 
-    private const string ModelCacheFolderPath = "user://model_cache";
-
     private const string LaunchProfileFolderPath = "user://launch_profiles";
 
     private const string ContentFolderSetting = "top/content/folder";
+
+    private const string UserFolderNameSetting = "application/config/custom_user_dir_name";
 
     private const string DebugModeArgument = "--debug-mode";
 
@@ -68,6 +69,8 @@ public partial class App : Node
 
     private AudioSystem _audio = null!;
 
+    private bool _isContentMissing;
+
     public ServerContent Content { get; private set; } = null!;
 
     public ServerStore ServerStore { get; private set; } = null!;
@@ -85,7 +88,9 @@ public partial class App : Node
 
         _connection = new ServerConnection(_debugOverlay?.PacketLog);
 
-        Content = new ServerContent(ReadContentFolder(), ModelCacheFolderPath);
+        Content = new ServerContent(ReadContentFolder(), ReadModelCacheRoot());
+
+        _isContentMissing = !Content.ContentRoot.Source.Exists(CharacterTable.Path);
 
         ServerStore = new ServerStore(ProjectSettings.GlobalizePath(ServerFilePath),
             ProjectSettings.GlobalizePath(ServerFolderRootPath));
@@ -133,7 +138,7 @@ public partial class App : Node
             _profileLauncher = new ProfileLauncher(_connection, _session, Content, _router, ServerStore);
         }
 
-        _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice));
+        _router.SetupCurrentScene(new MainMenuPayload(ThemeNotice: themeNotice, IsContentMissing: _isContentMissing));
 
         if (ReadArgumentValue(LaunchProfileArgument) is { } profileName)
         {
@@ -186,6 +191,13 @@ public partial class App : Node
     {
         if (_profileLauncher == null)
         {
+            return;
+        }
+
+        if (_isContentMissing)
+        {
+            Log.Error($"launch profile {profileName} needs the content in {Content.ContentRoot}");
+
             return;
         }
 
@@ -243,7 +255,7 @@ public partial class App : Node
             return;
         }
 
-        AddChild(ModelCacheMeasurement.Create(Content, ModelCacheFolderPath));
+        AddChild(ModelCacheMeasurement.Create(Content));
     }
 
     private static string? ReadArgumentValue(string argument)
@@ -275,7 +287,27 @@ public partial class App : Node
     {
         var folder = ProjectSettings.GlobalizePath((string)ProjectSettings.GetSettingWithOverride(ContentFolderSetting));
 
-        return Path.Combine(OS.GetExecutablePath().GetBaseDir(), folder);
+        var baseFolder = OS.HasFeature("macos") ? OS.GetUserDataDir() : OS.GetExecutablePath().GetBaseDir();
+
+        return Path.Combine(baseFolder, folder);
+    }
+
+    private static string? ReadModelCacheRoot()
+    {
+        var name = ProjectSettings.GetSetting(UserFolderNameSetting).AsString();
+        var cacheFolder = OS.GetCacheDir();
+        var root = cacheFolder.PathJoin(name);
+
+        if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)))
+            != Path.TrimEndingDirectorySeparator(Path.GetFullPath(cacheFolder)))
+        {
+            Log.Error($"{UserFolderNameSetting} \"{name}\" does not name a folder in {cacheFolder}, "
+                      + "the client runs without the model cache");
+
+            return null;
+        }
+
+        return root;
     }
 
     private static void ReleaseModifierKeys()

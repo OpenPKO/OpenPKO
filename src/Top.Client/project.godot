@@ -10,8 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Top.Client"
+config/name="OpenPKO"
 config/version="0.1.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="OpenPKO"
 run/main_scene="res://Features/MainMenu/MainMenuScene.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.png"

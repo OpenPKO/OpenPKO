@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace Top.Conversion.Pipeline
 {
     /// <summary>
@@ -14,48 +12,50 @@ namespace Top.Conversion.Pipeline
             _root = root;
         }
 
-        public string Models => Path.Combine(_root, "model");
+        public string Models => Find("model");
 
-        public string Textures => Path.Combine(_root, "texture");
+        public string Textures => Find("texture");
 
-        public string Animations => Path.Combine(_root, "animation");
+        public string Animations => Find("animation");
 
-        public string Maps => Path.Combine(_root, "map");
+        public string Maps => Find("map");
 
-        public string Cursors => Path.Combine(_root, "cursor");
+        public string Effects => Find("effect");
 
-        public string Effects => Path.Combine(_root, "effect");
+        public string CharacterAction => Find("scripts", "txt", "CharacterAction.tx");
 
-        public string CharacterAction => Path.Combine(_root, "scripts", "txt", "CharacterAction.tx");
+        public string Tips => Find("scripts", "txt", "tips.tx");
 
-        public string Tips => Path.Combine(_root, "scripts", "txt", "tips.tx");
+        public string NameFilter => Find("scripts", "lua", "filter.clu");
 
-        public string NameFilter => Path.Combine(_root, "scripts", "lua", "filter.clu");
+        public string ItemLights => Find("scripts", "txt", "item.lit");
 
-        public string ItemLights => Path.Combine(_root, "scripts", "txt", "item.lit");
+        public string LightAnimations => Find("scripts", "txt", "aaa.tx");
 
-        public string LightAnimations => Path.Combine(_root, "scripts", "txt", "aaa.tx");
+        public string ClientAttributes => Find("scripts", "lua", "CharacterConf.clu");
 
-        public string ClientAttributes => Path.Combine(_root, "scripts", "lua", "CharacterConf.clu");
+        public string GemHints => Find("scripts", "lua", "table", "scripts.lua");
 
-        public string GemHints => Path.Combine(_root, "scripts", "lua", "table", "scripts.lua");
+        public string QuestNames => Find("scripts", "lua", "mission", "missioninfo.lua");
 
-        public string QuestNames => Path.Combine(_root, "scripts", "lua", "mission", "missioninfo.lua");
+        public string Model(string folder, string fileName) => Find("model", folder, fileName);
 
-        public string Model(string folder, string fileName) => Path.Combine(Models, folder, fileName);
+        public string MapTerrain(string name) => Find("map", name + ".map");
 
-        public string MapTerrain(string name) => Path.Combine(Maps, name + ".map");
+        public string MapObjects(string name) => Find("map", name + ".obj");
 
-        public string MapObjects(string name) => Path.Combine(Maps, name + ".obj");
-
-        public string TextureDir(string kind) => Path.Combine(Textures, kind.ToLowerInvariant());
+        public string TextureDir(string kind) => Find("texture", kind.ToLowerInvariant());
 
         public string Skeleton(int model) => Skeleton($"{model:D4}");
 
-        public string Skeleton(string name) => Path.Combine(Animations, name + ".lab");
+        public string Skeleton(string name) => Find("animation", name + ".lab");
 
-        public string Table(string name) => Path.Combine(_root, "scripts", "table", name);
+        public string Table(string name) => Find("scripts", "table", name);
 
-        public string File(string relativePath) => Path.Combine(_root, relativePath);
+        public string Cursor(string fileName) => Find("cursor", fileName);
+
+        public string File(string relativePath) => Find(relativePath);
+
+        private string Find(params string[] segments) => CaseInsensitivePath.Find(_root, segments);
     }
 }

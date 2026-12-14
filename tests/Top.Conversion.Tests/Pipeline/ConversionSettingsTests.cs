@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 using Top.Conversion.Pipeline;
 using Top.Conversion.Pipeline.Maps;
@@ -46,6 +47,39 @@ namespace Top.Conversion.Tests.Pipeline
                 Is.EqualTo("C:/client/assets/scripts/table/iteminfo.txt"));
             Assert.That(Slashed(Settings.Source.CharacterAction),
                 Is.EqualTo("C:/client/assets/scripts/txt/CharacterAction.tx"));
+        }
+
+        [Test]
+        public void A_client_file_is_found_when_its_name_differs_in_case()
+        {
+            using var client = new FakeClient();
+            var onDisk = client.AddModel("item", "lgo/dirk.lgo", "Held0.LGO");
+
+            Assert.That(client.Settings().Source.Model("item", "held0.lgo"), Is.SamePath(onDisk));
+        }
+
+        [Test]
+        public void A_client_file_is_found_when_its_name_from_data_ends_in_a_space()
+        {
+            using var client = new FakeClient();
+            var onDisk = client.AddModel("scene", "lgo/dirk.lgo", "lt-bd031.lmo");
+
+            Assert.That(client.Settings().Source.Model("scene", "lt-bd031.lmo "), Is.EqualTo(onDisk));
+        }
+
+        [Test]
+        public void A_client_file_whose_name_matches_exactly_wins_over_one_that_differs_in_case()
+        {
+            using var client = new FakeClient();
+            var exact = client.AddModel("item", "lgo/dirk.lgo", "held0.lgo");
+            client.AddModel("item", "lgo/dirk.lgo", "Held0.lgo");
+
+            if (Directory.GetFiles(Path.GetDirectoryName(exact)).Length < 2)
+            {
+                Assert.Ignore("the file system ignores case, so both names are one file");
+            }
+
+            Assert.That(client.Settings().Source.Model("item", "held0.lgo"), Is.EqualTo(exact));
         }
 
         [Test]

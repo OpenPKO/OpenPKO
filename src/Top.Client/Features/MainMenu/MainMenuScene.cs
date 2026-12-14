@@ -51,6 +51,8 @@ public partial class MainMenuScene : Node
 
     [Export] public PackedScene LoginScreen { get; set; } = null!;
 
+    [Export] public PackedScene MissingContentScreen { get; set; } = null!;
+
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
         SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer, AudioSystem audio)
     {
@@ -68,7 +70,10 @@ public partial class MainMenuScene : Node
     {
         ExitPopup.Confirmed += Quit;
 
-        _audio.PlayMusic(AudioSystem.LoginTrack);
+        if (!_payload.IsContentMissing)
+        {
+            _audio.PlayMusic(AudioSystem.LoginTrack);
+        }
 
         ShowStart();
 
@@ -85,6 +90,13 @@ public partial class MainMenuScene : Node
 
     private void ShowStart()
     {
+        if (_payload.IsContentMissing)
+        {
+            ShowMissingContent();
+
+            return;
+        }
+
         if (_connection.IsLost)
         {
             ShowServers();
@@ -100,6 +112,16 @@ public partial class MainMenuScene : Node
         }
 
         ShowLogin(server, FindAccountNameToFill(server));
+    }
+
+    private void ShowMissingContent()
+    {
+        ShowScreen<MissingContentScreen>(MissingContentScreen, showsLogo: true, screen =>
+        {
+            screen.Setup(_content.ContentRoot.Folder);
+
+            screen.ExitPressed += AskToQuit;
+        });
     }
 
     private void ShowMenu()

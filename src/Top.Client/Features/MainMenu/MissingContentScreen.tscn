@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/MissingContentScreen.cs" id="1_screen"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/StepBlock.tscn" id="2_block"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="3_page"]
+
+[node name="MissingContentScreen" type="Control" node_paths=PackedStringArray("Block", "FolderEdit", "OpenFolderButton", "ExitButton")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_screen")
+Block = NodePath("Block")
+FolderEdit = NodePath("Block/Pages/Page/Body/Folder")
+OpenFolderButton = NodePath("Block/Pages/Page/Actions/OpenFolder")
+ExitButton = NodePath("Block/Pages/Page/Actions/Exit")
+
+[node name="Block" parent="." instance=ExtResource("2_block")]
+layout_mode = 1
+
+[node name="Title" parent="Block/Header" index="1"]
+visible = false
+
+[node name="Page" parent="Block/Pages" instance=ExtResource("3_page")]
+layout_mode = 1
+
+[node name="Body" parent="Block/Pages/Page" index="0"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Block/Pages/Page/Body" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneText"
+text = "The game found no content in this folder:"
+autowrap_mode = 3
+metadata/text_key = "main-menu.missing-content.title"
+
+[node name="Folder" type="LineEdit" parent="Block/Pages/Page/Body" index="1"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"SceneField"
+editable = false
+
+[node name="Text" type="Label" parent="Block/Pages/Page/Body" index="2"]
+layout_mode = 2
+theme_type_variation = &"SceneText"
+text = "Get the content zip from the page of your server. Unzip it into the folder that OPEN FOLDER opens, then start the game again."
+autowrap_mode = 3
+metadata/text_key = "main-menu.missing-content.text"
+
+[node name="Exit" type="Button" parent="Block/Pages/Page/Actions" index="0"]
+layout_mode = 2
+theme_type_variation = &"SceneAction"
+text = "EXIT"
+metadata/text_key = "main-menu.missing-content.exit"
+
+[node name="OpenFolder" type="Button" parent="Block/Pages/Page/Actions" index="1"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_type_variation = &"ScenePrimaryButton"
+text = "OPEN FOLDER"
+metadata/text_key = "main-menu.missing-content.open-folder"
+
+[editable path="Block"]
+[editable path="Block/Pages/Page"]

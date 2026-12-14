@@ -48,14 +48,14 @@ namespace Top.Conversion.Pipeline
 
         private IReadOnlyList<AudioUnit> FindUnits()
         {
-            var musicFolder = Path.Combine(settings.ClientRoot, MusicFolder);
+            var musicFolder = settings.Source.File(MusicFolder);
 
             if (!Directory.Exists(musicFolder))
             {
                 return [];
             }
 
-            var soundFolder = Path.Combine(musicFolder, SoundFolder);
+            var soundFolder = CaseInsensitivePath.Find(musicFolder, SoundFolder);
             var tracks = FindFiles(musicFolder, MusicExtension, SearchOption.TopDirectoryOnly);
             var sounds = Directory.Exists(soundFolder)
                 ? FindFiles(soundFolder, SoundExtension, SearchOption.AllDirectories)

@@ -52,21 +52,21 @@ public class ModelCacheTests
 
     private readonly List<ModelFactory> _factories = [];
 
-    private string _cacheFolder = null!;
+    private string _cacheRoot = null!;
 
     [BeforeTest]
-    public void CreateCacheFolder()
+    public void CreateCacheRoot()
     {
-        _cacheFolder = $"user://model_cache_tests/{Guid.NewGuid():N}";
+        _cacheRoot = $"user://model_cache_tests/{Guid.NewGuid():N}";
     }
 
     [AfterTest]
-    public async Task DeleteCacheFolder()
+    public async Task DeleteCacheRoot()
     {
         await Task.WhenAll(_factories.Select(factory => factory.WaitForCacheWrites()));
         _factories.Clear();
 
-        var folder = ProjectSettings.GlobalizePath(_cacheFolder);
+        var folder = ProjectSettings.GlobalizePath(_cacheRoot);
 
         if (Directory.Exists(folder))
         {
@@ -100,7 +100,7 @@ public class ModelCacheTests
 
             AssertThat(imported.SceneFilePath).IsEmpty();
             AssertThat(loaded.SceneFilePath).OverrideFailureMessage($"{path} did not load from the cache")
-                .StartsWith(_cacheFolder);
+                .StartsWith(_cacheRoot);
             AssertSameModel(path, imported, loaded);
         }
 
@@ -134,7 +134,7 @@ public class ModelCacheTests
 
         AssertThat(first.InstantiateBaked(HeldItem, rig.SkeletonPath)).IsNull();
         AssertThat(AutoFree(second.InstantiateBaked(HeldItem, rig.SkeletonPath)!)!.SceneFilePath)
-            .StartsWith(_cacheFolder);
+            .StartsWith(_cacheRoot);
     }
 
     [TestCase]
@@ -156,7 +156,7 @@ public class ModelCacheTests
 
         AssertThat(first.InstantiateSceneObject(NodeAnimatedModel)).IsNull();
         AssertThat(AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!.SceneFilePath)
-            .StartsWith(_cacheFolder);
+            .StartsWith(_cacheRoot);
     }
 
     [TestCase]
@@ -167,7 +167,7 @@ public class ModelCacheTests
         await first.Import(HeldItem, ImportLevel.Needed, default);
         await first.WaitForCacheWrites();
 
-        var textures = Path.Combine(ProjectSettings.GlobalizePath(_cacheFolder), "textures");
+        var textures = Path.Combine(ProjectSettings.GlobalizePath(first.CacheFolder!), "textures");
 
         foreach (var texture in Directory.GetFiles(textures))
         {
@@ -335,7 +335,7 @@ public class ModelCacheTests
         await first.Import(HeldItem, ImportLevel.Needed, default);
         await first.WaitForCacheWrites();
 
-        var scenes = Directory.GetFiles(Path.Combine(ProjectSettings.GlobalizePath(_cacheFolder), "scenes"));
+        var scenes = Directory.GetFiles(Path.Combine(ProjectSettings.GlobalizePath(first.CacheFolder!), "scenes"));
 
         AssertThat(scenes).HasSize(1);
 
@@ -362,7 +362,7 @@ public class ModelCacheTests
         await first.Import(HeldItem, ImportLevel.Needed, default);
         await first.WaitForCacheWrites();
 
-        var textures = Directory.GetFiles(Path.Combine(ProjectSettings.GlobalizePath(_cacheFolder), "textures"));
+        var textures = Directory.GetFiles(Path.Combine(ProjectSettings.GlobalizePath(first.CacheFolder!), "textures"));
         foreach (var texture in textures)
         {
             await File.WriteAllBytesAsync(texture, [1, 2, 3, 4]);
@@ -405,7 +405,7 @@ public class ModelCacheTests
 
         AssertThat(loaded.SceneFilePath)
             .OverrideFailureMessage($"{path} did not load from the cache: {string.Join("; ", log.Warnings)}")
-            .StartsWith(_cacheFolder);
+            .StartsWith(_cacheRoot);
         AssertThat(log.Messages.Count(message => message.StartsWith(BakedLinePrefix))).IsEqual(1);
         AssertThat(ReadMaterials(loaded).Count(material => material.GetShaderParameter(ModelShaderBuilder.BoneFrames).Obj != null))
             .IsGreater(0);
@@ -429,7 +429,7 @@ public class ModelCacheTests
         var loaded = AutoFree(second.InstantiateSceneObject(NodeAnimatedModel)!)!;
         var glows = ReadMeshes(loaded).Where(IsGlow).ToList();
 
-        AssertThat(loaded.SceneFilePath).StartsWith(_cacheFolder);
+        AssertThat(loaded.SceneFilePath).StartsWith(_cacheRoot);
         AssertThat(glows).IsNotEmpty();
         AssertThat(glows.Select(mesh => mesh.Layers).Distinct()).ContainsExactly(RenderLayers.Effects);
         AssertThat(ReadMeshes(loaded).Except(glows).Select(mesh => mesh.Layers).Distinct()).ContainsExactly(1u);
@@ -465,7 +465,7 @@ public class ModelCacheTests
             await WaitForFrames(1);
         }
 
-        AssertThat(firstInstance.SceneFilePath).StartsWith(_cacheFolder);
+        AssertThat(firstInstance.SceneFilePath).StartsWith(_cacheRoot);
         AssertThat(CountMaterialPlayers(firstInstance) + CountMaterialPlayers(secondInstance)).IsEqual(0);
         AssertThat(CountMaterialPlayers(root) - before).IsEqual(1);
         AssertThat(ReadMaterialValues(firstInstance).SequenceEqual(start)).OverrideFailureMessage(
@@ -499,7 +499,7 @@ public class ModelCacheTests
 
     private ModelFactory CreateFactory(string contentFolder)
     {
-        var factory = new ModelFactory(contentFolder, _cacheFolder);
+        var factory = new ModelFactory(contentFolder, _cacheRoot);
 
         _factories.Add(factory);
 

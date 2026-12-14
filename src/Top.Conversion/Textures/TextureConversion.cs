@@ -20,12 +20,6 @@ namespace Top.Conversion.Textures
 
         private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
-        private static readonly EnumerationOptions AnyCase = new EnumerationOptions
-        {
-            MatchCasing = MatchCasing.CaseInsensitive,
-            AttributesToSkip = 0,
-        };
-
         /// <summary>
         /// What a legacy texture file is called once converted.
         /// </summary>
@@ -40,26 +34,14 @@ namespace Top.Conversion.Textures
         /// </summary>
         public static string FindSource(string searchDir, string fileName)
         {
-            if (!Directory.Exists(searchDir))
-            {
-                return null;
-            }
-
             return new[]
                 {
                     Path.ChangeExtension(fileName, ".dds"),
                     fileName,
                     Path.ChangeExtension(fileName, ".tga"),
                 }
-                .Select(candidate => Directory.EnumerateFiles(searchDir, candidate, AnyCase).FirstOrDefault())
+                .Select(candidate => CaseInsensitivePath.FindFile(searchDir, candidate))
                 .FirstOrDefault(path => path != null);
-        }
-
-        public static string FindFolder(string parentDir, string folderName)
-        {
-            return Directory.Exists(parentDir)
-                ? Directory.EnumerateDirectories(parentDir, folderName, AnyCase).FirstOrDefault()
-                : null;
         }
 
         /// <summary>

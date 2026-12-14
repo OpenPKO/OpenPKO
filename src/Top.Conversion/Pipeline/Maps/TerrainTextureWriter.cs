@@ -58,7 +58,7 @@ namespace Top.Conversion.Pipeline.Maps
                 return;
             }
 
-            var source = Path.Combine(settings.ClientRoot, sourcePath);
+            var source = settings.Source.File(sourcePath);
 
             if (!File.Exists(source))
             {

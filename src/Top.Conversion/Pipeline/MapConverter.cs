@@ -102,7 +102,7 @@ namespace Top.Conversion.Pipeline
                 return [];
             }
 
-            return Directory.GetFiles(settings.Source.Maps, "*.map")
+            return CaseInsensitivePath.FindFiles(settings.Source.Maps, "*.map")
                 .Select(Path.GetFileNameWithoutExtension)
                 .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                 .ToList();

@@ -47,7 +47,7 @@ playing and that you did not start belongs to someone else: send it no evals and
 ## Launch profile
 
 In a debug build, or in a release export started with `--debug-mode`, a launch profile logs in and enters the world as a named character, with no clicks. A profile is
-`%APPDATA%\Godot\app_userdata\Top.Client\launch_profiles\<name>.json`, outside the repo:
+`%APPDATA%\OpenPKO\launch_profiles\<name>.json`, outside the repo:
 
 ```json
 { "Host": "127.0.0.1", "Port": 1973, "Account": "tester", "Password": "password", "CharacterName": "Hero" }

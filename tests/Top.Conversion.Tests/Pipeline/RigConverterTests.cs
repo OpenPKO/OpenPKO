@@ -162,6 +162,17 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_skeleton_whose_file_name_differs_in_case_converts_under_a_lowercase_name()
+        {
+            _client.AddSkeleton("lab/0001.lab", "0001.LAB");
+
+            var rig = Converter(true, Character(10, actionId: 7)).Convert(1).Rig;
+
+            Assert.That(rig.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(rig.ModelPath, Is.EqualTo(_client.ConvertedRig("0001")));
+        }
+
+        [Test]
         public void Each_frame_range_the_main_characters_play_becomes_one_clip_file()
         {
             _client.AddSkeleton("lab/0001.lab");

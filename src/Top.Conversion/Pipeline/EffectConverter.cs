@@ -57,12 +57,12 @@ namespace Top.Conversion.Pipeline
                 ConvertEffectMesh,
                 path => new EffectResult(Path.GetFileName(path), ConversionOutcome.Failed),
                 progress, cancellation);
-            var effects = Batch.Run(FindFiles(settings.Source.Effects, ModelEffectPattern),
+            var effects = Batch.Run(CaseInsensitivePath.FindFiles(settings.Source.Effects, ModelEffectPattern),
                 path => $"model effect {Path.GetFileName(path)}",
                 ConvertModelEffect,
                 path => new EffectResult(Path.GetFileName(path), ConversionOutcome.Failed),
                 progress, cancellation);
-            var particles = Batch.Run(FindFiles(settings.Source.Effects, ParticleEffectPattern),
+            var particles = Batch.Run(CaseInsensitivePath.FindFiles(settings.Source.Effects, ParticleEffectPattern),
                 path => $"particle effect {Path.GetFileName(path)}",
                 ConvertParticleEffect,
                 path => new EffectResult(Path.GetFileName(path), ConversionOutcome.Failed),
@@ -83,16 +83,10 @@ namespace Top.Conversion.Pipeline
                 ConvertTexture(textureName) == null ? ConversionOutcome.Failed : ConversionOutcome.Converted);
         }
 
-        private static List<string> FindFiles(string folder, string pattern)
-        {
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, pattern).Order(StringComparer.Ordinal).ToList()
-                : [];
-        }
-
         private Dictionary<string, string> FindMeshFiles()
         {
-            return _meshFiles ??= FindFiles(settings.Source.Model(ContentKind.Effect, string.Empty), EffectMeshPattern)
+            return _meshFiles ??= CaseInsensitivePath.FindFiles(settings.Source.Model(ContentKind.Effect, string.Empty),
+                    EffectMeshPattern)
                 .ToDictionary(Path.GetFileName, path => path, StringComparer.OrdinalIgnoreCase);
         }
 

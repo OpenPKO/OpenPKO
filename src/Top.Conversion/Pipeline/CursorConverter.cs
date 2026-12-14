@@ -89,7 +89,7 @@ namespace Top.Conversion.Pipeline
         private CursorResult Convert(CursorUnit unit, List<(string Key, JObject Entry)> entries)
         {
             var (file, key, rotation) = unit;
-            var source = Path.Combine(settings.Source.Cursors, file + Extension);
+            var source = settings.Source.Cursor(file + Extension);
 
             if (!File.Exists(source))
             {

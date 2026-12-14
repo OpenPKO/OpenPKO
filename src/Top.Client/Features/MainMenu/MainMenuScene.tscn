@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="7_message_popup"]
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="8_confirm_popup"]
 [ext_resource type="Script" uid="uid://u32k4f144ur2" path="res://UI/VersionLabel.cs" id="9_version"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/MissingContentScreen.tscn" id="10_missing_content"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -29,6 +30,7 @@ MainMenuScreen = ExtResource("2_menu")
 ServersScreen = ExtResource("3_servers")
 AccountsScreen = ExtResource("6_accounts")
 LoginScreen = ExtResource("5_login")
+MissingContentScreen = ExtResource("10_missing_content")
 
 [node name="Ambient" type="ShaderGlobalsOverride" parent="." unique_id=1209157872]
 params/ambient_ground_color = Vector3(1, 1, 1)

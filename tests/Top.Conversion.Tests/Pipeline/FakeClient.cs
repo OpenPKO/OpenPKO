@@ -109,21 +109,25 @@ namespace Top.Conversion.Tests.Pipeline
             }
         }
 
-        internal void AddMap(string name, Original.MapFile terrain, Original.ObjFile objects = null)
+        internal void AddMap(string name, Original.MapFile terrain, Original.ObjFile objects = null,
+            string extension = ".map")
         {
-            using (var stream = File.Create(MapPath(name, ".map")))
+            using (var stream = File.Create(MapPath(name, extension)))
             {
                 terrain.Write(stream);
             }
 
-            if (objects == null)
+            if (objects != null)
             {
-                return;
+                AddMapObjects(name, objects);
             }
+        }
 
-            using var objectStream = File.Create(MapPath(name, ".obj"));
+        internal void AddMapObjects(string name, Original.ObjFile objects)
+        {
+            using var stream = File.Create(MapPath(name, ".obj"));
 
-            objects.Write(objectStream);
+            objects.Write(stream);
         }
 
         internal void AddUnreadableMap(string name)

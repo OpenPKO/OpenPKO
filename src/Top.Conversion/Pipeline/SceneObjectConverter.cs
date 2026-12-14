@@ -82,12 +82,10 @@ namespace Top.Conversion.Pipeline
         {
             var folder = _settings.Source.Model(ContentKind.Scene, string.Empty);
 
-            return Directory.Exists(folder)
-                ? Directory.EnumerateFiles(folder, "*" + SceneTreeExtension)
-                    .Select(Path.GetFileName)
-                    .OrderBy(fileName => fileName, StringComparer.OrdinalIgnoreCase)
-                    .ToList()
-                : [];
+            return CaseInsensitivePath.FindFiles(folder, "*" + SceneTreeExtension)
+                .Select(Path.GetFileName)
+                .OrderBy(fileName => fileName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         public int TypeIdOf(string fileName)

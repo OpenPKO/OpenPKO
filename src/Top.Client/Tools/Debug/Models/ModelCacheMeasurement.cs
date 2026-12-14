@@ -30,8 +30,6 @@ public partial class ModelCacheMeasurement : Node
 
     private ServerContent _content = null!;
 
-    private string _cacheFolder = null!;
-
     private readonly List<double> _frames = [];
 
     private readonly List<double> _mainThread = [];
@@ -42,14 +40,13 @@ public partial class ModelCacheMeasurement : Node
 
     private bool _isRecording;
 
-    public static ModelCacheMeasurement Create(ServerContent content, string cacheFolder)
+    public static ModelCacheMeasurement Create(ServerContent content)
     {
         return new ModelCacheMeasurement
         {
             Name = nameof(ModelCacheMeasurement),
             ProcessPriority = int.MinValue,
             _content = content,
-            _cacheFolder = cacheFolder,
         };
     }
 
@@ -259,7 +256,10 @@ public partial class ModelCacheMeasurement : Node
 
     private string ToGlobal(string kind)
     {
-        return Path.Combine(ProjectSettings.GlobalizePath(_cacheFolder), kind);
+        var folder = _content.ModelFactory.CacheFolder
+                     ?? throw new InvalidOperationException("the model factory has no model cache");
+
+        return Path.Combine(ProjectSettings.GlobalizePath(folder), kind);
     }
 
     private int CountFiles(string kind)

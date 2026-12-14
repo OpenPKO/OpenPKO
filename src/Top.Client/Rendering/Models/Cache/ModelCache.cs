@@ -44,23 +44,24 @@ public class ModelCache
         nameof(StandardMaterial3D)
     ];
 
-    private readonly string _folder;
+    private const int VersionIdLength = 8;
 
     private readonly string _globalFolder;
-
-    private readonly string _version;
 
     private readonly ConcurrentDictionary<string, byte> _written = new ConcurrentDictionary<string, byte>();
 
     private readonly ConcurrentDictionary<string, byte[]> _fileHashes = new ConcurrentDictionary<string, byte[]>();
 
-    public ModelCache(string folder)
+    public ModelCache(string root)
     {
-        _folder = folder.TrimEnd('/');
-        _globalFolder = ProjectSettings.GlobalizePath(_folder);
-        _version = string.Join('|', ProjectSettings.GetSetting("application/config/version").AsString(),
-            typeof(ModelCache).Assembly.ManifestModule.ModuleVersionId,
-            Engine.GetVersionInfo()["string"].AsString());
+        var versionId = CreateVersionId();
+
+        root = root.TrimEnd('/');
+
+        Folder = $"{root}/{versionId}";
+
+        _globalFolder = ProjectSettings.GlobalizePath(Folder);
+
         foreach (var name in SavedClasses)
         {
             ClassDB.ClassGetPropertyDefaultValue(name, Resource.PropertyName.ResourceName);
@@ -70,16 +71,22 @@ public class ModelCache
         {
             Directory.CreateDirectory(Path.Combine(_globalFolder, kind));
         }
+
+        var globalRoot = ProjectSettings.GlobalizePath(root);
+
+        Task.Run(() => DeleteOldCacheFolders(globalRoot, versionId));
     }
+
+    public string Folder { get; }
 
     public string ResolveScenePath(string file, string variant)
     {
-        return $"{_folder}/{ScenesFolder}/{Hash(ListReferencedFiles(file).Prepend(file), variant)}.scn";
+        return $"{Folder}/{ScenesFolder}/{Hash(ListReferencedFiles(file).Prepend(file), variant)}.scn";
     }
 
     public string ResolveBakePath(IEnumerable<string> files, string description)
     {
-        return $"{_folder}/{BakesFolder}/{Hash(files, description)}.bin";
+        return $"{Folder}/{BakesFolder}/{Hash(files, description)}.bin";
     }
 
     public static bool Contains(string path)
@@ -228,6 +235,44 @@ public class ModelCache
         }
     }
 
+    private static string CreateVersionId()
+    {
+        var key = string.Join('|', typeof(ModelCache).Assembly.ManifestModule.ModuleVersionId,
+            Engine.GetVersionInfo()["string"].AsString());
+
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..VersionIdLength].ToLowerInvariant();
+    }
+
+    private static void DeleteOldCacheFolders(string root, string currentVersionId)
+    {
+        try
+        {
+            foreach (var folder in Directory.GetDirectories(root))
+            {
+                if (Path.GetFileName(folder) != currentVersionId)
+                {
+                    DeleteFolder(folder);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Warning($"the model cache of other versions in {root} is not deleted: {exception.Message}");
+        }
+    }
+
+    private static void DeleteFolder(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception exception)
+        {
+            Log.Warning($"the model cache of another version in {folder} is not deleted: {exception.Message}");
+        }
+    }
+
     private static void WriteTransform(BinaryWriter writer, Transform3D transform)
     {
         WriteVector(writer, transform.Basis.X);
@@ -274,7 +319,7 @@ public class ModelCache
             hash.AppendData(HashFile(file));
         }
 
-        hash.AppendData(Encoding.UTF8.GetBytes(description + _version));
+        hash.AppendData(Encoding.UTF8.GetBytes(description));
 
         return Convert.ToHexString(hash.GetCurrentHash())[..HashLength];
     }
@@ -328,14 +373,14 @@ public class ModelCache
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 
         hash.AppendData(data);
-        hash.AppendData(Encoding.UTF8.GetBytes(description + _version));
+        hash.AppendData(Encoding.UTF8.GetBytes(description));
 
         return Convert.ToHexString(hash.GetCurrentHash())[..HashLength];
     }
 
     private string ToGlobal(string path)
     {
-        return _globalFolder + path[_folder.Length..];
+        return _globalFolder + path[Folder.Length..];
     }
 
     private void WriteFile(string path, Action<string> write)
@@ -379,7 +424,7 @@ public class ModelCache
             return;
         }
 
-        var path = $"{_folder}/{TexturesFolder}/"
+        var path = $"{Folder}/{TexturesFolder}/"
                    + $"{Hash(image.GetData(), $"{image.GetWidth()}x{image.GetHeight()}:{image.GetFormat()}:{image.HasMipmaps()}")}.res";
 
         if (_written.TryAdd(path, 0) && (isRepair || !Contains(path)))
@@ -396,7 +441,7 @@ public class ModelCache
     private bool SaveShader(Shader shader, bool isRepair)
     {
         var code = shader.Code;
-        var path = $"{_folder}/{ShadersFolder}/{Hash(Encoding.UTF8.GetBytes(code), nameof(Shader))}.res";
+        var path = $"{Folder}/{ShadersFolder}/{Hash(Encoding.UTF8.GetBytes(code), nameof(Shader))}.res";
 
         if (shader.ResourcePath == path && !isRepair)
         {
@@ -459,7 +504,9 @@ public class ModelCache
 
     private class UncachedModelException(string message) : Exception(message);
 
-    private record MaterialValues(Shader? Shader, Godot.Collections.Dictionary Parameters,
+    private record MaterialValues(
+        Shader? Shader,
+        Godot.Collections.Dictionary Parameters,
         Godot.Collections.Dictionary Meta);
 
     private record SavedMesh(ArrayMesh Mesh, ImporterMesh Source, MissingResource Proxy, Variant[] Materials);

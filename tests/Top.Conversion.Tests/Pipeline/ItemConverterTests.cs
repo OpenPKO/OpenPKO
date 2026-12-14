@@ -94,6 +94,21 @@ namespace Top.Conversion.Tests.Pipeline
         }
 
         [Test]
+        public void A_module_whose_file_name_differs_in_case_converts_under_a_lowercase_name()
+        {
+            _client.AddModel("item", "lgo/dirk.lgo", "Held0.lgo");
+            _client.AddModel("character", "lgo/dirk.lgo", "worn0.LGO");
+
+            var held = Converter(Item(5, ItemType.Sword, "held0")).Convert(5);
+            var worn = Converter(Item(6, ItemType.Armor, "worn0")).Convert(6);
+
+            Assert.That(held.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(held.ModuleArtifacts[0].ModelPath, Is.EqualTo(_client.Converted("item", "held0")));
+            Assert.That(worn.Outcome, Is.EqualTo(ConversionOutcome.Converted));
+            Assert.That(worn.ModuleArtifacts[0].ModelPath, Is.EqualTo(_client.Converted("character", "worn0")));
+        }
+
+        [Test]
         public void An_item_with_no_modules_is_skipped()
         {
             var result = Converter(Item(5, ItemType.Sword)).Convert(5);

@@ -56,10 +56,10 @@ public class ModelFactory
 
     private readonly Dictionary<SkinPair, bool> _bindMatches = new Dictionary<SkinPair, bool>();
 
-    public ModelFactory(string contentFolder, string? cacheFolder = null)
+    public ModelFactory(string contentFolder, string? cacheRoot = null)
     {
         _contentFolder = contentFolder;
-        _cache = cacheFolder == null ? null : new ModelCache(cacheFolder);
+        _cache = cacheRoot == null ? null : new ModelCache(cacheRoot);
         _cacheLoadRequests = new SemaphoreSlim(Math.Max(1,
             ProjectSettings.GetSetting(CacheLoadRequestsSetting, DefaultCacheLoadRequests).AsInt32()));
         _queue = new ImportQueue(
@@ -206,6 +206,8 @@ public class ModelFactory
     }
 
     public TimeSpan MainThreadTime => Stopwatch.GetElapsedTime(0, _queue.MainThreadTicks);
+
+    public string? CacheFolder => _cache?.Folder;
 
     public Task WaitForCacheWrites()
     {
