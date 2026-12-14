@@ -14,7 +14,8 @@ config/name="Top.Client"
 config/version="0.1.0"
 run/main_scene="res://Features/MainMenu/MainMenuScene.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
