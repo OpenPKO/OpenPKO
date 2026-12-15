@@ -16,7 +16,8 @@ permissions:
 env:
   DOTNET_VERSION: '10.0.x'
   GODOT_VERSION: 4.7.2
-  GODOT_EDITOR_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+  GODOT_LINUX_EDITOR_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+  GODOT_MACOS_EDITOR_SHA512: 0862c53d7158c7a67f745e2e46f90b68cf5343cbe8b95d6d4333c469e42ca104af9c121d1746a50e5d221a99d09d82ef7016495f8e0d09255842884ed0502795
   GODOT_TEMPLATES_SHA512: bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a
 
 jobs:
@@ -45,7 +46,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  client:
+  client-windows-linux:
     needs: version
     runs-on: ubuntu-latest
     env:
@@ -61,7 +62,7 @@ jobs:
           editor="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64"
           curl -fsSL -o "$RUNNER_TEMP/editor.zip" "$base/$editor.zip"
           curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
-          echo "$GODOT_EDITOR_SHA512  $RUNNER_TEMP/editor.zip" | sha512sum -c
+          echo "$GODOT_LINUX_EDITOR_SHA512  $RUNNER_TEMP/editor.zip" | sha512sum -c
           echo "$GODOT_TEMPLATES_SHA512  $RUNNER_TEMP/templates.tpz" | sha512sum -c
           unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
           GODOT="$RUNNER_TEMP/$editor/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
@@ -100,6 +101,93 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           path: dist/*-linux-x64.tar.gz
+          archive: false
+          if-no-files-found: error
+
+  client-macos:
+    needs: version
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, platform: macos-arm64, preset: macOS arm64 }
+          - { arch: x86_64, platform: macos-x64, preset: macOS x64 }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+      PLATFORM: ${{ matrix.platform }}
+      PRESET: ${{ matrix.preset }}
+      CREATE_DMG_VERSION: 1.3.0
+      CREATE_DMG_SHA256: c50d2bc97c3d6292642bac55f530d247eaf4bf65ee605f26b4caf339383e381c
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Install Godot
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/editor.zip" "$base/Godot_v${GODOT_VERSION}-stable_mono_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          echo "$GODOT_MACOS_EDITOR_SHA512  $RUNNER_TEMP/editor.zip" | shasum -a 512 -c
+          echo "$GODOT_TEMPLATES_SHA512  $RUNNER_TEMP/templates.tpz" | shasum -a 512 -c
+          ditto -x -k "$RUNNER_TEMP/editor.zip" "$RUNNER_TEMP"
+          GODOT="$RUNNER_TEMP/Godot_mono.app/Contents/MacOS/Godot"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          templates="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable.mono"
+          mkdir -p "$templates"
+          unzip -q -o -j "$RUNNER_TEMP/templates.tpz" -d "$templates" templates/version.txt templates/macos.zip
+          binary=macos_template.app/Contents/MacOS/godot_macos_release
+          unzip -q "$templates/macos.zip" "$binary.universal" -d "$RUNNER_TEMP/template"
+          lipo "$RUNNER_TEMP/template/$binary.universal" -thin "$ARCH" -output "$RUNNER_TEMP/template/$binary.$ARCH"
+          (cd "$RUNNER_TEMP/template" && zip -q "$templates/macos.zip" "$binary.$ARCH")
+          "$GODOT" --version
+      - name: Install create-dmg
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/create-dmg.tar.gz" \
+            "https://github.com/create-dmg/create-dmg/archive/refs/tags/v${CREATE_DMG_VERSION}.tar.gz"
+          echo "$CREATE_DMG_SHA256  $RUNNER_TEMP/create-dmg.tar.gz" | shasum -a 256 -c
+          tar -xzf "$RUNNER_TEMP/create-dmg.tar.gz" -C "$RUNNER_TEMP"
+          echo "CREATE_DMG=$RUNNER_TEMP/create-dmg-${CREATE_DMG_VERSION}/create-dmg" >> "$GITHUB_ENV"
+      - name: Set version
+        run: |
+          sed -i '' -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/Top.Client/project.godot
+          grep -qx "config/version=\"$VERSION\"" src/Top.Client/project.godot
+      - run: dotnet build src/Top.Client/Top.Client.csproj
+      - run: '"$GODOT" --headless --path src/Top.Client --import'
+      - name: Export
+        run: |
+          mkdir -p "$RUNNER_TEMP/export"
+          "$GODOT" --headless --path src/Top.Client --export-release "$PRESET" "$RUNNER_TEMP/export/OpenPKO.app"
+      - name: Disk image
+        run: |
+          mkdir dist
+          "$CREATE_DMG" --volname OpenPKO --format ULMO --window-size 540 380 --icon-size 128 \
+            --icon OpenPKO.app 140 180 --hide-extension OpenPKO.app --app-drop-link 400 180 \
+            "dist/OpenPKO-$VERSION-$PLATFORM.dmg" "$RUNNER_TEMP/export"
+          ls -l dist
+      - name: Check disk image
+        timeout-minutes: 10
+        run: |
+          mount_point="$RUNNER_TEMP/dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount_point" "dist/OpenPKO-$VERSION-$PLATFORM.dmg"
+          trap 'hdiutil detach "$mount_point"' EXIT
+          ls -la "$mount_point"
+          [ "$(ls "$mount_point")" = "$(printf 'Applications\nOpenPKO.app')" ]
+          [ "$(readlink "$mount_point/Applications")" = /Applications ]
+          app="$mount_point/OpenPKO.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          signature=$(codesign --display --verbose=2 "$app" 2>&1)
+          echo "$signature"
+          grep -qx 'Signature=adhoc' <<< "$signature"
+          [ "$(lipo -archs "$app/Contents/MacOS/OpenPKO")" = "$ARCH" ]
+          [ "$(ls "$app/Contents/Resources" | grep '^data_')" = "data_Top.Client_macos_$ARCH" ]
+          mkdir "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" arch "-$ARCH" "$app/Contents/MacOS/OpenPKO" --headless --quit
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.dmg
           archive: false
           if-no-files-found: error
 
@@ -151,7 +239,7 @@ jobs:
 
   release:
     if: github.event_name == 'push'
-    needs: [version, client, conversion]
+    needs: [version, client-windows-linux, client-macos, conversion]
     runs-on: ubuntu-latest
     permissions:
       contents: write
