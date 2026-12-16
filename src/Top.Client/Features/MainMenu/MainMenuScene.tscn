@@ -21,13 +21,14 @@ gradient = SubResource("Gradient_scrim")
 width = 260
 height = 1
 
-[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallLogo", "MessagePopup", "ExitPopup", "SettingsWindow")]
+[node name="MainMenuScene" type="Node" unique_id=338528542 node_paths=PackedStringArray("ScreenSlot", "SmallLogo", "MessagePopup", "ExitPopup", "SettingsWindow", "LoginModel")]
 script = ExtResource("1_scene")
 ScreenSlot = NodePath("Ui/Root/ScreenSlot")
 SmallLogo = NodePath("Ui/Root/SmallLogo")
 MessagePopup = NodePath("Ui/Root/MessagePopup")
 ExitPopup = NodePath("Ui/Root/ExitPopup")
 SettingsWindow = NodePath("Ui/Root/SettingsWindow")
+LoginModel = NodePath("WorldRoot/login")
 MainMenuScreen = ExtResource("2_menu")
 ServersScreen = ExtResource("3_servers")
 AccountsScreen = ExtResource("6_accounts")
@@ -43,8 +44,65 @@ params/ambient_sky_color = Vector3(1, 1, 1)
 
 [node name="login" parent="WorldRoot" unique_id=588059313 instance=ExtResource("6_7t7xn")]
 
+[node name="geom_7_skeleton" parent="WorldRoot/login" index="7" unique_id=1431398093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 430.6842, 72.589836, -36.338215)
+
+[node name="geom_13" parent="WorldRoot/login" index="13" unique_id=353535104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285.37292, 32.340126, 92.077805)
+
+[node name="geom_14" parent="WorldRoot/login" index="14" unique_id=1911815360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.01492, 31.993332, -125.83455)
+
+[node name="geom_15" parent="WorldRoot/login" index="15" unique_id=1012059952]
+transform = Transform3D(1, 0, 0, 0, 0.9968473, -0.07934405, 0, 0.07934405, 0.9968473, 62.13582, 31.134903, -78.16818)
+
+[node name="geom_16" parent="WorldRoot/login" index="16" unique_id=1859409749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253.14943, 33.630188, 29.716003)
+
+[node name="geom_19" parent="WorldRoot/login" index="17" unique_id=611308560]
+transform = Transform3D(0.7538447, 0, 0.65705264, 0, 1, 0, -0.65705264, 0, 0.7538447, 129.42339, 116.05786, -52.00197)
+
+[node name="geom_20" parent="WorldRoot/login" index="18" unique_id=1346787143]
+transform = Transform3D(0.9950812, 0, 0.099062964, 0, 1, 0, -0.099062964, 0, 0.9950812, 69.64433, 35.108932, 7.407837)
+
+[node name="geom_21" parent="WorldRoot/login" index="19" unique_id=1920420404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.899826, 35.392967, 1.9956741)
+
+[node name="geom_22" parent="WorldRoot/login" index="20" unique_id=689001106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 218.54945, 33.65616, 62.610382)
+
+[node name="geom_23" parent="WorldRoot/login" index="21" unique_id=539645274]
+transform = Transform3D(1, 0, 0, 0, 1.21052, 0, 0, 0, 1, -245.93509, 33.91726, -786.5391)
+
+[node name="geom_25" parent="WorldRoot/login" index="23" unique_id=1902276014]
+transform = Transform3D(0.80904007, 0, 0.5877535, 0, 1, 0, -0.5877535, 0, 0.80904007, 116.87439, 6.09523, -304.5441)
+
+[node name="geom_26" parent="WorldRoot/login" index="24" unique_id=2094738941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.773743, 13.880817, -533.72107)
+
+[node name="geom_27" parent="WorldRoot/login" index="25" unique_id=1983707634]
+transform = Transform3D(0.37819886, 0, 0.9257244, 0, 1, 0, -0.9257244, 0, 0.37819886, 242.48807, 32.99685, -44.35736)
+
+[node name="geom_28" parent="WorldRoot/login" index="26" unique_id=1198364594]
+transform = Transform3D(-0.6356385, 0, -0.77198684, 0, 1, 0, 0.77198684, 0, -0.6356385, 127.79942, 34.50032, 15.49234)
+
+[node name="geom_29" parent="WorldRoot/login" index="27" unique_id=908401226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -331.30734, 7.8660736, -322.63818)
+
+[node name="geom_31" parent="WorldRoot/login" index="29" unique_id=175948450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.529205, -8.620529, -13.664619)
+
+[node name="geom_32" parent="WorldRoot/login" index="30" unique_id=1123061157]
+transform = Transform3D(0.75384456, 0, 0.6570528, 0, 1, 0, -0.6570528, 0, 0.75384456, 117.391815, 129.62463, -54.05801)
+
+[node name="geom_33" parent="WorldRoot/login" index="31" unique_id=1280778811]
+transform = Transform3D(9.680364, 0, 5.419872, 0, 11.094344, 0, -5.419872, 0, 9.680364, 117.45147, 145.81033, -54.59775)
+
 [node name="Camera3D" type="Camera3D" parent="WorldRoot" unique_id=1560138563]
-transform = Transform3D(0.96394974, -0.060986686, 0.25900093, 0, 0.9733792, 0.2292006, -0.2660843, -0.22093786, 0.9382886, 288.7954, 160.21178, 175.37059)
+transform = Transform3D(0.7295613, -0.20228939, 0.65331405, 0, 0.9552557, 0.2957813, -0.6839154, -0.21579061, 0.6969176, 339.27097, 148.3283, 10.690372)
+fov = 70.0
+near = 1.0
+far = 2000.0
 
 [node name="Ui" type="CanvasLayer" parent="." unique_id=853828686]
 
@@ -128,3 +186,5 @@ grow_vertical = 2
 [node name="MessagePopup" parent="Ui/Root" unique_id=1713795409 instance=ExtResource("7_message_popup")]
 
 [node name="ExitPopup" parent="Ui/Root" unique_id=1239364852 instance=ExtResource("8_confirm_popup")]
+
+[editable path="WorldRoot/login"]
