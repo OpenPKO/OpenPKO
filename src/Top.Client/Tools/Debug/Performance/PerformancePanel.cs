@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Godot;
 
 namespace Top.Client.Tools.Debug.Performance;
@@ -12,6 +13,22 @@ public partial class PerformancePanel : DebugWindow
     private const double MillisecondsPerSecond = 1000.0;
 
     private const double BytesPerMebibyte = 1024 * 1024;
+
+    private const string MacOsName = "macOS";
+
+    private const string MetalDriverName = "metal";
+
+    private const string NotMeasuredText = "n/a";
+
+    private const string SystemLibrary = "libSystem.dylib";
+
+    private const int UsageInfoFlavor = 0;
+
+    private const int UsageInfoSize = 96;
+
+    private const int FootprintOffset = 72;
+
+    private static readonly bool IsMac = OS.GetName() == MacOsName;
 
     private readonly FrameTimeGraph _graph = new FrameTimeGraph();
 
@@ -60,7 +77,7 @@ public partial class PerformancePanel : DebugWindow
 
         AddValue(values, "FPS", _framesPerSecond);
         AddValue(values, "Frame time", _frameTime);
-        AddValue(values, "Process time", _processTime);
+        AddValue(values, "Longest process time (1 s)", _processTime);
         AddValue(values, "CPU render time", _cpuRenderTime);
         AddValue(values, "GPU render time", _gpuRenderTime);
         AddValue(values, "Draw calls", _drawCalls);
@@ -68,9 +85,9 @@ public partial class PerformancePanel : DebugWindow
         AddValue(values, "Primitives", _primitives);
         AddValue(values, "Texture memory", _textureMemory);
         AddValue(values, "Buffer memory", _bufferMemory);
-        AddValue(values, "Total video memory", _videoMemory);
+        AddValue(values, IsMac ? "GPU memory (shared with RAM)" : "Total video memory", _videoMemory);
         AddValue(values, "Heap RAM used", _managedRam);
-        AddValue(values, "Total RAM used", _ram);
+        AddValue(values, IsMac ? "Memory footprint" : "Total RAM used", _ram);
 
         _graph.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
@@ -122,6 +139,9 @@ public partial class PerformancePanel : DebugWindow
         values.AddChild(value);
     }
 
+    [DllImport(SystemLibrary, EntryPoint = "proc_pid_rusage")]
+    private static extern int ReadUsageInfo(int processId, int flavor, byte[] info);
+
     private static string FormatMilliseconds(double milliseconds)
     {
         return $"{milliseconds:0.00} ms";
@@ -142,6 +162,34 @@ public partial class PerformancePanel : DebugWindow
         return $"{bytes / BytesPerMebibyte:N0} MiB";
     }
 
+    private static bool CanMeasureGpuTime()
+    {
+        return RenderingServer.GetCurrentRenderingDriverName() != MetalDriverName;
+    }
+
+    private static string FormatTextureMemory()
+    {
+        var bytes = Godot.Performance.GetMonitor(Godot.Performance.Monitor.RenderTextureMemUsed);
+
+        return bytes > Godot.Performance.GetMonitor(Godot.Performance.Monitor.RenderVideoMemUsed)
+            ? NotMeasuredText
+            : FormatMebibytes(bytes);
+    }
+
+    private static string FormatProcessMemory()
+    {
+        if (!IsMac)
+        {
+            return FormatMebibytes(System.Environment.WorkingSet);
+        }
+
+        var info = new byte[UsageInfoSize];
+
+        return ReadUsageInfo(System.Environment.ProcessId, UsageInfoFlavor, info) == 0
+            ? FormatMebibytes(BitConverter.ToUInt64(info, FootprintOffset))
+            : NotMeasuredText;
+    }
+
     private void SetValues(double averageFrameMilliseconds)
     {
         var processSeconds = Godot.Performance.GetMonitor(Godot.Performance.Monitor.TimeProcess);
@@ -153,14 +201,14 @@ public partial class PerformancePanel : DebugWindow
         _frameTime.Text = FormatMilliseconds(averageFrameMilliseconds);
         _processTime.Text = FormatMilliseconds(processSeconds * MillisecondsPerSecond);
         _cpuRenderTime.Text = FormatMilliseconds(cpuRenderMilliseconds);
-        _gpuRenderTime.Text = FormatMilliseconds(gpuRenderMilliseconds);
+        _gpuRenderTime.Text = CanMeasureGpuTime() ? FormatMilliseconds(gpuRenderMilliseconds) : NotMeasuredText;
         _drawCalls.Text = FormatCount(Godot.Performance.Monitor.RenderTotalDrawCallsInFrame);
         _objects.Text = FormatCount(Godot.Performance.Monitor.RenderTotalObjectsInFrame);
         _primitives.Text = FormatCount(Godot.Performance.Monitor.RenderTotalPrimitivesInFrame);
-        _textureMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderTextureMemUsed);
+        _textureMemory.Text = FormatTextureMemory();
         _bufferMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderBufferMemUsed);
         _videoMemory.Text = FormatMebibytes(Godot.Performance.Monitor.RenderVideoMemUsed);
-        _ram.Text = FormatMebibytes(System.Environment.WorkingSet);
+        _ram.Text = FormatProcessMemory();
         _managedRam.Text = FormatMebibytes(GC.GetTotalMemory(false));
     }
 }
