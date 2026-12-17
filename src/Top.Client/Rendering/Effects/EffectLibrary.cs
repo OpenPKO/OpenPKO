@@ -86,9 +86,14 @@ public class EffectLibrary(IContentSource contentSource)
 
         try
         {
-            using var stream = new MemoryStream(await contentSource.Read(path));
+            var bytes = await contentSource.Read(path);
 
-            return read(stream);
+            return await Task.Run(() =>
+            {
+                using var stream = new MemoryStream(bytes);
+
+                return read(stream);
+            });
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {

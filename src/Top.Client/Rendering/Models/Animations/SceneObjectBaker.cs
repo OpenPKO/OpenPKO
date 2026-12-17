@@ -25,9 +25,10 @@ public static class SceneObjectBaker
 
     private const string DummyPattern = "dummy_*";
 
-    public static BakedLoop? Bake(Node3D root, string contentPath)
+    public static BakedLoop? Bake(Node3D root, string contentPath,
+        IReadOnlyDictionary<ArrayMesh, ImporterMesh> meshSources)
     {
-        if (BakeLoop(root, contentPath) is not { } loop)
+        if (BakeLoop(root, contentPath, meshSources) is not { } loop)
         {
             return null;
         }
@@ -43,7 +44,8 @@ public static class SceneObjectBaker
         return loop;
     }
 
-    public static BakedLoop? BakeLoop(Node3D root, string contentPath)
+    public static BakedLoop? BakeLoop(Node3D root, string contentPath,
+        IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources = null)
     {
         var started = Stopwatch.GetTimestamp();
         var players = FindPlayers(root, TopAnimationExtension.AnimationPlayerName);
@@ -58,7 +60,7 @@ public static class SceneObjectBaker
         var clips = animations.Select(animation => ReadClip(animation, root, tree)).ToList();
         var clipOf = AssignClips(tree.Joints, clips, contentPath);
         var meshes = new List<MeshInstance3D>();
-        var binds = FindBinds(root, tree, clipOf, meshes, contentPath);
+        var binds = FindBinds(root, tree, clipOf, meshes, contentPath, meshSources);
 
         if (binds.Count == 0)
         {
@@ -101,15 +103,15 @@ public static class SceneObjectBaker
             MemoryMarshal.AsBytes(texels.AsSpan()));
         var texture = ImageTexture.CreateFromImage(image);
         var materialTargets = ReadMaterialTargets(root);
-        var meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
+        var bakedSources = new Dictionary<ArrayMesh, ImporterMesh>();
 
         for (var index = 0; index < meshes.Count; index++)
         {
             var firstBind = binds.FindIndex(bind => bind.Mesh == index);
             var source = ShowBaked(root, meshes[index], firstBind, binds[firstBind].SkeletonJoint >= 0,
-                bounds[index] ?? meshes[index].Mesh.GetAabb());
+                bounds[index] ?? meshes[index].Mesh.GetAabb(), meshSources);
 
-            meshSources[source.GetMesh()] = source;
+            bakedSources[source.GetMesh()] = source;
         }
 
         foreach (var target in materialTargets)
@@ -138,7 +140,7 @@ public static class SceneObjectBaker
         Log.Info($"baked {clips.Count} clips of {contentPath} for {binds.Count} binds: {width}x{height} texels, " +
                  $"{texels.Length * sizeof(ushort)} bytes, {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0.0} ms");
 
-        return new BakedLoop(texture, image, frameCounts.Max() / AnimationRate.FramesPerSecond, meshes, meshSources);
+        return new BakedLoop(texture, image, frameCounts.Max() / AnimationRate.FramesPerSecond, meshes, bakedSources);
     }
 
     private static List<AnimationPlayer> FindPlayers(Node root, string namePrefix)
@@ -223,7 +225,7 @@ public static class SceneObjectBaker
     }
 
     private static List<Bind> FindBinds(Node root, JointTree tree, int[] clipOf, List<MeshInstance3D> meshes,
-        string contentPath)
+        string contentPath, IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources)
     {
         var binds = new List<Bind>();
 
@@ -238,7 +240,7 @@ public static class SceneObjectBaker
 
             if (mesh.Skin is { } skin && mesh.GetNodeOrNull<Skeleton3D>(mesh.Skeleton) is { } skeleton)
             {
-                var boxes = MeasureBindBoxes(arrays, skin.GetBindCount());
+                var boxes = MeasureBindBoxes(arrays, skin.GetBindCount(), meshSources);
 
                 for (var bind = 0; bind < skin.GetBindCount(); bind++)
                 {
@@ -274,13 +276,14 @@ public static class SceneObjectBaker
         return binds;
     }
 
-    private static Aabb?[] MeasureBindBoxes(ArrayMesh mesh, int bindCount)
+    private static Aabb?[] MeasureBindBoxes(ArrayMesh mesh, int bindCount,
+        IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources)
     {
         var boxes = new Aabb?[bindCount];
 
         for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
         {
-            var arrays = mesh.SurfaceGetArrays(surface);
+            var arrays = ReadSurfaceArrays(mesh, surface, meshSources);
             var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var bones = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
             var weights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
@@ -337,14 +340,14 @@ public static class SceneObjectBaker
     }
 
     private static ImporterMesh ShowBaked(Node3D root, MeshInstance3D mesh, int firstBind, bool isSkinned,
-        Aabb bounds)
+        Aabb bounds, IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources)
     {
         var source = (ArrayMesh)mesh.Mesh;
         var rebuilt = new ImporterMesh { ResourceName = source.ResourceName };
 
         for (var surface = 0; surface < source.GetSurfaceCount(); surface++)
         {
-            var arrays = source.SurfaceGetArrays(surface);
+            var arrays = ReadSurfaceArrays(source, surface, meshSources);
             var vertexCount = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
             var bones = isSkinned ? arrays[(int)Mesh.ArrayType.Bones].AsInt32Array() : new int[vertexCount * BonesPerVertex];
             var weights = isSkinned
@@ -379,6 +382,15 @@ public static class SceneObjectBaker
         mesh.CustomAabb = bounds;
 
         return rebuilt;
+    }
+
+    private static Godot.Collections.Array ReadSurfaceArrays(ArrayMesh mesh, int surface,
+        IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources)
+    {
+        return meshSources?.GetValueOrDefault(mesh) is { } source
+               && source.GetSurfaceCount() == mesh.GetSurfaceCount()
+            ? source.GetSurfaceArrays(surface).Duplicate()
+            : mesh.SurfaceGetArrays(surface);
     }
 
     private static void SetLoopedShader(Material? material, Texture2D frames, Node mesh, string contentPath)

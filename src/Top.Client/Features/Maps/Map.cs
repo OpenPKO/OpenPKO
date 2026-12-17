@@ -125,6 +125,15 @@ public partial class Map : Node3D
         FinishStage(mapEntry.Name);
     }
 
+    public async Task WaitForSceneObjects(Action<MapLoadStage> showStage, Action<double> showStageFraction,
+        CancellationToken cancellationToken)
+    {
+        await EnterStage(MapLoadStage.SceneObjects, Entry.Name, showStage, cancellationToken);
+        await WaitUntilPlaced(showStageFraction, cancellationToken);
+
+        FinishStage(Entry.Name);
+    }
+
     public void Clear()
     {
         _chunkStreamer?.UnloadAll();
@@ -238,6 +247,7 @@ public partial class Map : Node3D
 
         try
         {
+            await WaitUntilPlaced(null, cancellationToken);
             await Task.WhenAll(Grid.ModelIds.Select(id => sceneObjectFactory.WarmModelCache(id, cancellationToken))
                 .Concat(Grid.EffectIds.Select(id => _effectRenderer.WarmModelCache(id, cancellationToken))));
         }
@@ -248,6 +258,23 @@ public partial class Map : Node3D
         {
             Log.Warning($"the model preload of map {mapName} stopped: {exception.Message}");
         }
+    }
+
+    private async Task WaitUntilPlaced(Action<double>? showFraction, CancellationToken cancellationToken)
+    {
+        var mostUnplaced = 0;
+
+        while (SceneObjects.UnplacedCount > 0)
+        {
+            mostUnplaced = Math.Max(mostUnplaced, SceneObjects.UnplacedCount);
+            showFraction?.Invoke(1 - ((double)SceneObjects.UnplacedCount / mostUnplaced));
+
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        showFraction?.Invoke(1);
     }
 
     private void ApplySunlight(MapEntry mapEntry)

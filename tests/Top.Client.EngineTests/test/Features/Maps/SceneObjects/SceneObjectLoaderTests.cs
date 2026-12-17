@@ -86,6 +86,38 @@ public class SceneObjectLoaderTests
     }
 
     [TestCase]
+    public async Task A_placement_counts_as_unplaced_until_its_scene_object_shows()
+    {
+        var modelFactory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
+        var loader = await CreateLoader(WrittenMap.Read(CreateMap(CreateIcicleCastle())), modelFactory);
+
+        loader.Load(Vector2I.Zero);
+
+        AssertThat(loader.UnplacedCount).IsEqual(1);
+
+        await modelFactory.ImportSceneObject(IcicleCastleModel, ImportLevel.Needed);
+        await WaitFrames(3);
+
+        AssertThat(ListInstances(loader)).HasSize(1);
+        AssertThat(loader.UnplacedCount).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task A_chunk_that_unloads_before_its_model_is_ready_leaves_no_unplaced_placement()
+    {
+        var modelFactory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);
+        var loader = await CreateLoader(WrittenMap.Read(CreateMap(CreateIcicleCastle())), modelFactory);
+
+        loader.Load(Vector2I.Zero);
+        loader.Unload(Vector2I.Zero);
+
+        await modelFactory.ImportSceneObject(IcicleCastleModel, ImportLevel.Needed);
+        await WaitFrames(3);
+
+        AssertThat(loader.UnplacedCount).IsEqual(0);
+    }
+
+    [TestCase]
     public async Task A_fade_building_has_one_empty_box_node_under_each_primitive_after_import()
     {
         var modelFactory = new ModelFactory(TestContent.ServerContent.ContentRoot.Folder);

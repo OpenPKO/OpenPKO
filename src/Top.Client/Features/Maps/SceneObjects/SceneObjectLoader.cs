@@ -21,6 +21,8 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
     private MapGrid _mapGrid = null!;
     private SceneObjectFactory _sceneObjectFactory = null!;
 
+    public int UnplacedCount { get; private set; }
+
     public IEnumerable<PlacedPostureObject> PostureObjects =>
         _loadedChunks.Values.SelectMany(loaded => loaded.PostureObjects);
 
@@ -52,7 +54,10 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         foreach (var sameModel in placements.Where(placement => placement.Kind == PlacementKind.Model)
                      .GroupBy(placement => placement.Id))
         {
-            AddWhenImported(loaded, sameModel.Key, sameModel.ToList());
+            var sameModelPlacements = sameModel.ToList();
+
+            UnplacedCount += sameModelPlacements.Count;
+            AddWhenImported(loaded, sameModel.Key, sameModelPlacements);
         }
     }
 
@@ -73,6 +78,8 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         {
             var ready = _readyPlacements.Dequeue();
 
+            UnplacedCount--;
+
             if (!ready.Chunk.Cancellation.IsCancellationRequested)
             {
                 AddPlacement(ready.Chunk, ready.Placement);
@@ -88,17 +95,22 @@ public partial class SceneObjectLoader : Node3D, IChunkLoader
         }
         catch (OperationCanceledException)
         {
+            UnplacedCount -= placements.Count;
+
             return;
         }
         catch (Exception exception)
         {
             Log.Error($"the model of scene object {id} broke while loading", exception);
+            UnplacedCount -= placements.Count;
 
             return;
         }
 
         if (loaded.Cancellation.IsCancellationRequested)
         {
+            UnplacedCount -= placements.Count;
+
             return;
         }
 

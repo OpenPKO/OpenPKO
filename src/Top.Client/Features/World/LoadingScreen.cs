@@ -21,10 +21,11 @@ public partial class LoadingScreen : Panel
 
     private static readonly StageShare[] StageShares =
     [
-        new StageShare(MapLoadStage.Tables, "world.loading.tables", 10),
-        new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 20),
-        new StageShare(MapLoadStage.Materials, "world.loading.materials", 30),
-        new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 40)
+        new StageShare(MapLoadStage.Tables, "world.loading.tables", 10, IsMeasured: false),
+        new StageShare(MapLoadStage.MapFile, "world.loading.map-file", 15, IsMeasured: false),
+        new StageShare(MapLoadStage.Materials, "world.loading.materials", 20, IsMeasured: false),
+        new StageShare(MapLoadStage.TerrainAndWater, "world.loading.terrain", 25, IsMeasured: false),
+        new StageShare(MapLoadStage.SceneObjects, "world.loading.scene-objects", 30, IsMeasured: true)
     ];
 
     private Localizer _localizer = null!;
@@ -35,7 +36,11 @@ public partial class LoadingScreen : Panel
 
     private double _progress;
 
+    private double _stageStart;
+
     private double _stageEnd;
+
+    private double _target;
 
     private bool _isRunning;
 
@@ -76,7 +81,7 @@ public partial class LoadingScreen : Panel
             return;
         }
 
-        var eased = _progress + ((_stageEnd - _progress) * (1 - Math.Exp(-EaseRate * delta)));
+        var eased = _progress + ((_target - _progress) * (1 - Math.Exp(-EaseRate * delta)));
 
         SetProgress(Math.Max(_progress, Math.Min(eased, _stageEnd - StageEndGap)));
     }
@@ -102,22 +107,29 @@ public partial class LoadingScreen : Panel
 
     public void SetStage(MapLoadStage stage)
     {
-        var stageEnd = 0.0;
+        var stageStart = 0.0;
 
         foreach (var share in StageShares)
         {
-            stageEnd += share.Share;
-
             if (share.Stage == stage)
             {
                 _localizer.Bind(StageWord, Label.PropertyName.Text, share.Key);
-                _stageEnd = stageEnd;
+                _stageStart = stageStart;
+                _stageEnd = stageStart + share.Share;
+                _target = share.IsMeasured ? _stageStart : _stageEnd;
 
                 return;
             }
+
+            stageStart += share.Share;
         }
 
         throw new ArgumentOutOfRangeException(nameof(stage), stage, "The loading screen has no share for this stage.");
+    }
+
+    public void SetStageFraction(double fraction)
+    {
+        _target = _stageStart + ((_stageEnd - _stageStart) * Math.Clamp(fraction, 0, 1));
     }
 
     public void ShowDestination(Destination destination)
@@ -205,5 +217,5 @@ public partial class LoadingScreen : Panel
         Percent.Text = $"{Math.Floor(progress)}%";
     }
 
-    private record StageShare(MapLoadStage Stage, string Key, double Share);
+    private record StageShare(MapLoadStage Stage, string Key, double Share, bool IsMeasured);
 }

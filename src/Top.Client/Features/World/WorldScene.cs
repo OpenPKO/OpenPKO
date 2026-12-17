@@ -1161,8 +1161,12 @@ public partial class WorldScene : Node
             _settings.FilteredItemIds);
 
         var player = PlacePlayer(entered);
+        var sceneObjectWait = LoadingScreen.Visible
+            ? Map.WaitForSceneObjects(LoadingScreen.SetStage, LoadingScreen.SetStageFraction, cancellationToken)
+            : Task.CompletedTask;
 
         await WaitForBody(player, cancellationToken);
+        await sceneObjectWait;
         await shaderWarmUp;
 
         LoadingScreen.Finish();

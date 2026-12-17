@@ -6,4 +6,5 @@ public enum MapLoadStage
     MapFile,
     Materials,
     TerrainAndWater,
+    SceneObjects,
 }

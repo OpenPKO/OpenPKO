@@ -625,6 +625,8 @@ public class ModelFactory
 
         private bool _isSkipped;
 
+        private bool _isLooped;
+
         private Dictionary<ArrayMesh, ImporterMesh> _meshSources = new Dictionary<ArrayMesh, ImporterMesh>();
 
         private IReadOnlyDictionary<Texture2D, Image>? _images;
@@ -670,6 +672,7 @@ public class ModelFactory
             }
 
             var state = new GltfState();
+            BakedLoop? loop = null;
 
             TopAnimationExtension.SetAutoplay(state, key.Autoplay);
             TopMaterialExtension.SetBaked(state, key.BakedRigPath != null);
@@ -681,16 +684,24 @@ public class ModelFactory
                     return;
                 }
 
-                _root = root;
                 _skins = ReadSkins(state);
+
+                var meshSources = state.GetMeshes()
+                    .Select(mesh => mesh.Mesh)
+                    .Where(mesh => mesh != null && mesh.GetSurfaceCount() > 0)
+                    .ToDictionary(mesh => mesh.GetMesh());
 
                 if (_cachePath != null)
                 {
-                    _meshSources = state.GetMeshes()
-                        .Select(mesh => mesh.Mesh)
-                        .Where(mesh => mesh != null && mesh.GetSurfaceCount() > 0)
-                        .ToDictionary(mesh => mesh.GetMesh());
+                    _meshSources = meshSources;
                 }
+
+                if (key.IsSceneObject)
+                {
+                    loop = SceneObjectBaker.Bake(root, key.ContentPath, meshSources);
+                }
+
+                _root = root;
             }
             finally
             {
@@ -700,6 +711,12 @@ public class ModelFactory
 
                 _images = _cachePath != null ? images : null;
                 state.Dispose();
+            }
+
+            if (loop != null)
+            {
+                _isLooped = true;
+                AddLoopSources(loop);
             }
         }
 
@@ -734,10 +751,10 @@ public class ModelFactory
                 return;
             }
 
-            if (key.IsSceneObject && SceneObjectBaker.Bake(root, key.ContentPath) is { } loop)
+            if (_isLooped)
             {
+                _isLooped = false;
                 AnimationClock.Start();
-                AddLoopSources(loop);
             }
 
             if (key.IsSceneObject && TakeMaterialPlayers(root) is { Count: > 0 } materialPlayers

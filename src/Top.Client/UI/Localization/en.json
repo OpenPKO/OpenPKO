@@ -1030,6 +1030,7 @@
   "world.loading.map-file": "Reading map",
   "world.loading.materials": "Loading materials",
   "world.loading.returning": "Returning to character select",
+  "world.loading.scene-objects": "Placing scene objects",
   "world.loading.tables": "Reading tables",
   "world.loading.terrain": "Building world",
   "world.sea-region": "{map} Sea Region",
