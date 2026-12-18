@@ -16,7 +16,8 @@ There are three ways to play:
   the environment to test the game and to develop mods.
 - **Online.** Players join dedicated community servers.
 
-The game ships with the converted vanilla content. The client and the server are both open source.
+Whether the game ships with the converted vanilla content is an open question (pillar 6). The client and the server
+are both open source.
 
 Desktop platforms come first: Windows, Linux and macOS. Mobile and web are possible targets for later, but they are
 not goals.
@@ -33,7 +34,7 @@ not goals.
    transition.
 5. Singleplayer, multiplayer and online play use one content model. The load order is always on the computer that
    runs the server.
-6. The converted vanilla content ships with the game. A player never has to import content.
+6. Open question: does the converted vanilla content ship with the game? The project has not decided this pillar.
 7. The client and the server are open source. If the mod tiers cannot do something, a fork can do it.
 
 ## The components
@@ -391,8 +392,8 @@ Two kinds of release use the same repository:
   Their versions follow the format contract, not a client release. Thus the project can release a tool fix alone.
 
 The client reads the release feed. When a newer game-train version exists, the client shows an update notice and
-the changelog in the game. The project has no automatic updater. If the format range of a server is newer than the
-client, the join screen shows a link to the download page.
+the changelog in the game. Auto-update is planned. If the format range of a server is newer than the client, the join
+screen shows a link to the download page.
 
 The project does not host mods, and it has no mod discovery. A pack is a complete folder tree, and authors put it
 where they want. At first, the community finds mods through its own conventions. Players join servers by address.
@@ -416,3 +417,4 @@ These items are deferred. Each item shows its owner.
   process. The Godot .NET host makes the in-process option possible. Owner: architecture.
 - Solo balance for singleplayer. Owner: game design. This item is not scheduled.
 - The design and the sandbox technology of the client script tier. Owner: a separate future effort.
+- Whether the converted vanilla content ships with the game (pillar 6).
