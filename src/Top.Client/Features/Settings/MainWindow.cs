@@ -141,8 +141,6 @@ public partial class MainWindow : Node
             ApplyVsync();
         }
 
-        _isFocused = _window.HasFocus();
-
         ApplyFpsLimit();
     }
 
