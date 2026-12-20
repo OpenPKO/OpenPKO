@@ -600,7 +600,7 @@ namespace Top.Conversion.Pipeline.Maps
                     : Vector3.Lerp(AmbientHorizonColor, AmbientGroundColor, -normal.Y);
                 var facing = isFrontFacing ? normal : -normal;
 
-                light = ambient + (_sunColor * MathF.Max(Vector3.Dot(facing, _toSun), 0f));
+                light = Vector3.Min(ambient + (_sunColor * MathF.Max(Vector3.Dot(facing, _toSun), 0f)), Vector3.One);
             }
 
             if (blend.Mode == BlendMode.Add)

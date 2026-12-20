@@ -137,8 +137,12 @@ vec3 mix_ambient(vec3 normal) {
 	return ambient * ambient_tint;
 }
 
+vec3 sum_light(vec3 normal, vec3 sun) {
+	return min(mix_ambient(normal) + sun, vec3(1.0));
+}
+
 vec3 shade(vec3 normal, vec3 sun) {
-	return srgb_to_linear(mix_ambient(normal) + sun + highlight);
+	return srgb_to_linear(sum_light(normal, sun) + highlight);
 }
 #endif
 
@@ -178,7 +182,7 @@ void fragment() {
 #ifdef TOP_UNLIT
 	ALBEDO = add_in_srgb(SCREEN_UV, rgb * a);
 #else
-	vec3 ambient_step = add_in_srgb(SCREEN_UV, rgb * a * mix_ambient(normalize(world_normal)));
+	vec3 ambient_step = add_in_srgb(SCREEN_UV, rgb * a * sum_light(normalize(world_normal), vec3(0.0)));
 
 	add_source = rgb * a;
 	add_ambient = ambient_step;
@@ -201,7 +205,7 @@ void light() {
 		vec3 sun = linear_to_srgb(LIGHT_COLOR / PI) * (max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION);
 
 #ifdef TOP_SRGB_ADD
-		DIFFUSE_LIGHT += add_in_srgb(SCREEN_UV, add_source * (mix_ambient(normal) + sun)) - add_ambient;
+		DIFFUSE_LIGHT += add_in_srgb(SCREEN_UV, add_source * sum_light(normal, sun)) - add_ambient;
 #else
 		DIFFUSE_LIGHT += shade(normal, sun) - shade(normal, vec3(0.0));
 #endif
