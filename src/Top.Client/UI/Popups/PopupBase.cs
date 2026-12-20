@@ -24,6 +24,8 @@ public partial class PopupBase : PopupPanel
         {
             Frame.TitleBarDragged += MoveWindow;
         }
+
+        GetParent().GetViewport().SizeChanged += QueueClampIntoParentArea;
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -116,6 +118,19 @@ public partial class PopupBase : PopupPanel
         IsClosing = true;
 
         Fade(0f).Chain().TweenCallback(Callable.From(FinishClose));
+    }
+
+    private void QueueClampIntoParentArea()
+    {
+        Callable.From(ClampIntoParentArea).CallDeferred();
+    }
+
+    private void ClampIntoParentArea()
+    {
+        if (Visible && !_isFullScreen && !IsClosing)
+        {
+            MoveWindow(Vector2.Zero);
+        }
     }
 
     private void MoveWindow(Vector2 relative)

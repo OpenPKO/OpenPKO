@@ -389,7 +389,7 @@ public partial class ChatPanel : Control
             FocusMode = FocusModeEnum.None,
             Picture = emoticon.Picture,
             CustomMinimumSize = EmoticonCellSize,
-            TextureFilter = TextureFilterEnum.Nearest
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps
         };
     }
 

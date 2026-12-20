@@ -55,7 +55,7 @@ public partial class CharacterCreationScene : Node
 
     private const float ModelMargin = 1.15f;
 
-    private static readonly Vector2 LookFocus = new(480f / 1920f, 600f / 1080f);
+    private static readonly Vector2 LookFocus = new(480f, 60f);
 
     private readonly CancellationTokenSource _cancellationTokenSource = new();
 
@@ -690,8 +690,10 @@ public partial class CharacterCreationScene : Node
         var toTarget = _restCamera.Basis.Inverse() * (target - _restCamera.Origin);
         var targetYaw = Mathf.Atan2(toTarget.X, -toTarget.Z);
         var targetPitch = Mathf.Atan2(toTarget.Y, new Vector2(toTarget.X, toTarget.Z).Length());
-        var focusYaw = Mathf.Atan(((2f * LookFocus.X) - 1f) * Mathf.Tan(zoomedHalf.X));
-        var focusPitch = Mathf.Atan((1f - (2f * LookFocus.Y)) * Mathf.Tan(zoomedHalf.Y));
+        var focusOnScreen = new Vector2(LookFocus.X / Mathf.Max(size.X, 1f),
+            0.5f + (LookFocus.Y / Mathf.Max(size.Y, 1f)));
+        var focusYaw = Mathf.Atan(((2f * focusOnScreen.X) - 1f) * Mathf.Tan(zoomedHalf.X));
+        var focusPitch = Mathf.Atan((1f - (2f * focusOnScreen.Y)) * Mathf.Tan(zoomedHalf.Y));
         var yawRoom = Mathf.Max(0f, restHalf.X - zoomedHalf.X);
         var pitchRoom = Mathf.Max(0f, restHalf.Y - zoomedHalf.Y);
         var yaw = Mathf.Clamp(targetYaw - focusYaw, -yawRoom, yawRoom);

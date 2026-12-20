@@ -15,19 +15,25 @@ public class MainWindowTests
 
     private Vector2I _rootSize;
 
+    private float _rootScaleFactor;
+
     private string _settingsPath = null!;
 
     private ClientSettings _settings = null!;
 
     private MainWindow _mainWindow = null!;
 
+    private FakeScreenScaleSource _screenScaleSource = null!;
+
     [BeforeTest]
     public void CreateSettings()
     {
         _tree = (SceneTree)Engine.GetMainLoop();
         _rootSize = _tree.Root.Size;
+        _rootScaleFactor = _tree.Root.ContentScaleFactor;
         _settingsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         _settings = new ClientSettings(_settingsPath);
+        _screenScaleSource = new FakeScreenScaleSource();
     }
 
     [AfterTest]
@@ -35,6 +41,7 @@ public class MainWindowTests
     {
         Engine.MaxFps = 0;
         _tree.Root.Size = _rootSize;
+        _tree.Root.ContentScaleFactor = _rootScaleFactor;
 
         if (File.Exists(_settingsPath))
         {
@@ -157,12 +164,119 @@ public class MainWindowTests
         AssertThat(_mainWindow.IsTryingWindowMode).IsFalse();
     }
 
+    [TestCase]
+    public void At_start_the_saved_ui_scale_applies_as_the_largest_step_that_leaves_800_by_600_of_ui_space()
+    {
+        _settings.ChangeUiScale(UiScale.Percent300);
+        _tree.Root.ContentScaleFactor = 1f;
+
+        AddMainWindow();
+
+        var uiSpace = _tree.Root.GetVisibleRect().Size;
+        AssertThat(_tree.Root.ContentScaleMode).IsEqual(Window.ContentScaleModeEnum.Disabled);
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(_mainWindow.UiScale.ToFactor(), 0.001f);
+        AssertThat(_mainWindow.UiScale).IsNotEqual(UiScale.Percent300);
+        AssertThat(uiSpace.X >= 799.5f && uiSpace.Y >= 599.5f).IsTrue();
+    }
+
+    [TestCase]
+    public void A_saved_ui_scale_that_fits_applies_exactly()
+    {
+        _settings.ChangeUiScale(UiScale.Percent150);
+        AddMainWindow();
+
+        _tree.Root.Size = new Vector2I(3840, 2160);
+
+        AssertThat(_tree.Root.ContentScaleMode).IsEqual(Window.ContentScaleModeEnum.Disabled);
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.5f, 0.001f);
+    }
+
+    [TestCase]
+    public void A_ui_scale_that_does_not_fit_applies_the_largest_step_that_fits_and_comes_back_when_the_window_grows()
+    {
+        _settings.ChangeUiScale(UiScale.Percent300);
+        AddMainWindow();
+
+        _tree.Root.Size = new Vector2I(1366, 768);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.25f, 0.001f);
+
+        _tree.Root.Size = new Vector2I(5120, 2880);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(3f, 0.001f);
+        AssertThat(new ClientSettings(_settingsPath).UiScale).IsEqual(UiScale.Percent300);
+    }
+
+    [TestCase]
+    public void A_window_narrower_than_the_hud_keeps_100_percent()
+    {
+        AddMainWindow();
+
+        _tree.Root.Size = new Vector2I(1366, 768);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1f, 0.001f);
+    }
+
+    [TestCase]
+    public void A_changed_ui_scale_applies_at_once()
+    {
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(1920, 1080);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1f, 0.001f);
+
+        _settings.ChangeUiScale(UiScale.Percent75);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(0.75f, 0.001f);
+    }
+
+    [TestCase(1.5f, 1.5f)]
+    [TestCase(1.3f, 1.25f)]
+    [TestCase(1f, 1f)]
+    [TestCase(0.5f, 0.75f)]
+    public void Auto_applies_the_screen_scale_rounded_down_to_a_step_and_at_least_75_percent(float screenScale,
+        float appliedScale)
+    {
+        _screenScaleSource.Scale = screenScale;
+        AddMainWindow();
+
+        _tree.Root.Size = new Vector2I(3840, 2160);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(appliedScale, 0.001f);
+    }
+
+    [TestCase]
+    public void Auto_above_the_largest_step_that_fits_applies_the_largest_step_that_fits()
+    {
+        _screenScaleSource.Scale = 3f;
+        AddMainWindow();
+
+        _tree.Root.Size = new Vector2I(1366, 768);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.25f, 0.001f);
+    }
+
+    [TestCase]
+    public void A_change_of_the_screen_scale_changes_the_applied_auto_scale()
+    {
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(3840, 2160);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1f, 0.001f);
+
+        _screenScaleSource.Scale = 1.5f;
+        _tree.Root.PropagateNotification((int)Node.NotificationWMPositionChanged);
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.5f, 0.001f);
+        AssertThat(new ClientSettings(_settingsPath).UiScale).IsEqual(UiScale.Auto);
+    }
+
     private void AddMainWindow(bool areFpsLimitsIgnored = false)
     {
         _mainWindow = new MainWindow();
 
         _mainWindow.Setup(_settings, _tree.Root, isVsyncDisabledForRun: false,
-            areFpsLimitsIgnored: areFpsLimitsIgnored);
+            areFpsLimitsIgnored: areFpsLimitsIgnored, screenScaleSource: _screenScaleSource);
         _tree.Root.AddChild(_mainWindow);
         AutoFree(_mainWindow);
     }

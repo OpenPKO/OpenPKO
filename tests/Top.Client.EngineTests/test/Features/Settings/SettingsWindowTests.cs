@@ -35,11 +35,15 @@ public class SettingsWindowTests
 
     private Vector2I _rootSize;
 
+    private float _rootScaleFactor;
+
     private string _settingsPath = null!;
 
     private ClientSettings _settings = null!;
 
     private MainWindow _mainWindow = null!;
+
+    private FakeScreenScaleSource _screenScaleSource = null!;
 
     private ActiveTheme _activeTheme = null!;
 
@@ -52,7 +56,9 @@ public class SettingsWindowTests
     {
         _tree = (SceneTree)Engine.GetMainLoop();
         _rootSize = _tree.Root.Size;
+        _rootScaleFactor = _tree.Root.ContentScaleFactor;
         _settingsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        _screenScaleSource = new FakeScreenScaleSource();
         ReadSettings();
         _activeTheme = new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders);
         _activeTheme.Start(ThemeLibrary.NavyId);
@@ -66,6 +72,7 @@ public class SettingsWindowTests
         new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders).Start(ThemeLibrary.NavyId);
         Engine.MaxFps = 0;
         _tree.Root.Size = _rootSize;
+        _tree.Root.ContentScaleFactor = _rootScaleFactor;
     }
 
     [AfterTest]
@@ -221,6 +228,7 @@ public class SettingsWindowTests
 
         window.GameTab.MountsCheckBox.ButtonPressed = false;
         window.InterfaceTab.ThemeDropdown.Choose("Porcelain");
+        window.InterfaceTab.UiScaleDropdown.Choose("75%");
         await WaitUntil(() => _settings.ThemeId == PorcelainId);
 
         PressTab(window, "Interface");
@@ -231,8 +239,90 @@ public class SettingsWindowTests
         AssertThat(window.InterfaceTab.ThemeDropdown.Text).IsEqual("Navy");
         AssertThat(new ClientSettings(_settingsPath).ThemeId).IsEqual(ThemeLibrary.NavyId);
         AssertThat(new ClientSettings(_settingsPath).LanguageId).IsEqual(OS.GetLocaleLanguage());
+        AssertThat(window.InterfaceTab.UiScaleDropdown.Text).IsEqual("Auto (100%)");
+        AssertThat(new ClientSettings(_settingsPath).UiScale).IsEqual(UiScale.Auto);
         AssertThat(window.GameTab.MountsCheckBox.ButtonPressed).IsFalse();
         AssertThat(new ClientSettings(_settingsPath).AreMountsShown).IsFalse();
+    }
+
+    [TestCase]
+    public void A_ui_scale_choice_applies_the_scale_to_the_window_and_saves_it()
+    {
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(3840, 2160);
+        var window = AddWindow();
+        var dropdown = window.InterfaceTab.UiScaleDropdown;
+
+        AssertThat(dropdown.ItemTexts()).ContainsExactly("Auto (100%)", "75%", "90%", "100%", "110%", "125%",
+            "150%", "175%", "200%", "250%", "300%");
+        AssertThat(dropdown.Text).IsEqual("Auto (100%)");
+
+        dropdown.Choose("150%");
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.5f, 0.001f);
+        AssertThat(dropdown.Text).IsEqual("150%");
+        AssertThat(new ClientSettings(_settingsPath).UiScale).IsEqual(UiScale.Percent150);
+    }
+
+    [TestCase]
+    public void An_auto_choice_applies_the_screen_scale_to_the_window_and_saves_auto()
+    {
+        _settings.ChangeUiScale(UiScale.Percent300);
+        _screenScaleSource.Scale = 1.25f;
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(3840, 2160);
+        var window = AddWindow();
+        var dropdown = window.InterfaceTab.UiScaleDropdown;
+
+        dropdown.Choose("Auto (125%)");
+
+        AssertThat(_tree.Root.ContentScaleFactor).IsEqualApprox(1.25f, 0.001f);
+        AssertThat(dropdown.Text).IsEqual("Auto (125%)");
+        AssertThat(new ClientSettings(_settingsPath).UiScale).IsEqual(UiScale.Auto);
+    }
+
+    [TestCase]
+    public void The_ui_scale_steps_that_leave_less_than_800_by_600_of_ui_space_are_greyed_out()
+    {
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(1920, 1080);
+        var window = AddWindow();
+        var dropdown = window.InterfaceTab.UiScaleDropdown;
+
+        AssertThat(dropdown.EnabledItemTexts()).ContainsExactly("Auto (100%)", "75%", "90%", "100%", "110%",
+            "125%", "150%", "175%");
+
+        _tree.Root.Size = new Vector2I(2560, 1440);
+
+        AssertThat(dropdown.EnabledItemTexts()).ContainsExactly("Auto (100%)", "75%", "90%", "100%", "110%",
+            "125%", "150%", "175%", "200%");
+    }
+
+    [TestCase]
+    public void The_ui_scale_dropdown_shows_the_applied_step_when_the_saved_step_does_not_fit()
+    {
+        _settings.ChangeUiScale(UiScale.Percent300);
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(1366, 768);
+
+        var window = AddWindow();
+
+        AssertThat(window.InterfaceTab.UiScaleDropdown.Text).IsEqual("125%");
+    }
+
+    [TestCase]
+    public async Task An_open_window_that_a_ui_scale_change_pushes_past_the_edge_moves_back_on_screen()
+    {
+        AddMainWindow();
+        _tree.Root.Size = new Vector2I(1920, 1080);
+        var window = AddWindow();
+        window.PlaceAt(new Vector2(1900, 1000) - window.Size);
+
+        _settings.ChangeUiScale(UiScale.Percent150);
+        await _tree.ToSignal(_tree, SceneTree.SignalName.ProcessFrame);
+
+        var area = _tree.Root.GetVisibleRect();
+        AssertThat(area.Encloses(window.GetGlobalRect())).IsTrue();
     }
 
     [TestCase("Off", AntiAliasing.Off, Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Disabled, false)]
@@ -855,7 +945,8 @@ public class SettingsWindowTests
     {
         _settings = new ClientSettings(_settingsPath);
         _mainWindow = AutoFree(new MainWindow())!;
-        _mainWindow.Setup(_settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false);
+        _mainWindow.Setup(_settings, _tree.Root, isVsyncDisabledForRun: false, areFpsLimitsIgnored: false,
+            screenScaleSource: _screenScaleSource);
     }
 
     private static void PressTab(SettingsWindow window, string text)

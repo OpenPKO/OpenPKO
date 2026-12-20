@@ -97,6 +97,11 @@ public partial class Dropdown : Button
         Select(Selected);
     }
 
+    public void SetItemDisabled(int index, bool isDisabled)
+    {
+        _items[index].Disabled = isDisabled;
+    }
+
     public void Select(int index)
     {
         Selected = index >= 0 && index < _items.Count ? index : -1;

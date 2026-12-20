@@ -60,6 +60,8 @@ public class ClientSettings
 
     private readonly Setting<ShadowQuality?> _shadowQuality;
 
+    private readonly Setting<UiScale> _uiScale;
+
     public ClientSettings(string path)
     {
         var file = new SettingsFile(path);
@@ -83,6 +85,7 @@ public class ClientSettings
         _antiAliasing = file.Read("AntiAliasing", () => (AntiAliasing?)null);
         _renderScale = file.Read("RenderScale", () => (int?)null);
         _shadowQuality = file.Read("ShadowQuality", () => (ShadowQuality?)null);
+        _uiScale = file.Read("UiScale", () => UiScale.Auto);
     }
 
     public event Action? MountsShownChanged
@@ -133,6 +136,12 @@ public class ClientSettings
     {
         add => _shadowQuality.Changed += value;
         remove => _shadowQuality.Changed -= value;
+    }
+
+    public event Action? UiScaleChanged
+    {
+        add => _uiScale.Changed += value;
+        remove => _uiScale.Changed -= value;
     }
 
     public event Action? VsyncChanged
@@ -188,6 +197,8 @@ public class ClientSettings
         : DefaultGraphics.RenderScale;
 
     public ShadowQuality ShadowQuality => _shadowQuality.Value ?? DefaultGraphics.ShadowQuality;
+
+    public UiScale UiScale => _uiScale.Value;
 
     private static GraphicsSettings DefaultGraphics =>
         GraphicsSettings.GetDefault(RenderingServer.GetVideoAdapterType());
@@ -342,6 +353,16 @@ public class ClientSettings
     public void ResetRenderScale()
     {
         _renderScale.Reset();
+    }
+
+    public void ChangeUiScale(UiScale scale)
+    {
+        _uiScale.Change(scale);
+    }
+
+    public void ResetUiScale()
+    {
+        _uiScale.Reset();
     }
 
     public void ChangeVsync(bool isOn)

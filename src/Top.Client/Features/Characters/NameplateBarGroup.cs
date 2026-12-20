@@ -61,6 +61,8 @@ public partial class NameplateBarGroup : Control
 
     private NameplateAtlasTexture? _atlas;
 
+    private float _arrangedDigitScale;
+
     private NameplateDrawing? _background;
 
     private NameplateDrawing? _foreground;
@@ -70,6 +72,16 @@ public partial class NameplateBarGroup : Control
     [Export] public NameplateLevelCell LevelCell { get; set; } = null!;
 
     private bool HasLevelCell => _relation is not (NameplateRelation.Monster or NameplateRelation.Resource);
+
+    public override void _EnterTree()
+    {
+        GetViewport().SizeChanged += BakeAtlasDigits;
+    }
+
+    public override void _ExitTree()
+    {
+        GetViewport().SizeChanged -= BakeAtlasDigits;
+    }
 
     public override void _Ready()
     {
@@ -92,6 +104,12 @@ public partial class NameplateBarGroup : Control
         }
 
         _atlas = (NameplateAtlasTexture)GetThemeIcon(NameplateStyle.AtlasName);
+
+        if (IsInsideTree())
+        {
+            _atlas.BakeDigits(GetWindow().ContentScaleFactor);
+        }
+
         _colors = new BarColors(
             GetThemeColor(NameplateStyle.TrackName),
             GetThemeColor(NameplateStyle.EdgeName),
@@ -229,8 +247,28 @@ public partial class NameplateBarGroup : Control
         return new Layout(box, NameplateAtlas.Box, hp, sp);
     }
 
+    private void BakeAtlasDigits()
+    {
+        if (_atlas == null)
+        {
+            return;
+        }
+
+        _atlas.BakeDigits(GetWindow().ContentScaleFactor);
+
+        if (_atlas.DigitScale == _arrangedDigitScale)
+        {
+            return;
+        }
+
+        Arrange();
+        LevelCell.QueueDrawingRedraw();
+    }
+
     private void Arrange()
     {
+        _arrangedDigitScale = _atlas?.DigitScale ?? 0f;
+
         if (_relation == null)
         {
             return;

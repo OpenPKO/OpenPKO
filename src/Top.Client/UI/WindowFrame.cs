@@ -46,6 +46,7 @@ public partial class WindowFrame : PanelContainer
         Footer.Visible = FooterActions.GetChildCount() > 0;
 
         TitleBar.GuiInput += DragByTitleBar;
+        GetViewport().SizeChanged += QueueClampIntoParentArea;
     }
 
     public virtual void Toggle()
@@ -56,6 +57,19 @@ public partial class WindowFrame : PanelContainer
     public void PlaceAt(Vector2 position)
     {
         Position = position.Clamp(Vector2.Zero, GetParentAreaSize() - Size);
+    }
+
+    private void QueueClampIntoParentArea()
+    {
+        Callable.From(ClampIntoParentArea).CallDeferred();
+    }
+
+    private void ClampIntoParentArea()
+    {
+        if (IsInsideTree() && GetParent() is not Container)
+        {
+            PlaceAt(Position);
+        }
     }
 
     private void DragByTitleBar(InputEvent received)

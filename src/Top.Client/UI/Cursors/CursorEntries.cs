@@ -7,9 +7,6 @@ namespace Top.Client.UI.Cursors;
 
 public class CursorEntries
 {
-    // TODO: Read the base height from the project setting display/window/size/viewport_height.
-    private const int BaseWindowHeight = 1080;
-
     private readonly IReadOnlyDictionary<string, CursorEntry> _entries;
 
     private CursorEntries(IReadOnlyDictionary<string, CursorEntry> entries, int scaleFactor)
@@ -20,9 +17,9 @@ public class CursorEntries
 
     public int ScaleFactor { get; }
 
-    public static int ScaleFactorFor(int windowHeight)
+    public static int ScaleFactorFor(float uiScale)
     {
-        return Math.Max(1, windowHeight / BaseWindowHeight);
+        return Math.Max(1, (int)uiScale);
     }
 
     public static CursorEntries Create(IReadOnlyDictionary<string, ThemeCursor> cursors, int scaleFactor = 1)

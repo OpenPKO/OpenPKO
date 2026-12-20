@@ -13,6 +13,12 @@ public static class DropdownExtensions
             .EmitSignal(BaseButton.SignalName.Pressed);
     }
 
+    public static string[] EnabledItemTexts(this Dropdown dropdown)
+    {
+        return dropdown.MenuItems.GetChildren().OfType<Button>().Where(item => !item.Disabled)
+            .Select(item => item.Text).ToArray();
+    }
+
     public static string[] ItemTexts(this Dropdown dropdown)
     {
         return dropdown.MenuItems.GetChildren().OfType<Button>().Select(item => item.Text).ToArray();

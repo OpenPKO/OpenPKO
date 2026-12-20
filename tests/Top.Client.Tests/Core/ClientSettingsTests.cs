@@ -53,7 +53,9 @@ namespace Top.Client.Tests.Core
                 settings => settings.BackgroundFpsLimit == BackgroundFpsLimit.Fps10),
             new SettingChange("Display", settings => settings.ChangeDisplay(0), settings => settings.DisplayIndex == 0),
             new SettingChange("Window mode", settings => settings.ChangeWindowMode(WindowMode.Borderless),
-                settings => settings.WindowMode == WindowMode.Borderless)
+                settings => settings.WindowMode == WindowMode.Borderless),
+            new SettingChange("UI scale", settings => settings.ChangeUiScale(UiScale.Percent150),
+                settings => settings.UiScale == UiScale.Percent150)
         ];
 
         private static readonly SettingReset[] EveryResetSetting =
@@ -80,7 +82,9 @@ namespace Top.Client.Tests.Core
                 settings => settings.ResetWindowSize(), settings => settings.WindowSize == null),
             new SettingReset("Window mode", settings => settings.ChangeWindowMode(WindowMode.Fullscreen),
                 settings => settings.ChangeWindowMode(ClientSettings.DefaultWindowMode),
-                settings => settings.WindowMode == WindowMode.Windowed)
+                settings => settings.WindowMode == WindowMode.Windowed),
+            new SettingReset("UI scale", settings => settings.ChangeUiScale(UiScale.Percent200),
+                settings => settings.ResetUiScale(), settings => settings.UiScale == UiScale.Auto)
         ];
 
         private string _path;
@@ -239,6 +243,45 @@ namespace Top.Client.Tests.Core
             File.WriteAllText(_path, OldSettingsJson);
 
             Assert.That(new ClientSettings(_path).WindowMode, Is.EqualTo(WindowMode.Windowed));
+        }
+
+        [Test]
+        public void With_no_saved_settings_and_with_an_old_file_the_ui_scale_is_auto()
+        {
+            Assert.That(new ClientSettings(_path).UiScale, Is.EqualTo(UiScale.Auto));
+
+            File.WriteAllText(_path, OldSettingsJson);
+
+            Assert.That(new ClientSettings(_path).UiScale, Is.EqualTo(UiScale.Auto));
+        }
+
+        [Test]
+        public void A_chosen_ui_scale_is_saved_by_name_and_read_again_after_a_restart_and_tells_once()
+        {
+            var settings = new ClientSettings(_path);
+            var changes = 0;
+            settings.UiScaleChanged += () => changes++;
+
+            settings.ChangeUiScale(UiScale.Percent125);
+            settings.ChangeUiScale(UiScale.Percent125);
+
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(File.ReadAllText(_path), Does.Contain("\"Percent125\""));
+            Assert.That(new ClientSettings(_path).UiScale, Is.EqualTo(UiScale.Percent125));
+        }
+
+        [TestCase("\"Percent42\"")]
+        [TestCase("42")]
+        public void A_ui_scale_that_is_not_defined_reads_as_auto_and_the_other_settings_keep_their_values(
+            string savedScale)
+        {
+            File.WriteAllText(_path, $$"""{ "UiScale": {{savedScale}}, "AreMountsShown": false }""");
+
+            using var log = new CaptureLog();
+            var settings = new ClientSettings(_path);
+
+            Assert.That(settings.UiScale, Is.EqualTo(UiScale.Auto));
+            Assert.That(settings.AreMountsShown, Is.False);
         }
 
         [Test]

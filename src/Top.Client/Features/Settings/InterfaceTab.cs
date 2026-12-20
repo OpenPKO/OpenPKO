@@ -13,11 +13,21 @@ namespace Top.Client.Features.Settings;
 
 public partial class InterfaceTab : SettingsTab
 {
+    private const string UiScalePercentKey = "settings.ui-scale.percent";
+
+    private const string UiScaleAutoKey = "settings.ui-scale.auto";
+
+    private static readonly UiScale[] UiScales = Enum.GetValues<UiScale>();
+
     private readonly List<string> _themeIds = [];
 
     private List<string> _languageIds = [];
 
     private ClientSettings _settings = null!;
+
+    private MainWindow _mainWindow = null!;
+
+    private Window _window = null!;
 
     private ActiveTheme _activeTheme = null!;
 
@@ -27,9 +37,12 @@ public partial class InterfaceTab : SettingsTab
 
     [Export] public Dropdown LanguageDropdown { get; set; } = null!;
 
-    public void Setup(ClientSettings settings, ActiveTheme activeTheme, Localizer localizer)
+    [Export] public Dropdown UiScaleDropdown { get; set; } = null!;
+
+    public void Setup(ClientSettings settings, MainWindow mainWindow, ActiveTheme activeTheme, Localizer localizer)
     {
         _settings = settings;
+        _mainWindow = mainWindow;
         _activeTheme = activeTheme;
         _localizer = localizer;
     }
@@ -38,10 +51,19 @@ public partial class InterfaceTab : SettingsTab
     {
         _activeTheme.Changed += SelectActiveTheme;
         _localizer.LanguageChanged += SelectCurrentLanguage;
+        _window = GetWindow();
+        _window.SizeChanged += UpdateUiScaleDropdown;
+        _settings.UiScaleChanged += UpdateUiScaleDropdown;
+        _mainWindow.UiScaleChanged += UpdateUiScaleDropdown;
+        _localizer.LanguageChanged += UpdateUiScaleDropdown;
     }
 
     public override void _ExitTree()
     {
+        _window.SizeChanged -= UpdateUiScaleDropdown;
+        _settings.UiScaleChanged -= UpdateUiScaleDropdown;
+        _mainWindow.UiScaleChanged -= UpdateUiScaleDropdown;
+        _localizer.LanguageChanged -= UpdateUiScaleDropdown;
         _activeTheme.Changed -= SelectActiveTheme;
         _localizer.LanguageChanged -= SelectCurrentLanguage;
     }
@@ -50,10 +72,12 @@ public partial class InterfaceTab : SettingsTab
     {
         ThemeDropdown.ItemSelected += index => _ = ChangeTheme(_themeIds[index]);
         LanguageDropdown.ItemSelected += index => ChangeLanguage(_languageIds[index]);
+        UiScaleDropdown.ItemSelected += index => _settings.ChangeUiScale(UiScales[index]);
 
         _languageIds = _localizer.ListLanguages().ToList();
         LanguageDropdown.SetItems(_languageIds.Select(GetLanguageName).ToList());
         SelectCurrentLanguage();
+        UpdateUiScaleDropdown();
 
         var themes = await _activeTheme.ListSelectable();
 
@@ -71,6 +95,7 @@ public partial class InterfaceTab : SettingsTab
     {
         _settings.ResetTheme();
         _settings.ResetLanguage();
+        _settings.ResetUiScale();
 
         _ = ApplyTheme(_settings.ThemeId);
         ApplyLanguage(_settings.LanguageId);
@@ -111,6 +136,27 @@ public partial class InterfaceTab : SettingsTab
         _localizer.Select(id);
 
         SelectCurrentLanguage();
+    }
+
+    private void UpdateUiScaleDropdown()
+    {
+        UiScaleDropdown.SetItems([.. UiScales.Select(GetUiScaleText)]);
+
+        for (var index = 0; index < UiScales.Length; index++)
+        {
+            UiScaleDropdown.SetItemDisabled(index, !_mainWindow.FitsWindow(UiScales[index]));
+        }
+
+        UiScaleDropdown.Select(Array.IndexOf(UiScales,
+            _settings.UiScale == UiScale.Auto ? UiScale.Auto : _mainWindow.UiScale));
+    }
+
+    private string GetUiScaleText(UiScale scale)
+    {
+        var percent = scale == UiScale.Auto ? _mainWindow.AutoUiScale.ToPercent() : scale.ToPercent();
+
+        return _localizer.Text(scale == UiScale.Auto ? UiScaleAutoKey : UiScalePercentKey,
+            new Dictionary<string, object> { ["percent"] = percent });
     }
 
     private void SelectActiveTheme()

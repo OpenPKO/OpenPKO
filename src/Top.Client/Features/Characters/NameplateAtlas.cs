@@ -1,13 +1,10 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 
 namespace Top.Client.Features.Characters;
 
 public static class NameplateAtlas
 {
-    public const int DigitScale = 2;
-
     public static readonly AtlasBox Box = AtlasBox.Rounded(0, 4, true, true);
 
     public static readonly AtlasBox SmallBox = AtlasBox.Rounded(Box, 2, true, true);
@@ -22,13 +19,11 @@ public static class NameplateAtlas
 
     public static readonly AtlasBox CellBox = AtlasBox.Rounded(SmallInside, 3, true, true);
 
-    private const string LevelDigits = "0123456789";
-
     private const int BoxScale = 2;
 
     private const int Padding = 1;
 
-    private const int Gap = 1;
+    public const int Gap = 1;
 
     private const int Samples = 4;
 
@@ -36,88 +31,26 @@ public static class NameplateAtlas
 
     public static NameplateAtlasTexture Create(Font levelFont, int levelFontSize)
     {
-        var fontSize = levelFontSize * DigitScale;
-        var glyphs = ShapeDigits(levelFont, fontSize);
-        var digitStart = (int)CellBox.PaddedRegion.End.X + Gap;
-        var width = digitStart;
-        var height = (int)Box.PaddedRegion.End.Y;
+        var atlas = new NameplateAtlasTexture { LevelFont = levelFont, LevelFontSize = levelFontSize };
 
-        foreach (var glyph in glyphs)
-        {
-            width += Gap + (int)glyph.Source.Size.X;
-            height = Math.Max(height, (int)glyph.Source.Size.Y);
-        }
+        atlas.BakeDigits(1f);
 
-        var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
+        return atlas;
+    }
+
+    public static int DigitStart => (int)CellBox.PaddedRegion.End.X + Gap;
+
+    public static Image PaintBoxes(Vector2I digitArea)
+    {
+        var image = Image.CreateEmpty(DigitStart + digitArea.X, Math.Max((int)Box.PaddedRegion.End.Y, digitArea.Y),
+            false, Image.Format.Rgba8);
 
         foreach (var box in Boxes)
         {
             PaintBox(image, box);
         }
 
-        var texture = new NameplateAtlasTexture
-        {
-            Digits = CopyDigits(image, glyphs, digitStart),
-            Ascent = levelFont.GetAscent(fontSize),
-            Descent = levelFont.GetDescent(fontSize)
-        };
-
-        texture.SetImage(image);
-
-        return texture;
-    }
-
-    private static List<DigitGlyph> ShapeDigits(Font font, int fontSize)
-    {
-        var textServer = TextServerManager.GetPrimaryInterface();
-        var line = new TextLine();
-        var glyphs = new List<DigitGlyph>(LevelDigits.Length);
-
-        line.AddString(LevelDigits, font, fontSize);
-
-        foreach (var shaped in textServer.ShapedTextGetGlyphs(line.GetRid()))
-        {
-            var fontRid = shaped["font_rid"].AsRid();
-            var index = shaped["index"].AsInt64();
-            var size = new Vector2I(shaped["font_size"].AsInt32(), 0);
-
-            textServer.FontRenderGlyph(fontRid, size, index);
-
-            var page = textServer.FontGetTextureImage(fontRid, size,
-                (int)textServer.FontGetGlyphTextureIdx(fontRid, size, index));
-
-            glyphs.Add(new DigitGlyph(page, textServer.FontGetGlyphUVRect(fontRid, size, index),
-                textServer.FontGetGlyphOffset(fontRid, size, index), shaped["advance"].AsSingle()));
-        }
-
-        return glyphs;
-    }
-
-    private static NameplateAtlasTexture.LevelDigit[] CopyDigits(Image image, List<DigitGlyph> glyphs, int x)
-    {
-        var digits = new NameplateAtlasTexture.LevelDigit[glyphs.Count];
-
-        for (var digit = 0; digit < glyphs.Count; digit++)
-        {
-            var glyph = glyphs[digit];
-            var source = glyph.Source;
-
-            for (var y = 0; y < (int)source.Size.Y; y++)
-            {
-                for (var column = 0; column < (int)source.Size.X; column++)
-                {
-                    var alpha = glyph.Page.GetPixel((int)source.Position.X + column, (int)source.Position.Y + y).A;
-
-                    image.SetPixel(x + column, y, new Color(1f, 1f, 1f, alpha));
-                }
-            }
-
-            digits[digit] = new NameplateAtlasTexture.LevelDigit(new Rect2(x, 0f, source.Size), glyph.Offset,
-                glyph.Advance);
-            x += (int)source.Size.X + Gap;
-        }
-
-        return digits;
+        return image;
     }
 
     private static void PaintBox(Image image, AtlasBox box)
@@ -162,8 +95,6 @@ public static class NameplateAtlas
 
         return cornerX <= 0f || cornerY <= 0f || (cornerX * cornerX) + (cornerY * cornerY) <= radius * radius;
     }
-
-    private record DigitGlyph(Image Page, Rect2 Source, Vector2 Offset, float Advance);
 
     public record AtlasBox(Rect2 Region, int Radius, bool IsTopRounded, bool IsBottomRounded)
     {

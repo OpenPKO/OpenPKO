@@ -164,18 +164,18 @@ namespace Top.Client.Tests.UI.Cursors
             Assert.That(entries.PoseAt(CursorKey.Attack, 1, 0), Is.Null);
         }
 
-        [TestCase(0, 1)]
-        [TestCase(600, 1)]
-        [TestCase(1079, 1)]
-        [TestCase(1080, 1)]
-        [TestCase(1440, 1)]
-        [TestCase(2159, 1)]
-        [TestCase(2160, 2)]
-        [TestCase(3240, 3)]
-        public void The_scale_factor_is_the_whole_number_of_1080_pixels_in_the_window_height(int windowHeight,
+        [TestCase(0.75f, 1)]
+        [TestCase(0.9f, 1)]
+        [TestCase(1f, 1)]
+        [TestCase(1.5f, 1)]
+        [TestCase(1.75f, 1)]
+        [TestCase(2f, 2)]
+        [TestCase(2.5f, 2)]
+        [TestCase(3f, 3)]
+        public void The_scale_factor_is_the_whole_number_part_of_the_ui_scale_and_at_least_one(float uiScale,
             int expectedFactor)
         {
-            Assert.That(CursorEntries.ScaleFactorFor(windowHeight), Is.EqualTo(expectedFactor));
+            Assert.That(CursorEntries.ScaleFactorFor(uiScale), Is.EqualTo(expectedFactor));
         }
 
         [Test]

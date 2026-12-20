@@ -35,7 +35,7 @@ public class CursorSkin
         _entries = null;
         _frames.Clear();
         _animationStartMilliseconds = Time.GetTicksMsec();
-        _scaleFactor = CursorEntries.ScaleFactorFor(GetWindowHeight());
+        _scaleFactor = CursorEntries.ScaleFactorFor(GetUiScale());
 
         ClearShownShapes();
         WatchTree();
@@ -67,12 +67,11 @@ public class CursorSkin
         ShowCurrentShape();
     }
 
-    // TODO: On a HiDPI screen (macOS Retina, screen scale 2) the window height is in pixels, so a fullscreen window
-    // doubles the cursor, and the OS doubles the cursor image again: the cursor shows 4 times its size. Size the
-    // cursor from the UI scale setting of #468, or from the window height in points.
-    private static int GetWindowHeight()
+    // TODO: On a HiDPI screen (macOS Retina, screen scale 2) Auto applies a UI scale of 200%, which doubles the
+    // cursor, and the OS doubles the cursor image again: the cursor shows 4 times its size.
+    private static float GetUiScale()
     {
-        return Engine.GetMainLoop() is SceneTree tree ? tree.Root.Size.Y : 0;
+        return Engine.GetMainLoop() is SceneTree tree ? tree.Root.ContentScaleFactor : 1f;
     }
 
     private Image[]? FramesFor(CursorKey key)
@@ -137,7 +136,7 @@ public class CursorSkin
 
     private void ReloadWhenScaleChanges()
     {
-        if (CursorEntries.ScaleFactorFor(GetWindowHeight()) != _scaleFactor)
+        if (CursorEntries.ScaleFactorFor(GetUiScale()) != _scaleFactor)
         {
             Reload(_context);
         }

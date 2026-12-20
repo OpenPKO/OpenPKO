@@ -7,8 +7,6 @@ public partial class NameplateLevelCell : Control
 {
     public const float Height = 17f;
 
-    private const float AtlasToScreen = 1f / NameplateAtlas.DigitScale;
-
     private const float MinimumWidth = 20f;
 
     private const float TextPadding = 3f;
@@ -48,6 +46,12 @@ public partial class NameplateLevelCell : Control
         return Mathf.Max(MinimumWidth, Mathf.Ceil(MeasureTextWidth(atlas)) + (2f * TextPadding));
     }
 
+    public void QueueDrawingRedraw()
+    {
+        _drawing ??= new NameplateDrawing(this, 0, DrawCell);
+        _drawing.QueueRedraw();
+    }
+
     public override void _Notification(int what)
     {
         if (what == NotificationThemeChanged)
@@ -60,31 +64,26 @@ public partial class NameplateLevelCell : Control
         }
     }
 
-    private void QueueDrawingRedraw()
-    {
-        _drawing ??= new NameplateDrawing(this, 0, DrawCell);
-        _drawing.QueueRedraw();
-    }
-
     private void DrawCell(Rid item)
     {
         var atlas = (NameplateAtlasTexture)GetThemeIcon(NameplateStyle.AtlasName);
 
         NameplateAtlas.CellBox.Draw(item, atlas.GetRid(), _area, GetThemeColor(NameplateStyle.BackgroundName));
 
+        var atlasToScreen = 1f / atlas.DigitScale;
         var centre = _area.GetCenter();
         var color = GetThemeColor(NameplateStyle.LevelName);
         var pen = new Vector2(Mathf.Round(centre.X - (MeasureTextWidth(atlas) / 2f)),
-            centre.Y + ((atlas.Ascent - atlas.Descent) * AtlasToScreen / 2f));
+            centre.Y + ((atlas.Ascent - atlas.Descent) * atlasToScreen / 2f));
 
         foreach (var digit in _levelText)
         {
             var glyph = atlas.Digits[digit - '0'];
 
             RenderingServer.CanvasItemAddTextureRectRegion(item,
-                new Rect2(pen + (glyph.Offset * AtlasToScreen), glyph.Region.Size * AtlasToScreen), atlas.GetRid(),
+                new Rect2(pen + (glyph.Offset * atlasToScreen), glyph.Region.Size * atlasToScreen), atlas.GetRid(),
                 glyph.Region, color);
-            pen.X += glyph.Advance * AtlasToScreen;
+            pen.X += glyph.Advance * atlasToScreen;
         }
     }
 
@@ -97,6 +96,6 @@ public partial class NameplateLevelCell : Control
             width += atlas.Digits[digit - '0'].Advance;
         }
 
-        return width * AtlasToScreen;
+        return width / atlas.DigitScale;
     }
 }

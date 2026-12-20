@@ -12,6 +12,11 @@ public partial class MainWindow : Node
 
     private static readonly Vector2I MinimumWindowSize = new Vector2I(800, 600);
 
+    private static readonly Vector2 MinimumUiSpace = new Vector2(800, 600);
+
+    private static readonly UiScale[] UiScaleSteps =
+        [.. Enum.GetValues<UiScale>().Where(scale => scale != UiScale.Auto)];
+
     private static readonly IReadOnlyList<Vector2I> AllWindowSizes =
     [
         new Vector2I(800, 600), new Vector2I(1024, 768), new Vector2I(1280, 720), new Vector2I(1280, 800),
@@ -26,6 +31,8 @@ public partial class MainWindow : Node
 
     private Window _window = null!;
 
+    private IScreenScaleSource _screenScaleSource = null!;
+
     private WindowMode? _triedWindowMode;
 
     private bool _isVsyncDisabledForRun;
@@ -35,6 +42,8 @@ public partial class MainWindow : Node
     private bool _isFocused = true;
 
     public event Action? WindowModeChanged;
+
+    public event Action? UiScaleChanged;
 
     public WindowMode WindowMode => ReplaceUnavailable(_triedWindowMode ?? _settings.WindowMode);
 
@@ -110,16 +119,32 @@ public partial class MainWindow : Node
 
     private int TitleBarHeight => Mathf.Max(0, _window.GetSizeWithDecorations().Y - _window.Size.Y);
 
-    public void Setup(ClientSettings settings, Window window, bool isVsyncDisabledForRun, bool areFpsLimitsIgnored)
+    private UiScale ChosenUiScale => _settings.UiScale == UiScale.Auto ? ScreenUiScale : _settings.UiScale;
+
+    private UiScale ScreenUiScale
+    {
+        get
+        {
+            var screenPercent = Mathf.RoundToInt(_screenScaleSource.GetScale(_window.CurrentScreen) * 100);
+
+            return UiScaleSteps.LastOrDefault(scale => scale.ToPercent() <= screenPercent, UiScaleSteps[0]);
+        }
+    }
+
+    public void Setup(ClientSettings settings, Window window, bool isVsyncDisabledForRun, bool areFpsLimitsIgnored,
+        IScreenScaleSource? screenScaleSource = null)
     {
         _settings = settings;
         _window = window;
+        _screenScaleSource = screenScaleSource ?? new DisplayServerScreenScaleSource();
         _isVsyncDisabledForRun = isVsyncDisabledForRun;
         _areFpsLimitsIgnored = areFpsLimitsIgnored;
     }
 
     public override void _EnterTree()
     {
+        _settings.UiScaleChanged += ApplyUiScale;
+        _window.SizeChanged += ApplyUiScale;
         _settings.VsyncChanged += ApplyVsync;
         _settings.FpsLimitChanged += ApplyFpsLimit;
         _settings.BackgroundFpsLimitChanged += ApplyFpsLimit;
@@ -142,10 +167,13 @@ public partial class MainWindow : Node
         }
 
         ApplyFpsLimit();
+        ApplyUiScale();
     }
 
     public override void _ExitTree()
     {
+        _settings.UiScaleChanged -= ApplyUiScale;
+        _window.SizeChanged -= ApplyUiScale;
         _settings.VsyncChanged -= ApplyVsync;
         _settings.FpsLimitChanged -= ApplyFpsLimit;
         _settings.BackgroundFpsLimitChanged -= ApplyFpsLimit;
@@ -159,6 +187,14 @@ public partial class MainWindow : Node
         if (what == NotificationWMPositionChanged)
         {
             SaveCurrentDisplay();
+            ApplyUiScale();
+
+            return;
+        }
+
+        if (what == NotificationWMDpiChange)
+        {
+            ApplyUiScale();
 
             return;
         }
@@ -169,6 +205,22 @@ public partial class MainWindow : Node
 
             ApplyFpsLimit();
         }
+    }
+
+    public UiScale UiScale => FindLargestFittingStep(ChosenUiScale);
+
+    public UiScale AutoUiScale => FindLargestFittingStep(ScreenUiScale);
+
+    public bool FitsWindow(UiScale scale)
+    {
+        if (scale == UiScale.Auto)
+        {
+            return true;
+        }
+
+        var uiSpace = (Vector2)_window.Size / scale.ToFactor();
+
+        return uiSpace.X >= MinimumUiSpace.X && uiSpace.Y >= MinimumUiSpace.Y;
     }
 
     public void TryWindowMode(WindowMode mode)
@@ -332,6 +384,34 @@ public partial class MainWindow : Node
         var titleBar = new Vector2I(0, TitleBarHeight);
 
         _window.Position = usableRect.Position + (usableRect.Size - _window.Size - titleBar) / 2 + titleBar;
+    }
+
+    private UiScale FindLargestFittingStep(UiScale chosen)
+    {
+        return UiScaleSteps.LastOrDefault(scale => scale <= chosen && FitsWindow(scale), UiScaleSteps[0]);
+    }
+
+    private void ApplyUiScale()
+    {
+        if (_window.Size.X <= 0 || _window.Size.Y <= 0)
+        {
+            return;
+        }
+
+        if (_window.ContentScaleMode != Window.ContentScaleModeEnum.Disabled)
+        {
+            _window.ContentScaleMode = Window.ContentScaleModeEnum.Disabled;
+        }
+
+        var factor = UiScale.ToFactor();
+
+        if (Mathf.IsEqualApprox(_window.ContentScaleFactor, factor))
+        {
+            return;
+        }
+
+        _window.ContentScaleFactor = factor;
+        UiScaleChanged?.Invoke();
     }
 
     private void ApplyVsync()

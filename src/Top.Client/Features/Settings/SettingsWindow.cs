@@ -33,7 +33,7 @@ public partial class SettingsWindow : WindowFrame
         Localizer localizer)
     {
         GameTab.Setup(settings);
-        InterfaceTab.Setup(settings, activeTheme, localizer);
+        InterfaceTab.Setup(settings, mainWindow, activeTheme, localizer);
         DisplayTab.Setup(settings, mainWindow, localizer);
         GraphicsTab.Setup(settings, localizer);
         AudioTab.Setup(settings);
