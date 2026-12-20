@@ -74,7 +74,7 @@ public class ParticleSystemPlayback
 
     public ParticleSystemPlayback(ParticleSystemDefinition system, bool loops, Vector3 emitterPosition,
         IRandomSource random, Func<DrawKey, EffectBatch> findBatch, List<HitEffectEvent> hits,
-        List<EffectDecal> decals, float longestPlayTime)
+        List<EffectDecal> decals, float longestPlayTime, float? yaw)
     {
         _system = system;
         _loops = loops;
@@ -94,6 +94,14 @@ public class ParticleSystemPlayback
 
         _stopsEmitting = spawnsWithoutPlayTime || system.StopBehavior == StopBehavior.StopEmitting;
         _keys = system.OverLife.ToArray();
+
+        if (yaw is { } turned && system.ModelEffect != null)
+        {
+            for (var i = 0; i < _keys.Length; i++)
+            {
+                _keys[i] = _keys[i] with { Angle = _keys[i].Angle with { Y = turned } };
+            }
+        }
         _particles = new Particle[system.ParticleCount];
         Array.Fill(_particles, new Particle { Size = 1, Color = Colors.White });
         _pathEnds = new float[Math.Max(system.PathPoints.Count - 1, 0)];

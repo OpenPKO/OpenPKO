@@ -117,7 +117,8 @@ public class ModelEffectPlayback : EffectPlayback
                 var basis = !keepsBasis ? Basis.Identity
                     : isBillboard && isBoundToBones ? ScaleOf(emitter.Basis) * local
                     : emitter.Basis * local;
-                var transform = new Transform3D(basis, emitter * position);
+                var transform = new Transform3D(basis,
+                    isBillboard && isBoundToBones ? emitter.Origin : emitter * position);
                 var color = sample.Color;
 
                 if (alphas[j] < 1)

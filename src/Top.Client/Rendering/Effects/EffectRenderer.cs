@@ -119,14 +119,14 @@ public partial class EffectRenderer : Node3D
         return _shaderWarmUp.WaitAsync(cancellationToken);
     }
 
-    public async Task<int?> Start(int effectId, Transform3D emitter, bool? loops = null)
+    public async Task<int?> Start(int effectId, Transform3D emitter, bool? loops = null, float? yaw = null)
     {
         if (await FindEntry(effectId) is not { } entry || await ReadEffect(entry) is not { } effect)
         {
             return null;
         }
 
-        var id = Manager.Start(effect, emitter, loops ?? entry.Loops);
+        var id = Manager.Start(effect, emitter, loops ?? entry.Loops, yaw);
 
         StartLight(id, entry.LightId);
 

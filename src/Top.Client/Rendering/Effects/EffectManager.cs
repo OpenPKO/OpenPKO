@@ -96,9 +96,10 @@ public class EffectManager : IDisposable
         return Add(new ModelEffectPlayback(effect, loops, 1, _findBatch), emitter);
     }
 
-    public int Start(ParticleEffectDefinition effect, Transform3D emitter, bool loops)
+    public int Start(ParticleEffectDefinition effect, Transform3D emitter, bool loops, float? yaw = null)
     {
-        return Add(new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch), emitter);
+        return Add(new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch, yaw: yaw),
+            emitter);
     }
 
     public int Start(ParticleEffectDefinition effect, IFollowedObject followed, FollowMode follow, uint dummyId,

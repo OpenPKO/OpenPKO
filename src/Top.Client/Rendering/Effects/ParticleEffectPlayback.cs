@@ -16,13 +16,13 @@ public class ParticleEffectPlayback : EffectPlayback
 
     public ParticleEffectPlayback(ParticleEffectDefinition effect, bool loops, Vector3 emitterPosition,
         IRandomSource random, Func<DrawKey, EffectBatch> findBatch, Vector3? scale = null, float? alpha = null,
-        bool stripsLoop = false)
+        bool stripsLoop = false, float? yaw = null)
     {
         var longestPlayTime = effect.Systems.Select(system => system.PlayTime).DefaultIfEmpty().Max();
 
         _systems = effect.Systems
             .Select(system => new ParticleSystemPlayback(system, loops, emitterPosition, random, findBatch, _hits,
-                _decals, longestPlayTime)
+                _decals, longestPlayTime, yaw)
             {
                 Scale = scale ?? Vector3.One,
                 Alpha = alpha,

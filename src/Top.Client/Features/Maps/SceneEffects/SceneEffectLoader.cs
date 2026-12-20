@@ -40,9 +40,9 @@ public class SceneEffectLoader(MapGrid mapGrid, EffectRenderer effectRenderer) :
     private async void Start(Vector2I chunk, List<int> started, MapPlacement placement)
     {
         var position = MapSpace.ToWorld(placement.X, placement.Y, mapGrid.MeasurePlacementHeight(placement));
-        var emitter = new Transform3D(new Basis(Vector3.Up, MapSpace.ToWorldYaw(placement.Yaw)), position);
+        var emitter = new Transform3D(Basis.Identity, position);
 
-        if (await effectRenderer.Start(placement.Id, emitter) is not { } id)
+        if (await effectRenderer.Start(placement.Id, emitter, yaw: -Mathf.DegToRad(placement.Yaw)) is not { } id)
         {
             return;
         }

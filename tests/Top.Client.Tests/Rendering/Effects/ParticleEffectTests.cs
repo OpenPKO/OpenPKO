@@ -442,6 +442,18 @@ public class ParticleEffectTests
     }
 
     [Test]
+    public void A_billboard_part_of_a_model_effect_bound_to_a_dummy_stands_at_the_particle_not_at_its_key_position()
+    {
+        Start(Single(new ModelEffectDefinition([
+            new SubEffectDefinition([Plane],
+                [new SubEffectKey(1, Vector3.One, Vector3.Zero, new Vector3(0.5f, 1.5f, 0), Colors.White)])
+        ])) with { BindsToDummy = true }, new Vector3(10, 0, 0));
+        _manager.Step(0.1f);
+
+        AssertNear(Positions(Plane).Single(), new Vector3(10, 0, 0));
+    }
+
+    [Test]
     public void A_system_ends_with_its_model_effect_when_the_effect_does_not_loop()
     {
         Start(Single(ModelEffect(Vector3.Zero, time: 0.5f)));

@@ -469,6 +469,45 @@ public class EffectManagerTests
     }
 
     [Test]
+    public void A_yaw_replaces_the_turn_about_y_of_each_key_of_a_model_particle()
+    {
+        var particles = new ParticleEffectDefinition([
+            new ParticleSystemDefinition(Effect(Track(Key(10))), billboard: false,
+                [new ParticleKey(1, Colors.White, new Vector3(0.5f, 1.2f, 0))])
+            {
+                SpawnKind = SpawnKind.Single,
+                OriginKind = OriginKind.BoxCenter,
+                MotionKind = MotionKind.None,
+                Life = 10,
+            }
+        ]);
+
+        _manager.Start(particles, Transform3D.Identity, loops: true, yaw: -2);
+        _manager.Step(0.1f);
+
+        AssertNear(TransformAt(OnlyBatch(), 0).Basis, Basis.FromEuler(new Vector3(0.5f, -2, 0), EulerOrder.Zxy));
+    }
+
+    [Test]
+    public void A_yaw_leaves_the_keys_of_a_mesh_particle()
+    {
+        var particles = new ParticleEffectDefinition([
+            new ParticleSystemDefinition(Plane, [new ParticleKey(1, Colors.White, new Vector3(0.5f, 1.2f, 0))])
+            {
+                SpawnKind = SpawnKind.Single,
+                OriginKind = OriginKind.BoxCenter,
+                MotionKind = MotionKind.None,
+                Life = 10,
+            }
+        ]);
+
+        _manager.Start(particles, Transform3D.Identity, loops: true, yaw: -2);
+        _manager.Step(0.1f);
+
+        AssertNear(TransformAt(OnlyBatch(), 0).Basis, Basis.FromEuler(new Vector3(0.5f, 1.2f, 0), EulerOrder.Zxy));
+    }
+
+    [Test]
     public void A_stopped_effect_draws_no_more()
     {
         var id = _manager.Start(Effect(Track(Key(1))), Transform3D.Identity, loops: true);
