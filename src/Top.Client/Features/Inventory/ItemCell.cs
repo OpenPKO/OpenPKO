@@ -165,12 +165,24 @@ public partial class ItemCell : Panel
 
         var lineLength = (Size.X + Size.Y) / Mathf.Sqrt2;
         var start = Size / 2f - OverlayLineAcross * (lineLength / 2f);
+        var along = OverlayLineAlong * lineLength;
+        var halfWidth = OverlayLineAcross * (width / 2f);
+        Vector2[] cellShape = [Vector2.Zero, new Vector2(Size.X, 0f), Size, new Vector2(0f, Size.Y)];
 
         for (var offset = width / 2f; offset < lineLength; offset += period)
         {
             var centre = start + OverlayLineAcross * offset;
 
-            DrawLine(centre - OverlayLineAlong * lineLength, centre + OverlayLineAlong * lineLength, color, width, true);
+            Vector2[] line =
+            [
+                centre - along - halfWidth, centre + along - halfWidth,
+                centre + along + halfWidth, centre - along + halfWidth
+            ];
+
+            foreach (var shape in Geometry2D.IntersectPolygons(line, cellShape))
+            {
+                DrawColoredPolygon(shape, color);
+            }
         }
     }
 
