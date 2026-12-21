@@ -34,6 +34,8 @@ public class ModelFactory
 
     private const int DefaultCacheLoadRequests = 2;
 
+    private static readonly object GltfImportLock = new object();
+
     private static GltfDocumentExtension[]? _extensions;
 
     private readonly string _contentFolder;
@@ -583,24 +585,28 @@ public class ModelFactory
     private Node3D? GenerateScene(string contentPath, GltfState state)
     {
         var path = ResolveContentFile(contentPath);
-        var document = new GltfDocument();
-        var error = document.AppendFromFile(path, state, NamedSkinBindsFlag);
 
-        if (error != Error.Ok)
+        lock (GltfImportLock)
         {
-            Log.Error($"{path} did not parse: {error}");
+            var document = new GltfDocument();
+            var error = document.AppendFromFile(path, state, NamedSkinBindsFlag);
 
-            return null;
+            if (error != Error.Ok)
+            {
+                Log.Error($"{path} did not parse: {error}");
+
+                return null;
+            }
+
+            if (document.GenerateScene(state, removeImmutableTracks: false) is not Node3D root)
+            {
+                Log.Error($"{path} did not instantiate");
+
+                return null;
+            }
+
+            return root;
         }
-
-        if (document.GenerateScene(state, removeImmutableTracks: false) is not Node3D root)
-        {
-            Log.Error($"{path} did not instantiate");
-
-            return null;
-        }
-
-        return root;
     }
 
     private record SkinPair(Skin Part, Skin Rig);

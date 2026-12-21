@@ -205,7 +205,7 @@ public class ClientSettings
 
     public bool IsQuestAutoPinOn(string serverAddress)
     {
-        return _questAutoPinServers.Value.Contains(serverAddress);
+        return !_questAutoPinServers.Value.Contains(serverAddress);
     }
 
     public IReadOnlyList<int> FindPinnedQuestIds(string serverAddress, string characterName)
@@ -218,11 +218,11 @@ public class ClientSettings
     {
         if (isOn)
         {
-            _questAutoPinServers.Change(servers => servers.Add(serverAddress));
+            _questAutoPinServers.Change(servers => servers.Remove(serverAddress));
         }
         else
         {
-            _questAutoPinServers.Change(servers => servers.Remove(serverAddress));
+            _questAutoPinServers.Change(servers => servers.Add(serverAddress));
         }
     }
 

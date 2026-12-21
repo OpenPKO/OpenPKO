@@ -31,8 +31,8 @@ namespace Top.Client.Tests.Core
                 settings => !settings.MapLayers.Contains(MapLayer.FarNpcs)),
             new SettingChange("Filtered items", settings => settings.AddFilteredItem(1001),
                 settings => settings.FilteredItemIds.Contains(1001)),
-            new SettingChange("Quest auto-pin servers", settings => settings.ChangeQuestAutoPin(FirstServer, true),
-                settings => settings.IsQuestAutoPinOn(FirstServer)),
+            new SettingChange("Quest auto-pin servers", settings => settings.ChangeQuestAutoPin(FirstServer, false),
+                settings => !settings.IsQuestAutoPinOn(FirstServer)),
             new SettingChange("Pinned quests", settings => settings.ChangePinnedQuestIds(FirstServer, "Hero", [726]),
                 settings => settings.FindPinnedQuestIds(FirstServer, "Hero").SequenceEqual([726])),
             new SettingChange("Chat panel size", settings => settings.ChangeChatPanelSize(new Godot.Vector2I(420, 260)),
@@ -355,18 +355,18 @@ namespace Top.Client.Tests.Core
         }
 
         [Test]
-        public void Quest_auto_pin_is_off_by_default_and_is_read_again_for_its_server_only()
+        public void Quest_auto_pin_is_on_by_default_and_is_read_again_for_its_server_only()
         {
-            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.False);
-
-            new ClientSettings(_path).ChangeQuestAutoPin(FirstServer, true);
-
             Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.True);
-            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(SecondServer), Is.False);
 
             new ClientSettings(_path).ChangeQuestAutoPin(FirstServer, false);
 
             Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.False);
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(SecondServer), Is.True);
+
+            new ClientSettings(_path).ChangeQuestAutoPin(FirstServer, true);
+
+            Assert.That(new ClientSettings(_path).IsQuestAutoPinOn(FirstServer), Is.True);
         }
 
         [Test]

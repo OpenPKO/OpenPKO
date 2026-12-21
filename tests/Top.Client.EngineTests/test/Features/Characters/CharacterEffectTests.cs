@@ -473,6 +473,40 @@ public class CharacterEffectTests
     }
 
     [TestCase]
+    public async Task A_ground_cast_with_no_target_plays_its_cast_effect_and_its_ground_effect_at_the_ground_point()
+    {
+        var registry = await CreateRegistry();
+        var caster = registry.Add(CreateState(CharacterLifeState.Idle, WeirdMonsterTypeId, worldId: 3), CreatePlayerState());
+        var skill = new SkillEntry
+        {
+            Id = 1,
+            Cast = new SkillCast
+            {
+                ActionIds = [StoppedSwingAction],
+                Effects = [new CastEffect { At = CastEvent.Hit, EffectId = ArrowHitEffectId }],
+            },
+            Impact = new SkillImpact { Trigger = HitTrigger.Hit, GroundEffectId = ArrowHitEffectId },
+        };
+
+        await WaitFor(() => caster.IsBodyShown);
+
+        var groundPoint = _mapGrid.GroundPointAt(MovedPosition);
+        var casterPoint = _mapGrid.GroundPointAt(caster.Motion.MapPosition);
+
+        _renderer.Manager.Stop(caster);
+        caster.Attack.Start(skill, target: null, attackPoint: MovedPosition);
+        caster.Attack.ChangeFight(1, null);
+        await WaitForFrames(2);
+        caster.EmitSignal(Character.SignalName.AnimationEvent, StoppedSwingAction, RigAnimationEvent.Begin);
+        caster.Attack.End();
+
+        await WaitFor(() => IsDrawnAt(groundPoint) && IsDrawnAt(casterPoint));
+
+        AssertThat(IsDrawnAt(groundPoint)).OverrideFailureMessage($"no ground effect draws at {groundPoint}").IsTrue();
+        AssertThat(IsDrawnAt(casterPoint)).OverrideFailureMessage($"no cast effect draws at {casterPoint}").IsTrue();
+    }
+
+    [TestCase]
     public async Task A_hit_plays_its_ground_effect_at_the_attack_point_and_not_at_the_target()
     {
         var registry = await CreateRegistry();
@@ -519,6 +553,11 @@ public class CharacterEffectTests
             .Where(mesh => mesh.Visible && mesh.Mesh?.GetSurfaceCount() > 0)
             .Select(mesh => mesh.GetSurfaceOverrideMaterial(0) as ShaderMaterial)
             .FirstOrDefault(material => material != null);
+    }
+
+    private bool IsDrawnAt(Vector3 position)
+    {
+        return _renderer.Manager.Batches.Any(batch => batch.Count > 0 && batch.Bounds.Grow(Tolerance).HasPoint(position));
     }
 
     private bool IsDrawn(IReadOnlySet<DrawKey> keys)

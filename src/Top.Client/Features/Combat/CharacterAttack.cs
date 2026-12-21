@@ -339,14 +339,16 @@ public partial class CharacterAttack : Node
 
     private void PlayMoment(SkillEntry skill, PoseMoment moment, Character? target)
     {
-        if (_hitQueue.ReleaseAtMoment(_character.State.WorldId, moment.Trigger) && target != null)
+        var attackPoint = target != null ? FindAttackPoint(target) : _attackPoint;
+
+        if (_hitQueue.ReleaseAtMoment(_character.State.WorldId, moment.Trigger) && attackPoint is { } point)
         {
-            _character.PlayImpact(skill.Impact, target, FindAttackPoint(target));
+            _character.PlayImpact(skill.Impact, target, point);
         }
 
         _character.PlaySkillSounds(skill, moment.CastEvent);
 
-        if (target != null)
+        if (attackPoint != null)
         {
             PlayCast(skill, moment.CastEvent, target);
         }
@@ -357,11 +359,11 @@ public partial class CharacterAttack : Node
         }
     }
 
-    private async void PlayCast(SkillEntry skill, CastEvent castEvent, Character target)
+    private async void PlayCast(SkillEntry skill, CastEvent castEvent, Character? target)
     {
         await _character.PlayCastEffects(skill, castEvent, target);
 
-        if (skill.Cast.Projectile?.At != castEvent || skill.Impact.Trigger != HitTrigger.Projectile)
+        if (target == null || skill.Cast.Projectile?.At != castEvent || skill.Impact.Trigger != HitTrigger.Projectile)
         {
             return;
         }

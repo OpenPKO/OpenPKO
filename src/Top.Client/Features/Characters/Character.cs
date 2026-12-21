@@ -599,7 +599,7 @@ public partial class Character : Node3D, IFollowedObject
         }
     }
 
-    public async Task PlayCastEffects(SkillEntry skill, CastEvent castEvent, Character target)
+    public async Task PlayCastEffects(SkillEntry skill, CastEvent castEvent, Character? target)
     {
         foreach (var effect in skill.Cast.Effects)
         {
@@ -609,7 +609,7 @@ public partial class Character : Node3D, IFollowedObject
             }
         }
 
-        if (skill.Cast.Projectile is { } projectile && projectile.At == castEvent
+        if (target != null && skill.Cast.Projectile is { } projectile && projectile.At == castEvent
                                                     && await StartProjectile(projectile, skill, target,
                                                         FindProjectileStart(projectile),
                                                         FindProjectileEnd(skill.Target.Area?.Shape,
@@ -638,16 +638,16 @@ public partial class Character : Node3D, IFollowedObject
         PlayImpact(skill.Impact, this, Motion.MapPosition);
     }
 
-    public void PlayImpact(SkillImpact impact, Character target, Vector2 attackPoint)
+    public void PlayImpact(SkillImpact impact, Character? target, Vector2 attackPoint)
     {
         _positionalSound.Play(impact.SoundPath, attackPoint);
 
-        if (!IsInstanceValid(target) || !target.IsInsideTree())
+        if (target != null && (!IsInstanceValid(target) || !target.IsInsideTree()))
         {
             return;
         }
 
-        if (impact.EffectId is { } effectId)
+        if (target != null && impact.EffectId is { } effectId)
         {
             _ = target.PlayEffect(effectId, impact.TargetDummy ?? NoDummy, loops: null, GetBodyTransform().Basis);
         }

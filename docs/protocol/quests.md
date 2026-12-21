@@ -14,7 +14,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 - The legacy client has no quest tracking panel. `QuestCard` is new port UI from the design canvas. The HUD shows a
   `QuestCard` only for a pinned quest, at most 3 (`QuestPins.MaximumCount`). All quests are in the Quest window.
 - **Pins:** Pin and Unpin in the footer of the Quest window pin the selected quest (Pin is off when 3 quests are
-  pinned), and a pinned quest shows a pin mark on its row. The footer check box "Auto-pin new quests" (off by default)
+  pinned), and a pinned quest shows a pin mark on its row. The footer check box "Auto-pin new quests" (on by default)
   pins each quest that the player accepts while a place is free; with 3 pinned quests the new quest goes only to the
   Quest window. With auto-pin on, a pinned quest that leaves the log gives its place to the newest quest that is not
   pinned. The cards show the pins in the order of the pins. A click on the card of a complete or failed quest (its body
