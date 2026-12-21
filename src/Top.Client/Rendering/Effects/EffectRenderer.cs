@@ -789,7 +789,8 @@ public partial class EffectRenderer : Node3D
             batch.MeshBounds = loadedMesh.Bounds;
             batch.IsAnimated = loadedMesh.Clip != null;
             multiMesh.Mesh = loadedMesh.Mesh;
-            instance.MaterialOverride = EffectMaterial.Create(key, loadedTexture, loadedMesh.Clip);
+            instance.MaterialOverride = EffectMaterial.Create(key, loadedTexture, loadedMesh.Clip,
+                loadedMesh.IsDoubleSided);
             _isReady = true;
         }
     }

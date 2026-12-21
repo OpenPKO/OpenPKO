@@ -12,6 +12,10 @@ public class EffectMeshTests
 {
     private const string UvAnimatedMesh = "models/effect/slx.glb";
 
+    private const string WingMesh = "models/effect/angel_wing1.glb";
+
+    private const string OneSidedMesh = "models/effect/ice.glb";
+
     private const int UvFrameCount = 31;
 
     private const float FirstOffsetV = 6.799966f;
@@ -36,5 +40,18 @@ public class EffectMeshTests
         AssertThat(image.GetHeight()).IsEqual(closingRow + 1);
         AssertThat(image.GetPixel(0, FirstFrameRow).G).IsEqualApprox(FirstOffsetV, 0.0001f);
         AssertThat(image.GetPixel(0, closingRow)).IsEqual(image.GetPixel(0, closingRow - 1));
+    }
+
+    [TestCase(WingMesh, true)]
+    [TestCase(OneSidedMesh, false)]
+    public async Task An_effect_mesh_is_double_sided_when_its_model_is(string contentPath, bool isDoubleSided)
+    {
+        var factory = TestContent.ServerContent.ModelFactory;
+
+        await factory.Import(contentPath, ImportLevel.Needed, default);
+
+        var mesh = EffectMesh.Create(AutoFree(factory.Instantiate(contentPath)!)!, contentPath)!;
+
+        AssertThat(mesh.IsDoubleSided).IsEqual(isDoubleSided);
     }
 }

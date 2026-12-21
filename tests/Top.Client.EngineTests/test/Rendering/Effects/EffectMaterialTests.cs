@@ -44,6 +44,17 @@ public class EffectMaterialTests
         AssertThat(material.GetShaderParameter("bone_frames").As<Texture2D>()).IsSame(frames);
     }
 
+    [TestCase(false, "cull_back")]
+    [TestCase(true, "cull_disabled")]
+    public void A_blended_effect_mesh_hides_its_back_faces_unless_it_is_double_sided(bool isDoubleSided, string mode)
+    {
+        var key = new DrawKey("models/effect/angel_wing1.glb", "textures/effect/ffr.png", BlendClass.Normal,
+            Billboard: false, BaseMaterial3D.TextureFilterEnum.Linear);
+        var material = EffectMaterial.Create(key, new PlaceholderTexture2D(), isDoubleSided: isDoubleSided);
+
+        AssertThat(material.Shader.Code).Contains($", {mode},");
+    }
+
     [TestCase]
     public void The_shaders_of_an_effect_mesh_are_the_ones_its_material_takes_with_and_without_a_clip()
     {
@@ -54,7 +65,10 @@ public class EffectMaterialTests
         {
             EffectMaterial.Create(key, new PlaceholderTexture2D()).Shader,
             EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, false)).Shader,
-            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, true)).Shader
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, true)).Shader,
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), isDoubleSided: true).Shader,
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, false), true).Shader,
+            EffectMaterial.Create(key, new PlaceholderTexture2D(), new EffectMeshClip(frames, 1f, true), true).Shader
         };
 
         AssertThat(EffectMaterial.ShaderList(key).ToArray()).ContainsExactly(taken);

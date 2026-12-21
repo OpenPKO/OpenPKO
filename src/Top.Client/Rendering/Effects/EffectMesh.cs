@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Godot;
 using Top.Client.Rendering.Models.Animations;
+using Top.Client.Rendering.Models.Materials;
 using Top.Contracts.Assets.Effects;
 using Top.Contracts.Assets.Models;
 
@@ -106,9 +107,19 @@ public static class EffectMesh
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         }
 
+        var isDoubleSided = IsDoubleSided(source);
+
         return loop != null
-            ? new LoadedMesh(mesh, node.CustomAabb, new EffectMeshClip(loop.Frames, loop.Length, MovesUv: false))
-            : new LoadedMesh(mesh, mesh.GetAabb(), BakeUvOffsets(model));
+            ? new LoadedMesh(mesh, node.CustomAabb, new EffectMeshClip(loop.Frames, loop.Length, MovesUv: false),
+                isDoubleSided)
+            : new LoadedMesh(mesh, mesh.GetAabb(), BakeUvOffsets(model), isDoubleSided);
+    }
+
+    private static bool IsDoubleSided(Mesh mesh)
+    {
+        return Enumerable.Range(0, mesh.GetSurfaceCount())
+            .Any(surface => mesh.SurfaceGetMaterial(surface) is ShaderMaterial { Shader: { } shader }
+                            && ModelShaderBuilder.IsDoubleSided(shader));
     }
 
     private static EffectMeshClip? BakeUvOffsets(Node model)

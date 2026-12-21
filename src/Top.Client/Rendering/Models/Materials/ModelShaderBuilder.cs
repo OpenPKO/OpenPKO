@@ -119,6 +119,11 @@ public static class ModelShaderBuilder
         return FindVariant(variant) is { State.Blended: true };
     }
 
+    public static bool IsDoubleSided(Shader variant)
+    {
+        return FindVariant(variant) is { State.Cull: FaceCulling.None };
+    }
+
     public static bool IsAdditive(Shader variant)
     {
         return FindVariant(variant) is { State: { Blended: true } state }
