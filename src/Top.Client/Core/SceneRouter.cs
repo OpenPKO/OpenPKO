@@ -118,7 +118,13 @@ public class SceneRouter(
 
     private void GoTo<TScene>(string path, Action<TScene> setup, PackedScene? loaded = null) where TScene : Node
     {
-        if ((loaded ?? GD.Load<PackedScene>(path))?.Instantiate() is not TScene scene)
+        var packed = loaded ?? GD.Load<PackedScene>(path);
+        var instance = packed?.Instantiate();
+
+        // Without this, the garbage collector can free the packed scene while Instantiate still runs in the engine.
+        GC.KeepAlive(packed);
+
+        if (instance is not TScene scene)
         {
             Log.Error($"the scene at {path} did not open as a {typeof(TScene).Name}");
 

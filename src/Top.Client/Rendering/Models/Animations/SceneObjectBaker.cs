@@ -283,7 +283,7 @@ public static class SceneObjectBaker
 
         for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
         {
-            var arrays = ReadSurfaceArrays(mesh, surface, meshSources);
+            using var arrays = ReadSurfaceArrays(mesh, surface, meshSources);
             var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var bones = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
             var weights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
@@ -347,7 +347,8 @@ public static class SceneObjectBaker
 
         for (var surface = 0; surface < source.GetSurfaceCount(); surface++)
         {
-            var arrays = ReadSurfaceArrays(source, surface, meshSources);
+            // Without using, the garbage collector can free the arrays while AddSurface still reads them in the engine.
+            using var arrays = ReadSurfaceArrays(source, surface, meshSources);
             var vertexCount = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
             var bones = isSkinned ? arrays[(int)Mesh.ArrayType.Bones].AsInt32Array() : new int[vertexCount * BonesPerVertex];
             var weights = isSkinned
@@ -387,10 +388,15 @@ public static class SceneObjectBaker
     private static Godot.Collections.Array ReadSurfaceArrays(ArrayMesh mesh, int surface,
         IReadOnlyDictionary<ArrayMesh, ImporterMesh>? meshSources)
     {
-        return meshSources?.GetValueOrDefault(mesh) is { } source
-               && source.GetSurfaceCount() == mesh.GetSurfaceCount()
-            ? source.GetSurfaceArrays(surface).Duplicate()
-            : mesh.SurfaceGetArrays(surface);
+        if (meshSources?.GetValueOrDefault(mesh) is not { } source
+            || source.GetSurfaceCount() != mesh.GetSurfaceCount())
+        {
+            return mesh.SurfaceGetArrays(surface);
+        }
+
+        using var arrays = source.GetSurfaceArrays(surface);
+
+        return arrays.Duplicate();
     }
 
     private static void SetLoopedShader(Material? material, Texture2D frames, Node mesh, string contentPath)

@@ -588,7 +588,8 @@ public class ModelFactory
 
         lock (GltfImportLock)
         {
-            var document = new GltfDocument();
+            // Without using, the garbage collector can free the document while GenerateScene still runs in the engine.
+            using var document = new GltfDocument();
             var error = document.AppendFromFile(path, state, NamedSkinBindsFlag);
 
             if (error != Error.Ok)

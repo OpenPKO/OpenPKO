@@ -209,7 +209,7 @@ public partial class SkillRangeIndicator : Node3D
             return;
         }
 
-        var arrays = new Array();
+        using var arrays = new Array();
 
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();

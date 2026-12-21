@@ -89,8 +89,8 @@ public static class EffectMesh
 
         for (var surface = 0; surface < source.GetSurfaceCount(); surface++)
         {
-            var sourceArrays = source.SurfaceGetArrays(surface);
-            var arrays = new Godot.Collections.Array();
+            using var sourceArrays = source.SurfaceGetArrays(surface);
+            using var arrays = new Godot.Collections.Array();
 
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = transform * sourceArrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -167,7 +167,7 @@ public static class EffectMesh
 
     public static ArrayMesh Create(string name, int segments)
     {
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         var primitive = Mesh.PrimitiveType.Triangles;
 
         arrays.Resize((int)Mesh.ArrayType.Max);

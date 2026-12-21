@@ -115,6 +115,9 @@ public abstract partial class ChunkMeshLoader : Node3D, IChunkLoader
 
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: SurfaceFormat);
 
+        // Without this, the garbage collector can free the arrays while the engine still reads them.
+        GC.KeepAlive(arrays);
+
         var instance = new MeshInstance3D
         {
             Name = $"chunk_{chunk.X}_{chunk.Y}",

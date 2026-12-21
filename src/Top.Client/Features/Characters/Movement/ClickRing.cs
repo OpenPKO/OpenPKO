@@ -74,8 +74,10 @@ public partial class ClickRing : MultiMeshInstance3D
             return;
         }
 
+        using var ground = BuildGround(grid, center);
+
         _mesh.ClearSurfaces();
-        _mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, BuildGround(grid, center));
+        _mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ground);
         Multimesh.SetInstanceTransform(0, Transform3D.Identity);
 
         _age = 0;

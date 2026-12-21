@@ -49,7 +49,14 @@ public partial class CraftGamePanel : PanelContainer
         }
 
         _game?.QueueFree();
-        _game = GD.Load<PackedScene>(definition.GameScenePath).Instantiate<CraftGame>();
+
+        var gameScene = GD.Load<PackedScene>(definition.GameScenePath);
+
+        _game = gameScene.Instantiate<CraftGame>();
+
+        // Without this, the garbage collector can free the packed scene while Instantiate still runs in the engine.
+        GC.KeepAlive(gameScene);
+
         _gameScenePath = definition.GameScenePath;
         _game.Setup(_localizer);
         GameArea.AddChild(_game);

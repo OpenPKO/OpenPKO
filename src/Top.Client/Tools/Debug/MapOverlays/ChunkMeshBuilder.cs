@@ -18,7 +18,7 @@ public abstract class ChunkMeshBuilder(MapGrid grid)
     protected static ArrayMesh CreateMesh(Mesh.PrimitiveType primitive, List<Vector3> vertices, List<Color> colors,
         List<int>? indices = null)
     {
-        var arrays = new Array();
+        using var arrays = new Array();
 
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
