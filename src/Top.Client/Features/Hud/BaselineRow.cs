@@ -5,13 +5,26 @@ namespace Top.Client.Features.Hud;
 
 public partial class BaselineRow : Container
 {
-    private static readonly StringName SeparationConstant = "separation";
-
     private static readonly StringName FontName = "font";
 
     private static readonly StringName FontSizeName = "font_size";
 
     private static readonly StringName NormalStyle = "normal";
+
+    private int _separation;
+
+    [Export]
+    public int Separation
+    {
+        get => _separation;
+        set
+        {
+            _separation = value;
+
+            UpdateMinimumSize();
+            QueueSort();
+        }
+    }
 
     public float Baseline => MeasureLine().Ascent;
 
@@ -64,7 +77,7 @@ public partial class BaselineRow : Container
     private Line MeasureLine()
     {
         var children = CollectPlacedChildren();
-        var width = (float)GetThemeConstant(SeparationConstant) * Mathf.Max(children.Count - 1, 0);
+        var width = (float)Separation * Mathf.Max(children.Count - 1, 0);
         var ascent = 0f;
         var descent = 0f;
 
@@ -87,7 +100,6 @@ public partial class BaselineRow : Container
         var line = MeasureLine();
         var expandingCount = children.FindAll(IsExpanding).Count;
         var extraWidth = expandingCount > 0 ? Mathf.Max(Size.X - line.Width, 0f) / expandingCount : 0f;
-        var separation = GetThemeConstant(SeparationConstant);
         var left = 0f;
 
         foreach (var child in children)
@@ -97,7 +109,7 @@ public partial class BaselineRow : Container
 
             FitChildInRect(child, new Rect2(left, line.Ascent - MeasureAscent(child), width, minimumSize.Y));
 
-            left += width + separation;
+            left += width + Separation;
         }
     }
 

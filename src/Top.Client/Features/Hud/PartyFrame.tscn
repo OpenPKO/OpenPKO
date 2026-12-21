@@ -87,8 +87,8 @@ theme_override_constants/separation = 4
 [node name="NameLine" type="Container" parent="Column"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 script = ExtResource("5_baseline_row")
+Separation = 8
 
 [node name="Name" type="Label" parent="Column/NameLine"]
 layout_mode = 2

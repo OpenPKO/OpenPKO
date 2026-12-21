@@ -139,8 +139,8 @@ theme_override_constants/margin_bottom = 0
 [node name="NameLine" type="Container" parent="Column/NameMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
 script = ExtResource("6_baseline_row")
+Separation = 8
 
 [node name="Name" type="Label" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
@@ -159,7 +159,6 @@ mouse_filter = 2
 [node name="HpNumbers" type="Container" parent="Column/NameMargin/NameLine"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 script = ExtResource("6_baseline_row")
 
 [node name="Hp" type="Label" parent="Column/NameMargin/NameLine/HpNumbers"]
