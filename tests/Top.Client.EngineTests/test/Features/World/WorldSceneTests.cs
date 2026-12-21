@@ -1953,6 +1953,46 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task Enter_confirms_the_trade_box_of_an_item_that_does_not_stack_and_gives_no_focus_to_the_chat_input()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var cutlass = new ItemEntry { Id = 289, Name = "Sturdy Cutlass", MaxStackSize = 1, Price = 2_480 };
+        var box = world.Hud.NpcShopTradeBox;
+        var buyCount = 0;
+
+        await WaitForFrames(SceneChangeFrames);
+
+        box.BuyConfirmed += (_, _, _) => buyCount++;
+        box.OpenBuy(new PreparedBuy(cutlass, 0, 0, cutlass.Price, 1), null, 12_345, new Rect2(8, 8, 44, 44));
+        PressKey(world, Key.Enter);
+
+        AssertThat(buyCount).IsEqual(1);
+        AssertThat(box.IsOpen).IsFalse();
+        AssertThat(world.Hud.ChatPanel.InputEdit.HasFocus()).IsFalse();
+
+        PressKey(world, Key.Enter);
+
+        AssertThat(buyCount).IsEqual(1);
+        AssertThat(world.Hud.ChatPanel.InputEdit.HasFocus()).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Enter_on_a_trade_box_with_too_little_gold_keeps_it_open_and_gives_no_focus_to_the_chat_input()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var cutlass = new ItemEntry { Id = 289, Name = "Sturdy Cutlass", MaxStackSize = 1, Price = 2_480 };
+        var box = world.Hud.NpcShopTradeBox;
+
+        await WaitForFrames(SceneChangeFrames);
+
+        box.OpenBuy(new PreparedBuy(cutlass, 0, 0, cutlass.Price, 1), null, 100, new Rect2(8, 8, 44, 44));
+        PressKey(world, Key.Enter);
+
+        AssertThat(box.IsOpen).IsTrue();
+        AssertThat(world.Hud.ChatPanel.InputEdit.HasFocus()).IsFalse();
+    }
+
+    [TestCase]
     public async Task A_click_on_the_trade_box_over_the_ground_does_not_walk()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));

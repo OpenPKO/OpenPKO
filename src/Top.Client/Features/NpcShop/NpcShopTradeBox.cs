@@ -105,6 +105,17 @@ public partial class NpcShopTradeBox : PanelContainer
         }
     }
 
+    public override void _UnhandledInput(InputEvent received)
+    {
+        if (!Visible || !received.IsActionPressed(InputActionName.Accept))
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        Confirm();
+    }
+
     public override void _GuiInput(InputEvent received)
     {
         if (received is InputEventMouseButton)
