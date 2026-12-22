@@ -532,10 +532,8 @@ KITBAGTMP SWITCH. Both are pinned in `ServerConnectionTests`.
   reply has capacity 32). `CharacterInventory` holds 16, as the spec says, and drops a slot from 16 up with a `Log.Warning`.
   The capacity of the temporary bag is not kept.
 - `CMD_MC_APPEND_LOOK`, which `SynKitbagNew` also sends, is not read.
-- A later bag capacity change is not read. An inventory expansion item raises the capacity with
-  `CMD_MC_KITBAG_CAPACITY` 551 (`SynKitbagCapacity`, `Character.cpp:6845-6852`, sent from `Character.cpp:933`), not with
-  an INIT sync. `CharacterInventory.BagCapacity` keeps the enter-map value, so the new slots stay hatched until the next
-  map entry.
+- A later bag capacity change does not come as an INIT sync. It comes as
+  [KitbagCapacitySync](items.md#kitbagcapacitysync-551).
 
 ### ITEM_FAILED (15)
 

@@ -65,6 +65,7 @@ A failure logs `launch profile failed: <reason>` and shows the main menu.
 The `Windows x64` preset exports the client to `artifacts/OpenPKO.exe`, next to `artifacts/content`:
 
 ```sh
+dotnet build src/Top.Client/Top.Client.csproj &&
 "$GODOT_BIN" --headless --path src/Top.Client --export-release "Windows x64"
 ```
 

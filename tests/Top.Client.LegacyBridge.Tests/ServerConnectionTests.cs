@@ -1096,6 +1096,21 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void A_kitbag_capacity_sync_reports_the_new_capacity_of_the_bag()
+        {
+            Subscribe<BagCapacityChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.KitbagCapacity,
+                Pack(packet => new KitbagCapacitySync(PinnedT1WorldId, 28).Write(packet)));
+
+            _connection.Drain();
+
+            var changed = TakeSingle<BagCapacityChangedEvent>();
+            Assert.That(changed.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(changed.Capacity, Is.EqualTo(28));
+        }
+
+        [Test]
         public void A_temporary_kitbag_action_reports_each_changed_slot_of_the_temporary_bag()
         {
             Subscribe<TemporaryBagChangedEvent>();

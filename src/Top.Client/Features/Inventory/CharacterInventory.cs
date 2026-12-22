@@ -105,6 +105,14 @@ public class CharacterInventory
         return _bagSortSteps.TryPeek(out var next) ? next.Move : null;
     }
 
+    public void ChangeBagCapacity(BagCapacityChangedEvent changed)
+    {
+        if (changed.WorldId == _playerId)
+        {
+            BagCapacity = changed.Capacity;
+        }
+    }
+
     public void ChangeTemporaryBag(TemporaryBagChangedEvent changed)
     {
         ApplySlots(_temporaryBag, changed.Sync.Slots, "temporary bag");

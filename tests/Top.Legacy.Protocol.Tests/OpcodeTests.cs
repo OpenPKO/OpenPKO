@@ -51,6 +51,7 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.BoatCancel, 340)]
         [TestCase(Opcode.BoatCreateInfo, 838)]
         [TestCase(Opcode.BoatUpdateInfo, 839)]
+        [TestCase(Opcode.KitbagCapacity, 551)]
         [TestCase(Opcode.KitbagLock, 31)]
         [TestCase(Opcode.KitbagUnlock, 32)]
         [TestCase(Opcode.KitbagLockState, 553)]

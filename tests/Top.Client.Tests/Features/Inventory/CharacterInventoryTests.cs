@@ -202,6 +202,37 @@ public class CharacterInventoryTests
     }
 
     [Test]
+    public void A_bag_capacity_change_opens_the_new_slots_and_keeps_the_items()
+    {
+        _inventory.ChangeBagCapacity(new BagCapacityChangedEvent(PlayerId, 28));
+
+        Assert.That(_inventory.BagCapacity, Is.EqualTo(28));
+        Assert.That(_inventory.CanMoveBagItem(0, 27), Is.True);
+        Assert.That(_inventory.CanMoveBagItem(0, 28), Is.False);
+        Assert.That(_inventory.Bag.Take(2), Is.EqualTo(new[] { Sword, Apple }));
+    }
+
+    [Test]
+    public void A_bag_capacity_change_of_another_character_keeps_the_capacity()
+    {
+        _inventory.ChangeBagCapacity(new BagCapacityChangedEvent(ShipId, 28));
+
+        Assert.That(_inventory.BagCapacity, Is.EqualTo(24));
+    }
+
+    [Test]
+    public void A_bag_capacity_change_does_not_stop_a_sort()
+    {
+        var inventory = BuildUnsortedInventory();
+        var first = inventory.SortBag(BagSortKey.Name, Items)!;
+
+        inventory.ChangeBagCapacity(new BagCapacityChangedEvent(PlayerId, 28));
+
+        Assert.That(inventory.IsSortingBag, Is.True);
+        Assert.That(inventory.ChangeBag(new BagChangedEvent(PlayerId, ServerMove(inventory.Bag, first))), Is.Not.Null);
+    }
+
+    [Test]
     public void A_temporary_bag_change_replaces_the_slots_it_names()
     {
         _inventory.ChangeTemporaryBag(new TemporaryBagChangedEvent(

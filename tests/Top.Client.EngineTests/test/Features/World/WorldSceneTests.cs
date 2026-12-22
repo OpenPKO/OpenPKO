@@ -5297,6 +5297,18 @@ public class WorldSceneTests
 
     [TestCase]
 
+    public async Task A_bag_capacity_change_shows_the_new_capacity_in_the_bag_count()
+
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new BagCapacityChangedEvent(StartPlayerId, 28));
+
+        AssertThat(world.Hud.InventoryWindow.BagCount.Text).EndsWith("/ 28");
+    }
+
+    [TestCase]
+
     public async Task A_cargo_move_is_sent_for_the_ship()
 
     {

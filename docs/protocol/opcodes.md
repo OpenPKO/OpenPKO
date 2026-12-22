@@ -198,7 +198,7 @@ of `prototype/godot`.
 | 99 | `CMD_CM_ITEM_LOCK_ASK` | C→S game | Lock one item. | handled: `CharacterPrl.cpp:1429` | sends: `PacketCmd_CS.cpp:1345` | no |
 | 100 | `CMD_CM_ITEM_UNLOCK_ASK` | C→S game | Unlock one item. | handled: `CharacterPrl.cpp:1497` | sends: `PacketCmd_CS.cpp:1352` | no |
 | 550 | `CMD_MC_ITEM_USE_SUC` | S→C game | A character used an item. | sent: `Character.cpp:6839` | reads: `NetIF.cpp:216` | no |
-| 551 | `CMD_MC_KITBAG_CAPACITY` | S→C game | Kitbag capacity. | sent: `Character.cpp:6848` | reads: `NetIF.cpp:217` | no |
+| 551 | `CMD_MC_KITBAG_CAPACITY` | S→C game | Kitbag capacity. | sent: `Character.cpp:6848` | reads: `NetIF.cpp:217` | [yes](items.md#kitbagcapacitysync-551) |
 | 552 | `CMD_MC_ESPE_ITEM` | S→C game | Durability and energy of a special item (pet). | sent: `Character.cpp:6866` | reads: `NetIF.cpp:218` | no |
 | 553 | `CMD_MC_KITBAG_CHECK_ASR` | S→C game | Kitbag lock state. | sent: `CharacterCmd.cpp:3446`, `CharacterCmd.cpp:3466`, `CharacterCmd.cpp:3478` | reads: `NetIF.cpp:220` | [yes](items.md#kitbaglock-31--kitbagunlock-32--lock-state-553) |
 | 554 | `CMD_MC_KITBAGTEMP_SYNC` | S→C game | Temporary kitbag content. | sent: `CharacterPrl.cpp:1415` | reads: `NetIF.cpp:248` | [yes](items.md#temporarykitbagsync-35--reply-554) |

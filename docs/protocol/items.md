@@ -102,3 +102,29 @@ unlocks from the security-code form (`UIDoublePwdForm.cpp:244-247`), and reads 5
   carries the same state, so nothing is lost.
 - The server lock blocks item actions with an error. The client does not yet stop them itself: there are no item
   actions yet.
+
+## KitbagCapacitySync (551)
+
+`CMD_MC_KITBAG_CAPACITY` = `CMD_MC_BASE + 51` (`NetCommand.h:344`), server to client. Our constant is
+`Opcode.KitbagCapacity` (`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+
+**Payload.** `u32 worldId, i16 capacity`. The capacity is the new total, not the number of added slots. Our reader is
+`KitbagCapacitySync` (`src/Top.Legacy.Protocol/Messages/Play/KitbagCapacitySync.cs`).
+
+**Server.** The only writer is `CCharacter::SynKitbagCapacity` (`Character.cpp:6845-6852`), to self. Its only caller is
+`CCharacter::AddKitbagCapacity` (`Character.cpp:929-938`), which limits the capacity to 48. Two situations call it:
+
+- An inventory expansion item, "28 Inventory Slot" to "48 Inventory Slot" (3088 to 3093). The Lua `InventorySlot`
+  (`server/GameServer/resource/script/calculate/ItemEffect.lua`) calls `AddKbCap(role, 4)` (`Expand.h:6536`). It refuses
+  the use at sea, and when the capacity is not the one that the item extends.
+- The GM command `addkb` (`CharacterSuperCmd.cpp:1025-1059`), for the GM or for the character with the given world id.
+
+**Client.** `BagCapacityDecoder` (`src/Top.Client.LegacyBridge/Inventory/BagCapacityDecoder.cs`) gives
+`BagCapacityChangedEvent(WorldId, Capacity)`. The subscriber is `WorldScene.ChangeBagCapacity`, which calls
+`CharacterInventory.ChangeBagCapacity` and shows the inventory again. It is not a `BagChangedEvent`, because a sort of the
+bag takes each `BagChangedEvent` as the answer to its last move.
+
+**Gaps.**
+
+- A capacity for the world id of a ship is dropped. The original client also shows no change for it
+  (`NetKitbagLockedSpaces`, `NetProtocol.cpp`). Only `addkb` can cause it.

@@ -74,6 +74,8 @@ namespace Top.Legacy.Protocol.Packets
 
         public const ushort AddItemCharacter = ToClient + 32;
 
+        public const ushort KitbagCapacity = ToClient + 51;
+
         public const ushort KitbagLock = ToGame + 31;
         public const ushort KitbagUnlock = ToGame + 32;
         public const ushort KitbagLockState = ToClient + 53;

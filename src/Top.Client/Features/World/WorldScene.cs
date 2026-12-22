@@ -469,6 +469,7 @@ public partial class WorldScene : Node
             Hud.ConfirmGuildApplication(pending.PendingGuildName)));
         _subscriptions.Add(_connection.Subscribe<FightInvitedEvent>(OpenFightInvite));
         _subscriptions.Add(_connection.Subscribe<BagChangedEvent>(ChangeBag));
+        _subscriptions.Add(_connection.Subscribe<BagCapacityChangedEvent>(ChangeBagCapacity));
         _subscriptions.Add(_connection.Subscribe<ShipInfoReceivedEvent>(OpenShipInfo));
         _subscriptions.Add(_connection.Subscribe<ShipBuildStartedEvent>(OpenShipBuild));
         _subscriptions.Add(_connection.Subscribe<ShipBuildChangedEvent>(ChangeShipBuild));
@@ -2587,6 +2588,12 @@ public partial class WorldScene : Node
         _hotbar.FollowBag(changed.Sync.Type);
         RefreshInventory();
         PlayBagSound(changed.Sync.Type);
+    }
+
+    private void ChangeBagCapacity(BagCapacityChangedEvent changed)
+    {
+        _inventory.ChangeBagCapacity(changed);
+        RefreshInventory();
     }
 
     private void PlayBagSound(BagSyncType type)

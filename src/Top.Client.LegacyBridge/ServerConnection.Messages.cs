@@ -116,6 +116,7 @@ namespace Top.Client.LegacyBridge
             AddEncoder<LockBagCommand>(Opcode.KitbagLock, LockBagEncoder.Encode);
             AddEncoder<UnlockBagCommand>(Opcode.KitbagUnlock, UnlockBagEncoder.Encode);
             AddDecoder(Opcode.KitbagLockState, BagLockDecoder.Decode);
+            AddDecoder(Opcode.KitbagCapacity, BagCapacityDecoder.Decode);
             AddEncoder<MoveBagItemCommand>(Opcode.BeginAction, (command, packet) =>
                 MoveBagItemEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<EquipBagItemCommand>(Opcode.BeginAction, (command, packet) =>
