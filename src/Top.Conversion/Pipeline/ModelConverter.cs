@@ -113,6 +113,12 @@ namespace Top.Conversion.Pipeline
             var packaging = new ModelPackaging(glbPath, _settings.Output.TextureDir(kind));
             var uriPrefix = packaging.TextureUriPrefix;
             var textureDir = _settings.Source.TextureDir(kind);
+
+            if (isObject && kind == ContentKind.Character && _tables.IsFaceModule(name))
+            {
+                UseOwnFaceTexture(obj, name, textureDir);
+            }
+
             Func<TextureStage, float, bool> isTranslucent =
                 (stage, cutoff) => _translucency.IsTranslucent(textureDir, stage, cutoff);
             var objects = isObject ? new[] { obj }
@@ -193,6 +199,34 @@ namespace Top.Conversion.Pipeline
             _machineParts[sourcePath] = new MachinePart(artifact, clips);
 
             return artifact;
+        }
+
+        // The original ships some faces as copies of another face, so they name its texture and not their own.
+        private static void UseOwnFaceTexture(GeometryObject face, string name, string textureDir)
+        {
+            var stages = (face.Materials ?? [])
+                .SelectMany(material => material.Stages ?? [])
+                .Where(stage => !string.IsNullOrEmpty(stage?.FileName))
+                .ToList();
+            var textureNames = stages
+                .Select(stage => Path.GetFileNameWithoutExtension(stage.FileName))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var ownFileName = name + ".bmp";
+
+            if (textureNames.Count != 1
+                || string.Equals(textureNames[0], name, StringComparison.OrdinalIgnoreCase)
+                || TextureConversion.FindSource(textureDir, ownFileName) == null)
+            {
+                return;
+            }
+
+            Log.Info($"face '{name}' names texture '{textureNames[0]}', it gets its own");
+
+            foreach (var stage in stages)
+            {
+                stage.FileName = ownFileName;
+            }
         }
 
         private GltfFile BuildObject(GeometryObject obj, string name, string kind, bool hasLitSubset, bool isUnlit,

@@ -64,6 +64,7 @@ namespace Top.Conversion.Pipeline
         private readonly Lazy<AnimLightTable> _lightAnimations;
         private readonly Lazy<Table<MountInfoRecord>> _mounts;
         private readonly Lazy<Dictionary<string, SortedSet<int>>> _bodyTypesByModule;
+        private readonly Lazy<HashSet<string>> _faceModules;
 
         public ClientTables(ConversionSettings settings)
         {
@@ -103,6 +104,7 @@ namespace Top.Conversion.Pipeline
             _lightAnimations = Deferred(() => Read(settings.Source.LightAnimations, AnimLightTable.Read));
             _mounts = Deferred(() => ReadTable<MountInfoRecord>(settings.Source.Table("mountinfo.txt")));
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
+            _faceModules = Deferred(CollectFaceModules);
         }
 
         public ClientTables(Table<CharacterInfoRecord> characters, Table<ItemInfoRecord> items,
@@ -155,6 +157,7 @@ namespace Top.Conversion.Pipeline
             _lightAnimations = Ready(lightAnimations);
             _mounts = Ready(mounts);
             _bodyTypesByModule = Deferred(IndexBodyTypesByModule);
+            _faceModules = Deferred(CollectFaceModules);
         }
 
         public Table<CharacterInfoRecord> Characters => _characters.Value;
@@ -236,6 +239,11 @@ namespace Top.Conversion.Pipeline
         public IReadOnlyCollection<int> FindBodyTypesWearing(string module)
         {
             return _bodyTypesByModule.Value.TryGetValue(module, out var bodyTypes) ? bodyTypes : NoBodyTypes;
+        }
+
+        public bool IsFaceModule(string module)
+        {
+            return _faceModules.Value.Contains(module);
         }
 
         public static Dictionary<EquipmentSlot, int> SelectDefaultItemIds(CharacterInfoRecord row)
@@ -405,6 +413,24 @@ namespace Top.Conversion.Pipeline
             }
 
             return index;
+        }
+
+        private HashSet<string> CollectFaceModules()
+        {
+            var modules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in Items?.Where(item => item.Type == ItemType.Face) ?? [])
+            {
+                for (var bodyType = 0; bodyType < ItemConverter.Models; bodyType++)
+                {
+                    if (ItemModules.TryGetModule(item, bodyType, out var module))
+                    {
+                        modules.Add(module);
+                    }
+                }
+            }
+
+            return modules;
         }
 
         private static Lazy<T> Deferred<T>(Func<T> read) => new Lazy<T>(read);

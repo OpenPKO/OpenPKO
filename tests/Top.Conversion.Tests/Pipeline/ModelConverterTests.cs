@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Top.Conversion.Pipeline;
 using Top.Conversion.Gltf;
 using Top.Legacy.MindPower.Animation;
+using Top.Legacy.MindPower.Geometry;
 using Top.Legacy.Tables;
 using Top.Legacy.Tables.Records;
 
@@ -53,6 +54,41 @@ namespace Top.Conversion.Tests.Pipeline
                 Modules = columns,
                 Body = [-1],
             };
+        }
+
+        private static ItemInfoRecord Face(int id, string module, params int[] bodyTypes)
+        {
+            var item = Worn(id, module, bodyTypes);
+            item.Type = ItemType.Face;
+
+            return item;
+        }
+
+        private string AddPart(string fileName, string textureName)
+        {
+            var path = _client.AddModel("character", "lgo/0724000000.lgo", fileName);
+            LgoFile file;
+
+            using (var stream = File.OpenRead(path))
+            {
+                file = LgoFile.Read(stream);
+            }
+
+            file.Object.Materials.Single().Stages[0].FileName = textureName;
+
+            using (var stream = File.Create(path))
+            {
+                file.Write(stream);
+            }
+
+            return path;
+        }
+
+        private static IReadOnlyList<string> ImageUris(ModelArtifact artifact)
+        {
+            using var stream = File.OpenRead(artifact.ModelPath);
+
+            return GltfReader.Read(stream).Document.Images.Select(image => image.Uri).ToList();
         }
 
         private static IReadOnlyList<string> JointNames(ModelArtifact artifact)
@@ -249,6 +285,44 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(artifact.Outcome, Is.EqualTo(ConversionOutcome.Converted));
             Assert.That(_log.Warnings, Has.Some.Contains("converting rigid"));
+        }
+
+        [Test]
+        public void A_face_that_names_the_texture_of_another_face_gets_its_own()
+        {
+            var source = AddPart("0002010000.lgo", "0002000000.BMP");
+            _client.AddTexture("character", "bmp/1.BMP", "0002000000.bmp");
+            _client.AddTexture("character", "bmp/1.BMP", "0002010000.bmp");
+
+            var artifact = Converter(items: [Face(2555, "0002010000", 2)]).Convert(source);
+
+            Assert.That(ImageUris(artifact), Is.EqualTo(new[] { "../../textures/character/0002010000.png" }));
+            Assert.That(artifact.TexturePaths,
+                Is.EqualTo(new[] { _client.ConvertedTexture("character", "0002010000.png") }));
+            Assert.That(File.Exists(artifact.TexturePaths.Single()));
+        }
+
+        [Test]
+        public void A_face_with_no_texture_of_its_own_keeps_the_texture_it_names()
+        {
+            var source = AddPart("0002010000.lgo", "0002000000.BMP");
+            _client.AddTexture("character", "bmp/1.BMP", "0002000000.bmp");
+
+            var artifact = Converter(items: [Face(2555, "0002010000", 2)]).Convert(source);
+
+            Assert.That(ImageUris(artifact), Is.EqualTo(new[] { "../../textures/character/0002000000.png" }));
+        }
+
+        [Test]
+        public void A_part_that_is_no_face_keeps_the_texture_it_names()
+        {
+            var source = AddPart("0000170001.lgo", "0000160001.BMP");
+            _client.AddTexture("character", "bmp/1.BMP", "0000160001.bmp");
+            _client.AddTexture("character", "bmp/1.BMP", "0000170001.bmp");
+
+            var artifact = Converter(items: [Worn(1, "0000170001", 0)]).Convert(source);
+
+            Assert.That(ImageUris(artifact), Is.EqualTo(new[] { "../../textures/character/0000160001.png" }));
         }
 
         [Test]
