@@ -56,7 +56,7 @@ public partial class App : Node
 
     private ConnectionWatch _connectionWatch = null!;
 
-    private DebugOverlay? _debugOverlay;
+    private readonly DebugOverlay _debugOverlay = new DebugOverlay();
 
     private ProfileLauncher? _profileLauncher;
 
@@ -84,12 +84,7 @@ public partial class App : Node
     {
         Log.Writer ??= new GodotLogWriter();
 
-        if (IsDebugModeOn())
-        {
-            _debugOverlay = new DebugOverlay();
-        }
-
-        _connection = new ServerConnection(_debugOverlay?.PacketLog);
+        _connection = new ServerConnection(_debugOverlay.PacketLog);
 
         Content = new ServerContent(ReadContentFolder(), ReadModelCacheRoot());
 
@@ -164,12 +159,9 @@ public partial class App : Node
         GetViewport().GuiFocusChanged += PlaceCaretAtEnd;
         AddChild(new TrackpadScroll { Name = nameof(TrackpadScroll) });
 
-        if (_debugOverlay != null)
-        {
-            _debugOverlay.Setup(_connection);
+        _debugOverlay.Setup(_connection);
 
-            AddChild(_debugOverlay);
-        }
+        AddChild(_debugOverlay);
 
         if (ReadArgumentValue(CrowdBenchmarkArgument) is { } benchmarkSettings)
         {
@@ -235,7 +227,7 @@ public partial class App : Node
 
     private void StartCrowdBenchmark(string text)
     {
-        if (_debugOverlay == null)
+        if (!IsDebugModeOn())
         {
             Log.Error($"{CrowdBenchmarkArgument} needs {DebugModeArgument}");
 
@@ -259,7 +251,7 @@ public partial class App : Node
 
     private void StartModelCacheMeasurement()
     {
-        if (_debugOverlay == null)
+        if (!IsDebugModeOn())
         {
             Log.Error($"{ModelCacheMeasurementArgument} needs {DebugModeArgument}");
 
