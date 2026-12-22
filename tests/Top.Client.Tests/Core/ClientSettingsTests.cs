@@ -27,6 +27,8 @@ namespace Top.Client.Tests.Core
                 settings => settings.LanguageId == "test-language"),
             new SettingChange("Show mounts", settings => settings.ChangeMountsShown(false),
                 settings => !settings.AreMountsShown),
+            new SettingChange("Background audio", settings => settings.ChangeBackgroundAudio(false),
+                settings => !settings.IsBackgroundAudioOn),
             new SettingChange("Map layers", settings => settings.RemoveMapLayer(MapLayer.FarNpcs),
                 settings => !settings.MapLayers.Contains(MapLayer.FarNpcs)),
             new SettingChange("Filtered items", settings => settings.AddFilteredItem(1001),
@@ -68,6 +70,8 @@ namespace Top.Client.Tests.Core
                 settings => settings.ResetMusicVolume(), settings => settings.MusicVolume == 5),
             new SettingReset("Sound volume", settings => settings.ChangeSoundVolume(0),
                 settings => settings.ResetSoundVolume(), settings => settings.SoundVolume == 10),
+            new SettingReset("Background audio", settings => settings.ChangeBackgroundAudio(false),
+                settings => settings.ResetBackgroundAudio(), settings => settings.IsBackgroundAudioOn),
             new SettingReset("V-sync", settings => settings.ChangeVsync(false),
                 settings => settings.ResetVsync(), settings => settings.IsVsyncOn),
             new SettingReset("FPS limit", settings => settings.ChangeFpsLimit(FpsLimit.Fps144),
@@ -530,6 +534,12 @@ namespace Top.Client.Tests.Core
 
             Assert.That(settings.MusicVolume, Is.EqualTo(5));
             Assert.That(settings.SoundVolume, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void With_no_saved_settings_the_background_audio_is_on()
+        {
+            Assert.That(new ClientSettings(_path).IsBackgroundAudioOn, Is.True);
         }
 
         [Test]

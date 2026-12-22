@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://Features/Settings/AudioTab.cs" id="1_audio_tab"]
 
-[node name="AudioTab" type="VBoxContainer" node_paths=PackedStringArray("MusicVolumeSlider", "SoundVolumeSlider")]
+[node name="AudioTab" type="VBoxContainer" node_paths=PackedStringArray("MusicVolumeSlider", "SoundVolumeSlider", "BackgroundAudioCheckBox")]
 theme_override_constants/separation = 8
 script = ExtResource("1_audio_tab")
 MusicVolumeSlider = NodePath("MusicVolume/Slider")
 SoundVolumeSlider = NodePath("SoundVolume/Slider")
+BackgroundAudioCheckBox = NodePath("BackgroundAudio/CheckBox")
 
 [node name="MusicVolume" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -37,3 +38,17 @@ metadata/text_key = "settings.sound-volume"
 custom_minimum_size = Vector2(220, 36)
 layout_mode = 2
 ticks_on_borders = true
+
+[node name="BackgroundAudio" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="BackgroundAudio"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play audio in background"
+metadata/text_key = "settings.background-audio"
+
+[node name="CheckBox" type="CheckBox" parent="BackgroundAudio"]
+layout_mode = 2
+button_pressed = true

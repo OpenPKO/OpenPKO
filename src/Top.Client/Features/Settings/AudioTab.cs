@@ -11,6 +11,8 @@ public partial class AudioTab : SettingsTab
 
     [Export] public HSlider SoundVolumeSlider { get; set; } = null!;
 
+    [Export] public CheckBox BackgroundAudioCheckBox { get; set; } = null!;
+
     public void Setup(ClientSettings settings)
     {
         _settings = settings;
@@ -19,11 +21,13 @@ public partial class AudioTab : SettingsTab
     public override void _EnterTree()
     {
         _settings.VolumesChanged += RefreshSettings;
+        _settings.BackgroundAudioChanged += RefreshSettings;
     }
 
     public override void _ExitTree()
     {
         _settings.VolumesChanged -= RefreshSettings;
+        _settings.BackgroundAudioChanged -= RefreshSettings;
     }
 
     public override void _Ready()
@@ -32,6 +36,7 @@ public partial class AudioTab : SettingsTab
         SetVolumeRange(SoundVolumeSlider);
         MusicVolumeSlider.ValueChanged += volume => _settings.ChangeMusicVolume((int)volume);
         SoundVolumeSlider.ValueChanged += volume => _settings.ChangeSoundVolume((int)volume);
+        BackgroundAudioCheckBox.Toggled += _settings.ChangeBackgroundAudio;
 
         RefreshSettings();
     }
@@ -40,12 +45,14 @@ public partial class AudioTab : SettingsTab
     {
         _settings.ResetMusicVolume();
         _settings.ResetSoundVolume();
+        _settings.ResetBackgroundAudio();
     }
 
     private void RefreshSettings()
     {
         MusicVolumeSlider.SetValueNoSignal(_settings.MusicVolume);
         SoundVolumeSlider.SetValueNoSignal(_settings.SoundVolume);
+        BackgroundAudioCheckBox.SetPressedNoSignal(_settings.IsBackgroundAudioOn);
     }
 
     private static void SetVolumeRange(HSlider slider)

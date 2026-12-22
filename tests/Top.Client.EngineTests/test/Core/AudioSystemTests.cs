@@ -164,41 +164,71 @@ public class AudioSystemTests
     }
 
     [TestCase]
-    public void Focus_out_mutes_all_audio()
-    {
-        StartAudio();
-
-        _audio.Notification((int)Node.NotificationApplicationFocusOut);
-
-        AssertThat(_audio.IsMuted).IsTrue();
-    }
-
-    [TestCase]
-    public async Task Music_goes_on_while_muted()
+    public async Task Music_and_sounds_play_on_after_a_focus_loss()
     {
         await StartFirstTrack();
 
-        _audio.Notification((int)Node.NotificationApplicationFocusOut);
-        await WaitFrames(3);
+        _tree.Root.PropagateNotification((int)Node.NotificationApplicationFocusOut);
+        _audio.PlaySound(FirstSound);
 
+        AssertThat(IsMasterBusMuted()).IsFalse();
         AssertThat(_audio.MusicTrack).IsEqual(FirstTrack);
-        AssertThat(_audio.MusicFadeVolume).IsEqual(1f);
+        AssertThat(_audio.PlayingSounds).ContainsExactly(FirstSound);
+
+        _tree.Root.PropagateNotification((int)Node.NotificationApplicationFocusIn);
     }
 
     [TestCase]
-    public void Focus_in_restores_the_audio_at_the_set_volumes()
+    public async Task With_background_audio_off_a_focus_loss_mutes_all_audio_and_the_music_goes_on()
     {
         var settings = CreateSettings();
+        settings.ChangeBackgroundAudio(false);
+        await StartFirstTrack(settings);
+
+        AssertThat(IsMasterBusMuted()).IsFalse();
+
+        _audio.Notification((int)Node.NotificationApplicationFocusOut);
+
+        AssertThat(IsMasterBusMuted()).IsTrue();
+        AssertThat(_audio.MusicTrack).IsEqual(FirstTrack);
+
+        _audio.Notification((int)Node.NotificationApplicationFocusIn);
+
+        AssertThat(IsMasterBusMuted()).IsFalse();
+    }
+
+    [TestCase]
+    public void With_background_audio_off_a_sound_after_a_focus_loss_is_lost()
+    {
+        var settings = CreateSettings();
+        settings.ChangeBackgroundAudio(false);
         StartAudio(settings);
 
         _audio.Notification((int)Node.NotificationApplicationFocusOut);
-        settings.ChangeMusicVolume(ClientSettings.MaxVolume);
-        settings.ChangeSoundVolume(0);
+        _audio.PlaySound(FirstSound);
         _audio.Notification((int)Node.NotificationApplicationFocusIn);
 
-        AssertThat(_audio.IsMuted).IsFalse();
-        AssertThat(_audio.MusicBusVolume).IsEqualApprox(1f, 0.001f);
-        AssertThat(_audio.SoundBusVolume).IsEqual(0f);
+        AssertThat(_audio.PlayingSounds).IsEmpty();
+
+        _audio.PlaySound(FirstSound);
+
+        AssertThat(_audio.PlayingSounds).ContainsExactly(FirstSound);
+    }
+
+    [TestCase]
+    public void A_background_audio_change_with_no_focus_applies_at_once()
+    {
+        var settings = CreateSettings();
+        StartAudio(settings);
+        _audio.Notification((int)Node.NotificationApplicationFocusOut);
+
+        settings.ChangeBackgroundAudio(false);
+
+        AssertThat(IsMasterBusMuted()).IsTrue();
+
+        settings.ChangeBackgroundAudio(true);
+
+        AssertThat(IsMasterBusMuted()).IsFalse();
     }
 
     [TestCase]
@@ -377,22 +407,6 @@ public class AudioSystemTests
     }
 
     [TestCase]
-    public void A_sound_while_muted_is_lost()
-    {
-        StartAudio();
-
-        _audio.Notification((int)Node.NotificationApplicationFocusOut);
-        _audio.PlaySound(FirstSound);
-        _audio.Notification((int)Node.NotificationApplicationFocusIn);
-
-        AssertThat(_audio.PlayingSounds).IsEmpty();
-
-        _audio.PlaySound(FirstSound);
-
-        AssertThat(_audio.PlayingSounds).ContainsExactly(FirstSound);
-    }
-
-    [TestCase]
     public void A_missing_sound_logs_a_warning_and_plays_nothing()
     {
         using var log = new CaptureLog();
@@ -542,13 +556,18 @@ public class AudioSystemTests
         _tree.Root.AddChild(_audio);
     }
 
-    private async Task StartFirstTrack()
+    private async Task StartFirstTrack(ClientSettings? settings = null)
     {
-        StartAudio();
+        StartAudio(settings);
 
         _audio.PlayMusic(FirstTrack);
 
         await WaitUntil(() => _audio.MusicFade == MusicFade.None);
+    }
+
+    private static bool IsMasterBusMuted()
+    {
+        return AudioServer.IsBusMute(AudioServer.GetBusIndex("Master"));
     }
 
     private static ClientSettings CreateSettings()

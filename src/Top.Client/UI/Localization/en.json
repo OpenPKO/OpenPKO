@@ -756,6 +756,7 @@
   "settings.anti-aliasing.off": "Off",
   "settings.anti-aliasing.smaa": "SMAA",
   "settings.anti-aliasing.taa": "TAA",
+  "settings.background-audio": "Play audio in background",
   "settings.background-fps-limit": "Background FPS limit",
   "settings.background-fps-limit.off": "Off",
   "settings.display": "Display",

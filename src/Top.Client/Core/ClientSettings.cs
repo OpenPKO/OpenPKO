@@ -30,6 +30,8 @@ public class ClientSettings
 
     private readonly Setting<int> _soundVolume;
 
+    private readonly Setting<bool> _isBackgroundAudioOn;
+
     private readonly Setting<HashSet<MapLayer>> _mapLayers;
 
     private readonly Setting<HashSet<int>> _filteredItemIds;
@@ -71,6 +73,7 @@ public class ClientSettings
         _areMountsShown = file.Read("AreMountsShown", () => true);
         _musicVolume = file.Read("MusicVolume", () => DefaultMusicVolume);
         _soundVolume = file.Read("SoundVolume", () => DefaultSoundVolume);
+        _isBackgroundAudioOn = file.Read("IsBackgroundAudioOn", () => true);
         _mapLayers = file.Read("MapLayers", () => new HashSet<MapLayer>(Enum.GetValues<MapLayer>()));
         _filteredItemIds = file.Read("FilteredItemIds", () => new HashSet<int>());
         _questAutoPinServers = file.Read("QuestAutoPinServers", () => new HashSet<string>());
@@ -106,6 +109,12 @@ public class ClientSettings
             _musicVolume.Changed -= value;
             _soundVolume.Changed -= value;
         }
+    }
+
+    public event Action? BackgroundAudioChanged
+    {
+        add => _isBackgroundAudioOn.Changed += value;
+        remove => _isBackgroundAudioOn.Changed -= value;
     }
 
     public event Action? WindowSizeChanged
@@ -169,6 +178,8 @@ public class ClientSettings
     public int MusicVolume => ClampVolume(_musicVolume.Value);
 
     public int SoundVolume => ClampVolume(_soundVolume.Value);
+
+    public bool IsBackgroundAudioOn => _isBackgroundAudioOn.Value;
 
     public string LanguageId => _languageId.Value ?? OS.GetLocaleLanguage();
 
@@ -288,6 +299,16 @@ public class ClientSettings
     public void ResetSoundVolume()
     {
         _soundVolume.Reset();
+    }
+
+    public void ChangeBackgroundAudio(bool isOn)
+    {
+        _isBackgroundAudioOn.Change(isOn);
+    }
+
+    public void ResetBackgroundAudio()
+    {
+        _isBackgroundAudioOn.Reset();
     }
 
     public void ChangeShadowQuality(ShadowQuality quality)

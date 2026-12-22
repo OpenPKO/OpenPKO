@@ -55,6 +55,8 @@ public partial class AudioSystem : Node
 
     private int _soundBus;
 
+    private bool _isFocused = true;
+
     public string? MusicTrack { get; private set; }
 
     public string? RequestedMusicTrack { get; private set; }
@@ -63,7 +65,7 @@ public partial class AudioSystem : Node
 
     public float MusicFadeVolume { get; private set; }
 
-    public bool IsMuted { get; private set; }
+    public bool IsMuted => !_isFocused && !_settings.IsBackgroundAudioOn;
 
     public float MusicBusVolume => AudioServer.GetBusVolumeLinear(_musicBus);
 
@@ -156,8 +158,10 @@ public partial class AudioSystem : Node
     public override void _EnterTree()
     {
         ApplyVolumes();
+        ApplyMute();
 
         _settings.VolumesChanged += ApplyVolumes;
+        _settings.BackgroundAudioChanged += ApplyMute;
 
         var tree = GetTree();
         var connectClick = new Callable(this, MethodName.ConnectClick);
@@ -176,22 +180,18 @@ public partial class AudioSystem : Node
     public override void _ExitTree()
     {
         _settings.VolumesChanged -= ApplyVolumes;
+        _settings.BackgroundAudioChanged -= ApplyMute;
 
         GetTree().Disconnect(SceneTree.SignalName.NodeAdded, new Callable(this, MethodName.ConnectClick));
     }
 
     public override void _Notification(int what)
     {
-        switch (what)
+        if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn)
         {
-            case (int)NotificationApplicationFocusOut:
-                ChangeMute(true);
-                break;
+            _isFocused = what == NotificationApplicationFocusIn;
 
-            case (int)NotificationApplicationFocusIn:
-                ChangeMute(false);
-                break;
-
+            ApplyMute();
         }
     }
 
@@ -229,11 +229,9 @@ public partial class AudioSystem : Node
         AudioServer.SetBusVolumeLinear(_soundBus, ToBusVolume(_settings.SoundVolume));
     }
 
-    private void ChangeMute(bool isMuted)
+    private void ApplyMute()
     {
-        IsMuted = isMuted;
-
-        AudioServer.SetBusMute(AudioServer.GetBusIndex(MasterBusName), isMuted);
+        AudioServer.SetBusMute(AudioServer.GetBusIndex(MasterBusName), IsMuted);
     }
 
     private void StartRequestedTrack()

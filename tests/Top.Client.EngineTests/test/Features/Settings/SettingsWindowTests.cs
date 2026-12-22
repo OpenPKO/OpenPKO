@@ -657,10 +657,24 @@ public class SettingsWindowTests
     }
 
     [TestCase]
-    public void Reset_to_defaults_on_the_audio_tab_resets_both_volumes()
+    public void The_background_audio_check_box_changes_the_setting_and_saves_it()
+    {
+        var window = AddWindow();
+
+        AssertThat(window.AudioTab.BackgroundAudioCheckBox.ButtonPressed).IsTrue();
+
+        window.AudioTab.BackgroundAudioCheckBox.ButtonPressed = false;
+
+        AssertThat(_settings.IsBackgroundAudioOn).IsFalse();
+        AssertThat(new ClientSettings(_settingsPath).IsBackgroundAudioOn).IsFalse();
+    }
+
+    [TestCase]
+    public void Reset_to_defaults_on_the_audio_tab_resets_both_volumes_and_the_background_audio()
     {
         _settings.ChangeMusicVolume(0);
         _settings.ChangeSoundVolume(3);
+        _settings.ChangeBackgroundAudio(false);
 
         var window = AddWindow();
 
@@ -672,6 +686,8 @@ public class SettingsWindowTests
         AssertThat(window.AudioTab.SoundVolumeSlider.Value).IsEqual(10);
         AssertThat(restarted.MusicVolume).IsEqual(5);
         AssertThat(restarted.SoundVolume).IsEqual(10);
+        AssertThat(window.AudioTab.BackgroundAudioCheckBox.ButtonPressed).IsTrue();
+        AssertThat(restarted.IsBackgroundAudioOn).IsTrue();
     }
 
     [TestCase]
