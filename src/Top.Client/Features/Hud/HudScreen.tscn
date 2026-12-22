@@ -50,7 +50,7 @@
 [ext_resource type="PackedScene" path="res://Features/Stall/StallWindow.tscn" id="43_stall_window"]
 [ext_resource type="PackedScene" path="res://Features/Craft/CraftWindow.tscn" id="44_craft_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "WindowBar", "HelpfulStateIcons", "HarmfulStateIcons", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "CraftWindow", "TradeWindow", "StallSetupWindow", "StallWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "WindowBar", "HelpfulStateIcons", "HarmfulStateIcons", "FollowLabel", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "CraftWindow", "TradeWindow", "StallSetupWindow", "StallWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -92,8 +92,9 @@ GuildApplicationConfirmPopup = NodePath("GuildApplicationConfirmPopup")
 GuildWarWindow = NodePath("GuildWarWindow")
 HotbarView = NodePath("HotbarView")
 WindowBar = NodePath("WindowBar")
-HelpfulStateIcons = NodePath("StateIcons/Helpful")
-HarmfulStateIcons = NodePath("StateIcons/Harmful")
+HelpfulStateIcons = NodePath("OverHotbar/StateIcons/Helpful")
+HarmfulStateIcons = NodePath("OverHotbar/StateIcons/Harmful")
+FollowLabel = NodePath("OverHotbar/FollowLabel")
 BossPanel = NodePath("BossPanel")
 NpcShopWindow = NodePath("NpcShopWindow")
 NpcShopTradeBox = NodePath("NpcShopTradeBox")
@@ -162,7 +163,7 @@ offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="StateIcons" type="HBoxContainer" parent="."]
+[node name="OverHotbar" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -176,9 +177,21 @@ offset_bottom = -116.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="FollowLabel" type="Label" parent="OverHotbar"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudFollowLabel"
+horizontal_alignment = 1
+
+[node name="StateIcons" type="HBoxContainer" parent="OverHotbar"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Helpful" type="HFlowContainer" parent="StateIcons" node_paths=PackedStringArray("Tooltip")]
+[node name="Helpful" type="HFlowContainer" parent="OverHotbar/StateIcons" node_paths=PackedStringArray("Tooltip")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
@@ -188,9 +201,9 @@ theme_override_constants/v_separation = 4
 reverse_fill = true
 script = ExtResource("22_state_icon_row")
 IconScene = ExtResource("23_state_icon")
-Tooltip = NodePath("../../StateTooltip")
+Tooltip = NodePath("../../../StateTooltip")
 
-[node name="Harmful" type="HFlowContainer" parent="StateIcons" node_paths=PackedStringArray("Tooltip")]
+[node name="Harmful" type="HFlowContainer" parent="OverHotbar/StateIcons" node_paths=PackedStringArray("Tooltip")]
 layout_direction = 3
 layout_mode = 2
 size_flags_horizontal = 3
@@ -201,7 +214,7 @@ theme_override_constants/v_separation = 4
 reverse_fill = true
 script = ExtResource("22_state_icon_row")
 IconScene = ExtResource("23_state_icon")
-Tooltip = NodePath("../../StateTooltip")
+Tooltip = NodePath("../../../StateTooltip")
 
 [node name="StateTooltip" parent="." instance=ExtResource("24_tooltip")]
 

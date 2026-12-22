@@ -175,8 +175,11 @@ Research: [Skill state rules in input](https://github.com/milten21/TalesOfPirate
 - In `CastCheck` the state checks come after the bank check and before the active check
   (`UISkillCommand.cpp:159-211`, `IsSkillUse.cpp:60-75`).
 - While the walk is stopped, `PlayerController` drops each left click in the world with no message, except Alt + click
-  on a monster. The pointer is `forbid` on all of the world (see `docs/agents/cursors.md`).
-- When the walk becomes stopped, `WorldScene.FollowMainCharacterStates` ends the walk requests and
+  on a monster. The click ends the follow of another player, except Alt + click on a player that can be followed. A
+  walk that `WorldScene.StartNavigator` refuses ends the follow too. The pointer is `forbid` on all of the world
+  (see `docs/agents/cursors.md`).
+- When the walk becomes stopped, `WorldScene.FollowMainCharacterStates` ends the walk requests, but not the
+  follow of another player, which waits until the walk is free, and
   `PlayerController.Halt` stops the walk where the character is and ends the attack. The client sends nothing. The
   server cancels the move (MOVE CANCEL) and the fight. When the walk is free again and the player still holds the left
   button of a held-button walk, `PlayerController.ResumeHeldWalk` starts it again toward the pointer.

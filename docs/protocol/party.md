@@ -160,11 +160,18 @@ See [README.md](README.md) for the file path conventions.
   (`WorldScene.InviteToParty`). Below level 8 it shows `party.invite.low-level` (string 866) and sends nothing. The
   Leave party entry sends `LeavePartyCommand`. It shows when the main character has a party and the target has the
   same team leader id, the main character included. The Kick entry sends `KickPartyMemberCommand` with the member id.
-  The menu shows only the entries that the player can use now. With no entry, it does not open. It opens only when
-  `MapEnteredEvent.CanParty` is on, from three places:
-  - a short right click on a player on land in the world, the main character included;
+  The entries have the order of the original menu (`Client/scripts/lua/forms/player.clu:303-317`). Kick comes after PM,
+  as in the party menu of the original (`Client/scripts/lua/forms/chat.clu:152-153`).
+  The menu shows only the entries that the player can use now. With no entry, it does not open. While
+  `MapEnteredEvent.CanParty` is off, it has no party, duel or party fight entries. It opens from these places:
+  - a short right click on a player in the world, on land or on a ship, the main character included;
   - a right click on the own portrait (`PlayerFrame`): only Leave party, only in a party;
-  - a right click on the portrait of a party member (`PartyFrame`): only Kick, only for the party leader.
+  - a right click on the portrait of a party member (`PartyFrame`): PM, Kick for the party leader, Block and Follow;
+  - a right click on a player name in the chat or on a guild member (`PlayerMenu.OpenName`), with no Follow entry.
+- **Follow:** Alt + left click on a `PartyFrame`, and the Follow entry of the member menu, follow the member when it is
+  in view. A member on land is the character whose world id is the member id. A member at sea is not in view under
+  that id: it is the ship whose owner id (`CharacterState.OwnerId`) is the member id. The follow has no packet of its
+  own.
 - **The original client** sends 6001 from the player menu of a character in view (`UIStartForm.cpp:1365-1377`) and
   from the chat member menu (`UIChat.cpp:1148`, `:1203`, `:1256`). It sends 6004 from the player menu
   (`UIStartForm.cpp:1381-1385`), from the chat member menu (`UIChat.cpp:1112`) and from the menu of the player's own

@@ -134,7 +134,8 @@ shows empty, and the client sends [SHORTCUT](actions.md#shortcut-25) type 0 for 
 `EnterMapDecoder` gives the canTeam byte of the SwitchMap body as `MapEnteredEvent.CanParty`. Lua sets it for each
 map with `MapCanTeam` (`server/GameServer/resource/teampk/ctrl.lua:11` gives 1,
 `server/GameServer/resource/garner2/ctrl.lua:11` gives 0). `WorldScene.PlacePlayer` keeps it at each EnterMap, and the
-player menu opens only while it is on (see [party.md](party.md#team-fight-ask-21)).
+player menu shows its party, duel and party fight entries only while it is on (see
+[party.md](party.md#team-fight-ask-21)).
 
 ### Gaps
 
@@ -237,7 +238,7 @@ The subscriber is `WorldScene.AddSeenCharacter`:
   from the new actor data and kept as own ship data. Then `MainCharacterSwitch.Appear` completes a change notice that
   waits for this id.
 - **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
-  `Add(state, player)`, which builds a model with a nameplate and a `FollowedMotion`. A scene event on the character
+  `Add(state, player)`, which builds a model with a nameplate and a `ServerMotion`. A scene event on the character
   (a dock) adds a scene event spot (see [EntityEvent (345)](actions.md#entityevent-345)).
 - A character with `IsResting` shows the last frame of action 16 (`seat`) at once (`Character._Ready`,
   `PlayMode.LastFrame`). The original starts a new `CInsertState` (`NetProtocol.cpp:2128-2137`), which plays the
@@ -311,7 +312,7 @@ The subscriber is `WorldScene.RemoveCharacter`. If the world is not ready, it ig
   them (`CharacterRegistry.Detach`): no render, no `_Process`, and updates for its world id still change its state. A
   switch EndSee of the bound character waits until the change notice binds the other character.
 - **New:** if the id is not the player's character and not the main character, `CharacterRegistry.Remove` frees the node and its
-  `FollowedMotion`, and the scene event spot of the character goes.
+  `ServerMotion`, and the scene event spot of the character goes.
 - A body that leaves the tree while it loads loads again when it comes back (`CharacterBody.ResumeLoading`).
 - A character stops its effects (attached, item, refine and low HP) when it leaves the tree, and starts them again
   when it comes back (`Character._EnterTree`). So the player's effects do not show at sea and come back at the dock.

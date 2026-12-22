@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using Godot;
-using Godot.Collections;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
@@ -16,9 +14,9 @@ public partial class SkillRangeIndicator : Node3D
 
     private const int MinimumEdgeSegmentCount = 16;
 
-    private readonly ArrayMesh _edgeMesh = new ArrayMesh();
+    private readonly GroundLineMesh _edgeMesh = new();
 
-    private readonly ArrayMesh _walkLineMesh = new ArrayMesh();
+    private readonly GroundLineMesh _walkLineMesh = new();
 
     private MapGrid? _grid;
 
@@ -54,8 +52,8 @@ public partial class SkillRangeIndicator : Node3D
 
     public override void _Ready()
     {
-        Edge.Mesh = _edgeMesh;
-        WalkLine.Mesh = _walkLineMesh;
+        Edge.Mesh = _edgeMesh.Mesh;
+        WalkLine.Mesh = _walkLineMesh.Mesh;
         Fill.CullMask = RenderLayers.DecalTargets;
     }
 
@@ -115,17 +113,17 @@ public partial class SkillRangeIndicator : Node3D
         _edgeShape = shape;
 
         var theme = ThemeDB.GetProjectTheme();
-        var vertices = new List<Vector3>();
         var segmentCount = Mathf.Max(MinimumEdgeSegmentCount,
             Mathf.CeilToInt(Mathf.Tau * shape.Range / SegmentLength));
 
-        AddCircle(grid, vertices, shape.Center, shape.Range - (EdgeWidth / 2f), EdgeWidth, segmentCount);
-        Rebuild(_edgeMesh, vertices);
+        _edgeMesh.AddCircle(shape.Center, shape.Range - (EdgeWidth / 2f), EdgeWidth, segmentCount,
+            point => MeasureLineHeight(grid, point));
+        _edgeMesh.Rebuild();
 
         ((StandardMaterial3D)Edge.MaterialOverride).AlbedoColor =
             theme.GetColor(SkillRangeIndicatorStyle.EdgeName, SkillRangeIndicatorStyle.Type);
         Fill.Modulate = theme.GetColor(SkillRangeIndicatorStyle.FillName, SkillRangeIndicatorStyle.Type);
-        Fill.Position = MapSpace.ToWorld(shape.Center.X, shape.Center.Y, MeasureHeight(grid, shape.Center));
+        Fill.Position = MapSpace.ToWorld(shape.Center.X, shape.Center.Y, grid.SurfaceHeightAt(shape.Center));
         Fill.Size = new Vector3(shape.Range * 2f, FillHeight, shape.Range * 2f);
     }
 
@@ -139,17 +137,17 @@ public partial class SkillRangeIndicator : Node3D
         _walkLineShape = shape;
 
         var path = predictedMotion.FindAttackPath(shape.Target, shape.Range);
-        var vertices = new List<Vector3>();
 
-        AddDashes(grid, vertices, path);
-        AddCircle(grid, vertices, path[^1], StopRadius, LineWidth, StopSegmentCount);
-        Rebuild(_walkLineMesh, vertices);
+        AddDashes(grid, path);
+        _walkLineMesh.AddCircle(path[^1], StopRadius, LineWidth, StopSegmentCount,
+            point => MeasureLineHeight(grid, point));
+        _walkLineMesh.Rebuild();
 
         ((StandardMaterial3D)WalkLine.MaterialOverride).AlbedoColor =
             ThemeDB.GetProjectTheme().GetColor(SkillRangeIndicatorStyle.WalkLineName, SkillRangeIndicatorStyle.Type);
     }
 
-    private void AddDashes(MapGrid grid, List<Vector3> vertices, Vector2[] path)
+    private void AddDashes(MapGrid grid, Vector2[] path)
     {
         var start = 0f;
 
@@ -161,59 +159,18 @@ public partial class SkillRangeIndicator : Node3D
 
             for (; start < length; start += DashLength + DashGap)
             {
-                AddSegment(grid, vertices, from + (direction * start),
-                    from + (direction * Mathf.Min(start + DashLength, length)), LineWidth);
+                _walkLineMesh.AddLine(from + (direction * start),
+                    from + (direction * Mathf.Min(start + DashLength, length)), LineWidth,
+                    point => MeasureLineHeight(grid, point));
             }
 
             start -= length;
         }
     }
 
-    private void AddCircle(MapGrid grid, List<Vector3> vertices, Vector2 center, float radius, float width,
-        int segmentCount)
+    private float MeasureLineHeight(MapGrid grid, Vector2 point)
     {
-        for (var index = 0; index < segmentCount; index++)
-        {
-            AddSegment(grid, vertices, center + (Vector2.Right.Rotated(Mathf.Tau * index / segmentCount) * radius),
-                center + (Vector2.Right.Rotated(Mathf.Tau * (index + 1) / segmentCount) * radius), width);
-        }
-    }
-
-    private void AddSegment(MapGrid grid, List<Vector3> vertices, Vector2 from, Vector2 to, float width)
-    {
-        var side = (to - from).Orthogonal().Normalized() * (width / 2f);
-        var fromLeft = ToGround(grid, from + side);
-        var fromRight = ToGround(grid, from - side);
-        var toLeft = ToGround(grid, to + side);
-        var toRight = ToGround(grid, to - side);
-
-        vertices.AddRange([fromLeft, toLeft, fromRight, fromRight, toLeft, toRight]);
-    }
-
-    private Vector3 ToGround(MapGrid grid, Vector2 point)
-    {
-        return MapSpace.ToWorld(point.X, point.Y, MeasureHeight(grid, point) + GroundOffset);
-    }
-
-    private static float MeasureHeight(MapGrid grid, Vector2 point)
-    {
-        return Mathf.Max(grid.HeightAt(point.X, point.Y), grid.GroundHeightAt(point.X, point.Y));
-    }
-
-    private static void Rebuild(ArrayMesh mesh, List<Vector3> vertices)
-    {
-        mesh.ClearSurfaces();
-
-        if (vertices.Count == 0)
-        {
-            return;
-        }
-
-        using var arrays = new Array();
-
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        return grid.SurfaceHeightAt(point) + GroundOffset;
     }
 
     private record EdgeShape(Vector2 Center, float Range);

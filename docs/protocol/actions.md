@@ -104,7 +104,7 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
   `CharacterMovedEvent(worldId, points, (MoveStates)state, stopState)`. `MoveStates`
   (`src/Top.Client.Messages/Play/Data/MoveStates.cs`) matches `EMoveState`. Zero points give `null`. The server never
   sends zero points.
-- The subscriber is `WorldScene.FollowCharacter` (`src/Top.Client/World/WorldScene.cs:86, 267-282`).
+- The subscriber is `WorldScene.MoveCharacter` (`src/Top.Client/Features/World/WorldScene.cs`).
   - **Own character:** `PredictedMotion.Correct` (`PredictedMotion.cs:147-174`).
     - It keeps the last point as the server position and resets the 3 s answer timeout.
     - BLOCK or CANTMOVE: `AbandonMove`, which snaps to the server position.
@@ -115,7 +115,7 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
       `AcceptServerEnd`: a pending move or attack is sent, and on CANCEL it walks to the server position.
     - During an attack, each state that is not 0 goes to `PlayerAttack` through `PredictedMotion.AttackWalkEnded`.
       ARRIVE or BLOCK with no other bit sends a new attack.
-  - **Other characters:** `CharacterRegistry.Follow`, then `FollowedMotion.Follow` (`FollowedMotion.cs:27-42`). It
+  - **Other characters:** `CharacterRegistry.MoveAlong`, then `ServerMotion.MoveAlong` (`ServerMotion.cs:33-53`). It
     snaps if the gap is more than the snap distance. Otherwise it appends the points. It sets
     `IsPathOpen = (state == None)`.
 - `StopState` is in the event, but no subscriber reads it.
@@ -628,7 +628,7 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
   anchor already does not run.
 - A character that comes into view in a posture (BeginSee) shows on the anchor, at the angle and in the pose at once,
   with no run and no fade.
-- A move notice (`WorldScene.FollowCharacter`) stands up a remote character in a posture or in Rest. A skill hit
+- A move notice (`WorldScene.MoveCharacter`) stands up a remote character in a posture or in Rest. A skill hit
   with the character as the source (`WorldScene.ApplyHit`) does the same.
 - The BeginAction LEAN: `PostureEncoder` (`src/Top.Client.LegacyBridge/Play/PostureEncoder.cs`) takes
   `PostureCommand(worldId, posture)` and writes a `LeanRequest`
@@ -747,7 +747,9 @@ character.
   - The `rest` input action (default key Insert) calls `ToggleRest`. It sends a sit, or a stand during Rest. It sends
     nothing on a ship, while the main character moves, while it cannot move (`PredictedMotion.CanMove`), or while it
     has a stall open (Set Stall state 99, `WorldScene.ToggleRest`), as the original client does (`IsShop`,
-    `STPose.cpp:68-69`, `:115`).
+    `STPose.cpp:68-69`, `:115`). On foot, the key first ends the follow of another player and stops its walk. The key
+    then does not sit during that walk, because the main character still moves. A cast of the Sit skill (202) ends the
+    follow too.
   - A left click in the world during Rest (ground, NPC, scene event, posture object) does not stand the character
     up. `PlayerController` sends it to `TurnInRest`: the character turns to the click point, and the client sends the
     sit again with the new angle (`CMouseDown::MouseButtonDown`, `MouseDown.cpp:156-162`). A click within 500 ms of
@@ -900,7 +902,9 @@ The MOVE body is one sequence: `u16` byte length, then `{i32 x, i32 y}` × n in 
   - `AcceptServerEnd`, for the pending move after the server ends the current one (`:290-293`)
   - `AbandonMove`, then `StartMove`, when a move was pending (`:316-318`)
 - `StartMove` comes from `MoveTo` (a click, `PlayerController.cs:128`) and `RunToward` (a held button follows the
-  cursor, `PlayerController.cs:174`).
+  cursor, `PlayerController.cs:174`). The follow of another player (`FollowController`, started by Alt + left click in
+  the world or on a party frame, or by the player menu) calls it through `MoveOnCompletePathInWindow`, at most each
+  0.5 s. It has no packet of its own.
 
 **Server reaction.** Dispatch at `CharacterPrl.cpp:297-310`. Handler `CCharacter::BeginAction` (`:1960-2581`).
 

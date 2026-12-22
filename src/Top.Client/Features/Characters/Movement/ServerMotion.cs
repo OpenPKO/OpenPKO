@@ -5,7 +5,7 @@ using Top.Client.Messages.Play.Data;
 
 namespace Top.Client.Features.Characters.Movement;
 
-public class FollowedMotion
+public class ServerMotion
 {
     private readonly CharacterMotion _motion;
 
@@ -15,7 +15,9 @@ public class FollowedMotion
 
     private readonly float _snapDistance;
 
-    public FollowedMotion(Character character, float catchUpRate = 1.5f, float catchUpBacklog = 1.5f,
+    private Vector2 _direction;
+
+    public ServerMotion(Character character, float catchUpRate = 1.5f, float catchUpBacklog = 1.5f,
         float snapDistance = 20f)
     {
         _motion = character.Motion;
@@ -24,7 +26,11 @@ public class FollowedMotion
         _snapDistance = snapDistance;
     }
 
-    public void Follow(IReadOnlyList<System.Numerics.Vector2> points, MoveStates moveState)
+    public Vector2 Position => _motion.RemainingPoints.LastOrDefault(_motion.MapPosition);
+
+    public Vector2 Velocity => _motion.IsPathOpen ? _direction * _motion.Speed : Vector2.Zero;
+
+    public void MoveAlong(IReadOnlyList<System.Numerics.Vector2> points, MoveStates moveState)
     {
         var serverPosition = ToMapPoint(points[^1]);
 
@@ -35,6 +41,11 @@ public class FollowedMotion
         else
         {
             _motion.Append(points.Skip(1).Select(ToMapPoint));
+        }
+
+        if (points.Count > 1 && points[^1] != points[^2])
+        {
+            _direction = ToMapPoint(points[^2]).DirectionTo(serverPosition);
         }
 
         _motion.IsPathOpen = moveState == MoveStates.None;

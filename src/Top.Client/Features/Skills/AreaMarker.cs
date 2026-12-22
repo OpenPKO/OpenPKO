@@ -5,11 +5,24 @@ using Top.Client.Rendering;
 
 namespace Top.Client.Features.Skills;
 
-public partial class AreaMarker : Decal
+public partial class AreaMarker : MeshInstance3D
 {
     private const int BytesPerPixel = 4;
 
+    private readonly GroundSheetMesh _mesh = new();
+
+    private readonly StandardMaterial3D _material = new()
+    {
+        RenderPriority = 1,
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        TextureRepeat = false
+    };
+
     private MarkerLook? _look;
+
+    private MarkerPlace? _place;
 
     [Export] public float PixelsPerMeter { get; set; } = 32f;
 
@@ -17,7 +30,11 @@ public partial class AreaMarker : Decal
 
     [Export] public float EdgeWidth { get; set; } = 0.1f;
 
-    [Export] public float ProjectionHeight { get; set; } = 6f;
+    [Export] public float CellSize { get; set; } = 0.25f;
+
+    [Export] public int MaximumCellCount { get; set; } = 64;
+
+    [Export] public float GroundOffset { get; set; } = 0.05f;
 
     public PlacedArea? Area { get; private set; }
 
@@ -25,7 +42,10 @@ public partial class AreaMarker : Decal
 
     public override void _Ready()
     {
-        CullMask = RenderLayers.DecalTargets;
+        Mesh = _mesh.Mesh;
+        MaterialOverride = _material;
+        CastShadow = ShadowCastingSetting.Off;
+        Layers = RenderLayers.Effects;
     }
 
     public void ShowArea(MapGrid grid, PlacedArea area, bool isHelpful)
@@ -41,15 +61,11 @@ public partial class AreaMarker : Decal
         if (look != _look)
         {
             _look = look;
-            TextureAlbedo = BuildTexture(look, bounds);
-            Size = new Vector3(bounds.Size.X, ProjectionHeight, bounds.Size.Y);
+            _material.AlbedoTexture = BuildTexture(look, bounds);
         }
 
-        var centre = area.Origin + (area.Direction * bounds.GetCenter().X);
+        Place(new MarkerPlace(grid, area), bounds);
 
-        Position = MapSpace.ToWorld(centre.X, centre.Y,
-            Mathf.Max(grid.HeightAt(centre.X, centre.Y), grid.GroundHeightAt(centre.X, centre.Y)));
-        Rotation = new Vector3(0f, Mathf.Atan2(-area.Direction.Y, area.Direction.X), 0f);
         Area = area;
         IsHelpful = isHelpful;
 
@@ -61,6 +77,27 @@ public partial class AreaMarker : Decal
         Area = null;
 
         Hide();
+    }
+
+    private void Place(MarkerPlace place, Rect2 bounds)
+    {
+        if (place == _place)
+        {
+            return;
+        }
+
+        _place = place;
+
+        var area = place.Area;
+        var cellCount = new Vector2I(MeasureCells(bounds.Size.X), MeasureCells(bounds.Size.Y));
+
+        _mesh.Rebuild(area.Origin + (area.Direction * bounds.GetCenter().X), bounds.Size, area.Direction, cellCount,
+            point => place.Grid.SurfaceHeightAt(point) + GroundOffset);
+    }
+
+    private int MeasureCells(float meters)
+    {
+        return Mathf.Clamp(Mathf.CeilToInt(meters / CellSize), 1, MaximumCellCount);
     }
 
     private ImageTexture BuildTexture(MarkerLook look, Rect2 bounds)
@@ -103,4 +140,6 @@ public partial class AreaMarker : Decal
     }
 
     private record MarkerLook(CastArea Area, Color Edge, Color Fill);
+
+    private record MarkerPlace(MapGrid Grid, PlacedArea Area);
 }

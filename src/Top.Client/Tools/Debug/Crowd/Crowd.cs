@@ -361,7 +361,7 @@ public partial class Crowd : Node
 
             if (path.Length > 1)
             {
-                _registry.Follow(walker.State.WorldId, path.Select(ToContractPoint).ToArray(), MoveStates.Arrive);
+                _registry.MoveAlong(walker.State.WorldId, path.Select(ToContractPoint).ToArray(), MoveStates.Arrive);
 
                 WalkCount++;
             }

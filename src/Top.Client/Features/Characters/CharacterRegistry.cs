@@ -37,7 +37,7 @@ public class CharacterRegistry(
 {
     private readonly Dictionary<uint, Character> _characters = new Dictionary<uint, Character>();
 
-    private readonly Dictionary<uint, FollowedMotion> _followedMotions = new Dictionary<uint, FollowedMotion>();
+    private readonly Dictionary<uint, ServerMotion> _serverMotions = new Dictionary<uint, ServerMotion>();
 
     private bool _areMountsShown = true;
 
@@ -74,7 +74,7 @@ public class CharacterRegistry(
 
         if (state.WorldId != player.WorldId)
         {
-            _followedMotions[state.WorldId] = new FollowedMotion(character);
+            _serverMotions[state.WorldId] = new ServerMotion(character);
         }
 
         CharacterAdded?.Invoke(character);
@@ -87,11 +87,16 @@ public class CharacterRegistry(
         return _characters.GetValueOrDefault(worldId);
     }
 
-    public void Follow(uint worldId, IReadOnlyList<System.Numerics.Vector2> points, MoveStates moveState)
+    public ServerMotion? FindServerMotion(uint worldId)
     {
-        if (_followedMotions.TryGetValue(worldId, out var followedMotion))
+        return _serverMotions.GetValueOrDefault(worldId);
+    }
+
+    public void MoveAlong(uint worldId, IReadOnlyList<System.Numerics.Vector2> points, MoveStates moveState)
+    {
+        if (_serverMotions.TryGetValue(worldId, out var serverMotion))
         {
-            followedMotion.Follow(points, moveState);
+            serverMotion.MoveAlong(points, moveState);
         }
     }
 
@@ -168,7 +173,7 @@ public class CharacterRegistry(
 
     public void Remove(uint worldId)
     {
-        _followedMotions.Remove(worldId);
+        _serverMotions.Remove(worldId);
 
         if (_characters.Remove(worldId, out var character))
         {
@@ -184,7 +189,7 @@ public class CharacterRegistry(
         }
 
         _characters.Clear();
-        _followedMotions.Clear();
+        _serverMotions.Clear();
     }
 
     private void Free(Character character)

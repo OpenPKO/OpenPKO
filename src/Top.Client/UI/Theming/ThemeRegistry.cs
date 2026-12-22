@@ -521,6 +521,10 @@ public static class ThemeRegistry
         "attack-sign.ring.resource",
         "Ring on the ground under a resource after a click with a life skill on it.");
 
+    public static readonly ColorKey FollowRingEdge = new(
+        "follow-ring.edge",
+        "Ring on the ground under the player that the main character follows.");
+
     public static readonly ColorKey SkillRangeIndicatorEdge = new(
         "skill-range-indicator.edge",
         "Thin ring on the ground around the character at the attack range of the armed skill.");
@@ -1559,7 +1563,7 @@ public static class ThemeRegistry
         SceneAccentRing, SceneRoundButtonBorder, SceneCharacterDescriptionRowDivider,
         SceneTextShadowColor, SceneTextSmallShadowColor,
         WorldTextTeam, WorldTextNpc, WorldTextEnemy, WorldTextOutline, WorldBarBackground, WorldBarBorder, WorldResource,
-        GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, AttackSignRingResource, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
+        GroundMarkHarmful, GroundMarkHelpful, GroundMarkHelpfulStrong, AttackSignRingHarmful, AttackSignRingHelpful, AttackSignRingResource, FollowRingEdge, SkillRangeIndicatorEdge, SkillRangeIndicatorFill, SkillRangeIndicatorWalkLine,
         HpHigh, HpMiddle, HpLow, LevelHighest, LevelHigher, LevelHigh, LevelLow, LevelLower, LevelLowest,
         HudText, HudTextShadow, HudTextDead, HudJobText, HudVitalsText, HudVitalsTextMaximum, HudLevelText,
         HudBorder, HudTipBackground, HudTipKeyText, HudFrameBackground, HudAccent, HudAccentHover, HudAccentText, HudShadow,

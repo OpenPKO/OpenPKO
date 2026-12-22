@@ -315,6 +315,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void PartyMemberMenuRequestedEventHandler(uint characterId, Vector2 position);
 
+    [Signal] public delegate void PartyMemberFollowRequestedEventHandler(uint characterId);
+
+    [Signal] public delegate void FollowRequestedEventHandler(uint targetId);
+
     [Signal] public delegate void ChatNameMenuRequestedEventHandler(string playerName, Vector2 position);
 
     [Signal] public delegate void GuildMemberMenuRequestedEventHandler(string memberName, Vector2 position);
@@ -424,6 +428,8 @@ public partial class HudScreen : Screen
     [Export] public StateIconRow HelpfulStateIcons { get; set; } = null!;
 
     [Export] public StateIconRow HarmfulStateIcons { get; set; } = null!;
+
+    [Export] public Label FollowLabel { get; set; } = null!;
 
     [Export] public BossPanel BossPanel { get; set; } = null!;
 
@@ -711,6 +717,7 @@ public partial class HudScreen : Screen
         PlayerMenu.PartyInviteRequested += targetName => EmitSignal(SignalName.PartyInviteRequested, targetName);
         PlayerMenu.TradeRequested += targetId => EmitSignal(SignalName.TradeRequested, targetId);
         PlayerMenu.StallViewRequested += sellerId => EmitSignal(SignalName.StallViewRequested, sellerId);
+        PlayerMenu.FollowRequested += targetId => EmitSignal(SignalName.FollowRequested, targetId);
         PlayerMenu.PartyLeaveRequested += () => EmitSignal(SignalName.PartyLeaveRequested);
         PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
         PlayerMenu.PrivateMessageRequested += ChatPanel.OpenPrivateMessageTab;
@@ -1396,6 +1403,18 @@ public partial class HudScreen : Screen
         ScreenText.ShowText(text);
     }
 
+    public void ShowFollow(string targetName)
+    {
+        _localizer.Bind(FollowLabel, Label.PropertyName.Text, new LocalizedText("follow.following",
+            new Dictionary<string, object> { ["name"] = targetName }));
+        FollowLabel.Show();
+    }
+
+    public void HideFollow()
+    {
+        FollowLabel.Hide();
+    }
+
     public void AddScrollText(string text, int count)
     {
         ScrollLine.Add(text, count);
@@ -1499,14 +1518,16 @@ public partial class HudScreen : Screen
     }
 
     public void OpenPlayerMenu(CharacterState player, CharacterState target, bool canParty, bool canTrade,
-        bool isPlayerSelling, bool isTargetSelling, Vector2 position)
+        bool isPlayerSelling, bool isTargetSelling, uint? followTargetId, Vector2 position)
     {
-        PlayerMenu.Open(player, target, canParty, canTrade, isPlayerSelling, isTargetSelling, position);
+        PlayerMenu.Open(player, target, canParty, canTrade, isPlayerSelling, isTargetSelling, followTargetId,
+            position);
     }
 
-    public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
+    public void OpenPartyMemberMenu(PartyMember member, bool isPlayerLeader, bool canParty, uint? followTargetId,
+        Vector2 position)
     {
-        PlayerMenu.OpenMember(member, isPlayerLeader, canParty, position);
+        PlayerMenu.OpenMember(member, isPlayerLeader, canParty, followTargetId, position);
     }
 
     public void OpenNameMenu(string playerName, PartyManager party, bool canParty, Vector2 position)
@@ -2021,6 +2042,7 @@ public partial class HudScreen : Screen
         frame.StateIcons.Tooltip = HelpfulStateIcons.Tooltip;
         frame.MenuRequested += (memberId, position) =>
             EmitSignal(SignalName.PartyMemberMenuRequested, memberId, position);
+        frame.FollowRequested += memberId => EmitSignal(SignalName.PartyMemberFollowRequested, memberId);
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;

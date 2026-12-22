@@ -36,6 +36,8 @@ public static class HudTextStyle
 
     public static readonly StringName ShipVitalsKey = "HudShipVitalsKey";
 
+    public static readonly StringName FollowLabel = "HudFollowLabel";
+
     public static readonly StringName ExperienceLabel = "HudExperienceLabel";
 
     public static readonly StringName Level = "HudLevel";
@@ -122,6 +124,8 @@ public static class HudTextStyle
             monoMedium, PlayerJobFontSize);
         LabelStyleFactory.AddVariant(theme, ShipVitalsKey, World, context.Get(ThemeRegistry.HudTipKeyText),
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, ShipVitalsKeyGlyphSpacing), ShipVitalsKeyFontSize);
+
+        LabelStyleFactory.AddVariant(theme, FollowLabel, World, font: capsBold, fontSize: PartyNameFontSize);
 
         LabelStyleFactory.AddVariant(theme, ExperienceLabel, World, context.Get(ThemeRegistry.Experience),
             context.Get(ThemeRegistry.Mono, FontWeight.Bold), SmallFontSize);

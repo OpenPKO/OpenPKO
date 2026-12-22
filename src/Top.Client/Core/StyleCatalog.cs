@@ -5,6 +5,7 @@ using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Craft;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Info;
+using Top.Client.Features.Characters.Movement;
 using Top.Client.Features.Combat;
 using Top.Client.Features.GroundItems;
 using Top.Client.Features.Guild;
@@ -158,6 +159,7 @@ public static class StyleCatalog
         FightInviteWindowStyle.Build,
         MapMarkerStyle.Build,
         AttackSignStyle.Build,
+        FollowRingStyle.Build,
         SkillRangeIndicatorStyle.Build,
         GameMenuStyle.Build,
         FpsLabelStyle.Build,

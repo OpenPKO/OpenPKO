@@ -94,15 +94,36 @@ public class Pathfinder(Walkability walkability)
 
         OpenWindow(start, window);
 
-        var localTarget = ToLocalCell(target);
+        return SearchCompletePath(start, target);
+    }
 
-        if (!TrySearch(ToIndex(ToLocalCell(start)), localTarget, out var endIndex)
-            || !IsNear(endIndex, localTarget))
+    public Vector2[] FindCompletePathInWindow(Vector2 start, Vector2 target)
+    {
+        OpenWindow(start);
+
+        return SearchCompletePath(start, target);
+    }
+
+    public Vector2? FindFirstReachablePoint(Vector2 start, IReadOnlyList<Vector2> points)
+    {
+        if (points.Count == 0)
         {
-            return [start];
+            return null;
         }
 
-        return Smooth(start, TraceCells(endIndex));
+        OpenWindow(start);
+
+        VisitReachableCellsUntil(start, points[0]);
+
+        foreach (var point in points)
+        {
+            if (IsVisited(ToLocalCell(point)))
+            {
+                return point;
+            }
+        }
+
+        return null;
     }
 
     public Vector2[] FindStraightLine(Vector2 start, Vector2 target)
@@ -182,6 +203,24 @@ public class Pathfinder(Walkability walkability)
         Array.Clear(_walkableStates);
 
         _frontier.Clear();
+    }
+
+    private Vector2[] SearchCompletePath(Vector2 start, Vector2 target)
+    {
+        var localTarget = ToLocalCell(target);
+
+        if (!TrySearch(ToIndex(ToLocalCell(start)), localTarget, out var endIndex)
+            || !IsNear(endIndex, localTarget))
+        {
+            return [start];
+        }
+
+        return Smooth(start, TraceCells(endIndex));
+    }
+
+    private void VisitReachableCellsUntil(Vector2 start, Vector2 target)
+    {
+        TrySearch(ToIndex(ToLocalCell(start)), ToLocalCell(target), out _);
     }
 
     private bool TrySearch(int startIndex, Vector2I target, out int endIndex)
@@ -372,7 +411,7 @@ public class Pathfinder(Walkability walkability)
 
     private bool IsOpen(int cellX, int cellY)
     {
-        if (cellX < 0 || cellY < 0 || cellX >= _windowSize || cellY >= _windowSize)
+        if (!IsInWindow(cellX, cellY))
         {
             return false;
         }
@@ -387,6 +426,16 @@ public class Pathfinder(Walkability walkability)
         }
 
         return _walkableStates[index] == WalkableCell;
+    }
+
+    private bool IsVisited(Vector2I cell)
+    {
+        return IsInWindow(cell.X, cell.Y) && _isVisited[ToIndex(cell)];
+    }
+
+    private bool IsInWindow(int cellX, int cellY)
+    {
+        return cellX >= 0 && cellY >= 0 && cellX < _windowSize && cellY < _windowSize;
     }
 
     private int ToIndex(Vector2I cell)

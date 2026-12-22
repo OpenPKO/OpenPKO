@@ -4,5 +4,6 @@ public enum PathMode
 {
     Search,
     CompleteSearch,
+    CompleteWindowSearch,
     StraightLine,
 }

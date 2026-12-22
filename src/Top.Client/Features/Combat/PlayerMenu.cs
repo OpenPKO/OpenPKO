@@ -30,6 +30,8 @@ public partial class PlayerMenu : PanelContainer
 
     [Signal] public delegate void StallViewRequestedEventHandler(uint sellerId);
 
+    [Signal] public delegate void FollowRequestedEventHandler(uint targetId);
+
     [Export] public Label TargetNameLabel { get; set; } = null!;
 
     [Export] public Button DuelButton { get; set; } = null!;
@@ -43,6 +45,8 @@ public partial class PlayerMenu : PanelContainer
     [Export] public Button KickButton { get; set; } = null!;
 
     [Export] public Button PrivateMessageButton { get; set; } = null!;
+
+    [Export] public Button FollowButton { get; set; } = null!;
 
     [Export] public Button TradeButton { get; set; } = null!;
 
@@ -66,6 +70,13 @@ public partial class PlayerMenu : PanelContainer
         LeavePartyButton.Pressed += () => RunEntry(_ => EmitSignal(SignalName.PartyLeaveRequested));
         PrivateMessageButton.Pressed += () => RunEntry(target =>
             EmitSignal(SignalName.PrivateMessageRequested, target.Name));
+        FollowButton.Pressed += () => RunCharacterEntry(target =>
+        {
+            if (target.FollowTargetId is { } followTargetId)
+            {
+                EmitSignal(SignalName.FollowRequested, followTargetId);
+            }
+        });
         TradeButton.Pressed += () => RunCharacterEntry(target =>
             EmitSignal(SignalName.TradeRequested, target.WorldId));
         ViewStallButton.Pressed += () => RunCharacterEntry(target =>
@@ -108,7 +119,7 @@ public partial class PlayerMenu : PanelContainer
     }
 
     public void Open(CharacterState player, CharacterState target, bool canParty, bool canTrade,
-        bool isPlayerSelling, bool isTargetSelling, Vector2 position)
+        bool isPlayerSelling, bool isTargetSelling, uint? followTargetId, Vector2 position)
     {
         var isOther = target.WorldId != player.WorldId;
         var isInParty = player.TeamLeaderId != 0;
@@ -119,22 +130,26 @@ public partial class PlayerMenu : PanelContainer
                                                  || (isPlayerLeader && target.TeamLeaderId != player.TeamLeaderId));
         LeavePartyButton.Visible = canParty && isInParty && target.TeamLeaderId == player.TeamLeaderId;
         PrivateMessageButton.Visible = isOther;
+        FollowButton.Visible = followTargetId != null;
         TradeButton.Visible = canTrade && isOther && target.ControlType == CharacterControlType.Player;
         ViewStallButton.Visible = isOther && isTargetSelling && !isPlayerSelling;
         KickButton.Visible = false;
         DuelButton.Visible = canParty && isOther && target.ControlType == CharacterControlType.Player;
         PartyFightButton.Visible = canParty && isOther && isPlayerLeader && target.IsTeamLeader && !isPlayerSelling
                                    && !isTargetSelling;
-        ShowBlockEntry(target.Name, isOther);
+        ShowBlockEntry(target.PlayerName, isOther);
 
-        OpenEntries(new CharacterMenuTarget(target.Name, target.WorldId, target.Handle), position);
+        OpenEntries(new CharacterMenuTarget(target.PlayerName, target.WorldId, target.Handle, followTargetId),
+            position);
     }
 
-    public void OpenMember(PartyMember member, bool isPlayerLeader, bool canParty, Vector2 position)
+    public void OpenMember(PartyMember member, bool isPlayerLeader, bool canParty, uint? followTargetId,
+        Vector2 position)
     {
         PartyInviteButton.Visible = false;
         LeavePartyButton.Visible = false;
         PrivateMessageButton.Visible = true;
+        FollowButton.Visible = followTargetId != null;
         TradeButton.Visible = false;
         ViewStallButton.Visible = false;
         KickButton.Visible = canParty && isPlayerLeader;
@@ -142,7 +157,7 @@ public partial class PlayerMenu : PanelContainer
         PartyFightButton.Visible = false;
         ShowBlockEntry(member.Name, true);
 
-        OpenEntries(new CharacterMenuTarget(member.Name, member.CharacterId, 0), position);
+        OpenEntries(new CharacterMenuTarget(member.Name, member.CharacterId, 0, followTargetId), position);
     }
 
     public void OpenName(string targetName, PartyManager party, bool canParty, Vector2 position)
@@ -153,6 +168,7 @@ public partial class PlayerMenu : PanelContainer
                                             && party.Members.All(member => member.Name != targetName)));
         LeavePartyButton.Visible = false;
         PrivateMessageButton.Visible = true;
+        FollowButton.Visible = false;
         TradeButton.Visible = false;
         ViewStallButton.Visible = false;
         KickButton.Visible = false;
@@ -174,8 +190,8 @@ public partial class PlayerMenu : PanelContainer
     {
         Button[] entries =
         [
-            PartyInviteButton, LeavePartyButton, PrivateMessageButton, TradeButton, ViewStallButton, KickButton,
-            DuelButton, PartyFightButton, BlockButton, UnblockButton
+            TradeButton, PartyInviteButton, LeavePartyButton, PrivateMessageButton, KickButton, ViewStallButton,
+            DuelButton, PartyFightButton, BlockButton, UnblockButton, FollowButton
         ];
 
         if (!entries.Any(entry => entry.Visible))
@@ -245,5 +261,6 @@ public partial class PlayerMenu : PanelContainer
 
     private record MenuTarget(string Name);
 
-    private record CharacterMenuTarget(string Name, uint WorldId, int Handle) : MenuTarget(Name);
+    private record CharacterMenuTarget(string Name, uint WorldId, int Handle, uint? FollowTargetId)
+        : MenuTarget(Name);
 }

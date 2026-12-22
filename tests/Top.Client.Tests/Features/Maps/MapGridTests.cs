@@ -10,6 +10,8 @@ public class MapGridTests
 {
     private const int ChunkSize = 4;
 
+    private const byte DeepCell = 0x40 | 40;
+
     [Test]
     public void Chunk_bounds_cover_the_tiles_of_the_chunk_the_next_chunks_and_the_water_level()
     {
@@ -39,6 +41,26 @@ public class MapGridTests
         Assert.That(grid.IsWalkable(cell, 0, MovementTerrain.Land), Is.False);
         Assert.That(grid.RegionAt(ChunkSize, 0), Is.Zero);
         Assert.That(grid.IsWalkable(2 * cell, 0, MovementTerrain.Sea), Is.False, "a cell outside the map");
+    }
+
+    [TestCase(MapTile.LandRegion, -2f)]
+    [TestCase((ushort)0, 0f)]
+    public void The_surface_of_a_tile_under_the_sea_level_is_the_ground_on_land_and_the_water_at_sea(ushort region,
+        float surfaceHeight)
+    {
+        var map = new MapFile(ChunkSize, ChunkSize, ChunkSize);
+
+        map.Chunks[0, 0] = ChunkWithHeight(-2f);
+
+        for (var i = 0; i < map.Chunks[0, 0].Tiles.Length; i++)
+        {
+            ref var tile = ref map.Chunks[0, 0].Tiles[i];
+
+            tile.Region = region;
+            tile.Cell00 = tile.Cell01 = tile.Cell10 = tile.Cell11 = DeepCell;
+        }
+
+        Assert.That(WrittenMap.Read(map).SurfaceHeightAt(new Vector2(1.5f, 1.5f)), Is.EqualTo(surfaceHeight));
     }
 
     private static MapChunk ChunkWithHeight(float height)

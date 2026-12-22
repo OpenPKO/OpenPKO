@@ -1,5 +1,4 @@
 using Godot;
-using Godot.Collections;
 using Top.Client.Features.Maps;
 using Top.Client.Rendering;
 using Top.Client.Rendering.Effects;
@@ -15,11 +14,9 @@ public partial class ClickRing : MultiMeshInstance3D
 
     private const int CellsPerSide = 8;
 
-    private const int VerticesPerSide = CellsPerSide + 1;
-
     private const float GroundOffset = 0.01f;
 
-    private readonly ArrayMesh _mesh = new ArrayMesh();
+    private readonly GroundSheetMesh _mesh = new();
 
     private double _age;
 
@@ -61,7 +58,7 @@ public partial class ClickRing : MultiMeshInstance3D
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseColors = true,
             UseCustomData = true,
-            Mesh = _mesh,
+            Mesh = _mesh.Mesh,
             InstanceCount = 1
         };
         Multimesh.SetInstanceColor(0, Colors.White);
@@ -74,10 +71,8 @@ public partial class ClickRing : MultiMeshInstance3D
             return;
         }
 
-        using var ground = BuildGround(grid, center);
-
-        _mesh.ClearSurfaces();
-        _mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ground);
+        _mesh.Rebuild(center, Vector2.One * Size, Vector2.Right, Vector2I.One * CellsPerSide,
+            point => grid.SurfaceHeightAt(point) + GroundOffset);
         Multimesh.SetInstanceTransform(0, Transform3D.Identity);
 
         _age = 0;
@@ -108,53 +103,5 @@ public partial class ClickRing : MultiMeshInstance3D
         var width = 1f / FrameCount;
 
         Multimesh.SetInstanceCustomData(0, new Color(frame * width, 0f, width, 1f));
-    }
-
-    private Array BuildGround(MapGrid grid, Vector2 center)
-    {
-        var vertices = new Vector3[VerticesPerSide * VerticesPerSide];
-        var uvs = new Vector2[vertices.Length];
-        var indices = new int[CellsPerSide * CellsPerSide * 6];
-        var corner = center - (Vector2.One * Size / 2f);
-
-        for (var row = 0; row < VerticesPerSide; row++)
-        {
-            for (var column = 0; column < VerticesPerSide; column++)
-            {
-                var uv = new Vector2(column, row) / CellsPerSide;
-                var point = corner + (uv * Size);
-                var height = Mathf.Max(grid.HeightAt(point.X, point.Y), grid.GroundHeightAt(point.X, point.Y));
-
-                vertices[(row * VerticesPerSide) + column] = MapSpace.ToWorld(point.X, point.Y, height + GroundOffset);
-                uvs[(row * VerticesPerSide) + column] = uv;
-            }
-        }
-
-        var index = 0;
-
-        for (var row = 0; row < CellsPerSide; row++)
-        {
-            for (var column = 0; column < CellsPerSide; column++)
-            {
-                var topLeft = (row * VerticesPerSide) + column;
-                var bottomLeft = topLeft + VerticesPerSide;
-
-                indices[index++] = topLeft;
-                indices[index++] = topLeft + 1;
-                indices[index++] = bottomLeft;
-                indices[index++] = topLeft + 1;
-                indices[index++] = bottomLeft + 1;
-                indices[index++] = bottomLeft;
-            }
-        }
-
-        var arrays = new Array();
-
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-        arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-        arrays[(int)Mesh.ArrayType.Index] = indices;
-
-        return arrays;
     }
 }

@@ -17,6 +17,8 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
 
     public const float MaximumCellHeight = LevelMask * LevelStep;
 
+    public const float SeaLevel = 0f;
+
     private static readonly MapPlacement[] NoPlacements = [];
 
     private readonly MapChunkCache _chunks = new MapChunkCache(file, chunkCacheCapacity);
@@ -83,6 +85,15 @@ public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDi
     public float GroundHeightAt(float mapX, float mapY)
     {
         return CellHeightAt((int)(mapX * MapTile.CellsPerTile), (int)(mapY * MapTile.CellsPerTile));
+    }
+
+    public float SurfaceHeightAt(Vector2 mapPoint)
+    {
+        var height = Mathf.Max(HeightAt(mapPoint.X, mapPoint.Y), GroundHeightAt(mapPoint.X, mapPoint.Y));
+
+        return IsLandAt(Mathf.FloorToInt(mapPoint.X), Mathf.FloorToInt(mapPoint.Y))
+            ? height
+            : Mathf.Max(height, SeaLevel);
     }
 
     public Vector3 GroundPointAt(Vector2 mapPoint)

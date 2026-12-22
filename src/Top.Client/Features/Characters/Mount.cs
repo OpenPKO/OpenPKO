@@ -79,6 +79,11 @@ public partial class Mount : Node3D, IFollowedObject
         _body.ChangeShadowCast(castsShadow);
     }
 
+    public void SetHighlighted(bool isHighlighted)
+    {
+        _body.SetHighlighted(isHighlighted);
+    }
+
     public void ChangeRunning(bool isRunning)
     {
         _attachedEffectPlayer.ChangeRunning(isRunning);

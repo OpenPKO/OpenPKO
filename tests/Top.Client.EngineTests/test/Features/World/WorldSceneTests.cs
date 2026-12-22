@@ -24,6 +24,7 @@ using Top.Client.Features.NpcShop;
 using Top.Client.Features.Party;
 using Top.Client.Features.MainMenu.Servers;
 using Top.Client.Features.Hotbars;
+using Top.Client.Features.Maps;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
@@ -161,6 +162,10 @@ public class WorldSceneTests
     private const int BanditHandle = 7;
 
     private const uint RaiderId = 32;
+
+    private const string RaiderName = "Corsair";
+
+    private const string RaiderCaptainName = "Blackbeard";
 
     private const int RaiderHandle = 8;
 
@@ -2841,7 +2846,7 @@ public class WorldSceneTests
         AssertThat(attack.TargetId).IsEqual(StrangerId);
         AssertThat(world.PlayerAttack.Target).IsSame(stranger);
         AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
-        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Color.IsEqualApprox(new Color("e0281e", 0.9f))).IsTrue();
 
         for (var fight = 1; fight <= 2; fight++)
         {
@@ -2868,7 +2873,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task A_player_is_not_a_pk_enemy_with_no_flag_and_a_click_on_it_walks_to_the_ground_under_it()
+    public async Task A_player_that_is_not_a_pk_enemy_shows_the_player_pointer_and_a_click_walks_under_it()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
 
@@ -2888,7 +2893,9 @@ public class WorldSceneTests
         world.PlayerController._Process(0);
 
         AssertThat(world.PlayerController.HoveredCharacter).IsSame(stranger);
-        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(stranger);
+        AssertThat(IsHighlighted(stranger)).IsTrue();
         AssertThat(stranger.Nameplate.NameLabel.HasThemeColorOverride(FontColorName)).IsFalse();
         AssertThat(new GroundPicker(world.Map.Grid, world.WorldRoot)
             .TryPick(world.Camera, bodyPoint, out var groundPoint)).IsTrue();
@@ -2904,6 +2911,1066 @@ public class WorldSceneTests
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_pointer_on_a_player_changes_when_it_becomes_and_stops_being_a_pk_enemy()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await MoveMouse(world, PointAt(world, stranger));
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(stranger);
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.None));
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(stranger);
+    }
+
+    [TestCase]
+    public async Task A_party_guild_or_side_mate_and_a_stall_owner_show_the_player_pointer_and_the_highlight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var seller = await AddSeller(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f), 1);
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
+
+        await AssertPlayerHover(world, seller);
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, 0));
+        _connection.Publish(new CharacterGuildChangedEvent(StartPlayerId, 5, "Crew", "Yarr", 2));
+        _connection.Publish(new CharacterGuildChangedEvent(StrangerId, 5, "Crew", "Yarr", 2));
+
+        await AssertPlayerHover(world, seller);
+
+        _connection.Publish(new CharacterGuildChangedEvent(StrangerId, 0, string.Empty, string.Empty, 0));
+        _connection.Publish(new SideChangedEvent(StartPlayerId, 2));
+        _connection.Publish(new SideChangedEvent(StrangerId, 2));
+
+        await AssertPlayerHover(world, seller);
+    }
+
+    [TestCase]
+    public async Task A_player_on_a_ship_shows_the_player_pointer_and_the_highlight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            TypeId = Ship01TypeId, ShipLook = new ShipLook(ShipId, BowPartId, 0),
+        }, SeeType.New, null));
+
+        var ship = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => ship.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        await AssertPlayerHover(world, ship);
+    }
+
+    [TestCase]
+    public async Task The_highlight_of_a_rider_covers_its_mount_also_a_mount_that_appears_during_the_highlight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(BuildStranger(world) with
+        {
+            Look = WearMount(CuddlyLambMountItemId),
+        }, SeeType.New, null));
+
+        var stranger = world.CharacterRegistry.Find(StrangerId)!;
+
+        await WaitUntil(() => stranger.IsBodyShown && MountMeshes(stranger).Any() && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, stranger));
+        world.PlayerController._Process(0);
+        await WaitForFrames(1);
+
+        AssertThat(MountMeshes(stranger).All(IsHighlighted)).IsTrue();
+
+        _connection.Publish(new CharacterLookChangedEvent(StrangerId, WearMount(0), []));
+        await WaitForFrames(1);
+
+        AssertThat(MountMeshes(stranger)).IsEmpty();
+
+        _connection.Publish(new CharacterLookChangedEvent(StrangerId, WearMount(CuddlyLambMountItemId), []));
+        await WaitUntil(() => MountMeshes(stranger).Any());
+
+        AssertThat(MountMeshes(stranger).All(IsHighlighted)).IsTrue();
+
+        await MoveMouse(world, (PointAt(world, world.Player!) * 2f) - PointAt(world, stranger));
+        world.PlayerController._Process(0);
+        await WaitForFrames(1);
+
+        AssertThat(IsHighlighted(stranger)).IsFalse();
+        AssertThat(MountMeshes(stranger).Any(IsHighlighted)).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_player_that_is_not_a_pk_enemy_follows_it_with_the_label_and_no_ground_marker()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(6f, 0f));
+        var label = world.Hud.FollowLabel;
+
+        AssertThat(label.Visible).IsFalse();
+
+        AltClick(world, stranger);
+
+        AssertThat(label.Text).IsEqual("Following Drifter");
+        AssertThat(label.MouseFilter).IsEqual(Control.MouseFilterEnum.Ignore);
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsFalse();
+
+        await WaitUntil(() => world.Player!.Motion.IsMoving);
+        await WaitUntil(() => !world.Player!.Motion.IsMoving);
+
+        AssertThat(DistanceBetween(world.Player!, stranger)).IsBetween(0.5f, 2f);
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsFalse();
+        AssertThat(label.IsVisibleInTree()).IsTrue();
+        AssertThat(label.GetGlobalRect().GetCenter().X)
+            .IsEqualApprox(world.Hud.HotbarView.GetGlobalRect().GetCenter().X, 1f);
+        AssertThat(label.HorizontalAlignment).IsEqual(HorizontalAlignment.Center);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_follow_label_is_above_the_state_icons()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(TempestBoostStateId, 1));
+        await WaitUntil(() => AreIconsShown(world.Hud.HelpfulStateIcons, 1));
+        AltClick(world, stranger);
+        await WaitForFrames(LayoutFrames);
+
+        AssertThat(world.Hud.FollowLabel.GetGlobalRect().End.Y)
+            .IsLess(world.Hud.HelpfulStateIcons.Icons[0].GetGlobalRect().Position.Y);
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_pk_enemy_attacks_and_a_follow_goes_on_when_its_target_becomes_a_pk_enemy()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.PlayerAttack.Target).IsSame(stranger);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().TargetId).IsEqual(StrangerId);
+    }
+
+    [TestCase]
+    public async Task Ctrl_and_alt_click_on_a_followed_player_is_a_forced_attack_that_ends_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        ClickMouse(world, PointAt(world, stranger), isPressed: true, isAltPressed: true, isCtrlPressed: true);
+        ClickMouse(world, PointAt(world, stranger), isPressed: false, isAltPressed: true, isCtrlPressed: true);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().TargetId).IsEqual(StrangerId);
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Alt_click_with_an_armed_skill_or_on_a_ground_item_or_a_portal_does_not_follow()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var position = LandPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var stranger = await AddStranger(world, position);
+
+        world.PlayerAttack.UseSkill(BreakArmorSkillId);
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        world.PlayerAttack.ArmedSkill.Cancel();
+        _connection.Publish(new GroundItemAppearedEvent(GroundAppleWorldId, GroundAppleHandle, AppleItemId, position,
+            0, 1, GroundItemAppearType.Natural, 0, null));
+        await WaitForFrames(SceneChangeFrames);
+
+        var applePoint = PointAtGround(world, position);
+
+        await WaitUntil(() => world.GroundItems.Pick(PickRay.From(world.Camera, applePoint), applePoint) != null);
+        ClickMouse(world, applePoint, isPressed: true, isAltPressed: true);
+        ClickMouse(world, applePoint, isPressed: false, isAltPressed: true);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        AddPortal(position);
+        await WaitForFrames(SceneChangeFrames);
+        ClickMouse(world, applePoint, isPressed: true, isAltPressed: true);
+        ClickMouse(world, applePoint, isPressed: false, isAltPressed: true);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_stall_sign_views_the_stall_and_does_not_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f), 1);
+        var signPoint = StallSignPoint(seller);
+
+        ClickMouse(world, signPoint, isPressed: true, isAltPressed: true);
+        ClickMouse(world, signPoint, isPressed: false, isAltPressed: true);
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).ContainsExactly(new ViewStallCommand(StrangerId));
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Alt_click_while_the_player_rests_stands_up_and_follows_and_the_rest_key_ends_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        PressRestKey(world);
+        AltClick(world, stranger);
+
+        AssertThat(world.Player!.State.IsResting).IsFalse();
+        AssertThat(_connection.Sent.OfType<RestCommand>().Select(rest => rest.IsResting)).ContainsExactly(true, false);
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        PressRestKey(world);
+
+        AssertThat(world.Player.State.IsResting).IsTrue();
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_player_that_is_dead_or_has_a_stall_does_not_follow_and_shows_no_message()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SetStallStateId, 1));
+        await WaitForFrames(1);
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForFrames(1);
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        await KillByUnseenAttacker(world.Player!);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_second_player_replaces_the_follow_of_the_first_one()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.Publish(new CharacterAppearedEvent(stranger.State with
+        {
+            WorldId = RaiderId, Name = RaiderName, OwnerId = RaiderId, OwnerName = RaiderName, Handle = RaiderHandle,
+            Position = LandPosition + new System.Numerics.Vector2(-1.5f, 0f),
+        }, SeeType.New, null));
+
+        var raider = world.CharacterRegistry.Find(RaiderId)!;
+
+        await WaitUntil(() => raider.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        AltClick(world, stranger);
+        AltClick(world, raider);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {RaiderName}");
+
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_follow_on_a_ship_ends_the_walk_6_m_from_the_target_and_names_the_player_on_it()
+    {
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(world.CharacterRegistry.Find(StartShipId)!.State with
+        {
+            WorldId = RaiderId, Name = RaiderName, OwnerId = StrangerId, OwnerName = RaiderCaptainName,
+            Handle = RaiderHandle, Position = StartPosition + new System.Numerics.Vector2(12f, 0f),
+        }, SeeType.New, null));
+
+        var ship = world.CharacterRegistry.Find(StartShipId)!;
+        var raider = world.CharacterRegistry.Find(RaiderId)!;
+
+        await WaitUntil(() => ship.IsBodyShown && raider.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        AltClick(world, raider);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {RaiderCaptainName}");
+        AssertThat(world.FollowRing.Visible).IsTrue();
+        AssertThat(world.FollowRing.GetAabb().Size.X).IsEqualApprox(world.FollowRing.ShipDiameter, 0.01f);
+
+        await WaitUntil(() => ship.Motion.IsMoving);
+        await WaitUntil(() => !ship.Motion.IsMoving);
+
+        AssertThat(DistanceBetween(ship, raider)).IsBetween(5.5f, 7f);
+    }
+
+    [TestCase]
+    public async Task The_follow_ring_is_under_the_followed_player_while_it_is_in_view_until_the_follow_ends()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var strangerPosition = LandPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var stranger = await AddStranger(world, strangerPosition);
+        var state = stranger.State;
+        var ring = world.FollowRing;
+
+        AssertThat(ring.Visible).IsFalse();
+
+        AltClick(world, stranger);
+
+        AssertThat(ring.Visible).IsTrue();
+        AssertThat(MapSpace.ToMap(ring.GetAabb().GetCenter()).DistanceTo(stranger.Motion.MapPosition)).IsLess(0.01f);
+        AssertThat(ring.GetAabb().Size.X).IsEqualApprox(ring.WalkDiameter, 0.01f);
+        AssertThat(ring.Color.IsEqualApprox(new Color("32bd3f", 0.9f))).IsTrue();
+
+        _connection.Publish(new CharacterMovedEvent(StrangerId,
+            [strangerPosition, strangerPosition + new System.Numerics.Vector2(3f, 0f)], MoveStates.Arrive, null));
+        await WaitUntil(() => stranger.Motion.IsMoving);
+        await WaitUntil(() => !stranger.Motion.IsMoving);
+        await WaitForFrames(1);
+
+        AssertThat(MapSpace.ToMap(ring.GetAabb().GetCenter()).DistanceTo(stranger.Motion.MapPosition)).IsLess(0.01f);
+
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(ring.Visible).IsFalse();
+
+        _connection.Publish(new CharacterAppearedEvent(state, SeeType.New, null));
+        await WaitForFrames(1);
+
+        AssertThat(ring.Visible).IsTrue();
+
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(-2f, -2f));
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(ring.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task While_the_target_walks_the_follow_walks_past_its_last_known_point()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var strangerPosition = LandPosition + new System.Numerics.Vector2(1.5f, 0f);
+        var lastKnownPoint = strangerPosition + new System.Numerics.Vector2(4f, 0f);
+        var stranger = await AddStranger(world, strangerPosition);
+
+        AltClick(world, stranger);
+        _connection.Publish(new CharacterMovedEvent(StrangerId, [strangerPosition, lastKnownPoint], MoveStates.None,
+            null));
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>().Single().Path[^1].X)
+            .IsBetween(lastKnownPoint.X + 4f, lastKnownPoint.X + 5.5f);
+    }
+
+    [TestCase]
+    public async Task A_state_that_stops_the_walk_pauses_the_follow_with_no_move_and_no_message()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(8f, 0f));
+
+        AltClick(world, stranger);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(WaterMineStateId, 1));
+        await WaitUntil(() => !world.Player!.Motion.IsMoving);
+
+        var moveCount = _connection.Sent.OfType<MoveCommand>().Count();
+
+        CancelPlayerMove(world);
+        await WaitForSeconds(1);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(moveCount);
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Count() > moveCount);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(moveCount + 1);
+    }
+
+    [TestCase]
+    public async Task A_held_click_on_the_world_during_a_walk_stop_ends_the_follow_and_does_nothing_else()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await StopFollowWalk(world);
+
+        var groundPoint = PointAtGround(world, LandPosition + new System.Numerics.Vector2(-4f, 0f));
+        var sentCount = _connection.Sent.Count;
+
+        ClickMouse(world, groundPoint, isPressed: true);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.PlayerController.MoveTargetMarker.Visible).IsFalse();
+
+        await WaitForSeconds(world.PlayerController.HoldDuration);
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForSeconds(1);
+
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+        AssertThat(world.Player!.Motion.IsMoving).IsFalse();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+
+        ClickMouse(world, groundPoint, isPressed: false);
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_player_and_a_right_click_during_a_walk_stop_keep_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await StopFollowWalk(world);
+        var sentCount = _connection.Sent.Count;
+
+        AltClick(world, stranger);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitUntil(() => _connection.Sent.Count > sentCount);
+
+        AssertThat(_connection.Sent.Last()).IsInstanceOf<MoveCommand>();
+    }
+
+    [TestCase]
+    public async Task An_alt_click_with_an_armed_skill_during_a_walk_stop_ends_the_follow_and_keeps_the_skill_armed()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var stranger = await StopFollowWalk(world);
+
+        world.PlayerAttack.UseSkill(BreakArmorSkillId);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        var sentCount = _connection.Sent.Count;
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(BreakArmorSkillId);
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task An_alt_click_on_a_stall_sign_during_a_walk_stop_ends_the_follow_and_views_no_stall()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f), 1);
+        var signPoint = StallSignPoint(seller);
+
+        AltClick(world, seller);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(WaterMineStateId, 1));
+        await WaitForFrames(1);
+        ClickMouse(world, signPoint, isPressed: true, isAltPressed: true);
+        ClickMouse(world, signPoint, isPressed: false, isAltPressed: true);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_map_click_during_a_walk_stop_shows_its_message_and_ends_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await StopFollowWalk(world);
+
+        var sentCount = _connection.Sent.Count;
+
+        world.Hud.EmitSignal(HudScreen.SignalName.MapClicked, new Vector2(LandPosition.X - 4f, LandPosition.Y));
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(SystemMessageTexts(world)).ContainsExactly(WalkStoppedText);
+
+        _connection.PublishStateList(StartPlayerId);
+        await WaitForSeconds(1);
+
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+    }
+
+    [TestCase]
+    public async Task The_rest_key_during_a_follow_walk_ends_the_follow_and_stops_the_walk_and_the_next_press_sits()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(8f, 0f));
+
+        AltClick(world, stranger);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+        PressRestKey(world);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<RestCommand>()).IsEmpty();
+
+        CancelPlayerMove(world);
+        await WaitForSeconds(1);
+
+        AssertThat(world.Player!.Motion.IsMoving).IsFalse();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+
+        PressRestKey(world);
+
+        AssertThat(world.Player.State.IsResting).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_rest_key_during_a_walk_stop_ends_the_follow_and_sits()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await StopFollowWalk(world);
+        PressRestKey(world);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.Player!.State.IsResting).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_rest_key_during_a_skill_on_the_player_ends_the_follow_and_the_skill_goes_on()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(WillOfSteelSkillId, 1)]));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        world.PlayerAttack.UseSkill(WillOfSteelSkillId);
+        PressRestKey(world);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.PlayerAttack.Target).IsSame(world.Player);
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<RestCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_rest_key_during_a_walk_with_no_follow_sends_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(0f, 8f));
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).HasSize(1);
+
+        var sentCount = _connection.Sent.Count;
+
+        PressRestKey(world);
+
+        AssertThat(_connection.Sent.Count).IsEqual(sentCount);
+        AssertThat(world.Player!.Motion.IsMoving).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_rest_key_on_a_ship_keeps_the_follow()
+    {
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var ship = await AddPlayerShip(world, StartPosition + new System.Numerics.Vector2(12f, 0f), StrangerId,
+            StrangerName);
+
+        AltClick(world, ship);
+        PressRestKey(world);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<StopMoveCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<RestCommand>()).IsEmpty();
+    }
+
+    private async Task<Character> StopFollowWalk(WorldScene world)
+    {
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(8f, 0f));
+
+        AltClick(world, stranger);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(WaterMineStateId, 1));
+        await WaitUntil(() => !world.Player!.Motion.IsMoving);
+        CancelPlayerMove(world);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        return stranger;
+    }
+
+    private void CancelPlayerMove(WorldScene world)
+    {
+        var position = ToContractPoint(world.Player!.Motion.MapPosition);
+
+        _connection.Publish(new CharacterMovedEvent(StartPlayerId, [position, position], MoveStates.Cancel, null));
+    }
+
+    [TestCase]
+    public async Task Each_action_that_starts_a_different_walk_ends_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(3f, 0f), 1);
+        var itemPosition = LandPosition + new System.Numerics.Vector2(-3f, 0f);
+
+        AddNpc(world, LandPosition + new System.Numerics.Vector2(0f, 4f));
+        AddPortal(LandPosition + new System.Numerics.Vector2(0f, -4f));
+        _connection.Publish(new GroundItemAppearedEvent(GroundAppleWorldId, GroundAppleHandle, AppleItemId,
+            itemPosition, 0, 1, GroundItemAppearType.Natural, 0, null));
+        SetPlayerLevel(TradeLevel);
+
+        var actions = new Dictionary<string, Action>
+        {
+            ["ground click"] = () => ClickGround(world, LandPosition + new System.Numerics.Vector2(-2f, -2f)),
+            ["ground item"] = () => world.PlayerController.EmitSignal(PlayerController.SignalName.GroundItemClicked,
+                GroundAppleWorldId),
+            ["NPC"] = () => world.PlayerController.EmitSignal(PlayerController.SignalName.NpcClicked, NpcId),
+            ["scene event"] = () => world.PlayerController.EmitSignal(PlayerController.SignalName.SceneEventClicked,
+                PortalWorldId),
+            ["map navigation"] = () => world.Hud.EmitSignal(HudScreen.SignalName.MapClicked,
+                new Vector2(LandPosition.X - 4f, LandPosition.Y)),
+            ["trade"] = () => world.Hud.EmitSignal(HudScreen.SignalName.TradeRequested, StrangerId),
+            ["stall view"] = () => world.Hud.EmitSignal(HudScreen.SignalName.StallViewRequested, StrangerId),
+        };
+
+        foreach (var (name, startWalk) in actions)
+        {
+            AltClick(world, seller);
+
+            AssertThat(world.Hud.FollowLabel.Visible).OverrideFailureMessage($"no follow before the {name}").IsTrue();
+
+            startWalk();
+
+            AssertThat(world.Hud.FollowLabel.Visible).OverrideFailureMessage($"the {name} keeps the follow").IsFalse();
+        }
+    }
+
+    [TestCase]
+    public async Task An_attack_and_an_aimed_skill_end_the_follow()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(BreakArmorSkillId, 1)]));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
+            LandPosition + new System.Numerics.Vector2(-1.5f, 0f));
+
+        await WaitUntil(() => bandit.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        AltClick(world, stranger);
+        world.PlayerAttack.UseSkill(BreakArmorSkillId);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Last().SkillId).IsEqual(BreakArmorSkillId);
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_stall_setup_ends_the_follow()
+    {
+        var world = await EnterWorld(EnterWithStallSkill(1));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        world.PlayerAttack.UseSkill(SetStallSkillId);
+
+        AssertThat(world.Hud.StallSetupWindow.Visible).IsTrue();
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_trade_that_a_different_player_asked_for_ends_the_follow_when_it_opens()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        _connection.Publish(new TradeStartedEvent(TradeKind.Character, StrangerId, StartPlayerId));
+
+        AssertThat(world.Hud.TradeWindow.Visible).IsTrue();
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_death_of_the_target_ends_the_follow_with_no_message()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        await KillByUnseenAttacker(stranger);
+        await WaitForFrames(1);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_change_of_the_main_character_and_a_map_change_end_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        await Board(world);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        AltClick(world, stranger);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        await SwitchMap(world, EnterOnFoot(OtherMapName, OtherMapPlayerId, OtherMapShipId, OtherMapPosition));
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_skill_on_the_player_an_item_use_a_window_and_the_player_menu_do_not_end_the_follow()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(WillOfSteelSkillId, 1)]));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        AltClick(world, stranger);
+        ToggleInventory(world);
+        world.Hud.EmitSignal(HudScreen.SignalName.BagItemUseRequested, 0);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        world.PlayerAttack.UseSkill(WillOfSteelSkillId);
+        _connection.Publish(new CharacterMovedEvent(StrangerId,
+            [LandPosition + new System.Numerics.Vector2(1.5f, 0f), LandPosition + new System.Numerics.Vector2(6f, 0f)],
+            MoveStates.Arrive, null));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(world.Player);
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        EndCast(WillOfSteelSkillId, LandPosition);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsNotEmpty();
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task The_sit_skill_during_a_follow_walk_ends_the_follow_and_is_cast()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(SitSkillId, 1)]));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(8f, 0f));
+
+        AltClick(world, stranger);
+        await WaitUntil(() => world.Player!.Motion.IsMoving);
+        world.PlayerAttack.UseSkill(SitSkillId);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+
+        CancelPlayerMove(world);
+        await WaitUntil(() => _connection.Sent.OfType<CastSkillCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().SkillId).IsEqual(SitSkillId);
+    }
+
+    [TestCase]
+    public async Task A_target_that_leaves_view_gives_a_walk_to_its_last_position_and_the_lost_message_after_the_wait()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var strangerPosition = LandPosition + new System.Numerics.Vector2(8f, 0f);
+        var stranger = await AddStranger(world, strangerPosition);
+
+        AltClick(world, stranger);
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+        await WaitUntil(() => _connection.Sent.OfType<StopMoveCommand>().Any());
+        CancelPlayerMove(world);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>().Last().Path[^1].X)
+            .IsEqualApprox(strangerPosition.X, 0.5f);
+
+        await WaitUntil(() => !world.Player!.Motion.IsMoving);
+        await WaitForSeconds(4);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+
+        await WaitUntil(() => !world.Hud.FollowLabel.Visible);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(LastSystemMessageText(world)).IsEqual("Lost Drifter");
+    }
+
+    [TestCase]
+    public async Task A_target_that_comes_back_into_view_is_followed_again()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1f, 0f));
+        var state = stranger.State;
+
+        AltClick(world, stranger);
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+        await WaitForSeconds(1);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual("Following Drifter");
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
+
+        _connection.Publish(new CharacterAppearedEvent(state with
+        {
+            Position = LandPosition + new System.Numerics.Vector2(6f, 0f),
+        }, SeeType.New, null));
+        await WaitUntil(() => _connection.Sent.OfType<MoveCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>().Single().Path[^1].X)
+            .IsBetween(LandPosition.X + 4.5f, LandPosition.X + 5.5f);
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task An_action_during_the_wait_for_a_lost_target_ends_the_follow_with_no_message()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1f, 0f));
+
+        AltClick(world, stranger);
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
+        await WaitForSeconds(1);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
+
+        ClickGround(world, LandPosition + new System.Numerics.Vector2(-2f, -2f));
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(SystemMessageTexts(world)).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Follow_in_the_player_menu_follows_a_pk_enemy_with_no_attack()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        RightClickMouse(world, PointAt(world, stranger));
+        await WaitForFrames(1);
+
+        AssertThat(menu.FollowButton.Text).IsEqual("Follow");
+
+        await ClickControl(world, menu.FollowButton);
+
+        AssertThat(menu.Visible).IsFalse();
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_player_menu_hides_follow_while_the_player_has_a_stall_or_is_dead()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        _connection.PublishStateList(StartPlayerId, new CharacterSkillState(SetStallStateId, 1));
+        await WaitForFrames(1);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.Visible).IsTrue();
+        AssertThat(menu.FollowButton.Visible).IsFalse();
+
+        menu.Close();
+        _connection.PublishStateList(StartPlayerId);
+        await KillByUnseenAttacker(world.Player!);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(menu.FollowButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_menu_of_a_party_member_shows_follow_only_when_the_member_is_in_view()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var menu = world.Hud.PlayerMenu;
+
+        JoinPartyOfStranger();
+        await WaitForFrames(1);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+
+        menu.Close();
+        await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block", "Follow");
+
+        await ClickControl(world, menu.FollowButton);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_a_party_frame_follows_a_member_that_is_a_pk_enemy_and_a_click_without_alt_does_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        JoinPartyOfStranger();
+        await WaitForFrames(1);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+        AssertThat(world.Hud.PlayerMenu.Visible).IsFalse();
+
+        await AltClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Alt_click_on_the_frame_of_a_member_that_is_not_in_view_shows_a_message_and_keeps_the_follow()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, "Barracuda",
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(AttackerId, "Barracuda")]));
+        await WaitForFrames(1);
+        AltClick(world, stranger);
+        await AltClickControl(world, FrameOf(world, "Barracuda").Ring);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("Barracuda is not nearby");
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+    }
+
+    [TestCase]
+    public async Task A_party_member_at_sea_is_in_view_when_the_ship_of_the_member_is()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.Switch));
+        JoinPartyOfStranger();
+        await WaitForFrames(1);
+        await AltClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual($"{StrangerName} is not nearby");
+        AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
+
+        await AddPlayerShip(world, StartPosition - new System.Numerics.Vector2(14f, 0f), StrangerId, StrangerName);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
+
+        AssertThat(world.Hud.PlayerMenu.FollowButton.Visible).IsTrue();
+
+        world.Hud.PlayerMenu.Close();
+        await AltClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+    }
+
+    private void JoinPartyOfStranger()
+    {
+        _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
+            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+    }
+
+    private static void AltClick(WorldScene world, Character character)
+    {
+        var point = PointAt(world, character);
+
+        ClickMouse(world, point, isPressed: true, isAltPressed: true);
+        ClickMouse(world, point, isPressed: false, isAltPressed: true);
+    }
+
+    private static float DistanceBetween(Character first, Character second)
+    {
+        return first.Motion.MapPosition.DistanceTo(second.Motion.MapPosition);
+    }
+
+    private static System.Numerics.Vector2 ToContractPoint(Vector2 mapPoint)
+    {
+        return new System.Numerics.Vector2(mapPoint.X, mapPoint.Y);
+    }
+
+    private async Task AssertPlayerHover(WorldScene world, Character character)
+    {
+        await MoveMouse(world, PointAt(world, character));
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(character);
     }
 
     [TestCase]
@@ -2951,7 +4018,7 @@ public class WorldSceneTests
         AssertThat(cast.TargetId).IsEqual(TreeId);
         AssertThat(world.PlayerAttack.Target).IsSame(tree);
         AssertThat(world.PlayerController.AttackSign.Visible).IsTrue();
-        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ffb84d", 0.7f))).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Color.IsEqualApprox(new Color("ffb84d", 0.9f))).IsTrue();
     }
 
     [TestCase]
@@ -3043,7 +4110,7 @@ public class WorldSceneTests
 
         AssertThat(cast.SkillId).IsEqual(RepairSkillId);
         AssertThat(cast.TargetId).IsEqual(BuildingId);
-        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("0037ff", 0.7f))).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Color.IsEqualApprox(new Color("0037ff", 0.9f))).IsTrue();
     }
 
     [TestCase]
@@ -3116,7 +4183,7 @@ public class WorldSceneTests
         AssertThat(cast.SkillId).IsEqual(WoodcuttingSkillId);
         AssertThat(cast.TargetId).IsEqual(TreeId);
         AssertThat(cast.TargetHandle).IsEqual(TreeHandle);
-        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ffb84d", 0.7f))).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Color.IsEqualApprox(new Color("ffb84d", 0.9f))).IsTrue();
 
         _connection.Publish(new CharacterMovedEvent(StartPlayerId, [StartPosition, StartPosition], MoveStates.InRange,
             null));
@@ -3360,7 +4427,7 @@ public class WorldSceneTests
         AssertThat(menu.GlobalPosition).IsEqual(point);
         AssertThat(menu.Size.X).IsGreaterEqual(PlayerMenuMinimumWidth);
         AssertThat(menu.TargetNameLabel.Text).IsEqual(StrangerName);
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
 
         await ClickControl(world, menu.DuelButton);
 
@@ -3380,18 +4447,19 @@ public class WorldSceneTests
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Party fight", "Block");
+        AssertThat(VisibleEntryTexts(menu))
+            .ContainsExactly("Party invite", "PM", "Duel", "Party fight", "Block", "Follow");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party", "PM", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party", "PM", "Duel", "Block", "Follow");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, AttackerId));
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, 0));
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Duel", "Block", "Follow");
 
         _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, AttackerId));
         RightClickMouse(world, PointAt(world, stranger));
@@ -3565,7 +4633,7 @@ public class WorldSceneTests
         RightClickMouse(world, PointAt(world, stranger));
 
         AssertThat(menu.Visible).IsTrue();
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block", "Follow");
 
         menu.Close();
         RightClickMouse(world, PointAt(world, world.Player!));
@@ -3577,7 +4645,7 @@ public class WorldSceneTests
         await WaitForFrames(1);
         await ClickControl(world, FrameOf(world, StrangerName).Ring, MouseButton.Right);
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Block", "Follow");
 
         _connection.Publish(new ChatMessageReceivedEvent(ChatChannel.World, "Barracuda", "LF party"));
         RightClickChatName(world, "Barracuda");
@@ -3601,7 +4669,7 @@ public class WorldSceneTests
         RightClickMouse(world, PointAt(world, stranger));
         await WaitForFrames(1);
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Unblock");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Unblock", "Follow");
 
         await ClickControl(world, menu.UnblockButton);
 
@@ -3609,7 +4677,7 @@ public class WorldSceneTests
 
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
     }
 
     [TestCase]
@@ -3621,14 +4689,14 @@ public class WorldSceneTests
 
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
 
         menu.Close();
         SetPlayerLevel(TradeLevel);
         RightClickMouse(world, PointAt(world, stranger));
         await WaitForFrames(1);
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Trade", "Duel", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Trade", "Party invite", "PM", "Duel", "Block", "Follow");
 
         await ClickControl(world, menu.TradeButton);
 
@@ -3675,7 +4743,7 @@ public class WorldSceneTests
         SetPlayerLevel(TradeLevel);
         RightClickMouse(world, PointAt(world, stranger));
 
-        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("PM", "Trade", "Block");
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Trade", "PM", "Block", "Follow");
     }
 
     [TestCase]
@@ -3843,7 +4911,7 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task No_player_menu_opens_on_a_monster_an_npc_the_main_character_or_at_sea()
+    public async Task No_player_menu_opens_on_a_monster_an_npc_or_the_main_character_on_foot_or_on_a_ship()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
         var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit",
@@ -3870,10 +4938,96 @@ public class WorldSceneTests
 
         var ship = await Board(world);
 
-        _connection.Publish(new CharacterAppearedEvent(ship.State with
+        RightClickMouse(world, PointAt(world, ship));
+
+        AssertThat(menu.Visible).OverrideFailureMessage("menu on the own ship").IsFalse();
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartShipId, AttackerId));
+        RightClickMouse(world, PointAt(world, ship));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Leave party");
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(PlayerName);
+    }
+
+    [TestCase]
+    public async Task At_sea_the_player_menu_of_a_ship_acts_on_its_captain_and_asks_the_ship_to_fight()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        SetPlayerLevel(8);
+        await Board(world);
+
+        var otherShip = await AddPlayerShip(world, StartPosition - new System.Numerics.Vector2(14f, 0f));
+        var menu = world.Hud.PlayerMenu;
+
+        RightClickMouse(world, PointAt(world, otherShip));
+
+        AssertThat(menu.TargetNameLabel.Text).IsEqual(RaiderCaptainName);
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
+
+        await ClickControl(world, menu.PartyInviteButton);
+
+        AssertThat(_connection.Sent.OfType<InviteToPartyCommand>().Single().CharacterName)
+            .IsEqual(RaiderCaptainName);
+
+        RightClickMouse(world, PointAt(world, otherShip));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.DuelButton);
+
+        AssertThat(_connection.Sent.OfType<FightAskCommand>())
+            .ContainsExactly(new FightAskCommand(FightKind.Duel, RaiderId, RaiderHandle));
+
+        RightClickMouse(world, PointAt(world, otherShip));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.BlockButton);
+        RightClickMouse(world, PointAt(world, otherShip));
+
+        AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Unblock", "Follow");
+
+        await WaitForFrames(1);
+        await ClickControl(world, menu.PrivateMessageButton);
+
+        AssertThat(ChatTabTexts(world)).ContainsExactly("All", "System", RaiderCaptainName);
+    }
+
+    [TestCase]
+    public async Task At_sea_the_player_menu_opens_on_a_player_on_foot_without_trade()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(14f, 0f));
+
+        SetPlayerLevel(TradeLevel);
+        await Board(world);
+        RightClickMouse(world, PointAt(world, stranger));
+
+        AssertThat(VisibleEntryTexts(world.Hud.PlayerMenu))
+            .ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
+    }
+
+    [TestCase]
+    public async Task From_land_the_player_menu_opens_on_a_ship_without_trade()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        SetPlayerLevel(TradeLevel);
+        var otherShip = await AddPlayerShip(world, StartPosition - new System.Numerics.Vector2(14f, 0f));
+
+        RightClickMouse(world, PointAt(world, otherShip));
+
+        AssertThat(world.Hud.PlayerMenu.TargetNameLabel.Text).IsEqual(RaiderCaptainName);
+        AssertThat(VisibleEntryTexts(world.Hud.PlayerMenu))
+            .ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
+    }
+
+    private async Task<Character> AddPlayerShip(WorldScene world, System.Numerics.Vector2 position,
+        uint captainId = RaiderId, string captainName = RaiderCaptainName)
+    {
+        var ship = Enter(StartMapName, StartPlayerId, StartShipId, position, StartShipId).Ships[0];
+
+        _connection.Publish(new CharacterAppearedEvent(ship with
         {
-            WorldId = RaiderId, Name = "Corsair", OwnerId = RaiderId, OwnerName = "Corsair",
-            Position = StartPosition - new System.Numerics.Vector2(14f, 0f),
+            WorldId = RaiderId, Name = RaiderName, OwnerId = captainId, OwnerName = captainName,
+            Handle = RaiderHandle,
         }, SeeType.New, null));
 
         var otherShip = world.CharacterRegistry.Find(RaiderId)!;
@@ -3881,9 +5035,7 @@ public class WorldSceneTests
         await WaitUntil(() => otherShip.IsBodyShown);
         await WaitForFrames(SceneChangeFrames);
 
-        RightClickMouse(world, PointAt(world, otherShip));
-
-        AssertThat(menu.Visible).OverrideFailureMessage("menu at sea").IsFalse();
+        return otherShip;
     }
 
     [TestCase]
@@ -5062,6 +6214,24 @@ public class WorldSceneTests
         await WaitForFrames(1);
     }
 
+    private async Task AltClickControl(WorldScene world, Control control)
+    {
+        var viewport = world.GetViewport();
+        var center = Center(control);
+
+        await PushMouseMotion(viewport, center, center, 0);
+
+        foreach (var isPressed in new[] { true, false })
+        {
+            var click = MouseButtonAt(center, isPressed);
+
+            click.AltPressed = true;
+            viewport.PushInput(click, true);
+        }
+
+        await WaitForFrames(1);
+    }
+
     private async Task DragControl(WorldScene world, Control source, Vector2 target)
     {
         var viewport = world.GetViewport();
@@ -6230,6 +7400,27 @@ public class WorldSceneTests
         AssertThat(world.Player.Motion.MapPosition.DistanceTo(seller.Motion.MapPosition)).IsLessEqual(5f);
     }
 
+    [TestCase]
+    public async Task View_stall_during_the_walk_to_trade_ends_the_trade_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var seller = await AddSeller(world, LandPosition + new System.Numerics.Vector2(12f, 0f), 2);
+        var menu = world.Hud.PlayerMenu;
+
+        SetPlayerLevel(TradeLevel);
+        RightClickMouse(world, PointAt(world, seller));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.TradeButton);
+        RightClickMouse(world, PointAt(world, seller));
+        await WaitForFrames(1);
+        await ClickControl(world, menu.ViewStallButton);
+
+        await WaitUntil(() => _connection.Sent.OfType<ViewStallCommand>().Any());
+
+        AssertThat(_connection.Sent.OfType<ViewStallCommand>()).ContainsExactly(new ViewStallCommand(StrangerId));
+        AssertThat(_connection.Sent.OfType<RequestTradeCommand>()).IsEmpty();
+    }
+
     private static MapEnteredEvent EnterWithStallSkill(int level, params BagSlot[] slots)
     {
         var entered = Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
@@ -6973,7 +8164,7 @@ public class WorldSceneTests
         AssertThat(marker.Visible).IsTrue();
         AssertThat(marker.IsHelpful).IsTrue();
         AssertThat(marker.Area!.Value.Origin.DistanceTo(new Vector2(pointer.X, pointer.Y))).IsLess(GroundPickTolerance);
-        AssertThat(marker.Size.X).IsEqual(GreaterHealRadius * 2f);
+        AssertThat(marker.GetAabb().Size.X).IsEqualApprox(GreaterHealRadius * 2f, 0.01f);
         AssertThat(bandit.Nameplate.NameLabel.Visible).IsTrue();
         AssertThat(raider.Nameplate.NameLabel.Visible).IsFalse();
         AssertThat(IsHighlighted(bandit)).IsTrue();
@@ -6989,6 +8180,11 @@ public class WorldSceneTests
 
         AssertThat(bandit.Nameplate.NameLabel.Visible).IsFalse();
         AssertThat(IsHighlighted(bandit)).IsFalse();
+    }
+
+    private static bool IsHighlighted(GeometryInstance3D mesh)
+    {
+        return mesh.GetInstanceShaderParameter("highlight").AsVector3() != Vector3.Zero;
     }
 
     private static bool IsHighlighted(Character character)
@@ -7194,7 +8390,7 @@ public class WorldSceneTests
         ClickMouse(world, PointAt(world, bandit), isPressed: false);
 
         AssertThat(sign.Visible).IsTrue();
-        AssertThat(sign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+        AssertThat(sign.Ring.Color.IsEqualApprox(new Color("e0281e", 0.9f))).IsTrue();
 
         EndCast(BreakArmorSkillId, LandPosition);
         ToggleSkillWindow(world);
@@ -7206,7 +8402,7 @@ public class WorldSceneTests
 
         AssertThat(_connection.Sent.OfType<CastSkillCommand>().Last().TargetId).IsEqual(StrangerId);
         AssertThat(sign.Visible).IsTrue();
-        AssertThat(sign.Ring.Modulate.IsEqualApprox(new Color("0037ff", 0.7f))).IsTrue();
+        AssertThat(sign.Ring.Color.IsEqualApprox(new Color("0037ff", 0.9f))).IsTrue();
     }
 
     [TestCase]
@@ -7241,7 +8437,8 @@ public class WorldSceneTests
             _cursorService.EndFrame();
             world.PlayerController._Process(0);
 
-            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Normal);
+            AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+            AssertThat(world.PlayerController.HighlightedCharacter).IsSame(stranger);
 
             await HoldCtrl(isPressed: true);
             world.PlayerController._Process(0);
@@ -7275,7 +8472,7 @@ public class WorldSceneTests
         AssertThat(attack.TargetId).IsEqual(NpcId);
         AssertThat(_connection.Sent.OfType<OpenNpcDialogCommand>()).IsEmpty();
         AssertThat(world.PlayerAttack.Target).IsSame(npc);
-        AssertThat(world.PlayerController.AttackSign.Ring.Modulate.IsEqualApprox(new Color("ff5a36", 0.7f))).IsTrue();
+        AssertThat(world.PlayerController.AttackSign.Ring.Color.IsEqualApprox(new Color("e0281e", 0.9f))).IsTrue();
 
         EndCast(BareHandSkillId, LandPosition);
         await WaitUntil(() => world.PlayerAttack.Target == null);

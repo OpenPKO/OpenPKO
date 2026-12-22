@@ -127,6 +127,10 @@ public partial class PlayerController : Node
 
     public event Action<uint>? StallSignClicked;
 
+    public event Action<uint>? FollowRequested;
+
+    public event Action? FollowCancelRequested;
+
     public override void _Ready()
     {
         SetProcess(false);
@@ -154,6 +158,7 @@ public partial class PlayerController : Node
         _resumesHeldWalk = false;
 
         SkillRangeIndicator.Setup(mapGrid, predictedMotion);
+        AttackSign.Ring.Setup(mapGrid);
         SetProcess(true);
         SetProcessUnhandledInput(true);
     }
@@ -226,6 +231,11 @@ public partial class PlayerController : Node
 
         if (!_stateRestrictions.CanWalk)
         {
+            if (FindFollowTarget(press) == null)
+            {
+                FollowCancelRequested?.Invoke();
+            }
+
             return;
         }
 
@@ -241,6 +251,13 @@ public partial class PlayerController : Node
 
         PlayerAttack.StopRepeat();
         AttackSign.Clear();
+
+        if (FindFollowTarget(press) is { } followTarget)
+        {
+            FollowRequested?.Invoke(followTarget.State.WorldId);
+
+            return;
+        }
 
         var groundPoint = PickGround(press.Position);
 
@@ -402,6 +419,14 @@ public partial class PlayerController : Node
         _predictedMotion.Halt();
     }
 
+    public void EndHeldWalk()
+    {
+        _resumesHeldWalk = false;
+        _state = MoveInputState.Idle;
+
+        MoveTargetMarker.Hide();
+    }
+
     public void ResumeHeldWalk()
     {
         var resumes = _resumesHeldWalk && _inputGate.IsActionPressed(MoveAction);
@@ -558,10 +583,46 @@ public partial class PlayerController : Node
             HighlightedCharacter = character;
             _worldCursorService.SetCursor(SelectCursor(WorldCursor.Attack, _stateRestrictions.CanUseSkills));
         }
+        else if (IsOtherPlayerExceptPlayerKillingEnemy(character))
+        {
+            HighlightedCharacter = character;
+            _worldCursorService.SetCursor(WorldCursor.Player);
+        }
         else if (_postureObjectPicker.Pick(ray) != null)
         {
             _worldCursorService.SetCursor(WorldCursor.Active);
         }
+    }
+
+    private bool IsOtherPlayerExceptPlayerKillingEnemy([NotNullWhen(true)] Character? character)
+    {
+        var mainCharacter = _predictedMotion.Character;
+
+        return character is { State.ControlType: CharacterControlType.Player } && character != mainCharacter
+                                                                             && !CastCheck.IsPlayerKillingEnemy(
+                                                                                 mainCharacter.State, character.State);
+    }
+
+    private Character? FindFollowTarget(InputEventMouseButton press)
+    {
+        if (!press.AltPressed || IsForcedAttack(press.CtrlPressed, press.ShiftPressed)
+                              || PlayerAttack.ArmedSkill.Skill != null
+                              || Nameplates.FindStallSign(press.Position) != null)
+        {
+            return null;
+        }
+
+        var ray = PickRay.From(_camera, press.Position);
+
+        if (_sceneEventPicker.Pick(ray) is { IsClickable: true } || GroundItems.Pick(ray, press.Position) != null)
+        {
+            return null;
+        }
+
+        return _characterPicker.Pick(ray) is { IsDead: false } character
+               && IsOtherPlayerExceptPlayerKillingEnemy(character)
+            ? character
+            : null;
     }
 
     private void ShowAreaMarker(SkillEntry skill, Character? target)
@@ -739,9 +800,8 @@ public partial class PlayerController : Node
             return;
         }
 
-        if (!_predictedMotion.Character.IsShip
-            && _characterPicker.PickWithMainCharacter(PickRay.From(_camera, click.Position)) is
-                { State.ControlType: CharacterControlType.Player, IsShip: false } player)
+        if (_characterPicker.PickWithMainCharacter(PickRay.From(_camera, click.Position)) is
+            { State.ControlType: CharacterControlType.Player } player)
         {
             PlayerMenuRequested?.Invoke(player, click.Position);
         }

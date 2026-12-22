@@ -22,6 +22,8 @@ public partial class PlayerAttack : Node
 
     private const MoveStates SendAgainMoveStates = MoveStates.Arrive | MoveStates.Block;
 
+    private const int SitSkillId = 202;
+
     private const int SetStallSkillId = 241;
 
     private const int ReadSkillId = 461;
@@ -65,6 +67,8 @@ public partial class PlayerAttack : Node
     public event Action? TargetChanged;
 
     public event Action<LocalizedText>? CastFailed;
+
+    public event Action? SitCast;
 
     public Character? Target { get; private set; }
 
@@ -259,6 +263,11 @@ public partial class PlayerAttack : Node
         if (ArmedSkill.IsAtOnce(skill))
         {
             Cast(skill, caster);
+
+            if (skill.Id == SitSkillId)
+            {
+                SitCast?.Invoke();
+            }
         }
         else
         {

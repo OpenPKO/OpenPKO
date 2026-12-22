@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://Features/Characters/NameplateLayer.cs" id="11_nameplates"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/MoveTargetMarker.cs" id="6_marker"]
 [ext_resource type="Script" path="res://Features/Characters/Movement/ClickRing.cs" id="13_ring"]
+[ext_resource type="PackedScene" path="res://Features/Characters/Movement/FollowRing.tscn" id="24_follow_ring"]
+[ext_resource type="Script" path="res://Features/Characters/GroundRing.cs" id="25_ground_ring"]
 [ext_resource type="Script" uid="uid://dyhkuh0lc7s1i" path="res://Features/World/LoadingScreen.cs" id="7_loading"]
 [ext_resource type="PackedScene" path="res://Features/World/GameMenu.tscn" id="8_game_menu"]
 [ext_resource type="PackedScene" path="res://Features/Hud/HudScreen.tscn" id="9_hud"]
@@ -25,7 +27,7 @@
 [ext_resource type="PackedScene" path="res://Features/Chat/SpeechBubble.tscn" id="22_speech_bubble"]
 [ext_resource type="PackedScene" path="res://Features/Settings/SettingsWindow.tscn" id="23_settings_window"]
 
-[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "GroundItems", "GroundItemCollector", "PlayerController", "PlayerAttack", "Nameplates", "SpeechBubbles", "Hud", "LoadingScreen", "GameMenu", "SettingsWindow")]
+[node name="WorldScene" type="Node" unique_id=158231968 node_paths=PackedStringArray("WorldRoot", "Map", "Camera", "Characters", "SceneEvents", "GroundItems", "GroundItemCollector", "PlayerController", "PlayerAttack", "FollowRing", "Nameplates", "SpeechBubbles", "Hud", "LoadingScreen", "GameMenu", "SettingsWindow")]
 script = ExtResource("1_scene")
 WorldRoot = NodePath("WorldRoot")
 Map = NodePath("WorldRoot/Map")
@@ -36,6 +38,7 @@ GroundItems = NodePath("WorldRoot/GroundItems")
 GroundItemCollector = NodePath("GroundItemCollector")
 PlayerController = NodePath("PlayerController")
 PlayerAttack = NodePath("PlayerAttack")
+FollowRing = NodePath("WorldRoot/FollowRing")
 Nameplates = NodePath("Nameplates")
 SpeechBubbles = NodePath("SpeechBubbles")
 SceneEventMarkerScene = ExtResource("12_scene_event")
@@ -78,16 +81,17 @@ script = ExtResource("13_ring")
 visible = false
 script = ExtResource("15_sign")
 Crystal = NodePath("Crystal")
-Ring = NodePath("Ring")
+Ring = NodePath("../AttackSignRing")
 
 [node name="Crystal" type="Node3D" parent="WorldRoot/AttackSign"]
 
-[node name="Ring" type="Decal" parent="WorldRoot/AttackSign"]
-size = Vector3(2.5, 2, 2.5)
+[node name="AttackSignRing" type="MeshInstance3D" parent="WorldRoot"]
+script = ExtResource("25_ground_ring")
 
-[node name="AreaMarker" type="Decal" parent="WorldRoot"]
+[node name="FollowRing" parent="WorldRoot" instance=ExtResource("24_follow_ring")]
+
+[node name="AreaMarker" type="MeshInstance3D" parent="WorldRoot"]
 visible = false
-normal_fade = 0.5
 script = ExtResource("16_area")
 
 [node name="SkillRangeIndicator" parent="WorldRoot" instance=ExtResource("17_skill_range_indicator")]

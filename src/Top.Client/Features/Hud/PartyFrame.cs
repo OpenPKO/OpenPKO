@@ -24,6 +24,8 @@ public partial class PartyFrame : Control
 
     [Signal] public delegate void MenuRequestedEventHandler(uint characterId, Vector2 position);
 
+    [Signal] public delegate void FollowRequestedEventHandler(uint characterId);
+
     [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
@@ -105,6 +107,15 @@ public partial class PartyFrame : Control
             AcceptEvent();
 
             EmitSignal(SignalName.MenuRequested, _characterId, click.GlobalPosition);
+        }
+        else if (received is InputEventMouseButton
+                 {
+                     ButtonIndex: MouseButton.Left, Pressed: true, AltPressed: true,
+                 })
+        {
+            AcceptEvent();
+
+            EmitSignal(SignalName.FollowRequested, _characterId);
         }
     }
 }

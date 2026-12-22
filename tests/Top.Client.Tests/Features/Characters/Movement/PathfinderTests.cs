@@ -100,6 +100,42 @@ namespace Top.Client.Tests.Features.Characters.Movement
         }
 
         [Test]
+        public void A_window_search_gives_a_complete_path_only_to_a_target_in_the_window()
+        {
+            var target = new Vector2(5f, 2f);
+
+            Assert.That(Pathfinder.FindCompletePathInWindow(Start, target)[^1].DistanceTo(target), Is.LessThan(0.5f));
+
+            BlockColumn(8);
+            _pathfinder = null;
+
+            Assert.That(Pathfinder.FindCompletePathInWindow(Start, new Vector2(12f, 2f)), Is.EqualTo(new[] { Start }));
+
+            Pathfinder.WindowSize = 8;
+
+            Assert.That(Pathfinder.FindCompletePathInWindow(Start, new Vector2(7f, 2f)), Is.EqualTo(new[] { Start }));
+        }
+
+        [Test]
+        public void The_first_reachable_point_is_the_first_one_in_the_window_that_no_wall_closes_off()
+        {
+            var behindWall = new Vector2(9.25f, 2f);
+            var beforeWall = new Vector2(7f, 9f);
+
+            BlockColumn(8);
+
+            Assert.That(Pathfinder.FindFirstReachablePoint(Start, [behindWall, beforeWall, new Vector2(4f, 2f)]),
+                Is.EqualTo(beforeWall));
+            Assert.That(Pathfinder.FindFirstReachablePoint(Start, [behindWall]), Is.Null);
+            Assert.That(Pathfinder.FindFirstReachablePoint(Start, []), Is.Null);
+
+            Pathfinder.WindowSize = 8;
+
+            Assert.That(Pathfinder.FindFirstReachablePoint(Start, [beforeWall, new Vector2(3f, 2f)]),
+                Is.EqualTo(new Vector2(3f, 2f)));
+        }
+
+        [Test]
         public void A_target_farther_than_the_maximum_search_gives_no_path()
         {
             Pathfinder.WindowSize = 8;

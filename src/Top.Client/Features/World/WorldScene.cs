@@ -289,6 +289,8 @@ public partial class WorldScene : Node
 
     private Navigator? _navigator;
 
+    private FollowController? _followController;
+
     private StateRestrictions? _stateRestrictions;
 
     private bool _canMainCharacterWalk;
@@ -333,6 +335,8 @@ public partial class WorldScene : Node
     [Export] public PlayerController PlayerController { get; set; } = null!;
 
     [Export] public PlayerAttack PlayerAttack { get; set; } = null!;
+
+    [Export] public FollowRing FollowRing { get; set; } = null!;
 
     [Export] public NameplateLayer Nameplates { get; set; } = null!;
 
@@ -413,7 +417,7 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<BeginPlayFailedEvent>(ReportBeginPlayFailure));
         _subscriptions.Add(_connection.Subscribe<CharacterAppearedEvent>(AddSeenCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterDisappearedEvent>(RemoveCharacter));
-        _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(FollowCharacter));
+        _subscriptions.Add(_connection.Subscribe<CharacterMovedEvent>(MoveCharacter));
         _subscriptions.Add(_connection.Subscribe<CharacterRestChangedEvent>(ChangeRest));
         _subscriptions.Add(_connection.Subscribe<CharacterPostureChangedEvent>(ChangePosture));
         _subscriptions.Add(_connection.Subscribe<MainCharacterChangedEvent>(ChangeMainCharacter));
@@ -551,7 +555,7 @@ public partial class WorldScene : Node
         WorldRoot.AddChild(EffectRenderer);
         PlayerController.MoveTargetMarker.Setup(_content.ModelFactory);
         PlayerController.ClickRing.Setup(_content.TextureCache);
-        PlayerController.AttackSign.Setup(_content.ModelFactory, _content.TextureCache);
+        PlayerController.AttackSign.Setup(_content.ModelFactory);
 
         GameMenu.SettingsRequested += OpenSettingsWindow;
         GameMenu.SwitchCharacterConfirmed += SwitchCharacter;
@@ -658,6 +662,8 @@ public partial class WorldScene : Node
         Hud.PartyKickRequested += memberId => _connection.Send(new KickPartyMemberCommand(memberId));
         Hud.OwnMenuRequested += OpenOwnMenu;
         Hud.PartyMemberMenuRequested += OpenPartyMemberMenu;
+        Hud.PartyMemberFollowRequested += FollowPartyMember;
+        Hud.FollowRequested += StartFollow;
         Hud.ChatNameMenuRequested += OpenNameMenu;
         Hud.GuildMemberMenuRequested += OpenNameMenu;
         Hud.GuildCreateRequested += (guildName, password) =>
@@ -698,6 +704,9 @@ public partial class WorldScene : Node
         PlayerController.RestClicked += TurnInRest;
         PlayerController.GroundItemClicked += ClickGroundItem;
         PlayerController.StallSignClicked += RequestStallView;
+        PlayerController.FollowRequested += StartFollow;
+        PlayerController.FollowCancelRequested += CancelFollow;
+        PlayerAttack.SitCast += EndFollow;
         PlayerAttack.StallSetupAction = OpenStallSetup;
 
         GroundItemCollector.WalkRequested += WalkToGroundItem;
@@ -846,12 +855,14 @@ public partial class WorldScene : Node
                 _inputGate.IsActionPressed(InputActionName.ShowAllNames) && !GetViewport().HasTextFieldFocus());
             GroundItemCollector.Update(_predictedMotion);
             UpdateNavigator(mainCharacter.Motion.MapPosition, delta);
+            UpdateFollow(mainCharacter.Motion, delta);
             _floatingOrigin.Recentre(mainCharacter.Position);
             _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
 
             Hud.UpdateMapPlayer(new MapPlayer(mainCharacter.Motion.MapPosition, mainCharacter.Motion.Yaw,
                     _player.State.TeamLeaderId, _player.State.Side, _player.State.Level), FindMapCharacters(mainCharacter),
-                _navigator.Target ?? _predictedMotion.WalkTarget, FindCameraYaw());
+                _navigator.Target ?? (_followController.TargetId == null ? _predictedMotion.WalkTarget : null),
+                FindCameraYaw());
 
             CloseNpcDialogByDistance();
             CloseNpcShopByDistance();
@@ -1046,6 +1057,7 @@ public partial class WorldScene : Node
 
         _predictedMotion = null;
         _navigator = null;
+        _followController = null;
         _walkability = null;
         _player = null;
         _ship = null;
@@ -1305,6 +1317,7 @@ public partial class WorldScene : Node
 
         _predictedMotion = new PredictedMotion(mainCharacter, _connection, pathfinder);
         _navigator = new Navigator(Map.Grid, mainCharacter.Entry.Movement.Terrain, pathfinder);
+        _followController = new FollowController(pathfinder, mainCharacter.IsShip);
         _walkability = walkability;
         _mainCharacterPose = new MainCharacterPose(mainCharacter.State.WorldId, TimeProvider.System);
 
@@ -1329,6 +1342,7 @@ public partial class WorldScene : Node
                 () => _player!.State, skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
+        FollowRing.Setup(Map.Grid);
         PlayerController.Setup(Camera, WorldRoot, Map.Grid, _predictedMotion, _inputGate, characterPicker,
             new SceneEventPicker(_sceneEventRegistry, _ship != null),
             new PostureObjectPicker(Map.SceneObjects, characterPicker), _mainCharacterPose, _worldCursorService,
@@ -1718,7 +1732,7 @@ public partial class WorldScene : Node
         }
     }
 
-    private void FollowCharacter(CharacterMovedEvent moved)
+    private void MoveCharacter(CharacterMovedEvent moved)
     {
         if (!IsStandingInWorld())
         {
@@ -1732,7 +1746,7 @@ public partial class WorldScene : Node
         else
         {
             _characterRegistry.Find(moved.WorldId)?.StandUp();
-            _characterRegistry.Follow(moved.WorldId, moved.Points, moved.MoveState);
+            _characterRegistry.MoveAlong(moved.WorldId, moved.Points, moved.MoveState);
         }
     }
 
@@ -2055,7 +2069,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        CancelWalkRequests();
+        CancelWalksExceptFollow();
         PlayerController.Halt();
     }
 
@@ -2945,11 +2959,7 @@ public partial class WorldScene : Node
         {
             case TradeRequestBlock.None:
                 StandUp();
-                StopNavigator();
-                _npcDialogRequest.Cancel();
-                _sceneEventRequest.Cancel();
-                _stallRequest.Cancel();
-                GroundItemCollector.Cancel();
+                CancelWalkRequests();
                 RunTradeRequestStep(_tradeRequest.Start(targetId,
                     ToContractPoint(_predictedMotion.Character.Motion.MapPosition),
                     ToContractPoint(target.Motion.MapPosition)));
@@ -2968,6 +2978,7 @@ public partial class WorldScene : Node
         Log.Info($"trade of kind {started.Kind} started, requester {started.RequesterId}, "
                  + $"acceptor {started.AcceptorId}");
 
+        EndFollow();
         _tradeSession.Open(started, _player!.State.WorldId);
         RefreshInvites();
         Hud.ClosePlayerMenu();
@@ -3039,10 +3050,11 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
+            var mainCharacter = _predictedMotion!.Character;
             var canTrade = CheckTradeRequest(target) == TradeRequestBlock.None;
 
-            Hud.OpenPlayerMenu(_player.State, target.State, _canParty, canTrade, IsSelling(_player), IsSelling(target),
-                position);
+            Hud.OpenPlayerMenu(mainCharacter.State, target.State, _canParty, canTrade, IsSelling(mainCharacter),
+                IsSelling(target), FindFollowTarget(target.State.WorldId)?.State.WorldId, position);
         }
     }
 
@@ -3050,8 +3062,10 @@ public partial class WorldScene : Node
     {
         if (IsStandingInWorld() && !_tradeSession.IsOpen)
         {
-            Hud.OpenPlayerMenu(_player.State, _player.State, _canParty, false, IsSelling(_player), IsSelling(_player),
-                position);
+            var mainCharacter = _predictedMotion!.Character;
+
+            Hud.OpenPlayerMenu(mainCharacter.State, mainCharacter.State, _canParty, false, IsSelling(mainCharacter),
+                IsSelling(mainCharacter), null, position);
         }
     }
 
@@ -3060,7 +3074,11 @@ public partial class WorldScene : Node
         if (IsStandingInWorld() && !_tradeSession.IsOpen
             && _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is { } member)
         {
-            Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, _canParty, position);
+            var followTarget = FindPartyMemberInSight(characterId) is { } character
+                ? FindFollowTarget(character.State.WorldId)
+                : null;
+
+            Hud.OpenPartyMemberMenu(member, _party.IsPlayerLeader, _canParty, followTarget?.State.WorldId, position);
         }
     }
 
@@ -3130,10 +3148,23 @@ public partial class WorldScene : Node
             return;
         }
 
+        if (_ship == null)
+        {
+            EndFollow();
+        }
+
         var mainCharacter = _predictedMotion!.Character;
 
-        RunMainCharacterPoseStep(_mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _ship != null,
-            _predictedMotion.IsMoving, _predictedMotion.CanMove));
+        var step = _mainCharacterPose.ToggleRest((int)mainCharacter.Motion.Yaw, _ship != null,
+            _predictedMotion.IsMoving, _predictedMotion.CanMove);
+
+        if (step == MainCharacterPoseStep.None)
+        {
+            return;
+        }
+
+        CancelWalkRequests();
+        RunMainCharacterPoseStep(step);
     }
 
     private void TurnInRest(Vector2 point)
@@ -3245,11 +3276,7 @@ public partial class WorldScene : Node
                                 && _characterRegistry.Find(npcId) is { } npc)
         {
             StandUp();
-            StopNavigator();
-            _sceneEventRequest.Cancel();
-            _tradeRequest.Cancel();
-            _stallRequest.Cancel();
-            GroundItemCollector.Cancel();
+            CancelWalkRequests();
             RunNpcDialogRequestStep(_npcDialogRequest.Start(npcId,
                 ToContractPoint(_predictedMotion.Character.Motion.MapPosition), ToContractPoint(npc.Motion.MapPosition)));
         }
@@ -3263,11 +3290,7 @@ public partial class WorldScene : Node
         }
 
         StandUp();
-        StopNavigator();
-        _npcDialogRequest.Cancel();
-        _tradeRequest.Cancel();
-        _stallRequest.Cancel();
-        GroundItemCollector.Cancel();
+        CancelWalkRequests();
 
         var mainCharacter = _predictedMotion.Character;
 
@@ -3343,6 +3366,12 @@ public partial class WorldScene : Node
     }
 
     private void CancelWalkRequests()
+    {
+        CancelWalksExceptFollow();
+        CancelFollow();
+    }
+
+    private void CancelWalksExceptFollow()
     {
         StopNavigator();
         _npcDialogRequest.Cancel();
@@ -3421,6 +3450,7 @@ public partial class WorldScene : Node
             return;
         }
 
+        EndFollow();
         _stallView.Close();
         _stallSetup.Begin(level);
         Hud.ClosePlayerMenu();
@@ -3563,11 +3593,7 @@ public partial class WorldScene : Node
         }
 
         StandUp();
-        StopNavigator();
-        _npcDialogRequest.Cancel();
-        _sceneEventRequest.Cancel();
-        _tradeRequest.Cancel();
-        GroundItemCollector.Cancel();
+        CancelWalkRequests();
         var playerPosition = ToContractPoint(_predictedMotion.Character.Motion.MapPosition);
 
         RunStallRequestStep(_stallRequest.Start(sellerId, playerPosition, ToContractPoint(seller.Motion.MapPosition)));
@@ -3725,9 +3751,7 @@ public partial class WorldScene : Node
             return;
         }
 
-        var speakerName = speaker.State.ShipLook != null ? speaker.State.OwnerName : speaker.State.Name;
-
-        if (_chat.Add(new ChannelChatMessage(ChatChannel.Local, speakerName, received.Text)))
+        if (_chat.Add(new ChannelChatMessage(ChatChannel.Local, speaker.State.PlayerName, received.Text)))
         {
             SpeechBubbles.Show(speaker.Nameplate, received.Text);
         }
@@ -4529,6 +4553,7 @@ public partial class WorldScene : Node
     {
         if (!_stateRestrictions!.CanWalk)
         {
+            CancelFollow();
             _systemFeed.Announce(new LocalizedText("navigation.walk-stopped"));
 
             return;
@@ -4572,6 +4597,136 @@ public partial class WorldScene : Node
         {
             PlayerController.MoveTargetMarker.Hide();
         }
+    }
+
+    [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion), nameof(_navigator), nameof(_followController))]
+    private bool CanStartFollow()
+    {
+        return IsStandingInWorld() && !_predictedMotion.Character.IsDead && !IsSelling(_player);
+    }
+
+    private Character? FindFollowTarget(uint targetId)
+    {
+        return CanStartFollow() && FindInSight(targetId) is { IsDead: false } target
+                                && target != _predictedMotion.Character
+            ? target
+            : null;
+    }
+
+    private Character? FindPartyMemberInSight(uint memberId)
+    {
+        return _characterRegistry.Characters.FirstOrDefault(character =>
+            character.IsInsideTree() && character.State.ControlType == CharacterControlType.Player
+                                     && character.State.OwnerId == memberId);
+    }
+
+    private void FollowPartyMember(uint characterId)
+    {
+        if (!CanStartFollow()
+            || _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is not { } member)
+        {
+            return;
+        }
+
+        if (FindPartyMemberInSight(characterId) is not { } character)
+        {
+            _systemFeed.Announce(new LocalizedText("follow.not-nearby",
+                new Dictionary<string, object> { ["name"] = member.Name }));
+
+            return;
+        }
+
+        StartFollow(character.State.WorldId);
+    }
+
+    private void StartFollow(uint targetId)
+    {
+        if (!IsStandingInWorld() || FindFollowTarget(targetId) is not { } target)
+        {
+            return;
+        }
+
+        PlayerAttack.StopRepeat();
+        PlayerAttack.Stop();
+        PlayerController.EndHeldWalk();
+        StandUp();
+        CancelWalkRequests();
+
+        _followController.Start(targetId, target.State.PlayerName);
+        Hud.ShowFollow(target.State.PlayerName);
+        FollowRing.ChangeTarget(target);
+    }
+
+    private void UpdateFollow(CharacterMotion motion, double delta)
+    {
+        if (_followController!.TargetId == null)
+        {
+            return;
+        }
+
+        var canWalk = _stateRestrictions!.CanWalk && PlayerAttack.Target == null;
+        var step = _followController.Update(motion.MapPosition, motion.IsMoving, canWalk, CreateFollowTarget,
+            TimeSpan.FromSeconds(delta));
+
+        if (step.WalkTarget is { } walkTarget)
+        {
+            _predictedMotion!.MoveOnCompletePathInWindow(walkTarget);
+        }
+
+        if (step.StopsWalk)
+        {
+            _predictedMotion!.Stop();
+        }
+
+        if (step.LostName is { } lostName)
+        {
+            _systemFeed.Announce(new LocalizedText("follow.lost",
+                new Dictionary<string, object> { ["name"] = lostName }));
+        }
+
+        if (_followController.TargetId is { } targetId)
+        {
+            FollowRing.ChangeTarget(_characterRegistry.Find(targetId));
+        }
+        else
+        {
+            HideFollow();
+        }
+    }
+
+    private void EndFollow()
+    {
+        if (_followController?.TargetId == null)
+        {
+            return;
+        }
+
+        CancelWalkRequests();
+
+        if (!_predictedMotion!.IsAttacking)
+        {
+            _predictedMotion.Stop();
+        }
+    }
+
+    private void CancelFollow()
+    {
+        _followController?.Cancel();
+        HideFollow();
+    }
+
+    private void HideFollow()
+    {
+        Hud.HideFollow();
+        FollowRing.ChangeTarget(null);
+    }
+
+    private FollowTarget? CreateFollowTarget(uint targetId)
+    {
+        return _characterRegistry.Find(targetId) is { } target
+               && _characterRegistry.FindServerMotion(targetId) is { } motion
+            ? new FollowTarget(motion.Position, motion.Velocity, target.IsDead)
+            : null;
     }
 
     private void StopWalk()
@@ -4663,10 +4818,10 @@ public partial class WorldScene : Node
         return new Vector2(contractPoint.X, contractPoint.Y);
     }
 
-    [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion), nameof(_navigator))]
+    [MemberNotNullWhen(true, nameof(_player), nameof(_predictedMotion), nameof(_navigator), nameof(_followController))]
     private bool IsStandingInWorld()
     {
-        return _player != null && _predictedMotion != null && _navigator != null;
+        return _player != null && _predictedMotion != null && _navigator != null && _followController != null;
     }
 
     private void UpdateHudVisibility()
@@ -4859,6 +5014,7 @@ public partial class WorldScene : Node
         _isLeaving = true;
         _inputGate.IsBlocked = true;
 
+        CancelWalkRequests();
         PlayerController.Release();
         PlayerAttack.Release();
         Map.Clear();

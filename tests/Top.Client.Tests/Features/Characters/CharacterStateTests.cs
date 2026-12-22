@@ -68,6 +68,16 @@ public class CharacterStateTests
         Assert.That(CreateCharacter(5).IsOwnedBy(player), Is.False);
     }
 
+    [Test]
+    public void The_player_name_of_a_ship_is_the_name_of_its_captain_and_else_the_own_name()
+    {
+        var character = CreateCharacter(5) with { OwnerName = "Captain" };
+        var ship = character with { Name = "Seawind", ShipLook = new ShipLook(1, 0, 0) };
+
+        Assert.That(ship.PlayerName, Is.EqualTo("Captain"));
+        Assert.That(character.PlayerName, Is.EqualTo("Character 5"));
+    }
+
     [TestCase(CharacterControlType.Npc, true)]
     [TestCase(CharacterControlType.Player, false)]
     [TestCase(CharacterControlType.Monster, false)]

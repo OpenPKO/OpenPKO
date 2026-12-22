@@ -165,6 +165,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private bool _isFadedOut;
 
+    private bool _isHighlighted;
+
     private bool _castsShadow = true;
 
     private CharacterState _state = null!;
@@ -674,7 +676,10 @@ public partial class Character : Node3D, IFollowedObject
 
     public void SetHighlighted(bool isHighlighted)
     {
+        _isHighlighted = isHighlighted;
+
         _body.SetHighlighted(isHighlighted);
+        _mount?.SetHighlighted(isHighlighted);
     }
 
     public void SetTransparency(float transparency)
@@ -996,6 +1001,7 @@ public partial class Character : Node3D, IFollowedObject
         _mount = Mount.Create(this, seat, entry, _modelFactory, _rigTable, _itemTable, _effectRenderer,
             _positionalSound);
         _mount.ChangeShadowCast(_castsShadow);
+        _mount.SetHighlighted(_isHighlighted);
         _mount.Visible = false;
         AddChild(_mount);
     }

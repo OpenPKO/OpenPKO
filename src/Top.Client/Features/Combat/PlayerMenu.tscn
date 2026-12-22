@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Features/Combat/PlayerMenu.cs" id="1_menu"]
 
-[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton", "PrivateMessageButton", "TradeButton", "ViewStallButton", "BlockButton", "UnblockButton")]
+[node name="PlayerMenu" type="PanelContainer" node_paths=PackedStringArray("TargetNameLabel", "DuelButton", "PartyFightButton", "PartyInviteButton", "LeavePartyButton", "KickButton", "PrivateMessageButton", "FollowButton", "TradeButton", "ViewStallButton", "BlockButton", "UnblockButton")]
 visible = false
 top_level = true
 custom_minimum_size = Vector2(150, 0)
@@ -15,6 +15,7 @@ PartyInviteButton = NodePath("Rows/PartyInvite")
 LeavePartyButton = NodePath("Rows/LeaveParty")
 KickButton = NodePath("Rows/Kick")
 PrivateMessageButton = NodePath("Rows/PrivateMessage")
+FollowButton = NodePath("Rows/Follow")
 TradeButton = NodePath("Rows/Trade")
 ViewStallButton = NodePath("Rows/ViewStall")
 BlockButton = NodePath("Rows/Block")
@@ -41,6 +42,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"WindowDivider"
 
+[node name="Trade" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Trade"
+metadata/text_key = "player-menu.trade"
+alignment = 0
+
 [node name="PartyInvite" type="Button" parent="Rows"]
 layout_mode = 2
 focus_mode = 0
@@ -65,12 +74,12 @@ text = "PM"
 metadata/text_key = "player-menu.pm"
 alignment = 0
 
-[node name="Trade" type="Button" parent="Rows"]
+[node name="Kick" type="Button" parent="Rows"]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
-text = "Trade"
-metadata/text_key = "player-menu.trade"
+text = "Kick"
+metadata/text_key = "player-menu.kick"
 alignment = 0
 
 [node name="ViewStall" type="Button" parent="Rows"]
@@ -79,14 +88,6 @@ focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "View Stall"
 metadata/text_key = "player-menu.view-stall"
-alignment = 0
-
-[node name="Kick" type="Button" parent="Rows"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"DropdownMenuItem"
-text = "Kick"
-metadata/text_key = "player-menu.kick"
 alignment = 0
 
 [node name="Duel" type="Button" parent="Rows"]
@@ -119,4 +120,12 @@ focus_mode = 0
 theme_type_variation = &"DropdownMenuItem"
 text = "Unblock"
 metadata/text_key = "player-menu.unblock"
+alignment = 0
+
+[node name="Follow" type="Button" parent="Rows"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Follow"
+metadata/text_key = "player-menu.follow"
 alignment = 0

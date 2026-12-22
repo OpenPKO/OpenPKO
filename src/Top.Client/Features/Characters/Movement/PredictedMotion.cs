@@ -135,6 +135,19 @@ public class PredictedMotion
         StartMove(target);
     }
 
+    public void MoveOnCompletePathInWindow(Vector2 target)
+    {
+        if (!CanMove)
+        {
+            return;
+        }
+
+        _pathMode = PathMode.CompleteWindowSearch;
+
+        SnapBackIfDrifted();
+        StartMove(target);
+    }
+
     public void RunToward(Vector2 point)
     {
         if (!CanMove)
@@ -357,6 +370,7 @@ public class PredictedMotion
         {
             PathMode.StraightLine => _pathfinder.FindStraightLine(start, target),
             PathMode.CompleteSearch => _pathfinder.FindCompletePath(start, target),
+            PathMode.CompleteWindowSearch => _pathfinder.FindCompletePathInWindow(start, target),
             _ => _pathfinder.FindPath(start, target)
         };
     }
