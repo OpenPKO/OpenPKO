@@ -10,6 +10,7 @@ using Top.Client.Features.Camera;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Combat;
 using Top.Client.Features.Maps;
+using Top.Client.Features.SkillStates;
 using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Effects;
@@ -54,6 +55,10 @@ public class CharacterEffectTests
     private const int NaiadEffectId = 454;
 
     private const uint NaiadEffectDummy = 1;
+
+    private const int BerserkStateId = 24;
+
+    private const int BerserkEffectId = 118;
 
     private const int ArgentMapId = 1;
 
@@ -159,6 +164,32 @@ public class CharacterEffectTests
         await WaitForFrames(3);
 
         AssertDrawnAt(ship.GetDummyTransform(ShipDamageDummy)!.Value.Origin);
+    }
+
+    [TestCase]
+    public async Task A_state_that_comes_before_the_body_loads_plays_its_effect_at_the_dummy_of_the_state()
+    {
+        var registry = await CreateRegistry();
+
+        await _renderer.FindEntry(BerserkEffectId);
+
+        var naiad = registry.Add(CreateState(CharacterLifeState.Idle), CreatePlayerState());
+
+        AssertThat(naiad.IsBodyShown).IsFalse();
+
+        naiad.SkillStates.Change([new CharacterSkillState(BerserkStateId, 1)], SkillStateListType.Full,
+            DateTime.UtcNow);
+
+        await WaitFor(() => naiad.IsBodyShown && _renderer.Manager.EffectCount == 2);
+        await WaitForFrames(2);
+
+        var dummy = naiad.GetDummyTransform(NaiadEffectDummy)!.Value.Origin;
+        var emitters = ListEmitters();
+
+        AssertThat(dummy.DistanceTo(naiad.GetBodyTransform().Origin)).IsGreater(2 * Tolerance);
+        AssertThat(emitters.Count).IsEqual(2);
+        AssertThat(emitters.All(emitter => emitter.DistanceTo(dummy) < Tolerance))
+            .OverrideFailureMessage($"an effect does not play at {dummy}").IsTrue();
     }
 
     [TestCase]
@@ -563,6 +594,21 @@ public class CharacterEffectTests
     private bool IsDrawn(IReadOnlySet<DrawKey> keys)
     {
         return _renderer.Manager.Batches.Any(batch => batch.Count > 0 && keys.Contains(batch.Key));
+    }
+
+    private List<Vector3> ListEmitters()
+    {
+        var emitters = new List<Vector3>();
+
+        for (var id = 1; emitters.Count < _renderer.Manager.EffectCount; id++)
+        {
+            if (_renderer.Manager.TryGetEmitter(id, out var emitter))
+            {
+                emitters.Add(emitter.Origin);
+            }
+        }
+
+        return emitters;
     }
 
     private int InstanceCount()

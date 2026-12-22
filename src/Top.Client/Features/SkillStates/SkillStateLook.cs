@@ -20,6 +20,7 @@ public partial class SkillStateLook : Node
         var look = new SkillStateLook { Name = nameof(SkillStateLook), _character = character };
 
         character.SkillStates.Changed += look.FollowStates;
+        character.BodyShown += look.StartWaitingEffects;
 
         return look;
     }
@@ -46,17 +47,35 @@ public partial class SkillStateLook : Node
                                               && states.Any(state => state.Id == EnergyShieldStateId);
     }
 
-    private async void StartEffect(SkillState state)
+    private void StartWaitingEffects()
+    {
+        foreach (var play in _effects.Values)
+        {
+            PlayEffect(play);
+        }
+    }
+
+    private void StartEffect(SkillState state)
     {
         if (state.Entry.Effect is not { } effect)
         {
             return;
         }
 
-        var play = new EffectPlay();
+        var play = new EffectPlay(effect);
 
         _effects[state.Id] = play;
 
+        // The dummies of a body are known only after the body loads.
+        if (_character.IsBodyShown)
+        {
+            PlayEffect(play);
+        }
+    }
+
+    private async void PlayEffect(EffectPlay play)
+    {
+        var effect = play.Effect;
         var id = await _character.PlayEffect(effect.EffectId, effect.Dummy ?? Character.NoDummy, loops: true);
 
         if (id is not { } started)
@@ -89,8 +108,10 @@ public partial class SkillStateLook : Node
         }
     }
 
-    private class EffectPlay
+    private class EffectPlay(StateEffect effect)
     {
+        public StateEffect Effect => effect;
+
         public int? Id;
 
         public bool IsStopped;

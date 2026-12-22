@@ -1150,6 +1150,11 @@ public partial class Character : Node3D, IFollowedObject
 
     private async void RefreshLowHpEffect()
     {
+        if (!_body.IsShown)
+        {
+            return;
+        }
+
         var hpRatio = State.MaxHp > 0 ? (float)State.Hp / State.MaxHp : 1f;
         var effectId = Entry.Effects.LowHp.Where(effect => hpRatio < effect.Below).MinBy(effect => effect.Below)
             ?.EffectId ?? NoEffect;
