@@ -7,7 +7,6 @@ using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
-using Top.Client.UI.Buttons;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
 using Top.Contracts.Tables.Items;
@@ -79,7 +78,7 @@ public partial class TradeWindow : WindowFrame
 
     [Export] public Label OwnGold { get; set; } = null!;
 
-    [Export] public IconCaptionButton SetGoldButton { get; set; } = null!;
+    [Export] public Button SetGoldButton { get; set; } = null!;
 
     [Export] public Button CancelButton { get; set; } = null!;
 

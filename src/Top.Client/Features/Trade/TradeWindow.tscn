@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="5_item_tooltip_group"]
 [ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="6_quantity_popup"]
 [ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="7_message_popup"]
-[ext_resource type="PackedScene" path="res://UI/Buttons/IconCaptionButton.tscn" id="8_icon_caption_button"]
 
 [node name="TradeWindow" node_paths=PackedStringArray("CloseButton", "PartnerName", "PartnerLocked", "PartnerConfirmed", "PartnerGrid", "PartnerGold", "OwnName", "OwnLocked", "OwnConfirmed", "OwnGrid", "OwnGold", "SetGoldButton", "CancelButton", "LockButton", "ConfirmButton", "Tooltip", "QuantityPopup", "MessagePopup") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(326, 0)
@@ -206,15 +205,10 @@ theme_type_variation = &"TradeWindowGoldAmount"
 text = "0"
 vertical_alignment = 1
 
-[node name="Set" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow" instance=ExtResource("8_icon_caption_button")]
+[node name="Set" type="Button" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow"]
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
-
-[node name="Icon" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow/Set/Layout/Row" index="0"]
-text = "edit"
-
-[node name="Caption" parent="Layout/Body/Sides/Own/Margin/Layout/GoldRow/Set/Layout/Row" index="1"]
 text = "Set"
 metadata/text_key = "trade.window.set-gold"
 
