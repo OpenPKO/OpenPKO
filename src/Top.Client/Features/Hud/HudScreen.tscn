@@ -26,7 +26,7 @@
 [ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopWindow.tscn" id="23_npc_shop_window"]
 [ext_resource type="PackedScene" path="res://Features/NpcShop/NpcShopTradeBox.tscn" id="24_npc_shop_trade_box"]
 [ext_resource type="Script" path="res://Features/SkillStates/StateIconRow.cs" id="22_state_icon_row"]
-[ext_resource type="PackedScene" path="res://Features/SkillStates/StateIcon.tscn" id="23_state_icon"]
+[ext_resource type="PackedScene" path="res://Features/Hud/HudStateIcon.tscn" id="23_hud_state_icon"]
 [ext_resource type="PackedScene" path="res://UI/Tooltip.tscn" id="24_tooltip"]
 [ext_resource type="PackedScene" path="res://Features/Combat/PlayerMenu.tscn" id="25_player_menu"]
 [ext_resource type="PackedScene" path="res://Features/Combat/FightInviteWindow.tscn" id="26_fight_invite_window"]
@@ -200,7 +200,7 @@ theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 reverse_fill = true
 script = ExtResource("22_state_icon_row")
-IconScene = ExtResource("23_state_icon")
+IconScene = ExtResource("23_hud_state_icon")
 Tooltip = NodePath("../../../StateTooltip")
 
 [node name="Harmful" type="HFlowContainer" parent="OverHotbar/StateIcons" node_paths=PackedStringArray("Tooltip")]
@@ -213,7 +213,7 @@ theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 reverse_fill = true
 script = ExtResource("22_state_icon_row")
-IconScene = ExtResource("23_state_icon")
+IconScene = ExtResource("23_hud_state_icon")
 Tooltip = NodePath("../../../StateTooltip")
 
 [node name="StateTooltip" parent="." instance=ExtResource("24_tooltip")]

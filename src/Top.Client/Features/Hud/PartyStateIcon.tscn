@@ -1,9 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://Features/SkillStates/SmallStateIcon.tscn" id="1_small_state_icon"]
-
-[node name="PartyStateIcon" instance=ExtResource("1_small_state_icon")]
-custom_minimum_size = Vector2(26, 26)
-offset_right = 26.0
-offset_bottom = 26.0
-mouse_filter = 1

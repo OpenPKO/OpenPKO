@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Features/SkillStates/StateIcon.tscn" id="1_state_icon"]
+
+[node name="HudStateIcon" instance=ExtResource("1_state_icon")]
+custom_minimum_size = Vector2(40, 40)
+offset_right = 40.0
+offset_bottom = 40.0

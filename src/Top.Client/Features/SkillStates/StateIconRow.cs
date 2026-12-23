@@ -23,6 +23,8 @@ public partial class StateIconRow : HFlowContainer
 
     [Export] public Tooltip? Tooltip { get; set; }
 
+    [Export] public bool PassesClicksToParent { get; set; }
+
     public IReadOnlyList<StateIcon> Icons => _icons;
 
     public override void _Ready()
@@ -79,6 +81,11 @@ public partial class StateIconRow : HFlowContainer
     private void AddIcon()
     {
         var icon = IconScene.Instantiate<StateIcon>();
+
+        if (PassesClicksToParent)
+        {
+            icon.MouseFilter = MouseFilterEnum.Pass;
+        }
 
         icon.Setup(_textureCache, _localizer);
         icon.MouseEntered += () => HoverIcon(icon);

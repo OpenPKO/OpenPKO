@@ -1682,7 +1682,7 @@ public class WorldSceneTests
         AssertThat(tempest.GetGlobalRect().Position.X).IsEqual(hotbar.Position.X);
         AssertThat(cripple.GetGlobalRect().End.X).IsEqual(hotbar.End.X);
         AssertThat(tempest.GetGlobalRect().End.Y).IsEqual(hotbar.Position.Y - StateIconsOverHotbar);
-        AssertThat(tempest.Size).IsEqual(new Vector2(32f, 32f));
+        AssertThat(tempest.Size).IsEqual(new Vector2(40f, 40f));
         AssertThat(new[] { "29s", "30s" }).Contains(tempest.TimeLabel!.Text);
         AssertThat(tempest.Border.ThemeTypeVariation).IsEqual(StateIconStyle.Border);
         AssertThat(tempest.LevelPlate!.Visible).IsFalse();
@@ -1750,8 +1750,31 @@ public class WorldSceneTests
         await WaitUntil(() => AreIconsShown(frame.StateIcons, 2));
 
         AssertThat(ListIconStateIds(frame.StateIcons)).ContainsExactly(CrippleStateId, TempestBoostStateId);
-        AssertThat(frame.StateIcons.Icons[0].Size).IsEqual(new Vector2(26f, 26f));
-        AssertThat(frame.StateIcons.Icons[0].TimeLabel).IsNull();
+
+        await WaitForFrames(1);
+
+        var cripple = frame.StateIcons.Icons[0];
+        var tempest = frame.StateIcons.Icons[1];
+
+        AssertThat(cripple.Size).IsEqual(new Vector2(32f, 32f));
+        AssertThat(Center(cripple).Y).IsEqual(Center(frame).Y);
+        AssertThat(tempest.GetGlobalRect().Position.X - cripple.GetGlobalRect().End.X).IsEqual(4f);
+        AssertThat(new[] { "7s", "8s" }).Contains(cripple.TimeLabel!.Text);
+        AssertThat(cripple.TimePlate!.Visible).IsTrue();
+        AssertThat(cripple.LevelPlate!.Visible).IsTrue();
+        AssertThat(cripple.LevelLabel!.Text).IsEqual("2");
+        AssertThat(cripple.Border.ThemeTypeVariation).IsEqual(StateIconStyle.HarmfulBorder);
+        AssertThat(tempest.LevelPlate!.Visible).IsFalse();
+        AssertThat(tempest.Border.ThemeTypeVariation).IsEqual(StateIconStyle.Border);
+
+        cripple.EmitSignal(Control.SignalName.MouseEntered);
+
+        var tooltip = frame.StateIcons.Tooltip!;
+
+        AssertThat(tooltip.Visible).IsTrue();
+        AssertThat(cripple.HoverBorder.Visible).IsTrue();
+        AssertThat(tooltip.TitleLabel.Text).IsEqual("Cripple");
+        AssertThat(tooltip.TextLabel.Text).StartsWith("LV 2 · 0:0").EndsWith(" left");
 
         _connection.Publish(new CharacterDisappearedEvent(StrangerId, SeeType.New));
 
@@ -3896,6 +3919,45 @@ public class WorldSceneTests
 
         AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
         AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_state_icon_of_a_party_frame_opens_the_member_menu_or_follows_the_member()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        JoinPartyOfStranger();
+        _connection.PublishStateList(StrangerId, new CharacterSkillState(CrippleStateId, 2, TimeSpan.FromSeconds(30)));
+
+        var frame = FrameOf(world, StrangerName);
+
+        await WaitUntil(() => AreIconsShown(frame.StateIcons, 1));
+        await WaitForFrames(1);
+        await ClickControl(world, frame.StateIcons.Icons[0], MouseButton.Right);
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+        AssertThat(world.Hud.PlayerMenu.TargetNameLabel.Text).IsEqual(StrangerName);
+
+        world.Hud.PlayerMenu.Close();
+        await AltClickControl(world, frame.StateIcons.Icons[0]);
+
+        AssertThat(world.Hud.FollowLabel.Text).IsEqual($"Following {StrangerName}");
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_state_icon_of_the_hud_row_does_not_walk()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        _connection.PublishStateList(StartPlayerId,
+            new CharacterSkillState(TempestBoostStateId, 1, TimeSpan.FromSeconds(30)));
+        await WaitUntil(() => AreIconsShown(world.Hud.HelpfulStateIcons, 1));
+        await WaitForFrames(SceneChangeFrames);
+        await ClickControl(world, world.Hud.HelpfulStateIcons.Icons[0]);
+
+        AssertThat(_connection.Sent.OfType<MoveCommand>()).IsEmpty();
     }
 
     [TestCase]
