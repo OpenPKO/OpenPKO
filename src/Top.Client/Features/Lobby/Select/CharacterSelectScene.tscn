@@ -5,10 +5,11 @@
 [ext_resource type="PackedScene" path="res://Features/Lobby/Select/CharacterSelectScreen.tscn" id="3_screen"]
 [ext_resource type="PackedScene" path="res://Features/Lobby/Select/CharacterStand.tscn" id="4_stand"]
 
-[node name="CharacterSelectScene" type="Node" unique_id=27084706 node_paths=PackedStringArray("CharacterSelectScreen", "Camera", "Stands", "SelectionLight")]
+[node name="CharacterSelectScene" type="Node" unique_id=27084706 node_paths=PackedStringArray("CharacterSelectScreen", "Camera", "WorldRoot", "Stands", "SelectionLight")]
 script = ExtResource("1_scene")
 CharacterSelectScreen = NodePath("Ui/Root/CharacterSelectScreen")
 Camera = NodePath("WorldRoot/Camera")
+WorldRoot = NodePath("WorldRoot")
 Stands = NodePath("WorldRoot/Stands")
 SelectionLight = NodePath("WorldRoot/SelectionLight")
 

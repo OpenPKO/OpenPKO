@@ -12,6 +12,7 @@ using Top.Client.Features.Settings;
 using Top.Client.Features.World;
 using Top.Client.Messages;
 using Top.Client.Messages.Account.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.UI.Localization;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Characters.Bodies;
@@ -53,9 +54,13 @@ public partial class CharacterSelectScene : Node
 
     private AudioSystem _audio = null!;
 
+    private EffectRenderer _effectRenderer = null!;
+
     [Export] public CharacterSelectScreen CharacterSelectScreen { get; set; } = null!;
 
     [Export] public Camera3D Camera { get; set; } = null!;
+
+    [Export] public Node3D WorldRoot { get; set; } = null!;
 
     [Export] public Node3D Stands { get; set; } = null!;
 
@@ -102,6 +107,8 @@ public partial class CharacterSelectScene : Node
         var characterRead = tableReader.ReadCharacters(cancellationToken);
         var rigRead = tableReader.ReadRigs(cancellationToken);
         var itemRead = tableReader.ReadItems(cancellationToken);
+        var refineEffectRead = tableReader.ReadRefineEffects(cancellationToken);
+        var gemRead = tableReader.ReadGems(cancellationToken);
         var characterTable = await characterRead;
         var rigTable = await rigRead;
         var itemTable = await itemRead;
@@ -114,7 +121,7 @@ public partial class CharacterSelectScene : Node
             CharacterBody.ImportFiles(entry, look: null, content.ModelFactory, rigTable, itemTable,
                 cancellationToken));
 
-        await Task.WhenAll(bodies.Concat(defaultBodies));
+        await Task.WhenAll(bodies.Concat(defaultBodies).Append(refineEffectRead).Append(gemRead));
     }
 
     public static async Task WarmModelCache(ServerContent content)
@@ -171,6 +178,11 @@ public partial class CharacterSelectScene : Node
         _stands.AddRange(Stands.GetChildren().OfType<CharacterStand>());
 
         _restingCamera = Camera.Transform;
+
+        _effectRenderer = new EffectRenderer();
+        _effectRenderer.Setup(_content.TextureCache, _content.ModelFactory, _content.EffectLibrary,
+            _content.TableReader);
+        WorldRoot.AddChild(_effectRenderer);
 
         _audio.PlayMusic(AudioSystem.LoginTrack);
 
@@ -263,13 +275,15 @@ public partial class CharacterSelectScene : Node
         var characterTable = await _content.TableReader.ReadCharacters(cancellationToken);
         var rigTable = await _content.TableReader.ReadRigs(cancellationToken);
         var itemTable = await _content.TableReader.ReadItems(cancellationToken);
+        var refineEffectTable = await _content.TableReader.ReadRefineEffects(cancellationToken);
+        var gemTable = await _content.TableReader.ReadGems(cancellationToken);
 
         for (var index = firstIndex; index < _stands.Count; index++)
         {
             if (index < _characters.Count)
             {
                 _stands[index].ShowCharacter(_characters[index], characterTable, _content.ModelFactory, rigTable,
-                    itemTable);
+                    itemTable, refineEffectTable, gemTable, _content.TextureCache, _effectRenderer);
             }
             else
             {

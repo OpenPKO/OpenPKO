@@ -3,7 +3,10 @@ using Godot;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Messages.Account.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
+using Top.Contracts;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Items;
 using Top.Contracts.Tables.Rigs;
@@ -19,6 +22,8 @@ public partial class CharacterStand : StaticBody3D
 
     private const uint DefaultLayers = 1;
 
+    private static readonly EquipmentSlot[] EffectSlots = [EquipmentSlot.Wings, EquipmentSlot.Cloak];
+
     private static readonly Color Lit = new Color(1f, 1f, 1f);
 
     private static readonly Color Dark = new Color(129f / 255f, 121f / 255f, 114f / 255f);
@@ -30,6 +35,8 @@ public partial class CharacterStand : StaticBody3D
     private Vector3 _placeholderShapePosition;
 
     private CharacterBody? _body;
+
+    private ItemEffectPlayer? _itemEffectPlayer;
 
     private float _headHeight;
 
@@ -78,8 +85,14 @@ public partial class CharacterStand : StaticBody3D
         }
     }
 
+    public override void _ExitTree()
+    {
+        _itemEffectPlayer?.Stop();
+    }
+
     public void ShowCharacter(CharacterSlot characterSlot, CharacterTable characterTable, ModelFactory modelFactory,
-        RigTable rigTable, ItemTable itemTable)
+        RigTable rigTable, ItemTable itemTable, RefineEffectTable refineEffectTable, GemTable gemTable,
+        TextureCache textureCache, EffectRenderer effectRenderer)
     {
         if (!characterTable.TryGetById(characterSlot.TypeId, out var entry))
         {
@@ -110,6 +123,10 @@ public partial class CharacterStand : StaticBody3D
         AddChild(body.Root);
 
         _body.PlayAction(WaitingAction, PlayMode.Loop);
+
+        _itemEffectPlayer = new ItemEffectPlayer(effectRenderer, body, body, entry.Id, itemTable, refineEffectTable,
+            gemTable, textureCache, EffectSlots);
+        _itemEffectPlayer.Play(characterSlot.Look);
 
         Shape.Shape = new CapsuleShape3D
         {
@@ -200,6 +217,9 @@ public partial class CharacterStand : StaticBody3D
         {
             return;
         }
+
+        _itemEffectPlayer?.Stop();
+        _itemEffectPlayer = null;
 
         RemoveChild(_body.Root);
         _body.Root.QueueFree();

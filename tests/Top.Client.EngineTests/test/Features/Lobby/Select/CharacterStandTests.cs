@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -9,8 +10,10 @@ using Top.Client.Features.Lobby.Select;
 using Top.Client.Features.Lobby.Select.Widgets;
 using Top.Client.Messages.Account.Data;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Client.UI.Localization;
+using Top.Contracts;
 using Top.Contracts.Tables.Items;
 using static GdUnit4.Assertions;
 
@@ -42,7 +45,15 @@ public class CharacterStandTests
 
     private const double BodySecondsLimit = 60;
 
+    private const int UnknownTypeId = 999999;
+
+    private const int LinkCount = 34;
+
+    private const int SettledFrameCount = 30;
+
     private Node3D _root = null!;
+
+    private EffectRenderer _effectRenderer = null!;
 
     [BeforeTest]
     public void AddRoot()
@@ -50,6 +61,12 @@ public class CharacterStandTests
         _root = AutoFree(new Node3D())!;
 
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_root);
+
+        var content = TestContent.ServerContent;
+
+        _effectRenderer = new EffectRenderer();
+        _effectRenderer.Setup(content.TextureCache, content.ModelFactory, content.EffectLibrary, content.TableReader);
+        _root.AddChild(_effectRenderer);
     }
 
     [TestCase]
@@ -63,8 +80,8 @@ public class CharacterStandTests
         var selected = CreateStand();
         var other = CreateStand();
 
-        selected.ShowCharacter(slot, characters, content.ModelFactory, rigs, items);
-        other.ShowCharacter(slot, characters, content.ModelFactory, rigs, items);
+        await ShowCharacter(selected, slot);
+        await ShowCharacter(other, slot);
         characters.TryGetById(LanceTypeId, out var entry);
 
         var worldBody = CharacterBody.Load(entry, null, content.ModelFactory, rigs, items);
@@ -96,9 +113,8 @@ public class CharacterStandTests
         var content = TestContent.ServerContent;
         var stand = CreateStand();
 
-        stand.ShowCharacter(new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])),
-            await content.TableReader.ReadCharacters(), new ModelFactory(content.ContentRoot.Folder),
-            await content.TableReader.ReadRigs(), await content.TableReader.ReadItems());
+        await ShowCharacter(stand, new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])),
+            modelFactory: new ModelFactory(content.ContentRoot.Folder));
 
         AssertThat(stand.Nameplate.Visible).IsTrue();
         AssertThat(HasVisibleBody(stand)).IsFalse();
@@ -112,12 +128,9 @@ public class CharacterStandTests
     [TestCase]
     public async Task Stand_shows_a_baked_body()
     {
-        var content = TestContent.ServerContent;
         var stand = CreateStand();
 
-        stand.ShowCharacter(new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])),
-            await content.TableReader.ReadCharacters(), content.ModelFactory, await content.TableReader.ReadRigs(),
-            await content.TableReader.ReadItems());
+        await ShowCharacter(stand, new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])));
 
         await WaitForBodies(stand);
 
@@ -140,8 +153,7 @@ public class CharacterStandTests
         var items = await content.TableReader.ReadItems();
         var stand = CreateStand();
 
-        stand.ShowCharacter(new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])),
-            characters, content.ModelFactory, rigs, items);
+        await ShowCharacter(stand, new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])));
         characters.TryGetById(LanceTypeId, out var entry);
 
         var worldBody = CharacterBody.Load(entry, null, content.ModelFactory, rigs, items);
@@ -176,8 +188,9 @@ public class CharacterStandTests
 
         var stand = CreateStand();
 
-        stand.ShowCharacter(new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, equipment)),
-            characters, content.ModelFactory, await content.TableReader.ReadRigs(), new ItemTable([item]));
+        await ShowCharacter(stand,
+            new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, equipment)),
+            new ItemTable([item]));
 
         await WaitForBodies(stand);
 
@@ -195,6 +208,148 @@ public class CharacterStandTests
         }
 
         AssertThat(ReadParameters(meshes, UvOffset)).IsNotEqual(before);
+    }
+
+    [TestCase((int)EquipmentSlot.Wings)]
+    [TestCase((int)EquipmentSlot.Cloak)]
+    public async Task Equipped_item_shows_its_effects_until_the_stand_is_cleared(int slot)
+    {
+        var stand = CreateStand();
+
+        await ShowCharacter(stand, await CreateCharacterWithItemEffect(slot));
+        await WaitFor(() => EffectCount > 0);
+
+        AssertThat(EffectCount).IsGreater(0);
+
+        stand.Clear();
+
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    [TestCase((int)EquipmentSlot.Fairy)]
+    [TestCase((int)EquipmentSlot.RearFairy)]
+    [TestCase((int)EquipmentSlot.GlowApparel)]
+    public async Task Fairy_and_glow_apparel_show_no_effects(int slot)
+    {
+        var stand = CreateStand();
+
+        await ShowCharacter(stand, await CreateCharacterWithItemEffect(slot));
+        await WaitForBodies(stand);
+        await WaitForFrames(SettledFrameCount);
+
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Item_effects_end_when_the_stand_shows_another_character()
+    {
+        var stand = CreateStand();
+
+        await ShowCharacter(stand, await CreateCharacterWithItemEffect((int)EquipmentSlot.Wings));
+        await WaitFor(() => EffectCount > 0);
+
+        AssertThat(EffectCount).IsGreater(0);
+
+        await ShowCharacter(stand,
+            new CharacterSlot("Other", "Pirate", 1, LanceTypeId, new CharacterLook(0, [])));
+        await WaitForFrames(SettledFrameCount);
+
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Item_effects_end_when_the_stand_leaves_the_tree()
+    {
+        var stand = CreateStand();
+
+        await ShowCharacter(stand, await CreateCharacterWithItemEffect((int)EquipmentSlot.Wings));
+        await WaitFor(() => EffectCount > 0);
+
+        AssertThat(EffectCount).IsGreater(0);
+
+        _root.RemoveChild(stand);
+        stand.QueueFree();
+
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Item_effects_do_not_start_after_the_stand_is_cleared()
+    {
+        var stand = CreateStand();
+
+        await ShowCharacter(stand, await CreateCharacterWithItemEffect((int)EquipmentSlot.Wings));
+        stand.Clear();
+        await WaitForFrames(SettledFrameCount);
+
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    [TestCase]
+    public async Task Placeholder_shows_no_item_effects()
+    {
+        var stand = CreateStand();
+        var slot = await CreateCharacterWithItemEffect((int)EquipmentSlot.Wings);
+
+        await ShowCharacter(stand, slot);
+        await WaitFor(() => EffectCount > 0);
+
+        AssertThat(EffectCount).IsGreater(0);
+
+        await ShowCharacter(stand, new CharacterSlot(slot.Name, slot.Job, slot.Level, UnknownTypeId, slot.Look));
+        await WaitForFrames(SettledFrameCount);
+
+        AssertThat(stand.Placeholder.Visible).IsTrue();
+        AssertThat(EffectCount).IsEqual(0);
+    }
+
+    private int EffectCount => _effectRenderer.Manager.EffectCount;
+
+    private static async Task<CharacterSlot> CreateCharacterWithItemEffect(int equipmentSlot)
+    {
+        var itemSlot = equipmentSlot == (int)EquipmentSlot.RearFairy ? (int)EquipmentSlot.Fairy : equipmentSlot;
+        var items = await TestContent.ServerContent.TableReader.ReadItems();
+        var equipment = new int[LinkCount];
+
+        equipment[equipmentSlot] = items.First(item => item.EquipSlots.Contains(itemSlot)
+                                              && item.Effects.Any(IsShownOnLance)).Id;
+
+        return new CharacterSlot("Tester", "Pirate", 1, LanceTypeId, new CharacterLook(0, equipment));
+    }
+
+    private static bool IsShownOnLance(ItemEffect effect)
+    {
+        return effect.Trigger == ItemEffectTrigger.Equipped
+               && (effect.CharacterIds is not { Length: > 0 } characterIds || characterIds.Contains(LanceTypeId));
+    }
+
+    private async Task ShowCharacter(CharacterStand stand, CharacterSlot characterSlot, ItemTable? items = null,
+        ModelFactory? modelFactory = null)
+    {
+        var content = TestContent.ServerContent;
+        var tableReader = content.TableReader;
+
+        stand.ShowCharacter(characterSlot, await tableReader.ReadCharacters(), modelFactory ?? content.ModelFactory,
+            await tableReader.ReadRigs(), items ?? await tableReader.ReadItems(), await tableReader.ReadRefineEffects(),
+            await tableReader.ReadGems(), content.TextureCache, _effectRenderer);
+    }
+
+    private static async Task WaitFor(Func<bool> condition)
+    {
+        var deadline = Stopwatch.GetTimestamp() + (long)(BodySecondsLimit * Stopwatch.Frequency);
+
+        while (!condition() && Stopwatch.GetTimestamp() < deadline)
+        {
+            await WaitForFrame();
+        }
+    }
+
+    private static async Task WaitForFrames(int count)
+    {
+        for (var frame = 0; frame < count; frame++)
+        {
+            await WaitForFrame();
+        }
     }
 
     private static List<MeshInstance3D> ReadBodyMeshes(CharacterStand stand)

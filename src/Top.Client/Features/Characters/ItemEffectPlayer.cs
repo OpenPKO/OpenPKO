@@ -12,15 +12,17 @@ namespace Top.Client.Features.Characters;
 
 public class ItemEffectPlayer(EffectRenderer effectRenderer, IFollowedObject wearer, CharacterBody body,
     int characterId, ItemTable itemTable, RefineEffectTable refineEffectTable, GemTable gemTable,
-    TextureCache textureCache)
+    TextureCache textureCache, IReadOnlyList<EquipmentSlot>? effectSlots = null)
 {
-    private static readonly int[] EffectSlots =
+    private static readonly EquipmentSlot[] AllEffectSlots =
     [
-        (int)EquipmentSlot.Wings, (int)EquipmentSlot.Cloak, (int)EquipmentSlot.Fairy, (int)EquipmentSlot.RearFairy,
-        (int)EquipmentSlot.GlowApparel,
+        EquipmentSlot.Wings, EquipmentSlot.Cloak, EquipmentSlot.Fairy, EquipmentSlot.RearFairy,
+        EquipmentSlot.GlowApparel,
     ];
 
     private static readonly int[] RefineSlots = [(int)EquipmentSlot.RightHand, (int)EquipmentSlot.LeftHand];
+
+    private readonly IReadOnlyList<EquipmentSlot> _effectSlots = effectSlots ?? AllEffectSlots;
 
     private IReadOnlyList<ItemEffectPlay> _plays = [];
 
@@ -91,7 +93,7 @@ public class ItemEffectPlayer(EffectRenderer effectRenderer, IFollowedObject wea
 
     private IEnumerable<ItemEffectPlay> ListItemEffects(CharacterLook look)
     {
-        foreach (var slot in EffectSlots)
+        foreach (var slot in _effectSlots.Select(effectSlot => (int)effectSlot))
         {
             var itemId = look.GetItemId(slot);
             var apparelId = slot == (int)EquipmentSlot.Fairy && itemId != 0
