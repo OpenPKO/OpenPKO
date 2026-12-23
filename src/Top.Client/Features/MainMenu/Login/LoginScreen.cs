@@ -50,8 +50,6 @@ public partial class LoginScreen : Screen
 
     [Export] public LineEdit PasswordEdit { get; set; } = null!;
 
-    [Export] public Button CreateAccountRow { get; set; } = null!;
-
     [Export] public Button LogInButton { get; set; } = null!;
 
     [Export] public Button BackButton { get; set; } = null!;
@@ -270,10 +268,10 @@ public partial class LoginScreen : Screen
 
     private void SetupFocus()
     {
-        StackFocus(AccountEdit, PasswordEdit, CreateAccountRow, LogInButton);
-        ChainFocus(CreateAccountRow, BackButton, LogInButton);
+        StackFocus(AccountEdit, PasswordEdit, LogInButton);
+        ChainFocus(PasswordEdit, BackButton, LogInButton);
 
-        BackButton.FocusNeighborTop = BackButton.GetPathTo(CreateAccountRow);
+        BackButton.FocusNeighborTop = BackButton.GetPathTo(PasswordEdit);
         BackButton.FocusNeighborRight = BackButton.GetPathTo(LogInButton);
 
         LogInButton.FocusNeighborLeft = LogInButton.GetPathTo(BackButton);

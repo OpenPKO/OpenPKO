@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="5_diamond"]
 [ext_resource type="PackedScene" path="res://Features/MainMenu/StepPage.tscn" id="6_page"]
 
-[node name="LoginScreen" type="Control" node_paths=PackedStringArray("Block", "FormPage", "AccountEdit", "PasswordEdit", "CreateAccountRow", "LogInButton", "BackButton", "ConnectingPage", "ConnectingLabel", "CancelButton", "MessagePopup")]
+[node name="LoginScreen" type="Control" node_paths=PackedStringArray("Block", "FormPage", "AccountEdit", "PasswordEdit", "LogInButton", "BackButton", "ConnectingPage", "ConnectingLabel", "CancelButton", "MessagePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,6 @@ Block = NodePath("Block")
 FormPage = NodePath("Block/Pages/Form")
 AccountEdit = NodePath("Block/Pages/Form/Body/Fields/Account/Edit")
 PasswordEdit = NodePath("Block/Pages/Form/Body/Fields/Password/Edit")
-CreateAccountRow = NodePath("Block/Pages/Form/Body/Fields/CreateAccount")
 LogInButton = NodePath("Block/Pages/Form/Actions/LogIn")
 BackButton = NodePath("Block/Pages/Form/Actions/Back")
 ConnectingPage = NodePath("Block/Pages/Connecting")
@@ -79,6 +78,7 @@ theme_type_variation = &"SceneField"
 secret = true
 
 [node name="CreateAccount" parent="Block/Pages/Form/Body/Fields" instance=ExtResource("4_add_row")]
+visible = false
 layout_mode = 2
 
 [node name="Icon" parent="Block/Pages/Form/Body/Fields/CreateAccount/Layout" index="0"]
