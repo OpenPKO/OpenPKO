@@ -663,6 +663,8 @@ public partial class WorldScene : Node
         Hud.OwnMenuRequested += OpenOwnMenu;
         Hud.PartyMemberMenuRequested += OpenPartyMemberMenu;
         Hud.PartyMemberFollowRequested += FollowPartyMember;
+        Hud.PlayerFrameClicked += CastArmedSkillOnPlayer;
+        Hud.PartyFrameClicked += CastArmedSkillOnPartyMember;
         Hud.FollowRequested += StartFollow;
         Hud.ChatNameMenuRequested += OpenNameMenu;
         Hud.GuildMemberMenuRequested += OpenNameMenu;
@@ -4620,23 +4622,47 @@ public partial class WorldScene : Node
                                      && character.State.OwnerId == memberId);
     }
 
-    private void FollowPartyMember(uint characterId)
+    private Character? FindNearbyPartyMember(uint characterId)
     {
-        if (!CanStartFollow()
-            || _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is not { } member)
+        if (_party.Members.FirstOrDefault(member => member.CharacterId == characterId) is not { } member)
         {
-            return;
+            return null;
         }
 
-        if (FindPartyMemberInSight(characterId) is not { } character)
+        var character = FindPartyMemberInSight(characterId);
+
+        if (character == null)
         {
             _systemFeed.Announce(new LocalizedText("follow.not-nearby",
                 new Dictionary<string, object> { ["name"] = member.Name }));
-
-            return;
         }
 
-        StartFollow(character.State.WorldId);
+        return character;
+    }
+
+    private void FollowPartyMember(uint characterId)
+    {
+        if (CanStartFollow() && FindNearbyPartyMember(characterId) is { } character)
+        {
+            StartFollow(character.State.WorldId);
+        }
+    }
+
+    private void CastArmedSkillOnPlayer()
+    {
+        if (IsStandingInWorld())
+        {
+            PlayerController.CastArmedSkill(_predictedMotion.Character);
+        }
+    }
+
+    private void CastArmedSkillOnPartyMember(uint characterId)
+    {
+        if (IsStandingInWorld() && PlayerAttack.ArmedSkill.Skill != null
+                                && FindNearbyPartyMember(characterId) is { } character)
+        {
+            PlayerController.CastArmedSkill(character);
+        }
     }
 
     private void StartFollow(uint targetId)

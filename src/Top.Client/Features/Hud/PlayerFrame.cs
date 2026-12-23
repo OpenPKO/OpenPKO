@@ -21,6 +21,8 @@ public partial class PlayerFrame : Control
 
     [Signal] public delegate void MenuRequestedEventHandler(Vector2 position);
 
+    [Signal] public delegate void ClickedEventHandler();
+
     [Export] public PortraitRing Ring { get; set; } = null!;
 
     [Export] public CharacterPortrait Portrait { get; set; } = null!;
@@ -100,6 +102,12 @@ public partial class PlayerFrame : Control
             AcceptEvent();
 
             EmitSignal(SignalName.MenuRequested, click.GlobalPosition);
+        }
+        else if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            AcceptEvent();
+
+            EmitSignal(SignalName.Clicked);
         }
     }
 

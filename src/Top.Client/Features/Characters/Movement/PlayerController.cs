@@ -284,7 +284,7 @@ public partial class PlayerController : Node
 
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
-            if (_characterPicker.Pick(ray) is { } skillTarget
+            if (PickSkillTarget(ray, isForced) is { } skillTarget
                 && (isForced
                     ? CanForceCast(armedSkill, skillTarget)
                     : PlayerAttack.CanTarget(skillTarget) || IsCheckedLifeTarget(armedSkill, skillTarget)))
@@ -419,6 +419,26 @@ public partial class PlayerController : Node
         _predictedMotion.Halt();
     }
 
+    public void CastArmedSkill(Character target)
+    {
+        var caster = _predictedMotion.Character;
+
+        if (PlayerAttack.ArmedSkill.Skill is not { } skill || caster.IsDead
+            || (target != caster && !_stateRestrictions.CanWalk))
+        {
+            return;
+        }
+
+        PlayerAttack.StopRepeat();
+
+        var isOnGround = ArmedSkill.FindCastKind(skill) == CastKind.Ground;
+
+        if (PlayerAttack.CheckCast(isOnGround ? null : target) && (isOnGround || PlayerAttack.CanTarget(target)))
+        {
+            Attack(target, skill);
+        }
+    }
+
     public void EndHeldWalk()
     {
         _resumesHeldWalk = false;
@@ -510,7 +530,7 @@ public partial class PlayerController : Node
 
         if (PlayerAttack.ArmedSkill.Skill is { } armedSkill)
         {
-            var picked = _characterPicker.Pick(ray);
+            var picked = PickSkillTarget(ray, isForced);
             var isForcedTarget = isForced && CanForceCast(armedSkill, picked);
             var skillTarget = isForcedTarget || PlayerAttack.CanCast(picked) ? picked : null;
 
@@ -685,6 +705,11 @@ public partial class PlayerController : Node
     private static bool IsForcedAttack(bool isCtrlPressed, bool isShiftPressed)
     {
         return isCtrlPressed && !isShiftPressed;
+    }
+
+    private Character? PickSkillTarget(PickRay ray, bool isForced)
+    {
+        return (isForced ? null : _characterPicker.PickTarget(ray, PlayerAttack.CanCast)) ?? _characterPicker.Pick(ray);
     }
 
     private bool CanForceCast(SkillEntry skill, [NotNullWhen(true)] Character? target)

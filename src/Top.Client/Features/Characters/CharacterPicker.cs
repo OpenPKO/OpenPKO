@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Godot;
 using Top.Client.Features.World;
 using Top.Client.Messages.Play.Data;
@@ -16,6 +18,12 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
     public Character? PickWithMainCharacter(PickRay ray)
     {
         return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters, MeasureBounds, MeasureDanger);
+    }
+
+    public Character? PickTarget(PickRay ray, Func<Character, bool> isTarget)
+    {
+        return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters.Where(isTarget), MeasureBounds,
+            MeasureDanger);
     }
 
     private static int MeasureDanger(Character character)

@@ -317,6 +317,10 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void PartyMemberFollowRequestedEventHandler(uint characterId);
 
+    [Signal] public delegate void PlayerFrameClickedEventHandler();
+
+    [Signal] public delegate void PartyFrameClickedEventHandler(uint characterId);
+
     [Signal] public delegate void FollowRequestedEventHandler(uint targetId);
 
     [Signal] public delegate void ChatNameMenuRequestedEventHandler(string playerName, Vector2 position);
@@ -722,6 +726,7 @@ public partial class HudScreen : Screen
         PlayerMenu.PartyKickRequested += memberId => EmitSignal(SignalName.PartyKickRequested, memberId);
         PlayerMenu.PrivateMessageRequested += ChatPanel.OpenPrivateMessageTab;
         PlayerFrame.MenuRequested += position => EmitSignal(SignalName.OwnMenuRequested, position);
+        PlayerFrame.Clicked += () => EmitSignal(SignalName.PlayerFrameClicked);
         FightInviteWindow.Answered += isAccepted => EmitSignal(SignalName.FightInviteAnswered, isAccepted);
         ChatPanel.SendRequested += (channel, text) =>
             EmitSignal(SignalName.ChatSendRequested, Variant.From(channel), text);
@@ -2043,6 +2048,7 @@ public partial class HudScreen : Screen
         frame.MenuRequested += (memberId, position) =>
             EmitSignal(SignalName.PartyMemberMenuRequested, memberId, position);
         frame.FollowRequested += memberId => EmitSignal(SignalName.PartyMemberFollowRequested, memberId);
+        frame.Clicked += memberId => EmitSignal(SignalName.PartyFrameClicked, memberId);
 
         PartyFrames.AddChild(frame);
         _partyFrames[characterId] = frame;

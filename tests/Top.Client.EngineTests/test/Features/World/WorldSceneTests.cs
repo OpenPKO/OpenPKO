@@ -4058,6 +4058,74 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task An_armed_heal_click_on_the_player_casts_it_on_the_player()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(HealSkillId, 1)]));
+
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        await ClickPlayerWithHeal(world);
+    }
+
+    [TestCase]
+    public async Task An_armed_heal_click_on_the_player_ignores_a_tree_at_the_same_place()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(HealSkillId, 1)]));
+
+        await AddResource(world, TreeId, TreeHandle, PineTreeTypeId, CharacterControlType.MonsterTree, StartPosition);
+        await WaitUntil(() => world.Player!.IsBodyShown);
+
+        await ClickPlayerWithHeal(world);
+    }
+
+    [TestCase]
+    public async Task A_click_on_the_player_frame_casts_the_armed_heal_on_the_player()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(HealSkillId, 1)]));
+
+        await WaitForFrames(SceneChangeFrames);
+        await ClickControl(world, world.Hud.PlayerFrame.Ring);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+
+        world.PlayerAttack.UseSkill(HealSkillId);
+        await ClickControl(world, world.Hud.PlayerFrame.Ring);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(HealSkillId);
+        AssertThat(cast.TargetId).IsEqual(StartPlayerId);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_click_on_a_party_frame_casts_the_armed_heal_on_the_member_only_when_the_member_is_in_view()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
+            [BagSkillAt(HealSkillId, 1)]));
+
+        JoinPartyOfStranger();
+        await WaitForFrames(1);
+        world.PlayerAttack.UseSkill(HealSkillId);
+        await ClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual($"{StrangerName} is not nearby");
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill?.Id).IsEqual(HealSkillId);
+
+        await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+        await ClickControl(world, FrameOf(world, StrangerName).Ring);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(HealSkillId);
+        AssertThat(cast.TargetId).IsEqual(StrangerId);
+    }
+
+    [TestCase]
     public async Task An_armed_woodcutting_click_on_a_tree_casts_200_on_the_tree_also_as_the_default_skill()
     {
         var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartPlayerId,
@@ -6339,6 +6407,27 @@ public class WorldSceneTests
     private static string FirstChanceText(MonsterInfoWindow window)
     {
         return window.LootCells.GetChild(0).GetChild<CheckBox>(1).Text;
+    }
+
+    private async Task ClickPlayerWithHeal(WorldScene world)
+    {
+        var player = world.Player!;
+
+        world.PlayerAttack.UseSkill(HealSkillId);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, player));
+        world.PlayerController._Process(0);
+
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(player);
+
+        ClickMouse(world, PointAt(world, player), isPressed: true);
+        ClickMouse(world, PointAt(world, player), isPressed: false);
+
+        var cast = _connection.Sent.OfType<CastSkillCommand>().Single();
+
+        AssertThat(cast.SkillId).IsEqual(HealSkillId);
+        AssertThat(cast.TargetId).IsEqual(StartPlayerId);
+        AssertThat(world.PlayerAttack.ArmedSkill.Skill).IsNull();
     }
 
     private static Vector2 PointAt(WorldScene world, Character character)
