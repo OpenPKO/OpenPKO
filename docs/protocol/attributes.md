@@ -205,7 +205,7 @@ Ids 31, 32, 42 and 44 also go into `Stats`. `Stats` and `BaseStats` hold only th
    merges the fields that are not null into `State`. `Nameplate.ChangeCharacter` (`Nameplate.cs:58-84`) updates the
    name text (monster `Lv` or `???`) and the HP label, bar and color.
 3. For the own character: `Hud.ShowPlayer`, then `PlayerFrame.ShowCharacter` (`PlayerFrame.cs:51-95`) shows level, job
-   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowFairy` also runs. `CharacterInfoWindow.SetPlayer`
+   name, HP numbers and bar, SP bar and the EXP line with percent. `FairyFrame.ShowPlayer` also runs. `CharacterInfoWindow.SetPlayer`
    shows the new values when the character info window is open.
 4. If `MoveSpeed` is present: `PredictedMotion.ChangeSpeed` (`PredictedMotion.cs:108`) for the own character,
    `CharacterMotion.ChangeSpeed` (`CharacterMotion.cs:117`) for others.

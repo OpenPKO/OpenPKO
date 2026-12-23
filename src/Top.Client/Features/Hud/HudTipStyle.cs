@@ -12,12 +12,6 @@ public static class HudTipStyle
 
     public static readonly StringName Key = "HudTipKey";
 
-    public static readonly StringName FairyHeader = "HudFairyTipHeader";
-
-    public static readonly StringName FairyStaminaKey = "HudFairyStaminaKey";
-
-    public static readonly StringName FairyGrowthKey = "HudFairyGrowthKey";
-
     private const int CornerRadius = 4;
 
     private const int ExpandMargin = 1;
@@ -51,9 +45,5 @@ public static class HudTipStyle
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold), FontSize);
         LabelStyleFactory.AddVariant(theme, Key, Text, context.Get(ThemeRegistry.HudTipKeyText),
             context.Get(ThemeRegistry.Caps, FontWeight.SemiBold, KeyGlyphSpacing));
-        LabelStyleFactory.AddVariant(theme, FairyHeader, Text, context.Get(ThemeRegistry.HudAccent),
-            context.Get(ThemeRegistry.Caps, FontWeight.Bold));
-        LabelStyleFactory.AddVariant(theme, FairyStaminaKey, Key, context.Get(ThemeRegistry.FairyStamina));
-        LabelStyleFactory.AddVariant(theme, FairyGrowthKey, Key, context.Get(ThemeRegistry.FairyGrowth));
     }
 }

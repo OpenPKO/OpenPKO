@@ -541,7 +541,7 @@ public partial class HudScreen : Screen
 
         PlayerFrame.Setup(characters, modelFactory, rigs, items, localizer);
         ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
-        FairyFrame.Setup(items, textures, localizer);
+        FairyFrame.Setup(items, itemTooltipMapper, textures, localizer);
         InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer, characters, modelFactory,
             rigs);
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
@@ -810,7 +810,7 @@ public partial class HudScreen : Screen
         StallWindow.SetPlayer(player);
         NpcShopTradeBox.SetGold(player.Gold);
         PlayerFrame.ShowCharacter(player, _jobTable);
-        FairyFrame.ShowFairy(player.Look?.Fairy);
+        FairyFrame.ShowPlayer(player);
         InventoryWindow.ShowPlayer(player);
         ShipInfoWindow.SetPlayer(player);
         NpcDialogWindow.SetPlayer(player);
@@ -1018,6 +1018,7 @@ public partial class HudScreen : Screen
         _inventory = inventory;
 
         InventoryWindow.ShowInventory(inventory);
+        FairyFrame.SetInventory(inventory);
         NpcShopTradeBox.Close();
         RefreshSeaTrade();
         RefreshBlackMarket();

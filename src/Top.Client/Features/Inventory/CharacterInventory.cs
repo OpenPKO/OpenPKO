@@ -126,6 +126,16 @@ public class CharacterInventory
         }
     }
 
+    public void ChangeFairyCondition(FairyConditionChangedEvent changed)
+    {
+        const int slot = (int)EquipmentSlot.Fairy;
+
+        if (changed.WorldId == _playerId && _equipment[slot] is { } fairy && fairy.ItemId == changed.ItemId)
+        {
+            _equipment[slot] = fairy with { Durability = changed.Stamina, Energy = changed.Growth };
+        }
+    }
+
     public bool CanMoveBagItemFrom(int source)
     {
         return CanChangeBag && IsUsableBagSlot(source) && _bag[source] != null;

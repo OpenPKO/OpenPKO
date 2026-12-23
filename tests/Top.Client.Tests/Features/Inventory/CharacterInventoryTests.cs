@@ -29,6 +29,10 @@ public class CharacterInventoryTests
 
     private const int BraceletInBagSlot = 3;
 
+    private const int FairyItemId = 231;
+
+    private static readonly BagItem EquippedFairy = BuildItem(FairyItemId);
+
     private static readonly BagItem Sword = BuildItem(289);
 
     private static readonly BagItem Apple = BuildItem(3_000, count: 20);
@@ -279,6 +283,29 @@ public class CharacterInventoryTests
 
         Assert.That(_inventory.Equipment[(int)EquipmentSlot.Ring1], Is.Null);
         Assert.That(_inventory.Equipment[(int)EquipmentSlot.RightHand], Is.EqualTo(Sword));
+    }
+
+    [Test]
+    public void A_fairy_condition_change_of_the_player_changes_the_stamina_and_growth_of_the_equipped_fairy()
+    {
+        _inventory.ChangeEquipment(BuildLookChanged(PlayerId, (EquipmentSlot.Fairy, EquippedFairy)));
+
+        _inventory.ChangeFairyCondition(new FairyConditionChangedEvent(PlayerId, FairyItemId, 30, 2_000));
+
+        Assert.That(_inventory.Equipment[(int)EquipmentSlot.Fairy],
+            Is.EqualTo(EquippedFairy with { Durability = 30, Energy = 2_000 }));
+    }
+
+    [TestCase(OtherPlayerId, FairyItemId)]
+    [TestCase(PlayerId, FairyItemId + 1)]
+    public void A_fairy_condition_change_of_another_character_or_fairy_leaves_the_equipped_fairy_alone(uint worldId,
+        int itemId)
+    {
+        _inventory.ChangeEquipment(BuildLookChanged(PlayerId, (EquipmentSlot.Fairy, EquippedFairy)));
+
+        _inventory.ChangeFairyCondition(new FairyConditionChangedEvent(worldId, itemId, 30, 2_000));
+
+        Assert.That(_inventory.Equipment[(int)EquipmentSlot.Fairy], Is.EqualTo(EquippedFairy));
     }
 
     [TestCase(false)]

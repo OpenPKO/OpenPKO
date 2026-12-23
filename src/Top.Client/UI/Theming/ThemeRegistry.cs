@@ -619,7 +619,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey HudAccent = new(
         "hud.accent",
-        "Gold of the HUD: the party leader, the title of the fairy tip, the title of the small tooltip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list. Also the edge and the icon of a window bar button on hover, pressed or with its window open.");
+        "Gold of the HUD: the party leader, the title of the small tooltip and the accept button of an invite. Also the guild line and the team leader crown on a nameplate, and the NPC name in the tip of the big map. Also the ring and the sign of a zoom or layers button of the big map on hover, pressed or with the layer list open, and a checked box of the layer list. Also the edge and the icon of a window bar button on hover, pressed or with its window open.");
 
     public static readonly ColorKey HudAccentHover = new(
         "hud.accent.hover",
@@ -1043,11 +1043,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FairyStamina = new(
         "data.fairy.stamina",
-        "Stamina bar of the fairy in the HUD and its name in the tip, and the stamina row in the tooltip of a fairy.");
+        "Stamina bar of the fairy in the HUD, and the stamina row in the tooltip of a fairy.");
 
     public static readonly ColorKey FairyGrowth = new(
         "data.fairy.growth",
-        "Growth bar of the fairy in the HUD and its name in the tip, and the growth row in the tooltip of a fairy while the growth is not full.");
+        "Growth bar of the fairy in the HUD, and the growth row in the tooltip of a fairy while the growth is not full.");
 
     public static readonly ColorKey FairyGrowthFull = new(
         "data.fairy.growth.full",

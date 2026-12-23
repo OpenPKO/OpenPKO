@@ -1,8 +1,12 @@
+using System;
 using System.Collections.Generic;
 using Godot;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI.Localization;
+using Top.Contracts;
 using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Hud;
@@ -21,11 +25,19 @@ public partial class FairyFrame : Control
 
     private ItemTable _itemTable = null!;
 
+    private ItemTooltipMapper _itemTooltipMapper = null!;
+
     private TextureCache _textureCache = null!;
 
     private Localizer _localizer = null!;
 
     private Fairy? _fairy;
+
+    private CharacterState? _player;
+
+    private CharacterInventory? _inventory;
+
+    private bool _isHovered;
 
     private string? _iconPath;
 
@@ -39,18 +51,26 @@ public partial class FairyFrame : Control
 
     [Export] public Label LevelLabel { get; set; } = null!;
 
-    [Export] public Control Tip { get; set; } = null!;
+    [Export] public ItemTooltipGroup Tooltip { get; set; } = null!;
 
-    [Export] public Label TipHeader { get; set; } = null!;
+    [Export] public Timer TooltipRefreshTimer { get; set; } = null!;
 
     public override void _Ready()
     {
-        Tip.Hide();
-
-        MouseEntered += Tip.Show;
-        MouseExited += Tip.Hide;
+        MouseEntered += () => SetHovered(true);
+        MouseExited += () => SetHovered(false);
+        VisibilityChanged += ShowTooltip;
+        TooltipRefreshTimer.Timeout += ShowTooltip;
 
         SetProcess(false);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what is (int)NotificationDragBegin or (int)NotificationDragEnd)
+        {
+            ShowTooltip();
+        }
     }
 
     public override void _Process(double delta)
@@ -68,22 +88,37 @@ public partial class FairyFrame : Control
         SetBlink();
     }
 
-    public void Setup(ItemTable itemTable, TextureCache textureCache, Localizer localizer)
+    public void Setup(ItemTable itemTable, ItemTooltipMapper itemTooltipMapper, TextureCache textureCache,
+        Localizer localizer)
     {
         _itemTable = itemTable;
+        _itemTooltipMapper = itemTooltipMapper;
         _textureCache = textureCache;
         _localizer = localizer;
 
         _localizer.Bind(LevelLabel, Label.PropertyName.Text, "hud.level", ReadLevelArguments);
+
+        Tooltip.Setup(localizer);
+        localizer.LanguageChanged += ShowTooltip;
+        TreeExiting += () => localizer.LanguageChanged -= ShowTooltip;
     }
 
-    public void ShowFairy(Fairy? fairy)
+    public void SetInventory(CharacterInventory inventory)
     {
+        _inventory = inventory;
+
+        ShowTooltip();
+    }
+
+    public void ShowPlayer(CharacterState player)
+    {
+        var fairy = player.Look?.Fairy;
+
+        _player = player;
         Visible = fairy != null;
 
         if (fairy == null)
         {
-            Tip.Hide();
             SetFullGrowth(false);
 
             return;
@@ -92,8 +127,6 @@ public partial class FairyFrame : Control
         _fairy = fairy;
 
         _localizer.Refresh(LevelLabel);
-        _localizer.Bind(TipHeader, Label.PropertyName.Text,
-            FindItem(fairy.ItemId)?.Name is { Length: > 0 } ? "hud.fairy.tip-header" : "hud.level", ReadLevelArguments);
 
         UpdateIcon(FindItem(fairy.AppearanceItemId ?? fairy.ItemId)?.IconPath);
 
@@ -101,15 +134,48 @@ public partial class FairyFrame : Control
         GrowthBar.UpdateAmount(fairy.Growth, fairy.MaxGrowth);
 
         SetFullGrowth(fairy.MaxGrowth > 0 && fairy.Growth >= fairy.MaxGrowth);
+        ShowTooltip();
     }
 
     private Dictionary<string, object> ReadLevelArguments()
     {
         return new Dictionary<string, object>
         {
-            ["level"] = _fairy?.Level ?? 0,
-            ["name"] = _fairy != null ? FindItem(_fairy.ItemId)?.Name ?? "" : ""
+            ["level"] = _fairy?.Level ?? 0
         };
+    }
+
+    private void SetHovered(bool isHovered)
+    {
+        _isHovered = isHovered;
+
+        ShowTooltip();
+    }
+
+    private void ShowTooltip()
+    {
+        if (!_isHovered || !IsVisibleInTree() || GetViewport().GuiIsDragging() || _player == null
+            || _inventory?.Equipment[(int)EquipmentSlot.Fairy] is not { } instance
+            || FindItem(instance.ItemId) is not { } item)
+        {
+            TooltipRefreshTimer.Stop();
+            Tooltip.Hide();
+
+            return;
+        }
+
+        var description = _itemTooltipMapper.Map(item, instance, ItemPlace.Equipment, _player, DateTimeOffset.UtcNow);
+
+        Tooltip.ShowItem(description with { TypeLine = null, Text = null, TradeValue = null }, [], GetGlobalRect());
+
+        if (description.Expiry == null)
+        {
+            TooltipRefreshTimer.Stop();
+        }
+        else if (TooltipRefreshTimer.IsStopped())
+        {
+            TooltipRefreshTimer.Start();
+        }
     }
 
     private ItemEntry? FindItem(int itemId)

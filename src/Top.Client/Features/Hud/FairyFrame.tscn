@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://Features/Hud/HudFrameBackground.cs" id="2_background"]
 [ext_resource type="Script" path="res://Features/Hud/HudBar.cs" id="3_bar"]
 [ext_resource type="Script" path="res://Features/Hud/FairyGrowthBar.cs" id="5_growth_bar"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="6_item_tooltip"]
 
-[node name="FairyFrame" type="Control" node_paths=PackedStringArray("Icon", "FullGrowthBackground", "StaminaBar", "GrowthBar", "LevelLabel", "Tip", "TipHeader")]
+[node name="FairyFrame" type="Control" node_paths=PackedStringArray("Icon", "FullGrowthBackground", "StaminaBar", "GrowthBar", "LevelLabel", "Tooltip", "TooltipRefreshTimer")]
 custom_minimum_size = Vector2(280, 28)
 layout_mode = 3
 anchors_preset = 0
@@ -17,8 +18,8 @@ FullGrowthBackground = NodePath("FullGrowthBackground")
 StaminaBar = NodePath("Row/Bars/Stamina")
 GrowthBar = NodePath("Row/Bars/Growth")
 LevelLabel = NodePath("Row/Level")
-Tip = NodePath("Tip")
-TipHeader = NodePath("Tip/Lines/Header")
+Tooltip = NodePath("Tooltip")
+TooltipRefreshTimer = NodePath("TooltipRefreshTimer")
 
 [node name="Background" type="Control" parent="."]
 layout_mode = 0
@@ -106,20 +107,18 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Stamina" type="Control" parent="Row/Bars" node_paths=PackedStringArray("AmountLabel")]
+[node name="Stamina" type="Control" parent="Row/Bars"]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudFairyStaminaBar"
 script = ExtResource("3_bar")
-AmountLabel = NodePath("../../../Tip/Lines/StaminaLine/Value")
 
-[node name="Growth" type="Control" parent="Row/Bars" node_paths=PackedStringArray("AmountLabel")]
+[node name="Growth" type="Control" parent="Row/Bars"]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("5_growth_bar")
-AmountLabel = NodePath("../../../Tip/Lines/GrowthLine/Value")
 
 [node name="Level" type="Label" parent="Row"]
 layout_mode = 2
@@ -127,59 +126,7 @@ size_flags_vertical = 4
 theme_type_variation = &"HudFairyLevel"
 text = "LV 0"
 
-[node name="Tip" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 4.0
-offset_right = 4.0
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"HudTip"
+[node name="Tooltip" parent="." instance=ExtResource("6_item_tooltip")]
+layout_mode = 0
 
-[node name="Lines" type="VBoxContainer" parent="Tip"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="Header" type="Label" parent="Tip/Lines"]
-layout_mode = 2
-theme_type_variation = &"HudFairyTipHeader"
-text = "LV 0"
-
-[node name="StaminaLine" type="HBoxContainer" parent="Tip/Lines"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="Label" parent="Tip/Lines/StaminaLine"]
-layout_mode = 2
-theme_type_variation = &"HudFairyStaminaKey"
-text = "Stamina"
-uppercase = true
-metadata/text_key = "hud.fairy.stamina"
-
-[node name="Value" type="Label" parent="Tip/Lines/StaminaLine"]
-layout_mode = 2
-theme_type_variation = &"HudTipText"
-text = "0 / 0"
-
-[node name="GrowthLine" type="HBoxContainer" parent="Tip/Lines"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="Label" parent="Tip/Lines/GrowthLine"]
-layout_mode = 2
-theme_type_variation = &"HudFairyGrowthKey"
-text = "Growth"
-uppercase = true
-metadata/text_key = "hud.fairy.growth"
-
-[node name="Value" type="Label" parent="Tip/Lines/GrowthLine"]
-layout_mode = 2
-theme_type_variation = &"HudTipText"
-text = "0 / 0"
+[node name="TooltipRefreshTimer" type="Timer" parent="."]

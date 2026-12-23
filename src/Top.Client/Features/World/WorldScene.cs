@@ -2294,6 +2294,8 @@ public partial class WorldScene : Node
 
     private void ChangeFairyCondition(FairyConditionChangedEvent changed)
     {
+        _inventory.ChangeFairyCondition(changed);
+
         if (!IsStandingInWorld())
         {
             return;
