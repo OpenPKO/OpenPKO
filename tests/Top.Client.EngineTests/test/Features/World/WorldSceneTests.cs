@@ -16,6 +16,7 @@ using Top.Client.Features.Combat;
 using Top.Client.Features.Hud;
 using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.Quests;
+using Top.Client.Features.SceneEvents;
 using Top.Client.Features.Settings;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Lobby.Select;
@@ -428,6 +429,16 @@ public class WorldSceneTests
     private const int PortalHandle = 1910;
 
     private const int PortalSceneEventId = 1;
+
+    private const int SurveySceneEventId = 3;
+
+    private const int SeaPortalSceneEventId = 4;
+
+    private const int PortalItemId = 193;
+
+    private const string LandPortalBornEffect = "zone";
+
+    private const string SeaPortalBornEffect = "seazone";
 
     private const string PortalSound = "music/sound/combat/108.wav";
 
@@ -9655,6 +9666,70 @@ public class WorldSceneTests
             .Contains(portalKeys.ToArray());
     }
 
+    [TestCase(PortalSceneEventId, LandPortalBornEffect)]
+    [TestCase(SeaPortalSceneEventId, SeaPortalBornEffect)]
+    public async Task A_portal_loops_its_born_effect_until_it_goes_out_of_sight(int sceneEventId, string effectName)
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var modelKeys = (await TestContent.ServerContent.EffectLibrary.ReadParticleEffect(effectName))!
+            .Systems.SelectMany(system => system.ModelEffect?.SubEffects.SelectMany(subEffect => subEffect.DrawKeys)
+                                          ?? [])
+            .ToHashSet();
+        await WaitForSeconds(OneShotEffectSeconds);
+        var running = world.EffectRenderer.Manager.EffectCount;
+
+        AddPortal(StartPosition + new System.Numerics.Vector2(1f, 0f), sceneEventId, PortalItemId);
+        await WaitUntil(() => world.EffectRenderer.Manager.EffectCount > running);
+        await WaitForSeconds(OneShotEffectSeconds);
+
+        AssertThat(world.EffectRenderer.Manager.EffectCount).IsEqual(running + 1);
+        AssertThat(world.EffectRenderer.Manager.Batches.Where(batch => batch.Count > 0).Select(batch => batch.Key))
+            .Contains(modelKeys.ToArray());
+
+        _connection.Publish(new GroundItemDisappearedEvent(PortalWorldId));
+
+        AssertThat(world.EffectRenderer.Manager.EffectCount).IsEqual(running);
+    }
+
+    [TestCase]
+    public async Task A_map_change_ends_the_born_effect_of_a_portal()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var running = world.EffectRenderer.Manager.EffectCount;
+
+        AddPortal(StartPosition + new System.Numerics.Vector2(1f, 0f), PortalSceneEventId, PortalItemId);
+        await WaitUntil(() => world.EffectRenderer.Manager.EffectCount > running);
+
+        var modelKeys = (await TestContent.ServerContent.EffectLibrary.ReadParticleEffect(LandPortalBornEffect))!
+            .Systems.SelectMany(system => system.ModelEffect?.SubEffects.SelectMany(subEffect => subEffect.DrawKeys)
+                                          ?? [])
+            .ToHashSet();
+
+        await SwitchMap(world, EnterOnFoot(OtherMapName, OtherMapPlayerId, OtherMapShipId, OtherMapPosition));
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.SceneEvents.GetChildCount()).IsEqual(0);
+        AssertThat(world.EffectRenderer.Manager.Batches
+            .Any(batch => batch.Count > 0 && modelKeys.Contains(batch.Key))).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_scene_event_with_no_born_effect_shows_the_model_of_its_ground_item()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        await WaitForSeconds(OneShotEffectSeconds);
+        var running = world.EffectRenderer.Manager.EffectCount;
+
+        AddPortal(StartPosition + new System.Numerics.Vector2(1f, 0f), SurveySceneEventId, PortalItemId);
+
+        var marker = world.SceneEvents.GetChildren().OfType<SceneEventMarker>().Single();
+
+        await WaitUntil(() => marker.Body.GetChildCount() > 0);
+
+        AssertThat(marker.Body.GetChildCount()).IsEqual(1);
+        AssertThat(world.EffectRenderer.Manager.EffectCount).IsEqual(running);
+    }
+
     [TestCase]
     public async Task A_scene_event_out_of_trigger_range_plays_no_sound_when_the_player_starts_to_walk_to_it()
     {
@@ -9830,10 +9905,11 @@ public class WorldSceneTests
         return await EnterWorld(entered ?? EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
     }
 
-    private void AddPortal(System.Numerics.Vector2 position)
+    private void AddPortal(System.Numerics.Vector2 position, int sceneEventId = PortalSceneEventId,
+        int itemId = AppleItemId)
     {
-        _connection.Publish(new GroundItemAppearedEvent(PortalWorldId, PortalHandle, AppleItemId, position, 0, 1,
-            GroundItemAppearType.Natural, 0, new SceneEvent(PortalSceneEventId, "Portal")));
+        _connection.Publish(new GroundItemAppearedEvent(PortalWorldId, PortalHandle, itemId, position, 0, 1,
+            GroundItemAppearType.Natural, 0, new SceneEvent(sceneEventId, "Portal")));
     }
 
     private void PublishBagChange(uint worldId, BagSyncType type)

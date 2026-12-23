@@ -2,23 +2,37 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using Top.Client.Features.Maps;
+using Top.Client.Rendering.Effects;
+using Top.Client.Rendering.Models;
 
 namespace Top.Client.Features.SceneEvents;
 
-public class SceneEventRegistry(Node3D markerRoot, PackedScene markerScene, MapGrid mapGrid)
+public class SceneEventRegistry(Node3D markerRoot, PackedScene markerScene, MapGrid mapGrid,
+    EffectRenderer effectRenderer, ModelFactory modelFactory)
 {
     private readonly Dictionary<uint, PlacedSceneEvent> _placedEvents = new Dictionary<uint, PlacedSceneEvent>();
 
     public IEnumerable<PlacedSceneEvent> PlacedEvents => _placedEvents.Values;
 
-    public void Add(SceneEventSpot spot, string name, bool showsRing)
+    public void Add(SceneEventSpot spot, string name, SceneEventModel? model = null)
     {
         Remove(spot.WorldId);
 
         var marker = markerScene.Instantiate<SceneEventMarker>();
 
         markerRoot.AddChild(marker);
-        marker.Setup(mapGrid.GroundPointAt(new Vector2(spot.Position.X, spot.Position.Y)), name, showsRing);
+        marker.Setup(mapGrid.GroundPointAt(new Vector2(spot.Position.X, spot.Position.Y)), model?.Yaw ?? 0f,
+            name);
+
+        if (spot.Entry.BornEffectId is { } bornEffectId)
+        {
+            marker.PlayBornEffect(bornEffectId, effectRenderer);
+        }
+
+        if (model != null)
+        {
+            marker.LoadModel(model.Path, modelFactory);
+        }
 
         _placedEvents[spot.WorldId] = new PlacedSceneEvent(spot, marker);
     }

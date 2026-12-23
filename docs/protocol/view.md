@@ -454,16 +454,22 @@ where the item moves to its ground point. The peak is at 449 ms.
 
 The subscriber is `WorldScene.AddGroundItem` (`WorldScene.cs:1289-1313`). In the world, an item with a scene event
 becomes a `SceneEventSpot` with its row of `tables/scene-events.json` (`SceneEventTable`, converted from
-`objevent.txt`). `SceneEventRegistry.Add` places a `SceneEventMarker`: a ring on the ground and the event name above
-it. A scene event id that the table does not have logs a warning. How the player uses it: see
+`objevent.txt`). `SceneEventRegistry.Add` places a `SceneEventMarker` with the event name, and:
+
+- The born effect of the row (468 land portal, 494 sea portal), in a loop at the ground height of the position, until
+  the marker goes. `stNetEvent::Exec` (`NetProtocol.cpp:2795-2817`) calls `CGameScene::CreateEffect`, which attaches
+  the effect to no object, so the dummy of the effect row has no use here. Scene events on characters play theirs too.
+- The ground model of the item, with its animation at double speed (`NetCreateItem`, `NetProtocol.cpp:1370`) and at sea
+  level or higher. The original draws it for each scene event, with or without a born effect. The model of item 193
+  (`zone`) is visible, and the model of item 2492 (`zone1`) is one point, so it shows nothing.
+
+A scene event id that the table does not have logs a warning. How the player uses it: see
 [EVENT (18)](actions.md#event-18).
 
 ### Gaps
 
 - A ground item with a scene event, for example a portal, shows no item name. The pick up of a ground item is in
   [ITEM_PICK (8)](actions.md#item_pick-8).
-- The marker is a placeholder ring. The original shows the born effect of the event row (468 land, 494 sea) and no
-  item model. The client renders no effects yet.
 - The top 4 bits of the event id (the entity state of an ENTITY type event, `Event.cpp:116`) are dropped. Portals
   are ACTION type events, where the original client reads no state.
 - No field is dropped.

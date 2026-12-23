@@ -1172,7 +1172,8 @@ public partial class WorldScene : Node
             character.SkillStates.Changed += _ => FollowSkillStates(character);
         _characterRegistry.ChangeMountsShown(_settings.AreMountsShown);
         _characterRegistry.ChangeShadowCast(_settings.ShadowQuality != ShadowQuality.Off);
-        _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid);
+        _sceneEventRegistry = new SceneEventRegistry(SceneEvents, SceneEventMarkerScene, Map.Grid, EffectRenderer,
+            _content.ModelFactory);
         GroundItems.Setup(_itemTable, _content.ModelFactory, EffectRenderer, Map.Grid, _localizer,
             _settings.FilteredItemIds);
 
@@ -1444,7 +1445,7 @@ public partial class WorldScene : Node
         }
 
         _sceneEventRegistry.Add(new SceneEventSpot(appeared.Character.WorldId, 0, appeared.Character.Position, entry),
-            sceneEvent.Name, showsRing: false);
+            sceneEvent.Name);
     }
 
     private void RemoveCharacter(CharacterDisappearedEvent disappeared)
@@ -1711,7 +1712,19 @@ public partial class WorldScene : Node
         }
 
         _sceneEventRegistry.Add(new SceneEventSpot(appeared.WorldId, appeared.Handle, appeared.Position, entry),
-            sceneEvent.Name, showsRing: true);
+            sceneEvent.Name, FindSceneEventModel(appeared));
+    }
+
+    private SceneEventModel? FindSceneEventModel(GroundItemAppearedEvent appeared)
+    {
+        if (_itemTable.TryGetById(appeared.ItemId, out var item) && item.GroundModelPath is { } path)
+        {
+            return new SceneEventModel(path, MapSpace.ToWorldYaw(appeared.Angle));
+        }
+
+        Log.Warning($"scene event {appeared.WorldId} is on item {appeared.ItemId}, which has no ground model");
+
+        return null;
     }
 
     private void RemoveGroundItem(GroundItemDisappearedEvent disappeared)
