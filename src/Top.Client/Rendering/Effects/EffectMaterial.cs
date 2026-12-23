@@ -142,10 +142,10 @@ public static class EffectMaterial
         return blend switch
         {
             BlendClass.Normal => new BlendVariant("blend_mix", ""),
-            BlendClass.Additive => new BlendVariant("blend_add", "#define EFFECT_ADDITIVE\n"),
-            BlendClass.AdditiveColor => new BlendVariant("blend_add",
+            BlendClass.Additive => new BlendVariant("blend_premul_alpha", "#define EFFECT_ADDITIVE\n"),
+            BlendClass.AdditiveColor => new BlendVariant("blend_premul_alpha",
                 "#define EFFECT_ADDITIVE\n#define EFFECT_ADDITIVE_COLOR\n"),
-            BlendClass.AdditiveInverse => new BlendVariant("blend_add",
+            BlendClass.AdditiveInverse => new BlendVariant("blend_premul_alpha",
                 "#define EFFECT_ADDITIVE\n#define EFFECT_ADDITIVE_INVERSE\n"),
             BlendClass.Premultiplied => new BlendVariant("blend_premul_alpha", ""),
             BlendClass.Screen => new BlendVariant("blend_premul_alpha", "#define EFFECT_SCREEN\n"),

@@ -35,6 +35,7 @@ using Top.Client.Messages.Ships.Data;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
@@ -527,7 +528,8 @@ public partial class HudScreen : Screen
         TextureCache textures, CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
         ShipTable ships, ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar,
         Localizer localizer, ClientSettings settings, WorldCursorService worldCursorService, ChatLog chat,
-        SystemFeed systemFeed, EmoticonSet emoticons, BlockList blockList)
+        SystemFeed systemFeed, EmoticonSet emoticons, BlockList blockList, RefineEffectTable refineEffects,
+        EffectLibrary effectLibrary, TableReader tableReader)
     {
         _worldCursorService = worldCursorService;
         _jobTable = jobs;
@@ -543,7 +545,7 @@ public partial class HudScreen : Screen
         ShipFrame.Setup(characters, modelFactory, rigs, ships, shipParts, localizer);
         FairyFrame.Setup(items, itemTooltipMapper, textures, localizer);
         InventoryWindow.Setup(items, skills, skillBag, itemTooltipMapper, textures, localizer, characters, modelFactory,
-            rigs);
+            rigs, effectLibrary, tableReader, refineEffects, gems);
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcShopTradeBox.Setup(localizer);
         RepairConfirmPopup.Setup(localizer);

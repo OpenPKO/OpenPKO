@@ -6,7 +6,8 @@
 //   TOP_UNLIT        the variant declares unshaded, so lighting is skipped
 //   TOP_SRC_ONE      the source color enters the blend unscaled
 //   TOP_SRC_COLOR    the source color enters the blend scaled by itself
-//   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB
+//   TOP_SRGB_ADD     the variant adds to the frame, and the sum runs in sRGB. It blends
+//                    premultiplied with alpha 0, so a transparent viewport stays transparent
 //   TOP_UV_ANIMATED  uv_transform and uv_offset carry a texture transform, and
 //                    uv_transform_next and uv_offset_next the one of the next
 //                    frame. uv_blend fades the texture to the next frame.
@@ -177,7 +178,7 @@ void fragment() {
 #endif
 
 #ifdef TOP_SRGB_ADD
-	ALPHA = 1.0;
+	ALPHA = 0.0;
 
 #ifdef TOP_UNLIT
 	ALBEDO = add_in_srgb(SCREEN_UV, rgb * a);

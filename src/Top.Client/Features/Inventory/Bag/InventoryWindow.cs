@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.Characters.Portrait;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Skills;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Textures;
 using Top.Client.UI;
@@ -396,7 +398,8 @@ public partial class InventoryWindow : WindowFrame
 
     public void Setup(ItemTable itemTable, SkillTable skillTable, SkillBag skillBag,
         ItemTooltipMapper itemTooltipMapper, TextureCache textureCache, Localizer localizer,
-        CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable)
+        CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable, EffectLibrary effectLibrary,
+        TableReader tableReader, RefineEffectTable refineEffectTable, GemTable gemTable)
     {
         _itemTable = itemTable;
         _skillTable = skillTable;
@@ -407,6 +410,7 @@ public partial class InventoryWindow : WindowFrame
         UnlockForm.Setup(localizer);
         Tooltip.Setup(localizer);
         CharacterPortrait.Setup(characterTable, modelFactory, rigTable, itemTable);
+        CharacterPortrait.SetupItemEffects(textureCache, effectLibrary, tableReader, refineEffectTable, gemTable);
         localizer.LanguageChanged += ShowTooltip;
         TreeExiting += () => localizer.LanguageChanged -= ShowTooltip;
 

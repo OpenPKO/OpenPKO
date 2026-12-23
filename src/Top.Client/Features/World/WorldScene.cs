@@ -1124,7 +1124,8 @@ public partial class WorldScene : Node
 
         Hud.Setup(jobTable, _itemTable, _gemTable, itemTooltipMapper, _content.TextureCache, _characterTable,
             _content.ModelFactory, _rigTable, questTable, _shipTable, _shipPartTable, _skillTable, _skillBag,
-            _hotbar, _localizer, _settings, _worldCursorService, _chat, _systemFeed, emoticons, _blockList);
+            _hotbar, _localizer, _settings, _worldCursorService, _chat, _systemFeed, emoticons, _blockList,
+            _refineEffectTable, _content.EffectLibrary, tableReader);
         SpeechBubbles.Setup(emoticons);
     }
 

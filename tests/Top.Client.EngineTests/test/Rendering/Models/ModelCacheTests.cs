@@ -653,7 +653,7 @@ public class ModelCacheTests
     private static bool IsGlow(MeshInstance3D mesh)
     {
         return Enumerable.Range(0, mesh.Mesh.GetSurfaceCount()).Select(mesh.Mesh.SurfaceGetMaterial)
-            .OfType<ShaderMaterial>().Any(material => material.Shader.Code.Contains("blend_add"));
+            .OfType<ShaderMaterial>().Any(material => material.Shader.Code.Contains("TOP_SRGB_ADD"));
     }
 
     private static IEnumerable<ShaderMaterial> ReadMaterials(Node model)

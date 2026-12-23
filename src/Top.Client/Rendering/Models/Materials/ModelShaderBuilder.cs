@@ -280,7 +280,7 @@ public static class ModelShaderBuilder
         }
         else
         {
-            modes.Add("blend_add");
+            modes.Add("blend_premul_alpha");
             defines.Add("TOP_SRGB_ADD");
 
             switch (source)

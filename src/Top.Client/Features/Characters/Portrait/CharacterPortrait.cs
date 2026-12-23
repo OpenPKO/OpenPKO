@@ -1,8 +1,11 @@
 using System.Linq;
 using Godot;
+using Top.Client.Core;
 using Top.Client.Features.Maps;
 using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
+using Top.Client.Rendering.Textures;
 using Top.Contracts.Tables.Characters;
 using Top.Contracts.Tables.Characters.Bodies;
 using Top.Contracts.Tables.Items;
@@ -42,6 +45,16 @@ public partial class CharacterPortrait : SubViewportContainer
 
     private ItemTable _itemTable = null!;
 
+    private TextureCache _textureCache = null!;
+
+    private RefineEffectTable _refineEffectTable = null!;
+
+    private GemTable _gemTable = null!;
+
+    private EffectRenderer? _effectRenderer;
+
+    private ItemEffectPlayer? _itemEffectPlayer;
+
     private CharacterBody? _body;
 
     private int? _typeId;
@@ -75,6 +88,13 @@ public partial class CharacterPortrait : SubViewportContainer
     public override void _Ready()
     {
         Light.Basis = Basis.LookingAt(DefaultSunDirection);
+        VisibilityChanged += UpdateEffectProcessing;
+        UpdateEffectProcessing();
+    }
+
+    public override void _ExitTree()
+    {
+        _itemEffectPlayer?.Stop();
     }
 
     public void Setup(CharacterTable characterTable, ModelFactory modelFactory, RigTable rigTable,
@@ -84,6 +104,20 @@ public partial class CharacterPortrait : SubViewportContainer
         _modelFactory = modelFactory;
         _rigTable = rigTable;
         _itemTable = itemTable;
+    }
+
+    public void SetupItemEffects(TextureCache textureCache, EffectLibrary effectLibrary, TableReader tableReader,
+        RefineEffectTable refineEffectTable, GemTable gemTable)
+    {
+        _textureCache = textureCache;
+        _refineEffectTable = refineEffectTable;
+        _gemTable = gemTable;
+
+        _effectRenderer = new EffectRenderer();
+        _effectRenderer.Setup(textureCache, _modelFactory, effectLibrary, tableReader);
+        Stage.AddChild(_effectRenderer);
+
+        UpdateEffectProcessing();
     }
 
     public void ShowCharacter(int typeId, CharacterLook? look, PortraitCamera? framing = null)
@@ -120,6 +154,13 @@ public partial class CharacterPortrait : SubViewportContainer
 
         _body = body;
         _look = look;
+
+        if (_effectRenderer != null)
+        {
+            _itemEffectPlayer = new ItemEffectPlayer(_effectRenderer, body, body, entry.Id, _itemTable,
+                _refineEffectTable, _gemTable, _textureCache);
+            _itemEffectPlayer.Play(look);
+        }
     }
 
     public void SetDead(bool isDead)
@@ -137,13 +178,26 @@ public partial class CharacterPortrait : SubViewportContainer
 
     private void ChangeLook(CharacterLook? look)
     {
-        if (_body == null || look == null || IsShowing(look))
+        if (_body == null || look == null || look == _look)
         {
             return;
         }
 
-        _body.ChangeLook(look);
+        if (!IsShowing(look))
+        {
+            _body.ChangeLook(look);
+        }
+
+        _itemEffectPlayer?.Play(look);
         _look = look;
+    }
+
+    private void UpdateEffectProcessing()
+    {
+        if (_effectRenderer != null)
+        {
+            _effectRenderer.ProcessMode = IsVisibleInTree() ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
+        }
     }
 
     private bool IsShowing(CharacterLook look)
@@ -157,6 +211,9 @@ public partial class CharacterPortrait : SubViewportContainer
         {
             return;
         }
+
+        _itemEffectPlayer?.Stop();
+        _itemEffectPlayer = null;
 
         Stage.RemoveChild(_body.Root);
         _body.Root.QueueFree();

@@ -399,7 +399,8 @@ public class InventoryWindowTests
             new ItemTooltipMapper(new ItemTable([]), new ItemTypeTable([]), new ItemPrefixTable([]), new GemTable([]),
                 new FairySkillTable([]), new JobTable([]),
                 characters),
-            null!, new Localizer("en"), characters, null!, new RigTable([]));
+            null!, new Localizer("en"), characters, null!, new RigTable([]), null!, null!,
+            new RefineEffectTable([]), new GemTable([]));
         window.ShowInventory(inventory);
         window.Show();
 

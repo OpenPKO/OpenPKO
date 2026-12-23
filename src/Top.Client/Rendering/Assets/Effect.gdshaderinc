@@ -1,7 +1,8 @@
 // Body shared by every effect shader variant. EffectMaterial writes the shader_type line, the render_mode line,
 // the base_map uniform and the defines below around it.
 //
-//   EFFECT_ADDITIVE          the variant adds the effect color times its alpha to the frame
+//   EFFECT_ADDITIVE          the variant adds the effect color times its alpha to the frame. It blends premultiplied
+//                            with alpha 0, so a glow does not make a transparent viewport opaque
 //   EFFECT_ADDITIVE_COLOR    with EFFECT_ADDITIVE, the effect color takes the place of the alpha
 //   EFFECT_ADDITIVE_INVERSE  with EFFECT_ADDITIVE, one minus the alpha takes the place of the alpha
 //   EFFECT_SCREEN            the variant blends premultiplied, with the largest color channel as the alpha
@@ -101,12 +102,12 @@ void fragment() {
 	vec3 frame = clamp(texture(frame_color, SCREEN_UV).rgb, 0.0, 1.0);
 
 	ALBEDO = srgb_to_linear(min(linear_to_srgb(frame) + base.rgb * source_factor(base), vec3(1.0))) - frame;
-	ALPHA = 1.0;
+	ALPHA = 0.0;
 #elif defined(EFFECT_ADDITIVE)
 	vec3 source = srgb_to_linear(base.rgb);
 
 	ALBEDO = source * source_factor(vec4(source, base.a));
-	ALPHA = 1.0;
+	ALPHA = 0.0;
 #elif defined(EFFECT_SCREEN)
 	ALBEDO = srgb_to_linear(base.rgb);
 	ALPHA = max(base.r, max(base.g, base.b));

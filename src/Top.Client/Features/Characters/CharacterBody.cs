@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Godot;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Rendering;
+using Top.Client.Rendering.Effects;
 using Top.Client.Rendering.Models;
 using Top.Client.Rendering.Models.Animations;
 using Top.Client.Rendering.Models.Gltf;
@@ -20,7 +21,7 @@ using Top.Logging;
 
 namespace Top.Client.Features.Characters;
 
-public class CharacterBody
+public class CharacterBody : IFollowedObject
 {
     private const string CapsuleName = "Capsule";
 
@@ -175,6 +176,8 @@ public class CharacterBody
 
     private readonly HeldPose?[] _heldPoses = new HeldPose?[RightHandSlot + 1];
 
+    private readonly Dictionary<int, HandItem> _handItems;
+
     private readonly Texture2D?[] _itemLights = new Texture2D?[RightHandSlot + 1];
 
     private CancellationTokenSource? _lookLoading;
@@ -211,6 +214,7 @@ public class CharacterBody
         _look = look;
         _partPaths = partPaths;
         _holdsItems = holdsItems;
+        _handItems = new[] { RightHandSlot, LeftHandSlot }.ToDictionary(slot => slot, slot => new HandItem(this, slot));
 
         if (partPaths != null)
         {
@@ -459,6 +463,18 @@ public class CharacterBody
                 material.SetShaderParameter(AmbientTint, tint);
             }
         }
+    }
+
+    public IEnumerable<IFollowedItem> HandItems => _handItems.Values;
+
+    public IFollowedItem GetHandItem(int slot)
+    {
+        return _handItems[slot];
+    }
+
+    public Transform3D GetBodyTransform()
+    {
+        return Root.CachedGlobalTransform;
     }
 
     public Transform3D? GetDummyTransform(uint dummyId)
@@ -1488,6 +1504,19 @@ public class CharacterBody
     private void Fire(RigAction action, string name)
     {
         AnimationEvent?.Invoke(action.Id, name);
+    }
+
+    private class HandItem(CharacterBody body, int slot) : IFollowedItem
+    {
+        public Transform3D GetBodyTransform()
+        {
+            return body.GetBodyTransform();
+        }
+
+        public Transform3D? GetDummyTransform(uint dummyId)
+        {
+            return body.GetItemDummyTransform(slot, dummyId);
+        }
     }
 
     private readonly record struct WieldStance(Stance Stance, int LeftHandItemType, int RightHandItemType)

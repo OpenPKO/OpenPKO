@@ -187,7 +187,7 @@ public class CharacterBodyTests
 
         AssertThat(layer.Visible).IsTrue();
         AssertThat(light.GetShaderParameter("base_map").As<Texture2D>()).IsEqual(texture);
-        AssertThat(light.Shader.Code).Contains("blend_add").Contains("TOP_UV_ANIMATED").Contains("TOP_UV_SCROLL");
+        AssertThat(light.Shader.Code).Contains("TOP_SRGB_ADD").Contains("TOP_UV_ANIMATED").Contains("TOP_UV_SCROLL");
         AssertThat(light.GetShaderParameter("uv_scroll_start").AsSingle()).IsEqual((float)AnimationClock.Now);
         AssertThat(body.Root.FindChildren("*", nameof(AnimationPlayer), owned: false)
             .Cast<AnimationPlayer>().Where(player => player.HasAnimation("light_scroll"))).IsEmpty();
