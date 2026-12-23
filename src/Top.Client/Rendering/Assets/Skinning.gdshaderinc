@@ -54,7 +54,8 @@ mat4 sample_clip(vec4 clip, bool loops, int bind) {
 	float last = clip.y - 1.0;
 	float frame = max(animation_time - clip.z, 0.0) * clip.w;
 
-	frame = loops && last > 0.0 ? mod(frame, last) : min(frame, last);
+	// GPU rounding can make mod() slightly negative at the loop end.
+	frame = loops && last > 0.0 ? max(mod(frame, last), 0.0) : min(frame, last);
 
 	float first = floor(frame);
 	float weight = frame - first;

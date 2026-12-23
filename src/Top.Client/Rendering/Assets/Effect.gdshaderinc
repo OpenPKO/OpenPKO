@@ -56,7 +56,8 @@ vec3 source_factor(vec4 color) {
 
 void vertex() {
 #if defined(EFFECT_ANIMATED) || defined(EFFECT_UV_ANIMATED)
-	float frame = mod(INSTANCE_CUSTOM.x, clip_length) * EFFECT_FRAMES_PER_SECOND;
+	// GPU rounding can make mod() slightly negative at the loop end.
+	float frame = max(mod(INSTANCE_CUSTOM.x, clip_length), 0.0) * EFFECT_FRAMES_PER_SECOND;
 	float row = 1.0 + floor(frame);
 	float weight = fract(frame);
 #endif
