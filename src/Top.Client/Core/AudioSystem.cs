@@ -136,7 +136,7 @@ public partial class AudioSystem : Node
         ChangeMusicFadeVolume(0);
     }
 
-    public void PlaySound(string? path)
+    public void PlaySound(string? path, float pitchScale = 1)
     {
         if (IsMuted || path == null || LoadSound(path) is not { } stream)
         {
@@ -152,6 +152,7 @@ public partial class AudioSystem : Node
 
         idlePlayer.Path = path;
         idlePlayer.Player.Stream = stream;
+        idlePlayer.Player.PitchScale = pitchScale;
         idlePlayer.Player.Play();
     }
 
