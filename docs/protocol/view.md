@@ -234,9 +234,10 @@ The subscriber is `WorldScene.AddSeenCharacter`:
 
 - It ignores the event if the world is not ready.
 - **Switch:** `AddSwitchedCharacter`. A character that the registry keeps out of the tree goes back into it at the new
-  position (`CharacterRegistry.Reattach`). A character that the registry does not have (the ship at a launch) is made
-  from the new actor data and kept as own ship data. Then `MainCharacterSwitch.Appear` completes a change notice that
-  waits for this id.
+  position, with the party leader id, side, guild and PK flags of the packet (`CharacterRegistry.Reattach`). For the
+  player's character, every nameplate, the HUD and the Guild tab of the chat take the new state too. A character that
+  the registry does not have (the ship at a launch) is made from the new actor data and kept as own ship data. Then
+  `MainCharacterSwitch.Appear` completes a change notice that waits for this id.
 - **New:** it ignores the player's character and the main character. Else it calls `CharacterRegistry.Remove(worldId)`, then
   `Add(state, player)`, which builds a model with a nameplate and a `ServerMotion`. A scene event on the character
   (a dock) adds a scene event spot (see [EntityEvent (345)](actions.md#entityevent-345)).
@@ -258,9 +259,12 @@ Server bytes of a switch BeginSee of a launched ship and of a docked player's ch
 
 ### Gaps
 
-- A switch BeginSee of a kept character moves it to the new position, and a ship also takes the new ship look. Its
-  other look parts, attributes and life state stay as the last sync gave them. The original client also applies the new append look and PK control
-  (`NetProtocol.cpp:505-521`).
+- A switch BeginSee of a kept character changes its position, party leader id, side, guild and PK flags, and of a ship
+  also the ship look. Its other look parts, attributes and life state stay as the last sync gave them. The original
+  client also applies the new angle, handle, append look, name, motto, icon, stall name and GM level (`SetValue`,
+  `NetProtocol.cpp:468-491`, and `CreateCha`, `:505-521`).
+- The guild permission in the BeginSee of a ship is the field of the ship (`CharacterPacket.cpp:61`). The server sets
+  that field only for the player's character, so the guild leader mark of a ship can be wrong.
 - A sea login sends no BeginSee of the own ship. The client makes it from EnterMap.
 - Read and dropped (each has a TODO): AttributeType.
 - ServerTime and SkillStates go to `CharacterAppearedEvent.SkillStates` (see [skill-states.md](skill-states.md)).

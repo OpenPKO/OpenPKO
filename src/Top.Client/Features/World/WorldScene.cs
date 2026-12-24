@@ -862,7 +862,8 @@ public partial class WorldScene : Node
             _zoneWatcher?.CheckZoneAt(mainCharacter.Motion.MapPosition);
 
             Hud.UpdateMapPlayer(new MapPlayer(mainCharacter.Motion.MapPosition, mainCharacter.Motion.Yaw,
-                    _player.State.TeamLeaderId, _player.State.Side, _player.State.Level), FindMapCharacters(mainCharacter),
+                    mainCharacter.State.TeamLeaderId, mainCharacter.State.Side, _player.State.Level),
+                FindMapCharacters(mainCharacter),
                 _navigator.Target ?? (_followController.TargetId == null ? _predictedMotion.WalkTarget : null),
                 FindCameraYaw());
 
@@ -1423,6 +1424,13 @@ public partial class WorldScene : Node
             {
                 kept.Revive();
                 kept.ChangeShipLook(shipLook);
+            }
+
+            if (kept == _player)
+            {
+                _characterRegistry.ChangePlayer(kept.State);
+                _chat.ChangeGuild(kept.State.GuildId != 0);
+                Hud.SetPlayer(kept.State);
             }
         }
 

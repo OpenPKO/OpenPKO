@@ -167,6 +167,10 @@ public class CharacterRegistry(
         nameplates.Add(character.Nameplate);
 
         character.Motion.SnapTo(new Vector2(state.Position.X, state.Position.Y));
+        character.ChangeTeamLeader(state.TeamLeaderId);
+        character.ChangeSide(state.Side);
+        character.ChangeGuild(state.GuildId, state.GuildName, state.GuildMotto, state.GuildPermission);
+        character.ChangePlayerKilling(state.PlayerKilling);
 
         return character;
     }

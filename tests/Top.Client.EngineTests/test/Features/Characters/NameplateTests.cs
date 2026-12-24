@@ -268,6 +268,23 @@ public class NameplateTests
         AssertThat(nameplate.Relation).IsEqual(NameplateRelation.Player);
     }
 
+    [TestCase]
+    public void At_sea_the_team_relation_reads_the_team_leader_of_the_ship()
+    {
+        var player = Solo();
+        var ship = Ship(ShipWorldId, PlayerWorldId);
+        var member = Stranger(CharacterControlType.Player) with { TeamLeaderId = StrangerWorldId };
+        var nameplate = AddNameplate(member, player);
+
+        nameplate.ChangePlayer(player, ship with { TeamLeaderId = StrangerWorldId });
+
+        AssertThat(nameplate.Relation).IsEqual(NameplateRelation.Team);
+
+        nameplate.ChangePlayer(player with { TeamLeaderId = StrangerWorldId }, ship);
+
+        AssertThat(nameplate.Relation).IsEqual(NameplateRelation.Player);
+    }
+
     [TestCase(CharacterControlType.Player, NameplateRelation.Player)]
     [TestCase(CharacterControlType.Npc, NameplateRelation.Npc)]
     [TestCase(CharacterControlType.Monster, NameplateRelation.Monster)]

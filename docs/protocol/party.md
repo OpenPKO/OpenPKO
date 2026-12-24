@@ -309,7 +309,15 @@ See [README.md](README.md) for the file path conventions.
   - `CGameApp::ProcessTeamMsg` (`GameAppNet.cpp:1166`), for each game-server team message: join, leave and the update
     after a map change. The leader id is the first member's database character id (`:1165`).
   - `CPlayer::ClearTeamMember` (`Player.cpp:390-396`), with leader 0, when a member leaves or the party ends.
-- The world id is the controlled character's (`GetCtrlCha()->GetID()`), which is the ship when the member sails.
+- The world id is the controlled character's (`GetCtrlCha()->GetID()`), which is the ship when the member sails. The
+  server sends no notice for the player's character then. Its leader id comes with the
+  [switch BeginSee](view.md#characterbeginsee-504) of the dock, and that of the ship with the switch BeginSee of the
+  launch.
+- A change to a map of another game server makes a new `CPlayer` (`Character.cpp:406-462`, `Player.cpp:53`), so the
+  EnterMap has leader id 0 for the player's character and the ships. After the map entry the group server sends the
+  party again (`GroupServerApp::MP_SWITCH`, `GroupServerAppTeam.cpp:627`), and the notice names the controlled
+  character. A party member who enters such a map on a ship, as in Forsaken City, has leader id 0 on the player's
+  character until the dock, also when the party formed on land.
 
 **Client**
 
@@ -318,6 +326,10 @@ See [README.md](README.md) for the file path conventions.
   view (`Character.ChangeTeamLeader`, which also refreshes its nameplate). When it is the player's own character, every
   nameplate takes the new player state (`CharacterRegistry.ChangePlayer`), so the team rules show members in view by
   name and HP.
+- A notice at sea changes the ship only. So the team rules of the nameplates, the minimap, the cursor and the attacks
+  read the leader id of the character that the player controls (`WorldScene.ChangeNameplatePlayer`,
+  `Nameplate.ControlledCharacter`, `MapPlayer`), as the original does (`GetMainCha()`, `SMallMap.cpp:743`,
+  `UIHeadSay.cpp:488`).
 - The nameplate team rules compare the leader id with the owner id of a character (`CharacterState.OwnerId`), so the
   ship of the leader is a leader too, and the own ship is the own relation.
 - The party rows do not use it. The HUD leader is the first entry of the 5002 list, as in the original.

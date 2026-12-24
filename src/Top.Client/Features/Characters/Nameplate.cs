@@ -183,6 +183,8 @@ public partial class Nameplate : Control
 
     private bool IsOwn => _character.IsOwnedBy(_player);
 
+    private CharacterState ControlledCharacter => _mainCharacter ?? _player;
+
     private bool IsPicked => _isHoveredOrAttacked || _isMarked;
 
     private bool IsSelling => _stallLevel != null;
@@ -409,12 +411,12 @@ public partial class Nameplate : Control
             return NameplateRelation.Own;
         }
 
-        if (_character.IsTeamMateOf(_player))
+        if (_character.IsTeamMateOf(ControlledCharacter))
         {
             return NameplateRelation.Team;
         }
 
-        if (CastCheck.IsPlayerKillingEnemy(_mainCharacter ?? _player, _character))
+        if (CastCheck.IsPlayerKillingEnemy(ControlledCharacter, _character))
         {
             return NameplateRelation.Enemy;
         }
@@ -444,7 +446,7 @@ public partial class Nameplate : Control
             return _character.IsTeamLeader;
         }
 
-        return IsOwn || _character.IsTeamMateOf(_player) || _character.IsNpc;
+        return IsOwn || _character.IsTeamMateOf(ControlledCharacter) || _character.IsNpc;
     }
 
     private bool ShouldShowHp()
@@ -459,7 +461,7 @@ public partial class Nameplate : Control
             return _character.IsTeamLeader;
         }
 
-        return IsOwn || _character.IsTeamMateOf(_player);
+        return IsOwn || _character.IsTeamMateOf(ControlledCharacter);
     }
 
     // TODO: follow the player's level changes too; the monster name color reads the player state of the setup or

@@ -622,11 +622,134 @@ public class WorldSceneTests
             LifeState = CharacterLifeState.Dying
         };
 
-        _connection.Publish(new CharacterAppearedEvent(sunkShip, SeeType.Switch, null));
-        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartShipId));
-        _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
+        PublishSwitch(StartPlayerId, sunkShip);
 
         AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_player_who_joins_a_party_at_sea_and_lands_sees_the_member_as_a_party_member()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var player = world.Player!.State;
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        await Board(world);
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartShipId, StrangerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+
+        AssertThat(stranger.Nameplate.Relation).OverrideFailureMessage("relation at sea")
+            .IsEqual(NameplateRelation.Team);
+
+        PublishSwitch(StartShipId, player with { TeamLeaderId = StrangerId, PlayerKilling = PlayerKillingFlags.Map });
+        await WaitUntil(() => world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Player.State.PlayerKilling).IsEqual(PlayerKillingFlags.Map);
+        AssertThat(stranger.Nameplate.Relation).IsEqual(NameplateRelation.Team);
+        await AssertPlayerHover(world, stranger);
+
+        ClickMouse(world, PointAt(world, stranger), isPressed: true);
+        ClickMouse(world, PointAt(world, stranger), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_party_member_who_enters_the_map_on_a_ship_and_lands_sees_the_member_as_a_party_member()
+    {
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var player = world.Player!.State;
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartShipId, StrangerId));
+
+        AssertThat(player.TeamLeaderId).IsEqual(0u);
+
+        PublishSwitch(StartShipId, player with { TeamLeaderId = StrangerId });
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+
+        AssertThat(world.Player.State.TeamLeaderId).IsEqual(StrangerId);
+        AssertThat(stranger.Nameplate.Relation).IsEqual(NameplateRelation.Team);
+        await AssertPlayerHover(world, stranger);
+    }
+
+    [TestCase]
+    public async Task A_player_who_leaves_the_party_at_sea_and_lands_sees_the_old_member_as_a_pk_enemy()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var player = world.Player!.State;
+        var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(1.5f, 0f));
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StrangerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StrangerId));
+        await Board(world);
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartShipId, StrangerId));
+
+        AssertThat(stranger.Nameplate.Relation).OverrideFailureMessage("relation in the party at sea")
+            .IsEqual(NameplateRelation.Team);
+
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartShipId, 0));
+
+        AssertThat(stranger.Nameplate.Relation).OverrideFailureMessage("relation after the leave at sea")
+            .IsEqual(NameplateRelation.Player);
+
+        PublishSwitch(StartShipId, player with { TeamLeaderId = 0, PlayerKilling = PlayerKillingFlags.Map });
+        await WaitUntil(() => world.Player.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+        await MoveMouse(world, PointAt(world, stranger));
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        AssertThat(stranger.Nameplate.Relation).IsEqual(NameplateRelation.Enemy);
+        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Attack);
+    }
+
+    [TestCase]
+    public async Task A_kept_character_takes_the_party_side_guild_and_player_killing_flags_of_each_switch()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var player = world.Player!.State;
+        var ship = (await Board(world)).State;
+
+        PublishSwitch(StartShipId, player with
+        {
+            TeamLeaderId = StrangerId, Side = 1, PlayerKilling = PlayerKillingFlags.Map,
+            GuildId = 5, GuildName = "Crew", GuildMotto = "Yarr", GuildPermission = 2,
+        });
+
+        AssertSwitchedState(world.Player.State, StrangerId, 1, PlayerKillingFlags.Map, 5, "Crew", "Yarr", 2);
+        AssertThat(ChatTabTexts(world)).Contains("Guild");
+
+        PublishSwitch(StartPlayerId, ship with
+        {
+            TeamLeaderId = AttackerId, Side = 2, PlayerKilling = PlayerKillingFlags.Own,
+            GuildId = 6, GuildName = "Fleet", GuildMotto = "Ahoy", GuildPermission = 4,
+        });
+
+        AssertSwitchedState(world.CharacterRegistry.Find(StartShipId)!.State, AttackerId, 2, PlayerKillingFlags.Own, 6,
+            "Fleet", "Ahoy", 4);
+
+        PublishSwitch(StartShipId, player);
+
+        AssertSwitchedState(world.Player.State, 0, 0, PlayerKillingFlags.None, 0, string.Empty, string.Empty, 0);
+        AssertThat(ChatTabTexts(world)).NotContains("Guild");
+    }
+
+    private static void AssertSwitchedState(CharacterState state, uint teamLeaderId, int side,
+        PlayerKillingFlags playerKilling, int guildId, string guildName, string guildMotto, int guildPermission)
+    {
+        AssertThat(state.TeamLeaderId).IsEqual(teamLeaderId);
+        AssertThat(state.Side).IsEqual(side);
+        AssertThat(state.PlayerKilling).IsEqual(playerKilling);
+        AssertThat(state.GuildId).IsEqual(guildId);
+        AssertThat(state.GuildName).IsEqual(guildName);
+        AssertThat(state.GuildMotto).IsEqual(guildMotto);
+        AssertThat(state.GuildPermission).IsEqual(guildPermission);
     }
 
     [TestCase]
@@ -8170,9 +8293,7 @@ public class WorldSceneTests
     {
         var ship = Enter(StartMapName, StartPlayerId, StartShipId, StartPosition, StartShipId).Ships[0];
 
-        _connection.Publish(new CharacterAppearedEvent(ship, SeeType.Switch, null));
-        _connection.Publish(new MainCharacterChangedEvent(StartPlayerId, StartShipId));
-        _connection.Publish(new CharacterDisappearedEvent(StartPlayerId, SeeType.Switch));
+        PublishSwitch(StartPlayerId, ship);
         _connection.Publish(new SkillBagChangedEvent(StartPlayerId, SkillBagSyncType.Modify, CannonShotSkillId,
         [
             BagSkillAt(CannonShotSkillId, 1) with { Cooldown = cannonShotCooldown, SpCost = cannonShotSpCost },
@@ -8186,6 +8307,13 @@ public class WorldSceneTests
         await WaitForFrames(SceneChangeFrames);
 
         return shipCharacter;
+    }
+
+    private void PublishSwitch(uint previousId, CharacterState appeared)
+    {
+        _connection.Publish(new CharacterAppearedEvent(appeared, SeeType.Switch, null));
+        _connection.Publish(new MainCharacterChangedEvent(previousId, appeared.WorldId));
+        _connection.Publish(new CharacterDisappearedEvent(previousId, SeeType.Switch));
     }
 
     private static void ToggleInventory(WorldScene world)
