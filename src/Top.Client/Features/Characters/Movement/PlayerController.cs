@@ -220,8 +220,7 @@ public partial class PlayerController : Node
 
         GetViewport().SetInputAsHandled();
 
-        if (press.AltPressed && _characterPicker.Pick(PickRay.From(_camera, press.Position)) is { } inspected
-                             && IsMonster(inspected))
+        if (PickInspectedMonster(PickRay.From(_camera, press.Position), press.AltPressed) is { } inspected)
         {
             PlayerAttack.StopRepeat();
             MonsterInfoRequested?.Invoke(inspected);
@@ -309,7 +308,9 @@ public partial class PlayerController : Node
             return;
         }
 
-        if (_sceneEventPicker.Pick(ray) is { IsClickable: true } sceneEvent)
+        var pointerCandidates = PickPointerCandidates(ray, press.Position);
+
+        if (pointerCandidates.SceneEvent is { IsClickable: true } sceneEvent)
         {
             _state = MoveInputState.Idle;
 
@@ -319,7 +320,7 @@ public partial class PlayerController : Node
             return;
         }
 
-        if (GroundItems.Pick(ray, press.Position) is { } groundItem)
+        if (pointerCandidates.GroundItem is { } groundItem)
         {
             if (!groundItem.IsPickable)
             {
@@ -337,7 +338,7 @@ public partial class PlayerController : Node
             return;
         }
 
-        var character = _characterPicker.Pick(ray);
+        var character = pointerCandidates.Character;
 
         if (isForced && PlayerAttack.CanForceAttack(character))
         {
@@ -554,14 +555,26 @@ public partial class PlayerController : Node
             return;
         }
 
-        if (_sceneEventPicker.Pick(ray) is { } sceneEvent)
+        if (PickInspectedMonster(ray, Input.IsKeyPressed(Key.Alt)) is { } inspected)
+        {
+            HoveredCharacter = inspected;
+            HighlightedCharacter = inspected;
+            StoreHoveredMonster(inspected);
+            _worldCursorService.SetCursor(WorldCursor.Search);
+
+            return;
+        }
+
+        var pointerCandidates = PickPointerCandidates(ray, viewport.GetMousePosition());
+
+        if (pointerCandidates.SceneEvent is { } sceneEvent)
         {
             _worldCursorService.SetCursor(sceneEvent.Cursor);
 
             return;
         }
 
-        if (GroundItems.Pick(ray, viewport.GetMousePosition()) is { } groundItem)
+        if (pointerCandidates.GroundItem is { } groundItem)
         {
             HoveredGroundItem = groundItem;
 
@@ -573,17 +586,11 @@ public partial class PlayerController : Node
             return;
         }
 
-        var character = _characterPicker.Pick(ray);
+        var character = pointerCandidates.Character;
 
         HoveredCharacter = character;
 
-        if (Input.IsKeyPressed(Key.Alt) && IsMonster(character))
-        {
-            HighlightedCharacter = character;
-            StoreHoveredMonster(character);
-            _worldCursorService.SetCursor(WorldCursor.Search);
-        }
-        else if (isForced && PlayerAttack.CanForceAttack(character))
+        if (isForced && PlayerAttack.CanForceAttack(character))
         {
             _worldCursorService.SetCursor(WorldCursor.Attack);
         }
@@ -632,17 +639,32 @@ public partial class PlayerController : Node
             return null;
         }
 
-        var ray = PickRay.From(_camera, press.Position);
+        var pointerCandidates = PickPointerCandidates(PickRay.From(_camera, press.Position), press.Position);
 
-        if (_sceneEventPicker.Pick(ray) is { IsClickable: true } || GroundItems.Pick(ray, press.Position) != null)
+        if (pointerCandidates.SceneEvent is { IsClickable: true } || pointerCandidates.GroundItem != null)
         {
             return null;
         }
 
-        return _characterPicker.Pick(ray) is { } character
-               && IsOtherPlayerExceptPlayerKillingEnemy(character)
-            ? character
-            : null;
+        return IsOtherPlayerExceptPlayerKillingEnemy(pointerCandidates.Character) ? pointerCandidates.Character : null;
+    }
+
+    private PointerCandidates PickPointerCandidates(PickRay ray, Vector2 screenPosition)
+    {
+        var sceneEvent = _sceneEventPicker.Pick(ray);
+
+        if (sceneEvent is { Spot.IsPortal: true }
+            && _characterPicker.PickTarget(ray, PlayerAttack.CanAttack) is { } enemy)
+        {
+            return new PointerCandidates(null, null, enemy);
+        }
+
+        return new PointerCandidates(sceneEvent, GroundItems.Pick(ray, screenPosition), _characterPicker.Pick(ray));
+    }
+
+    private Character? PickInspectedMonster(PickRay ray, bool isAltPressed)
+    {
+        return isAltPressed && _characterPicker.Pick(ray) is { } character && IsMonster(character) ? character : null;
     }
 
     private void ShowAreaMarker(SkillEntry skill, Character? target)
@@ -955,4 +977,9 @@ public partial class PlayerController : Node
             _predictedMotion.RunToward(point);
         }
     }
+
+    private readonly record struct PointerCandidates(
+        PickedSceneEvent? SceneEvent,
+        GroundItem? GroundItem,
+        Character? Character);
 }

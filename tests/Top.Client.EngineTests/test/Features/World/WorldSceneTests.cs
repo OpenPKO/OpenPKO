@@ -460,6 +460,8 @@ public class WorldSceneTests
 
     private static readonly System.Numerics.Vector2 LandPosition = new System.Numerics.Vector2(2100f, 2600f);
 
+    private static readonly System.Numerics.Vector2 LandPortalPosition = new System.Numerics.Vector2(2101.5f, 2600f);
+
     private static readonly System.Numerics.Vector2 SameMapPosition = new System.Numerics.Vector2(2350f, 2950f);
 
     private static readonly string[] ZoneNotices = ["Entered Battle Zone", "Entered Safe Zone"];
@@ -3289,6 +3291,209 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task A_monster_on_a_portal_shows_the_attack_pointer_and_a_click_attacks_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var bandit = await AddMonsterOnPortal(world);
+
+        AssertThat(await HoverAt(world, PointAt(world, bandit))).IsEqual(CursorKey.Attack);
+        AssertThat(world.PlayerController.HoveredCharacter).IsSame(bandit);
+        AssertThat(world.PlayerController.HighlightedCharacter).IsSame(bandit);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>().Single().TargetId).IsEqual(BanditId);
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_monster_on_a_portal_wins_over_a_ground_item_there()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var bandit = await AddMonsterOnPortal(world);
+        var position = ToContractPoint(bandit.Motion.MapPosition);
+
+        _connection.Publish(new GroundItemAppearedEvent(GroundAppleWorldId, GroundAppleHandle, AppleItemId, position,
+            0, 1, GroundItemAppearType.Natural, 0, null));
+        await WaitForFrames(SceneChangeFrames);
+
+        var applePoint = PointAtGround(world, position);
+
+        await WaitUntil(() => world.GroundItems.Pick(PickRay.From(world.Camera, applePoint), applePoint) != null);
+
+        AssertThat(await HoverAt(world, applePoint)).IsEqual(CursorKey.Attack);
+        AssertThat(world.PlayerController.HoveredGroundItem).IsNull();
+
+        ClickMouse(world, applePoint, isPressed: true);
+        ClickMouse(world, applePoint, isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(bandit);
+    }
+
+    [TestCase]
+    public async Task A_portal_next_to_a_monster_keeps_its_pointer_and_its_click()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        await AddMonsterOnPortal(world);
+
+        var portalPoint = PointAtGround(world, LandPortalPosition - ScreenRight(world));
+
+        AssertThat(await HoverAt(world, portalPoint)).IsEqual(CursorKey.Land);
+        AssertThat(world.PlayerController.HoveredCharacter).IsNull();
+
+        ClickMouse(world, portalPoint, isPressed: true);
+        ClickMouse(world, portalPoint, isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_pk_enemy_on_a_portal_is_attacked_also_with_an_npc_at_the_same_place()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var trader = AddNpc(world, LandPortalPosition);
+
+        AddPortal(LandPortalPosition);
+
+        var stranger = await AddStranger(world, LandPortalPosition);
+
+        await WaitUntil(() => trader.IsBodyShown);
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+
+        AssertThat(await HoverAt(world, PointAt(world, stranger))).IsEqual(CursorKey.Attack);
+        AssertThat(world.PlayerController.HoveredCharacter).IsSame(stranger);
+
+        ClickMouse(world, PointAt(world, stranger), isPressed: true);
+        ClickMouse(world, PointAt(world, stranger), isPressed: false);
+
+        AssertThat(world.PlayerAttack.Target).IsSame(stranger);
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_party_member_and_an_npc_on_a_portal_do_not_block_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+        var trader = AddNpc(world, LandPortalPosition);
+
+        AddPortal(LandPortalPosition);
+
+        var stranger = await AddStranger(world, LandPortalPosition);
+
+        await WaitUntil(() => trader.IsBodyShown);
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StartPlayerId, StartPlayerId));
+        _connection.Publish(new CharacterTeamLeaderChangedEvent(StrangerId, StartPlayerId));
+
+        await AssertHoverAndClickUsePortal(world, PointAt(world, stranger));
+    }
+
+    [TestCase]
+    public async Task The_main_character_on_a_portal_does_not_block_it()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        AddPortal(LandPosition);
+        _connection.Publish(new PlayerKillingChangedEvent(StartPlayerId, PlayerKillingFlags.Map));
+        await WaitUntil(() => world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        await AssertHoverAndClickUsePortal(world, PointAt(world, world.Player!));
+    }
+
+    [TestCase]
+    public async Task A_scene_event_on_a_character_wins_over_a_monster()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
+
+        _connection.Publish(new CharacterAppearedEvent(world.Player!.State with
+        {
+            WorldId = NpcId, ControlType = CharacterControlType.NpcEvent, Name = "Survey", OwnerId = 0,
+            Position = LandPortalPosition,
+        }, SeeType.New, new SceneEvent(SurveySceneEventId, "Survey")));
+
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", LandPortalPosition);
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(await HoverAt(world, PointAt(world, bandit))).IsEqual(CursorKey.Search);
+
+        ClickMouse(world, PointAt(world, bandit), isPressed: true);
+        ClickMouse(world, PointAt(world, bandit), isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<TriggerEntityEventCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+        AssertThat(world.PlayerAttack.Target).IsNull();
+    }
+
+    [TestCase]
+    public async Task A_monster_that_the_default_skill_cannot_attack_leaves_the_portal_and_alt_shows_its_info()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(WoodcuttingSkillId, 1)], defaultSkillId: WoodcuttingSkillId));
+        var bandit = await AddMonsterOnPortal(world);
+        var point = PointAt(world, bandit);
+
+        AssertThat(await HoverAt(world, point)).IsEqual(CursorKey.Land);
+
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Alt, Pressed = true });
+
+        var altCursor = await HoverAt(world, point);
+
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Alt, Pressed = false });
+        AssertThat(altCursor).IsEqual(CursorKey.Search);
+
+        AltClick(world, bandit);
+        await WaitForFrames(SceneChangeFrames);
+
+        AssertThat(world.Hud.MonsterInfoWindow.Visible).IsTrue();
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).IsEmpty();
+    }
+
+    private async Task<Character> AddMonsterOnPortal(WorldScene world)
+    {
+        AddPortal(LandPortalPosition);
+
+        var bandit = AddMonster(world, BanditId, BanditHandle, "Bandit", LandPortalPosition + ScreenRight(world));
+
+        await WaitUntil(() => bandit.IsBodyShown && world.Player!.IsBodyShown);
+        await WaitForFrames(SceneChangeFrames);
+
+        return bandit;
+    }
+
+    private async Task AssertHoverAndClickUsePortal(WorldScene world, Vector2 point)
+    {
+        AssertThat(await HoverAt(world, point)).IsEqual(CursorKey.Land);
+
+        ClickMouse(world, point, isPressed: true);
+        ClickMouse(world, point, isPressed: false);
+
+        AssertThat(_connection.Sent.OfType<TriggerSceneEventCommand>()).HasSize(1);
+        AssertThat(_connection.Sent.OfType<CastSkillCommand>()).IsEmpty();
+    }
+
+    private async Task<CursorKey?> HoverAt(WorldScene world, Vector2 point)
+    {
+        await MoveMouse(world, point);
+        _cursorService.EndFrame();
+        world.PlayerController._Process(0);
+
+        return _cursorService.Resolve(null, false);
+    }
+
+    private static System.Numerics.Vector2 ScreenRight(WorldScene world)
+    {
+        return ToContractPoint(MapSpace.ToMap(world.Camera.GlobalBasis.X).Normalized());
+    }
+
+    [TestCase]
     public async Task Alt_click_on_a_stall_sign_views_the_stall_and_does_not_follow()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, LandPosition));
@@ -4161,11 +4366,7 @@ public class WorldSceneTests
 
     private async Task AssertPlayerHover(WorldScene world, Character character)
     {
-        await MoveMouse(world, PointAt(world, character));
-        _cursorService.EndFrame();
-        world.PlayerController._Process(0);
-
-        AssertThat(_cursorService.Resolve(null, false)).IsEqual(CursorKey.Player);
+        AssertThat(await HoverAt(world, PointAt(world, character))).IsEqual(CursorKey.Player);
         AssertThat(world.PlayerController.HighlightedCharacter).IsSame(character);
     }
 
