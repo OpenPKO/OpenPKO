@@ -206,6 +206,16 @@ public class NpcShopSessionTests
     }
 
     [Test]
+    public void A_sale_of_a_larger_stack_starts_at_255_because_the_request_count_is_one_byte()
+    {
+        var inventory = BuildInventory(new BagSlot(4, BuildItem(BarrelId, 300)));
+
+        var sale = OpenShop().PrepareSale(4, inventory, Items);
+
+        Assert.That(sale?.MaximumCount, Is.EqualTo(255));
+    }
+
+    [Test]
     public void A_sale_of_an_empty_slot_has_no_plan()
     {
         Assert.That(OpenShop().PrepareSale(4, BuildInventory(), Items), Is.Null);

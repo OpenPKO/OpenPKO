@@ -353,6 +353,7 @@
   "inventory.item-menu.delete": "Delete",
   "inventory.item-menu.equip": "Equip",
   "inventory.item-menu.lock": "Lock",
+  "inventory.item-menu.sell": "Sell",
   "inventory.item-menu.throw": "Throw",
   "inventory.item-menu.unlock": "Unlock",
   "inventory.item-menu.use": "Use",

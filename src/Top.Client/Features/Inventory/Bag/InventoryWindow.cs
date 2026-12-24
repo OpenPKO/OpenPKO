@@ -139,6 +139,10 @@ public partial class InventoryWindow : WindowFrame
 
     private int? _menuBagSlot;
 
+    private int? _quickMoveSlot;
+
+    private BagItemTarget _shopTarget = null!;
+
     private double _turnHoldSeconds;
 
     private bool _isTurningCharacter;
@@ -190,6 +194,9 @@ public partial class InventoryWindow : WindowFrame
 
     [Signal]
     public delegate void BagItemSellRequestedEventHandler(int source, Rect2 cell);
+
+    [Signal]
+    public delegate void BagItemQuickSellRequestedEventHandler(int source);
 
     [Signal]
     public delegate void ShopItemDroppedEventHandler(int shopItemIndex, int destination, Rect2 cell);
@@ -258,6 +265,8 @@ public partial class InventoryWindow : WindowFrame
     [Export] public Button SortByNameButton { get; set; } = null!;
 
     [Export] public Control ItemMenu { get; set; } = null!;
+
+    [Export] public Button MenuTargetButton { get; set; } = null!;
 
     [Export] public Button MenuUseButton { get; set; } = null!;
 
@@ -328,6 +337,10 @@ public partial class InventoryWindow : WindowFrame
         SortByTypeButton.Pressed += () => SortBag(BagSortKey.Type);
         SortByRarityButton.Pressed += () => SortBag(BagSortKey.Rarity);
         SortByNameButton.Pressed += () => SortBag(BagSortKey.Name);
+        _shopTarget = new BagItemTarget("inventory.item-menu.sell",
+            slot => EmitSignal(SignalName.BagItemSellRequested, slot, _bagCells[slot].GetGlobalRect()),
+            slot => EmitSignal(SignalName.BagItemQuickSellRequested, slot));
+        MenuTargetButton.Pressed += () => RunMenuAction(slot => FindBagItemTarget()?.AskForCount(slot));
         MenuUseButton.Pressed += () => RunMenuAction(slot => EmitSignal(SignalName.BagItemUseRequested, slot));
         MenuEquipButton.Pressed += () => RunMenuAction(slot => EmitSignal(SignalName.BagItemEquipRequested, slot));
         MenuDeleteButton.Pressed += () => RunMenuAction(ConfirmDelete);
@@ -360,6 +373,11 @@ public partial class InventoryWindow : WindowFrame
 
     public override void _Notification(int what)
     {
+        if (what == NotificationDragBegin)
+        {
+            _quickMoveSlot = null;
+        }
+
         if (what == NotificationDragEnd)
         {
             ThrowItemDraggedOut();
@@ -880,25 +898,16 @@ public partial class InventoryWindow : WindowFrame
             ClickToRepair(_bagCells[slot], ItemPlace.Bag, slot < _bagCapacity && _bag[slot] != null ? slot : null,
                 received);
         }
-        else if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true, DoubleClick: true })
+        else if (received is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
         {
-            var signal = FittingSlotsAt(slot).Count > 0
-                ? SignalName.BagItemEquipRequested
-                : SignalName.BagItemUseRequested;
-
-            _bagCells[slot].AcceptEvent();
-            EmitSignal(signal, slot);
+            LeftClickBagItem(slot, button);
         }
         else if (received is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } click
-                 && slot < _bagCapacity && _bag[slot] != null)
+                 && HasBagItem(slot))
         {
             _bagCells[slot].AcceptEvent();
 
-            if (IsSellingToShop)
-            {
-                EmitSignal(SignalName.BagItemSellRequested, slot, _bagCells[slot].GetGlobalRect());
-            }
-            else if (IsBlacksmithOpen)
+            if (IsBlacksmithOpen)
             {
                 EmitSignal(SignalName.BlacksmithPutRequested, slot);
             }
@@ -911,6 +920,52 @@ public partial class InventoryWindow : WindowFrame
                 OpenItemMenu(slot, click.GlobalPosition);
             }
         }
+    }
+
+    private void LeftClickBagItem(int slot, InputEventMouseButton button)
+    {
+        var target = FindBagItemTarget();
+
+        if (!button.Pressed)
+        {
+            if (_quickMoveSlot == slot)
+            {
+                target?.MoveStack(slot);
+            }
+
+            _quickMoveSlot = null;
+
+            return;
+        }
+
+        _quickMoveSlot = null;
+
+        if (button.ShiftPressed && target != null && HasBagItem(slot))
+        {
+            if (!button.DoubleClick)
+            {
+                _quickMoveSlot = slot;
+            }
+        }
+        else if (button.DoubleClick)
+        {
+            var signal = FittingSlotsAt(slot).Count > 0
+                ? SignalName.BagItemEquipRequested
+                : SignalName.BagItemUseRequested;
+
+            _bagCells[slot].AcceptEvent();
+            EmitSignal(signal, slot);
+        }
+    }
+
+    private bool HasBagItem(int slot)
+    {
+        return slot < _bagCapacity && _bag[slot] != null;
+    }
+
+    private BagItemTarget? FindBagItemTarget()
+    {
+        return IsSellingToShop ? _shopTarget : null;
     }
 
     private void ClickEquippedItem(ItemCell cell, EquipmentSlot? slot, InputEvent received)
@@ -986,6 +1041,16 @@ public partial class InventoryWindow : WindowFrame
             CloseItemMenu();
 
             return;
+        }
+
+        var target = FindBagItemTarget();
+
+        MenuTargetButton.Visible = target != null;
+        MenuTargetButton.Disabled = !_inventory.CanMoveBagItemFrom(slot);
+
+        if (target != null)
+        {
+            MenuTargetButton.Text = _localizer.Text(target.MenuTextKey);
         }
 
         MenuUseButton.Visible = FindItem(instance.ItemId) is { } item && CharacterInventory.IsUsable(item, _skillTable);
@@ -1304,6 +1369,8 @@ public partial class InventoryWindow : WindowFrame
     }
 
     private record HoveredSlot(ItemPlace Place, BagItem? Item, bool IsLocked);
+
+    private record BagItemTarget(string MenuTextKey, Action<int> AskForCount, Action<int> MoveStack);
 
     private record EquipmentLayout(
         IReadOnlyList<EquipmentSlot> LeftColumn,

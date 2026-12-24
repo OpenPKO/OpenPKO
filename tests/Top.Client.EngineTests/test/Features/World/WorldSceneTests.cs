@@ -44,6 +44,7 @@ using Top.Client.Messages.BlackMarket.Data;
 using Top.Client.Messages.BlackMarket.Events;
 using Top.Client.Messages.NpcDialog.Commands;
 using Top.Client.Messages.NpcDialog.Events;
+using Top.Client.Messages.NpcShop.Commands;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.SeaTrade.Commands;
@@ -1093,6 +1094,64 @@ public class WorldSceneTests
 
         AssertThat(world.Hud.IsRepairing).IsFalse();
         AssertThat(_cursorService.IsHolding).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_shift_click_on_a_bag_stack_in_the_npc_shop_sells_255_items_and_opens_no_trade_box()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 300 })));
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+        ShiftClickBagCell(world, 0);
+
+        AssertThat(_connection.Sent.OfType<SellBagItemCommand>())
+            .ContainsExactly(new SellBagItemCommand(StrangerId, 0, 255));
+        AssertThat(world.Hud.IsNpcShopTradeBoxOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_shift_click_on_an_item_of_a_locked_bag_sells_nothing()
+    {
+        var entered = EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        var world = await EnterWorld(new MapEnteredEvent(entered.MapName, entered.EnterType, entered.Character,
+            entered.Bag, true, entered.Equipment, entered.Ships, entered.MainCharacterId)
+        {
+            SkillBag = entered.SkillBag,
+        });
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+        ShiftClickBagCell(world, 0);
+
+        AssertThat(_connection.Sent.OfType<SellBagItemCommand>()).IsEmpty();
+        AssertThat(world.Hud.IsNpcShopTradeBoxOpen).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_sell_entry_of_the_item_menu_opens_the_trade_box_with_the_full_stack()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+        world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+        world.Hud.InventoryWindow.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.IsNpcShopTradeBoxOpen).IsTrue();
+        AssertThat(world.Hud.NpcShopTradeBox.Sale!.MaximumCount).IsEqual(3);
+        AssertThat(_connection.Sent.OfType<SellBagItemCommand>()).IsEmpty();
+    }
+
+    private static void ShiftClickBagCell(WorldScene world, int slot)
+    {
+        var cell = world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot);
+
+        foreach (var isPressed in new[] { true, false })
+        {
+            cell.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left, Pressed = isPressed, ShiftPressed = true,
+            });
+        }
     }
 
     private static MapEnteredEvent EnterWithBag(params BagSlot[] slots)

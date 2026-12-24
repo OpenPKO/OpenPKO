@@ -157,9 +157,13 @@ See [README.md](README.md) for the file path conventions.
 
 **Client**
 
-- **Right-click on a bag item while the shop is open:** `InventoryWindow` emits `BagItemSellRequested` in place of the
-  item menu. `HudScreen` calls `NpcShopSession.PrepareSale` and opens the trade box next to the bag cell, with the count
-  at the full stack and half the item price for each item.
+- **Right-click on a bag item while the shop is open:** the item menu opens with "Sell" as its first entry. "Sell"
+  makes `InventoryWindow` emit `BagItemSellRequested`. `HudScreen` calls `NpcShopSession.PrepareSale` and opens the
+  trade box next to the bag cell, with the count at the full stack and half the item price for each item.
+- **Shift + left click on a bag item while the shop is open:** at the release of the button, with no drag started,
+  `InventoryWindow` emits `BagItemQuickSellRequested`. `HudScreen` calls `NpcShopSession.PrepareSale` and emits
+  `NpcShopSellRequested` with the full stack, at most 255, with no trade box and no confirmation. Shift + left drag
+  splits the stack.
 - **Drag of a bag item onto the shop window:** the window border shows the focus ring while the item is over the
   window. A drop on a shop cell opens the box next to that cell; a drop on the window outside a cell opens it at the
   pointer.

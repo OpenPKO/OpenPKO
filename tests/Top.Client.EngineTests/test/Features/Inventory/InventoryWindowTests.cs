@@ -250,6 +250,148 @@ public class InventoryWindowTests
         AssertThat(equips).IsEmpty();
     }
 
+    [TestCase]
+    public async Task With_the_shop_open_a_right_click_opens_the_item_menu_with_sell_as_the_first_entry()
+    {
+        var window = AddWindow(BuildInventory());
+        var sales = new List<int>();
+
+        window.IsSellingToShop = true;
+        window.BagItemSellRequested += (source, _) => sales.Add(source);
+        await Settle();
+
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.ItemMenu.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Text).IsEqual("Sell");
+        AssertThat(window.MenuTargetButton.GetIndex()).IsEqual(0);
+        AssertThat(sales).IsEmpty();
+
+        window.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(sales).ContainsExactly(0);
+        AssertThat(window.ItemMenu.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task The_sell_entry_goes_away_when_the_shop_closes_while_the_item_menu_is_open()
+    {
+        var window = AddWindow(BuildInventory());
+
+        window.IsSellingToShop = true;
+        await Settle();
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        window.IsSellingToShop = false;
+        await Settle();
+
+        AssertThat(window.ItemMenu.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task With_the_shop_closed_the_item_menu_has_no_sell_entry()
+    {
+        var window = AddWindow(BuildInventory());
+
+        await Settle();
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task With_the_shop_open_a_shift_click_requests_a_quick_sale_at_the_release()
+    {
+        var window = AddWindow(BuildInventory());
+        var quickSales = new List<int>();
+
+        window.IsSellingToShop = true;
+        window.BagItemQuickSellRequested += quickSales.Add;
+        await Settle();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+
+        AssertThat(quickSales).IsEmpty();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(quickSales).ContainsExactly(0);
+    }
+
+    [TestCase]
+    public async Task With_the_shop_open_a_shift_double_click_requests_one_quick_sale_and_equips_nothing()
+    {
+        var window = AddWindow(BuildInventory());
+        var quickSales = new List<int>();
+        var equips = new List<int>();
+
+        window.IsSellingToShop = true;
+        window.BagItemQuickSellRequested += quickSales.Add;
+        window.BagItemEquipRequested += equips.Add;
+        await Settle();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+        ShiftLeft(BagCellAt(window, 0), isPressed: true, isDoubleClick: true);
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(quickSales).ContainsExactly(0);
+        AssertThat(equips).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task With_the_shop_closed_a_shift_click_requests_no_quick_sale()
+    {
+        var window = AddWindow(BuildInventory());
+        var quickSales = new List<int>();
+
+        window.BagItemQuickSellRequested += quickSales.Add;
+        await Settle();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(quickSales).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_shift_drag_splits_the_stack_and_requests_no_quick_sale_wherever_it_ends()
+    {
+        var window = AddWindow(BuildInventory(new BagSync(24, [new BagSlot(0, BuildSword() with { Count = 5 })]),
+            new BagItem?[34]));
+        var quickSales = new List<int>();
+        var splits = new List<SlotPair>();
+
+        window.IsSellingToShop = true;
+        window.BagItemQuickSellRequested += quickSales.Add;
+        window.BagItemSplitRequested += (source, _, destination) => splits.Add(new SlotPair(source, destination));
+        await Settle();
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Shift, PhysicalKeycode = Key.Shift, Pressed = true });
+
+        await Drag(BagCellAt(window, 0), Center(BagCellAt(window, 5)), isShiftPressed: true);
+
+        AssertThat(window.QuantityPopup.Visible).IsTrue();
+        window.QuantityPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        await Settle();
+
+        await Drag(BagCellAt(window, 0), Center(BagCellAt(window, 0)), isShiftPressed: true);
+        await Drag(BagCellAt(window, 0), OutsidePoint(), isShiftPressed: true);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Shift, PhysicalKeycode = Key.Shift, Pressed = false });
+
+        AssertThat(splits).ContainsExactly(new SlotPair(0, 5));
+        AssertThat(quickSales).IsEmpty();
+    }
+
+    private static void ShiftLeft(Control cell, bool isPressed, bool isDoubleClick = false)
+    {
+        cell.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left, Pressed = isPressed, DoubleClick = isDoubleClick, ShiftPressed = true,
+        });
+    }
+
     private static void Press(Control cell, MouseButton button)
     {
         cell.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = button, Pressed = true });
@@ -288,14 +430,14 @@ public class InventoryWindowTests
         }
     }
 
-    private static async Task Drag(Control source, Vector2 target)
+    private static async Task Drag(Control source, Vector2 target, bool isShiftPressed = false)
     {
         var viewport = source.GetViewport();
         var start = Center(source);
 
         await MoveMouse(viewport, start, start, 0);
 
-        viewport.PushInput(ButtonEvent(start, true), true);
+        viewport.PushInput(ButtonEvent(start, true, isShiftPressed), true);
 
         var previous = start;
 
@@ -310,7 +452,7 @@ public class InventoryWindowTests
 
         await MoveMouse(viewport, previous, target, MouseButtonMask.Left);
 
-        viewport.PushInput(ButtonEvent(target, false), true);
+        viewport.PushInput(ButtonEvent(target, false, isShiftPressed), true);
         await ISceneRunner.SyncProcessFrame;
     }
 
@@ -339,12 +481,12 @@ public class InventoryWindowTests
         await ISceneRunner.SyncProcessFrame;
     }
 
-    private static InputEventMouseButton ButtonEvent(Vector2 position, bool isPressed)
+    private static InputEventMouseButton ButtonEvent(Vector2 position, bool isPressed, bool isShiftPressed = false)
     {
         return new InputEventMouseButton
         {
             Position = position, GlobalPosition = position, ButtonIndex = MouseButton.Left, Pressed = isPressed,
-            ButtonMask = isPressed ? MouseButtonMask.Left : 0,
+            ButtonMask = isPressed ? MouseButtonMask.Left : 0, ShiftPressed = isShiftPressed,
         };
     }
 

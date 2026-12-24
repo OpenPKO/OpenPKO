@@ -609,6 +609,7 @@ public partial class HudScreen : Screen
         InventoryWindow.BagItemThrowRequested += (source, count) =>
             EmitSignal(SignalName.BagItemThrowRequested, source, count);
         InventoryWindow.BagItemSellRequested += (source, cell) => OpenSale(source, cell);
+        InventoryWindow.BagItemQuickSellRequested += SellStack;
         InventoryWindow.ItemRepairRequested += RequestItemRepair;
         InventoryWindow.VisibilityChanged += DeclineRepairOnBagClose;
         RepairConfirmPopup.Confirmed += () => AnswerRepair(true);
@@ -1863,15 +1864,28 @@ public partial class HudScreen : Screen
         EmitSignal(SignalName.ItemRepairRequested, Variant.From(place), slot);
     }
 
+    private PreparedSale? PrepareSale(int bagSlot)
+    {
+        return _npcShop is { IsOpen: true } shop && _inventory != null
+            ? shop.PrepareSale(bagSlot, _inventory, _itemTable)
+            : null;
+    }
+
     private void OpenSale(int bagSlot, Rect2 anchor)
     {
-        if (_npcShop is not { IsOpen: true } shop || _inventory == null
-            || shop.PrepareSale(bagSlot, _inventory, _itemTable) is not { } sale)
+        if (PrepareSale(bagSlot) is { } sale)
         {
-            return;
+            NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, _inventory!.Bag[bagSlot]!), anchor);
         }
+    }
 
-        NpcShopTradeBox.OpenSale(sale, ItemTooltipMapper.RarityOf(sale.Item, _inventory.Bag[bagSlot]!), anchor);
+    private void SellStack(int bagSlot)
+    {
+        if (PrepareSale(bagSlot) is { } sale)
+        {
+            NpcShopTradeBox.Close();
+            EmitSignal(SignalName.NpcShopSellRequested, sale.BagSlot, sale.MaximumCount);
+        }
     }
 
     private CommercePermit? FindCommercePermit()
