@@ -35,11 +35,11 @@ of `prototype/godot`.
 | Direction | Opcodes | Names | Implemented | No sender or handler |
 |---|---|---|---|---|
 | Client → game (`CMD_CM_*`, 0-499) | 129 | 131 | 73 | 13 (no handler found) |
-| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 94 | 30 (no sender found) |
-| Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 11 | 4 (no handler found) |
+| Game → client (`CMD_MC_*`, 500-999) | 182 | 183 | 95 | 30 (no sender found) |
+| Client → group (`CMD_CP_*`, 6000-6499) | 34 | 34 | 12 | 4 (no handler found) |
 | Group → client (`CMD_PC_*`, 5000-5499) | 37 | 37 | 15 | 4 (no sender found) |
 | Gate → client (`CMD_TC_*`, 7500-7999) | 1 | 1 | 1 | 0 (no sender found) |
-| **All** | **383** | **386** | **194** | **51** |
+| **All** | **383** | **386** | **196** | **51** |
 
 "Opcodes" counts values. "Names" counts defines. Three values have two names each (97, 301 and 600).
 
@@ -61,7 +61,7 @@ of `prototype/godot`.
 | [Chat](#chat) | 27 | 12 | 2 |
 | [Notices](#notices) | 8 | 2 | 1 |
 | [Team and volunteer list](#team-and-volunteer-list) | 25 | 13 | 2 |
-| [Guild](#guild) | 28 | 24 | 2 |
+| [Guild](#guild) | 28 | 26 | 2 |
 | [Friends](#friends) | 21 | 0 | 8 |
 | [Master and apprentice](#master-and-apprentice) | 14 | 0 | 4 |
 | [GM mail](#gm-mail) | 5 | 0 | 0 |
@@ -463,7 +463,7 @@ of `prototype/godot`.
 | 412 | `CMD_CM_GUILD_LEIZHU` | C→S game | Bid for an empty guild war rank. | handled: `CharacterPrl.cpp:842` | sends: `NetPkGuild.cpp:300` | [yes](guild.md#guild-rank-claim-412) |
 | 413 | `CMD_CM_GUILD_PERM` | C→S game | Change the permissions of a member. | handled: `CharacterPrl.cpp:722` | sends: `PacketCmd_CS.cpp:1368` | [yes](guild.md#guild-permission-413) |
 | 612 | `CMD_MC_GUILDNOTICE` | S→C unknown | Guild notice text. | no sender found | does not read | no |
-| 893 | `CMD_MC_UPDATEGUILDBANKGOLD` | S→C game | Gold in the guild bank. | sent: `GameAppNet.cpp:1444`, `Player.cpp:949` | reads: `NetIF.cpp:137` | no |
+| 893 | `CMD_MC_UPDATEGUILDBANKGOLD` | S→C game | Gold in the guild bank. | sent: `GameAppNet.cpp:1444`, `Player.cpp:949` | reads: `NetIF.cpp:137` | [yes](guild.md#guild-bank-gold-893) |
 | 901 | `CMD_MC_GUILD_GETNAME` | S→C game | Ask the player for a new guild name. | sent: `Guild.cpp:18` | reads: `NetIF.cpp:171` | [yes](guild.md#guild-create-ask-901) |
 | 902 | `CMD_MC_LISTGUILD` | S→C game | Guild list for the application window. | sent: `GameDB.cpp:4329` | reads: `NetIF.cpp:172` | [yes](guild.md#guild-list-902) |
 | 903 | `CMD_MC_GUILD_TRYFORCFM` | S→C game | Ask if a new application replaces the old one. | sent: `GameDB.cpp:4463` | reads: `NetIF.cpp:173` | [yes](guild.md#guild-apply-confirm-ask-903) |
@@ -476,7 +476,7 @@ of `prototype/godot`.
 | 5030 | `CMD_PC_GUILD` | S→C group | Guild member list and member changes. | sent: `GroupServer/DBConnect.cpp:1231`, `GroupServer/DBConnect.cpp:1283` | reads: `NetIF.cpp:175` | [yes](guild.md#guild-member-list-5030) |
 | 5031 | `CMD_PC_GUILD_PERM` | S→C group | Permissions of a guild member changed. | sent: `GroupServerAppServ.cpp:404` | reads: `NetIF.cpp:176` | [yes](guild.md#guild-member-permission-5031) |
 | 5417 | `CMD_PC_GUILDNOTICE` | S→C group | Guild notice text. | sent: `GroupServer/GroupServerAppChat.cpp:317` | reads: `NetIF.cpp:72` | [yes](chat.md#guild-notice-5417) |
-| 6414 | `CMD_CP_GUILDBANK` | C→S group | Guild bank action. | handled: `GroupServerAppServ.cpp:298` | sends: `PacketCmd_CS.cpp:135` | no |
+| 6414 | `CMD_CP_GUILDBANK` | C→S group | Guild bank action. | handled: `GroupServerAppServ.cpp:298` | sends: `PacketCmd_CS.cpp:135` | [yes](guild.md#guild-bank-action-6414) |
 
 ## Friends
 

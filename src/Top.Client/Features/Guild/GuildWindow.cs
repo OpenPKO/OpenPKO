@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Top.Client.Features.Inventory;
+using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Messages;
 using Top.Client.Messages.Guild.Data;
+using Top.Client.Messages.Play.Data;
+using Top.Client.Rendering.Textures;
 using Top.Client.UI;
 using Top.Client.UI.Localization;
 using Top.Client.UI.Popups;
+using Top.Contracts.Tables.Items;
 
 namespace Top.Client.Features.Guild;
 
@@ -16,6 +21,8 @@ public partial class GuildWindow : WindowFrame
     private const string ApplicantsTabKey = "guild.tab.applicants";
 
     private const string NumberFormat = "N0";
+
+    private const string UnknownGold = "—";
 
     private const float EditorGap = 8;
 
@@ -38,6 +45,14 @@ public partial class GuildWindow : WindowFrame
     private IReadOnlyList<GuildApplicant> _applicants = [];
 
     private uint _playerId;
+
+    private Vault? _vault;
+
+    private CharacterInventory? _inventory;
+
+    private bool _isVaultRequested;
+
+    private bool _isVaultLogRequested;
 
     private GuildRowOrder _memberOrder = GuildRowOrder.Fixed;
 
@@ -80,11 +95,21 @@ public partial class GuildWindow : WindowFrame
     [Signal]
     public delegate void DisbandRequestedEventHandler(string password);
 
+    [Signal]
+    public delegate void VaultRequestedEventHandler();
+
+    [Signal]
+    public delegate void VaultLogRequestedEventHandler();
+
     [Export] public Button CloseButton { get; set; } = null!;
 
     [Export] public Button MembersTab { get; set; } = null!;
 
     [Export] public Button ApplicantsTab { get; set; } = null!;
+
+    [Export] public Button VaultTab { get; set; } = null!;
+
+    [Export] public Button LogsTab { get; set; } = null!;
 
     [Export] public Label GuildNameLabel { get; set; } = null!;
 
@@ -97,6 +122,10 @@ public partial class GuildWindow : WindowFrame
     [Export] public Label LevelLabel { get; set; } = null!;
 
     [Export] public Label ExperienceLabel { get; set; } = null!;
+
+    [Export] public Control VaultGoldLine { get; set; } = null!;
+
+    [Export] public Label VaultGoldLabel { get; set; } = null!;
 
     [Export] public Label MottoLabel { get; set; } = null!;
 
@@ -111,6 +140,14 @@ public partial class GuildWindow : WindowFrame
     [Export] public GuildSortArrows JobArrows { get; set; } = null!;
 
     [Export] public GuildSortArrows LevelArrows { get; set; } = null!;
+
+    [Export] public Control Headings { get; set; } = null!;
+
+    [Export] public Control RowScroll { get; set; } = null!;
+
+    [Export] public VaultView VaultView { get; set; } = null!;
+
+    [Export] public VaultLogView VaultLogView { get; set; } = null!;
 
     [Export] public Container Rows { get; set; } = null!;
 
@@ -132,6 +169,10 @@ public partial class GuildWindow : WindowFrame
 
     [Export] public Button ApproveButton { get; set; } = null!;
 
+    [Export] public VaultGoldActions VaultGoldActions { get; set; } = null!;
+
+    [Export] public VaultLogPager VaultLogPager { get; set; } = null!;
+
     [Export] public GuildPermissionEditor PermissionEditor { get; set; } = null!;
 
     [Export] public ConfirmPopup ConfirmPopup { get; set; } = null!;
@@ -140,17 +181,27 @@ public partial class GuildWindow : WindowFrame
 
     [Export] public MessagePopup FaultPopup { get; set; } = null!;
 
+    public bool IsVaultOpen => VaultView.IsVisibleInTree();
+
     private string GuildName => _summary?.GuildName ?? string.Empty;
 
     private bool IsMembersTab => MembersTab.ButtonPressed;
+
+    private bool IsApplicantsTab => ApplicantsTab.ButtonPressed;
+
+    private bool IsVaultTab => VaultTab.ButtonPressed;
+
+    private bool IsLogsTab => LogsTab.ButtonPressed;
 
     public override void _Ready()
     {
         base._Ready();
 
         CloseButton.Pressed += () => EmitSignal(SignalName.CloseRequested);
-        MembersTab.Pressed += ShowRows;
-        ApplicantsTab.Pressed += ShowRows;
+        MembersTab.Pressed += ShowTab;
+        ApplicantsTab.Pressed += ShowTab;
+        VaultTab.Pressed += ShowTab;
+        LogsTab.Pressed += ShowTab;
         NameHeading.Pressed += () => Sort(GuildSortColumn.Name);
         JobHeading.Pressed += () => Sort(GuildSortColumn.Job);
         LevelHeading.Pressed += () => Sort(GuildSortColumn.Level);
@@ -170,15 +221,27 @@ public partial class GuildWindow : WindowFrame
         VisibilityChanged += CloseActionsOnHide;
     }
 
-    public void Setup(Localizer localizer)
+    public void Setup(ItemTable itemTable, ItemTooltipMapper itemTooltipMapper, TextureCache textureCache,
+        Localizer localizer)
     {
         _localizer = localizer;
         PermissionEditor.Setup(localizer);
+        VaultView.Setup(itemTable, itemTooltipMapper, textureCache, localizer);
+        VaultLogView.Setup(itemTable, localizer);
+        VaultGoldActions.Setup(localizer);
+    }
+
+    public void SetPlayer(CharacterState player)
+    {
+        VaultView.SetPlayer(player);
+        VaultGoldActions.SetPlayer(player);
     }
 
     public void ShowGuild(GuildSummary summary, IReadOnlyList<GuildApplicant> applicants, GuildMemberList members,
-        uint playerId)
+        uint playerId, Vault vault, CharacterInventory inventory)
     {
+        _vault = vault;
+        _inventory = inventory;
         _summary = summary;
         _applicants = applicants;
         _members = members;
@@ -221,7 +284,89 @@ public partial class GuildWindow : WindowFrame
         _localizer.Bind(ApplicantsTab, Button.PropertyName.Text, new LocalizedText(ApplicantsTabKey,
             new Dictionary<string, object> { ["count"] = _applicants.Count }));
 
-        ShowRows();
+        ShowTab();
+        RequestVault();
+    }
+
+    public void RefreshVault()
+    {
+        if (!Visible || _vault is not { } vault || _inventory is not { } inventory)
+        {
+            return;
+        }
+
+        VaultGoldLine.Visible = vault.HasViewPermission;
+        VaultGoldLabel.Text = vault.Gold?.ToString(NumberFormat, CultureInfo.InvariantCulture) ?? UnknownGold;
+        VaultGoldActions.ShowVault(vault);
+
+        if (IsVaultOpen)
+        {
+            VaultView.ShowVault(vault, inventory);
+        }
+
+        VaultLogPager.Visible = IsLogsTab && vault.Log.PageCount > 0;
+
+        if (IsLogsTab)
+        {
+            VaultLogView.ShowLog(vault.Log);
+            VaultLogPager.ShowLog(vault.Log);
+        }
+    }
+
+    private void RequestVault()
+    {
+        var hasPermission = _vault is { HasViewPermission: true };
+
+        if (hasPermission && !_isVaultRequested)
+        {
+            EmitSignal(SignalName.VaultRequested);
+        }
+
+        _isVaultRequested = hasPermission;
+    }
+
+    private void ShowTab()
+    {
+        var hasVaultPermission = _vault is { HasViewPermission: true };
+
+        VaultTab.Visible = hasVaultPermission;
+        LogsTab.Visible = hasVaultPermission;
+
+        if ((IsVaultTab || IsLogsTab) && !hasVaultPermission)
+        {
+            MembersTab.ButtonPressed = true;
+        }
+
+        var hasRows = IsMembersTab || IsApplicantsTab;
+
+        Headings.Visible = hasRows;
+        RowScroll.Visible = hasRows;
+        VaultView.Visible = IsVaultTab;
+        VaultLogView.Visible = IsLogsTab;
+        VaultGoldActions.Visible = IsVaultTab;
+
+        RefreshVault();
+
+        if (hasRows)
+        {
+            ShowRows();
+        }
+        else
+        {
+            RefreshActions();
+        }
+
+        RequestVaultLog();
+    }
+
+    private void RequestVaultLog()
+    {
+        if (IsLogsTab && !_isVaultLogRequested)
+        {
+            EmitSignal(SignalName.VaultLogRequested);
+        }
+
+        _isVaultLogRequested = IsLogsTab;
     }
 
     private void ShowRows()
@@ -273,17 +418,17 @@ public partial class GuildWindow : WindowFrame
         var applicantKey = FindSelectedApplicant() == null ? SelectApplicantKey : null;
         var canRecruit = HasPermission(GuildPermissions.Recruit);
 
-        RejectButton.Visible = !isMembers && canRecruit;
+        RejectButton.Visible = IsApplicantsTab && canRecruit;
         RestrictButton(RejectButton, applicantKey);
-        ApproveButton.Visible = !isMembers && canRecruit;
+        ApproveButton.Visible = IsApplicantsTab && canRecruit;
         RestrictButton(ApproveButton, applicantKey);
 
         RefreshPermissionEditor();
     }
 
-    private bool HasPermission(GuildPermissions bit)
+    private bool HasPermission(GuildPermissions permission)
     {
-        return _members.Find(_playerId) is { } player && (player.Permission & bit) == bit;
+        return _members.HasPermission(_playerId, permission);
     }
 
     private bool CanLeave()
@@ -556,6 +701,8 @@ public partial class GuildWindow : WindowFrame
             return;
         }
 
+        _isVaultRequested = false;
+        _isVaultLogRequested = false;
         PermissionEditor.Hide();
         ConfirmPopup.Hide();
         _faultyText = null;

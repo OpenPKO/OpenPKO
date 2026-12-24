@@ -28,6 +28,7 @@ using Top.Client.Features.NpcDialogs;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
+using Top.Client.Features.Bank;
 using Top.Client.Features.Blacksmith;
 using Top.Client.Features.Blocking;
 using Top.Client.Features.Party;
@@ -39,6 +40,7 @@ using Top.Client.Features.SceneEvents;
 using Top.Client.Features.Settings;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
+using Top.Client.Features.Storage;
 using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Messages;
@@ -62,7 +64,10 @@ using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.NpcShop.Events;
 using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.Messages.SeaTrade.Events;
+using Top.Client.Messages.Bank.Commands;
+using Top.Client.Messages.Bank.Events;
 using Top.Client.Messages.BlackMarket.Events;
+using Top.Client.Messages.Storage.Data;
 using Top.Client.Messages.Forge.Commands;
 using Top.Client.Messages.Forge.Data;
 using Top.Client.Messages.Forge.Events;
@@ -125,8 +130,6 @@ public partial class WorldScene : Node
 
     private const long ExperienceScale = 50;
 
-    private static readonly StringName GuildWindowAction = "guild_window";
-
     private static readonly StringName SettingsWindowAction = "settings";
 
     private static readonly StringName RestAction = "rest";
@@ -169,6 +172,10 @@ public partial class WorldScene : Node
 
     private readonly StallView _stallView = new();
 
+    private readonly BankSession _bank = new();
+
+    private CastCheck? _castCheck;
+
     private readonly StallRequest _stallRequest = new();
 
     private NameFilterTable _nameFilterTable = null!;
@@ -190,6 +197,8 @@ public partial class WorldScene : Node
     private MainCharacterPose _mainCharacterPose = null!;
 
     private PartyManager _party = null!;
+
+    private Vault _vault = null!;
 
     private GmList _gmList = null!;
 
@@ -391,6 +400,7 @@ public partial class WorldScene : Node
         _questPins = new QuestPins(settings.IsQuestAutoPinOn(_serverAddress),
             settings.FindPinnedQuestIds(_serverAddress, payload.EnteredMap.Character.Name));
         _party = new PartyManager(payload.EnteredMap.Character.WorldId);
+        _vault = new Vault(_guildMembers, payload.EnteredMap.Character.WorldId, TimeProvider.System);
         _tradeSession = new TradeSession(_inviteQueue);
         _gmList = new GmList();
         _blockList = new BlockList(Path.Combine(serverFolderPath, BlockList.FileName));
@@ -467,7 +477,11 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<GuildStoppedEvent>(StopGuild));
         _subscriptions.Add(_connection.Subscribe<GuildDetailsReceivedEvent>(listed =>
             Hud.ShowGuildWindow(listed.Guild, listed.Applicants, _guildMembers,
-                _payload.EnteredMap.Character.WorldId)));
+                _payload.EnteredMap.Character.WorldId, _vault, _inventory)));
+        _subscriptions.Add(_connection.Subscribe<VaultChangedEvent>(ChangeVault));
+        _subscriptions.Add(_connection.Subscribe<VaultGoldChangedEvent>(ChangeVaultGold));
+        _subscriptions.Add(_connection.Subscribe<VaultLogReceivedEvent>(ReceiveVaultLog));
+        _subscriptions.Add(_connection.Subscribe<VaultLogPageReceivedEvent>(ReceiveVaultLogPage));
         _subscriptions.Add(_connection.Subscribe<GuildNameRequestedEvent>(_ => Hud.OpenGuildCreate()));
         _subscriptions.Add(_connection.Subscribe<GuildListPageReceivedEvent>(ReceiveGuildListPage));
         _subscriptions.Add(_connection.Subscribe<GuildWarRanksReceivedEvent>(ShowGuildWar));
@@ -485,6 +499,12 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<NpcDialogPageShownEvent>(ShowNpcDialogPage));
         _subscriptions.Add(_connection.Subscribe<NpcDialogClosedEvent>(CloseNpcDialogByServer));
         _subscriptions.Add(_connection.Subscribe<NpcShopOpenedEvent>(OpenNpcShop));
+        _subscriptions.Add(_connection.Subscribe<BankChangedEvent>(ChangeBank));
+        _subscriptions.Add(_connection.Subscribe<DisconnectedEvent>(_ =>
+        {
+            CloseBankWithoutSend();
+            ClearVault();
+        }));
         _subscriptions.Add(_connection.Subscribe<ItemRepairStartedEvent>(StartRepair));
         _subscriptions.Add(_connection.Subscribe<ItemRepairRequestedEvent>(asked =>
             Hud.ConfirmRepair(asked.ItemName, asked.Gold)));
@@ -609,6 +629,10 @@ public partial class WorldScene : Node
         Hud.DockShipSelected += SelectDockShip;
         Hud.DockListCancelled += ReopenNpcDialogPage;
         Hud.NpcShopBuyRequested += BuyShopItem;
+        Hud.BankCloseRequested += CloseBank;
+        Hud.BankDepositRequested += DepositBankItem;
+        Hud.BankWithdrawalRequested += WithdrawBankItem;
+        Hud.BankRearrangeRequested += RearrangeBankItem;
         Hud.NpcShopSellRequested += SellBagItem;
         Hud.ItemRepairRequested += RepairItem;
         Hud.ItemRepairAnswered += isAccepted => _connection.Send(new AnswerItemRepairCommand(isAccepted));
@@ -687,6 +711,15 @@ public partial class WorldScene : Node
         Hud.GuildLeaveRequested += () => _connection.Send(new LeaveGuildCommand());
         Hud.GuildDisbandRequested += password => _connection.Send(new DisbandGuildCommand(password));
         Hud.GuildWarBidRequested += BidForGuildWarRank;
+        Hud.VaultRequested += RequestVault;
+        Hud.VaultLogRequested += OpenVaultLog;
+        Hud.VaultLogPreviousPageRequested += GoToPreviousVaultLogPage;
+        Hud.VaultLogNextPageRequested += GoToNextVaultLogPage;
+        Hud.VaultDepositRequested += DepositVaultItem;
+        Hud.VaultWithdrawalRequested += WithdrawVaultItem;
+        Hud.VaultRearrangeRequested += RearrangeVaultItem;
+        Hud.VaultGoldDepositRequested += DepositVaultGold;
+        Hud.VaultGoldWithdrawalRequested += WithdrawVaultGold;
         Hud.ChatSendRequested += SendChat;
         Hud.ChatPrivateMessageSendRequested += (targetName, text) =>
             _connection.Send(new SendPrivateMessageCommand(targetName, text));
@@ -755,7 +788,7 @@ public partial class WorldScene : Node
 
             ToggleWindow(windowAction);
         }
-        else if (inputEvent.IsActionPressed(GuildWindowAction) && !GameMenu.IsOpen)
+        else if (inputEvent.IsActionPressed(HudScreen.GuildWindowAction) && !GameMenu.IsOpen)
         {
             GetViewport().SetInputAsHandled();
 
@@ -799,7 +832,16 @@ public partial class WorldScene : Node
 
     private void ToggleWindow(StringName action)
     {
-        if (CanToggleWindow())
+        if (!CanToggleWindow())
+        {
+            return;
+        }
+
+        if (action == HudScreen.GuildWindowAction)
+        {
+            ToggleGuildWindow();
+        }
+        else
         {
             Hud.ToggleWindow(action);
         }
@@ -1043,6 +1085,7 @@ public partial class WorldScene : Node
         CloseNpcDialog();
         CancelWalkRequests();
 
+        CloseBankWithoutSend();
         CloseBlacksmith();
         CloseCraftByTrigger();
         Hud.CloseWindows();
@@ -1342,11 +1385,10 @@ public partial class WorldScene : Node
         _stateRestrictions = new StateRestrictions(mainCharacter.SkillStates);
         _canMainCharacterWalk = _stateRestrictions.CanWalk;
 
-        // TODO: the bank window sets CastCheck.IsBankOpen.
-        PlayerAttack.Setup(_connection, _predictedMotion, _skillTable, _skillBag,
-            new CastCheck(_skillBag, _inventory.Equipment,
-                _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(), _stateRestrictions,
-                () => _player!.State, skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow)));
+        _castCheck = new CastCheck(_skillBag, _inventory.Equipment,
+            _itemTable.Select(CharacterInventory.FindSkillId).OfType<int>().ToHashSet(), _stateRestrictions,
+            () => _player!.State, skill => _skillBag.CooldownClock.Check(skill, DateTime.UtcNow));
+        PlayerAttack.Setup(_connection, _predictedMotion, _skillTable, _skillBag, _castCheck);
         _bossWatch?.Dispose();
         _bossWatch = new BossWatch(_characterRegistry, PlayerAttack, mainCharacter, Hud.SetBoss);
         FollowRing.Setup(Map.Grid);
@@ -1524,6 +1566,7 @@ public partial class WorldScene : Node
 
         CancelWalkRequests();
         CloseNpcDialog();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         Hud.CloseWindows();
@@ -1550,6 +1593,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         Hud.ShowLaunchList(shown.NpcId, shown.ListType, LaunchListEntry.Match(shown.Ships, _ownShips));
     }
 
@@ -1632,6 +1676,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         Hud.OpenShipBuild(_shipBuild);
     }
 
@@ -2259,6 +2304,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         CloseCraftByTrigger();
         CancelWalkRequests();
         Hud.ClosePlayerMenu();
@@ -2502,7 +2548,129 @@ public partial class WorldScene : Node
     private void StopGuild(GuildStoppedEvent stopped)
     {
         _guildMembers.Clear();
+        ClearVault();
         Hud.CloseGuildWindow();
+    }
+
+    private void RequestVault()
+    {
+        if (_player is { } player)
+        {
+            _connection.Send(new RequestVaultCommand(player.State.WorldId));
+        }
+    }
+
+    private void ChangeVault(VaultChangedEvent changed)
+    {
+        _vault.Change(changed);
+        Hud.RefreshVault();
+
+        if (IsStandingInWorld())
+        {
+            PlayBagSound(changed.Sync.Type);
+        }
+    }
+
+    private void ChangeVaultGold(VaultGoldChangedEvent changed)
+    {
+        _vault.ChangeGold(changed);
+        Hud.RefreshVault();
+    }
+
+    private void OpenVaultLog()
+    {
+        _connection.Send(_vault.Log.Open());
+        Hud.RefreshVault();
+    }
+
+    private void GoToPreviousVaultLogPage()
+    {
+        _vault.Log.GoToPreviousPage();
+        Hud.RefreshVault();
+    }
+
+    private void GoToNextVaultLogPage()
+    {
+        if (_vault.Log.GoToNextPage() is { } command)
+        {
+            _connection.Send(command);
+        }
+
+        Hud.RefreshVault();
+    }
+
+    private void ReceiveVaultLog(VaultLogReceivedEvent received)
+    {
+        _vault.Log.Receive(received);
+        Hud.RefreshVault();
+    }
+
+    private void ReceiveVaultLogPage(VaultLogPageReceivedEvent received)
+    {
+        _vault.Log.ReceivePage(received);
+        Hud.RefreshVault();
+    }
+
+    private void ClearVault()
+    {
+        _vault.Clear();
+        Hud.RefreshVault();
+    }
+
+    private void DepositVaultItem(int bagSlot, int count, int slot)
+    {
+        SendVaultMove(_vault.Deposit(bagSlot, count, ToChosenSlot(slot), _inventory, _itemTable, out var failure),
+            failure);
+    }
+
+    private void WithdrawVaultItem(int slot, int count, int bagSlot)
+    {
+        SendVaultMove(_vault.Withdraw(slot, count, ToChosenSlot(bagSlot), _inventory, _itemTable, out var failure),
+            failure);
+    }
+
+    private void RearrangeVaultItem(int source, int destination)
+    {
+        SendVaultMove(_vault.Rearrange(source, destination, _inventory, out var failure), failure);
+    }
+
+    private void DepositVaultGold(int gold)
+    {
+        if (_player is { } player && _vault.DepositGold(gold, player.State.Gold) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void WithdrawVaultGold(int gold)
+    {
+        if (_player is { } player && _vault.WithdrawGold(gold, player.State.Gold) is { } command)
+        {
+            _connection.Send(command);
+        }
+    }
+
+    private void SendVaultMove(MoveVaultItemCommand? move, VaultMoveFailure? failure)
+    {
+        if (move != null)
+        {
+            _connection.Send(move);
+        }
+        else if (failure is { } reason)
+        {
+            _systemFeed.Write(reason switch
+            {
+                VaultMoveFailure.Waiting => new LocalizedText("error.item.vault-busy", new Dictionary<string, object>
+                {
+                    ["seconds"] = Math.Max(1, (int)Math.Ceiling(_vault.WaitLeft.TotalSeconds)),
+                }),
+                VaultMoveFailure.BagLocked => new LocalizedText("error.item.bag-locked"),
+                VaultMoveFailure.BagFull => new LocalizedText("error.item.bag-full"),
+                VaultMoveFailure.ItemLocked => new LocalizedText("error.item.vault-item-locked"),
+                VaultMoveFailure.ItemNotTradable => new LocalizedText("error.item.vault-item-not-tradable"),
+                _ => new LocalizedText("error.item.vault-full"),
+            });
+        }
     }
 
     private void ChangeNameplatePlayer(uint worldId)
@@ -3026,6 +3194,7 @@ public partial class WorldScene : Node
         _tradeSession.Open(started, _player!.State.WorldId);
         RefreshInvites();
         Hud.ClosePlayerMenu();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         Hud.OpenTrade(_tradeSession, _player.State.Name,
@@ -3090,9 +3259,14 @@ public partial class WorldScene : Node
         return TradeRequest.FindBlock(_ship != null, target.IsShip, _player!.State.Level, Map.Entry.Name);
     }
 
+    private bool CanOpenPlayerMenu()
+    {
+        return IsStandingInWorld() && !_tradeSession.IsOpen && !_bank.IsOpen;
+    }
+
     private void OpenPlayerMenu(Character target, Vector2 position)
     {
-        if (IsStandingInWorld() && !_tradeSession.IsOpen)
+        if (CanOpenPlayerMenu())
         {
             var mainCharacter = _predictedMotion!.Character;
             var canTrade = CheckTradeRequest(target) == TradeRequestBlock.None;
@@ -3104,7 +3278,7 @@ public partial class WorldScene : Node
 
     private void OpenOwnMenu(Vector2 position)
     {
-        if (IsStandingInWorld() && !_tradeSession.IsOpen)
+        if (CanOpenPlayerMenu())
         {
             var mainCharacter = _predictedMotion!.Character;
 
@@ -3115,7 +3289,7 @@ public partial class WorldScene : Node
 
     private void OpenPartyMemberMenu(uint characterId, Vector2 position)
     {
-        if (IsStandingInWorld() && !_tradeSession.IsOpen
+        if (CanOpenPlayerMenu()
             && _party.Members.FirstOrDefault(member => member.CharacterId == characterId) is { } member)
         {
             var followTarget = FindPartyMemberInSight(characterId) is { } character
@@ -3128,7 +3302,7 @@ public partial class WorldScene : Node
 
     private void OpenNameMenu(string playerName, Vector2 position)
     {
-        if (IsStandingInWorld() && !_tradeSession.IsOpen)
+        if (CanOpenPlayerMenu())
         {
             Hud.OpenNameMenu(playerName, _party, _canParty, position);
         }
@@ -3497,6 +3671,7 @@ public partial class WorldScene : Node
         EndFollow();
         _stallView.Close();
         _stallSetup.Begin(level);
+        CloseBank();
         Hud.ClosePlayerMenu();
         Hud.OpenStallSetup(_stallSetup, _player.State.Name);
     }
@@ -3684,6 +3859,7 @@ public partial class WorldScene : Node
 
         _stallSetup.End();
         _stallView.Open(shown);
+        CloseBank();
         Hud.ClosePlayerMenu();
         Hud.OpenStallView(_stallView, _characterRegistry.Find(shown.SellerId)?.State.Name ?? string.Empty);
     }
@@ -4004,6 +4180,100 @@ public partial class WorldScene : Node
         }
     }
 
+    private void ChangeBank(BankChangedEvent changed)
+    {
+        if (!IsStandingInWorld())
+        {
+            return;
+        }
+
+        if (_bank.Change(changed))
+        {
+            OpenBank();
+        }
+        else
+        {
+            Hud.RefreshBank();
+        }
+
+        PlayBagSound(changed.Sync.Type);
+    }
+
+    private void OpenBank()
+    {
+        CloseNpcDialog();
+        CloseBlacksmith();
+        CloseCraftByTrigger();
+        CloseStallView();
+        _castCheck?.IsBankOpen = true;
+        Hud.OpenBank(_bank);
+    }
+
+    private void CloseBank()
+    {
+        if (_player != null && _bank.Close(_player.State.WorldId) is { } command)
+        {
+            _connection.Send(command);
+        }
+
+        CloseBankWithoutSend();
+    }
+
+    private void CloseBankWithoutSend()
+    {
+        _bank.CloseWithoutCommand();
+        _castCheck?.IsBankOpen = false;
+        Hud.CloseBank();
+    }
+
+    private static int? ToChosenSlot(int slot)
+    {
+        return slot == StorageGrid.NoChosenSlot ? null : slot;
+    }
+
+    private void DepositBankItem(int bagSlot, int count, int slot)
+    {
+        if (_bank.IsOpen)
+        {
+            SendBankMove(_bank.Storage.Deposit(bagSlot, count, ToChosenSlot(slot), _inventory, _itemTable,
+                out var failure), failure);
+        }
+    }
+
+    private void WithdrawBankItem(int slot, int count, int bagSlot)
+    {
+        if (_bank.IsOpen)
+        {
+            SendBankMove(_bank.Storage.Withdraw(slot, count, ToChosenSlot(bagSlot), _inventory, _itemTable,
+                out var failure), failure);
+        }
+    }
+
+    private void RearrangeBankItem(int source, int destination)
+    {
+        if (_bank.IsOpen)
+        {
+            SendBankMove(_bank.Storage.Rearrange(source, destination, _inventory, out var failure), failure);
+        }
+    }
+
+    private void SendBankMove(StorageMove? move, StorageMoveFailure? failure)
+    {
+        if (move != null)
+        {
+            _connection.Send(new MoveBankItemCommand(_player!.State.WorldId, move));
+        }
+        else if (failure is { } reason)
+        {
+            _systemFeed.Write(new LocalizedText(reason switch
+            {
+                StorageMoveFailure.BagLocked => "error.item.bag-locked",
+                StorageMoveFailure.BagFull => "error.item.bag-full",
+                _ => "error.item.bank-full",
+            }));
+        }
+    }
+
     private void OpenNpcShop(NpcShopOpenedEvent opened)
     {
         if (!IsStandingInWorld())
@@ -4012,6 +4282,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         _npcShop.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
@@ -4051,6 +4322,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         Hud.StartRepair();
@@ -4092,6 +4364,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         _seaTrade.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty, ship.Name);
@@ -4148,6 +4421,7 @@ public partial class WorldScene : Node
         }
 
         CloseNpcDialog();
+        CloseBank();
         CloseBlacksmith();
         CloseCraftByTrigger();
         _blackMarket.Open(opened, _characterRegistry.Find(opened.NpcId)?.State.Name ?? string.Empty);
@@ -4207,6 +4481,7 @@ public partial class WorldScene : Node
         CloseBlacksmithWithoutCancel();
         CloseCraftWithoutUnlock();
         CloseNpcDialog();
+        CloseBank();
         _blacksmith.Open(opened.Kind, npcId);
         Hud.OpenBlacksmith(_blacksmith);
     }
@@ -4366,6 +4641,7 @@ public partial class WorldScene : Node
         CloseCraftWithoutUnlock();
         CloseBlacksmithWithoutCancel();
         CloseNpcDialog();
+        CloseBank();
 
         if (!_craft.Open(opened.Skill, _talkedNpcId))
         {
@@ -4945,6 +5221,10 @@ public partial class WorldScene : Node
         else if (Hud.IsCraftOpen)
         {
             CloseCraft();
+        }
+        else if (Hud.IsBankOpen)
+        {
+            CloseBank();
         }
         else if (Hud.IsNpcShopTradeBoxOpen)
         {

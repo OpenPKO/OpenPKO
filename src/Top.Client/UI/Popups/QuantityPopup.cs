@@ -52,6 +52,14 @@ public partial class QuantityPopup : PopupBase
         OpenCentered();
     }
 
+    public void ChangeMaximum(string message, int maximum)
+    {
+        MessageLabel.Text = message;
+        _maximum = maximum;
+
+        KeepQuantity(QuantityEdit.Text);
+    }
+
     protected override void Accept()
     {
         Confirm();

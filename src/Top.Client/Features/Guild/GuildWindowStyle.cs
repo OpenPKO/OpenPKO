@@ -11,6 +11,8 @@ public static class GuildWindowStyle
 
     public static readonly StringName Number = "GuildWindowNumber";
 
+    public static readonly StringName Gold = "GuildWindowGold";
+
     public static readonly StringName Empty = "GuildWindowEmpty";
 
     public static readonly StringName Heading = "GuildWindowHeading";
@@ -61,6 +63,8 @@ public static class GuildWindowStyle
 
     private const int NumberFontSize = 13;
 
+    private const int GoldFontSize = 14;
+
     private const int EmptyFontSize = 14;
 
     private const int HeadingFontSize = 11;
@@ -101,6 +105,8 @@ public static class GuildWindowStyle
             ValueFontSize);
         LabelStyleFactory.Add(theme, Number, primary, context.Get(ThemeRegistry.Mono, FontWeight.SemiBold),
             NumberFontSize);
+        LabelStyleFactory.Add(theme, Gold, primary, context.Get(ThemeRegistry.Mono, FontWeight.SemiBold),
+            GoldFontSize);
         LabelStyleFactory.Add(theme, Empty, context.Get(ThemeRegistry.TextTertiary),
             context.Get(ThemeRegistry.Body, FontWeight.Medium), EmptyFontSize);
     }

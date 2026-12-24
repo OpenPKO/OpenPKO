@@ -70,6 +70,8 @@ public class CharacterInventory
 
     public bool IsSortingBag => _bagSortSteps.Count > 0;
 
+    public bool CanChangeBag => !IsBagLocked && !IsSortingBag;
+
     public bool CanSortBag => CanChangeBag;
 
     public bool CanTakeAllTemporaryBagItems => TakeableTemporaryBagSlots.Any();
@@ -134,6 +136,11 @@ public class CharacterInventory
         {
             _equipment[slot] = fairy with { Durability = changed.Stamina, Energy = changed.Growth };
         }
+    }
+
+    public bool IsUsableBagSlot(int slot)
+    {
+        return slot >= 0 && slot < BagCapacity && slot < BagSlotCount;
     }
 
     public bool CanMoveBagItemFrom(int source)
@@ -278,6 +285,12 @@ public class CharacterInventory
         return CanEquipBagItem(source, items) ? new EquipBagItemCommand(_playerId, source, isSecondSlot) : null;
     }
 
+    public static bool IsDisabled(BagItem? item)
+    {
+        return item is { IsValid: false }
+            || (item is { Expiration: not 0 } && item.Expiration <= DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+    }
+
     public static bool IsUsable(ItemEntry item, SkillTable skills)
     {
         return FindSkillId(item) is { } skillId ? skills.TryGetById(skillId, out _) : IsSentOnUse(item);
@@ -373,12 +386,18 @@ public class CharacterInventory
 
     public bool CanAddToBagSlot(int destination, ItemEntry item, ItemTable items)
     {
-        return CanChangeBag && IsUsableBagSlot(destination) && RoomInSlotFor(destination, item, items) > 0;
+        return CanChangeBag && IsUsableBagSlot(destination)
+            && ItemStacking.MeasureRoom(_bag[destination], ItemTooltipMapper.CreateBagItem(item, 1), items) > 0;
     }
 
     public int RoomInBagFor(ItemEntry item, ItemTable items)
     {
-        return CanChangeBag ? UsableBagSlots.Sum(slot => RoomInSlotFor(slot, item, items)) : 0;
+        return RoomInBagFor(ItemTooltipMapper.CreateBagItem(item, 1), items);
+    }
+
+    public int RoomInBagFor(BagItem item, ItemTable items)
+    {
+        return CanChangeBag ? UsableBagSlots.Sum(slot => ItemStacking.MeasureRoom(_bag[slot], item, items)) : 0;
     }
 
     public bool HasFreeBagSlot => UsableBagSlots.Any(slot => _bag[slot] == null);
@@ -427,17 +446,10 @@ public class CharacterInventory
         return wasUnlocking ? BagLockResult.CodeRejected : BagLockResult.Locked;
     }
 
-    private bool CanChangeBag => !IsBagLocked && !IsSortingBag;
-
     private IEnumerable<int> TakeableTemporaryBagSlots =>
         Enumerable.Range(0, TemporaryBagSlotCount).Where(CanTakeTemporaryBagItemFrom);
 
     private IEnumerable<int> UsableBagSlots => Enumerable.Range(0, Math.Min(BagCapacity, BagSlotCount));
-
-    private bool IsUsableBagSlot(int slot)
-    {
-        return slot >= 0 && slot < BagCapacity && slot < BagSlotCount;
-    }
 
     private bool AllowsBagItem(int source, ItemRestrictions action, ItemTable items)
     {
@@ -450,24 +462,9 @@ public class CharacterInventory
         return slot >= 0 && slot < TemporaryBagSlotCount;
     }
 
-    private int RoomInSlotFor(int slot, ItemEntry item, ItemTable items)
-    {
-        var stackLimit = Math.Max(1, item.MaxStackSize);
-
-        return _bag[slot] switch
-        {
-            null => stackLimit,
-            { } stack when stack.ItemId == item.Id && stack.Expiration == 0 && stack.IsTradable =>
-                Math.Max(0, stackLimit - stack.Count),
-            _ => 0,
-        };
-    }
-
     private static bool StacksOnto(BagItem source, BagItem target, ItemTable items)
     {
-        return source.ItemId == target.ItemId && items.TryGetById(target.ItemId, out var item)
-            && target.Count < item.MaxStackSize && source.Expiration == 0 && target.Expiration == 0
-            && source.IsTradable == target.IsTradable;
+        return ItemStacking.MeasureRoom(target, source, items) > 0;
     }
 
     private void MergeStacks(BagItem?[] bag, ItemTable items)

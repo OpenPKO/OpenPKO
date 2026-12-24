@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/VaultGoldActions.cs" id="1_actions"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="2_quantity_popup"]
+
+[node name="VaultGoldActions" type="HBoxContainer" node_paths=PackedStringArray("DepositButton", "WithdrawButton", "QuantityPopup")]
+theme_override_constants/separation = 8
+script = ExtResource("1_actions")
+DepositButton = NodePath("Deposit")
+WithdrawButton = NodePath("Withdraw")
+QuantityPopup = NodePath("QuantityPopup")
+
+[node name="Deposit" type="Button" parent="."]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Deposit gold"
+metadata/text_key = "vault.action.deposit-gold"
+
+[node name="Withdraw" type="Button" parent="."]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Withdraw gold"
+metadata/text_key = "vault.action.withdraw-gold"
+
+[node name="QuantityPopup" parent="." instance=ExtResource("2_quantity_popup")]

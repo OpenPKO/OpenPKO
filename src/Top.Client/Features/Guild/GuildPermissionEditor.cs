@@ -13,7 +13,7 @@ public partial class GuildPermissionEditor : WindowFrame
     [
         new(GuildPermissions.Speak, "guild.permission.speak"),
         new(GuildPermissions.Manage, "guild.permission.manage"),
-        new(GuildPermissions.ViewBank, "guild.permission.view-bank"),
+        new(GuildPermissions.ViewVault, "guild.permission.view-vault"),
         new(GuildPermissions.Deposit, "guild.permission.deposit"),
         new(GuildPermissions.Take, "guild.permission.take"),
         new(GuildPermissions.Recruit, "guild.permission.recruit"),

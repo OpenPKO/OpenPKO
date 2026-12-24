@@ -361,6 +361,14 @@ word forge for the work of all six options: `ForgeKind` is the option, and the f
 the server answers. Only the legacy protocol layer keeps the other legacy names.
 _Avoid_: forge window (for the whole window), milling, unite, purify, tichun
 
+**Bank**:
+The personal item storage of a character, which a banker NPC opens. It has up to 48 slots.
+_Avoid_: storage, warehouse, vault
+
+**Vault**:
+The item storage of a guild. What a member can do with it depends on the guild permissions of the member.
+_Avoid_: guild bank, bank
+
 **Sea trade window**:
 The window that the harbour "Cargo Trade" option opens. It shows the sea trade items of the NPC above the cargo of one
 docked ship. The legacy client calls it `frmSeaTrade`, and the legacy protocol calls it `TRADE_GOODS`. Only the legacy

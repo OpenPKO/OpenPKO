@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Bank/BankWindow.cs" id="1_window"]
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
+[ext_resource type="PackedScene" path="res://Features/Storage/StorageGrid.tscn" id="3_storage_grid"]
+
+[node name="BankWindow" node_paths=PackedStringArray("CloseButton", "StorageGrid") instance=ExtResource("2_frame")]
+custom_minimum_size = Vector2(414, 0)
+script = ExtResource("1_window")
+IsDraggable = true
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+StorageGrid = NodePath("Layout/Body/StorageGrid")
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Bank"
+metadata/text_key = "bank.window.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="StorageGrid" parent="Layout/Body" index="0" instance=ExtResource("3_storage_grid")]
+layout_mode = 2
+Source = 13
+WithdrawalMessageKey = "bank.withdraw.message"

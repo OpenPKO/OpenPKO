@@ -18,6 +18,7 @@ using Top.Client.Messages.Forge.Events;
 using Top.Client.Messages.Craft.Commands;
 using Top.Client.Messages.Craft.Data;
 using Top.Client.Messages.Craft.Events;
+using Top.Client.Messages.Storage.Data;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
@@ -40,6 +41,8 @@ using Top.Client.Messages.NpcDialog.Events;
 using Top.Client.Messages.NpcShop.Commands;
 using Top.Client.Messages.NpcShop.Data;
 using Top.Client.Messages.NpcShop.Events;
+using Top.Client.Messages.Bank.Commands;
+using Top.Client.Messages.Bank.Events;
 using Top.Client.Messages.BlackMarket.Commands;
 using Top.Client.Messages.BlackMarket.Data;
 using Top.Client.Messages.BlackMarket.Events;
@@ -1278,6 +1281,273 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(((TemporaryBagChangedEvent)_delivered[0]).Sync.Slots.Select(SummarizeSlot),
                 Is.EqualTo(new (int, int?, int?)[] { (0, null, null), (1, 3116, 2) }));
             Assert.That(((ItemActionFailedEvent)_delivered[1]).Failure, Is.EqualTo(ItemActionFailure.BagFull));
+        }
+
+        [Test]
+        public void A_bank_action_of_an_init_reports_the_capacity_and_the_items_of_the_bank()
+        {
+            Subscribe<BankChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveBank(new KitbagSync(KitbagInit, 48,
+                new[] { new KitbagSlot(0, BuildSwordGrid()), new KitbagSlot(1, ItemGrid.Empty) }));
+
+            _connection.Drain();
+
+            var sync = TakeSingle<BankChangedEvent>().Sync;
+            Assert.That(sync.Type, Is.EqualTo(BagSyncType.Initial));
+            Assert.That(sync.Capacity, Is.EqualTo(48));
+            Assert.That(sync.Slots.Select(slot => slot.Item?.ItemId), Is.EqualTo(new int?[] { Sword, null }));
+        }
+
+        [Test]
+        public void A_bank_action_after_a_move_reports_the_changed_slots_and_no_capacity()
+        {
+            Subscribe<BankChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveBank(new KitbagSync((byte)BagSyncType.Bank, 0, new[] { new KitbagSlot(7, ItemGrid.Empty) }));
+
+            _connection.Drain();
+
+            var sync = TakeSingle<BankChangedEvent>().Sync;
+            Assert.That(sync.Type, Is.EqualTo(BagSyncType.Bank));
+            Assert.That(sync.Capacity, Is.Null);
+            Assert.That(sync.Slots, Is.EqualTo(new[] { new BagSlot(7, null) }));
+        }
+
+        [Test]
+        public void A_bank_deposit_is_sent_as_a_begin_action_bank_move_from_the_bag_to_the_bank()
+        {
+            var sent = SendBankMove(new StorageMove(StorageSide.Bag, 4, 40, StorageSide.Storage, 2));
+
+            Assert.That(sent.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(sent.Move.SourceType, Is.EqualTo(0));
+            Assert.That(sent.Move.SourceGridId, Is.EqualTo(4));
+            Assert.That(sent.Move.Count, Is.EqualTo(40));
+            Assert.That(sent.Move.TargetType, Is.EqualTo(1));
+            Assert.That(sent.Move.TargetGridId, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void A_bank_withdrawal_with_no_chosen_slot_sends_minus_1_as_the_bag_slot()
+        {
+            var sent = SendBankMove(new StorageMove(StorageSide.Storage, 3, 5, StorageSide.Bag, null));
+
+            Assert.That(sent.Move.SourceType, Is.EqualTo(1));
+            Assert.That(sent.Move.TargetType, Is.EqualTo(0));
+            Assert.That(sent.Move.TargetGridId, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void A_bank_close_is_sent_as_a_begin_action_with_the_action_27_and_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new CloseBankCommand(PinnedT1WorldId));
+
+            var sent = Gate.Sent.Single();
+            var packet = new PacketReader(sent.Payload);
+            var request = BeginActionRequest.Read(packet);
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.ActionType, Is.EqualTo(27));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_guild_bank_action_of_an_init_reports_the_capacity_and_the_items_of_the_vault()
+        {
+            Subscribe<VaultChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveGuildBank(new KitbagSync(KitbagInit, 48, new[] { new KitbagSlot(3, BuildSwordGrid()) }));
+
+            _connection.Drain();
+
+            var sync = TakeSingle<VaultChangedEvent>().Sync;
+            Assert.That(sync.Type, Is.EqualTo(BagSyncType.Initial));
+            Assert.That(sync.Capacity, Is.EqualTo(48));
+            Assert.That(sync.Slots.Single().Index, Is.EqualTo(3));
+            Assert.That(sync.Slots.Single().Item?.ItemId, Is.EqualTo(Sword));
+        }
+
+        [Test]
+        public void A_guild_bank_action_after_a_move_reports_the_changed_slots_and_no_capacity()
+        {
+            Subscribe<VaultChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveGuildBank(new KitbagSync((byte)BagSyncType.Bank, 0, new[] { new KitbagSlot(7, ItemGrid.Empty) }));
+
+            _connection.Drain();
+
+            var sync = TakeSingle<VaultChangedEvent>().Sync;
+            Assert.That(sync.Type, Is.EqualTo(BagSyncType.Bank));
+            Assert.That(sync.Capacity, Is.Null);
+            Assert.That(sync.Slots, Is.EqualTo(new[] { new BagSlot(7, null) }));
+        }
+
+        [TestCase(StorageSide.Bag, 4, 40, StorageSide.Storage, 2, "00" + "00" + "0004" + "0028" + "01" + "0002")]
+        [TestCase(StorageSide.Storage, 3, 5, StorageSide.Bag, null, "00" + "01" + "0003" + "0005" + "00" + "FFFF")]
+        [TestCase(StorageSide.Storage, 3, 0, StorageSide.Storage, 9, "00" + "01" + "0003" + "0000" + "01" + "0009")]
+        public void A_vault_move_is_sent_as_the_item_form_of_the_guild_bank_packet(StorageSide source, int sourceSlot,
+            int count, StorageSide target, int? targetSlot, string payloadHex)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new MoveVaultItemCommand(
+                new StorageMove(source, sourceSlot, count, target, targetSlot)));
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildBank));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo(payloadHex));
+        }
+
+        [TestCase("0002" + "3000", 0L)]
+        [TestCase("000B" + "34323934393637323936" + "00", 4_294_967_296L)]
+        public void A_guild_bank_gold_packet_reports_the_gold_of_the_vault(string payloadHex, long gold)
+        {
+            Subscribe<VaultGoldChangedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.GuildBankGoldNotice, Unhex(payloadHex));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<VaultGoldChangedEvent>().Gold, Is.EqualTo(gold));
+        }
+
+        [Test]
+        public void A_vault_gold_deposit_is_sent_as_the_gold_form_of_the_guild_bank_packet_with_the_action_1()
+        {
+            AssertVaultGoldPacket(new DepositVaultGoldCommand(1_000), "01" + "01" + "000003E8");
+        }
+
+        [Test]
+        public void A_vault_gold_withdrawal_is_sent_as_the_gold_form_of_the_guild_bank_packet_with_the_action_0()
+        {
+            AssertVaultGoldPacket(new WithdrawVaultGoldCommand(2_000_000_000), "01" + "00" + "77359400");
+        }
+
+        private void AssertVaultGoldPacket(IServerCommand command, string payloadHex)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(command);
+
+            var sent = Gate.Sent.Single();
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.GuildBank));
+            Assert.That(Convert.ToHexString(sent.Payload), Is.EqualTo(payloadHex));
+        }
+
+        [Test]
+        public void A_vault_request_is_sent_as_a_begin_action_with_the_action_31_and_no_body()
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new RequestVaultCommand(PinnedT1WorldId));
+
+            var sent = Gate.Sent.Single();
+            var packet = new PacketReader(sent.Payload);
+            var request = BeginActionRequest.Read(packet);
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.ActionType, Is.EqualTo(31));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_guild_bank_log_reports_the_number_of_all_entries_and_the_first_page()
+        {
+            Subscribe<VaultLogReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAction(new GuildBankLogNotice(CrabWorldId, 42, 40_000, new GuildBankLogPage(new[]
+            {
+                new GuildBankLogEntry(0, 1_733_089_008, 2_000_000_000, 0, 22),
+                new GuildBankLogEntry(1, 1_733_089_009, 150_000, 0, -31_072),
+                new GuildBankLogEntry(2, 1_733_089_010, Sword, 1, 22),
+                new GuildBankLogEntry(3, 1_733_089_011, Sword, 40, -1),
+            })));
+
+            _connection.Drain();
+
+            var received = TakeSingle<VaultLogReceivedEvent>();
+            Assert.That(received.EntryCount, Is.EqualTo(40_000));
+            Assert.That(received.Entries, Is.EqualTo(new[]
+            {
+                new VaultLogEntry(LogTime(8), 22, false, null, 2_000_000_000),
+                new VaultLogEntry(LogTime(9), 34_464, true, null, 150_000),
+                new VaultLogEntry(LogTime(10), 22, false, Sword, 1),
+                new VaultLogEntry(LogTime(11), 65_535, true, Sword, 40),
+            }));
+        }
+
+        [Test]
+        public void A_guild_bank_log_page_reports_its_entries()
+        {
+            Subscribe<VaultLogPageReceivedEvent>();
+            _connection.Connect(Host, Port, true);
+            ReceiveAction(new GuildBankLogPageNotice(CrabWorldId, 42,
+                new GuildBankLogPage(new[] { new GuildBankLogEntry(1, 1_733_089_009, 5, 0, 22) })));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<VaultLogPageReceivedEvent>().Entries,
+                Is.EqualTo(new[] { new VaultLogEntry(LogTime(9), 22, true, null, 5) }));
+        }
+
+        [Test]
+        public void A_vault_log_request_is_sent_as_a_begin_action_with_the_action_33_and_no_body()
+        {
+            var packet = SendAction(new RequestVaultLogCommand(PinnedT1WorldId));
+
+            var request = BeginActionRequest.Read(packet);
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.ActionType, Is.EqualTo(33));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_vault_log_page_request_is_sent_with_the_action_32_and_the_number_of_entries()
+        {
+            var packet = SendAction(new RequestVaultLogPageCommand(PinnedT1WorldId, 40_001));
+
+            var request = (GuildBankLogPageRequest)BeginActionRequest.Read(packet);
+            Assert.That(request.WorldId, Is.EqualTo(PinnedT1WorldId));
+            Assert.That(request.ActionType, Is.EqualTo(32));
+            Assert.That(request.EntryCount, Is.EqualTo(40_001));
+        }
+
+        private static DateTimeOffset LogTime(int second)
+        {
+            return new DateTimeOffset(2024, 12, 1, 21, 36, 40, TimeSpan.Zero).AddSeconds(second);
+        }
+
+        private void ReceiveAction(ActionNotice notice)
+        {
+            Gate.Listener.OnReceived(Opcode.NotiAction, Pack(notice.Write));
+        }
+
+        private PacketReader SendAction(IServerCommand command)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(command);
+
+            var sent = Gate.Sent.Single();
+
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+
+            return new PacketReader(sent.Payload);
+        }
+
+        private BankMoveRequest SendBankMove(StorageMove move)
+        {
+            _connection.Connect(Host, Port, true);
+
+            _connection.Send(new MoveBankItemCommand(PinnedT1WorldId, move));
+
+            var sent = Gate.Sent.Single();
+
+            Assert.That(sent.Opcode, Is.EqualTo(Opcode.BeginAction));
+
+            return (BankMoveRequest)BeginActionRequest.Read(new PacketReader(sent.Payload));
         }
 
         [Test]
@@ -6929,6 +7199,18 @@ namespace Top.Client.LegacyBridge.Tests
         {
             Gate.Listener.OnReceived(Opcode.NotiAction,
                 Pack(packet => new LookNotice(CrabWorldId, 42, look).Write(packet)));
+        }
+
+        private void ReceiveBank(KitbagSync kitbag)
+        {
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new BankNotice(CrabWorldId, 42, kitbag).Write(packet)));
+        }
+
+        private void ReceiveGuildBank(KitbagSync kitbag)
+        {
+            Gate.Listener.OnReceived(Opcode.NotiAction,
+                Pack(packet => new GuildBankNotice(CrabWorldId, 42, kitbag).Write(packet)));
         }
 
         private void ReceiveKitbag(KitbagSync kitbag)

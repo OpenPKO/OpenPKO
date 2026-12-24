@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
+using Top.Client.LegacyBridge.Guild;
 using Top.Client.LegacyBridge.Inventory;
 using Top.Client.Messages;
+using Top.Client.Messages.Bank.Events;
+using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Inventory.Events;
 using Top.Client.Messages.Play.Data;
 using Top.Client.Messages.Play.Events;
@@ -28,6 +31,11 @@ namespace Top.Client.LegacyBridge.Play
                 LookNotice notice => DecodeLook(notice.WorldId, notice.Look),
                 KitbagNotice notice => new BagChangedEvent(notice.WorldId, BagSyncMapper.ToBagSync(notice.Kitbag)),
                 TemporaryKitbagNotice notice => new TemporaryBagChangedEvent(BagSyncMapper.ToBagSync(notice.Kitbag)),
+                BankNotice notice => new BankChangedEvent(BagSyncMapper.ToBagSync(notice.Kitbag)),
+                GuildBankNotice notice => new VaultChangedEvent(BagSyncMapper.ToBagSync(notice.Kitbag)),
+                GuildBankLogNotice notice => new VaultLogReceivedEvent(notice.EntryCount,
+                    VaultLogMapper.ToEntries(notice.Page)),
+                GuildBankLogPageNotice notice => new VaultLogPageReceivedEvent(VaultLogMapper.ToEntries(notice.Page)),
                 ItemFailedNotice notice => new ItemActionFailedEvent(ItemActionFailureMapper.ToFailure(notice.Result)),
                 ChangeCharacterNotice notice => new MainCharacterChangedEvent(notice.WorldId, notice.MainCharacterId),
                 SkillPoseNotice notice => new CharacterRestChangedEvent(notice.WorldId, notice.Angle,

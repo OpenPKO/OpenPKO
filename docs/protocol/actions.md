@@ -22,7 +22,9 @@ then looks up the body reader for the action type (`ActionNotice.cs:9-17`). Each
 subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), SKILL_SRC (3,
 `SkillSourceNotice`), SKILL_TAR (4, `SkillTargetNotice`), LOOK (5, `LookNotice`), KITBAG (6, `KitbagNotice`),
 ITEM_FAILED (15, `ItemFailedNotice`), LEAN (16, `LeanNotice`), CHANGE_CHA (17, `ChangeCharacterNotice`), SKILL_POSE
-(21, `SkillPoseNotice`), PK_CTRL (22, `PkControlNotice`) and KITBAGTMP (28, `TemporaryKitbagNotice`).
+(21, `SkillPoseNotice`), PK_CTRL (22, `PkControlNotice`), BANK (26, `BankNotice`), KITBAGTMP (28,
+`TemporaryKitbagNotice`), GUILDBANK (30, `GuildBankNotice`), REQUESTGUILDLOGS (32, `GuildBankLogPageNotice`) and
+UPDATEGUILDLOGS (33, `GuildBankLogNotice`).
 For all other types the body is not read and the result is an `UnreadActionNotice`, `ActionNoticeDecoder.Decode`
 returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 
@@ -58,14 +60,14 @@ returns `null`, and the packet is dropped with a log (`GateListener.cs:47-51`).
 | 23 | LOOK_ENERGY | S→C | yes | no |
 | 24 | TEMP | C→S, S→C relay | yes | no |
 | 25 | [SHORTCUT](#shortcut-25) | C→S | the writer `SynShortcut` exists (`Character.cpp:5308`) with **no call site** | – |
-| 26 | BANK | C→S and S→C | yes | no |
-| 27 | CLOSE_BANK | C→S | no | – |
+| 26 | [BANK](#bank-26) | C→S and S→C | yes | **yes** |
+| 27 | [CLOSE_BANK](#close_bank-27) | C→S | no | – |
 | 28 | KITBAGTMP | S→C | yes | **yes** |
 | 29 | [KITBAGTMP_DRAG](#kitbagtmp_drag-29) | C→S | no | – |
-| 30 | GUILDBANK | S→C | yes | no |
-| 31 | REQUESTGUILDBANK | C→S | no | – |
-| 32 | REQUESTGUILDLOGS | C→S and S→C reply | yes | no |
-| 33 | UPDATEGUILDLOGS | C→S and S→C reply | yes | no |
+| 30 | [GUILDBANK](#guildbank-30) | S→C | yes | **yes** |
+| 31 | [REQUESTGUILDBANK](#requestguildbank-31) | C→S | no | – |
+| 32 | [REQUESTGUILDLOGS](#requestguildlogs-32-and-updateguildlogs-33) | C→S and S→C reply | yes | **yes** |
+| 33 | [UPDATEGUILDLOGS](#requestguildlogs-32-and-updateguildlogs-33) | C→S and S→C reply | yes | **yes** |
 
 Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*)` sites in the sections below.
 
@@ -456,7 +458,8 @@ We do not apply the PK-silver filter of the original client.
   `u8 hasAttr` and `{i16, i16}` × 5 if it is 1.
 - The list ends with `i16 -1`.
 
-The BANK body can hold several such blocks, one for each bank (`Player.cpp:863-869`). All four go to self.
+`SynBank` can write several such BANK blocks, one for each bank (`Player.cpp:863-869`), but each call names bank 0, so
+the body has one block. All four go to self.
 
 **KITBAG** (`SynKitbagNew`, `Character.cpp:5274-5288`; it also sends `CMD_MC_APPEND_LOOK`):
 
@@ -480,16 +483,16 @@ The BANK body can hold several such blocks, one for each bank (`Player.cpp:863-8
 `Expand.h:2379, 2385`; SYSTEM at `Character.cpp:3504, 3655, 3720` and `CharScript.cpp:6163`.
 
 **BANK** (`CPlayer::SynBank`, `Player.cpp:838-873`; worldId is the controlled character): bank open at
-`Player.cpp:929` with INIT; bank operation at `CharacterCmd.cpp:1999, 2008` with BANK.
+`Player.cpp:929` with INIT; bank operation at `CharacterCmd.cpp:1999, 2008` with BANK. `OpenBank` sets the change flag
+of all slots first (`SetBankChangeFlag(0)`), so INIT names each slot, also the empty ones. A BANK sync names only the
+changed slots.
 
-**GUILDBANK** (`CPlayer::SynGuildBank`, `Player.cpp:817-836`; worldId is the main character). Without view permission
-it sends an empty bag with capacity 0. BANK at `CharacterPrl.cpp:217` and `CharacterCmd.cpp:1852, 1861`; INIT at
-`Player.cpp:986` and `GameAppNet.cpp:1428`.
+**GUILDBANK** has its own section: [GUILDBANK](#guildbank-30).
 
-**Our reader:** `KitbagNotice` (6) and `TemporaryKitbagNotice` (28) read the body as a `KitbagSync`
+**Our reader:** `KitbagNotice` (6), `BankNotice` (26), `TemporaryKitbagNotice` (28) and `GuildBankNotice` (30) read the
+body as a `KitbagSync`
 (`src/Top.Legacy.Protocol/Messages/Characters/KitbagSync.cs`): the sync type, the capacity only for INIT, and the
-[KitbagSlot](view.md#kitbagslot) list. A ship item is found with `KitbagSlot.DefaultBoatItemIds`. BANK and GUILDBANK
-are not read.
+[KitbagSlot](view.md#kitbagslot) list. A ship item is found with `KitbagSlot.DefaultBoatItemIds`.
 
 **Our client:**
 
@@ -507,9 +510,13 @@ are not read.
   hotbar follows the bag with the sync type ([SHORTCUT](#shortcut-25)).
 - **KITBAGTMP:** `TemporaryBagChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
   `CharacterInventory.ChangeTemporaryBag`.
-- **BANK, GUILDBANK:** not read, dropped.
-- **Sounds:** after a KITBAG sync of the player or of an own ship, and after each KITBAGTMP sync, `WorldScene` plays a
-  sound by the sync type, as the original (`NetProtocol.cpp:2321-2375`): PICK and THROW play sound 31, INIT, ATTR and
+- **BANK:** `BankChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeBank`. `BankSession`
+  (`src/Top.Client/Features/Bank/BankSession.cs`) gives the sync to its `ItemStorage`
+  (`src/Top.Client/Features/Storage/ItemStorage.cs`): INIT replaces all slots and the capacity, each other type
+  replaces the named slots. INIT also opens the bank window next to the bag.
+- **GUILDBANK:** see [GUILDBANK](#guildbank-30).
+- **Sounds:** after a KITBAG sync of the player or of an own ship, and after each KITBAGTMP, BANK and GUILDBANK sync,
+  `WorldScene` plays a sound by the sync type, as the original (`NetProtocol.cpp:2321-2375`): PICK and THROW play sound 31, INIT, ATTR and
   EQUIP play none, and every other type plays sound 22 (SWITCH and the `default` branch: UNFIX, TRADE, FROM_NPC,
   TO_NPC, SYSTEM, FORGES, FORGEF, BANK). A KITBAG sync of another character plays none (the original finds no grid
   for it and returns, `:2184`).
@@ -524,7 +531,8 @@ KITBAGTMP SWITCH. Both are pinned in `ServerConnectionTests`.
 
 - The sync type is read by the hotbar, the obtained-item system messages for PICK, SYSTEM, TRADE, FORGES and FORGEF
   (`NetProtocol.cpp:2281-2286`) and the bag sounds.
-- BANK and GUILDBANK syncs play no sound, because they are not read. The original plays sound 22 for their BANK syncs.
+- The bytes of the `BankNotice` test are built after the server writer (`WriteKitbag`). They are not captured.
+- The BANK world id is dropped. The server writes the bank for the controlled character only.
 - `boatWorldId` is dropped. A ship item is out of scope for the inventory feature.
 - Instance attribute ids outside 26-47 are dropped.
 - The KITBAGTMP world id is dropped. The server writes the temporary bag for the main character only.
@@ -857,12 +865,83 @@ client: `PacketCmd_SC.cpp:3580-3593`.
 
 ### REQUESTGUILDLOGS (32) and UPDATEGUILDLOGS (33)
 
-**Payload:** up to 13 entries of `{i16 type, i64 time, i64 parameter, i16 quantity, i16 userId}`. If the list ends
-early, a sentinel `i16 9` follows. UPDATE puts `i16 totalCount` first. Server: `CharacterPrl.cpp:2369-2430`.
+The vault log. Each action goes in both directions: the client asks with a [BeginAction](#beginaction-6), and the server
+answers with a NotiAction of the same number.
 
-**Situation:** replies to the BeginAction with the same number. **To:** self.
+**Payload of the request**
 
-**Our client:** not read, dropped.
+- UPDATEGUILDLOGS (33): none (`CharacterPrl.cpp:2369`).
+- REQUESTGUILDLOGS (32): `u16` number of entries that the client has (`CharacterPrl.cpp:2407`).
+
+**Payload of the answer** (`CharacterPrl.cpp:2369-2430`)
+
+- UPDATEGUILDLOGS (33): `u16` number of all entries, then the page with the newest 13 entries.
+- REQUESTGUILDLOGS (32): the page after the entries that the client has. It has no number of entries.
+
+A page has up to 13 entries, the newest first:
+
+| Field | Type | Notes |
+|---|---|---|
+| type | i16 | 0 gold withdrawal, 1 gold deposit, 2 item withdrawal, 3 item deposit |
+| time | i64 | Seconds since 1970 |
+| value | i64 | The gold, or the item id |
+| count | i16 | The asked count of the items, 0 for gold |
+| characterId | i16 | The last 16 bits of the character id (`BankLog::userID`, `GameDB.h:340-346`) |
+
+Type 9 with no more fields ends a page with fewer than 13 entries. A page of 13 entries has no end mark. An empty log
+has the number 0 and then the end mark.
+
+**Server**
+
+- It sends each answer only for a request, to self. The world id is the character that the request names.
+- It reads the log from the database for each request (`CTableGuild::GetGuildLog`, `GameDB.cpp:4415-4444`). It does not
+  check the "View vault" permission.
+- It sends nothing with no guild (`CharacterPrl.cpp:2371-2373`, `:2402-2404`), and drops the request of a dead character
+  (`CharacterPrl.cpp:1966`).
+- The log gets an entry for an item move in or out and for a gold action (`CharacterPrl.cpp:80-103`, `:126-173`). A move
+  inside the vault gets none. The count is the asked count, also when only a part of the stack fits.
+- When the log has 200 entries, the read removes the oldest one, so an answer has 199 entries at most.
+- The save skips an entry whose cut character id is 0 (`GameDB.cpp:4451`).
+
+**Original client.** `UIGuildMgr.cpp:695` sends 33 when the log tab opens. `_OnClickNextLogs` (`UIGuildMgr.cpp:398-410`)
+sends 32. The readers are `UpdateGuildLogs` (`:288-313`) and `RequestGuildLogs` (`:378-396`). It finds the member with
+the signed 16-bit id, so a member with an id above 32,767 shows as "Unknown". It shows the time in GMT -5.
+
+**Our readers:** `GuildBankLogNotice` (33) and `GuildBankLogPageNotice` (32) in `src/Top.Legacy.Protocol/Messages/Play/`.
+Both read the page with `GuildBankLogPage`, which stops at the end mark or after 13 entries.
+
+**Our client**
+
+- `VaultLogEncoder` (`src/Top.Client.LegacyBridge/Guild/VaultLogEncoder.cs`) takes `RequestVaultLogCommand(worldId)` for
+  33 and `RequestVaultLogPageCommand(worldId, entryCount)` for 32. The world id is the character of the player, not the
+  ship.
+- `ActionNoticeDecoder` gives `VaultLogReceivedEvent(EntryCount, Entries)` for 33 and `VaultLogPageReceivedEvent(Entries)`
+  for 32. The subscriber is `WorldScene`, which gives both to `VaultLog` (`src/Top.Client/Features/Guild/VaultLog.cs`).
+- `GuildWindow` shows the Logs tab only with the "View vault" permission. Each opening of the tab removes the entries and
+  sends 33. Next sends 32 only when the client does not have that page, and one time for each page. Previous sends nothing.
+- The number of pages comes from 33. A page that ends early is the last page, so the number goes down when the server has
+  fewer entries than it said. An empty page keeps the page on the screen.
+- `VaultLog` ignores a 32 that it does not wait for, for example the answer from before the tab opened again, and each
+  answer after the log was removed. The log goes away with the vault contents: when the player leaves the guild and at a
+  lost connection.
+- The member is the guild member whose id has the same last 16 bits, or "Former member". When two members match, the row
+  has both names. The time is in the time zone of the computer.
+
+**Gaps:**
+
+- The bytes of the `GuildBankLogTests` are built after the server writer. They are not captured, and no request was run
+  live.
+- The world id is dropped. The server writes the log for the character that the request names only.
+- When the vault changes between two pages, each new entry moves the older entries by one place, so an entry can show again
+  on the next page. The log loads again when the tab opens.
+- A player that opens the tab or asks for a page while dead gets no answer. The tab stays empty, or Next stays disabled,
+  until the tab opens again.
+- A server where `time_t` has 32 bits, such as our Linux image up to `sha-e3f0014`, saves a wrong log, because
+  `CTableGuild::SetGuildLog` (`GameDB.cpp:4457`) printed `time_t` with `%lld`. The entry reads back with the time
+  2038-01-19 03:14:07 UTC and the character id 0. The next save skips an entry with the id 0, so only the newest entry
+  stays. The original server on Windows has a 64-bit `time_t` and is correct. The client shows what it gets.
+- A former member shows with the name of a present member when their ids are a multiple of 65,536 apart.
+- An entry of an unknown type shows as a gold withdrawal. The server writes no such type.
 
 ---
 
@@ -1665,6 +1744,82 @@ index 3.
   (`PackBag`, `Character.cpp:6486`). A stack that leaves the bag in these ways moves its slots to the next stack, as a
   use does.
 
+### BANK (26)
+
+**Payload:** `u8 srcType, i16 srcGrid, i16 srcNum, u8 tarType, i16 tarGrid` (`CharacterPrl.cpp:2340-2355`). A type is 0
+for the bag and 1 for the bank.
+
+**Original client.** `UIBankForm.cpp:89-230` starts the moves and `ProCirculateCS.cpp:320-340` writes them. Between the
+bag and the bank, a single item goes at once with srcNum 1, and a stack opens a number box. A move inside the bank has
+srcNum 0.
+
+**Our client**
+
+- `MoveBankItemEncoder` (`src/Top.Client.LegacyBridge/Bank/MoveBankItemEncoder.cs`) takes
+  `MoveBankItemCommand(worldId, StorageMove)` and writes a `BankMoveRequest`. A `null` target slot is written as -1
+  (`BankMove.FirstFreeGridId`).
+- `BankMoveMapper` (`src/Top.Client.LegacyBridge/Storage/BankMoveMapper.cs`) makes the fields of the move. The
+  [vault move](guild.md#guild-bank-action-6414) uses it too.
+- `ItemStorage` gives the moves: `Deposit` and `Withdraw` with 1 to the full stack, `Rearrange` with count 0. None
+  while the bag is locked or while the client sorts it. `Deposit` and `Withdraw` also give none when no slot of the
+  other side has room for any part of the stack: the server sends no message for that case.
+- `StorageGrid` (`src/Top.Client/Features/Storage/StorageGrid.cs`) starts them. A drag moves the full stack to the slot.
+  A drag with Shift between the bag and the bank asks for the count of a stack of more than one. Shift + left click on a
+  bag item or a bank item moves the full stack to the other side at the release, if no drag started. The "Deposit" entry
+  of the item menu of the bag (`InventoryWindow`) and the "Withdraw" menu of a bank item ask for the count of a stack of
+  more than one. Shift + left click and the two entries name no target slot.
+- `WorldScene.SendBankMove` sends the move, or writes the system message for a locked bag, a full bank or a full bag.
+- No slot changes when the command is sent. The slots change on the syncs that follow.
+
+**Server reaction.** `Cmd_BankOper` (`CharacterCmd.cpp:1883-2012`). Each failure comes as ITEM_FAILED:
+
+- KBLOCK when the source or target grid is locked, when the source is the bag and has the security lock, or when the
+  character reads a book. So the server permits a withdrawal while the bag has the security lock.
+- DISTANCE when no bank is open. There is no check of the distance to the NPC.
+- TYPE when the script `OnBankItem` (`Addons/gameserver.lua:9`) refuses the deposit: item types 43, 45 and 46, and
+  item 682.
+- Inside the bank, srcNum 0 means the full stack, and a target with a different item swaps with the source
+  (`CKitbag::Regroup`, `Libraries/common/src/Kitbag.cpp:465`). Then a [BANK sync](#kitbag-6-kitbagtmp-28-bank-26-guildbank-30).
+- Between the two sides, the items go to the chosen slot if it is empty or takes the stack, then to stacks of the same
+  item, then to free slots (`CKitbag::Push`, `Kitbag.cpp:622`). Two syncs of the type BANK follow, the source side
+  first.
+- When a part or nothing fits, the rest goes back to the source slot. The server reports no failure and sends no
+  message.
+
+**Gaps:**
+
+- The server permits a part of a stack in a move inside the bank. The client always moves the full stack.
+- No move was run live.
+
+### CLOSE_BANK (27)
+
+**Payload:** none (`CharacterPrl.cpp:2356-2360`).
+
+**Original client.** `UIBankForm.cpp:53` sends it when the bank form closes. The guild bank form sends it too
+(`UIGuildBankForm.cpp:98`).
+
+**Our client**
+
+- `CloseBankEncoder` (`src/Top.Client.LegacyBridge/Bank/CloseBankEncoder.cs`) takes `CloseBankCommand(worldId)` and
+  writes a `CloseBankRequest`.
+- `BankSession.Close` gives the command one time for each open bank. The close button, Esc, the close of the bag, a
+  death, a switch between the character and a ship, and the open of a trade, a stall or a window of another NPC send
+  it.
+- A map change and a lost connection close the window and send nothing. The server closes the bank itself at the map
+  entry (`CharacterCmd.cpp:162`).
+- While the bank is open, `CastCheck.IsBankOpen` stops skills, and the player menu does not open.
+
+**Server reaction.** `CPlayer::CloseBank` (`Player.cpp:995`) clears the bank NPC of the player. No reply. While the bank
+NPC is set, the server refuses skills (`CharacterPrl.cpp:2076-2083`), a ship launch (`CharacterPrl.cpp:569`) and a trade
+between players (`CharTrade.cpp:108, 311, 379`).
+
+**Gaps:**
+
+- The server source does not stop the walk or the use of items while the bank is open: `CPlayer::OpenBank`
+  (`Player.cpp:919-937`) does not call `TradeAction`, and `CPlayer::BankCanOpen` (`Player.cpp:875`) has no caller.
+- No close of the bank by the server at a death was found in the source.
+- No close was run live.
+
 ### KITBAGTMP_DRAG (29)
 
 **Payload:** `i16 srcGrid, i16 srcNum, i16 tarGrid` (`CharacterPrl.cpp:2314-2324`). srcGrid is a temporary-bag slot,
@@ -1736,6 +1891,76 @@ Captured on 2026-09-29 from the local stack as `T1`, pinned in `ServerConnection
 - **Server defect:** every push failure after the pop is reported as KBFULL. A trade or stall lock of the bag
   (`CKitbag::Push` fails with its own LOCK error) reads as "bag full". `Cmd_DragItem` also ignores the result of
   `Pop`: a srcNum larger than the stack pushes an empty grid. Our client always sends the stack it shows.
+
+### GUILDBANK (30)
+
+**Payload:** the block of [KITBAG](#kitbag-6-kitbagtmp-28-bank-26-guildbank-30) (`WriteKitbag`,
+`CharacterPacket.cpp:168-233`). The world id is the main character, also when the player controls a ship.
+
+**Server.** `CPlayer::SynGuildBank` (`Player.cpp:817-836`), to self. A member with no "View vault" permission
+(`emGldPermViewBank`, 4) gets an empty block with the capacity 0, in each situation:
+
+- INIT as the answer to [REQUESTGUILDBANK](#requestguildbank-31) (`CPlayer::OpenGuildBank`, `Player.cpp:986`).
+- INIT to each online member of the guild after a successful move of a member, the mover included
+  (`CMD_MM_UPDATEGUILDBANK`, `GameAppNet.cpp:1407-1433`). It does not depend on an open window.
+- BANK (12) to the mover after its [move](guild.md#guild-bank-action-6414), with the changed slots
+  (`CharacterCmd.cpp:1852, 1861`). It comes before the INIT.
+- BANK after `CMD_PM_PUSHTOGUILDBANK` (`CharacterPrl.cpp:217`). No sender of `CMD_MP_PUSHTOGUILDBANK` was found.
+
+The server reads the vault from the database for each packet (`CTableGuild::GetGuildBank`, `GameDB.cpp:4349`), and only
+the slots that the load fills have the change flag. So INIT names only the slots that have an item. An empty vault has
+the capacity 48 and no slots.
+
+**Our reader:** `GuildBankNotice` (`src/Top.Legacy.Protocol/Messages/Play/GuildBankNotice.cs`).
+
+**Our client**
+
+- `ActionNoticeDecoder` gives `VaultChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeVault`. `Vault`
+  (`src/Top.Client/Features/Guild/Vault.cs`) gives the sync to its `ItemStorage`: INIT replaces all slots and the
+  capacity, each other type replaces the named slots. No window opens. `VaultView`, the Vault tab of `GuildWindow`, shows
+  the change if it is open.
+- The contents stay for the stay in the world, also with the guild window closed and after a map change. They go away
+  when the player leaves the guild (the stop of [5030](guild.md#guild-member-list-5030)) and at a lost connection. A
+  return to character select makes a new `WorldScene`.
+- The tab shows by the permission of the own row in the guild member list. The capacity 0 does not hide it.
+- The sound is the one of a bag sync of the same type: none for INIT, sound 22 for BANK.
+
+**Gaps:**
+
+- The bytes of the `GuildBankNotice` test are built after the server writer (`WriteKitbag`). They are not captured.
+- The world id is dropped. The server writes the vault for the main character only.
+- The live check that the first INIT names each item of the vault was not run.
+
+### REQUESTGUILDBANK (31)
+
+**Payload:** none (`CharacterPrl.cpp:2361-2368`).
+
+**Original client.** `UIGuildMgr.cpp:683` sends it when the bank tab of the guild form opens, for a member with the
+view permission. It names the human character (`g_stUIBoat.GetHuman()`), also at sea.
+
+**Our client**
+
+- `RequestVaultEncoder` (`src/Top.Client.LegacyBridge/Guild/RequestVaultEncoder.cs`) takes `RequestVaultCommand(worldId)`
+  and writes a `GuildBankRequest`. The world id is the character of the player, not the ship.
+- `GuildWindow` asks for it one time for each opening with the "View vault" permission, on each tab, and one time when the
+  permission comes while the window is open. `WorldScene.RequestVault` sends it.
+
+**Server reaction.** The server takes a BeginAction for the controlled or the main character (`CharacterPrl.cpp:297-310`)
+and drops one of a dead character with no message (`CharacterPrl.cpp:1966`). With no guild it sends nothing. Then
+`CPlayer::OpenGuildBank` (`Player.cpp:957-993`):
+
+- No view permission: the system message "You do not have permission to view the guild bank."
+- The vault cannot be loaded: "Unknown Error".
+- Success: a [GUILDBANK](#guildbank-30) sync with INIT. Then `CPlayer::GetGuildGold` (`Player.cpp:939-955`) sends the
+  [gold (893)](guild.md#guild-bank-gold-893).
+
+The request works at sea and outside a safe zone, and has no wait. A permission change sets the permission in the game
+server before it goes to the members (`CharacterPrl.cpp:738-748`), so a request that follows the change is accepted.
+
+**Gaps:**
+
+- A player that opens the guild window while dead gets no answer. The window shows the last contents.
+- No request was run live.
 
 ## EntityEvent (345)
 

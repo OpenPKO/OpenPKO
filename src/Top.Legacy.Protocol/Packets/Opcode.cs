@@ -194,6 +194,8 @@ namespace Top.Legacy.Protocol.Packets
         public const ushort GuildChallengeList = ToClient + 405;
         public const ushort GuildChallenge = ToGame + 411;
         public const ushort GuildRankClaim = ToGame + 412;
+        public const ushort GuildBank = ToGroup + 414;
+        public const ushort GuildBankGoldNotice = ToClient + 393;
         public const ushort GuildLeaveNotice = ToClient + 411;
         public const ushort GuildKickNotice = ToClient + 412;
         public const ushort GuildMembers = FromGroup + 30;

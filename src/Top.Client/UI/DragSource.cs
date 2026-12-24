@@ -15,4 +15,6 @@ public enum DragSource
     Craft,
     Trade,
     Stall,
+    Bank,
+    Vault,
 }

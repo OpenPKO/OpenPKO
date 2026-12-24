@@ -31,11 +31,11 @@ public static class ThemeRegistry
 
     public static readonly ColorKey StatusWarning = new(
         "status.warning",
-        "Warning text on windows, for example a worn durability.");
+        "Warning text on windows, for example a worn durability, the wait of the vault and a withdrawal in the vault log.");
 
     public static readonly ColorKey StatusSuccess = new(
         "status.success",
-        "Success text on windows, for example the time left of an item with a time limit.");
+        "Success text on windows, for example the time left of an item with a time limit and a deposit in the vault log.");
 
     public static readonly ColorKey OverlayInk = new(
         "overlay.ink",

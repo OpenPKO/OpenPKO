@@ -6,6 +6,13 @@ public class FakeTimeProvider : TimeProvider
 {
     private long _timestamp;
 
+    public FakeTimeProvider(TimeZoneInfo localTimeZone = null)
+    {
+        LocalTimeZone = localTimeZone ?? TimeZoneInfo.Utc;
+    }
+
+    public override TimeZoneInfo LocalTimeZone { get; }
+
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
     public override long GetTimestamp()

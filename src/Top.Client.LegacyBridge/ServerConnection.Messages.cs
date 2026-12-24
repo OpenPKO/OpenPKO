@@ -1,4 +1,5 @@
 using Top.Client.LegacyBridge.Account;
+using Top.Client.LegacyBridge.Bank;
 using Top.Client.LegacyBridge.BlackMarket;
 using Top.Client.LegacyBridge.Craft;
 using Top.Client.LegacyBridge.Forge;
@@ -6,6 +7,7 @@ using Top.Client.Messages.Forge.Commands;
 using Top.Client.Messages.Forge.Data;
 using Top.Client.LegacyBridge.SeaTrade;
 using Top.Client.LegacyBridge.Ships;
+using Top.Client.Messages.Bank.Commands;
 using Top.Client.Messages.BlackMarket.Commands;
 using Top.Client.Messages.SeaTrade.Commands;
 using Top.Client.LegacyBridge.Chat;
@@ -129,6 +131,10 @@ namespace Top.Client.LegacyBridge
                 UnequipItemEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<TakeTemporaryBagItemCommand>(Opcode.BeginAction, (command, packet) =>
                 TakeTemporaryBagItemEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<MoveBankItemCommand>(Opcode.BeginAction, (command, packet) =>
+                MoveBankItemEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<CloseBankCommand>(Opcode.BeginAction, (command, packet) =>
+                CloseBankEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<ThrowBagItemCommand>(Opcode.BeginAction, (command, packet) =>
                 ThrowBagItemEncoder.Encode(command, IssuePacketId(), packet));
             AddEncoder<DeleteBagItemCommand>(Opcode.BeginAction, (command, packet) =>
@@ -262,6 +268,16 @@ namespace Top.Client.LegacyBridge
             AddEncoder<DisbandGuildCommand>(Opcode.GuildDisband, DisbandGuildEncoder.Encode);
             AddEncoder<ChangeGuildMottoCommand>(Opcode.GuildMotto, ChangeGuildMottoEncoder.Encode);
             AddEncoder<ChangeGuildPermissionCommand>(Opcode.GuildPermission, ChangeGuildPermissionEncoder.Encode);
+            AddEncoder<MoveVaultItemCommand>(Opcode.GuildBank, MoveVaultItemEncoder.Encode);
+            AddEncoder<DepositVaultGoldCommand>(Opcode.GuildBank, VaultGoldEncoder.EncodeDeposit);
+            AddEncoder<WithdrawVaultGoldCommand>(Opcode.GuildBank, VaultGoldEncoder.EncodeWithdrawal);
+            AddDecoder(Opcode.GuildBankGoldNotice, VaultGoldDecoder.Decode);
+            AddEncoder<RequestVaultCommand>(Opcode.BeginAction, (command, packet) =>
+                RequestVaultEncoder.Encode(command, IssuePacketId(), packet));
+            AddEncoder<RequestVaultLogCommand>(Opcode.BeginAction, (command, packet) =>
+                VaultLogEncoder.EncodeLogRequest(command, IssuePacketId(), packet));
+            AddEncoder<RequestVaultLogPageCommand>(Opcode.BeginAction, (command, packet) =>
+                VaultLogEncoder.EncodePageRequest(command, IssuePacketId(), packet));
             AddDecoder(Opcode.GuildChallengeList, GuildWarRanksDecoder.Decode);
             AddEncoder<ChallengeGuildWarRankCommand>(Opcode.GuildChallenge, ChallengeGuildWarRankEncoder.Encode);
             AddEncoder<ClaimGuildWarRankCommand>(Opcode.GuildRankClaim, ClaimGuildWarRankEncoder.Encode);

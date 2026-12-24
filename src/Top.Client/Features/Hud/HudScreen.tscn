@@ -49,8 +49,9 @@
 [ext_resource type="PackedScene" path="res://Features/Stall/StallSetupWindow.tscn" id="42_stall_setup_window"]
 [ext_resource type="PackedScene" path="res://Features/Stall/StallWindow.tscn" id="43_stall_window"]
 [ext_resource type="PackedScene" path="res://Features/Craft/CraftWindow.tscn" id="44_craft_window"]
+[ext_resource type="PackedScene" path="res://Features/Bank/BankWindow.tscn" id="45_bank_window"]
 
-[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "WindowBar", "HelpfulStateIcons", "HarmfulStateIcons", "FollowLabel", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "CraftWindow", "TradeWindow", "StallSetupWindow", "StallWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
+[node name="HudScreen" type="Control" node_paths=PackedStringArray("PlayerFrame", "ShipFrame", "FairyFrame", "Stack", "PartyBlock", "PartyFrames", "InviteCards", "InventoryWindow", "NpcDialogWindow", "QuestWindow", "QuestCards", "ZoneBanner", "ScreenText", "Minimap", "MapWindow", "NpcListWindow", "MonsterInfoWindow", "DeathWindow", "LaunchListWindow", "ShipInfoWindow", "ShipBuildWindow", "SkillWindow", "CharacterInfoWindow", "GuildWindow", "GuildCreateWindow", "GuildListWindow", "GuildApplicationConfirmPopup", "GuildWarWindow", "HotbarView", "WindowBar", "HelpfulStateIcons", "HarmfulStateIcons", "FollowLabel", "BossPanel", "NpcShopWindow", "NpcShopTradeBox", "BankWindow", "SeaTradeWindow", "BlackMarketWindow", "BlacksmithWindow", "CraftWindow", "TradeWindow", "StallSetupWindow", "StallWindow", "PlayerMenu", "FightInviteWindow", "RepairConfirmPopup", "ChatPanel", "ScrollLine", "BroadcastBox", "NoticePopup")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -98,6 +99,7 @@ FollowLabel = NodePath("OverHotbar/FollowLabel")
 BossPanel = NodePath("BossPanel")
 NpcShopWindow = NodePath("NpcShopWindow")
 NpcShopTradeBox = NodePath("NpcShopTradeBox")
+BankWindow = NodePath("BankWindow")
 SeaTradeWindow = NodePath("SeaTradeWindow")
 BlackMarketWindow = NodePath("BlackMarketWindow")
 BlacksmithWindow = NodePath("BlacksmithWindow")
@@ -353,6 +355,12 @@ offset_left = 400.0
 offset_top = 200.0
 
 [node name="BlacksmithWindow" parent="." instance=ExtResource("31_blacksmith_window")]
+visible = false
+layout_mode = 0
+offset_left = 400.0
+offset_top = 200.0
+
+[node name="BankWindow" parent="." instance=ExtResource("45_bank_window")]
 visible = false
 layout_mode = 0
 offset_left = 400.0

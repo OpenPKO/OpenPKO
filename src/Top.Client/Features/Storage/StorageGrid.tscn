@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Storage/StorageGrid.cs" id="1_grid"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/ItemCell.tscn" id="2_item_cell"]
+[ext_resource type="PackedScene" path="res://Features/Inventory/Tooltip/ItemTooltipGroup.tscn" id="3_item_tooltip_group"]
+[ext_resource type="PackedScene" path="res://UI/Popups/QuantityPopup.tscn" id="4_quantity_popup"]
+
+[node name="StorageGrid" type="VBoxContainer" node_paths=PackedStringArray("Slots", "UsedSlots", "Wait", "WaitTime", "Tooltip", "QuantityPopup", "ItemMenu", "MenuWithdrawButton")]
+theme_override_constants/separation = 12
+script = ExtResource("1_grid")
+Slots = NodePath("Slots")
+UsedSlots = NodePath("Used/Count")
+Wait = NodePath("Used/Wait")
+WaitTime = NodePath("Used/Wait/Time")
+Tooltip = NodePath("ItemTooltipGroup")
+QuantityPopup = NodePath("QuantityPopup")
+ItemMenu = NodePath("ItemMenu")
+MenuWithdrawButton = NodePath("ItemMenu/Items/Withdraw")
+ItemCellScene = ExtResource("2_item_cell")
+
+[node name="Slots" type="GridContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 8
+
+[node name="Used" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Wait" type="HBoxContainer" parent="Used"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Used/Wait"]
+layout_mode = 2
+theme_type_variation = &"StorageGridLabel"
+text = "Wait"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "storage.wait"
+
+[node name="Time" type="Label" parent="Used/Wait"]
+layout_mode = 2
+theme_type_variation = &"WaitStorageGridCount"
+text = "3 s"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Used"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Used"]
+layout_mode = 2
+theme_type_variation = &"StorageGridLabel"
+text = "Items"
+vertical_alignment = 1
+uppercase = true
+metadata/text_key = "storage.items"
+
+[node name="Count" type="Label" parent="Used"]
+layout_mode = 2
+theme_type_variation = &"StorageGridCount"
+text = "0 / 0"
+vertical_alignment = 1
+
+[node name="ItemTooltipGroup" parent="." instance=ExtResource("3_item_tooltip_group")]
+layout_mode = 2
+
+[node name="ItemMenu" type="PanelContainer" parent="."]
+visible = false
+top_level = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_type_variation = &"DropdownMenu"
+
+[node name="Items" type="VBoxContainer" parent="ItemMenu"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Withdraw" type="Button" parent="ItemMenu/Items"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DropdownMenuItem"
+text = "Withdraw"
+metadata/text_key = "storage.item-menu.withdraw"
+alignment = 0
+
+[node name="QuantityPopup" parent="." instance=ExtResource("4_quantity_popup")]

@@ -164,6 +164,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.GuildDisband, 409)]
         [TestCase(Opcode.GuildMotto, 410)]
         [TestCase(Opcode.GuildPermission, 413)]
+        [TestCase(Opcode.GuildBank, 6414)]
+        [TestCase(Opcode.GuildBankGoldNotice, 893)]
         [TestCase(Opcode.GuildLeaveNotice, 911)]
         [TestCase(Opcode.GuildKickNotice, 912)]
         [TestCase(Opcode.GuildChallengeList, 905)]

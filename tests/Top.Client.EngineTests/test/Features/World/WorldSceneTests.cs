@@ -8,6 +8,7 @@ using GdUnit4;
 using Godot;
 using Top.Client.Core;
 using Top.Client.EngineTests.Test.UI;
+using Top.Client.Features.Guild;
 using Top.Client.Features.Ships;
 using Top.Client.Features.Characters;
 using Top.Client.Features.Characters.Movement;
@@ -30,9 +31,16 @@ using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
 using Top.Client.Features.World;
+using Top.Client.Messages.Events;
 using Top.Client.Messages.Chat;
 using Top.Client.Messages.Chat.Commands;
 using Top.Client.Messages.Chat.Events;
+using Top.Client.Messages.Craft.Data;
+using Top.Client.Messages.Craft.Events;
+using Top.Client.Messages.Forge.Data;
+using Top.Client.Messages.Forge.Events;
+using Top.Client.Messages.Guild.Commands;
+using Top.Client.Messages.Guild.Data;
 using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Ships.Commands;
 using Top.Client.Messages.Ships.Data;
@@ -40,6 +48,8 @@ using Top.Client.Messages.Ships.Events;
 using Top.Client.Messages.Inventory.Commands;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Inventory.Events;
+using Top.Client.Messages.Bank.Commands;
+using Top.Client.Messages.Bank.Events;
 using Top.Client.Messages.BlackMarket.Data;
 using Top.Client.Messages.BlackMarket.Events;
 using Top.Client.Messages.NpcDialog.Commands;
@@ -65,6 +75,7 @@ using Top.Client.Messages.Repair.Events;
 using Top.Client.Messages.Stall.Commands;
 using Top.Client.Messages.Stall.Data;
 using Top.Client.Messages.Stall.Events;
+using Top.Client.Messages.Storage.Data;
 using Top.Client.Messages.Trade.Commands;
 using Top.Client.Messages.Trade.Data;
 using Top.Client.Messages.Trade.Events;
@@ -73,6 +84,7 @@ using Top.Client.Rendering.Models.Animations;
 using Top.Client.UI;
 using Top.Client.UI.Cursors;
 using Top.Client.UI.Localization;
+using Top.Client.UI.Popups;
 using Top.Client.UI.Theming;
 using Top.Contracts;
 using Top.Contracts.Tables.Items;
@@ -85,6 +97,9 @@ namespace Top.Client.EngineTests.Test.Features.World;
 [RequireGodotRuntime]
 public class WorldSceneTests
 {
+    private const GuildPermissions EachVaultPermission =
+        GuildPermissions.ViewVault | GuildPermissions.Deposit | GuildPermissions.Take;
+
     private const int LanceTypeId = 1;
 
     private const int Ship01TypeId = 301;
@@ -867,6 +882,1175 @@ public class WorldSceneTests
     }
 
     [TestCase]
+    public async Task An_initial_bank_sync_opens_the_bank_with_its_items_at_the_left_of_the_bag()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+        OpenBank(new BagSlot(0, BuildItem(ShortSwordItemId)), new BagSlot(5, BuildItem(AppleItemId)));
+
+        var bank = world.Hud.BankWindow;
+
+        AssertThat(bank.IsOpen).IsTrue();
+        AssertThat(bank.StorageGrid.UsedSlots.Text).IsEqual("2 / 24");
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+        AssertThat(world.Hud.IsNpcShopOpen).IsFalse();
+        AssertThat(bank.Position.X + bank.Size.X + 8).IsEqual(world.Hud.InventoryWindow.Position.X);
+        AssertThat(bank.Position.Y).IsEqual(world.Hud.InventoryWindow.Position.Y);
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_bank_sync_after_a_move_changes_the_named_slots_of_the_open_bank()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        _connection.Publish(new BankChangedEvent(new BagSync(null, [new BagSlot(3, BuildItem(AppleItemId))])
+        {
+            Type = BagSyncType.Bank,
+        }));
+
+        AssertThat(world.Hud.BankWindow.StorageGrid.UsedSlots.Text).IsEqual("2 / 24");
+    }
+
+    [TestCase]
+    public async Task The_close_button_of_the_bank_sends_one_close_and_leaves_the_bag_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        world.Hud.BankWindow.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+
+        world.Hud.CloseInventory();
+
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).ContainsExactly(new CloseBankCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task Esc_closes_the_bank_before_the_bag_and_sends_one_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        PressKey(world, Key.Escape);
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(world.Hud.IsInventoryOpen).IsTrue();
+
+        PressKey(world, Key.Escape);
+
+        AssertThat(world.Hud.IsInventoryOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).ContainsExactly(new CloseBankCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task The_close_of_the_bag_closes_the_bank_and_sends_one_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        world.Hud.CloseInventory();
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).ContainsExactly(new CloseBankCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task A_death_closes_the_bank_and_sends_one_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        AssertMainCharacterDiesWithTitle(world, StartPlayerId, ReviveTitle);
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).ContainsExactly(new CloseBankCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task A_map_change_closes_the_bank_and_sends_no_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_lost_connection_closes_the_bank_and_sends_no_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        _connection.Publish(new DisconnectedEvent(DisconnectReason.Broken));
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task Another_npc_window_closes_the_bank_and_sends_one_close()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        OpenBank();
+        _connection.Publish(new NpcShopOpenedEvent(StrangerId, [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+
+        AssertThat(world.Hud.IsBankOpen).IsFalse();
+        AssertThat(world.Hud.IsNpcShopOpen).IsTrue();
+        AssertThat(_connection.Sent.OfType<CloseBankCommand>()).ContainsExactly(new CloseBankCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task An_open_bank_stops_skills_and_the_player_menu_until_it_closes()
+    {
+        var world = await EnterWorld(Enter(StartMapName, StartPlayerId, StartShipId, LandPosition, StartPlayerId,
+            [BagSkillAt(WillOfSteelSkillId, 1)]));
+        var stranger = await AddStranger(world, LandPosition + new System.Numerics.Vector2(1.5f, 0f));
+        var menuPoint = PointAt(world, stranger);
+
+        OpenBank();
+        world.PlayerAttack.UseSkill(WillOfSteelSkillId);
+        world.Hud.EmitSignal(HudScreen.SignalName.OwnMenuRequested, menuPoint);
+
+        AssertThat(world.PlayerAttack.Target).IsNull();
+        AssertThat(world.Hud.PlayerMenu.Visible).IsFalse();
+
+        PressKey(world, Key.Escape);
+        world.Hud.EmitSignal(HudScreen.SignalName.OwnMenuRequested, menuPoint);
+        world.PlayerAttack.UseSkill(WillOfSteelSkillId);
+
+        AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
+        AssertThat(world.PlayerAttack.Target).IsSame(world.Player);
+    }
+
+    [TestCase]
+    public async Task Bank_moves_are_sent_with_the_world_id_of_the_player()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        OpenBank(new BagSlot(2, BuildItem(AppleItemId)));
+        world.Hud.EmitSignal(HudScreen.SignalName.BankDepositRequested, 0, 1, 4);
+        world.Hud.EmitSignal(HudScreen.SignalName.BankWithdrawalRequested, 2, 1, 6);
+        world.Hud.EmitSignal(HudScreen.SignalName.BankRearrangeRequested, 2, 9);
+
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).ContainsExactly(
+            new MoveBankItemCommand(StartPlayerId, new StorageMove(StorageSide.Bag, 0, 1, StorageSide.Storage, 4)),
+            new MoveBankItemCommand(StartPlayerId, new StorageMove(StorageSide.Storage, 2, 1, StorageSide.Bag, 6)),
+            new MoveBankItemCommand(StartPlayerId,
+                new StorageMove(StorageSide.Storage, 2, 0, StorageSide.Storage, 9)));
+    }
+
+    [TestCase]
+    public async Task A_bank_move_with_no_room_or_with_a_locked_bag_sends_nothing_and_writes_the_reason()
+    {
+        var swords = Enumerable.Range(0, 24).Select(slot => new BagSlot(slot, BuildItem(ShortSwordItemId))).ToArray();
+        var world = await EnterWorld(EnterWithBag(swords));
+
+        OpenBank(swords);
+        world.Hud.EmitSignal(HudScreen.SignalName.BankDepositRequested, 0, 1, 4);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("The bank is full");
+
+        world.Hud.EmitSignal(HudScreen.SignalName.BankWithdrawalRequested, 0, 1, 4);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("Your bag is full");
+
+        _connection.Publish(new BagLockReportedEvent(true));
+        world.Hud.EmitSignal(HudScreen.SignalName.BankWithdrawalRequested, 0, 1, 4);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("Your bag is locked. Items can't be moved.");
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_bank_move_plays_the_bag_sound_and_the_open_of_the_bank_plays_none()
+    {
+        await EnterWorldWithAudio();
+
+        OpenBank();
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        _connection.Publish(new BankChangedEvent(new BagSync(null, [new BagSlot(0, null)])
+        {
+            Type = BagSyncType.Bank,
+        }));
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(AudioSystem.BagChangeSound);
+    }
+
+    [TestCase]
+    public async Task A_shift_click_on_a_bag_item_and_on_a_bank_item_each_send_one_move_with_no_target_slot()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        OpenBank(new BagSlot(2, BuildItem(AppleItemId) with { Count = 5 }));
+        ShiftClickBagCell(world, 0);
+        ShiftClick(world.Hud.BankWindow.StorageGrid.Slots.GetChild<ItemCell>(2));
+
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).ContainsExactly(
+            new MoveBankItemCommand(StartPlayerId, new StorageMove(StorageSide.Bag, 0, 3, StorageSide.Storage, null)),
+            new MoveBankItemCommand(StartPlayerId,
+                new StorageMove(StorageSide.Storage, 2, 5, StorageSide.Bag, null)));
+    }
+
+    [TestCase]
+    public async Task The_deposit_entry_of_the_item_menu_asks_for_the_count_and_sends_the_deposit()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        OpenBank();
+        world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+        world.Hud.InventoryWindow.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var popup = world.Hud.BankWindow.StorageGrid.QuantityPopup;
+
+        AssertThat(popup.Visible).IsTrue();
+
+        popup.QuantityEdit.Text = "2";
+        popup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).ContainsExactly(
+            new MoveBankItemCommand(StartPlayerId, new StorageMove(StorageSide.Bag, 0, 2, StorageSide.Storage, null)));
+    }
+
+    [TestCase]
+    public async Task A_shift_click_into_a_full_bank_sends_nothing_and_writes_the_reason()
+    {
+        var swords = Enumerable.Range(0, 24).Select(slot => new BagSlot(slot, BuildItem(ShortSwordItemId))).ToArray();
+        var world = await EnterWorld(EnterWithBag(swords));
+
+        OpenBank(swords);
+        ShiftClickBagCell(world, 0);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("The bank is full");
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_shift_click_after_the_bank_closes_sends_no_move()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        OpenBank();
+        world.Hud.BankWindow.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+        ShiftClickBagCell(world, 0);
+
+        AssertThat(world.Hud.InventoryWindow.IsBankOpen).IsFalse();
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_guild_window_asks_for_the_vault_once_for_each_opening_with_the_permission()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        ShowGuildDetails();
+        ShowGuildDetails();
+
+        AssertThat(_connection.Sent.OfType<RequestVaultCommand>())
+            .ContainsExactly(new RequestVaultCommand(StartPlayerId));
+
+        world.Hud.CloseGuildWindow();
+        ShowGuildDetails();
+
+        AssertThat(_connection.Sent.OfType<RequestVaultCommand>()).HasSize(2);
+    }
+
+    [TestCase]
+    public async Task On_a_ship_the_vault_request_has_the_world_id_of_the_player()
+    {
+        await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        ShowGuildDetails();
+
+        AssertThat(_connection.Sent.OfType<RequestVaultCommand>())
+            .ContainsExactly(new RequestVaultCommand(StartPlayerId));
+    }
+
+    [TestCase]
+    public async Task The_vault_tab_comes_and_goes_with_the_permission_and_a_lost_permission_opens_the_members()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.Speak);
+        ShowGuildDetails();
+
+        var window = world.Hud.GuildWindow;
+
+        AssertThat(window.VaultTab.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<RequestVaultCommand>()).IsEmpty();
+
+        ChangeOwnPermission(EachVaultPermission);
+        PressTab(window.VaultTab);
+
+        AssertThat(window.VaultTab.Visible).IsTrue();
+        AssertThat(window.IsVaultOpen).IsTrue();
+        AssertThat(window.RowScroll.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<RequestVaultCommand>()).HasSize(1);
+
+        ChangeOwnPermission(GuildPermissions.Speak);
+
+        AssertThat(window.VaultTab.Visible).IsFalse();
+        AssertThat(window.IsVaultOpen).IsFalse();
+        AssertThat(window.MembersTab.ButtonPressed).IsTrue();
+        AssertThat(window.RowScroll.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task A_vault_sync_opens_no_window_and_its_contents_show_at_the_next_opening()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)), new BagSlot(5, BuildItem(AppleItemId)));
+
+        AssertThat(world.Hud.IsGuildWindowOpen).IsFalse();
+
+        OpenVault(world);
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("2 / 48");
+    }
+
+    [TestCase]
+    public async Task A_change_by_another_member_shows_while_the_vault_tab_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        OpenVault(world);
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)));
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("1 / 48");
+
+        FillVault();
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("0 / 48");
+    }
+
+    [TestCase]
+    public async Task The_vault_keeps_its_contents_on_a_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        OpenVault(world);
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("1 / 48");
+    }
+
+    [TestCase]
+    public async Task The_vault_loses_its_contents_when_the_player_leaves_the_guild_or_loses_the_connection()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        _connection.Publish(new GuildStoppedEvent());
+        JoinGuild(EachVaultPermission);
+        OpenVault(world);
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("0 / 0");
+
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)));
+        _connection.Publish(new DisconnectedEvent(DisconnectReason.Broken));
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.UsedSlots.Text).IsEqual("0 / 0");
+    }
+
+    [TestCase]
+    public async Task A_vault_sync_plays_the_bag_sound_of_its_type()
+    {
+        await EnterWorldWithAudio();
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(0, BuildItem(ShortSwordItemId)));
+
+        AssertThat(_audio!.PlayingSounds).IsEmpty();
+
+        _connection.Publish(new VaultChangedEvent(new BagSync(null, [new BagSlot(0, null)])
+        {
+            Type = BagSyncType.Bank,
+        }));
+
+        AssertThat(_audio!.PlayingSounds).ContainsExactly(AudioSystem.BagChangeSound);
+    }
+
+    [TestCase]
+    public async Task A_shift_click_on_a_bag_item_sends_one_vault_deposit_and_the_wait_stops_the_next_moves()
+    {
+        var world = await EnterWorld(EnterWithBag(
+            new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 }),
+            new BagSlot(1, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(2, BuildItem(ShortSwordItemId)));
+        OpenVault(world);
+        world.Hud.InventoryWindow.Show();
+
+        ShiftClickBagCell(world, 0);
+        ShiftClickBagCell(world, 1);
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("The vault is busy. Try again in 3 s.");
+
+        ShiftClick(world.Hud.GuildWindow.VaultView.StorageGrid.Slots.GetChild<ItemCell>(2));
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultRearrangeRequested, 2, 9);
+        await WaitForFrames(2);
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).ContainsExactly(new MoveVaultItemCommand(
+            new StorageMove(StorageSide.Bag, 0, 3, StorageSide.Storage, null)));
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.Wait.Visible).IsTrue();
+
+        world.Hud.CloseGuildWindow();
+        ShowGuildDetails();
+        await WaitForFrames(2);
+
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.Wait.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task One_shift_click_of_the_mouse_on_a_bag_item_sends_the_vault_deposit()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        OpenVault(world);
+        world.Hud.InventoryWindow.Show();
+        await WaitForFrames(LayoutFrames);
+
+        var viewport = world.GetViewport();
+        var center = Center(world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(0));
+
+        await PushMouseMotion(viewport, center, center, 0);
+
+        foreach (var isPressed in new[] { true, false })
+        {
+            var button = MouseButtonAt(center, isPressed);
+
+            button.ShiftPressed = true;
+            viewport.PushInput(button, true);
+        }
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).ContainsExactly(new MoveVaultItemCommand(
+            new StorageMove(StorageSide.Bag, 0, 1, StorageSide.Storage, null)));
+    }
+
+    [TestCase]
+    public async Task A_shift_click_on_a_vault_item_sends_one_withdrawal()
+    {
+        var world = await EnterWorld(EnterWithBag());
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(2, BuildItem(AppleItemId) with { Count = 5 }));
+        OpenVault(world);
+        ShiftClick(world.Hud.GuildWindow.VaultView.StorageGrid.Slots.GetChild<ItemCell>(2));
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).ContainsExactly(new MoveVaultItemCommand(
+            new StorageMove(StorageSide.Storage, 2, 5, StorageSide.Bag, null)));
+    }
+
+    [TestCase]
+    public async Task The_deposit_entry_asks_for_the_count_and_a_lost_permission_closes_the_question()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        OpenBagItemMenu(world, 0);
+
+        AssertThat(world.Hud.InventoryWindow.MenuTargetButton.Text).IsEqual("Deposit");
+
+        world.Hud.InventoryWindow.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var popup = world.Hud.GuildWindow.VaultView.StorageGrid.QuantityPopup;
+
+        AssertThat(popup.Visible).IsTrue();
+
+        ChangeOwnPermission(GuildPermissions.ViewVault | GuildPermissions.Take);
+
+        AssertThat(popup.Visible).IsFalse();
+
+        popup.EmitSignal(QuantityPopup.SignalName.Confirmed, 2);
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_deposit_that_the_vault_refuses_sends_nothing_and_writes_the_reason()
+    {
+        var swords = Enumerable.Range(0, 48).Select(slot => new BagSlot(slot, BuildItem(ShortSwordItemId))).ToArray();
+        var world = await EnterWorld(EnterWithBag(
+            new BagSlot(0, BuildItem(ShortSwordItemId) with { IsLocked = true }),
+            new BagSlot(1, BuildItem(ShortSwordItemId) with { IsTradable = false }),
+            new BagSlot(2, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(swords);
+        OpenVault(world);
+        world.Hud.InventoryWindow.Show();
+
+        ShiftClickBagCell(world, 0);
+        AssertThat(LastSystemMessageText(world)).IsEqual("This item is locked. It can't go in the vault.");
+
+        ShiftClickBagCell(world, 1);
+        AssertThat(LastSystemMessageText(world)).IsEqual("This item can't be traded. It can't go in the vault.");
+
+        ShiftClickBagCell(world, 2);
+        AssertThat(LastSystemMessageText(world)).IsEqual("The vault is full");
+
+        _connection.Publish(new BagLockReportedEvent(true));
+        ShiftClickBagCell(world, 2);
+        AssertThat(LastSystemMessageText(world)).IsEqual("Your bag is locked. Items can't be moved.");
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.Wait.Visible).IsFalse();
+    }
+
+    [TestCase(BagItemWindow.Bank, "Deposit")]
+    [TestCase(BagItemWindow.NpcShop, "Sell")]
+    [TestCase(BagItemWindow.Trade, "")]
+    [TestCase(BagItemWindow.Stall, "")]
+    [TestCase(BagItemWindow.Blacksmith, "")]
+    [TestCase(BagItemWindow.Craft, "")]
+    [TestCase(BagItemWindow.SeaTrade, "")]
+    [TestCase(BagItemWindow.BlackMarket, "")]
+    public async Task With_another_window_for_bag_items_open_a_shift_click_and_the_item_menu_use_no_vault(
+        BagItemWindow opened, string menuEntry)
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        OpenWindow(opened);
+        world.Hud.InventoryWindow.Show();
+
+        AssertThat(world.Hud.GuildWindow.IsVaultOpen).IsTrue();
+
+        ShiftClickBagCell(world, 0);
+        OpenBagItemMenu(world, 0);
+
+        var entry = world.Hud.InventoryWindow.MenuTargetButton;
+
+        if (world.Hud.InventoryWindow.ItemMenu.Visible)
+        {
+            AssertThat(entry.Visible ? entry.Text : string.Empty).IsEqual(menuEntry);
+
+            entry.EmitSignal(BaseButton.SignalName.Pressed);
+        }
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task An_item_menu_of_the_bank_sends_no_vault_deposit_after_the_bank_closes()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        OpenBank();
+        OpenBagItemMenu(world, 0);
+
+        var entry = world.Hud.InventoryWindow.MenuTargetButton;
+
+        AssertThat(entry.Visible).IsTrue();
+
+        world.Hud.BankWindow.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+        entry.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(world.Hud.InventoryWindow.ItemMenu.Visible).IsTrue();
+        AssertThat(entry.Visible).IsFalse();
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).IsEmpty();
+    }
+
+    [TestCase(BagItemWindow.Bank)]
+    [TestCase(BagItemWindow.NpcShop)]
+    [TestCase(BagItemWindow.Trade)]
+    [TestCase(BagItemWindow.Stall)]
+    [TestCase(BagItemWindow.Blacksmith)]
+    [TestCase(BagItemWindow.Craft)]
+    [TestCase(BagItemWindow.SeaTrade)]
+    [TestCase(BagItemWindow.BlackMarket)]
+    public async Task The_count_question_of_the_deposit_entry_closes_when_another_window_for_bag_items_opens(
+        BagItemWindow opened)
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        world.Hud.InventoryWindow.Show();
+        OpenBagItemMenu(world, 0);
+        world.Hud.InventoryWindow.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        var popup = world.Hud.GuildWindow.VaultView.StorageGrid.QuantityPopup;
+
+        AssertThat(popup.Visible).IsTrue();
+
+        OpenWindow(opened);
+
+        AssertThat(world.Hud.GuildWindow.IsVaultOpen).IsTrue();
+        AssertThat(popup.Visible).IsFalse();
+
+        popup.EmitSignal(QuantityPopup.SignalName.Confirmed, 2);
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+    }
+
+    [TestCase(BagItemWindow.Bank)]
+    [TestCase(BagItemWindow.Trade)]
+    public async Task The_count_question_of_a_shift_drag_onto_a_vault_slot_stays_when_another_window_opens(
+        BagItemWindow opened)
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId) with { Count = 3 })));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        world.Hud.GuildWindow.Position = Vector2.Zero;
+        await WaitForFrames(2);
+
+        var grid = world.Hud.GuildWindow.VaultView.StorageGrid;
+
+        SetShift(isPressed: true);
+        await DropFromBag(world, 0, grid.Slots.GetChild<ItemCell>(4));
+        SetShift(isPressed: false);
+
+        AssertThat(grid.QuantityPopup.Visible).IsTrue();
+
+        OpenWindow(opened);
+
+        AssertThat(grid.QuantityPopup.Visible).IsTrue();
+
+        grid.QuantityPopup.QuantityEdit.Text = "2";
+        grid.QuantityPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).ContainsExactly(new MoveVaultItemCommand(
+            new StorageMove(StorageSide.Bag, 0, 2, StorageSide.Storage, 4)));
+    }
+
+    [TestCase]
+    public async Task With_the_members_tab_open_a_shift_click_sends_no_vault_deposit()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        ShowGuildDetails();
+        world.Hud.InventoryWindow.Show();
+        ShiftClickBagCell(world, 0);
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task With_the_bank_and_the_vault_open_a_drop_of_a_bag_item_works_on_each()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId)),
+            new BagSlot(1, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        OpenVault(world);
+        OpenBank();
+        world.Hud.GuildWindow.Position = Vector2.Zero;
+        world.Hud.BankWindow.Position = new Vector2(740, 0);
+        world.Hud.InventoryWindow.Position = new Vector2(740, 420);
+        await WaitForFrames(2);
+
+        await DropFromBag(world, 0, world.Hud.GuildWindow.VaultView.StorageGrid.Slots.GetChild<ItemCell>(4));
+        await DropFromBag(world, 1, world.Hud.BankWindow.StorageGrid.Slots.GetChild<ItemCell>(6));
+
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).ContainsExactly(new MoveVaultItemCommand(
+            new StorageMove(StorageSide.Bag, 0, 1, StorageSide.Storage, 4)));
+        AssertThat(_connection.Sent.OfType<MoveBankItemCommand>()).ContainsExactly(
+            new MoveBankItemCommand(StartPlayerId, new StorageMove(StorageSide.Bag, 1, 1, StorageSide.Storage, 6)));
+    }
+
+    [TestCase]
+    public async Task The_gold_line_shows_on_each_tab_with_the_permission_and_follows_each_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        ChangeVaultGold(9_223_372_036_854_775_807);
+        JoinGuild(EachVaultPermission);
+        ShowGuildDetails();
+
+        var window = world.Hud.GuildWindow;
+
+        AssertThat(window.MembersTab.ButtonPressed).IsTrue();
+        AssertThat(window.VaultGoldLine.Visible).IsTrue();
+        AssertThat(window.VaultGoldLabel.Text).IsEqual("9,223,372,036,854,775,807");
+
+        ChangeVaultGold(4_294_967_296);
+
+        AssertThat(window.VaultGoldLabel.Text).IsEqual("4,294,967,296");
+
+        PressTab(window.VaultTab);
+
+        AssertThat(window.VaultGoldLine.Visible).IsTrue();
+        AssertThat(window.VaultGoldActions.IsVisibleInTree()).IsTrue();
+
+        ChangeOwnPermission(GuildPermissions.Speak);
+
+        AssertThat(window.VaultGoldLine.Visible).IsFalse();
+        AssertThat(window.VaultGoldActions.IsVisibleInTree()).IsFalse();
+    }
+
+    [TestCase]
+    public async Task Before_the_first_vault_gold_and_after_a_guild_stop_the_gold_line_claims_no_amount()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        ShowGuildDetails();
+
+        AssertThat(world.Hud.GuildWindow.VaultGoldLabel.Text).IsEqual("—");
+
+        ChangeVaultGold(500);
+        _connection.Publish(new GuildStoppedEvent());
+        JoinGuild(EachVaultPermission);
+        ShowGuildDetails();
+
+        AssertThat(world.Hud.GuildWindow.VaultGoldLabel.Text).IsEqual("—");
+    }
+
+    [TestCase]
+    public async Task The_vault_gold_stays_on_a_map_change()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        ChangeVaultGold(500);
+        await SwitchMap(world, EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        ShowGuildDetails();
+
+        AssertThat(world.Hud.GuildWindow.VaultGoldLabel.Text).IsEqual("500");
+    }
+
+    [TestCase]
+    public async Task A_gold_deposit_with_a_locked_bag_goes_out_once_and_its_wait_blocks_the_item_moves()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault(new BagSlot(2, BuildItem(ShortSwordItemId)));
+        ChangeVaultGold(500);
+        ChangePlayerGold(3_000);
+        OpenVault(world);
+        _connection.Publish(new BagLockReportedEvent(true));
+
+        var actions = world.Hud.GuildWindow.VaultGoldActions;
+
+        actions.DepositButton.EmitSignal(BaseButton.SignalName.Pressed);
+        actions.QuantityPopup.QuantityEdit.Text = "3000";
+        actions.QuantityPopup.ConfirmButton.EmitSignal(BaseButton.SignalName.Pressed);
+        _connection.Publish(new BagLockReportedEvent(false));
+        ShiftClick(world.Hud.GuildWindow.VaultView.StorageGrid.Slots.GetChild<ItemCell>(2));
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultGoldWithdrawalRequested, 1);
+        await WaitForFrames(2);
+
+        AssertThat(_connection.Sent.OfType<DepositVaultGoldCommand>())
+            .ContainsExactly(new DepositVaultGoldCommand(3_000));
+        AssertThat(_connection.Sent.OfType<WithdrawVaultGoldCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<MoveVaultItemCommand>()).IsEmpty();
+        AssertThat(world.Hud.GuildWindow.VaultView.StorageGrid.Wait.Visible).IsTrue();
+        AssertThat(actions.WithdrawButton.Disabled).IsTrue();
+    }
+
+    [TestCase]
+    public async Task An_item_move_disables_the_gold_buttons()
+    {
+        var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        ChangeVaultGold(500);
+        ChangePlayerGold(3_000);
+        OpenVault(world);
+
+        var actions = world.Hud.GuildWindow.VaultGoldActions;
+
+        AssertThat(actions.DepositButton.Disabled).IsFalse();
+        AssertThat(actions.WithdrawButton.Disabled).IsFalse();
+
+        world.Hud.InventoryWindow.Show();
+        ShiftClickBagCell(world, 0);
+        await WaitForFrames(2);
+
+        AssertThat(actions.DepositButton.Disabled).IsTrue();
+        AssertThat(actions.WithdrawButton.Disabled).IsTrue();
+    }
+
+    [TestCase]
+    public async Task On_a_ship_the_limit_of_a_gold_deposit_is_the_gold_of_the_player()
+    {
+        var world = await EnterWorld(EnterOnShip(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        FillVault();
+        ChangePlayerGold(3_000);
+        OpenVault(world);
+
+        var actions = world.Hud.GuildWindow.VaultGoldActions;
+
+        actions.DepositButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(actions.QuantityPopup.MessageLabel.Text).IsEqual("Deposit how much gold? You have 3,000.");
+    }
+
+    [TestCase]
+    public async Task A_confirmed_gold_action_above_the_present_limit_sends_nothing()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(EachVaultPermission);
+        ChangeVaultGold(500);
+        ChangePlayerGold(3_000);
+        OpenVault(world);
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultGoldWithdrawalRequested, 501);
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultGoldDepositRequested, 3_001);
+        ChangeOwnPermission(GuildPermissions.ViewVault);
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultGoldWithdrawalRequested, 1);
+        world.Hud.EmitSignal(HudScreen.SignalName.VaultGoldDepositRequested, 1);
+
+        AssertThat(_connection.Sent.OfType<DepositVaultGoldCommand>()).IsEmpty();
+        AssertThat(_connection.Sent.OfType<WithdrawVaultGoldCommand>()).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task The_logs_tab_asks_for_the_log_once_for_each_opening()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+
+        var window = world.Hud.GuildWindow;
+
+        AssertThat(_connection.Sent.OfType<RequestVaultLogCommand>()).IsEmpty();
+
+        PressTab(window.LogsTab);
+        PressTab(window.LogsTab);
+        ShowGuildDetails();
+
+        AssertThat(_connection.Sent.OfType<RequestVaultLogCommand>())
+            .ContainsExactly(new RequestVaultLogCommand(StartPlayerId));
+
+        ReceiveVaultLog(14, 13);
+
+        AssertThat(CountShownLogRows(world)).IsEqual(13);
+
+        PressTab(window.MembersTab);
+        PressTab(window.LogsTab);
+
+        AssertThat(_connection.Sent.OfType<RequestVaultLogCommand>()).HasSize(2);
+        AssertThat(CountShownLogRows(world)).IsEqual(0);
+        AssertThat(window.VaultLogPager.IsVisibleInTree()).IsFalse();
+
+        world.Hud.CloseGuildWindow();
+        ShowGuildDetails();
+
+        AssertThat(_connection.Sent.OfType<RequestVaultLogCommand>()).HasSize(3);
+    }
+
+    [TestCase]
+    public async Task The_logs_tab_comes_and_goes_with_the_permission_and_a_lost_permission_opens_the_members()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.Speak);
+        ShowGuildDetails();
+
+        var window = world.Hud.GuildWindow;
+
+        AssertThat(window.LogsTab.Visible).IsFalse();
+
+        ChangeOwnPermission(EachVaultPermission);
+        PressTab(window.LogsTab);
+        ReceiveVaultLog(14, 13);
+
+        AssertThat(window.LogsTab.Visible).IsTrue();
+        AssertThat(window.VaultLogView.IsVisibleInTree()).IsTrue();
+        AssertThat(window.VaultLogPager.IsVisibleInTree()).IsTrue();
+        AssertThat(window.VaultGoldLine.Visible).IsTrue();
+        AssertThat(window.VaultGoldActions.IsVisibleInTree()).IsFalse();
+        AssertThat(window.RowScroll.Visible).IsFalse();
+        AssertThat(window.IsVaultOpen).IsFalse();
+
+        ChangeOwnPermission(GuildPermissions.Speak);
+
+        AssertThat(window.LogsTab.Visible).IsFalse();
+        AssertThat(window.VaultLogView.Visible).IsFalse();
+        AssertThat(window.VaultLogPager.Visible).IsFalse();
+        AssertThat(window.MembersTab.ButtonPressed).IsTrue();
+        AssertThat(window.RowScroll.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public async Task Next_and_previous_go_through_the_log_and_ask_for_each_page_once()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+        PressTab(world.Hud.GuildWindow.LogsTab);
+        ReceiveVaultLog(16, 13);
+
+        var pager = world.Hud.GuildWindow.VaultLogPager;
+
+        AssertThat(pager.PageLabel.Text).IsEqual("1 / 2");
+        AssertThat(pager.PreviousButton.Disabled).IsTrue();
+        AssertThat(pager.NextButton.Disabled).IsFalse();
+
+        pager.NextButton.EmitSignal(BaseButton.SignalName.Pressed);
+        pager.NextButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(pager.PageLabel.Text).IsEqual("1 / 2");
+        AssertThat(pager.NextButton.Disabled).IsTrue();
+
+        _connection.Publish(new VaultLogPageReceivedEvent(BuildLogEntries(3)));
+
+        AssertThat(pager.PageLabel.Text).IsEqual("2 / 2");
+        AssertThat(pager.PreviousButton.Disabled).IsFalse();
+        AssertThat(pager.NextButton.Disabled).IsTrue();
+        AssertThat(CountShownLogRows(world)).IsEqual(3);
+
+        pager.PreviousButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(CountShownLogRows(world)).IsEqual(13);
+
+        pager.NextButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(pager.PageLabel.Text).IsEqual("2 / 2");
+        AssertThat(_connection.Sent.OfType<RequestVaultLogPageCommand>())
+            .ContainsExactly(new RequestVaultLogPageCommand(StartPlayerId, 13));
+    }
+
+    [TestCase]
+    public async Task An_empty_log_shows_its_text_and_no_page_buttons()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+        PressTab(world.Hud.GuildWindow.LogsTab);
+        ReceiveVaultLog(0, 0);
+
+        AssertThat(world.Hud.GuildWindow.VaultLogView.EmptyLabel.IsVisibleInTree()).IsTrue();
+        AssertThat(world.Hud.GuildWindow.VaultLogPager.IsVisibleInTree()).IsFalse();
+    }
+
+    [TestCase]
+    public async Task A_member_that_leaves_becomes_a_former_member_in_the_open_log()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+        PressTab(world.Hud.GuildWindow.LogsTab);
+        ReceiveVaultLog(1, 1);
+
+        var row = world.Hud.GuildWindow.VaultLogView.Rows.GetChild<VaultLogRowView>(0);
+
+        AssertThat(row.MemberLabel.Text).IsEqual("Anne");
+
+        _connection.Publish(new GuildMemberRemovedEvent(StrangerId));
+
+        AssertThat(row.MemberLabel.Text).IsEqual("Former member");
+        AssertThat(_connection.Sent.OfType<RequestVaultLogCommand>()).HasSize(1);
+    }
+
+    [TestCase]
+    public async Task A_guild_stop_and_a_lost_connection_remove_the_log()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+        PressTab(world.Hud.GuildWindow.LogsTab);
+        ReceiveVaultLog(14, 13);
+        _connection.Publish(new GuildStoppedEvent());
+        JoinGuild(GuildPermissions.ViewVault);
+        ShowGuildDetails();
+
+        AssertThat(CountShownLogRows(world)).IsEqual(0);
+
+        ReceiveVaultLog(14, 13);
+        _connection.Publish(new DisconnectedEvent(DisconnectReason.Broken));
+
+        AssertThat(CountShownLogRows(world)).IsEqual(0);
+        AssertThat(world.Hud.GuildWindow.VaultLogPager.IsVisibleInTree()).IsFalse();
+    }
+
+    private void ReceiveVaultLog(int entryCount, int pageEntryCount)
+    {
+        _connection.Publish(new VaultLogReceivedEvent(entryCount, BuildLogEntries(pageEntryCount)));
+    }
+
+    private static VaultLogEntry[] BuildLogEntries(int count)
+    {
+        return Enumerable.Repeat(new VaultLogEntry(DateTimeOffset.UnixEpoch, unchecked((ushort)StrangerId), true, null,
+            500), count).ToArray();
+    }
+
+    private static int CountShownLogRows(WorldScene world)
+    {
+        return world.Hud.GuildWindow.VaultLogView.Rows.GetChildren().Cast<VaultLogRowView>()
+            .Count(row => row.Visible);
+    }
+
+    private void ChangeVaultGold(long gold)
+    {
+        _connection.Publish(new VaultGoldChangedEvent(gold));
+    }
+
+    private void ChangePlayerGold(long gold)
+    {
+        _connection.Publish(new CharacterAttributesChangedEvent(StartPlayerId, AttributeChangeReason.Trade,
+            new ChangedAttributes { Gold = gold }));
+    }
+
+    private void OpenWindow(BagItemWindow window)
+    {
+        switch (window)
+        {
+            case BagItemWindow.Bank:
+                OpenBank();
+
+                break;
+            case BagItemWindow.NpcShop:
+                _connection.Publish(new NpcShopOpenedEvent(StrangerId,
+                    [new NpcShopPage(NpcShopPageKind.Other, [1])]));
+
+                break;
+            case BagItemWindow.Trade:
+                _connection.Publish(new TradeStartedEvent(TradeKind.Character, StrangerId, StartPlayerId));
+
+                break;
+            case BagItemWindow.Stall:
+                _connection.Publish(new StallShownEvent(StrangerId, "Fresh fruit", []));
+
+                break;
+            case BagItemWindow.Blacksmith:
+                _connection.Publish(new ForgeOpenedEvent(ForgeKind.Forge));
+
+                break;
+            case BagItemWindow.Craft:
+                _connection.Publish(new CraftWindowOpenedEvent(CraftSkill.Cooking));
+
+                break;
+            case BagItemWindow.SeaTrade:
+                _connection.Publish(new SeaTradeOpenedEvent(StrangerId, StartShipId,
+                    new SeaTradeItems([new SeaTradeItem(1, 10, 100, 0)], [])));
+
+                break;
+            case BagItemWindow.BlackMarket:
+                _connection.Publish(new BlackMarketOpenedEvent(StrangerId,
+                    [new BlackMarketExchange(1, 3, 1, 1, 0)]));
+
+                break;
+        }
+    }
+
+    private void JoinGuild(GuildPermissions permission)
+    {
+        _connection.Publish(new GuildMemberPageReceivedEvent(0, new GuildHeader(5, "Crew", StrangerId),
+        [
+            new GuildMember(StrangerId, "Anne", "Cleric", 30, true, EachVaultPermission),
+            new GuildMember(StartPlayerId, "T1", "Champion", 40, true, permission),
+        ], true));
+    }
+
+    private void ChangeOwnPermission(GuildPermissions permission)
+    {
+        _connection.Publish(new GuildMemberPermissionChangedEvent(StartPlayerId, permission));
+    }
+
+    private void ShowGuildDetails()
+    {
+        _connection.Publish(new GuildDetailsReceivedEvent(
+            new GuildSummary(5, "Crew", "Yarr", "Anne", 80, 0, 1), []));
+    }
+
+    private void OpenVault(WorldScene world)
+    {
+        ShowGuildDetails();
+        PressTab(world.Hud.GuildWindow.VaultTab);
+    }
+
+    private void FillVault(params BagSlot[] slots)
+    {
+        _connection.Publish(new VaultChangedEvent(new BagSync(48, slots)));
+    }
+
+    private static void PressTab(Button tab)
+    {
+        tab.ButtonPressed = true;
+        tab.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private static void OpenBagItemMenu(WorldScene world, int slot)
+    {
+        world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot).EmitSignal(Control.SignalName.GuiInput,
+            new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+    }
+
+    private static void SetShift(bool isPressed)
+    {
+        Input.ParseInputEvent(new InputEventKey
+        {
+            Keycode = Key.Shift, PhysicalKeycode = Key.Shift, Pressed = isPressed,
+        });
+        Input.FlushBufferedEvents();
+    }
+
+    private async Task DropFromBag(WorldScene world, int bagSlot, Control target)
+    {
+        var viewport = world.GetViewport();
+        var end = Center(target);
+
+        world.Hud.ForceDrag(new DragPayload { Source = DragSource.Bag, Slot = bagSlot }, new Control());
+
+        foreach (var position in new[] { end - new Vector2(2, 2), end })
+        {
+            viewport.PushInput(new InputEventMouseMotion
+            {
+                Position = position, GlobalPosition = position, ButtonMask = MouseButtonMask.Left,
+            }, true);
+            await WaitForFrames(1);
+        }
+
+        viewport.PushInput(new InputEventMouseButton
+        {
+            Position = end, GlobalPosition = end, ButtonIndex = MouseButton.Left, Pressed = false,
+        }, true);
+        await WaitForFrames(1);
+    }
+
+    private void OpenBank(params BagSlot[] slots)
+    {
+        _connection.Publish(new BankChangedEvent(new BagSync(24, slots)));
+    }
+
+    [TestCase]
     public async Task A_repair_start_opens_the_bag_and_holds_the_repair_cursor_and_esc_ends_both()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
@@ -1143,8 +2327,11 @@ public class WorldSceneTests
 
     private static void ShiftClickBagCell(WorldScene world, int slot)
     {
-        var cell = world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot);
+        ShiftClick(world.Hud.InventoryWindow.BagGrid.GetChild<ItemCell>(slot));
+    }
 
+    private static void ShiftClick(ItemCell cell)
+    {
         foreach (var isPressed in new[] { true, false })
         {
             cell.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton
@@ -9603,6 +10790,7 @@ public class WorldSceneTests
     [TestCase("SkillsButton", "Skills (Alt+S)")]
     [TestCase("QuestsButton", "Quests (Alt+Q)")]
     [TestCase("MapButton", "Map (Alt+W)")]
+    [TestCase("GuildButton", "Guild (Alt+C)")]
     [TestCase("GameMenuButton", "Game menu (Esc)")]
     public async Task A_window_bar_tooltip_shows_the_window_name_and_its_key(string buttonName, string tooltip)
     {
@@ -9639,11 +10827,10 @@ public class WorldSceneTests
     }
 
     [TestCase]
-    public async Task The_guild_help_and_friend_places_of_the_window_bar_are_hidden()
+    public async Task The_help_and_friend_places_of_the_window_bar_are_hidden()
     {
         var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
 
-        AssertThat(world.Hud.WindowBar.GetNode<Control>("GuildButton").Visible).IsFalse();
         AssertThat(world.Hud.WindowBar.GetNode<Control>("HelpButton").Visible).IsFalse();
         AssertThat(world.Hud.WindowBar.GetNode<Control>("FriendButton").Visible).IsFalse();
     }
@@ -9660,6 +10847,41 @@ public class WorldSceneTests
         AssertThat(world.Hud.QuestWindow.Visible).IsTrue();
         AssertThat(_connection.Sent.OfType<SyncQuestDetailsCommand>().Skip(sentCount)
             .Select(command => command.QuestId)).ContainsExactly(721);
+    }
+
+    [TestCase]
+    public async Task The_guild_button_asks_for_the_guild_and_stays_pressed_while_its_window_is_open()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+        var button = world.Hud.WindowBar.GetNode<Button>("GuildButton");
+
+        _connection.Publish(new CharacterGuildChangedEvent(StartPlayerId, 5, "Crew", "Yarr", 2));
+        await ClickWindowBarButton(world, "GuildButton");
+
+        AssertThat(_connection.Sent.OfType<ListGuildApplicantsCommand>()).HasSize(1);
+        AssertThat(button.ButtonPressed).IsFalse();
+
+        ShowGuildDetails();
+
+        AssertThat(world.Hud.GuildWindow.Visible).IsTrue();
+        AssertThat(button.ButtonPressed).IsTrue();
+
+        await ClickWindowBarButton(world, "GuildButton");
+
+        AssertThat(world.Hud.GuildWindow.Visible).IsFalse();
+        AssertThat(button.ButtonPressed).IsFalse();
+    }
+
+    [TestCase]
+    public async Task With_no_guild_the_guild_button_opens_nothing_and_writes_the_reason()
+    {
+        var world = await EnterWorld(EnterOnFoot(StartMapName, StartPlayerId, StartShipId, StartPosition));
+
+        await ClickWindowBarButton(world, "GuildButton");
+
+        AssertThat(LastSystemMessageText(world)).IsEqual("You are not in a guild");
+        AssertThat(_connection.Sent.OfType<ListGuildApplicantsCommand>()).IsEmpty();
+        AssertThat(world.Hud.WindowBar.GetNode<Button>("GuildButton").ButtonPressed).IsFalse();
     }
 
     private async Task ClickWindowBarButton(WorldScene world, string buttonName)
@@ -10454,6 +11676,18 @@ public class WorldSceneTests
         {
             await _tree.ToSignal(_tree, SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    public enum BagItemWindow
+    {
+        Bank,
+        NpcShop,
+        Trade,
+        Stall,
+        Blacksmith,
+        Craft,
+        SeaTrade,
+        BlackMarket,
     }
 
     private record StartedAction(int Action, double Seconds);

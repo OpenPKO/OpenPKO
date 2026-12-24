@@ -1,11 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using Top.Client.Features.Guild;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
 using Top.Client.Features.Skills;
+using Top.Client.Messages.Guild.Data;
+using Top.Client.Messages.Guild.Events;
 using Top.Client.Messages.Inventory.Data;
 using Top.Client.Messages.Play.Events;
 using Top.Client.Messages.Play.Data;
@@ -382,6 +386,216 @@ public class InventoryWindowTests
 
         AssertThat(splits).ContainsExactly(new SlotPair(0, 5));
         AssertThat(quickSales).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_bank_item_drops_only_on_a_slot_inside_the_bag_capacity()
+    {
+        var window = AddWindow(BuildInventory());
+        var drops = new List<SlotPair>();
+
+        window.BankItemDropped += (bankSlot, bagSlot) => drops.Add(new SlotPair(bankSlot, bagSlot));
+        await Settle();
+
+        var payload = new DragPayload { Source = DragSource.Bank, Slot = 7 };
+
+        await ForceDrag(window, payload, Center(BagCellAt(window, 0)));
+        await ForceDrag(window, payload, Center(BagCellAt(window, 24)));
+
+        AssertThat(drops).ContainsExactly(new SlotPair(7, 0));
+    }
+
+    [TestCase]
+    public async Task With_the_bank_open_deposit_is_the_first_entry_of_the_item_menu_until_the_bank_closes()
+    {
+        var window = AddWindow(BuildInventory());
+        var deposits = new List<int>();
+
+        window.IsBankOpen = true;
+        window.BagItemBankDepositRequested += deposits.Add;
+        await Settle();
+
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.MenuTargetButton.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Text).IsEqual("Deposit");
+        AssertThat(window.MenuTargetButton.GetIndex()).IsEqual(0);
+
+        window.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(deposits).ContainsExactly(0);
+
+        Press(BagCellAt(window, 0), MouseButton.Right);
+        window.IsBankOpen = false;
+        await Settle();
+
+        AssertThat(window.ItemMenu.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task With_the_bank_open_a_shift_double_click_requests_one_deposit_and_equips_nothing()
+    {
+        var window = AddWindow(BuildInventory());
+        var deposits = new List<int>();
+        var equips = new List<int>();
+        var uses = new List<int>();
+
+        window.IsBankOpen = true;
+        window.BagItemBankQuickDepositRequested += deposits.Add;
+        window.BagItemEquipRequested += equips.Add;
+        window.BagItemUseRequested += uses.Add;
+        await Settle();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+
+        AssertThat(deposits).IsEmpty();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+        window.ShowInventory(BuildInventory(new BagSync(24, []), new BagItem?[34]));
+        ShiftLeft(BagCellAt(window, 0), isPressed: true, isDoubleClick: true);
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(deposits).ContainsExactly(0);
+        AssertThat(equips).IsEmpty();
+        AssertThat(uses).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task With_the_bank_open_a_shift_drag_requests_no_quick_deposit_wherever_it_ends()
+    {
+        var window = AddWindow(BuildInventory());
+        var deposits = new List<int>();
+
+        window.IsBankOpen = true;
+        window.BagItemBankQuickDepositRequested += deposits.Add;
+        await Settle();
+
+        await Drag(BagCellAt(window, 0), Center(BagCellAt(window, 5)), isShiftPressed: true);
+        await Drag(BagCellAt(window, 0), Center(BagCellAt(window, 0)), isShiftPressed: true);
+        await Drag(BagCellAt(window, 0), OutsidePoint(), isShiftPressed: true);
+
+        AssertThat(deposits).IsEmpty();
+    }
+
+    [TestCase]
+    public async Task A_vault_item_drops_only_on_a_slot_inside_the_bag_capacity()
+    {
+        var window = AddWindow(BuildInventory());
+        var drops = new List<SlotPair>();
+
+        window.VaultItemDropped += (vaultSlot, bagSlot) => drops.Add(new SlotPair(vaultSlot, bagSlot));
+        await Settle();
+
+        var payload = new DragPayload { Source = DragSource.Vault, Slot = 7 };
+
+        await ForceDrag(window, payload, Center(BagCellAt(window, 0)));
+        await ForceDrag(window, payload, Center(BagCellAt(window, 24)));
+
+        AssertThat(drops).ContainsExactly(new SlotPair(7, 0));
+    }
+
+    [TestCase]
+    public async Task An_open_item_menu_does_not_go_from_the_bank_to_the_vault()
+    {
+        var window = AddWindow(BuildInventory());
+        var vault = BuildVault();
+        var deposits = new List<int>();
+
+        window.VaultAccess = () => vault;
+        window.IsBankOpen = true;
+        window.BagItemBankDepositRequested += deposits.Add;
+        window.BagItemVaultDepositRequested += deposits.Add;
+        await Settle();
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.MenuTargetButton.Visible).IsTrue();
+
+        window.IsBankOpen = false;
+        window.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(deposits).IsEmpty();
+        AssertThat(window.ItemMenu.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+
+        window.IsBankOpen = true;
+        await Settle();
+
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public async Task An_open_item_menu_does_not_go_from_the_shop_to_the_vault()
+    {
+        var window = AddWindow(BuildInventory());
+        var vault = BuildVault();
+        var deposits = new List<int>();
+
+        window.VaultAccess = () => vault;
+        window.IsSellingToShop = true;
+        window.BagItemVaultDepositRequested += deposits.Add;
+        await Settle();
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.MenuTargetButton.Text).IsEqual("Sell");
+
+        window.IsSellingToShop = false;
+        await Settle();
+
+        AssertThat(window.ItemMenu.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Visible).IsFalse();
+
+        window.MenuTargetButton.EmitSignal(BaseButton.SignalName.Pressed);
+
+        AssertThat(deposits).IsEmpty();
+
+        Press(BagCellAt(window, 0), MouseButton.Right);
+
+        AssertThat(window.MenuTargetButton.Visible).IsTrue();
+        AssertThat(window.MenuTargetButton.Text).IsEqual("Deposit");
+    }
+
+    [TestCase]
+    public async Task A_shift_release_after_the_target_changed_moves_nothing()
+    {
+        var window = AddWindow(BuildInventory());
+        var vault = BuildVault();
+        var moves = new List<int>();
+
+        window.VaultAccess = () => vault;
+        window.BagItemBankQuickDepositRequested += moves.Add;
+        window.BagItemQuickSellRequested += moves.Add;
+        window.BagItemVaultQuickDepositRequested += moves.Add;
+        await Settle();
+
+        window.IsBankOpen = true;
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+        window.IsBankOpen = false;
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        window.IsSellingToShop = true;
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+        window.IsSellingToShop = false;
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(moves).IsEmpty();
+
+        ShiftLeft(BagCellAt(window, 0), isPressed: true);
+        ShiftLeft(BagCellAt(window, 0), isPressed: false);
+
+        AssertThat(moves).ContainsExactly(0);
+    }
+
+    private static Vault BuildVault()
+    {
+        var members = new GuildMemberList();
+
+        members.ReceivePage(new GuildMemberPageReceivedEvent(0, new GuildHeader(5, "Crew", 4),
+            [new GuildMember(PlayerId, "T1", "Champion", 40, true,
+                GuildPermissions.ViewVault | GuildPermissions.Deposit)],
+            true));
+
+        return new Vault(members, PlayerId, TimeProvider.System);
     }
 
     private static void ShiftLeft(Control cell, bool isPressed, bool isDoubleClick = false)

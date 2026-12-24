@@ -12,9 +12,11 @@ using Top.Client.Features.Guild;
 using Top.Client.Features.Inventory;
 using Top.Client.Features.Inventory.Bag;
 using Top.Client.Features.Inventory.Tooltip;
+using Top.Client.Features.Storage;
 using Top.Client.Features.Maps;
 using Top.Client.Features.Maps.Views;
 using Top.Client.Features.NpcDialogs;
+using Top.Client.Features.Bank;
 using Top.Client.Features.NpcShop;
 using Top.Client.Features.SeaTrade;
 using Top.Client.Features.BlackMarket;
@@ -57,6 +59,8 @@ namespace Top.Client.Features.Hud;
 
 public partial class HudScreen : Screen
 {
+    public static readonly StringName GuildWindowAction = "guild_window";
+
     private const float StackSeparation = 16f;
 
     private const float FairyFrameMarginBottom = 4f;
@@ -94,6 +98,10 @@ public partial class HudScreen : Screen
     private QuestPins? _questPins;
 
     private NpcShopSession? _npcShop;
+
+    private BankSession? _bank;
+
+    private Vault? _vault;
 
     private SeaTradeSession? _seaTrade;
 
@@ -226,6 +234,14 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void NpcShopSellRequestedEventHandler(int bagSlot, int count);
 
+    [Signal] public delegate void BankCloseRequestedEventHandler();
+
+    [Signal] public delegate void BankDepositRequestedEventHandler(int bagSlot, int count, int slot);
+
+    [Signal] public delegate void BankWithdrawalRequestedEventHandler(int slot, int count, int bagSlot);
+
+    [Signal] public delegate void BankRearrangeRequestedEventHandler(int source, int destination);
+
     [Signal] public delegate void SeaTradeBuyRequestedEventHandler(int index, int cargoSlot, int count);
 
     [Signal] public delegate void SeaTradeSellRequestedEventHandler(int cargoSlot, int count);
@@ -352,6 +368,24 @@ public partial class HudScreen : Screen
 
     [Signal] public delegate void GuildDisbandRequestedEventHandler(string password);
 
+    [Signal] public delegate void VaultRequestedEventHandler();
+
+    [Signal] public delegate void VaultLogRequestedEventHandler();
+
+    [Signal] public delegate void VaultLogPreviousPageRequestedEventHandler();
+
+    [Signal] public delegate void VaultLogNextPageRequestedEventHandler();
+
+    [Signal] public delegate void VaultDepositRequestedEventHandler(int bagSlot, int count, int slot);
+
+    [Signal] public delegate void VaultWithdrawalRequestedEventHandler(int slot, int count, int bagSlot);
+
+    [Signal] public delegate void VaultRearrangeRequestedEventHandler(int source, int destination);
+
+    [Signal] public delegate void VaultGoldDepositRequestedEventHandler(int gold);
+
+    [Signal] public delegate void VaultGoldWithdrawalRequestedEventHandler(int gold);
+
     [Signal] public delegate void GuildWarBidRequestedEventHandler(int rank, int bid);
 
     [Signal] public delegate void FightInviteAnsweredEventHandler(bool isAccepted);
@@ -442,6 +476,8 @@ public partial class HudScreen : Screen
 
     [Export] public NpcShopTradeBox NpcShopTradeBox { get; set; } = null!;
 
+    [Export] public BankWindow BankWindow { get; set; } = null!;
+
     [Export] public SeaTradeWindow SeaTradeWindow { get; set; } = null!;
 
     [Export] public BlackMarketWindow BlackMarketWindow { get; set; } = null!;
@@ -475,6 +511,8 @@ public partial class HudScreen : Screen
     public bool IsFightInviteOpen => FightInviteWindow.Visible;
 
     public bool IsNpcShopOpen => NpcShopWindow.IsOpen;
+
+    public bool IsBankOpen => BankWindow.IsOpen;
 
     public bool IsNpcShopTradeBoxOpen => NpcShopTradeBox.IsOpen;
 
@@ -524,6 +562,12 @@ public partial class HudScreen : Screen
 
     public bool IsGuildWarOpen => GuildWarWindow.Visible;
 
+    private IReadOnlyList<Control> WindowsForBagItems =>
+    [
+        BankWindow, NpcShopWindow, TradeWindow, StallSetupWindow, StallWindow, BlacksmithWindow, CraftWindow,
+        SeaTradeWindow, BlackMarketWindow,
+    ];
+
     public void Setup(JobTable jobs, ItemTable items, GemTable gems, ItemTooltipMapper itemTooltipMapper,
         TextureCache textures, CharacterTable characters, ModelFactory modelFactory, RigTable rigs, QuestTable quests,
         ShipTable ships, ShipPartTable shipParts, SkillTable skills, SkillBag skillBag, Hotbar hotbar,
@@ -548,6 +592,7 @@ public partial class HudScreen : Screen
             rigs, effectLibrary, tableReader, refineEffects, gems);
         NpcShopWindow.Setup(items, itemTooltipMapper, textures, localizer);
         NpcShopTradeBox.Setup(localizer);
+        BankWindow.Setup(items, itemTooltipMapper, textures, localizer);
         RepairConfirmPopup.Setup(localizer);
         SeaTradeWindow.Setup(items, itemTooltipMapper, textures, localizer);
         BlackMarketWindow.Setup(items, itemTooltipMapper, textures, localizer);
@@ -571,7 +616,7 @@ public partial class HudScreen : Screen
         BossPanel.Setup(localizer);
         SkillWindow.Setup(skills, skillBag, textures, localizer);
         CharacterInfoWindow.Setup(jobs, localizer);
-        GuildWindow.Setup(localizer);
+        GuildWindow.Setup(items, itemTooltipMapper, textures, localizer);
         GuildCreateWindow.Setup(localizer);
         GuildWarWindow.Setup(localizer);
         HotbarView.Setup(hotbar, skills, itemTooltipMapper, textures, localizer);
@@ -616,6 +661,30 @@ public partial class HudScreen : Screen
         RepairConfirmPopup.Closed += () => AnswerRepair(false);
         InventoryWindow.ShopItemDropped += (shopItemIndex, destination, cell) =>
             OpenBuy(shopItemIndex, destination, cell);
+        InventoryWindow.VisibilityChanged += RequestBankCloseOnBagClose;
+        InventoryWindow.BankItemDropped += (slot, bagSlot) => BankWindow.StorageGrid.DropOnBag(slot, bagSlot);
+        InventoryWindow.BagItemBankDepositRequested += bagSlot => BankWindow.StorageGrid.AskToDeposit(bagSlot);
+        InventoryWindow.BagItemBankQuickDepositRequested += bagSlot => BankWindow.StorageGrid.QuickDeposit(bagSlot);
+        InventoryWindow.VaultAccess = FindVaultTarget;
+        InventoryWindow.VaultItemDropped += (slot, bagSlot) =>
+            GuildWindow.VaultView.StorageGrid.DropOnBag(slot, bagSlot);
+        InventoryWindow.BagItemVaultDepositRequested += bagSlot =>
+            GuildWindow.VaultView.StorageGrid.AskToDeposit(bagSlot, () => FindVaultTarget() != null);
+        InventoryWindow.BagItemVaultQuickDepositRequested += bagSlot =>
+            GuildWindow.VaultView.StorageGrid.QuickDeposit(bagSlot);
+
+        foreach (var window in WindowsForBagItems)
+        {
+            window.VisibilityChanged += RefreshVault;
+        }
+
+        BankWindow.CloseRequested += () => EmitSignal(SignalName.BankCloseRequested);
+        BankWindow.StorageGrid.DepositRequested += (bagSlot, count, slot) =>
+            EmitSignal(SignalName.BankDepositRequested, bagSlot, count, slot);
+        BankWindow.StorageGrid.WithdrawalRequested += (slot, count, bagSlot) =>
+            EmitSignal(SignalName.BankWithdrawalRequested, slot, count, bagSlot);
+        BankWindow.StorageGrid.RearrangeRequested += (source, destination) =>
+            EmitSignal(SignalName.BankRearrangeRequested, source, destination);
         NpcShopWindow.CloseRequested += CloseNpcShop;
         NpcShopWindow.PageSelected += SelectNpcShopPage;
         NpcShopWindow.ShopItemClicked += (index, cell) => OpenBuy(index, null, cell);
@@ -748,6 +817,21 @@ public partial class HudScreen : Screen
         GuildWindow.MottoChangeRequested += motto => EmitSignal(SignalName.GuildMottoChangeRequested, motto);
         GuildWindow.LeaveRequested += () => EmitSignal(SignalName.GuildLeaveRequested);
         GuildWindow.DisbandRequested += password => EmitSignal(SignalName.GuildDisbandRequested, password);
+        GuildWindow.VisibilityChanged += () => WindowBar.SetActionPressed(GuildWindowAction, GuildWindow.Visible);
+        GuildWindow.VaultRequested += () => EmitSignal(SignalName.VaultRequested);
+        GuildWindow.VaultLogRequested += () => EmitSignal(SignalName.VaultLogRequested);
+        GuildWindow.VaultLogPager.PreviousRequested += () => EmitSignal(SignalName.VaultLogPreviousPageRequested);
+        GuildWindow.VaultLogPager.NextRequested += () => EmitSignal(SignalName.VaultLogNextPageRequested);
+        GuildWindow.VaultView.StorageGrid.DepositRequested += (bagSlot, count, slot) =>
+            EmitSignal(SignalName.VaultDepositRequested, bagSlot, count, slot);
+        GuildWindow.VaultView.StorageGrid.WithdrawalRequested += (slot, count, bagSlot) =>
+            EmitSignal(SignalName.VaultWithdrawalRequested, slot, count, bagSlot);
+        GuildWindow.VaultView.StorageGrid.RearrangeRequested += (source, destination) =>
+            EmitSignal(SignalName.VaultRearrangeRequested, source, destination);
+        GuildWindow.VaultGoldActions.DepositRequested += gold =>
+            EmitSignal(SignalName.VaultGoldDepositRequested, gold);
+        GuildWindow.VaultGoldActions.WithdrawalRequested += gold =>
+            EmitSignal(SignalName.VaultGoldWithdrawalRequested, gold);
         GuildCreateWindow.CreateRequested += (guildName, password) =>
             EmitSignal(SignalName.GuildCreateRequested, guildName, password);
         GuildCreateWindow.Cancelled += () => EmitSignal(SignalName.GuildCreateCancelled);
@@ -804,6 +888,8 @@ public partial class HudScreen : Screen
         _player = player;
 
         NpcShopWindow.SetPlayer(player);
+        BankWindow.SetPlayer(player);
+        GuildWindow.SetPlayer(player);
         SeaTradeWindow.SetPlayer(player);
         BlackMarketWindow.SetPlayer(player);
         BlacksmithWindow.SetPlayer(player);
@@ -1023,6 +1109,8 @@ public partial class HudScreen : Screen
         InventoryWindow.ShowInventory(inventory);
         FairyFrame.SetInventory(inventory);
         NpcShopTradeBox.Close();
+        RefreshBank();
+        RefreshVault();
         RefreshSeaTrade();
         RefreshBlackMarket();
         RefreshBlacksmith();
@@ -1274,6 +1362,40 @@ public partial class HudScreen : Screen
         _stallView = null;
 
         StallWindow.Hide();
+    }
+
+    public void OpenBank(BankSession bank)
+    {
+        _bank = bank;
+
+        EndRepair();
+        CloseNpcShop();
+        CloseSeaTrade();
+        CloseBlackMarket();
+        CloseLaunchList();
+        CancelShipBuild();
+        ClosePlayerMenu();
+        InventoryWindow.Show();
+        InventoryWindow.IsBankOpen = true;
+        BankWindow.Show();
+        RefreshBank();
+        BankWindow.ResetSize();
+        BankWindow.PlaceAt(new Vector2(
+            InventoryWindow.Position.X - NpcShopGap - BankWindow.Size.X, InventoryWindow.Position.Y));
+    }
+
+    public void RefreshBank()
+    {
+        if (_bank is { IsOpen: true } bank && BankWindow.IsOpen && _inventory != null)
+        {
+            BankWindow.ShowBank(bank, _inventory);
+        }
+    }
+
+    public void CloseBank()
+    {
+        InventoryWindow.IsBankOpen = false;
+        BankWindow.Hide();
     }
 
     public void OpenNpcShop(NpcShopSession shop)
@@ -1635,9 +1757,16 @@ public partial class HudScreen : Screen
     }
 
     public void ShowGuildWindow(GuildSummary summary, IReadOnlyList<GuildApplicant> applicants,
-        GuildMemberList members, uint playerId)
+        GuildMemberList members, uint playerId, Vault vault, CharacterInventory inventory)
     {
-        GuildWindow.ShowGuild(summary, applicants, members, playerId);
+        _vault = vault;
+
+        GuildWindow.ShowGuild(summary, applicants, members, playerId, vault, inventory);
+    }
+
+    public void RefreshVault()
+    {
+        GuildWindow.RefreshVault();
     }
 
     public void RefreshGuildWindow()
@@ -1698,6 +1827,7 @@ public partial class HudScreen : Screen
         GetViewport().GuiCancelDrag();
 
         EndRepair();
+        CloseBank();
         CloseNpcShop();
         CloseSeaTrade();
         CloseBlackMarket();
@@ -1830,6 +1960,22 @@ public partial class HudScreen : Screen
 
         GuildApplicationConfirmPopup.Hide();
         AnswerGuildApplicationConfirm(false);
+    }
+
+    private void RequestBankCloseOnBagClose()
+    {
+        if (!InventoryWindow.Visible && BankWindow.IsOpen)
+        {
+            EmitSignal(SignalName.BankCloseRequested);
+        }
+    }
+
+    private IStorageAccess? FindVaultTarget()
+    {
+        return _vault is { HasDepositPermission: true } vault && GuildWindow.IsVaultOpen
+            && !WindowsForBagItems.Any(window => window.Visible)
+            ? vault
+            : null;
     }
 
     private void DeclineRepairOnBagClose()

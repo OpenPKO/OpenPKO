@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/VaultView.cs" id="1_view"]
+[ext_resource type="PackedScene" path="res://Features/Storage/StorageGrid.tscn" id="2_storage_grid"]
+
+[node name="VaultView" type="CenterContainer" node_paths=PackedStringArray("StorageGrid")]
+script = ExtResource("1_view")
+StorageGrid = NodePath("StorageGrid")
+
+[node name="StorageGrid" parent="." instance=ExtResource("2_storage_grid")]
+layout_mode = 2
+Source = 14
+WithdrawalMessageKey = "vault.withdraw.message"

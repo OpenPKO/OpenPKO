@@ -192,8 +192,8 @@
 
 **Client**
 
-- The key Alt+C, as in the original client (input action `guild_window`), in `WorldScene.ToggleGuildWindow`: when the
-  guild window is open, it closes it. When the guild id of the own character is not 0, it sends
+- The key Alt+C, as in the original client (input action `guild_window`), and the guild button of the window bar, in
+  `WorldScene.ToggleGuildWindow`: when the guild window is open, it closes it. When the guild id of the own character is not 0, it sends
   `ListGuildApplicantsCommand`, and the window opens when 904 arrives. When the guild id is 0, it writes the system
   message "You are not in a guild" (`guild.not-in-guild`) and sends nothing.
 - **The original client** (`CM_GUILD_LISTTRYPLAYER`, `NetPkGuild.cpp:72-77`): the guild form sends the request before
@@ -887,3 +887,135 @@
 **Gaps**
 
 - None.
+
+## Guild bank action (6414)
+
+**Type**
+
+- C→S to the group server, opcode 6414 (`CMD_CP_GUILDBANK`). Writer of the item form: `GuildBankMoveRequest`
+  (`Messages/Guild/GuildBankMoveRequest.cs`) through `MoveVaultItemEncoder`
+  (`src/Top.Client.LegacyBridge/Guild/MoveVaultItemEncoder.cs`). Writer of the gold form: `GuildBankGoldRequest`
+  (`Messages/Guild/GuildBankGoldRequest.cs`) through `VaultGoldEncoder`
+  (`src/Top.Client.LegacyBridge/Guild/VaultGoldEncoder.cs`).
+
+**Payload**
+
+- `u8` form. 0 is an item move, 1 is a gold action.
+- Item form: the fields of a [bank move](actions.md#bank-26): `u8` source, `i16` source slot, `i16` count, `u8` target,
+  `i16` target slot. A side is 0 for the bag and 1 for the vault. The target slot -1 leaves the slot to the server. A
+  move inside the vault has 1 for both sides and the count 0.
+- Gold form: `u8` action, 0 to withdraw or 1 to deposit, then `i32` gold.
+- There is no world id.
+
+**Server**
+
+- `GroupServerAppServ.cpp:297-348` sends the packet on to the game server as `CMD_PM_GUILDBANK`:
+  - A guild id below 1 or above 200: the packet is dropped with no message.
+  - 10 packets of the guild wait: the error text 5414 "Guild Bank is currently busy. Try again later."
+  - The packet goes to the game server at once and also into the queue of the guild. When the game server finishes an
+    action, the group server removes the first entry of the queue and sends the next entry again
+    (`GroupServerAppServ.cpp:350-370`). So with two members at the same moment, one action gets to the game server two
+    times. The 3 seconds refuse the copy: nothing moves twice, but the member can see a second "Please calm down" text.
+- `CMD_PM_GUILDBANK` (`GameServer/CharacterPrl.cpp:48-197`) checks in this order:
+  - Less than 3 seconds after the last accepted action of the player, item or gold: the notice 860 "Please calm down
+    Don't spam! %ds left!".
+  - A dead player: "Dead pirates are unable to trade."
+  - The player controls a ship: "Must be on land to use the guild bank."
+  - Not in a safe zone: "Must be in safe zone to use the guild bank."
+  - Then the 3 seconds start, also for a move that fails after this point.
+- `CCharacter::Cmd_GuildBankOper` (`GameServer/CharacterCmd.cpp:1732-1880`) does the item move. Each failure comes as
+  [ITEM_FAILED](actions.md#item_failed-15):
+  - KBLOCK: no guild, a source in the vault with no Take permission, a target in the vault with no Deposit permission, a
+    locked bag, the security lock with the bag as the source, or a character that reads a book. So a move inside the vault
+    needs both permissions, and the server permits a withdrawal while the bag has the security lock.
+  - TYPE for a deposit: a locked item (`dwDBID` is not 0), an item that the script `OnBankItem`
+    (`addons/gameserver.lua:9`) refuses, or an item that cannot be traded, by its table entry or its instance.
+  - The rest is as in a [bank move](actions.md#bank-26): the same stacks, the same order of the slots, and no message when
+    a part or nothing fits.
+- After a success the mover gets a [GUILDBANK](actions.md#guildbank-30) sync of the type BANK for each changed side of the
+  vault and a KITBAG sync of the type BANK for the bag. Then each online member gets a GUILDBANK sync with INIT.
+- The log gets an entry for each move between the bag and the vault, with the count of the packet, also when a part or
+  nothing fits (`CharacterPrl.cpp:80-105`).
+- The gold form (`CharacterPrl.cpp:110-190`) needs the Take permission for the action 0 and the Deposit permission for
+  the action 1. A bag lock does not stop it.
+  - The server lowers a withdrawal to 2,000,000,000 minus the gold of the player, then to the vault gold. It adds the
+    asked gold to the gold of the player as an `i32` first, so a sum above 2,147,483,647 passes the first check.
+  - It lowers a deposit to the gold of the player, then to 9,223,372,036,854,775,807 minus the vault gold.
+  - No permission, an unknown action or less than 1 gold after that: nothing happens and there is no message. The
+    3 seconds run.
+  - Success: the log gets an entry, the player gets the new gold in an
+    [attribute sync](attributes.md) with the reason TRADE, and the members get [893](#guild-bank-gold-893).
+
+**Client**
+
+- `StorageGrid` in `VaultView` (`src/Top.Client/Features/Guild/VaultView.cs`) and `InventoryWindow` start the moves with
+  the inputs of the bank. `Vault` checks the permission of the own row in the guild member list, the wait of 3 seconds,
+  the locked bag, the locked item, the item that cannot be traded and the room, and gives a `MoveVaultItemCommand`.
+  `WorldScene.SendVaultMove` sends it, or writes the system message. The vault shows the wait on its own slots, but the
+  bag does not, so a Shift + left click in the bag during the wait writes "The vault is busy. Try again in 3 s."
+- The wait starts when `Vault` gives the command. A move that the client refuses starts no wait. No move waits in a queue.
+- Shift + left click and "Deposit" in the item menu of the bag act on the vault only when the Vault tab is open and no
+  other window that takes bag items is open (`HudScreen.FindVaultTarget`). An open item menu keeps its target: when the
+  target goes away, so does the entry. The count question of "Deposit" closes when one of the other windows opens. The
+  count question of a drag onto a vault slot stays.
+- `VaultGoldActions` (`src/Top.Client/Features/Guild/VaultGoldActions.cs`) has "Deposit gold" and "Withdraw gold" on the
+  Vault tab. Each button shows only with its permission and asks for the gold with `QuantityPopup`. `Vault` gives the
+  limit: the gold of the player for a deposit, the smaller of the vault gold and 2,000,000,000 minus the gold of the
+  player for a withdrawal. A limit of 0 and the wait disable the button, and its tooltip gives the reason. An open question
+  follows its limit, and closes at the limit 0, at a lost permission and at the start of the wait.
+- `WorldScene` gives the gold to `Vault.DepositGold` or `Vault.WithdrawGold`, which checks the permission, the wait and the
+  limit again and gives a `DepositVaultGoldCommand` or a `WithdrawVaultGoldCommand`. The gold actions and the item moves
+  share one wait. A locked bag does not stop a gold action.
+- **The original client** (`CS_GuildBankOper`, `PacketCmd_CS.cpp:128-143`) sends nothing at sea and shows "Not available
+  at sea". It has no wait and no permission check for a move, and refuses 15 item ids
+  (`UIGuildBankForm.cpp:158-162`). Our client has no such list, because the script of the server decides. For gold
+  (`PacketCmd_CS.cpp:145-169`) its limit of a withdrawal does not include the vault gold (`UIGuildBankForm.cpp:77-79`).
+
+**Gaps**
+
+- The text 5414 of a full queue is not read, so that refusal shows nothing.
+- A guild with an id above 200 gets no answer to a move. The client cannot see this.
+- Two members at the same moment can cause a second "Please calm down" text with no fault of the member.
+- No move and no gold action was run live. The wait of the client has no margin over the 3 seconds of the server.
+
+## Guild bank gold (893)
+
+**Type**
+
+- S→C from the game server, opcode 893 (`CMD_MC_UPDATEGUILDBANKGOLD`). Reader: `GuildBankGoldNotice`
+  (`Messages/Guild/GuildBankGoldNotice.cs`).
+
+**Payload**
+
+- `string` gold: decimal digits, 0 to 9,223,372,036,854,775,807. There is no world id and no guild id.
+
+**Server**
+
+Both situations go through `CPlayer::GetGuildGold` (`Player.cpp:939-955`), which sends the gold of the guild of the player,
+and only with the "View vault" permission:
+
+- After a [vault request](actions.md#requestguildbank-31) (`CharacterPrl.cpp:2366`), also when the request itself fails.
+- After each gold action of a member (`CMD_MM_UPDATEGUILDBANKGOLD`, `GameAppNet.cpp:1434-1465`). The loop has no guild
+  check, so each online player with the permission gets the gold of their own guild again. An item move sends no 893.
+
+The permission is the one of the controlled character. The server sets it only for the main character, so a player that
+controls a ship can get no 893.
+
+**Client**
+
+- `VaultGoldDecoder` (`src/Top.Client.LegacyBridge/Guild/VaultGoldDecoder.cs`) gives `VaultGoldChangedEvent`. The
+  subscriber is `WorldScene.ChangeVaultGold`, which keeps the gold in `Vault`, also with the guild window closed and during
+  a map change. The gold goes away together with the vault contents.
+- `GuildWindow` shows the gold in the guild details on each tab, with the "View vault" permission of the own row. Before the
+  first 893 the line shows "—", and "Withdraw gold" is disabled with no reason.
+- A string that is not a number in this range gives an `InvalidDataException`. `GateConnection` logs it, the packet is
+  dropped and the connection stays.
+- **The original client** (`SC_UpdateGuildGold`, `PacketCmd_SC.cpp:77-80`) shows the string with thousands separators
+  (`UIGuildBankForm.cpp:54-57`).
+
+**Gaps**
+
+- The bytes of the `GuildBankGoldNotice` tests are built after the server writer (`WRITE_STRING` of `to_string`). They are
+  not captured.
+- A gold below 0 in the database comes as a number above the range and is dropped.
+- The missing 893 on a ship is from the source. It was not run live.

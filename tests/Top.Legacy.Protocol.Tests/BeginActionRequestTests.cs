@@ -29,6 +29,16 @@ namespace Top.Legacy.Protocol.Tests
         private const string TemporaryItemDragHex =
             Header + TemporaryItemDragAction + WholeStackFromThirdTemporarySlotToEighthSlot;
 
+        private const string BankMoveAction = "1A";
+
+        private const string FortyFromFifthBagSlotToThirdBankSlot = "00" + "0004" + "0028" + "01" + "0002";
+
+        private const string BankMoveHex = Header + BankMoveAction + FortyFromFifthBagSlotToThirdBankSlot;
+
+        private const string BankCloseHex = Header + "1B";
+
+        private const string GuildBankRequestHex = Header + "1F";
+
         private const string ItemUseAction = "0B";
 
         private const string ItemUseHex = Header + ItemUseAction + "0005" + "FFFF";
@@ -257,6 +267,61 @@ namespace Top.Legacy.Protocol.Tests
 
             Assert.That(WriteToBytes(request),
                 Is.EqualTo(Hex.Bytes(Header + TemporaryItemDragAction + "0002" + "0005" + "FFFF")));
+        }
+
+        [Test]
+        public void A_bank_move_writes_the_source_the_count_and_the_target()
+        {
+            var request = new BankMoveRequest(1, 1,
+                new BankMove(BankMove.BagType, 4, 40, BankMove.BankType, 2));
+
+            Assert.That(WriteToBytes(request), Is.EqualTo(Hex.Bytes(BankMoveHex)));
+        }
+
+        [Test]
+        public void A_bank_move_names_the_source_the_count_and_the_target()
+        {
+            var packet = new PacketReader(Hex.Bytes(BankMoveHex));
+
+            var request = (BankMoveRequest)BeginActionRequest.Read(packet);
+
+            Assert.That(request.ActionType, Is.EqualTo(26));
+            Assert.That(request.Move.SourceType, Is.EqualTo(0));
+            Assert.That(request.Move.SourceGridId, Is.EqualTo(4));
+            Assert.That(request.Move.Count, Is.EqualTo(40));
+            Assert.That(request.Move.TargetType, Is.EqualTo(1));
+            Assert.That(request.Move.TargetGridId, Is.EqualTo(2));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_bank_close_writes_only_the_header()
+        {
+            Assert.That(WriteToBytes(new CloseBankRequest(1, 1)), Is.EqualTo(Hex.Bytes(BankCloseHex)));
+        }
+
+        [Test]
+        public void A_bank_close_is_read_with_no_body()
+        {
+            var packet = new PacketReader(Hex.Bytes(BankCloseHex));
+
+            Assert.That(BeginActionRequest.Read(packet), Is.InstanceOf<CloseBankRequest>());
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_guild_bank_request_writes_only_the_header()
+        {
+            Assert.That(WriteToBytes(new GuildBankRequest(1, 1)), Is.EqualTo(Hex.Bytes(GuildBankRequestHex)));
+        }
+
+        [Test]
+        public void A_guild_bank_request_is_read_with_no_body()
+        {
+            var packet = new PacketReader(Hex.Bytes(GuildBankRequestHex));
+
+            Assert.That(BeginActionRequest.Read(packet), Is.InstanceOf<GuildBankRequest>());
+            Assert.That(packet.Remaining, Is.Zero);
         }
 
         [Test]

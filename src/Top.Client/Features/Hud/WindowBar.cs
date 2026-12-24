@@ -26,7 +26,7 @@ public partial class WindowBar : HBoxContainer
 
     public override void _Ready()
     {
-        // TODO: show GuildButton, HelpButton and FriendButton when the client has their windows.
+        // TODO: show HelpButton and FriendButton when the client has their windows.
         GameMenuButton.Pressed += () => EmitSignal(SignalName.GameMenuRequested);
 
         foreach (var button in GetChildren().OfType<ActionButton>().Where(button => button != GameMenuButton))

@@ -35,6 +35,7 @@ using Top.Client.Features.Hotbars;
 using Top.Client.Features.Skills;
 using Top.Client.Features.SkillStates;
 using Top.Client.Features.Stall;
+using Top.Client.Features.Storage;
 using Top.Client.Features.World;
 using Top.Client.Tools.Debug;
 using Top.Client.Tools.Debug.Performance;
@@ -112,6 +113,7 @@ public static class StyleCatalog
         SeaTradeWindowStyle.Build,
         StallWindowStyle.Build,
         StallSignStyle.Build,
+        StorageGridStyle.Build,
         BlacksmithSlotStyle.Build,
         BlacksmithWindowStyle.Build,
         CraftWindowStyle.Build,
@@ -154,6 +156,7 @@ public static class StyleCatalog
         NpcListWindowStyle.Build,
         NpcListRowStyle.Build,
         GuildWindowStyle.Build,
+        VaultLogStyle.Build,
         MonsterInfoWindowStyle.Build,
         PlayerMenuStyle.Build,
         FightInviteWindowStyle.Build,

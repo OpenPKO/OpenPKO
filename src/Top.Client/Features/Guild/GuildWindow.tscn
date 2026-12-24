@@ -8,22 +8,31 @@
 [ext_resource type="PackedScene" path="res://UI/Popups/ConfirmPopup.tscn" id="6_confirm_popup"]
 [ext_resource type="PackedScene" path="res://UI/Popups/TextPopup.tscn" id="7_text_popup"]
 [ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="8_message_popup"]
+[ext_resource type="PackedScene" path="res://Features/Guild/VaultView.tscn" id="9_vault_view"]
+[ext_resource type="PackedScene" path="res://Features/Guild/VaultGoldActions.tscn" id="10_vault_gold_actions"]
+[ext_resource type="Texture2D" path="res://Features/Inventory/Assets/Gold.png" id="11_gold"]
+[ext_resource type="PackedScene" path="res://Features/Guild/VaultLogView.tscn" id="12_vault_log_view"]
+[ext_resource type="PackedScene" path="res://Features/Guild/VaultLogPager.tscn" id="13_vault_log_pager"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_tabs"]
 
-[node name="GuildWindow" node_paths=PackedStringArray("CloseButton", "MembersTab", "ApplicantsTab", "GuildNameLabel", "LeaderLabel", "MemberCountLabel", "OnlineCountLabel", "LevelLabel", "ExperienceLabel", "MottoLabel", "NameHeading", "JobHeading", "LevelHeading", "NameArrows", "JobArrows", "LevelArrows", "Rows", "EmptyLabel", "MottoButton", "LeaveButton", "DisbandButton", "PermissionsButton", "KickButton", "RejectButton", "ApproveButton", "PermissionEditor", "ConfirmPopup", "TextPopup", "FaultPopup") instance=ExtResource("2_frame")]
+[node name="GuildWindow" node_paths=PackedStringArray("CloseButton", "MembersTab", "ApplicantsTab", "VaultTab", "LogsTab", "GuildNameLabel", "LeaderLabel", "MemberCountLabel", "OnlineCountLabel", "LevelLabel", "ExperienceLabel", "VaultGoldLine", "VaultGoldLabel", "MottoLabel", "NameHeading", "JobHeading", "LevelHeading", "NameArrows", "JobArrows", "LevelArrows", "Headings", "RowScroll", "VaultView", "VaultLogView", "Rows", "EmptyLabel", "MottoButton", "LeaveButton", "DisbandButton", "PermissionsButton", "KickButton", "RejectButton", "ApproveButton", "VaultGoldActions", "VaultLogPager", "PermissionEditor", "ConfirmPopup", "TextPopup", "FaultPopup") instance=ExtResource("2_frame")]
 custom_minimum_size = Vector2(720, 0)
 script = ExtResource("1_window")
 IsDraggable = true
 CloseButton = NodePath("Layout/TitleBar/Row/Close")
 MembersTab = NodePath("Layout/TitleBar/Row/Tabs/Members")
 ApplicantsTab = NodePath("Layout/TitleBar/Row/Tabs/Applicants")
+VaultTab = NodePath("Layout/TitleBar/Row/Tabs/Vault")
+LogsTab = NodePath("Layout/TitleBar/Row/Tabs/Logs")
 GuildNameLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/GuildName/Value")
 LeaderLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Leader/Value")
 MemberCountLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Counts/Members/Value")
 OnlineCountLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Counts/Online/Value")
 LevelLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Progress/Level/Value")
 ExperienceLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Progress/Experience/Value")
+VaultGoldLine = NodePath("Layout/Body/Content/GuildDetails/DetailRows/VaultGold")
+VaultGoldLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/VaultGold/Gold/Amount")
 MottoLabel = NodePath("Layout/Body/Content/GuildDetails/DetailRows/Motto/Value")
 NameHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Name/Heading")
 JobHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Job/Heading")
@@ -31,6 +40,10 @@ LevelHeading = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Level/Heading
 NameArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Name/Arrows")
 JobArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Job/Arrows")
 LevelArrows = NodePath("Layout/Body/Content/List/Headings/Bar/Row/Level/Arrows")
+Headings = NodePath("Layout/Body/Content/List/Headings")
+RowScroll = NodePath("Layout/Body/Content/List/Scroll")
+VaultView = NodePath("Layout/Body/Content/List/VaultView")
+VaultLogView = NodePath("Layout/Body/Content/List/VaultLogView")
 Rows = NodePath("Layout/Body/Content/List/Scroll/Margin/Rows/Items")
 EmptyLabel = NodePath("Layout/Body/Content/List/Scroll/Margin/Rows/Empty")
 RowScene = ExtResource("3_row")
@@ -41,6 +54,8 @@ PermissionsButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Permiss
 KickButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Kick")
 RejectButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Reject")
 ApproveButton = NodePath("Layout/Body/Content/List/ActionBar/Buttons/Approve")
+VaultGoldActions = NodePath("Layout/Body/Content/List/ActionBar/Buttons/VaultGoldActions")
+VaultLogPager = NodePath("Layout/Body/Content/List/ActionBar/Buttons/VaultLogPager")
 PermissionEditor = NodePath("PermissionEditor")
 ConfirmPopup = NodePath("ConfirmPopup")
 TextPopup = NodePath("TextPopup")
@@ -74,6 +89,28 @@ theme_type_variation = &"InventoryTab"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_tabs")
 text = "Applicants (0)"
+
+[node name="Vault" type="Button" parent="Layout/TitleBar/Row/Tabs"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"InventoryTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Vault"
+metadata/text_key = "guild.tab.vault"
+
+[node name="Logs" type="Button" parent="Layout/TitleBar/Row/Tabs"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"InventoryTab"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tabs")
+text = "Logs"
+metadata/text_key = "guild.tab.logs"
 
 [node name="Close" type="Button" parent="Layout/TitleBar/Row"]
 custom_minimum_size = Vector2(28, 28)
@@ -204,6 +241,34 @@ metadata/text_key = "guild.experience"
 [node name="Value" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/Progress/Experience"]
 layout_mode = 2
 theme_type_variation = &"GuildWindowNumber"
+
+[node name="VaultGold" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Label" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/VaultGold"]
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Vault gold"
+metadata/text_key = "guild.vault-gold"
+
+[node name="Gold" type="HBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows/VaultGold"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Layout/Body/Content/GuildDetails/DetailRows/VaultGold/Gold"]
+custom_minimum_size = Vector2(16, 16)
+texture_filter = 4
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Layout/Body/Content/GuildDetails/DetailRows/VaultGold/Gold"]
+layout_mode = 2
+theme_type_variation = &"GuildWindowGold"
 
 [node name="Motto" type="VBoxContainer" parent="Layout/Body/Content/GuildDetails/DetailRows"]
 layout_mode = 2
@@ -381,6 +446,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 metadata/text_key = "guild.applicants-empty"
 
+[node name="VaultView" parent="Layout/Body/Content/List" instance=ExtResource("9_vault_view")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VaultLogView" parent="Layout/Body/Content/List" instance=ExtResource("12_vault_log_view")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="ActionDivider" type="Panel" parent="Layout/Body/Content/List"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
@@ -431,6 +506,15 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Approve"
 metadata/text_key = "guild.action.approve"
+
+[node name="VaultGoldActions" parent="Layout/Body/Content/List/ActionBar/Buttons" instance=ExtResource("10_vault_gold_actions")]
+visible = false
+layout_mode = 2
+
+[node name="VaultLogPager" parent="Layout/Body/Content/List/ActionBar/Buttons" instance=ExtResource("13_vault_log_pager")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="PermissionEditor" parent="." instance=ExtResource("5_permission_editor")]
 visible = false

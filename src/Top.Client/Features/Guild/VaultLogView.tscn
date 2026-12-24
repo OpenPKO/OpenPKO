@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/Guild/VaultLogView.cs" id="1_view"]
+[ext_resource type="PackedScene" path="res://Features/Guild/VaultLogRowView.tscn" id="2_row"]
+
+[node name="VaultLogView" type="VBoxContainer" node_paths=PackedStringArray("Rows", "EmptyLabel")]
+theme_override_constants/separation = 4
+script = ExtResource("1_view")
+Rows = NodePath("Body/Rows")
+EmptyLabel = NodePath("Body/Empty")
+RowScene = ExtResource("2_row")
+
+[node name="Headings" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Bar" type="PanelContainer" parent="Headings"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"GuildWindowHeadingBar"
+
+[node name="Row" type="HBoxContainer" parent="Headings/Bar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Time" type="Label" parent="Headings/Bar/Row"]
+custom_minimum_size = Vector2(86, 0)
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Time"
+vertical_alignment = 1
+metadata/text_key = "vault.log.column.time"
+
+[node name="Member" type="Label" parent="Headings/Bar/Row"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Member"
+vertical_alignment = 1
+metadata/text_key = "vault.log.column.member"
+
+[node name="Action" type="Label" parent="Headings/Bar/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"WindowNote"
+text = "Action"
+vertical_alignment = 1
+metadata/text_key = "vault.log.column.action"
+
+[node name="Item" type="Label" parent="Headings/Bar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"WindowNote"
+text = "Item"
+vertical_alignment = 1
+metadata/text_key = "vault.log.column.item"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Rows" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Empty" type="Label" parent="Body"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"GuildWindowEmpty"
+text = "No one has used the vault."
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/text_key = "vault.log.empty"

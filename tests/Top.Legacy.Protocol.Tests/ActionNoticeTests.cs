@@ -22,6 +22,10 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string TemporaryKitbagAction = "1C";
 
+        private const string BankAction = "1A";
+
+        private const string GuildBankAction = "1E";
+
         private const string SkillTargetAction = "04";
 
         private const string SkillSourceAction = "03";
@@ -82,6 +86,29 @@ namespace Top.Legacy.Protocol.Tests
 
         private const string KitbagSwitch = "05" + "0000" + "0121" + "00000BEE" + "0000" + "0001" + "2710" + "2710" +
             "0000" + "0000" + "00" + "01" + "01" + "00000000" + "00000000" + "00000000" + "00" + "0005" + "0000" + "FFFF";
+
+        // TODO: replace with captured server bytes of a guild bank that has items.
+        private const string GuildBankInitAsTheServerWriterWritesIt =
+            "00" + "0030" +
+            "0002" + "0737" + "00000000" + "0000" + "0028" + "0000" + "0000" + "0000" + "0000" + "00" + "01" + "01" +
+            "00000000" + "00000000" + "00000000" + "00" +
+            "FFFF";
+
+        private const string GuildBankInitWithNoPermission = "00" + "0000" + "FFFF";
+
+        private const string GuildBankChange = "0C" + "0002" + "0000" + "FFFF";
+
+        // TODO: replace with captured server bytes of a bank that opens.
+        private const string BankInitAsTheServerWriterWritesIt =
+            "00" + "0003" +
+            "0000" + "0121" + "00000BEE" + "0000" + "0001" + "2710" + "2710" + "0000" + "0000" + "00" + "01" + "01" +
+            "00000000" + "00000000" + "00000000" + "00" +
+            "0001" + "0000" +
+            "0002" + "0737" + "00000000" + "0000" + "0028" + "0000" + "0000" + "0000" + "0000" + "00" + "01" + "00" +
+            "00000000" + "00000000" + "00000000" + "00" +
+            "FFFF";
+
+        private const string BankChange = "0C" + "0001" + "0000" + "FFFF";
 
         private const string CapturedHeader = "00000004" + "00000001";
 
@@ -268,6 +295,107 @@ namespace Top.Legacy.Protocol.Tests
             Assert.That(notice.ActionType, Is.EqualTo(TemporaryKitbagNotice.Action));
             Assert.That(((TemporaryKitbagNotice)notice).Kitbag.Slots, Has.Count.EqualTo(2));
             Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_bank_action_built_as_the_server_writes_an_init_has_the_capacity_and_each_slot()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + BankAction + BankInitAsTheServerWriterWritesIt));
+
+            var notice = ActionNotice.Read(packet);
+
+            Assert.That(notice.WorldId, Is.EqualTo(4));
+            Assert.That(notice.ActionType, Is.EqualTo(BankNotice.Action));
+            var kitbag = ((BankNotice)notice).Kitbag;
+            Assert.That(kitbag.IsInit, Is.True);
+            Assert.That(kitbag.Capacity, Is.EqualTo(3));
+            Assert.That(kitbag.Slots.Select(slot => slot.GridId), Is.EqualTo(new short[] { 0, 1, 2 }));
+            Assert.That(kitbag.Slots.Select(slot => slot.Content.Id), Is.EqualTo(new short[] { 289, 0, 1847 }));
+            Assert.That(kitbag.Slots[2].Content.Count, Is.EqualTo(40));
+            Assert.That(kitbag.Slots[2].Content.IsTradable, Is.False);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_bank_action_after_a_move_names_the_changed_slots_and_no_capacity()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + BankAction + BankChange));
+
+            var kitbag = ((BankNotice)ActionNotice.Read(packet)).Kitbag;
+
+            Assert.That(kitbag.Type, Is.EqualTo(12));
+            Assert.That(kitbag.IsInit, Is.False);
+            Assert.That(kitbag.Slots.Single().GridId, Is.EqualTo(1));
+            Assert.That(kitbag.Slots.Single().Content.IsEmpty, Is.True);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(BankInitAsTheServerWriterWritesIt)]
+        [TestCase(BankChange)]
+        public void A_bank_action_writes_back_the_bytes_it_was_read_from(string body)
+        {
+            var bytes = Hex.Bytes(Header + BankAction + body);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
+        }
+
+        [Test]
+        public void A_guild_bank_action_built_as_the_server_writes_an_init_has_the_capacity_and_the_filled_slots()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + GuildBankAction + GuildBankInitAsTheServerWriterWritesIt));
+
+            var notice = ActionNotice.Read(packet);
+
+            Assert.That(notice.ActionType, Is.EqualTo(30));
+            var kitbag = ((GuildBankNotice)notice).Kitbag;
+            Assert.That(kitbag.IsInit, Is.True);
+            Assert.That(kitbag.Capacity, Is.EqualTo(48));
+            Assert.That(kitbag.Slots.Single().GridId, Is.EqualTo(2));
+            Assert.That(kitbag.Slots.Single().Content.Id, Is.EqualTo(1847));
+            Assert.That(kitbag.Slots.Single().Content.Count, Is.EqualTo(40));
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_guild_bank_action_to_a_member_with_no_view_permission_has_the_capacity_0_and_no_slots()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + GuildBankAction + GuildBankInitWithNoPermission));
+
+            var kitbag = ((GuildBankNotice)ActionNotice.Read(packet)).Kitbag;
+
+            Assert.That(kitbag.IsInit, Is.True);
+            Assert.That(kitbag.Capacity, Is.Zero);
+            Assert.That(kitbag.Slots, Is.Empty);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [Test]
+        public void A_guild_bank_action_after_a_move_names_the_changed_slots_and_no_capacity()
+        {
+            var packet = new PacketReader(Hex.Bytes(Header + GuildBankAction + GuildBankChange));
+
+            var kitbag = ((GuildBankNotice)ActionNotice.Read(packet)).Kitbag;
+
+            Assert.That(kitbag.Type, Is.EqualTo(12));
+            Assert.That(kitbag.Slots.Single().GridId, Is.EqualTo(2));
+            Assert.That(kitbag.Slots.Single().Content.IsEmpty, Is.True);
+            Assert.That(packet.Remaining, Is.Zero);
+        }
+
+        [TestCase(GuildBankInitAsTheServerWriterWritesIt)]
+        [TestCase(GuildBankInitWithNoPermission)]
+        [TestCase(GuildBankChange)]
+        public void A_guild_bank_action_writes_back_the_bytes_it_was_read_from(string body)
+        {
+            var bytes = Hex.Bytes(Header + GuildBankAction + body);
+            var packet = new PacketWriter();
+
+            ActionNotice.Read(new PacketReader(bytes)).Write(packet);
+
+            Assert.That(packet.ToArray(), Is.EqualTo(bytes));
         }
 
         [TestCase(KitbagAction)]

@@ -8,7 +8,7 @@ namespace Top.Client.Messages.Guild.Data
         None = 0,
         Speak = 1,
         Manage = 2,
-        ViewBank = 4,
+        ViewVault = 4,
         Deposit = 8,
         Take = 16,
         Recruit = 32,

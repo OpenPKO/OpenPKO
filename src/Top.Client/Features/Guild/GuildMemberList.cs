@@ -88,6 +88,11 @@ public class GuildMemberList
         return _members.Find(member => member.CharacterId == characterId);
     }
 
+    public bool HasPermission(uint characterId, GuildPermissions permission)
+    {
+        return Find(characterId) is { } member && member.Permission.HasFlag(permission);
+    }
+
     public bool IsLeader(uint characterId)
     {
         return Header?.LeaderId == characterId;
