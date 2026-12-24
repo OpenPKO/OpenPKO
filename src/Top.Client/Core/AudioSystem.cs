@@ -136,24 +136,26 @@ public partial class AudioSystem : Node
         ChangeMusicFadeVolume(0);
     }
 
-    public void PlaySound(string? path, float pitchScale = 1)
+    public double PlaySound(string? path, float pitchScale = 1)
     {
         if (IsMuted || path == null || LoadSound(path) is not { } stream)
         {
-            return;
+            return 0;
         }
 
         var idlePlayer = _soundPlayers.FirstOrDefault(player => !player.Player.Playing);
 
         if (idlePlayer == null)
         {
-            return;
+            return 0;
         }
 
         idlePlayer.Path = path;
         idlePlayer.Player.Stream = stream;
         idlePlayer.Player.PitchScale = pitchScale;
         idlePlayer.Player.Play();
+
+        return stream.GetLength() / pitchScale;
     }
 
     public override void _EnterTree()

@@ -36,9 +36,11 @@ public partial class Mount : Node3D, IFollowedObject
             _body = CharacterBody.Load(entry, look: null, modelFactory, rigTable, itemTable, holdsItems: false),
         };
 
+        var soundPlayer = new CharacterSoundPlayer(entry.Sounds, positionalSound);
+
         mount._body.Root.Name = BodyName;
         mount._body.AnimationEvent += (_, name) =>
-            positionalSound.Play(entry.Sounds.SelectAnimationEventSound(name), rider.Motion.MapPosition);
+            soundPlayer.PlayAnimationEventSound(name, rider.Motion.MapPosition);
         mount._attachedEffectPlayer = new AttachedEffectPlayer(effectRenderer, mount, entry.Effects.AttachedEffectIds);
         mount.AddChild(mount._body.Root);
 

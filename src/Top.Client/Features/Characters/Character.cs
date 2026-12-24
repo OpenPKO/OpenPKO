@@ -121,6 +121,8 @@ public partial class Character : Node3D, IFollowedObject
 
     private PositionalSound _positionalSound = null!;
 
+    private CharacterSoundPlayer _soundPlayer = null!;
+
     private int _lowHpEffectId = NoEffect;
 
     private int? _lowHpPlayId;
@@ -245,6 +247,7 @@ public partial class Character : Node3D, IFollowedObject
             _effectRenderer = effectRenderer,
             _player = player,
             _positionalSound = positionalSound,
+            _soundPlayer = new CharacterSoundPlayer(entry.Sounds, positionalSound),
             SkillStates = new SkillStateList(skillStateTable),
         };
 
@@ -270,7 +273,7 @@ public partial class Character : Node3D, IFollowedObject
         };
         character._body.AnimationEvent += (_, name) => character.PlayAnimationEventEffects(name);
         character._body.AnimationEvent += (_, name) =>
-            positionalSound.Play(entry.Sounds.SelectAnimationEventSound(name), character.Motion.MapPosition);
+            character._soundPlayer.PlayAnimationEventSound(name, character.Motion.MapPosition);
         character._body.AnimationEvent += (action, name) =>
         {
             if (action == TreeShakeAction && name == RigAnimationEvent.End
@@ -447,7 +450,7 @@ public partial class Character : Node3D, IFollowedObject
 
         Motion.Stop();
         SkillStates.Clear();
-        _positionalSound.Play(Entry.Sounds.DeathPath, Motion.MapPosition);
+        _soundPlayer.PlayDeath(Motion.MapPosition);
 
         if (!_body.CanPlay(DieAction))
         {
@@ -888,7 +891,7 @@ public partial class Character : Node3D, IFollowedObject
 
         if (pose != _pose && pose == FightWaitingAction)
         {
-            _positionalSound.Play(Entry.Sounds.BreathPath, Motion.MapPosition);
+            _soundPlayer.PlayBreath(Motion.MapPosition);
         }
 
         _pose = pose;

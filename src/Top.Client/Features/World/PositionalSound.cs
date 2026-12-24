@@ -14,13 +14,13 @@ public class PositionalSound(AudioSystem audio, FollowCamera camera, Node3D worl
 
     private const float PitchVariation = 0.05f;
 
-    public void Play(string? path, Vector2 mapPoint)
+    /// <summary>Returns how long the sound plays in seconds, 0 when it does not play.</summary>
+    public double Play(string? path, Vector2 mapPoint)
     {
-        if (path != null && FindFocusPoint() is { } focusPoint
-                         && (int)(focusPoint.DistanceTo(mapPoint) * CentimetresPerMetre) <= HearingRangeCentimetres)
-        {
-            audio.PlaySound(path, SelectPitchScale());
-        }
+        var isInRange = FindFocusPoint() is { } focusPoint
+                        && (int)(focusPoint.DistanceTo(mapPoint) * CentimetresPerMetre) <= HearingRangeCentimetres;
+
+        return isInRange ? audio.PlaySound(path, SelectPitchScale()) : 0;
     }
 
     private static float SelectPitchScale()
