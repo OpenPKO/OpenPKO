@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="2_frame"]
 [ext_resource type="PackedScene" uid="uid://dbk3tqpjfyl0g" path="res://UI/Popups/ConfirmPopup.tscn" id="3_confirm_popup"]
 
-[node name="DeathWindow" type="Control" node_paths=PackedStringArray("Center", "Frame", "MessageLabel", "Notice", "NoticeLabel", "TownButton", "ReviveOfferPopup")]
+[node name="DeathWindow" type="Control" node_paths=PackedStringArray("Frame", "MessageLabel", "Notice", "NoticeLabel", "TownButton", "ReviveOfferPopup")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,65 +12,64 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_window")
-Center = NodePath("Center")
-Frame = NodePath("Center/Frame")
-MessageLabel = NodePath("Center/Frame/Layout/Body/Layout/Text/Message")
-Notice = NodePath("Center/Frame/Layout/Body/Layout/Text/Notice")
-NoticeLabel = NodePath("Center/Frame/Layout/Body/Layout/Text/Notice/Label")
-TownButton = NodePath("Center/Frame/Layout/Body/Layout/Buttons/Town")
+Frame = NodePath("Frame")
+MessageLabel = NodePath("Frame/Layout/Body/Layout/Text/Message")
+Notice = NodePath("Frame/Layout/Body/Layout/Text/Notice")
+NoticeLabel = NodePath("Frame/Layout/Body/Layout/Text/Notice/Label")
+TownButton = NodePath("Frame/Layout/Body/Layout/Buttons/Town")
 ReviveOfferPopup = NodePath("ReviveOfferPopup")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Frame" parent="." instance=ExtResource("2_frame")]
 visible = false
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -160.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = -80.0
+offset_bottom = -80.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+IsDraggable = true
 
-[node name="Frame" parent="Center" instance=ExtResource("2_frame")]
-custom_minimum_size = Vector2(380, 0)
-layout_mode = 2
-
-[node name="Body" parent="Center/Frame/Layout" index="1"]
+[node name="Body" parent="Frame/Layout" index="1"]
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="Layout" type="VBoxContainer" parent="Center/Frame/Layout/Body" index="0"]
+[node name="Layout" type="VBoxContainer" parent="Frame/Layout/Body" index="0"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Text" type="VBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+[node name="Text" type="VBoxContainer" parent="Frame/Layout/Body/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Message" type="Label" parent="Center/Frame/Layout/Body/Layout/Text"]
+[node name="Message" type="Label" parent="Frame/Layout/Body/Layout/Text"]
 custom_minimum_size = Vector2(338, 0)
 layout_mode = 2
 theme_type_variation = &"WindowText"
 autowrap_mode = 3
 
-[node name="Notice" type="PanelContainer" parent="Center/Frame/Layout/Body/Layout/Text"]
+[node name="Notice" type="PanelContainer" parent="Frame/Layout/Body/Layout/Text"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"DeathWindowNotice"
 
-[node name="Label" type="Label" parent="Center/Frame/Layout/Body/Layout/Text/Notice"]
+[node name="Label" type="Label" parent="Frame/Layout/Body/Layout/Text/Notice"]
 custom_minimum_size = Vector2(312, 0)
 layout_mode = 2
 theme_type_variation = &"DeathWindowNoticeText"
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Center/Frame/Layout/Body/Layout"]
+[node name="Buttons" type="HBoxContainer" parent="Frame/Layout/Body/Layout"]
 layout_mode = 2
 alignment = 2
 
-[node name="Town" type="Button" parent="Center/Frame/Layout/Body/Layout/Buttons"]
+[node name="Town" type="Button" parent="Frame/Layout/Body/Layout/Buttons"]
 custom_minimum_size = Vector2(104, 34)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
@@ -80,5 +79,5 @@ theme_type_variation = &"PrimaryButton"
 [node name="Cancel" parent="ReviveOfferPopup/Center/Frame/Layout/Body/Layout/Buttons" index="0"]
 metadata/text_key = "revive-offer.decline"
 
-[editable path="Center/Frame"]
+[editable path="Frame"]
 [editable path="ReviveOfferPopup"]

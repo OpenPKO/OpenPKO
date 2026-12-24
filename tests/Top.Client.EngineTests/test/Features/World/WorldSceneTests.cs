@@ -585,13 +585,13 @@ public class WorldSceneTests
             new ChangedAttributes { Hp = 0 }));
 
         AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsFalse();
-        AssertThat(world.Hud.DeathWindow.Center.Visible).IsFalse();
+        AssertThat(world.Hud.DeathWindow.Frame.Visible).IsFalse();
 
         _connection.Publish(new CharacterAttributesChangedEvent(StartShipId, AttributeChangeReason.Regeneration,
             new ChangedAttributes { Hp = 0 }));
 
         AssertThat(world.CharacterRegistry.Find(StartShipId)!.IsDead).IsTrue();
-        AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
+        AssertThat(world.Hud.DeathWindow.Frame.Visible).IsTrue();
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(ShipSunkTitle);
     }
 
@@ -9430,7 +9430,7 @@ public class WorldSceneTests
             new HitResult(IsDead: true, new ChangedAttributes { Hp = 0 }), null, isCritical: false,
             isMissed: false, knockBackPosition: null));
 
-        AssertThat(world.Hud.DeathWindow.Center.Visible).IsTrue();
+        AssertThat(world.Hud.DeathWindow.Frame.Visible).IsTrue();
         AssertThat(world.Hud.DeathWindow.Frame.TitleLabel.Text).IsEqual(title);
     }
 

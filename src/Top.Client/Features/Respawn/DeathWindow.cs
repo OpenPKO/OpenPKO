@@ -25,6 +25,8 @@ public partial class DeathWindow : Control
 
     private const string OfferAcceptKey = "revive-offer.accept";
 
+    private const float RiseAboveCenter = 80f;
+
     private Localizer _localizer = null!;
 
     private ReviveOffer? _shownOffer;
@@ -32,8 +34,6 @@ public partial class DeathWindow : Control
     [Signal] public delegate void TownRespawnRequestedEventHandler();
 
     [Signal] public delegate void ReviveOfferAnsweredEventHandler(bool isAccepted);
-
-    [Export] public Control Center { get; set; } = null!;
 
     [Export] public WindowFrame Frame { get; set; } = null!;
 
@@ -69,7 +69,12 @@ public partial class DeathWindow : Control
 
     private void ShowWindow(DeathPrompt prompt)
     {
-        Center.Visible = prompt.IsWindowOpen;
+        if (prompt.IsWindowOpen && !Frame.Visible)
+        {
+            MoveToOpeningPosition();
+        }
+
+        Frame.Visible = prompt.IsWindowOpen;
 
         if (!prompt.IsWindowOpen)
         {
@@ -82,6 +87,14 @@ public partial class DeathWindow : Control
 
         Notice.Visible = prompt.IsOnShip;
         TownButton.Disabled = prompt.IsTownRespawnSent;
+    }
+
+    private void MoveToOpeningPosition()
+    {
+        Frame.OffsetLeft = 0f;
+        Frame.OffsetRight = 0f;
+        Frame.OffsetTop = -RiseAboveCenter;
+        Frame.OffsetBottom = -RiseAboveCenter;
     }
 
     private void ShowOffer(ReviveOffer? offer)
