@@ -97,6 +97,8 @@ namespace Top.Client.LegacyBridge
             AddDecoder(Opcode.RequestExperienceRateReply, ExperienceRateDecoder.Decode);
             AddDecoder(Opcode.FailedAction, FailedActionDecoder.Decode);
             AddDecoder(Opcode.PreMoveTime, PreMoveTimeDecoder.Decode);
+            AddDecoder(Opcode.ItemUseNotice, ItemUseDecoder.Decode);
+            AddDecoder(Opcode.CharacterEffectNotice, CharacterEffectDecoder.Decode);
             AddDecoder(Opcode.QueryRelive, QueryReliveDecoder.Decode);
             AddEncoder<ChooseRespawnCommand>(Opcode.DieReturn, DieReturnEncoder.Encode);
             AddEncoder<TriggerEntityEventCommand>(Opcode.EntityEvent, TriggerEntityEventEncoder.Encode);

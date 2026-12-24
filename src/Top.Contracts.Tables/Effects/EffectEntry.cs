@@ -13,6 +13,7 @@ namespace Top.Contracts.Tables.Effects
         [JsonProperty("heightOffset")] public float HeightOffset;
         [JsonProperty("playTime")] public float PlayTime;
         [JsonProperty("loops")] public bool Loops;
+        [JsonProperty("repeatsUntilPlayTime")] public bool RepeatsUntilPlayTime;
         [JsonProperty("showsWhileRunning")] public bool ShowsWhileRunning;
         [JsonProperty("lightId")] public int LightId;
         [JsonProperty("baseSize")] public float BaseSize;

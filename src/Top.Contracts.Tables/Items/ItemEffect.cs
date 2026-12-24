@@ -9,5 +9,6 @@ namespace Top.Contracts.Tables.Items
         [JsonProperty("dummy", NullValueHandling = NullValueHandling.Ignore)] public int? Dummy;
         [JsonProperty("characterIds", NullValueHandling = NullValueHandling.Ignore)] public int[] CharacterIds;
         [JsonProperty("scale", NullValueHandling = NullValueHandling.Ignore)] public Float3? Scale;
+        [JsonProperty("staysInPlace", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool StaysInPlace;
     }
 }

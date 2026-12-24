@@ -2236,6 +2236,25 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(effects.Select(effect => effect.CharacterIds), Is.All.Null);
         }
 
+        [TestCase(360, false)]
+        [TestCase(361, true)]
+        [TestCase(369, true)]
+        [TestCase(370, false)]
+        [TestCase(563, false)]
+        [TestCase(564, true)]
+        [TestCase(599, true)]
+        [TestCase(600, false)]
+        [TestCase(3354, true)]
+        [TestCase(3359, true)]
+        [TestCase(3360, false)]
+        public void Only_a_firework_effect_stays_in_place(int effectId, bool staysInPlace)
+        {
+            var firework = Item(3348, ItemType.Medicine);
+            firework.UseItemEffect = [effectId];
+
+            Assert.That(EmittedItem(firework).Effects.Single().StaysInPlace, Is.EqualTo(staysInPlace));
+        }
+
         [Test]
         public void An_effect_with_dummy_minus_1_has_no_dummy()
         {

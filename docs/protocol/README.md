@@ -11,14 +11,14 @@ This folder records every packet that `src/Top.Legacy.Protocol` reads or writes.
 | File | Packets |
 |---|---|
 | [session.md](session.md) | ServerPublicKey 943, PrivateKey 355, Ping 515/15, CheckPing 537/17, GroupPing 5022/6022, Login 431/931, Logout 432, DeleteCharacter 436/936, CreateSecondPassword 346/941, ChangeSecondPassword 347/942, BeginPlay 433/933, EndPlay 434/934, GateDisconnect 7502 |
-| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, SideInfo 542, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
+| [view.md](view.md) | EnterMap 516, CharacterBeginSee 504, CharacterEndSee 505, SideInfo 542, CharacterEffectNotice 593, ItemBeginSee 506, ItemEndSee 507, and the blocks they embed |
 | [actions.md](actions.md) | NotiAction 508 (all action types), BeginAction 6 (with SKILL 2, EVENT 18 and STOP_STATE 20), EntityEvent 345, EndAction 7, FailedAction 520, PreMoveTime 536 |
 | [attributes.md](attributes.md) | AttributeSync 509, AttributeReassign 8 |
 | [skills.md](skills.md) | SkillBagSync 510, SkillUpgrade 11 |
 | [skill-states.md](skill-states.md) | SkillStateSync 511, AddItemCha 532, the state blocks of EnterMap, BeginSee, SKILL_SRC and SKILL_TAR, the state list of the client, the area states AStateBeginSee 522 and AStateEndSee 523 |
 | [respawn.md](respawn.md) | QueryRelive 535, DieReturn 10, the death window |
 | [ships.md](ships.md) | BoatCreateInfo 838, BoatPartUpdate 339, BoatUpdateInfo 839, BoatCreate 338, BoatCancel 340, Ship add 843 (not sent), BerthList 841, BoatLaunch 341, BoatSelect 343, BoatInfoRequest 344, BoatInfo 845 |
-| [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553, KitbagCapacitySync 551 |
+| [items.md](items.md) | TemporaryKitbagSync 35/554, KitbagLock 31, KitbagUnlock 32, lock state 553, KitbagCapacitySync 551, ItemUseNotice 550 |
 | [chat.md](chat.md) | Say 1, Local message 501, Channel say 6401/6402/6404/6405, Private say 6403, Party message 5404, Private message 5403, Guild 5405, World 5402 and Trade 5401 messages, SystemInfo 517, ScreenNotice 860, GuildNotice 5417, Broadcast 5400, ScrollText 5411, PopupNotice 568 |
 | [guild.md](guild.md) | GuildInfo 913, guild member list 5030, guild member permission 5031, guild applicant list request 404, guild applicant list 904, guild create ask 901, guild create answer 401, guild list 902, guild apply 402, guild apply confirm ask 903, guild apply confirm answer 403, guild approve 405, guild reject 406, guild kick 407, guild leave 408, guild disband 409, guild motto 410, guild permission 413, guild leave notice 911, guild kick notice 912, guild challenge list 905, guild challenge 411, guild rank claim 412 |
 | [friends.md](friends.md) | GmInfo 5032 |

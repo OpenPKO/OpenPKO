@@ -482,6 +482,27 @@ public class ParticleEffectTests
     }
 
     [Test]
+    public void A_model_effect_that_repeats_until_the_play_time_ends_at_the_play_time()
+    {
+        var emote = Single(ModelEffect(Vector3.Zero, time: 0.5f)) with { PlayTime = 1.5f };
+
+        _manager.Start(new ParticleEffectDefinition([emote]), Transform3D.Identity, loops: false,
+            repeatsUntilPlayTime: true);
+
+        for (var step = 0; step < 6; step++)
+        {
+            _manager.Step(0.25f);
+        }
+
+        Assert.That(_manager.InstanceCount, Is.EqualTo(1));
+
+        _manager.Step(0.25f);
+
+        Assert.That(_manager.InstanceCount, Is.Zero);
+        Assert.That(_manager.EffectCount, Is.Zero);
+    }
+
+    [Test]
     public void An_effect_ends_when_each_of_its_systems_has_ended()
     {
         _manager.Start(new ParticleEffectDefinition([Burst(life: 0.25f), Burst(life: 0.75f)]), Transform3D.Identity,

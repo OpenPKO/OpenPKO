@@ -1351,7 +1351,8 @@ For an item with no link (`szAbleLink[0] == -1`, `:723-724`), `Cmd_UseExpendItem
 - Success: one item leaves the bag, KITBAG NotiAction with sync type SYSTEM to self, and the attributes with
   `ATTRSYN_ITEM_MEDICINE` (`AttributeChangeReason.ItemUse`). A type 36 scroll is not taken by C++: its script
   (`Ticket`, `ItemEffect.lua:914-954`) deletes it and calls `MoveCity`, which sends a new `EnterMap` (516).
-- `CMD_MC_ITEM_USE_SUC` (550) to the eyeshot when the item record asks for it (`:728-729`, `SynItemUseSuc`).
+- [ItemUseNotice (550)](items.md#itemusenotice-550) to the eyeshot when the item has a use effect (`:728-729`,
+  `SynItemUseSuc`).
 
 **Checked** on 2026-09-28 against the local stack, as `Observer`: a drop of ring 2 onto an empty bag slot put it
 there; a Gold Ring dropped on ring 2 (ring 1 full) went to link 8; a double-click of a ring with both ring links full
@@ -1370,7 +1371,6 @@ switched to Apparel and went to the ringed link.
   200 ms throttle gets no reply, and the cooldown runs all the same.
 - A type 36 scroll is used up and the server moves the character, but the second `EnterMap` has no subscriber in
   the world scene and is dropped: the client stays on the old map.
-- `CMD_MC_ITEM_USE_SUC` (550) is not decoded; no use effect plays.
 
 ### ITEM_POS (12)
 

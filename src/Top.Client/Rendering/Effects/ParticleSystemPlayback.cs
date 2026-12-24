@@ -16,7 +16,7 @@ public class ParticleSystemPlayback
 
     private readonly ParticleSystemDefinition _system;
 
-    private readonly bool _loops;
+    private readonly bool _repeats;
 
     private readonly float _playTime;
 
@@ -72,15 +72,15 @@ public class ParticleSystemPlayback
 
     private Basis? _dummyBasis;
 
-    public ParticleSystemPlayback(ParticleSystemDefinition system, bool loops, Vector3 emitterPosition,
-        IRandomSource random, Func<DrawKey, EffectBatch> findBatch, List<HitEffectEvent> hits,
+    public ParticleSystemPlayback(ParticleSystemDefinition system, bool loops, bool repeatsUntilPlayTime,
+        Vector3 emitterPosition, IRandomSource random, Func<DrawKey, EffectBatch> findBatch, List<HitEffectEvent> hits,
         List<EffectDecal> decals, float longestPlayTime, float? yaw)
     {
         _system = system;
-        _loops = loops;
+        _repeats = loops || repeatsUntilPlayTime;
         _hits = hits;
         _decals = decals;
-        var spawnsWithoutPlayTime = !loops && system.PlayTime <= 0
+        var spawnsWithoutPlayTime = !_repeats && system.PlayTime <= 0
                                            && (system.SpawnKind == SpawnKind.Continuous
                                                || (system.SpawnKind == SpawnKind.Single
                                                    && !system.EndsWithModelEffect));
@@ -119,7 +119,7 @@ public class ParticleSystemPlayback
 
         if (system.ModelEffect != null)
         {
-            _modelEffect = new ModelEffectPlayback(system.ModelEffect, loops || !system.EndsWithModelEffect,
+            _modelEffect = new ModelEffectPlayback(system.ModelEffect, _repeats || !system.EndsWithModelEffect,
                 system.ParticleCount, findBatch);
             _transforms = new Transform3D[system.ParticleCount];
             _alphas = new float[system.ParticleCount];
@@ -513,7 +513,7 @@ public class ParticleSystemPlayback
             return;
         }
 
-        if (_system.SpawnKind is SpawnKind.Burst or SpawnKind.OneShot && _loops && !_isStopped)
+        if (_system.SpawnKind is SpawnKind.Burst or SpawnKind.OneShot && _repeats && !_isStopped)
         {
             Burst(origin, random);
         }

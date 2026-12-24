@@ -1195,6 +1195,28 @@ public partial class Character : Node3D, IFollowedObject
             : await Start(entry, FollowMode.Follow, 0, loops ?? entry.Loops);
     }
 
+    public void PlayUseEffects(ItemEntry item)
+    {
+        foreach (var effect in item.Effects.Where(effect => effect.Trigger == ItemEffectTrigger.Used))
+        {
+            var dummy = effect.Dummy ?? NoDummy;
+
+            if (!effect.StaysInPlace)
+            {
+                _ = PlayEffect(effect.EffectId, dummy, loops: null);
+
+                continue;
+            }
+
+            var origin = dummy >= 0 && GetDummyTransform((uint)dummy) is { } transform
+                ? transform.Origin
+                : GlobalPosition;
+
+            _ = _effectRenderer.Start(effect.EffectId,
+                new Transform3D(Basis.Identity, _effectRenderer.ToLocal(origin)));
+        }
+    }
+
     private async Task<int?> PlayCastEffect(CastEffect effect)
     {
         if (effect.ItemDummy is not { } itemDummy)

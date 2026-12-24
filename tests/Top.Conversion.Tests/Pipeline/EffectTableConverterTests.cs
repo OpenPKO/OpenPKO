@@ -75,7 +75,7 @@ namespace Top.Conversion.Tests.Pipeline
             Assert.That(JArray.Parse(File.ReadAllText(TablePath))[0].ToString(Formatting.None), Is.EqualTo(
                 "{\"id\":1,\"particleEffect\":\"wave1\",\"displayName\":\"Sea Wave\",\"kind\":\"scene\",\"dummies\":[-1],"
                 + "\"secondDummy\":-1,\"follow\":\"none\",\"heightOffset\":0.2,\"playTime\":0.0,\"loops\":true,"
-                + "\"showsWhileRunning\":false,\"lightId\":0,\"baseSize\":-1.0}"));
+                + "\"repeatsUntilPlayTime\":false,\"showsWhileRunning\":false,\"lightId\":0,\"baseSize\":-1.0}"));
         }
 
         [Test]
@@ -104,8 +104,19 @@ namespace Top.Conversion.Tests.Pipeline
 
             Assert.That(loops, Is.EqualTo(new Dictionary<int, bool>
             {
-                [1] = true, [100] = false, [101] = true, [570] = false, [810] = true, [900] = false, [450] = true,
+                [1] = true, [100] = false, [101] = true, [570] = false, [810] = false, [900] = false, [450] = true,
             }));
+        }
+
+        [Test]
+        public void Only_the_emote_effects_of_the_original_repeat_until_their_play_time()
+        {
+            AddParticleEffect("wave1.par");
+
+            Convert(Row(808), Row(809), Row(818), Row(819));
+
+            Assert.That(Emitted().Where(pair => pair.Value.RepeatsUntilPlayTime).Select(pair => pair.Key),
+                Is.EqualTo(new[] { 809, 818 }));
         }
 
         [Test]

@@ -77,8 +77,8 @@ namespace Top.Conversion.Pipeline.Tables
                 Follow = follow,
                 HeightOffset = row.HeightOffset / CentimetresPerMetre,
                 PlayTime = row.PlayTime,
-                Loops = FindKind(row.Id) != EffectKind.OneShot || (int)row.PlayTime != OneShotPlayTime
-                        || IsOneShotThatAlwaysLoops(row.Id),
+                Loops = FindKind(row.Id) != EffectKind.OneShot || (int)row.PlayTime != OneShotPlayTime,
+                RepeatsUntilPlayTime = RepeatsUntilPlayTime(row.Id),
                 ShowsWhileRunning = RunningEffectIds.Contains(row.Id),
                 LightId = row.LightId,
                 BaseSize = row.BaseSize,
@@ -105,7 +105,7 @@ namespace Top.Conversion.Pipeline.Tables
             return true;
         }
 
-        private static bool IsOneShotThatAlwaysLoops(int id)
+        private static bool RepeatsUntilPlayTime(int id)
         {
             return id is >= 809 and <= 818;
         }

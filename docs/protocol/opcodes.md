@@ -183,7 +183,7 @@ of `prototype/godot`.
 | 539 | `CMD_MC_OPENHAIR` | S→C game | Open the barber window. | sent: `CharacterPrl.cpp:2738` | reads: `NetIF.cpp:204` | no |
 | 540 | `CMD_MC_UPDATEHAIR_RES` | S→C game | Result of a hair change. | sent: `CharacterPrl.cpp:2718` | reads: `NetIF.cpp:203` | no |
 | 547 | `CMD_MC_APPEND_LOOK` | S→C game | Extra look parts of a character. | sent: `Character.cpp:6830` | reads: `NetIF.cpp:212` | no |
-| 593 | `CMD_MC_CHAPLAYEFFECT` | S→C game | Play an effect on a character. | sent: `CharScript.cpp:1957`, `NpcScript.cpp:1104` | reads: `NetIF.cpp:258` | no |
+| 593 | `CMD_MC_CHAPLAYEFFECT` | S→C game | Play an effect on a character. | sent: `CharScript.cpp:1957`, `NpcScript.cpp:1104` | reads: `NetIF.cpp:258` | [yes](view.md#charactereffectnotice-593) |
 
 ## Items and kitbag
 
@@ -197,7 +197,7 @@ of `prototype/godot`.
 | 36 | `CMD_CM_KITBAGTEMPlocks` | C→S game | Lock the temporary kitbag. | no handler found | never sends | no |
 | 99 | `CMD_CM_ITEM_LOCK_ASK` | C→S game | Lock one item. | handled: `CharacterPrl.cpp:1429` | sends: `PacketCmd_CS.cpp:1345` | no |
 | 100 | `CMD_CM_ITEM_UNLOCK_ASK` | C→S game | Unlock one item. | handled: `CharacterPrl.cpp:1497` | sends: `PacketCmd_CS.cpp:1352` | no |
-| 550 | `CMD_MC_ITEM_USE_SUC` | S→C game | A character used an item. | sent: `Character.cpp:6839` | reads: `NetIF.cpp:216` | no |
+| 550 | `CMD_MC_ITEM_USE_SUC` | S→C game | A character used an item. | sent: `Character.cpp:6839` | reads: `NetIF.cpp:216` | [yes](items.md#itemusenotice-550) |
 | 551 | `CMD_MC_KITBAG_CAPACITY` | S→C game | Kitbag capacity. | sent: `Character.cpp:6848` | reads: `NetIF.cpp:217` | [yes](items.md#kitbagcapacitysync-551) |
 | 552 | `CMD_MC_ESPE_ITEM` | S→C game | Durability and energy of a special item (pet). | sent: `Character.cpp:6866` | reads: `NetIF.cpp:218` | no |
 | 553 | `CMD_MC_KITBAG_CHECK_ASR` | S→C game | Kitbag lock state. | sent: `CharacterCmd.cpp:3446`, `CharacterCmd.cpp:3466`, `CharacterCmd.cpp:3478` | reads: `NetIF.cpp:220` | [yes](items.md#kitbaglock-31--kitbagunlock-32--lock-state-553) |

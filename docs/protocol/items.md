@@ -128,3 +128,42 @@ bag takes each `BagChangedEvent` as the answer to its last move.
 
 - A capacity for the world id of a ship is dropped. The original client also shows no change for it
   (`NetKitbagLockedSpaces`, `NetProtocol.cpp`). Only `addkb` can cause it.
+
+---
+
+## ItemUseNotice (550)
+
+`CMD_MC_ITEM_USE_SUC` (`CMD_MC_BASE + 50`). Server to client.
+
+**Reader:** `ItemUseNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/ItemUseNotice.cs`). Decoder `ItemUseDecoder`
+(`src/Top.Client.LegacyBridge/Play/ItemUseDecoder.cs`).
+
+**Payload:** worldId u32, itemId i16. Server writer: `CCharacter::SynItemUseSuc` (`Character.cpp:6836-6843`). Original
+client: `SC_ItemUseSuc` (`PacketCmd_SC.cpp:2444-2451`), then `NetItemUseSuccess` (`NetProtocol.cpp:2946-2985`).
+
+**To:** eyeshot.
+
+### When the server sends it
+
+`CCharacter::Cmd_UseItem` (`CharacterCmd.cpp:728-729`) is the only caller. It sends the packet after a successful use
+or equip of an item with a use effect (`IsSendUseItem`, `ItemRecord.h:216`). In the repo item table these are the
+fireworks, firecrackers, salutes, heart shapes, chocolates and emotes. A failed use sends nothing here, see
+[ITEM_USE](actions.md#item_use-11).
+
+### Our handling
+
+- `ItemUseDecoder` returns `ItemUsedEvent(worldId, itemId)`.
+- `WorldScene.PlayUseEffects` finds the character and the item. `Character.PlayUseEffects` plays each effect of the
+  item with the trigger `used`, at the dummy of the effect.
+- An effect with `staysInPlace` starts at the position of the dummy, or of the character when it has no such dummy, and
+  does not follow the character. The converter sets it for the effect ids that the original client compares (361-369,
+  564-599 and 3354-3359). Every other effect follows the character.
+- The emote effects (809-818) have `repeatsUntilPlayTime`: the model effect repeats, and the effect ends at the play
+  time of its systems, 15 s. The original client starts them with `Play(0)` and no `SetPlayType`
+  (`EffectObj.cpp:1339-1344`).
+
+### Gaps
+
+- A notice for a character that is not in view is dropped, as in the original client.
+- The original client does not play the effects 200 to 205 on the PK Silver map. We have no such rule. No item in the
+  repo table uses them.

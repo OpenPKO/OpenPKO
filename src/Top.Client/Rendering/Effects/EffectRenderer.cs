@@ -126,7 +126,7 @@ public partial class EffectRenderer : Node3D
             return null;
         }
 
-        var id = Manager.Start(effect, emitter, loops ?? entry.Loops, yaw);
+        var id = Manager.Start(effect, emitter, loops ?? entry.Loops, yaw, entry.RepeatsUntilPlayTime);
 
         StartLight(id, entry.LightId);
 
@@ -143,7 +143,8 @@ public partial class EffectRenderer : Node3D
 
         Manager.GlobalToLocal = GlobalTransform.AffineInverse();
 
-        var id = Manager.Start(effect, followed, follow, dummyId, loops, scale, alpha, direction: direction);
+        var id = Manager.Start(effect, followed, follow, dummyId, loops, scale, alpha, direction: direction,
+            repeatsUntilPlayTime: entry.RepeatsUntilPlayTime);
 
         StartLight(id, entry.LightId);
 

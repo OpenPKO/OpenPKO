@@ -451,6 +451,8 @@ public partial class WorldScene : Node
         _subscriptions.Add(_connection.Subscribe<CharacterTeamLeaderChangedEvent>(ChangeTeamLeader));
         _subscriptions.Add(_connection.Subscribe<PlayerKillingChangedEvent>(ChangePlayerKilling));
         _subscriptions.Add(_connection.Subscribe<SideChangedEvent>(ChangeSide));
+        _subscriptions.Add(_connection.Subscribe<ItemUsedEvent>(PlayUseEffects));
+        _subscriptions.Add(_connection.Subscribe<CharacterEffectStartedEvent>(PlayCharacterEffect));
         _subscriptions.Add(_connection.Subscribe<CharacterGuildChangedEvent>(ChangeGuild));
         _subscriptions.Add(_connection.Subscribe<GuildMemberPageReceivedEvent>(listed =>
             RefreshGuildWindowIf(_guildMembers.ReceivePage(listed))));
@@ -2402,6 +2404,22 @@ public partial class WorldScene : Node
 
         _characterRegistry.Find(changed.WorldId)?.ChangeSide(changed.Side);
         ChangeNameplatePlayer(changed.WorldId);
+    }
+
+    private void PlayUseEffects(ItemUsedEvent used)
+    {
+        if (IsStandingInWorld() && _itemTable.TryGetById(used.ItemId, out var item))
+        {
+            _characterRegistry.Find(used.WorldId)?.PlayUseEffects(item);
+        }
+    }
+
+    private void PlayCharacterEffect(CharacterEffectStartedEvent started)
+    {
+        if (IsStandingInWorld())
+        {
+            _ = _characterRegistry.Find(started.WorldId)?.PlayEffect(started.EffectId, Character.NoDummy, loops: null);
+        }
     }
 
     private void ChangeGuild(CharacterGuildChangedEvent changed)

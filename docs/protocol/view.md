@@ -374,6 +374,40 @@ The side is also in each [ActorCreate](#actorcreate) (field 22).
 
 ---
 
+## CharacterEffectNotice (593)
+
+`CMD_MC_CHAPLAYEFFECT` (`CMD_MC_BASE + 93`). Server to client.
+
+**Reader:** `CharacterEffectNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/CharacterEffectNotice.cs`). Decoder
+`CharacterEffectDecoder` (`src/Top.Client.LegacyBridge/Play/CharacterEffectDecoder.cs`).
+
+**Payload:** worldId u32, effectId i32. Original client: `SC_ChaPlayEffect` (`PacketCmd_SC.cpp:3214-3222`), then
+`NetChaPlayEffect` (`NetProtocol.cpp:3012-3020`), which calls `SelfEffect` with no dummy.
+
+**To:** eyeshot.
+
+### When the server sends it
+
+| Situation | Path | Effect | Character |
+|---|---|---|---|
+| A script restores HP or SP | `ReAll`, `ReAllHp`, `ReHp`, `ReAllSp` and `ReSp` call `ReAllPlayEffect` (`CharScript.cpp:1955-2076`). The repo scripts call them as mission actions (`MisSdk/MissionSdk.lua:3724-3736`) | 114 | the character of the call |
+| A script plays an effect | `ChaPlayEffect` (`NpcScript.cpp:1087-1110`), through the Lua `PlayEffect` (`MisSdk/NpcSdk.lua:886-888`): item scripts (`calculate/ItemEffect.lua`), forge scripts (`calculate/forge.lua:870-996`), NPC options (`MisSdk/NpcSdk.lua:1608`), the mission action `Starteffect` (`MisSdk/MissionSdk.lua:276`) and server addons | the id of the call: 345, 346 or 361 in the item, forge and NPC scripts | the character or the NPC of the call |
+
+### Our handling
+
+- `CharacterEffectDecoder` returns `CharacterEffectStartedEvent(worldId, effectId)`.
+- `WorldScene.PlayCharacterEffect` plays the effect on the character in the registry (`Character.PlayEffect`), with no
+  dummy. The effect record selects the dummy and the loop. An effect that is not in the effect table writes a warning
+  to the log.
+
+### Gaps
+
+- A notice for a character that is not in view is dropped, as in the original client.
+- The original client has a setting that hides effects, and it does not play the effects 574 to 577 on other players
+  on the PK Silver map (`Character.cpp:890-901`). We have neither rule.
+
+---
+
 ## ItemBeginSee (506)
 
 `CMD_MC_ITEMBEGINSEE` (`NetCommand.h`). Server to client.

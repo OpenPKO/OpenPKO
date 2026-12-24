@@ -96,18 +96,21 @@ public class EffectManager : IDisposable
         return Add(new ModelEffectPlayback(effect, loops, 1, _findBatch), emitter);
     }
 
-    public int Start(ParticleEffectDefinition effect, Transform3D emitter, bool loops, float? yaw = null)
+    public int Start(ParticleEffectDefinition effect, Transform3D emitter, bool loops, float? yaw = null,
+        bool repeatsUntilPlayTime = false)
     {
-        return Add(new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch, yaw: yaw),
+        return Add(new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch, yaw: yaw,
+                repeatsUntilPlayTime: repeatsUntilPlayTime),
             emitter);
     }
 
     public int Start(ParticleEffectDefinition effect, IFollowedObject followed, FollowMode follow, uint dummyId,
-        bool loops, Vector3? scale = null, float? alpha = null, bool stripsLoop = false, Basis? direction = null)
+        bool loops, Vector3? scale = null, float? alpha = null, bool stripsLoop = false, Basis? direction = null,
+        bool repeatsUntilPlayTime = false)
     {
         var emitter = FindStartEmitter(followed, follow, dummyId);
         var playback = new ParticleEffectPlayback(effect, loops, emitter.Origin, _random, _findBatch, scale, alpha,
-            stripsLoop)
+            stripsLoop, repeatsUntilPlayTime: repeatsUntilPlayTime)
         {
             IsBound = follow == FollowMode.Bind || (follow == FollowMode.Follow && followed.BindsFollowingEffects),
             Direction = direction is { } turned ? GlobalToLocal.Basis * turned.Orthonormalized() : Basis.Identity,

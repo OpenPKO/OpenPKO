@@ -274,10 +274,16 @@ namespace Top.Conversion.Pipeline.Tables
                 effects.Add(new ItemEffect
                 {
                     Trigger = ItemEffectTrigger.Used, EffectId = usedId, Dummy = DummyAt(item.UseItemEffect),
+                    StaysInPlace = StaysInPlace(usedId),
                 });
             }
 
             return effects.ToArray();
+        }
+
+        private static bool StaysInPlace(int usedEffectId)
+        {
+            return usedEffectId is (>= 361 and <= 369) or (>= 564 and < 600) or (>= 3354 and <= 3359);
         }
 
         private static int? DummyAt(int[] effect)

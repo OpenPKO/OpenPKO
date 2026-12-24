@@ -1834,6 +1834,30 @@ namespace Top.Client.LegacyBridge.Tests
         }
 
         [Test]
+        public void An_item_use_notice_reports_the_item_that_the_character_used()
+        {
+            Subscribe<ItemUsedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.ItemUseNotice, Pack(packet => new ItemUseNotice(CrabWorldId, 3348).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<ItemUsedEvent>(), Is.EqualTo(new ItemUsedEvent(CrabWorldId, 3348)));
+        }
+
+        [Test]
+        public void A_character_effect_notice_reports_the_effect_that_starts_on_the_character()
+        {
+            Subscribe<CharacterEffectStartedEvent>();
+            _connection.Connect(Host, Port, true);
+            Gate.Listener.OnReceived(Opcode.CharacterEffectNotice, Pack(packet => new CharacterEffectNotice(CrabWorldId, 114).Write(packet)));
+
+            _connection.Drain();
+
+            Assert.That(TakeSingle<CharacterEffectStartedEvent>(), Is.EqualTo(new CharacterEffectStartedEvent(CrabWorldId, 114)));
+        }
+
+        [Test]
         public void An_appear_packet_reports_the_move_speed_in_meters_per_second()
         {
             Subscribe<CharacterAppearedEvent>();

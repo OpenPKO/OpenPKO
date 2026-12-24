@@ -76,6 +76,8 @@ namespace Top.Legacy.Protocol.Tests
         [TestCase(Opcode.PartyMemberVitals, 519)]
         [TestCase(Opcode.PartyLeaderNotice, 524)]
         [TestCase(Opcode.SideInfo, 542)]
+        [TestCase(Opcode.ItemUseNotice, 550)]
+        [TestCase(Opcode.CharacterEffectNotice, 593)]
         [TestCase(Opcode.TeamFightAsk, 21)]
         [TestCase(Opcode.TeamFightAnswer, 22)]
         [TestCase(Opcode.TeamFightAskNotice, 543)]
