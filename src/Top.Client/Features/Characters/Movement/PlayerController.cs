@@ -639,7 +639,7 @@ public partial class PlayerController : Node
             return null;
         }
 
-        return _characterPicker.Pick(ray) is { IsDead: false } character
+        return _characterPicker.Pick(ray) is { } character
                && IsOtherPlayerExceptPlayerKillingEnemy(character)
             ? character
             : null;

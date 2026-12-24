@@ -11,8 +11,7 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
 {
     public Character? Pick(PickRay ray)
     {
-        return BoundsPicker.PickNearest(ray, rayLength, characterRegistry.Characters, MeasureOtherBounds,
-            MeasureDanger);
+        return PickTarget(ray, IsLiveOtherCharacter);
     }
 
     public Character? PickWithMainCharacter(PickRay ray)
@@ -41,9 +40,9 @@ public class CharacterPicker(CharacterRegistry characterRegistry, uint mainChara
         };
     }
 
-    private Aabb? MeasureOtherBounds(Character character)
+    private bool IsLiveOtherCharacter(Character character)
     {
-        return character.State.WorldId == mainCharacterId ? null : MeasureBounds(character);
+        return !character.IsDead && character.State.WorldId != mainCharacterId;
     }
 
     private Aabb? MeasureBounds(Character character)
