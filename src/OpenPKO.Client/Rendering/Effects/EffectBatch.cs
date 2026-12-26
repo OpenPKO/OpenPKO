@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Godot;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class EffectBatch
 {

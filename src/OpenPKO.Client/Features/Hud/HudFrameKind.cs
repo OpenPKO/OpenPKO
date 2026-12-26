@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public enum HudFrameKind
 {

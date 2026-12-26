@@ -1,6 +1,6 @@
-using Top.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Effects;
 
-namespace Top.Client.Tests.Rendering.Effects.Fidelity;
+namespace OpenPKO.Client.Tests.Rendering.Effects.Fidelity;
 
 /// <summary>
 /// The <c>rand()</c> function of the Microsoft C runtime, which the original uses. The same seed gives the same

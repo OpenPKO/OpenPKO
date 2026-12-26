@@ -1,7 +1,7 @@
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Storage;
+namespace OpenPKO.Client.Features.Storage;
 
 public interface IStorageAccess
 {

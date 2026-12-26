@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Assets.Maps;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class MapChunkCache(MapFileReader file, int capacity)
 {

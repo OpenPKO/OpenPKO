@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.NpcShop.Data
+namespace OpenPKO.Client.Messages.NpcShop.Data
 {
     public enum NpcShopPageKind
     {

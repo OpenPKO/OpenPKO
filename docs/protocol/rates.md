@@ -6,14 +6,14 @@
 (`NetCommand.h:255-256`), client to server. `CMD_MC_REQUEST_DROP_RATE` = `CMD_MC_BASE + 123` and
 `CMD_MC_REQUEST_EXP_RATE` = `CMD_MC_BASE + 124` (`NetCommand.h:393-394`), server to client. Our constants are
 `Opcode.RequestDropRate`, `Opcode.RequestDropRateReply`, `Opcode.RequestExperienceRate` and
-`Opcode.RequestExperienceRateReply` (`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+`Opcode.RequestExperienceRateReply` (`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs`).
 
 **Payload.**
 
-- Requests: empty. Our writer is `RateRequest` (`src/Top.Legacy.Protocol/Messages/Play/RateRequest.cs`).
+- Requests: empty. Our writer is `RateRequest` (`src/OpenPKO.Legacy.Protocol/Messages/Play/RateRequest.cs`).
 - Replies: one `float`, 4 bytes in the byte order of the server CPU (little-endian), not in network order
   (`WPacket::WriteFloat`, `Packet.cpp:302-326`, copies the raw bytes). Our reader is `RateReply`
-  (`src/Top.Legacy.Protocol/Messages/Play/RateReply.cs`), which reads it with `PacketReader.ReadFloat`.
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/RateReply.cs`), which reads it with `PacketReader.ReadFloat`.
 
 **Server.** `CPlayer` command dispatch, to self:
 
@@ -40,7 +40,7 @@ open. It stores the rates in `g_DropBonus` and `g_ExpBonus`.
   tab of `NpcListWindow` (`HudScreen.MonsterInfoRequested`) call `WorldScene.OpenMonsterInfo`. It opens
   `MonsterInfoWindow` at once with the last received rates (1 before the first reply), then sends
   `RequestDropRateCommand` and `RequestExperienceRateCommand`. `RequestDropRateEncoder` and
-  `RequestExperienceRateEncoder` (`src/Top.Client.LegacyBridge/Play/`) write the empty requests.
+  `RequestExperienceRateEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/`) write the empty requests.
 - `DropRateDecoder` gives `DropRateReportedEvent(Rate)` and `ExperienceRateDecoder` gives
   `ExperienceRateReportedEvent(Rate)`. `WorldScene` passes the rate to `HudScreen.SetDropRate` and
   `HudScreen.SetExperienceRate`. The window shows the loot chances and the experience again with the new rate.

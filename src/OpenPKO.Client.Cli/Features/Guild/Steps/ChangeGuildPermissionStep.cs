@@ -1,11 +1,11 @@
 using System;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Cli.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Features.Guild.Steps;
 
 public class ChangeGuildPermissionStep(string memberName, GuildPermissions permission, TimeSpan timeLimit)
     : IParsableStep<ChangeGuildPermissionStep>

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public partial class BusyIndicator : Control
 {

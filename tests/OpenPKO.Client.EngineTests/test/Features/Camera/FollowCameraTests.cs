@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Camera;
-using Top.Client.UI.Cursors;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Camera;
+using OpenPKO.Client.UI.Cursors;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Camera;
+namespace OpenPKO.Client.EngineTests.Test.Features.Camera;
 
 [TestSuite]
 [RequireGodotRuntime]

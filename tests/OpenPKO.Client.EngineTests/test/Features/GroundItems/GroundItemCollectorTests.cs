@@ -4,26 +4,26 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.EngineTests.Test.Features.Maps;
-using Top.Client.Features.Camera;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Combat;
-using Top.Client.Features.GroundItems;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.EngineTests.Test.Features.Maps;
+using OpenPKO.Client.Features.Camera;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.GroundItems;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.GroundItems;
+namespace OpenPKO.Client.EngineTests.Test.Features.GroundItems;
 
 [TestSuite]
 [RequireGodotRuntime]
@@ -324,7 +324,7 @@ public class GroundItemCollectorTests
     }
 
     private async Task<CharacterRegistry> CreateRegistry(FollowCamera camera,
-        Top.Client.Features.Maps.MapGrid mapGrid, EffectRenderer effectRenderer)
+        OpenPKO.Client.Features.Maps.MapGrid mapGrid, EffectRenderer effectRenderer)
     {
         var content = TestContent.ServerContent;
         var tables = content.TableReader;

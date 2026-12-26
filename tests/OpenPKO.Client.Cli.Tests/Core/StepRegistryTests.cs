@@ -1,8 +1,8 @@
 using System;
 using NUnit.Framework;
-using Top.Client.Cli.Core;
+using OpenPKO.Client.Cli.Core;
 
-namespace Top.Client.Cli.Tests.Core;
+namespace OpenPKO.Client.Cli.Tests.Core;
 
 public class StepRegistryTests
 {

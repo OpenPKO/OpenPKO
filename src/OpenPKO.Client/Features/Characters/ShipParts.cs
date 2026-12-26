@@ -1,10 +1,10 @@
 using System;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Ships;
-using Top.Logging;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public static class ShipParts
 {

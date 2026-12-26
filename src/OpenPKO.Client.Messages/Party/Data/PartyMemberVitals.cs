@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Messages.Party.Data
+namespace OpenPKO.Client.Messages.Party.Data
 {
     public record PartyMemberVitals(
         int Level,

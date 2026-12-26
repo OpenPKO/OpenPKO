@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// The material/texture sub-block.

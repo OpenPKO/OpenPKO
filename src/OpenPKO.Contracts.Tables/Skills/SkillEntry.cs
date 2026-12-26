@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Skills
+namespace OpenPKO.Contracts.Tables.Skills
 {
     public class SkillEntry : TableEntry
     {

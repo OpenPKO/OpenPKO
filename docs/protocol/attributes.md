@@ -1,7 +1,7 @@
 # AttributeSync (509) and AttributeReassign (8)
 
 `CMD_MC_SYNATTR` = `CMD_MC_BASE + 9` (`NetCommand.h:301`). Server to client. Our constant is `Opcode.AttributeSync`
-(`src/Top.Legacy.Protocol/Packets/Opcode.cs:41`).
+(`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs:41`).
 
 See [README.md](README.md) for the file path conventions.
 
@@ -166,7 +166,7 @@ The original client reads the block at `PacketCmd_SC.cpp:245, 276` (`SC_EnterMap
 
 ## Our handling
 
-**Decoder.** `AttributeSyncDecoder.Decode` (`src/Top.Client.LegacyBridge/Play/AttributeSyncDecoder.cs:14-29`) maps the
+**Decoder.** `AttributeSyncDecoder.Decode` (`src/OpenPKO.Client.LegacyBridge/Play/AttributeSyncDecoder.cs:14-29`) maps the
 attributes. If no mapped id changed, it returns `null` and no event goes out (`:25`). Otherwise it publishes
 `CharacterAttributesChangedEvent(WorldId, Reason, Attributes)`.
 
@@ -272,8 +272,8 @@ SKILL_STATE sync (steps 6 and 7), and for the potion sound (step 8).
 
 `CMD_CM_SYNATTR` = `CMD_CM_BASE + 8` (`NetCommand.h:78`). Client to server.
 
-**Type:** C→S game. Writer: `AttributeReassignRequest` (`src/Top.Legacy.Protocol/Messages/Play/AttributeReassignRequest.cs`).
-Encoder: `SpendStatPointEncoder` (`src/Top.Client.LegacyBridge/Play/SpendStatPointEncoder.cs`), from
+**Type:** C→S game. Writer: `AttributeReassignRequest` (`src/OpenPKO.Legacy.Protocol/Messages/Play/AttributeReassignRequest.cs`).
+Encoder: `SpendStatPointEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/SpendStatPointEncoder.cs`), from
 `SpendStatPointCommand(Stat)`. Our constant is `Opcode.AttributeReassign`.
 
 **Payload.** Original client: `CProCirculate::SynBaseAttribute` (`ProCirculateCS.cpp:527-561`), from the "+" buttons
@@ -304,7 +304,7 @@ value 1. The original client sends at once, with no confirm, no local change and
 **Client.** The "+" of each base stat row of the character info window (`CharacterInfoWindow.AddSpendPointButton`) emits
 `StatPointSpendRequested`. `HudScreen` passes it on, and `WorldScene` sends `SpendStatPointCommand`. The buttons show
 only while `StatPoints` is more than 0, and keep their space at 0. The window changes only at the next AttributeSync.
-The `spend-stat-point` step of `Top.Client.Cli` sends the same command and waits for the REASSIGN sync with the stat.
+The `spend-stat-point` step of `OpenPKO.Client.Cli` sends the same command and waits for the REASSIGN sync with the stat.
 
 **Gaps:**
 

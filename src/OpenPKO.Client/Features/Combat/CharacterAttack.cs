@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts.Tables.Skills;
-using Top.Logging;
-using RigAnimationEvent = Top.Contracts.Tables.Rigs.AnimationEvent;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Logging;
+using RigAnimationEvent = OpenPKO.Contracts.Tables.Rigs.AnimationEvent;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class CharacterAttack : Node
 {

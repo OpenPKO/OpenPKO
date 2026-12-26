@@ -1,9 +1,9 @@
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Stall.Events;
-using Top.Client.UI.Localization;
-using Top.Logging;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Logging;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class ConnectionWatch(Session session, SceneRouter router, Localizer localizer)
 {

@@ -4,22 +4,22 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Animations;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Logging;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Animations;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class CharacterBody : IFollowedObject
 {

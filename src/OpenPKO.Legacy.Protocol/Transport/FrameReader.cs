@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Top.Legacy.Protocol.Transport
+namespace OpenPKO.Legacy.Protocol.Transport
 {
     public class FrameReader
     {

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.MainMenu;
+namespace OpenPKO.Client.Features.MainMenu;
 
 public record MainMenuPayload(
     string? LostConnectionText = null,

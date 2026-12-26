@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Rendering.Models.Animations;
+namespace OpenPKO.Client.Rendering.Models.Animations;
 
 public record RigBake(
     Skin Skin,

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Godot;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Assets.Effects;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public static class EffectMaterial
 {

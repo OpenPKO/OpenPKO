@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// One 8x8 tile block addressed by the .map section-offset table.

@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
-using Top.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
 
-namespace Top.Contracts.Tables.Characters
+namespace OpenPKO.Contracts.Tables.Characters
 {
     public class CharacterEntry : TableEntry
     {

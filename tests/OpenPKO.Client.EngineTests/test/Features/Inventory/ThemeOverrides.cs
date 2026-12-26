@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace Top.Client.EngineTests.Test.Features.Inventory;
+namespace OpenPKO.Client.EngineTests.Test.Features.Inventory;
 
 public static class ThemeOverrides
 {

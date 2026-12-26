@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public class TradeRequest
 {

@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class BeginPlayFailedEventMapper
     {

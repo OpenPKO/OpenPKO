@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public partial class BlacksmithConfirmPopup : ConfirmPopup
 {

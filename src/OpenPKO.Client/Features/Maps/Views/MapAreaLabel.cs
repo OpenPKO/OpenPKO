@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public readonly record struct MapAreaLabel(string Name, Vector2 Position, bool IsCity)
 {

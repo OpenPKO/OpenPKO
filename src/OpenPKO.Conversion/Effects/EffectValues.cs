@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using Top.Contracts;
-using Top.Legacy.MindPower;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.MindPower;
 
-namespace Top.Conversion.Effects
+namespace OpenPKO.Conversion.Effects
 {
     /// <summary>
     /// The effect file forms of the original vector and color values.

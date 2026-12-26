@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// A .par particle-controller file.

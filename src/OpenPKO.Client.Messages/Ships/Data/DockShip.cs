@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Ships.Data
+namespace OpenPKO.Client.Messages.Ships.Data
 {
     public class DockShip
     {

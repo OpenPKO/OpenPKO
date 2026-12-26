@@ -2,7 +2,7 @@ using System;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class EffectWorkerPool(int workerCount) : IDisposable
 {

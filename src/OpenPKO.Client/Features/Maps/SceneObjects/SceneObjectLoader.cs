@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Godot;
-using Top.Client.Features.Poses;
-using Top.Client.Rendering.Lights;
-using Top.Contracts.Assets.Maps;
-using Top.Logging;
+using OpenPKO.Client.Features.Poses;
+using OpenPKO.Client.Rendering.Lights;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Maps.SceneObjects;
+namespace OpenPKO.Client.Features.Maps.SceneObjects;
 
 public partial class SceneObjectLoader : Node3D, IChunkLoader
 {

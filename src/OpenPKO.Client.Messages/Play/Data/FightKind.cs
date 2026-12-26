@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Play.Data
+namespace OpenPKO.Client.Messages.Play.Data
 {
     public enum FightKind
     {

@@ -1,10 +1,10 @@
 using System.Numerics;
-using Top.Client.Messages;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Guild.Steps;
 
 public abstract class GuildStepTest : ScenarioTest
 {

@@ -1,8 +1,8 @@
 using System.Linq;
-using Top.Client.Messages.Quests.Data;
-using Top.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
 
-namespace Top.Client.LegacyBridge.Quests
+namespace OpenPKO.Client.LegacyBridge.Quests
 {
     public static class QuestDetailsMapper
     {

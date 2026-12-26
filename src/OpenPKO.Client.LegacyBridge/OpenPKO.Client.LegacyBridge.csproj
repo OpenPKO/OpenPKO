@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Client.LegacyBridge</RootNamespace>
+    <RootNamespace>OpenPKO.Client.LegacyBridge</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Client.Messages\Top.Client.Messages.csproj" />
-    <ProjectReference Include="..\Top.Legacy.Protocol\Top.Legacy.Protocol.csproj" />
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Client.Messages\OpenPKO.Client.Messages.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.Protocol\OpenPKO.Legacy.Protocol.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 </Project>

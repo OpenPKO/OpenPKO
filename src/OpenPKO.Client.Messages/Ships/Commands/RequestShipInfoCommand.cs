@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Ships.Commands
+namespace OpenPKO.Client.Messages.Ships.Commands
 {
     public class RequestShipInfoCommand : IServerCommand
     {

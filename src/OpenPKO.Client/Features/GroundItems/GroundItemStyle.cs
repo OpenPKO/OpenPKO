@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.GroundItems;
+namespace OpenPKO.Client.Features.GroundItems;
 
 public static class GroundItemStyle
 {

@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     internal static class Fixtures
     {

@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using NUnit.Framework;
 
-namespace Top.Contracts.Tests
+namespace OpenPKO.Contracts.Tests
 {
     public class RgbaTests
     {

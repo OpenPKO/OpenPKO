@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Account.Commands
+namespace OpenPKO.Client.Messages.Account.Commands
 {
     public class CreateCharacterCommand : IServerCommand
     {

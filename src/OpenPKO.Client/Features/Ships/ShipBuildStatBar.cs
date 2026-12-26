@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public partial class ShipBuildStatBar : Control
 {

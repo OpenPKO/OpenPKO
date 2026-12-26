@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Chat;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Chat;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 internal class Arguments
 {
     private const int MaximumSayIntervalSeconds = 60;
 
     public const string Usage = """
-        usage: Top.Client.Cli --server <host>:<port> --account <name> --password <text>
-                              (--scenario <file> | --live [--port <port>]) [--say-interval <seconds>]
+        usage: OpenPKO.Client.Cli --server <host>:<port> --account <name> --password <text>
+                                  (--scenario <file> | --live [--port <port>]) [--say-interval <seconds>]
 
           --server <host>:<port>      gate server address
           --account <name>            account name

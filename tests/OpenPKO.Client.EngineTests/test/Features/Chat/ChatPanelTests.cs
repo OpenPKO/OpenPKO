@@ -4,15 +4,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Blocking;
-using Top.Client.Features.Chat;
-using Top.Client.Messages.Chat;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Blocking;
+using OpenPKO.Client.Features.Chat;
+using OpenPKO.Client.Messages.Chat;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Chat;
+namespace OpenPKO.Client.EngineTests.Test.Features.Chat;
 
 [TestSuite]
 [RequireGodotRuntime]

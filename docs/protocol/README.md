@@ -1,6 +1,6 @@
 # Legacy protocol packets
 
-This folder records every packet that `src/Top.Legacy.Protocol` reads or writes. For each packet it gives:
+This folder records every packet that `src/OpenPKO.Legacy.Protocol` reads or writes. For each packet it gives:
 
 - the direction, the opcode and our reader or writer type
 - the payload, with each variant
@@ -58,9 +58,9 @@ The research was done on 2026-09-27 against `sources/` of the reference repo and
 
 ## How a packet reaches the client
 
-1. `GateConnection.ReadPackets` (`src/Top.Legacy.Protocol/Transport/GateConnection.cs:209-250`) answers the ping
+1. `GateConnection.ReadPackets` (`src/OpenPKO.Legacy.Protocol/Transport/GateConnection.cs:209-250`) answers the ping
    opcodes 515, 537 and 5022 itself. It gives every other opcode to the listener.
-2. `GateListener.OnReceived` (`src/Top.Client.LegacyBridge/GateListener.cs:36-55`) finds the decoder that
+2. `GateListener.OnReceived` (`src/OpenPKO.Client.LegacyBridge/GateListener.cs:36-55`) finds the decoder that
    `ServerConnection.Messages.cs` registered for the opcode.
    - No decoder: `Log.Info("packet N was received and has no decoder")`, and the packet is dropped.
    - The decoder returns `null`: `Log.Info("... carries nothing the client decodes")`, and the packet is dropped.

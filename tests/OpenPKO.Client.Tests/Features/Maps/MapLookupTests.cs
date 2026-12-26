@@ -1,9 +1,9 @@
 using NUnit.Framework;
-using Top.Client.Features.Maps;
-using Top.Content;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Maps
+namespace OpenPKO.Client.Tests.Features.Maps
 {
     public class MapLookupTests
     {

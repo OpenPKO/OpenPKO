@@ -5,12 +5,12 @@
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Client.LegacyBridge\Top.Client.LegacyBridge.csproj" />
-    <ProjectReference Include="..\Top.Client.Messages\Top.Client.Messages.csproj" />
-    <ProjectReference Include="..\Top.Content\Top.Content.csproj" />
-    <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
-    <ProjectReference Include="..\Top.Contracts.Assets\Top.Contracts.Assets.csproj" />
-    <ProjectReference Include="..\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Client.LegacyBridge\OpenPKO.Client.LegacyBridge.csproj" />
+    <ProjectReference Include="..\OpenPKO.Client.Messages\OpenPKO.Client.Messages.csproj" />
+    <ProjectReference Include="..\OpenPKO.Content\OpenPKO.Content.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts.Assets\OpenPKO.Contracts.Assets.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts.Tables\OpenPKO.Contracts.Tables.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 </Project>

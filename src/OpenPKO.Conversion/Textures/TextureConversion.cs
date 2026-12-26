@@ -1,11 +1,11 @@
 using System;
 using System.IO;
 using System.Linq;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Conversion.Textures
+namespace OpenPKO.Conversion.Textures
 {
     /// <summary>
     /// Turns a legacy texture file into a PNG: decode by content,

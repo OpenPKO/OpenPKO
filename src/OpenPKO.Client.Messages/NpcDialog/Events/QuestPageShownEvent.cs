@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Messages.NpcDialog.Events
+namespace OpenPKO.Client.Messages.NpcDialog.Events
 {
     public class QuestPageShownEvent : IServerEvent
     {

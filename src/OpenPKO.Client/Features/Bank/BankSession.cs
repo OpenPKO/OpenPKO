@@ -1,10 +1,10 @@
-using Top.Client.Features.Storage;
-using Top.Client.Messages.Bank.Commands;
-using Top.Client.Messages.Bank.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Storage;
+using OpenPKO.Client.Messages.Bank.Commands;
+using OpenPKO.Client.Messages.Bank.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Bank;
+namespace OpenPKO.Client.Features.Bank;
 
 public class BankSession : IStorageAccess
 {

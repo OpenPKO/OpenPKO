@@ -24,7 +24,7 @@ cd OpenPKO
 Run the converter. Replace `<client folder>` with the folder that contains `model`, `map`, and `scripts`:
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --source "<client folder>"
+dotnet run --project src/OpenPKO.Conversion.Cli -c Release -- --source "<client folder>"
 ```
 
 The converter writes to `artifacts/content`, where a client that runs from source looks for it. Git ignores this folder.
@@ -41,22 +41,22 @@ In these commands, replace `<godot>` with the path of your Godot executable.
 1. Build the C# code. Godot needs it before it opens the project for the first time.
 
    ```sh
-   dotnet build src/Top.Client/Top.Client.csproj
+   dotnet build src/OpenPKO.Client/OpenPKO.Client.csproj
    ```
 
 2. Import the project files:
 
    ```sh
-   <godot> --headless --path src/Top.Client --import
+   <godot> --headless --path src/OpenPKO.Client --import
    ```
 
 3. Start the client:
 
    ```sh
-   <godot> --path src/Top.Client
+   <godot> --path src/OpenPKO.Client
    ```
 
-To work in the Godot editor, run `<godot> --editor --path src/Top.Client`. Press **F5** to start the client.
+To work in the Godot editor, run `<godot> --editor --path src/OpenPKO.Client`. Press **F5** to start the client.
 
 ## Run the tests
 
@@ -70,5 +70,5 @@ The engine tests run inside Godot. Before you run them, convert the content and 
 to the path of the Godot executable.
 
 ```sh
-dotnet test tests/Top.Client.EngineTests
+dotnet test tests/OpenPKO.Client.EngineTests
 ```

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.LegacyBridge.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Trade.Events;
-using Top.Contracts;
-using Top.Legacy.Protocol.Messages.CharacterTrade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Trade.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.Protocol.Messages.CharacterTrade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Trade
+namespace OpenPKO.Client.LegacyBridge.Trade
 {
     public static class TradeDecoder
     {

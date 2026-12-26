@@ -23,7 +23,7 @@ See [README.md](README.md) for the file path conventions.
 
 - Reader: `BlackMarketExchangeList` (`Messages/Trade/BlackMarketExchangeList.cs`) with `BlackTrade`, through
   `BlackMarketDecoder.DecodeOpened` (571) and `BlackMarketDecoder.DecodeOpenedWithoutTimeValues` (575)
-  (`src/Top.Client.LegacyBridge/BlackMarket/BlackMarketDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/BlackMarket/BlackMarketDecoder.cs`).
 
 **Payload**
 

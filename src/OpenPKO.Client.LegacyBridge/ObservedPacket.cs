@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     public class ObservedPacket
     {

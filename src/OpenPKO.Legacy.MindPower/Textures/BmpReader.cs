@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     /// <summary>
     /// Decodes uncompressed BMP: 8-bit palettized, 16-bit X1R5G5B5, 24-bit and

@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.UI.Buttons;
+namespace OpenPKO.Client.UI.Buttons;
 
 public static class SceneActionStyle
 {

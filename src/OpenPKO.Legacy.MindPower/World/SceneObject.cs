@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// One placed scene object. X and Y are centimeters from the corner of the

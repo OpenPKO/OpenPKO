@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Top.Contracts.Assets.Ui;
+using OpenPKO.Contracts.Assets.Ui;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public static class EmoticonCharacter
 {

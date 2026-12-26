@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public record SkillState(SkillStateEntry Entry, int Level, TimeSpan? TimeLeft, DateTime ReceivedAt,
     TimeSpan? Duration = null)

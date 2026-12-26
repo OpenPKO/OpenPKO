@@ -1,14 +1,14 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Hud;
+namespace OpenPKO.Client.EngineTests.Test.Features.Hud;
 
 [TestSuite]
 [RequireGodotRuntime]

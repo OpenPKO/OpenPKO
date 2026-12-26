@@ -4,15 +4,15 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Conversion.Models;
-using Top.Conversion.Models.Characters;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Gltf;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Custom;
+using OpenPKO.Conversion.Models;
+using OpenPKO.Conversion.Models.Characters;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Custom;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     public class RigTests
     {

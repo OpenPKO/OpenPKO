@@ -3,10 +3,10 @@ using System.IO.Compression;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Conversion.Pipeline;
-using Top.Legacy.MindPower;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.MindPower;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class CursorConverterTests
     {

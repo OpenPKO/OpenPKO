@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Inventory.Events
+namespace OpenPKO.Client.Messages.Inventory.Events
 {
     public class BagCapacityChangedEvent : IServerEvent
     {

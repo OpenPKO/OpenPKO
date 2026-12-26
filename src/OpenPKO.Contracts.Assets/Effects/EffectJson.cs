@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
 
-namespace Top.Contracts.Assets.Effects
+namespace OpenPKO.Contracts.Assets.Effects
 {
     internal static class EffectJson
     {

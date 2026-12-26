@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
 
-namespace Top.Content.Tests
+namespace OpenPKO.Content.Tests
 {
     public class MemoryContentSourceTests : ContentSourceTests
     {

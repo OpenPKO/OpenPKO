@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.SeaTrade.Data;
-using Top.Client.Messages.SeaTrade.Events;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
-using Top.Logging;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.SeaTrade.Data;
+using OpenPKO.Client.Messages.SeaTrade.Events;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Logging;
 
-namespace Top.Client.LegacyBridge.SeaTrade
+namespace OpenPKO.Client.LegacyBridge.SeaTrade
 {
     public static class SeaTradeDecoder
     {

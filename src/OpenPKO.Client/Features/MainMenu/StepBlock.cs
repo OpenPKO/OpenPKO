@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.MainMenu.Servers.Widgets;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.MainMenu.Servers.Widgets;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.MainMenu;
+namespace OpenPKO.Client.Features.MainMenu;
 
 public partial class StepBlock : VBoxContainer
 {

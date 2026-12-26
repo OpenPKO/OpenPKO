@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using Godot;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public static class ColorExpression
 {

@@ -1,9 +1,9 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Stall;
-using Top.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Features.Stall;
+using OpenPKO.Client.Messages.Stall.Commands;
 
-namespace Top.Client.Tests.Features.Stall;
+namespace OpenPKO.Client.Tests.Features.Stall;
 
 public class StallRequestTests
 {

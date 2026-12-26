@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class MapNotFoundException(string message) : KeyNotFoundException(message)
 {

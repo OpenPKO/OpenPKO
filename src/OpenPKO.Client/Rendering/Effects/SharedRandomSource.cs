@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class SharedRandomSource : IRandomSource
 {

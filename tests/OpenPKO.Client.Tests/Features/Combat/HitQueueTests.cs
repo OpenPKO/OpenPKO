@@ -1,12 +1,12 @@
 using System;
 using NUnit.Framework;
-using Top.Client.Features.Combat;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Tests.Tools.Debug.ServerPaths;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Tests.Features.Combat;
+namespace OpenPKO.Client.Tests.Features.Combat;
 
 public class HitQueueTests
 {

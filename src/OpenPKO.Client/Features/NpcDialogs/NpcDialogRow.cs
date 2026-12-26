@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public partial class NpcDialogRow : PressablePanel
 {

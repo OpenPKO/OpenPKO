@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public class CrowdFeature(DebugOverlay overlay) : DebugFeature
 {

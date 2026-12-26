@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public class StateIconOrder
 {

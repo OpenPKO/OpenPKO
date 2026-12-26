@@ -1,10 +1,10 @@
 using System.Globalization;
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public partial class ItemCell : Panel
 {

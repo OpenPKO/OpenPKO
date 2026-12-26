@@ -1,15 +1,15 @@
 using System;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Features.Storage;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Storage.Data;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.Storage;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Storage.Data;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public class Vault : IStorageAccess
 {

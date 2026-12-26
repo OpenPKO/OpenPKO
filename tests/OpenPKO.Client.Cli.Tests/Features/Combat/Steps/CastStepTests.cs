@@ -2,12 +2,12 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Tests.Features.Combat.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Combat.Steps;
 
 public class CastStepTests : ScenarioTest
 {

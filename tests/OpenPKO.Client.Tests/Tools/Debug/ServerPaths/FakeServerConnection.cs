@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Tests.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
 
 public class FakeServerConnection : IServerConnection
 {

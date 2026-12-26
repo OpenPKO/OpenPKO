@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Transport
+namespace OpenPKO.Legacy.Protocol.Transport
 {
     public interface IGateConnection : IDisposable
     {

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class PortraitRing : Control
 {

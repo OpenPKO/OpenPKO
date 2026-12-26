@@ -2,19 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Features.Inventory.Bag;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Features.Skills;
-using Top.Client.Messages.Inventory.Commands;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Skills;
-using Top.Logging;
+using OpenPKO.Client.Features.Inventory.Bag;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages.Inventory.Commands;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public class CharacterInventory
 {

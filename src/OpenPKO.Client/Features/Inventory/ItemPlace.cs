@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public enum ItemPlace
 {

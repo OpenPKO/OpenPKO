@@ -21,7 +21,7 @@ sections 1 and 2.
 
 The last four fields repeat `count` times.
 
-**Time left.** `SkillStateMapper.ToSkillStates` (`src/Top.Client.LegacyBridge/Play/SkillStateMapper.cs`) gives
+**Time left.** `SkillStateMapper.ToSkillStates` (`src/OpenPKO.Client.LegacyBridge/Play/SkillStateMapper.cs`) gives
 `CharacterSkillState(Id, Level, TimeLeft, Duration)`. `TimeLeft` = `startTime / 1000 + duration - serverTime / 1000`
 whole seconds, as `ReadChaSkillStatePacket` (`PacketCmd_SC.cpp:3427-3451`). A result of 0 or below is 0 (the original
 gets a huge unsigned value). `Duration` is the `duration` field in seconds. `TimeLeft` and `Duration` are `null` when
@@ -39,8 +39,8 @@ ships in the dock are dropped.
 ## SkillStateSync 511
 
 **Type:** S→C game, `CMD_MC_SYNASKILLSTATE` (`CMD_MC_BASE + 11`, `NetCommand.h:303`), `Opcode.SkillStateSync`.
-Reader: `SkillStateNotice` (`src/Top.Legacy.Protocol/Messages/Play/SkillStateNotice.cs`). Decoder:
-`SkillStateSyncDecoder` (`src/Top.Client.LegacyBridge/Play/SkillStateSyncDecoder.cs`). Original client:
+Reader: `SkillStateNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/SkillStateNotice.cs`). Decoder:
+`SkillStateSyncDecoder` (`src/OpenPKO.Client.LegacyBridge/Play/SkillStateSyncDecoder.cs`). Original client:
 `SC_SynSkillState` (`PacketCmd_SC.cpp:1257-1271`).
 
 **Payload:** `u32 worldId`, then [the full state list](#the-full-state-list).
@@ -68,7 +68,7 @@ the death came from `AddSkillState`, `DelSkillState` or the state timer.
 **Client.** `SkillStateSyncDecoder` gives `SkillStatesChangedEvent(WorldId, States)`. `WorldScene` queues it as a full
 list of that character (see [The state list in the client](#the-state-list-in-the-client)).
 
-**Confirmed live on 2026-11-06** (`GM1` in `Top.Client.Cli`, Stealth 123 level 1 taught with `&skill 123,1,0`): the
+**Confirmed live on 2026-11-06** (`GM1` in `OpenPKO.Client.Cli`, Stealth 123 level 1 taught with `&skill 123,1,0`): the
 SKILL_TAR of the cast on the caster carried state 43 level 1 in its target block, with duration 21 s. A 511 with the
 same state came each 1004 ms, with 20 s left at the first one. `&lua_all RemoveState(GetPlayerByName("GM1"), 43)`
 gave a 511 with no states. The 511 bytes are pinned in `SkillStateNoticeTests` and `ServerConnectionTests`, and the
@@ -79,8 +79,8 @@ SKILL_TAR bytes in `ServerConnectionTests`.
 ## AddItemCha 532
 
 **Type:** S→C game, `CMD_MC_ADD_ITEM_CHA` (`CMD_MC_BASE + 32`, `NetCommand.h:322`), `Opcode.AddItemCharacter`.
-Reader: `AddItemCharacterNotice` (`src/Top.Legacy.Protocol/Messages/Boats/AddItemCharacterNotice.cs`). Decoder:
-`ShipStateListDecoder` (`src/Top.Client.LegacyBridge/Ships/ShipStateListDecoder.cs`). Original client:
+Reader: `AddItemCharacterNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Boats/AddItemCharacterNotice.cs`). Decoder:
+`ShipStateListDecoder` (`src/OpenPKO.Client.LegacyBridge/Ships/ShipStateListDecoder.cs`). Original client:
 `SC_AddItemCha` (`PacketCmd_SC.cpp:709-734`).
 
 **Payload:** `u32 mainCharacterId`, then a [Ship](view.md#ship).
@@ -109,7 +109,7 @@ ship in the dock is not in sight, so `WorldScene` drops it.
 
 ## The state list in the client
 
-`SkillStateList` (`src/Top.Client/Features/SkillStates/SkillStateList.cs`) is the state list of one character,
+`SkillStateList` (`src/OpenPKO.Client/Features/SkillStates/SkillStateList.cs`) is the state list of one character,
 `Character.SkillStates`.
 
 | Source | Type | Empty list | Time | When |
@@ -132,7 +132,7 @@ ship in the dock is not in sight, so `WorldScene` drops it.
 - `SkillStateLook`, `SkillStateMotion`, `StateRestrictions` and the state icon rows read `SkillStateList`. The fill of
   a state icon is 1 - time left / duration. A state with no time limit has no fill.
 - The game log writes the state list of the main character at each change: `skill states of <name>: [...]`.
-- `Top.Client.Cli`: `wait-state <state id> <on|off>` waits for a 511 or a hit block of the own character with or
+- `OpenPKO.Client.Cli`: `wait-state <state id> <on|off>` waits for a 511 or a hit block of the own character with or
   without the state. `stop-state <state id>` sends [STOP_STATE](actions.md#stop_state-20) (see
   `docs/agents/client-cli.md`).
 
@@ -148,7 +148,7 @@ ship in the dock is not in sight, so `WorldScene` drops it.
   goes at the next list without the state.
 - `HudScreen` passes the main character list to `HotbarView`, `SkillWindow` and `InventoryWindow` at each change.
   `HotbarSlotCell`, `SkillIconCell` and `ItemCell` show the toggle frame (the `ToggleFrame` component in
-  `src/Top.Client/UI`, theme keys `toggle-frame.corner` and `toggle-frame.corner.shadow`: four gold corners that move 1 pixel out and back each 0.1 s, as `CSkillCommand::_imgActive`). The skill tooltip adds "Active. Use again to turn off." while the skill is on.
+  `src/OpenPKO.Client/UI`, theme keys `toggle-frame.corner` and `toggle-frame.corner.shadow`: four gold corners that move 1 pixel out and back each 0.1 s, as `CSkillCommand::_imgActive`). The skill tooltip adds "Active. Use again to turn off." while the skill is on.
 - A use while the skill is on sends [STOP_STATE](actions.md#stop_state-20). Skill 244 has no special code: while 43 is
   on, its slots show the frame and a use sends STOP_STATE 43.
 - Charge (`chargedEquipSlot`: 9 Thunderstorm → slot 7, 10 Fog → slot 8, 11 Tornado → slot 5):
@@ -159,7 +159,7 @@ ship in the dock is not in sight, so `WorldScene` drops it.
 
 ## State restrictions in the client
 
-`StateRestrictions` (`src/Top.Client/Features/SkillStates/StateRestrictions.cs`) reads the `restrictions` of the
+`StateRestrictions` (`src/OpenPKO.Client/Features/SkillStates/StateRestrictions.cs`) reads the `restrictions` of the
 states in the list of the main character: `move`, `attack`, `skill` and `useItem`. An action is stopped when any
 state in the list has its restriction. The client does not read the other restrictions; the server checks them.
 Research: [Skill state rules in input](https://github.com/milten21/TalesOfPirates_Private/issues/277#issuecomment-6613704463).
@@ -194,8 +194,8 @@ Decision: [Area states in the port](https://github.com/milten21/TalesOfPirates_P
 
 **Type:** S→C game, `CMD_MC_ASTATEBEGINSEE` (`CMD_MC_BASE + 22`, `NetCommand.h:311`), `Opcode.AreaStateBeginSee`, and
 `CMD_MC_ASTATEENDSEE` (`CMD_MC_BASE + 23`, `NetCommand.h:312`), `Opcode.AreaStateEndSee`. Readers: `AreaStateBeginSee`
-and `AreaStateEndSee` (`src/Top.Legacy.Protocol/Messages/Play/`). Decoder: `AreaStateDecoder`
-(`src/Top.Client.LegacyBridge/Play/AreaStateDecoder.cs`). Original client: `SC_AStateBeginSee` and `SC_AStateEndSee`
+and `AreaStateEndSee` (`src/OpenPKO.Legacy.Protocol/Messages/Play/`). Decoder: `AreaStateDecoder`
+(`src/OpenPKO.Client.LegacyBridge/Play/AreaStateDecoder.cs`). Original client: `SC_AStateBeginSee` and `SC_AStateEndSee`
 (`PacketCmd_SC.cpp:658-706`), `NetAreaStateBeginSee` and `NetAreaStateEndSee` (`NetProtocol.cpp:2606-2680`).
 
 **Payload of 522:**
@@ -242,7 +242,7 @@ The weather states are 9 Thunderstorm, 10 Fog and 11 Tornado, in `garner`, `Drea
 - `AreaStateDecoder` gives `AreaStatesChangedEvent(CellCorner, StateIds)` for both packets. `CellCorner` is the
   cell index × 2, in meters. Placeholders are skipped. 523 gives an empty list.
 - `WorldScene.ChangeAreaStates` writes the game log line `area states of the cell at <corner>: [...]` for each
-  event, and passes the event to `AreaStateLook` (`src/Top.Client/Features/SkillStates/AreaStateLook.cs`).
+  event, and passes the event to `AreaStateLook` (`src/OpenPKO.Client/Features/SkillStates/AreaStateLook.cs`).
 - `AreaStateLook` stops all effects of the cell, then starts one looped effect for each different
   `areaState.effectId` of the states in the list, at the cell centre (corner + 1 m on each axis), at
   `MapGrid.GroundHeightAt` of that point. States 12 and 144 both have effect 280 and show one effect. A state with no
@@ -259,7 +259,7 @@ The weather states are 9 Thunderstorm, 10 Fog and 11 Tornado, in `garner`, `Drea
 - The original puts the effect 0.5 m from the cell corner (`NetProtocol.cpp:2618-2619`), adds effects with no
   removal of the old ones, and removes effects only on count 0. The client does not copy this.
 
-**Confirmed live on 2026-11-11** (`GM3` in `Top.Client.Cli`, Healing Spring 122 level 1 cast at (2165, 2778) in
+**Confirmed live on 2026-11-11** (`GM3` in `OpenPKO.Client.Cli`, Healing Spring 122 level 1 cast at (2165, 2778) in
 `garner`): 30 cells (5 columns, 6 rows, corners (2160, 2772) to (2168, 2782)) came in 522. 29 cells gave no state
 id, because the state is centre-only, and the cell with corner (2164, 2778) gave state 2. When the state ended, the centre cell came again in 522 with no state.
 

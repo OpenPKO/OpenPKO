@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Features.Skills;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Tests.Features.Skills;
+namespace OpenPKO.Client.Tests.Features.Skills;
 
 public class SkillRepeatTests
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Party.Events;
 
-namespace Top.Client.Features.Party;
+namespace OpenPKO.Client.Features.Party;
 
 public class PartyManager(uint playerId)
 {

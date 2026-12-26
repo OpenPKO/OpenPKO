@@ -1,18 +1,18 @@
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Lobby.Select.Widgets;
-using Top.Client.Messages.Account.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Lobby.Select.Widgets;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public partial class CharacterStand : StaticBody3D
 {

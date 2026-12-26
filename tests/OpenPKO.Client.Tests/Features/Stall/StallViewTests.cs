@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Top.Client.Features.Stall;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Stall.Commands;
-using Top.Client.Messages.Stall.Data;
-using Top.Client.Messages.Stall.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts;
+using OpenPKO.Client.Features.Stall;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Data;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Tests.Features.Stall;
+namespace OpenPKO.Client.Tests.Features.Stall;
 
 public class StallViewTests
 {

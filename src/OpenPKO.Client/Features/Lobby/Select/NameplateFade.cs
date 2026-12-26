@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public enum NameplateFade
 {

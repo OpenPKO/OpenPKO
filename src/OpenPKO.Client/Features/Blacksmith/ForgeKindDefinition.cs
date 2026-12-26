@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Forge.Data;
+using OpenPKO.Client.Messages.Forge.Data;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public record ForgeKindDefinition(
     string TextKeyPart,

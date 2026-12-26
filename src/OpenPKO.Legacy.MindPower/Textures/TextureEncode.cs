@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     /// <summary>
     /// Legacy texture obfuscation: encoded files end with "mp.x"; decode drops

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Skills;
-using Top.Legacy.Text;
-using Top.Logging;
-using Original = Top.Legacy.Tables.Records;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Legacy.Text;
+using OpenPKO.Logging;
+using Original = OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     public class SkillTableUnit(ClientTables tables, IconWriter icons, SoundFileLookup sounds) : ITableUnit
     {

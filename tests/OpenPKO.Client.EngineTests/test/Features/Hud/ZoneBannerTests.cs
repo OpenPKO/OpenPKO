@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Maps;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.UI.Localization;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Hud;
+namespace OpenPKO.Client.EngineTests.Test.Features.Hud;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.MainMenu.Menu;
+namespace OpenPKO.Client.Features.MainMenu.Menu;
 
 public partial class ContinueButton : Button
 {

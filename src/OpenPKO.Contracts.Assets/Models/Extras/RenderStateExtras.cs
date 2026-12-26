@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using Newtonsoft.Json;
-using Top.Contracts.Assets.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Materials;
 
-namespace Top.Contracts.Assets.Models.Extras
+namespace OpenPKO.Contracts.Assets.Models.Extras
 {
     public class RenderStateExtras
     {

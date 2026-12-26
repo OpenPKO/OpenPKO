@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts;
-using Top.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class CharacterStateMapper
     {

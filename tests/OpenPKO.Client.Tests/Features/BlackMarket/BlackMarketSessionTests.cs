@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.BlackMarket;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages.BlackMarket.Data;
-using Top.Client.Messages.BlackMarket.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
+using OpenPKO.Client.Features.BlackMarket;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages.BlackMarket.Data;
+using OpenPKO.Client.Messages.BlackMarket.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Tests.Features.BlackMarket;
+namespace OpenPKO.Client.Tests.Features.BlackMarket;
 
 public class BlackMarketSessionTests
 {

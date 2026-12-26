@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using Top.Conversion.Models.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower.Animation;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Animation;
 
-namespace Top.Conversion.Models.Characters
+namespace OpenPKO.Conversion.Models.Characters
 {
     /// <summary>
     /// Reads the bone animation tracks of a skeleton as the original plays

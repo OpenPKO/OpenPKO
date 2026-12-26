@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Lobby.Create.Widgets;
+namespace OpenPKO.Client.Features.Lobby.Create.Widgets;
 
 public partial class CharacterArea : PressablePanel
 {

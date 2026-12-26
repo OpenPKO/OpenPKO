@@ -3,14 +3,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Characters.Info;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Characters.Info;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Characters.Info;
+namespace OpenPKO.Client.EngineTests.Test.Features.Characters.Info;
 
 [TestSuite]
 [RequireGodotRuntime]

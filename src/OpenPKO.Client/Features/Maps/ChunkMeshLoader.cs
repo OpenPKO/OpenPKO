@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Array = Godot.Collections.Array;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public abstract partial class ChunkMeshLoader : Node3D, IChunkLoader
 {

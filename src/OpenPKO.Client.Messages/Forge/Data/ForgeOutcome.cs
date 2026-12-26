@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Forge.Data
+namespace OpenPKO.Client.Messages.Forge.Data
 {
     public enum ForgeOutcome
     {

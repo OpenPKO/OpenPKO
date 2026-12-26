@@ -1,9 +1,9 @@
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public class Walkability(MapGrid mapGrid, CharacterControlType controlType, MovementTerrain movementTerrain)
 {

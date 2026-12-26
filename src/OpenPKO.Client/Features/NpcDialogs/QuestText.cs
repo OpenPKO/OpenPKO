@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public partial class QuestText : RichTextLabel
 {

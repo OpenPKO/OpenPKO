@@ -41,7 +41,7 @@ with no turn wait, at the normal pose speed.
 ## BoatCreateInfo (838)
 
 `CMD_MC_ROLEBASE + 38` (`NetCommand.h:463`). Server to client. Reader: `BoatInfo`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatInfo.cs`), the reader of [BoatInfo (845)](#boatinfo-845).
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatInfo.cs`), the reader of [BoatInfo (845)](#boatinfo-845).
 
 **Payload:** the payload of [BoatInfo (845)](#boatinfo-845). For a ship under construction the ship id is 0 and the ship
 name is empty. The berth is the name of the dock where the new ship will stay. The part flags are the index of each
@@ -66,7 +66,7 @@ construction (`_00010`, `_00014`). The NPC checks the level and the class of the
 
 **Our handling**
 
-- `ShipBuildDecoder.DecodeStarted` (`src/Top.Client.LegacyBridge/Ships/ShipBuildDecoder.cs`) makes
+- `ShipBuildDecoder.DecodeStarted` (`src/OpenPKO.Client.LegacyBridge/Ships/ShipBuildDecoder.cs`) makes
   `ShipBuildStartedEvent(ShipBuild)` with the ship type name, the hull name, the bow, the engine, the cannon and the
   component (index and name) and the stats: cost, attack, durability, speed, range, defense, fuel, fuel usage, firing
   speed and capacity. A ship that is not upgradable has no bow and no engine.
@@ -90,8 +90,8 @@ construction (`_00010`, `_00014`). The NPC checks the level and the class of the
 ## BoatPartUpdate (339)
 
 `CMD_CM_ROLEBASE + 39` (`NetCommand.h:236`). Client to server. Writer: `BoatPartUpdateRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatPartUpdateRequest.cs`), encoder `ChangeShipBuildEncoder`
-(`src/Top.Client.LegacyBridge/Ships/ChangeShipBuildEncoder.cs`) for `ChangeShipBuildCommand`. Original client:
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatPartUpdateRequest.cs`), encoder `ChangeShipBuildEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/ChangeShipBuildEncoder.cs`) for `ChangeShipBuildCommand`. Original client:
 `CS_UpdateBoat` (`PacketCmd_CS.cpp:665-675`), sent from the part arrows of the build window
 (`xShipFactory::UpdateShipPart`, `ShipFactory.cpp:391-406`).
 
@@ -146,8 +146,8 @@ the last of three).
 ## BoatCreate (338)
 
 `CMD_CM_ROLEBASE + 38` (`NetCommand.h:235`). Client to server. Writer: `BoatCreateRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatCreateRequest.cs`), encoder `BuildShipEncoder`
-(`src/Top.Client.LegacyBridge/Ships/BuildShipEncoder.cs`) for `BuildShipCommand`. Original client: `CS_CreateBoat`
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatCreateRequest.cs`), encoder `BuildShipEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/BuildShipEncoder.cs`) for `BuildShipCommand`. Original client: `CS_CreateBoat`
 (`PacketCmd_CS.cpp:613-624`), sent by the Yes button of the build window (`xShipFactory::Close`,
 `ShipFactory.cpp:807-830`) after the name check (`CheckShipName`, 2 to 16 characters, legal name text).
 
@@ -186,8 +186,8 @@ The new deed shows in the bag. The new ship shows in the next launch list at the
 ## BoatCancel (340)
 
 `CMD_CM_ROLEBASE + 40` (`NetCommand.h:237`). Client to server. Writer: `BoatCancelRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatCancelRequest.cs`), encoder `CancelShipBuildEncoder`
-(`src/Top.Client.LegacyBridge/Ships/CancelShipBuildEncoder.cs`) for `CancelShipBuildCommand`. Original client:
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatCancelRequest.cs`), encoder `CancelShipBuildEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/CancelShipBuildEncoder.cs`) for `CancelShipBuildCommand`. Original client:
 `CS_CancelBoat` (`PacketCmd_CS.cpp:677-683`).
 
 **Payload:** empty.
@@ -219,7 +219,7 @@ reference build never sends 843, and a client that reads it gets no own ship dat
 ## BerthList (841)
 
 `CMD_MC_ROLEBASE + 41` (`NetCommand.h:466`). Server to client. Reader: `BerthList`
-(`src/Top.Legacy.Protocol/Messages/Boats/BerthList.cs`).
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BerthList.cs`).
 
 **Payload:** `u32 npcId, u8 listType, u8 count`, then `count` × `string name`. The list types are
 `mission::BERTH_*_LIST` (`RoleCommon.h:267-273`): 0 trade, 1 launch, 2 bag, 3 repair, 4 salvage, 5 supply, 6 upgrade.
@@ -244,7 +244,7 @@ The name is the ship name and a state text, for example `"<name>  [Status\x1AGoo
 
 **Our handling**
 
-- `BerthListDecoder` (`src/Top.Client.LegacyBridge/Ships/BerthListDecoder.cs`) makes
+- `BerthListDecoder` (`src/OpenPKO.Client.LegacyBridge/Ships/BerthListDecoder.cs`) makes
   `DockListShownEvent(npcId, (DockListType)listType, ships)`. Each `DockShip` has the ship name and the state of
   its tag: Good is Ready, Worst is Damaged, Bad is LowFuel and Sunken is Sunk. The separator after "Status" is the
   full-width colon of the server text or the byte `0x1A`. A name with no known tag keeps all its text and has no state.
@@ -281,8 +281,8 @@ The name is the ship name and a state text, for example `"<name>  [Status\x1AGoo
 ## BoatLaunch (341)
 
 `CMD_CM_ROLEBASE + 41` (`NetCommand.h:238`). Client to server. Writer: `BoatLaunchRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatLaunchRequest.cs`), encoder `LaunchShipEncoder`
-(`src/Top.Client.LegacyBridge/Ships/LaunchShipEncoder.cs`) for `LaunchShipCommand`. Original client: `CS_SelectBoat`
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatLaunchRequest.cs`), encoder `LaunchShipEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/LaunchShipEncoder.cs`) for `LaunchShipCommand`. Original client: `CS_SelectBoat`
 (`PacketCmd_CS.cpp:645-653`), sent from the launch list (`ShipFactory.cpp:1069-1096`).
 
 **Payload:** `u32 npcId, u8 boatIndex`. boatIndex is the row of the last launch list.
@@ -315,8 +315,8 @@ the packets above.
 ## BoatSelect (343)
 
 `CMD_CM_ROLEBASE + 43` (`NetCommand.h:240`). Client to server. Writer: `BoatSelectRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatSelectRequest.cs`), encoder `SelectDockShipEncoder`
-(`src/Top.Client.LegacyBridge/Ships/SelectDockShipEncoder.cs`) for `SelectDockShipCommand`. Original client:
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatSelectRequest.cs`), encoder `SelectDockShipEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/SelectDockShipEncoder.cs`) for `SelectDockShipCommand`. Original client:
 `CS_SelectBoatList` (`PacketCmd_CS.cpp:626-643`). For the trade list (type 0) it sends another packet; the other
 list types send this one.
 
@@ -354,8 +354,8 @@ ship state. A sunk ship is selectable in the salvage list only.
 ## BoatInfoRequest (344)
 
 `CMD_CM_ROLEBASE + 44` (`NetCommand.h:241`). Client to server. Writer: `BoatInfoRequest`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatInfoRequest.cs`), encoder `RequestShipInfoEncoder`
-(`src/Top.Client.LegacyBridge/Ships/RequestShipInfoEncoder.cs`) for `RequestShipInfoCommand`. Original client:
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatInfoRequest.cs`), encoder `RequestShipInfoEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Ships/RequestShipInfoEncoder.cs`) for `RequestShipInfoCommand`. Original client:
 `CS_GetBoatInfo` (`PacketCmd_CS.cpp:685`), sent by the ship button of the sail form (`CStartMgr::_evtShowBoatAttr`,
 `UIStartForm.cpp:1805`). The handler closes the window when it is open and sends the packet only when it is closed.
 
@@ -373,7 +373,7 @@ the ship info window when it is open. Otherwise it raises `ShipInfoRequested`, a
 ## BoatInfo (845)
 
 `CMD_MC_ROLEBASE + 45` (`NetCommand.h:470`). Server to client. Reader: `BoatInfo`
-(`src/Top.Legacy.Protocol/Messages/Boats/BoatInfo.cs`, with `BoatInfoPart` and `BoatInfoStats`).
+(`src/OpenPKO.Legacy.Protocol/Messages/Boats/BoatInfo.cs`, with `BoatInfoPart` and `BoatInfoStats`).
 
 **Payload:** `u32 boatId, string name, string shipName, string description, string berth, u8 isUpgradable,
 i16 positionId, u32 bodyModel, string bodyName`. If `isUpgradable` is not 0: `u8 headerFlag, u32 headerModel,
@@ -404,7 +404,7 @@ The create and update replies of a ship under construction use the same writer w
 
 **Our handling**
 
-- `ShipInfoDecoder` (`src/Top.Client.LegacyBridge/Ships/ShipInfoDecoder.cs`) makes `ShipInfoReceivedEvent(BoatInfo)`
+- `ShipInfoDecoder` (`src/OpenPKO.Client.LegacyBridge/Ships/ShipInfoDecoder.cs`) makes `ShipInfoReceivedEvent(BoatInfo)`
   with the ship id, the ship name, the ship type name, the attack, the speed, the attack range, the defence, the
   attack time (as the firing speed) and the cargo capacity. It drops the description, the dock name, the part names,
   the part models, the position id, the money, the consume and the endure and supply values.

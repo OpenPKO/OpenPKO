@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace Top.Client.Rendering.Models;
+namespace OpenPKO.Client.Rendering.Models;
 
 public static class NodeBounds
 {

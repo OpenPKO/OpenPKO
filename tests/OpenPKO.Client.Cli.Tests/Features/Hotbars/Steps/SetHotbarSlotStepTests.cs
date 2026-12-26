@@ -1,9 +1,9 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Cli.Tests.Features.Hotbars.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Hotbars.Steps;
 
 public class SetHotbarSlotStepTests : ScenarioTest
 {

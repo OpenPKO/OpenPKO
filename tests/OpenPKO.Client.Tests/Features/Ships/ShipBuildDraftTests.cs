@@ -1,9 +1,9 @@
 using NUnit.Framework;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Ships.Data;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Contracts.Tables.Ships;
 
-namespace Top.Client.Tests.Features.Ships;
+namespace OpenPKO.Client.Tests.Features.Ships;
 
 public class ShipBuildDraftTests
 {

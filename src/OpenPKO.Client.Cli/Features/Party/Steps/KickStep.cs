@@ -1,9 +1,9 @@
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Party.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Party.Commands;
 
-namespace Top.Client.Cli.Features.Party.Steps;
+namespace OpenPKO.Client.Cli.Features.Party.Steps;
 
 public class KickStep(string memberName) : IParsableStep<KickStep>
 {

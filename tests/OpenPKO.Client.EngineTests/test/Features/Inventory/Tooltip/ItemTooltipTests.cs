@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Inventory.Tooltip;
+namespace OpenPKO.Client.EngineTests.Test.Features.Inventory.Tooltip;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public partial class TrackpadScroll : Node
 {

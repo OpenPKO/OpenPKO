@@ -1,11 +1,11 @@
 using System.Threading;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.SkillStates;
-using Top.Client.Rendering.Models;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public partial class StallStand : Node3D
 {

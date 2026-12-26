@@ -1,10 +1,10 @@
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.UI.Buttons;
+using OpenPKO.Client.UI.Buttons;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI.Theming;
+namespace OpenPKO.Client.EngineTests.Test.UI.Theming;
 
 [TestSuite]
 [RequireGodotRuntime]

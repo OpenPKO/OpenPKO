@@ -1,6 +1,6 @@
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     internal readonly struct QueuedEvent
     {

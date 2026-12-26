@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public partial class TradeWindow : WindowFrame
 {

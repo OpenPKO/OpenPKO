@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Items
+namespace OpenPKO.Contracts.Tables.Items
 {
     public class ItemTable : Table<ItemEntry>
     {

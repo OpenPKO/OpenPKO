@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public class CursorEntries
 {

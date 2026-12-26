@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.NpcDialog.Data
+namespace OpenPKO.Client.Messages.NpcDialog.Data
 {
     public class NpcDialogQuest
     {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public static class Spacing
 {

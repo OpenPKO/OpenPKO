@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text.Json;
-using Top.Client.Core;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Logging;
 
-namespace Top.Client.Tools.Launch;
+namespace OpenPKO.Client.Tools.Launch;
 
 public class LaunchProfile
 {

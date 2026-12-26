@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Packets
+namespace OpenPKO.Legacy.Protocol.Packets
 {
     public static class Opcode
     {

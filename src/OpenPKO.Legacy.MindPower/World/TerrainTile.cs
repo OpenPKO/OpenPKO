@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// One server terrain-attribute tile.

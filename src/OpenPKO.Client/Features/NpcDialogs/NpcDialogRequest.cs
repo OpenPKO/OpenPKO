@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using Top.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public class NpcDialogRequest
 {

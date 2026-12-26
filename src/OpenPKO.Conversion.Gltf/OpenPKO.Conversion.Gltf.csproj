@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Conversion.Gltf</RootNamespace>
+    <RootNamespace>OpenPKO.Conversion.Gltf</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>

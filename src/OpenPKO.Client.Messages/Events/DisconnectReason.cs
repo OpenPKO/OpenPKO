@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Events
+namespace OpenPKO.Client.Messages.Events
 {
     public enum DisconnectReason
     {

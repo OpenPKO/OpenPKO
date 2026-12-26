@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using NUnit.Framework;
-using Top.Conversion.Textures;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     public class TextureTranslucencyTests
     {

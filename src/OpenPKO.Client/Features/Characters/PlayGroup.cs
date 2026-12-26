@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Effects;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class PlayGroup(EffectManager manager)
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     public class LogCapture : ILogWriter
     {

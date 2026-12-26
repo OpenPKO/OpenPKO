@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.UI.Popups;
+namespace OpenPKO.Client.UI.Popups;
 
 public partial class MessagePopup : PopupBase
 {

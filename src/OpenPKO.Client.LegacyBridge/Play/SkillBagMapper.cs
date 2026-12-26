@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class SkillBagMapper
     {

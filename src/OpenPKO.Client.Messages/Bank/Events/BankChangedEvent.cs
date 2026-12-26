@@ -1,6 +1,6 @@
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.Messages.Bank.Events
+namespace OpenPKO.Client.Messages.Bank.Events
 {
     public record BankChangedEvent(BagSync Sync) : IServerEvent;
 }

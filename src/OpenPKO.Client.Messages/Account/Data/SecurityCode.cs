@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace Top.Client.Messages.Account.Data
+namespace OpenPKO.Client.Messages.Account.Data
 {
     public static class SecurityCode
     {

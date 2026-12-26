@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public class ShipCargoRegistry
 {

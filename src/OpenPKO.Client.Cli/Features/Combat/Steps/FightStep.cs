@@ -1,10 +1,10 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Cli.Features.Combat.Steps;
+namespace OpenPKO.Client.Cli.Features.Combat.Steps;
 
 public class FightStep(FightKind kind, string playerName) : IParsableStep<FightStep>
 {

@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Characters.Info;
+namespace OpenPKO.Client.Features.Characters.Info;
 
 public partial class CharacterInfoWindow : WindowFrame
 {

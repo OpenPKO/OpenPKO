@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using Top.Conversion.Textures;
-using Top.Logging;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     public class IconWriter(ConversionSettings settings)
     {

@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Materials;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Effects;
-using Top.Contracts.Tables.Items;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.GroundItems;
+namespace OpenPKO.Client.Features.GroundItems;
 
 public partial class GroundItem : Node3D, IFollowedObject
 {

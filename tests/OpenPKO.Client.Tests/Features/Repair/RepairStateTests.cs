@@ -1,9 +1,9 @@
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Repair;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Repair;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Repair;
+namespace OpenPKO.Client.Tests.Features.Repair;
 
 public class RepairStateTests
 {

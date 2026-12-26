@@ -6,10 +6,10 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Godot;
 using NUnit.Framework;
-using Top.Client.UI.Theming;
-using Top.Content;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Content;
 
-namespace Top.Client.Tests.UI.Theming
+namespace OpenPKO.Client.Tests.UI.Theming
 {
     public class ThemeLoaderTests
     {
@@ -664,9 +664,9 @@ namespace Top.Client.Tests.UI.Theming
         {
             for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
             {
-                if (File.Exists(Path.Combine(folder.FullName, "Top.slnx")))
+                if (File.Exists(Path.Combine(folder.FullName, "OpenPKO.slnx")))
                 {
-                    return Path.Combine(folder.FullName, "src", "Top.Client", "UI", "Theming", "Themes");
+                    return Path.Combine(folder.FullName, "src", "OpenPKO.Client", "UI", "Theming", "Themes");
                 }
             }
 

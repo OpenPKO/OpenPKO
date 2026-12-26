@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Rendering.Models.Gltf;
+using OpenPKO.Client.Rendering.Models.Gltf;
 
-namespace Top.Client.Addons.TopGltf;
+namespace OpenPKO.Client.Addons.TopGltf;
 
 public static class StaleGltfCollector
 {

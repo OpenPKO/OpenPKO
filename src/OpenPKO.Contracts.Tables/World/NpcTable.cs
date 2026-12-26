@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public class NpcTable : Table<NpcEntry>
     {

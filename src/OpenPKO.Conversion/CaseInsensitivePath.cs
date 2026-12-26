@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Top.Conversion
+namespace OpenPKO.Conversion
 {
     /// <summary>
     /// Finds a file of the original client by a name from data. The original client runs on Windows, where names

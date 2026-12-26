@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public static class AttackRange
 {

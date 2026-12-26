@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Forge
+namespace OpenPKO.Legacy.Protocol.Messages.Forge
 {
     public class ItemForgeAskRequest
     {

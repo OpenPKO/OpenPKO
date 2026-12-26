@@ -4,12 +4,12 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Effects;
-using Top.Conversion.Pipeline;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Effects;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class EffectTableConverterTests
     {
@@ -51,7 +51,7 @@ namespace Top.Conversion.Tests.Pipeline
         private void Convert(params SceneEffectInfoRecord[] rows)
         {
             var tables = new ClientTables(null, null, null, null,
-                effects: new Top.Legacy.Tables.Table<SceneEffectInfoRecord>([..rows]));
+                effects: new OpenPKO.Legacy.Tables.Table<SceneEffectInfoRecord>([..rows]));
 
             new TableConverter(_client.Settings(), tables).ConvertAll().Single(result => result.Name == "effects");
         }

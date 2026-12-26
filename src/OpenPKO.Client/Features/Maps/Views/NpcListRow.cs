@@ -1,8 +1,8 @@
 using System.Globalization;
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public partial class NpcListRow : PressablePanel
 {

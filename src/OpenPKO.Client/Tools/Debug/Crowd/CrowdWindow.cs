@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public partial class CrowdWindow : DebugWindow
 {

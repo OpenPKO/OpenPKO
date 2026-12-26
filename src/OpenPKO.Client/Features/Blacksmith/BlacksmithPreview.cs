@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.Inventory.Tooltip;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public record BlacksmithPreview(ItemDescription? Main, IReadOnlyList<BlacksmithPreviewRow> Rows)
 {

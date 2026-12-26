@@ -1,7 +1,7 @@
 using System.Globalization;
 using Godot;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class VaultLogPager : HBoxContainer
 {

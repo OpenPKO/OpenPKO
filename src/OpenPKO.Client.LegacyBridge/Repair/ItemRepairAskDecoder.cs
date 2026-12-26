@@ -1,9 +1,9 @@
-using Top.Client.Messages;
-using Top.Client.Messages.Repair.Events;
-using Top.Legacy.Protocol.Messages.Repair;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Repair.Events;
+using OpenPKO.Legacy.Protocol.Messages.Repair;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Repair
+namespace OpenPKO.Client.LegacyBridge.Repair
 {
     public static class ItemRepairAskDecoder
     {

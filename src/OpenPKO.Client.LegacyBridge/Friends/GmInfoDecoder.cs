@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Friends.Data;
-using Top.Client.Messages.Friends.Events;
-using Top.Legacy.Protocol.Messages.Friends;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Friends.Data;
+using OpenPKO.Client.Messages.Friends.Events;
+using OpenPKO.Legacy.Protocol.Messages.Friends;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Friends
+namespace OpenPKO.Client.LegacyBridge.Friends
 {
     public static class GmInfoDecoder
     {

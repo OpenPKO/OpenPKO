@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace Top.Client.Messages.Play.Commands
+namespace OpenPKO.Client.Messages.Play.Commands
 {
     public class CastSkillOnGroundCommand : IServerCommand
     {

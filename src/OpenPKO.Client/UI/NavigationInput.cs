@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public static class NavigationInput
 {

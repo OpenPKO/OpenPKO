@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Emitter behavior type stored per emitter in a .par file.

@@ -4,11 +4,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Rendering.Lights;
-using Top.Client.Rendering.Models;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Rendering.Lights;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.SceneObjects;
+namespace OpenPKO.Client.Features.Maps.SceneObjects;
 
 public class SceneObjectFactory(SceneObjectTable sceneObjectTable, ModelFactory modelFactory)
 {

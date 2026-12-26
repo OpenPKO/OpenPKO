@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public static class AreaMarkerStyle
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.EngineTests.Test
+namespace OpenPKO.Client.EngineTests.Test
 {
     /// <summary>
     /// Installs itself as the log writer for the lifetime of a test and keeps

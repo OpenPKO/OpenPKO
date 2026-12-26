@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Play.Commands;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class TriggerEntityEventEncoder
     {

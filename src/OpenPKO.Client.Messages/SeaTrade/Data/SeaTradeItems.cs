@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Top.Client.Messages.SeaTrade.Data
+namespace OpenPKO.Client.Messages.SeaTrade.Data
 {
     public class SeaTradeItems
     {

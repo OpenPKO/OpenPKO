@@ -1,8 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Tools.Debug.Crowd;
+using OpenPKO.Client.Tools.Debug.Crowd;
 
-namespace Top.Client.Tests.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tests.Tools.Debug.Crowd;
 
 public class FrameStatisticsTests
 {

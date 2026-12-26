@@ -1,12 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Party.Commands;
-using Top.Client.Messages.Party.Data;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Party.Commands;
+using OpenPKO.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Party.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Party.Steps;
 
 public class LeaveStepTests : ScenarioTest
 {

@@ -1,12 +1,12 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.NpcShop;
-using Top.Client.Features.Party;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.NpcShop;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI;
+namespace OpenPKO.Client.EngineTests.Test.UI;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.EngineTests.Test.UI;
+namespace OpenPKO.Client.EngineTests.Test.UI;
 
 public static class DropdownExtensions
 {

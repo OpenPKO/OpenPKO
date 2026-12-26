@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower
+namespace OpenPKO.Legacy.MindPower
 {
     /// <summary>
     /// 8-bit RGBA.

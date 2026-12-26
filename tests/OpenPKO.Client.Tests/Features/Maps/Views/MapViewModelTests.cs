@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps.Views;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Maps.Views;
+namespace OpenPKO.Client.Tests.Features.Maps.Views;
 
 public class MapViewModelTests
 {

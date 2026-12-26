@@ -17,7 +17,7 @@ See [README.md](README.md) for the file path conventions.
 
 **Original client reader:** `SC_CharacterAction` (`PacketCmd_SC.cpp:760-1201`), dispatched from `NetIF.cpp:68`.
 
-**Our reader:** `ActionNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/ActionNotice.cs:31-45`) reads the header,
+**Our reader:** `ActionNotice.Read` (`src/OpenPKO.Legacy.Protocol/Messages/Play/ActionNotice.cs:31-45`) reads the header,
 then looks up the body reader for the action type (`ActionNotice.cs:9-17`). Each action type has its own `ActionNotice`
 subclass in `Messages/Play/`. Body readers are registered only for MOVE (1, `MoveNotice`), SKILL_SRC (3,
 `SkillSourceNotice`), SKILL_TAR (4, `SkillTargetNotice`), LOOK (5, `LookNotice`), KITBAG (6, `KitbagNotice`),
@@ -104,9 +104,9 @@ Every NotiAction writer in the server is one of the `WRITE_CHAR(.., enumACTION_*
   points.
 - `ActionNoticeDecoder.DecodeMove` (`ActionNoticeDecoder.cs:46-58`) makes
   `CharacterMovedEvent(worldId, points, (MoveStates)state, stopState)`. `MoveStates`
-  (`src/Top.Client.Messages/Play/Data/MoveStates.cs`) matches `EMoveState`. Zero points give `null`. The server never
+  (`src/OpenPKO.Client.Messages/Play/Data/MoveStates.cs`) matches `EMoveState`. Zero points give `null`. The server never
   sends zero points.
-- The subscriber is `WorldScene.MoveCharacter` (`src/Top.Client/Features/World/WorldScene.cs`).
+- The subscriber is `WorldScene.MoveCharacter` (`src/OpenPKO.Client/Features/World/WorldScene.cs`).
   - **Own character:** `PredictedMotion.Correct` (`PredictedMotion.cs:147-174`).
     - It keeps the last point as the server position and resets the 3 s answer timeout.
     - BLOCK or CANTMOVE: `AbandonMove`, which snaps to the server position.
@@ -172,7 +172,7 @@ A tarType that is not 1 or 2 writes no target fields. The stop after a kill has 
 - `ActionNoticeDecoder.DecodeSkillSource` returns `CharacterCastEvent(WorldId, FightId, SkillId, SkillTime, TargetId,
   TargetPosition, FightState, Attributes, SkillStates)`. `SkillTime` is skillTime in milliseconds as a `TimeSpan`.
   `TargetId` is set only for tarType 1, `TargetPosition` (metres) for tarType 1 and 2. `FightState` is
-  `FightStates` (`src/Top.Client.Messages/Play/Data/FightStates.cs`), a flags type that matches `EFightState`, so a
+  `FightStates` (`src/OpenPKO.Client.Messages/Play/Data/FightStates.cs`), a flags type that matches `EFightState`, so a
   state is a bit test: CANCEL with TARGET_DIE has both bits. The attributes go through `ChangedAttributesMapper`. The
   skill states go to `CharacterSkillState(Id, Level)` with no time. A state count larger than the bytes left reads
   each missing byte as 0, and id 0 is skipped (`SkillStateLevel.ReadList`).
@@ -200,10 +200,10 @@ A tarType that is not 1 or 2 writes no target fields. The stop after a kill has 
   not turn. It swings with the skill time of the cast and plays the cast effects and the projectile. A cast of a new fight
   with a failure state applies only the attributes. A new fight ends the old attack at once; the original queues the new state after
   the old one.
-- `Top.Client.Cli` reads it in the `attack` step: an own cast with a state that is not ON and has no TARGET_DIE bit
+- `OpenPKO.Client.Cli` reads it in the `attack` step: an own cast with a state that is not ON and has no TARGET_DIE bit
   stops the step.
 
-**Confirmed live on 2026-10-28** (`GM1` in `Top.Client.Cli`, a Bandit 93 made with `&summon 93`): an attack start,
+**Confirmed live on 2026-10-28** (`GM1` in `OpenPKO.Client.Cli`, a Bandit 93 made with `&summon 93`): an attack start,
 the attack start of the Bandit on `GM1` and the stop after the kill are pinned in `ActionNoticeTests`. The stop after
 the kill had state TARGET_DIE, stop state 1 and tarType 0. No attack start in the run carried attributes or states.
 
@@ -305,7 +305,7 @@ through `g_CTimeSkillMgr`.
   7) shows pose 39 at once (`Character._Ready`, `Character.cs:112-124`; `CharacterState.IsDead` with the
   `CharacterLifeState` enum), as the original does in BeginSee (`NetProtocol.cpp:619-623`).
 
-**Confirmed live on 2026-10-18** (`GM6` in the client, `GM7` in `Top.Client.Cli`, Big Scorpion 247 made with
+**Confirmed live on 2026-10-18** (`GM6` in the client, `GM7` in `OpenPKO.Client.Cli`, Big Scorpion 247 made with
 `&lua_all CreateChaNearPlayer(GetPlayerByName("<name>"), 247)`):
 
 - Each scorpion hit gave one SKILL_TAR with skill 25, type ATTACK and only HP (id 1) in the target block. The player
@@ -491,28 +491,28 @@ changed slots.
 
 **Our reader:** `KitbagNotice` (6), `BankNotice` (26), `TemporaryKitbagNotice` (28) and `GuildBankNotice` (30) read the
 body as a `KitbagSync`
-(`src/Top.Legacy.Protocol/Messages/Characters/KitbagSync.cs`): the sync type, the capacity only for INIT, and the
+(`src/OpenPKO.Legacy.Protocol/Messages/Characters/KitbagSync.cs`): the sync type, the capacity only for INIT, and the
 [KitbagSlot](view.md#kitbagslot) list. A ship item is found with `KitbagSlot.DefaultBoatItemIds`.
 
 **Our client:**
 
 - **KITBAG:** `ActionNoticeDecoder.Decode` gives `BagChangedEvent(WorldId, BagSync)`. `BagSyncMapper.ToBagSync`
-  (`src/Top.Client.LegacyBridge/Inventory/BagSyncMapper.cs`) keeps the capacity only for INIT (else `null`) and makes
+  (`src/OpenPKO.Client.LegacyBridge/Inventory/BagSyncMapper.cs`) keeps the capacity only for INIT (else `null`) and makes
   one `BagSlot(Index, Item)` per slot. An empty slot has a `null` item. An occupied slot keeps item id, need level,
   count, durability and energy (current and maximum), forge level, valid, tradable, dbId (as `IsLocked`: the server
   locks an item by setting it to a value that is not 0, `CharacterPrl.cpp:1451`, and reads nothing else from it),
   expiration, forge (`ForgeParameter`) and instanceId (`InstanceParameter`). Instance attributes 26-47 (the
   `ITEMATTR_VAL_*` ids, `ItemAttrType.h:39-60`) become `CharacterStat` values.
   `BagSync.Type` holds the sync type (`BagSyncType`).
-  The subscriber is `WorldScene.ChangeBag`, which calls `CharacterInventory.ChangeBag` (`src/Top.Client/Inventory/CharacterInventory.cs`). It
+  The subscriber is `WorldScene.ChangeBag`, which calls `CharacterInventory.ChangeBag` (`src/OpenPKO.Client/Inventory/CharacterInventory.cs`). It
   drops a sync with another world id: a ship hold syncs with the ship's world id (`Character.cpp:3091, 3207, 6487`;
   `CharBoat.cpp:1037`). Otherwise it takes the capacity, if present, and replaces the named slots. Then the
   hotbar follows the bag with the sync type ([SHORTCUT](#shortcut-25)).
 - **KITBAGTMP:** `TemporaryBagChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
   `CharacterInventory.ChangeTemporaryBag`.
 - **BANK:** `BankChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeBank`. `BankSession`
-  (`src/Top.Client/Features/Bank/BankSession.cs`) gives the sync to its `ItemStorage`
-  (`src/Top.Client/Features/Storage/ItemStorage.cs`): INIT replaces all slots and the capacity, each other type
+  (`src/OpenPKO.Client/Features/Bank/BankSession.cs`) gives the sync to its `ItemStorage`
+  (`src/OpenPKO.Client/Features/Storage/ItemStorage.cs`): INIT replaces all slots and the capacity, each other type
   replaces the named slots. INIT also opens the bank window next to the bag.
 - **GUILDBANK:** see [GUILDBANK](#guildbank-30).
 - **Sounds:** after a KITBAG sync of the player or of an own ship, and after each KITBAGTMP, BANK and GUILDBANK sync,
@@ -587,15 +587,15 @@ original client shows a system message (`PacketCmd_SC.cpp:1059-1065`).
 | 17 | KBRANGE | `OutOfBagRange` |
 | 18 | EXPIRATION | `Expired` |
 
-**Our reader:** `ItemFailedNotice` (`src/Top.Legacy.Protocol/Messages/Play/ItemFailedNotice.cs`) reads `Result`.
+**Our reader:** `ItemFailedNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/ItemFailedNotice.cs`) reads `Result`.
 
 **Our client:** `ActionNoticeDecoder.Decode` (`ActionNoticeDecoder.cs:29`) gives `ItemActionFailedEvent(Failure)`.
-`ItemActionFailureMapper.ToFailure` (`src/Top.Client.LegacyBridge/Inventory/ItemActionFailureMapper.cs`) casts the code
-to `ItemActionFailure` (`src/Top.Client.Messages/Inventory/Data/ItemActionFailure.cs`), and maps the -4 of `MakeItem` to
+`ItemActionFailureMapper.ToFailure` (`src/OpenPKO.Client.LegacyBridge/Inventory/ItemActionFailureMapper.cs`) casts the code
+to `ItemActionFailure` (`src/OpenPKO.Client.Messages/Inventory/Data/ItemActionFailure.cs`), and maps the -4 of `MakeItem` to
 `BagFull`. The subscriber is
 `WorldScene.ReportItemActionFailure` (`WorldScene.cs:114, 507-510`). It calls `HudScreen.ShowItemActionFailure`
 (`HudScreen.cs:140-143`), which shows the text of `ItemActionFailureText.Describe`
-(`src/Top.Client/Inventory/ItemActionFailureText.cs`) in the HUD toast. Each code has its own text. KBLOCK says that
+(`src/OpenPKO.Client/Inventory/ItemActionFailureText.cs`) in the HUD toast. Each code has its own text. KBLOCK says that
 the bag is locked and items can't be moved, in the words of the bag-lock strip.
 
 Captured on 2026-09-28 from the local stack: an ITEM_POS in the locked bag of `Observer` gave
@@ -625,7 +625,7 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
 
 **Our client:**
 
-- `LeanNotice` (`src/Top.Legacy.Protocol/Messages/Play/LeanNotice.cs`) reads the body. It reads the pose fields only
+- `LeanNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/LeanNotice.cs`) reads the body. It reads the pose fields only
   for state 0, as the original does. For state 0 `ActionNoticeDecoder` makes
   `CharacterPostureChangedEvent(worldId, posture)`, with a `CharacterPosture` in meters (`PostureMapper`). For other
   states it makes no event.
@@ -638,11 +638,11 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
   with no run and no fade.
 - A move notice (`WorldScene.MoveCharacter`) stands up a remote character in a posture or in Rest. A skill hit
   with the character as the source (`WorldScene.ApplyHit`) does the same.
-- The BeginAction LEAN: `PostureEncoder` (`src/Top.Client.LegacyBridge/Play/PostureEncoder.cs`) takes
+- The BeginAction LEAN: `PostureEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/PostureEncoder.cs`) takes
   `PostureCommand(worldId, posture)` and writes a `LeanRequest`
-  (`src/Top.Legacy.Protocol/Messages/Play/LeanRequest.cs`). The position and the height go to whole centimetres. The
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/LeanRequest.cs`). The position and the height go to whole centimetres. The
   packet id comes from the same counter as MOVE.
-- `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
+- `MainCharacterPose` (`src/OpenPKO.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
   - A click on a posture object (`PostureObjectPicker`, `PlacedPostureObject.ToPosture`) walks the main character to
     the stand-off point. This point is at body-radius distance from the anchor, along the angle (`GetAnglePos`,
     `MouseDown.cpp:722`).
@@ -669,7 +669,7 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
 ### CHANGE_CHA (17)
 
 **Payload:** `u32 mainCharacterId`, the new controlled character. Reader: `ChangeCharacterNotice`
-(`src/Top.Legacy.Protocol/Messages/Play/ChangeCharacterNotice.cs`). Server: `CFightAble::NotiChangeMainCha`
+(`src/OpenPKO.Legacy.Protocol/Messages/Play/ChangeCharacterNotice.cs`). Server: `CFightAble::NotiChangeMainCha`
 (`FightAble.cpp:1745-1759`). Original client: `PacketCmd_SC.cpp:1113-1119`, then `CBoatMgr::ChangeMainCha`
 (`UIBoatForm.cpp:190-213`).
 
@@ -691,7 +691,7 @@ x, y and height are the helper position in centimetres (`WorldScene.cpp:1027-103
 
 - `ActionNoticeDecoder` makes `MainCharacterChangedEvent(worldId, mainCharacterId)`.
 - `WorldScene.ChangeMainCharacter` gives the id to `MainCharacterSwitch`
-  (`src/Top.Client/Features/Ships/MainCharacterSwitch.cs`). It also tells whether the character is in the registry and
+  (`src/OpenPKO.Client/Features/Ships/MainCharacterSwitch.cs`). It also tells whether the character is in the registry and
   in the tree.
 - When the character is there, the client binds the movement, the camera, the pickers and the walkability to it. The
   walkability is sea for a ship and land for the player. The client also sets the ship field and cancels the NPC and
@@ -740,18 +740,18 @@ character.
 
 **Our client (SKILL_POSE):**
 
-- `SkillPoseNotice` (`src/Top.Legacy.Protocol/Messages/Play/SkillPoseNotice.cs`) reads the body.
+- `SkillPoseNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/SkillPoseNotice.cs`) reads the body.
   `ActionNoticeDecoder` makes `CharacterRestChangedEvent(worldId, angle, isResting)`. `isResting` is true for pose 16
   only (`RestPoseMapper.IsResting`), as on the server.
 - `WorldScene.ChangeRest` ignores the main character, because the client shows its own Rest at the key press. Any
   other character in the registry turns to the angle and fades to action 16, plays it one time and keeps the last
   frame (`Character.Rest`), or fades to waiting (`Character.StandUp`). A sit for a character that is in Rest only
   turns it to the new angle, with no new sit-down motion (`NetFace`, `NetProtocol.cpp:2120-2126`).
-- The BeginAction SKILL_POSE: `RestEncoder` (`src/Top.Client.LegacyBridge/Play/RestEncoder.cs`) takes
+- The BeginAction SKILL_POSE: `RestEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/RestEncoder.cs`) takes
   `RestCommand(worldId, angle, isResting)` and writes a `SkillPoseRequest`
-  (`src/Top.Legacy.Protocol/Messages/Play/SkillPoseRequest.cs`): `i16 angle`, `i16 pose`, 16 for a sit and 1 for a
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/SkillPoseRequest.cs`): `i16 angle`, `i16 pose`, 16 for a sit and 1 for a
   stand. The packet id comes from the same counter as MOVE.
-- `MainCharacterPose` (`src/Top.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
+- `MainCharacterPose` (`src/OpenPKO.Client/Features/Poses/MainCharacterPose.cs`) makes the command:
   - The `rest` input action (default key Insert) calls `ToggleRest`. It sends a sit, or a stand during Rest. It sends
     nothing on a ship, while the main character moves, while it cannot move (`PredictedMotion.CanMove`), or while it
     has a stall open (Set Stall state 99, `WorldScene.ToggleRest`), as the original client does (`IsShop`,
@@ -811,7 +811,7 @@ client: `PacketCmd_SC.cpp:3580-3593`.
 
 **Our client:**
 
-- `PkControlNotice` (`src/Top.Legacy.Protocol/Messages/Play/PkControlNotice.cs`) reads the byte.
+- `PkControlNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/PkControlNotice.cs`) reads the byte.
   `ActionNoticeDecoder` makes `PlayerKillingChangedEvent(worldId, flags)`. `CharacterStateMapper.ToPlayerKilling`
   gives `PlayerKillingFlags` Own (bit 0), Map (bit 1) and Guild (bit 2).
 - `WorldScene.ChangePlayerKilling` writes the game log line `player killing flags of <world id>: <flags>`. It sets
@@ -907,16 +907,16 @@ has the number 0 and then the end mark.
 sends 32. The readers are `UpdateGuildLogs` (`:288-313`) and `RequestGuildLogs` (`:378-396`). It finds the member with
 the signed 16-bit id, so a member with an id above 32,767 shows as "Unknown". It shows the time in GMT -5.
 
-**Our readers:** `GuildBankLogNotice` (33) and `GuildBankLogPageNotice` (32) in `src/Top.Legacy.Protocol/Messages/Play/`.
+**Our readers:** `GuildBankLogNotice` (33) and `GuildBankLogPageNotice` (32) in `src/OpenPKO.Legacy.Protocol/Messages/Play/`.
 Both read the page with `GuildBankLogPage`, which stops at the end mark or after 13 entries.
 
 **Our client**
 
-- `VaultLogEncoder` (`src/Top.Client.LegacyBridge/Guild/VaultLogEncoder.cs`) takes `RequestVaultLogCommand(worldId)` for
+- `VaultLogEncoder` (`src/OpenPKO.Client.LegacyBridge/Guild/VaultLogEncoder.cs`) takes `RequestVaultLogCommand(worldId)` for
   33 and `RequestVaultLogPageCommand(worldId, entryCount)` for 32. The world id is the character of the player, not the
   ship.
 - `ActionNoticeDecoder` gives `VaultLogReceivedEvent(EntryCount, Entries)` for 33 and `VaultLogPageReceivedEvent(Entries)`
-  for 32. The subscriber is `WorldScene`, which gives both to `VaultLog` (`src/Top.Client/Features/Guild/VaultLog.cs`).
+  for 32. The subscriber is `WorldScene`, which gives both to `VaultLog` (`src/OpenPKO.Client/Features/Guild/VaultLog.cs`).
 - `GuildWindow` shows the Logs tab only with the "View vault" permission. Each opening of the tab removes the entries and
   sends 33. Next sends 32 only when the client does not have that page, and one time for each page. Previous sends nothing.
 - The number of pages comes from 33. A page that ends early is the last page, so the number goes down when the server has
@@ -1094,7 +1094,7 @@ target position (`STAttack.cpp:614-621`).
   value). The clock starts again at each repeat swing. At its turn, the repeat stops when the target is
   not in the world, the target rules of the skill fail, or the ground point is out of attack range with no path to it. Any
   other left click stops it.
-- `Top.Client.Cli` sends it in the `attack` step: the path is the own position and the target position, the skill is
+- `OpenPKO.Client.Cli` sends it in the `attack` step: the path is the own position and the target position, the skill is
   the default skill. The `cast` step sends one of the four cast kinds with any skill id (`docs/agents/client-cli.md`).
 
 **Confirmed live on 2026-10-28 in the game client** (`GM1`, launch profile `gm1`, a Melon 96 and a Navy Token Box 1013
@@ -1103,18 +1103,18 @@ each fight ended with TARGET_DIE. A ground click in a fight ended it with CANCEL
 second monster in a fight ended the first fight with CANCEL, then the attack on the second monster went out and
 killed it.
 
-**Confirmed live on 2026-10-28:** `GM1` in `Top.Client.Cli` sent skill 38 at a Melon 96 and a Bandit 93. The server
+**Confirmed live on 2026-10-28:** `GM1` in `OpenPKO.Client.Cli` sent skill 38 at a Melon 96 and a Bandit 93. The server
 walked the character into range (MOVE with INRANGE), sent SKILL_SRC and the hits, and killed both. The request bytes are
 pinned in `BeginActionRequestTests`.
 
-**Confirmed live on 2026-11-02:** `GM2` in `Top.Client.Cli` (`cast` step, skills taught with `&skill <id>,1,0`, SP set
+**Confirmed live on 2026-11-02:** `GM2` in `OpenPKO.Client.Cli` (`cast` step, skills taught with `&skill <id>,1,0`, SP set
 with `&attr 2,1000`) got MOVE INRANGE and SKILL_SRC STOP for each cast kind: self cast Will of Steel 63 (target the
 caster, skill state 70 on the caster), Break Armor 222 on a summoned Melon 96 (a hit on the Melon), ground cast True
 Sight 116 at a point 3 m away and range 0 area cast Tiger Roar 127 at the caster position. For the two point casts,
 SKILL_SRC has no target id and the target position is the sent point. With too little SP, skills 222, 116 and 127 got SKILL_SRC
 STOP and NO_EXPEND.
 
-**Confirmed live on 2026-11-02:** `GM2` in `Top.Client.Cli` cast Break Armor 222 on a Melon 96 17 m away. The server
+**Confirmed live on 2026-11-02:** `GM2` in `OpenPKO.Client.Cli` cast Break Armor 222 on a Melon 96 17 m away. The server
 walked the character 9 m along the path, sent MOVE INRANGE at about 8 m from the Melon, then SKILL_SRC STOP. A cast of
 True Sight 116 on a ground point 12 m away walked 6.4 m and got MOVE INRANGE at 5.54 m from the point (the step before
 ended at 6.73 m), then SKILL_SRC STOP with the point as the target position: the attack range on a ground point has no target
@@ -1140,7 +1140,7 @@ own. `ThrowSelectedItems` (`:51-92`) throws each selected item with its whole st
 
 **Our client**
 
-- `ThrowBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/ThrowBagItemEncoder.cs`) takes
+- `ThrowBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/ThrowBagItemEncoder.cs`) takes
   `ThrowBagItemCommand(worldId, bagSlot, count, dropPosition)` and writes an `ItemThrowRequest`. The drop position is
   in metres; `MapPointMapper.ToPacketPoint` writes it in whole centimetres. The packet id comes from the same counter
   as MOVE. Registered at `ServerConnection.Messages.cs:53-54`.
@@ -1220,11 +1220,11 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
 
 **Our client**
 
-- `PickUpItemEncoder` (`src/Top.Client.LegacyBridge/Play/PickUpItemEncoder.cs`) takes
+- `PickUpItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/PickUpItemEncoder.cs`) takes
   `PickUpItemCommand(worldId, itemWorldId, itemHandle)` and writes an `ItemPickRequest`. The packet id comes from the
   same counter as MOVE. Registered in `ServerConnection.Messages.cs`.
 - The only sender is `WorldScene.PickUpGroundItem`. It answers the `PickUpRequested` signal of
-  `GroundItemCollector` (`src/Top.Client/Features/GroundItems/GroundItemCollector.cs`), with the world id of the main
+  `GroundItemCollector` (`src/OpenPKO.Client/Features/GroundItems/GroundItemCollector.cs`), with the world id of the main
   character: the ship while the player sails, so the item goes into the cargo.
 - Hover: `PlayerController.ShowWorldHover` tests the ground items after the scene events and before the characters.
   `GroundItemSpawner.Pick` uses `BoundsPicker` with the box of the model bounds, at least 0.5 m on each axis. An item
@@ -1240,7 +1240,7 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
   items that wait for their source and items that cannot be picked up. It shows no count message.
 - Ctrl+Shift+A (input action `auto_pick`) runs pick-all, then turns auto pick on or off with the toast "Auto pick is
   on" or "Auto pick is off". While it is on, the `AutoPickTimer` (10 s) of the collector runs pick-all.
-- `Top.Client.Cli` sends it with the steps `pick-up <item name>` and `pick-up-all`.
+- `OpenPKO.Client.Cli` sends it with the steps `pick-up <item name>` and `pick-up-all`.
 
 **Server reaction.** `Cmd_PickupItem` (`CharacterCmd.cpp:1260-1434`). Each failure is ITEM_FAILED
 ([ITEM_FAILED (15)](#item_failed-15)), shown in the HUD toast:
@@ -1265,7 +1265,7 @@ menu threw a Hunter Vest after the confirmation; a drag of 20 Apples out of the 
   the bag (`SynKitbagNew(enumSYN_KITBAG_PICK)`, `:1430`): the player, or the ship for the cargo.
 
 **Checked** on 2026-11-17 on the test server, in garner near (2233, 2601), with `GM1` in the editor and `GM2` in
-`Top.Client.Cli`. `&make <id>,1,0,0` of `GM2` put the items on the ground:
+`OpenPKO.Client.Cli`. `&make <id>,1,0,0` of `GM2` put the items on the ground:
 
 - CLI: `pick-up Apple` from 1.5 m, and from 12 m with a walk first, and `pick-up-all` with two items. Each pick gave
   ItemEndSee, then KITBAG with sync type PICK.
@@ -1300,7 +1300,7 @@ original client writes x and y for every negative grid (`ProCirculateCS.cpp:195-
 
 **Our client**
 
-- `UnequipItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/UnequipItemEncoder.cs`) takes
+- `UnequipItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/UnequipItemEncoder.cs`) takes
   `UnequipItemCommand(worldId, slot, bagSlot)` and writes an `ItemUnfixRequest` with the `EquipmentSlot` value as the
   link. The packet id comes from the same counter as MOVE. Registered at `ServerConnection.Messages.cs:49-50`.
 - `ItemUnfixRequest` reads and writes all three grid variants. The client sends only a bag slot of 0 or more.
@@ -1354,16 +1354,16 @@ equip cell sends -1, whichever cell it is (`UIEquipForm.cpp:1231-1253`). A doubl
 
 **Our client**
 
-- `UseBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/UseBagItemEncoder.cs`) takes
+- `UseBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/UseBagItemEncoder.cs`) takes
   `UseBagItemCommand(worldId, bagSlot)` and writes an `ItemUseRequest` with target -1. The packet id comes from the
   same counter as MOVE. Registered at `ServerConnection.Messages.cs:49-50`.
-- `EquipBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/EquipBagItemEncoder.cs`) takes
+- `EquipBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/EquipBagItemEncoder.cs`) takes
   `EquipBagItemCommand(worldId, bagSlot, isSecondSlot)` and writes an `ItemUseRequest` with target -2 when
   `isSecondSlot`, else -1. The packet id comes from the same counter as MOVE. Registered at
   `ServerConnection.Messages.cs:47-48`.
 - The two commands write the same bytes when the use has no target item and the equip has no second slot: target
   -1. The server selects use or equip from the item's links.
-- `Top.Client.Cli` sends `UseBagItemCommand` for the `use <bag slot> [timeout]` step, for any item. The step ends at
+- `OpenPKO.Client.Cli` sends `UseBagItemCommand` for the `use <bag slot> [timeout]` step, for any item. The step ends at
   the next KITBAG NotiAction of its own character or at an ITEM_FAILED, and fails at the time limit. Checked on
   2026-10-03 against the test server, as `Observer`: `&make 481,1` then `use` on its bag slot equipped the new glove,
   and the worn glove went to that bag slot.
@@ -1463,20 +1463,20 @@ typed. The drag also works on a ship's hold, with the ship's world id.
 
 **Our client**
 
-- `MoveBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/MoveBagItemEncoder.cs`) takes
+- `MoveBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/MoveBagItemEncoder.cs`) takes
   `MoveBagItemCommand(worldId, sourceSlot, count, destinationSlot)` and writes an `ItemMoveRequest`. The packet id comes
   from the same counter as MOVE. Registered at `ServerConnection.Messages.cs:45-46`.
-- The commands come from `CharacterInventory` (`src/Top.Client/Inventory/CharacterInventory.cs:77-105`):
+- The commands come from `CharacterInventory` (`src/OpenPKO.Client/Inventory/CharacterInventory.cs:77-105`):
   - `MoveBagItem(source, destination)` sends the whole stack as the count. The server treats it the same as the
     original's 0.
   - `SplitBagItem(source, count, destination)` sends 1 to stack − 1, onto an empty slot or a stack of the same item.
   - Both give `null`, and nothing is sent, when the bag is locked (also while an unlock waits), the source is empty,
     source and destination are the same, or a slot is outside the bag capacity.
 - The inventory does not change when the command is sent. It changes only on the KITBAG SWITCH that follows.
-- The sender is `InventoryWindow` (`src/Top.Client/Inventory/InventoryWindow.cs:428-640`). Each bag cell forwards its
+- The sender is `InventoryWindow` (`src/OpenPKO.Client/Inventory/InventoryWindow.cs:428-640`). Each bag cell forwards its
   drag and drop to the window. A drag starts only where `CanMoveBagItemFrom` is true: an item inside the capacity of an unlocked bag. A drop is allowed where
   `CanMoveBagItem` is true. A drop with Shift held, where `CanSplitBagItem` is true, opens `QuantityPopup`
-  (`src/Top.Client/UI/QuantityPopup.cs`), filled with half the stack and limited to stack − 1. Any other drop sends a
+  (`src/OpenPKO.Client/UI/QuantityPopup.cs`), filled with half the stack and limited to stack − 1. Any other drop sends a
   move. `HudScreen` passes the signals on to `WorldScene.MoveBagItem` and `SplitBagItem` (`WorldScene.cs:502-516`),
   which send the command if the inventory gives one.
 
@@ -1513,7 +1513,7 @@ item, and skips one whose item table does not allow a delete. The original has n
 
 **Our client**
 
-- `DeleteBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/DeleteBagItemEncoder.cs`) takes
+- `DeleteBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/DeleteBagItemEncoder.cs`) takes
   `DeleteBagItemCommand(worldId, bagSlot)` and writes an `ItemDeleteRequest`. The packet id comes from the same
   counter as MOVE. Registered at `ServerConnection.Messages.cs:55-56`.
 - `CharacterInventory.DeleteBagItem(source, items)` (`CharacterInventory.cs:133-141`) gives the command when
@@ -1568,7 +1568,7 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 
 **Our client**
 
-- `TriggerSceneEventEncoder` (`src/Top.Client.LegacyBridge/Play/TriggerSceneEventEncoder.cs`) takes
+- `TriggerSceneEventEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/TriggerSceneEventEncoder.cs`) takes
   `TriggerSceneEventCommand(worldId, targetId, targetHandle, sceneEventId)` and writes an `EventRequest`. The packet
   id comes from the same counter as MOVE. Registered at `ServerConnection.Messages.cs:46-47`.
 - Hover: `PlayerController.ShowWorldHover` picks a `SceneEventMarker` before an NPC (`SceneEventPicker`, which
@@ -1653,7 +1653,7 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
 
 **Our client**
 
-- `RemoveSkillStateEncoder` (`src/Top.Client.LegacyBridge/Play/RemoveSkillStateEncoder.cs`) takes
+- `RemoveSkillStateEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/RemoveSkillStateEncoder.cs`) takes
   `RemoveSkillStateCommand(worldId, stateId)` and writes a `StopStateRequest`. The packet id comes from the same
   counter as MOVE. Registered at `ServerConnection.Messages.cs:63-64`.
 - The sender is `PlayerAttack.UseSkill` (`PlayerAttack.cs:183-212`): when the skill has a `cast.toggleStateId` and
@@ -1664,13 +1664,13 @@ the character comes within the radius (`Event.cpp:27-49`, `WorldScene.cpp:319`).
   (`WorldScene.UseSkill`) and an item use with a skill (`PlayerAttack.UseSkillItem`).
 - The client changes nothing itself: the toggle frame goes when a state list without the state comes.
 
-**Checked** on 2026-11-06 against the test server with `GM1` (a scratch tool on `Top.Client.Cli`): `cast 123 self`
+**Checked** on 2026-11-06 against the test server with `GM1` (a scratch tool on `OpenPKO.Client.Cli`): `cast 123 self`
 gave state 43 in the SKILL_TAR block, then a 511 each second. The client sent `0000000F 00000002 14 002B`, and the
 server sent a 511 with no states 34 ms later.
 
 **Gaps:**
 
-- The `cast` step of `Top.Client.Cli` sends a SKILL action, not STOP_STATE: the CLI has no skill table, so it cannot
+- The `cast` step of `OpenPKO.Client.Cli` sends a SKILL action, not STOP_STATE: the CLI has no skill table, so it cannot
   know the toggle state of a skill.
 - The console commands `unhide`, `unshield` and `unstate` are not ported. The port has no console.
 
@@ -1697,10 +1697,10 @@ grid id in its struct, commented out in the writer.
 
 **Our client**
 
-- `SetHotbarSlotEncoder` (`src/Top.Client.LegacyBridge/Play/SetHotbarSlotEncoder.cs`) takes
+- `SetHotbarSlotEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/SetHotbarSlotEncoder.cs`) takes
   `SetHotbarSlotCommand(worldId, index, HotbarSlot(type, gridId))` and writes a `ShortcutRequest`. The command
   refuses an index outside 0-35. The packet id comes from the same counter as MOVE.
-- `Hotbar` (`src/Top.Client/Features/Hotbars/Hotbar.cs`) sends it with the world id of the player
+- `Hotbar` (`src/OpenPKO.Client/Features/Hotbars/Hotbar.cs`) sends it with the world id of the player
   character (also on a ship): a skill dropped on a slot (type from `category`: `fight` 2, `landLife` and `seaLife` 3,
   `sail` 4), a slot to slot drag (target first, then source; a drag onto an empty slot sends the empty source), a
   slot dragged out to the world (type 0), and at each EnterMap a skill slot whose skill is not in the skill bag
@@ -1721,7 +1721,7 @@ grid id in its struct, commented out in the writer.
 - A use of an item slot goes through the bag use path: `WorldScene.UseHotbarItem` equips equipment
   ([ITEM_USE](#item_use-11), a right click asks for the second slot, `sTarGridID = -2`) and else calls
   `UseBagItem` (a skill item casts its skill).
-- `Top.Client.Cli` step `set-hotbar-slot <index> <type> <grid id>` sends one packet.
+- `OpenPKO.Client.Cli` step `set-hotbar-slot <index> <type> <grid id>` sends one packet.
 
 **Server reaction.** `CharacterPrl.cpp:2431-2442`. The routing (`:297-308`) sends the packet to the controlled
 character or to the main character with that world id, so the human id gets to the main character while it sails.
@@ -1733,7 +1733,7 @@ character or to the main character with that world id, so the human id gets to t
 - It never changes a slot itself and sends the bar only in [EnterMap](view.md#entermap-516). `SynShortcut`
   (`Character.cpp:5308-5316`, a NotiAction SHORTCUT with the 36 slots) has no call site.
 
-**Checked** on the test server (2026-11-02, `admin4` / `GM4`, `Top.Client.Cli`): `set-hotbar-slot 3 2 25` (skill 25 is
+**Checked** on the test server (2026-11-02, `admin4` / `GM4`, `OpenPKO.Client.Cli`): `set-hotbar-slot 3 2 25` (skill 25 is
 the default skill of GM4), then `quit`, then a new login: the EnterMap of the new login held type 2, grid id 25 at
 index 3.
 
@@ -1755,15 +1755,15 @@ srcNum 0.
 
 **Our client**
 
-- `MoveBankItemEncoder` (`src/Top.Client.LegacyBridge/Bank/MoveBankItemEncoder.cs`) takes
+- `MoveBankItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Bank/MoveBankItemEncoder.cs`) takes
   `MoveBankItemCommand(worldId, StorageMove)` and writes a `BankMoveRequest`. A `null` target slot is written as -1
   (`BankMove.FirstFreeGridId`).
-- `BankMoveMapper` (`src/Top.Client.LegacyBridge/Storage/BankMoveMapper.cs`) makes the fields of the move. The
+- `BankMoveMapper` (`src/OpenPKO.Client.LegacyBridge/Storage/BankMoveMapper.cs`) makes the fields of the move. The
   [vault move](guild.md#guild-bank-action-6414) uses it too.
 - `ItemStorage` gives the moves: `Deposit` and `Withdraw` with 1 to the full stack, `Rearrange` with count 0. None
   while the bag is locked or while the client sorts it. `Deposit` and `Withdraw` also give none when no slot of the
   other side has room for any part of the stack: the server sends no message for that case.
-- `StorageGrid` (`src/Top.Client/Features/Storage/StorageGrid.cs`) starts them. A drag moves the full stack to the slot.
+- `StorageGrid` (`src/OpenPKO.Client/Features/Storage/StorageGrid.cs`) starts them. A drag moves the full stack to the slot.
   A drag with Shift between the bag and the bank asks for the count of a stack of more than one. Shift + left click on a
   bag item or a bank item moves the full stack to the other side at the release, if no drag started. The "Deposit" entry
   of the item menu of the bag (`InventoryWindow`) and the "Withdraw" menu of a bank item ask for the count of a stack of
@@ -1800,7 +1800,7 @@ srcNum 0.
 
 **Our client**
 
-- `CloseBankEncoder` (`src/Top.Client.LegacyBridge/Bank/CloseBankEncoder.cs`) takes `CloseBankCommand(worldId)` and
+- `CloseBankEncoder` (`src/OpenPKO.Client.LegacyBridge/Bank/CloseBankEncoder.cs`) takes `CloseBankCommand(worldId)` and
   writes a `CloseBankRequest`.
 - `BankSession.Close` gives the command one time for each open bank. The close button, Esc, the close of the bag, a
   death, a switch between the character and a ship, and the open of a trade, a stall or a window of another NPC send
@@ -1832,11 +1832,11 @@ and no drag in the other direction.
 
 **Our client**
 
-- `TakeTemporaryBagItemEncoder` (`src/Top.Client.LegacyBridge/Inventory/TakeTemporaryBagItemEncoder.cs`) takes
+- `TakeTemporaryBagItemEncoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/TakeTemporaryBagItemEncoder.cs`) takes
   `TakeTemporaryBagItemCommand(worldId, temporarySlot, count, bagSlot)` and writes a `TemporaryKitbagDragRequest`.
   A `null` bag slot is written as -1 (`FirstFreeGridId`). The packet id comes from the same counter as MOVE.
   Registered at `ServerConnection.Messages.cs:51-52`.
-- The commands come from `CharacterInventory` (`src/Top.Client/Inventory/CharacterInventory.cs:107-144`):
+- The commands come from `CharacterInventory` (`src/OpenPKO.Client/Inventory/CharacterInventory.cs:107-144`):
   - `TakeTemporaryBagItem(source, destination, items)` sends the whole stack to one bag slot: an empty slot, or a stack
     that the server merges with (`StacksOnto`: the same item, room below the item's stack limit, no expiration on
     either, the same tradable flag).
@@ -1845,7 +1845,7 @@ and no drag in the other direction.
   - All three send nothing while the bag is locked (also while an unlock waits). `CanTakeAllTemporaryBagItems` is false then,
     and when the temporary bag is empty.
 - Neither bag changes when the command is sent. They change only on the KITBAG and KITBAGTMP syncs that follow.
-- The senders are in `InventoryWindow` (`src/Top.Client/Inventory/InventoryWindow.cs`). Each temporary-bag cell
+- The senders are in `InventoryWindow` (`src/OpenPKO.Client/Inventory/InventoryWindow.cs`). Each temporary-bag cell
   forwards its drag to the window. A drag starts only where `CanTakeTemporaryBagItemFrom` is true; a bag cell accepts
   the drop, with the drop ring, where `CanTakeTemporaryBagItem` is true. A drop with Shift held, where
   `CanSplitTemporaryBagItem` is true, opens the same `QuantityPopup` as the bag split (half the stack, limited to
@@ -1911,12 +1911,12 @@ The server reads the vault from the database for each packet (`CTableGuild::GetG
 the slots that the load fills have the change flag. So INIT names only the slots that have an item. An empty vault has
 the capacity 48 and no slots.
 
-**Our reader:** `GuildBankNotice` (`src/Top.Legacy.Protocol/Messages/Play/GuildBankNotice.cs`).
+**Our reader:** `GuildBankNotice` (`src/OpenPKO.Legacy.Protocol/Messages/Play/GuildBankNotice.cs`).
 
 **Our client**
 
 - `ActionNoticeDecoder` gives `VaultChangedEvent(BagSync)`. The subscriber is `WorldScene.ChangeVault`. `Vault`
-  (`src/Top.Client/Features/Guild/Vault.cs`) gives the sync to its `ItemStorage`: INIT replaces all slots and the
+  (`src/OpenPKO.Client/Features/Guild/Vault.cs`) gives the sync to its `ItemStorage`: INIT replaces all slots and the
   capacity, each other type replaces the named slots. No window opens. `VaultView`, the Vault tab of `GuildWindow`, shows
   the change if it is open.
 - The contents stay for the stay in the world, also with the guild window closed and after a map change. They go away
@@ -1940,7 +1940,7 @@ view permission. It names the human character (`g_stUIBoat.GetHuman()`), also at
 
 **Our client**
 
-- `RequestVaultEncoder` (`src/Top.Client.LegacyBridge/Guild/RequestVaultEncoder.cs`) takes `RequestVaultCommand(worldId)`
+- `RequestVaultEncoder` (`src/OpenPKO.Client.LegacyBridge/Guild/RequestVaultEncoder.cs`) takes `RequestVaultCommand(worldId)`
   and writes a `GuildBankRequest`. The world id is the character of the player, not the ship.
 - `GuildWindow` asks for it one time for each opening with the "View vault" permission, on each tab, and one time when the
   permission comes while the window is open. `WorldScene.RequestVault` sends it.
@@ -1965,8 +1965,8 @@ server before it goes to the members (`CharacterPrl.cpp:738-748`), so a request 
 ## EntityEvent (345)
 
 `CMD_CM_ROLEBASE + 45` (`NetCommand.h:244`). Client to server. Writer: `EntityEventRequest`
-(`src/Top.Legacy.Protocol/Messages/Play/EntityEventRequest.cs`), encoder `TriggerEntityEventEncoder`
-(`src/Top.Client.LegacyBridge/Play/TriggerEntityEventEncoder.cs`) for `TriggerEntityEventCommand`. Original client:
+(`src/OpenPKO.Legacy.Protocol/Messages/Play/EntityEventRequest.cs`), encoder `TriggerEntityEventEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Play/TriggerEntityEventEncoder.cs`) for `TriggerEntityEventCommand`. Original client:
 `CS_EntityEvent` (`PacketCmd_CS.cpp:691-703`), from `CEvent::ExecEvent` for an ENTITY type event (`Event.cpp:71-73`).
 
 **Payload:** `u32 entityId`, the world id of the event entity character.
@@ -2061,9 +2061,9 @@ The original client ignores the type and calls `GetActor()->FailedAction()` (`Pa
 
 - `FailedActionNotice.Read` (`FailedActionNotice.cs:21-32`) and `FailedActionDecoder` (`FailedActionDecoder.cs:12-22`)
   make `ActionFailedEvent(worldId, actionType, (ActionFailureReason)reason)`.
-- `ActionFailureReason` (`src/Top.Client.Messages/Play/Data/ActionFailureReason.cs`) names 0-5 and 7: NoSkill 4,
+- `ActionFailureReason` (`src/OpenPKO.Client.Messages/Play/Data/ActionFailureReason.cs`) names 0-5 and 7: NoSkill 4,
   NoTarget 5 (NOOBJECT) and SkillMismatch 7 come from SKILL. Value 6 is never sent and arrives as an unnamed enum
-  value. 4, 5 and 7 come after a SKILL from `PlayerAttack` or from the `attack` step of `Top.Client.Cli`.
+  value. 4, 5 and 7 come after a SKILL from `PlayerAttack` or from the `attack` step of `OpenPKO.Client.Cli`.
 - The subscriber is `WorldScene.RecoverFromFailedAction` (`WorldScene.cs:87, 284-290`). For the own character it calls
   `PredictedMotion.RecoverFromFailedAction` (`PredictedMotion.cs:176-179`) for every type and reason. That calls
   `AbandonMove`: it snaps to the server position, ends a running attack and sends a pending move or attack again.

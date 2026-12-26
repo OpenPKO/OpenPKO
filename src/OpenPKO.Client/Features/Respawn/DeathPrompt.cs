@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Respawn;
+namespace OpenPKO.Client.Features.Respawn;
 
 public class DeathPrompt
 {

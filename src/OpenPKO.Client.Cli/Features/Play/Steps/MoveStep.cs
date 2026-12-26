@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Features.Play.Steps;
 
 public class MoveStep(Vector2 target, TimeSpan timeLimit) : IParsableStep<MoveStep>
 {

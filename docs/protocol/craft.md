@@ -10,9 +10,9 @@ See [README.md](README.md) for the file path conventions. `forge.lua` is
 - This file covers the craft window of the four craft skills: the window open (600), the Start (80) and its run time
   (601), the Finish (81) and its result (602), and the unlock (29).
 - The original calls the packets "life skill" (`CMD_*_LIFESKILL_*`) and the forms compose (Manufacturing), break
-  (Analyze), found (Crafting) and cooking. The client messages (`src/Top.Client.Messages/Craft`) and the bridge
-  (`src/Top.Client.LegacyBridge/Craft`) use the glossary words: craft skill, craft window. `CraftSkill` is the type.
-  The window and its session are in `src/Top.Client/Features/Craft`.
+  (Analyze), found (Crafting) and cooking. The client messages (`src/OpenPKO.Client.Messages/Craft`) and the bridge
+  (`src/OpenPKO.Client.LegacyBridge/Craft`) use the glossary words: craft skill, craft window. `CraftSkill` is the type.
+  The window and its session are in `src/OpenPKO.Client/Features/Craft`.
 - One flow for the four types: the talk to a craft NPC makes the server send 600 and add state 101 "Forging". The
   player fills the slots from the bag and presses Start (80). The server checks the slots and sends a run time (601).
   Run time 0 is a rejection: the server sends its reason as a system notice first. The window runs its mini-game for the
@@ -22,7 +22,7 @@ See [README.md](README.md) for the file path conventions. `forge.lua` is
 - The readers are pinned on bytes from the testing server (2026-12-10, Manufacturing at the Substance Generator):
   600, 601 with a run time and with run time 0, 602 with a product and 602 with -1. The Start that the server accepted
   is pinned as a writer test.
-- The CLI step `craft` (`src/Top.Client.Cli/Features/Craft/Steps/CraftStep.cs`, see
+- The CLI step `craft` (`src/OpenPKO.Client.Cli/Features/Craft/Steps/CraftStep.cs`, see
   `docs/agents/client-cli.md`) runs one craft of each of the four types with these packets.
 - Each type has its window (`CraftSkillDefinition`): the slots, the slot checks, the game and the kind of answer of
   its Finish.
@@ -57,7 +57,7 @@ The bridge maps the craft skill to the type in `CraftSkillMapper`. The slot coun
 
 - S→C from the game server, 600 `CMD_MC_LIFESKILL_BGING` (the same value as `CMD_CM_ITEM_UNLOCK_ASR` in the other
   direction; the two do not clash). Reader: `BeginLifeSkillNotice` (`Messages/LifeSkill/BeginLifeSkillNotice.cs`)
-  through `CraftOpenDecoder` (`src/Top.Client.LegacyBridge/Craft/CraftOpenDecoder.cs`).
+  through `CraftOpenDecoder` (`src/OpenPKO.Client.LegacyBridge/Craft/CraftOpenDecoder.cs`).
 
 **Payload**
 
@@ -137,7 +137,7 @@ The bridge maps the craft skill to the type in `CraftSkillMapper`. The slot coun
   whole number, and the end of the time sends 100 (`UICookingForm.cpp:308-338`). Crafting has no Stop: Big sends 1,
   Small sends 0, and the end of the time sends a random 0 or 1 (`UIFoundForm.cpp:406-442`,
   `CraftSession.Bet`). The slot count, the kind of answer and the Start answer of each craft skill are in
-  `CraftRequestLayout` (`src/Top.Client.Messages/Craft/Data`), which the session, the encoder and the CLI step read.
+  `CraftRequestLayout` (`src/OpenPKO.Client.Messages/Craft/Data`), which the session, the encoder and the CLI step read.
 - The window rejects a close from the Start to its 601, as the original does (`bLock`, `UIComposeForm.cpp:410`), so
   that the server never keeps a run that the window forgot. The Start of a repeat count is the same.
 

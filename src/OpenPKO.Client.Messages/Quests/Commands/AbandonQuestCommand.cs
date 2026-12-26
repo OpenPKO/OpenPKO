@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Quests.Commands
+namespace OpenPKO.Client.Messages.Quests.Commands
 {
     public class AbandonQuestCommand : IServerCommand
     {

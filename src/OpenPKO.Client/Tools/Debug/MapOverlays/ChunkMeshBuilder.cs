@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts.Assets.Maps;
 using Array = Godot.Collections.Array;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public abstract class ChunkMeshBuilder(MapGrid grid)
 {

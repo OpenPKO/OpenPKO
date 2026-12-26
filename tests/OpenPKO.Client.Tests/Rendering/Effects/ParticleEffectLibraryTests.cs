@@ -4,11 +4,11 @@ using System.Text;
 using System.Threading.Tasks;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Rendering.Effects;
-using Top.Content;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Assets.Effects;
 
-namespace Top.Client.Tests.Rendering.Effects;
+namespace OpenPKO.Client.Tests.Rendering.Effects;
 
 public class ParticleEffectLibraryTests
 {

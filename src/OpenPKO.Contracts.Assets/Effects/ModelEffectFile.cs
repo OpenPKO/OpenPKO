@@ -1,7 +1,7 @@
 using System.IO;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Assets.Effects
+namespace OpenPKO.Contracts.Assets.Effects
 {
     public class ModelEffectFile
     {

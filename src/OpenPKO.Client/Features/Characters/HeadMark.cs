@@ -1,11 +1,11 @@
 using System.Threading;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Logging;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class HeadMark : Node3D
 {

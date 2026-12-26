@@ -1,5 +1,5 @@
 using System.Collections.Generic;
 
-namespace Top.Client.UI.Localization;
+namespace OpenPKO.Client.UI.Localization;
 
 public record LocalizedText(string Key, IReadOnlyDictionary<string, object>? Arguments = null);

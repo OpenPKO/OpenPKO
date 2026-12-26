@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
 using Godot;
-using Top.Content;
-using Top.Logging;
+using OpenPKO.Content;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Textures;
+namespace OpenPKO.Client.Rendering.Textures;
 
 public class TextureReader(IContentSource contentSource)
 {

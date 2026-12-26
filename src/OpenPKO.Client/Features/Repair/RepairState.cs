@@ -1,7 +1,7 @@
 using Godot;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Repair;
+namespace OpenPKO.Client.Features.Repair;
 
 public class RepairState
 {

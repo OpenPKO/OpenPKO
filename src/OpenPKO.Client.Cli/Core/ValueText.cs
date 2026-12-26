@@ -4,9 +4,9 @@ using System.Globalization;
 using System.Numerics;
 using System.Reflection;
 using System.Text;
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public static class ValueText
 {

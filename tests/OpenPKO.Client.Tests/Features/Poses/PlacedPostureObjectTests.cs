@@ -1,11 +1,11 @@
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Poses;
-using Top.Contracts;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Poses;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Poses;
+namespace OpenPKO.Client.Tests.Features.Poses;
 
 public class PlacedPostureObjectTests
 {

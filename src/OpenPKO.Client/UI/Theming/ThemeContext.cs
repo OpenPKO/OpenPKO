@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using Top.Content;
+using OpenPKO.Content;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public class ThemeContext
 {

@@ -3,7 +3,7 @@ using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI;
+namespace OpenPKO.Client.EngineTests.Test.UI;
 
 [TestSuite]
 [RequireGodotRuntime]

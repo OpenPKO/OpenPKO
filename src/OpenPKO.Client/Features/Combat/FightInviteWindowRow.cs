@@ -1,8 +1,8 @@
 using System.Globalization;
 using Godot;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class FightInviteWindowRow : HBoxContainer
 {

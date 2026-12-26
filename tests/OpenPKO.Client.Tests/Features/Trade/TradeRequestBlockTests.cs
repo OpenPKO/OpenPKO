@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Trade;
+using OpenPKO.Client.Features.Trade;
 
-namespace Top.Client.Tests.Features.Trade;
+namespace OpenPKO.Client.Tests.Features.Trade;
 
 public class TradeRequestBlockTests
 {

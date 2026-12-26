@@ -1,12 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
 
-namespace Top.Client.Cli.Tests.Features.Trade.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Trade.Steps;
 
 public class CancelTradeStepTests : ScenarioTest
 {

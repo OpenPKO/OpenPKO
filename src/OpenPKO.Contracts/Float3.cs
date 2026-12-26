@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts
+namespace OpenPKO.Contracts
 {
     public struct Float3
     {

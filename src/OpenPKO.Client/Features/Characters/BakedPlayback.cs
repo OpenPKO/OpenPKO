@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Rendering.Models.Animations;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Rendering.Models.Animations;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class BakedPlayback
 {

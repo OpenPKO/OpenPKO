@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Top.Contracts.Assets.Models;
-using Top.Conversion.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// The joints and weights accessors a skinned mesh binds.

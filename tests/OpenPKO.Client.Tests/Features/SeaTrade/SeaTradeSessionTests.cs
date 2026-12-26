@@ -1,18 +1,18 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.SeaTrade;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Messages.SeaTrade.Data;
-using Top.Client.Messages.SeaTrade.Events;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.SeaTrade;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.SeaTrade.Data;
+using OpenPKO.Client.Messages.SeaTrade.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.SeaTrade;
+namespace OpenPKO.Client.Tests.Features.SeaTrade;
 
 public class SeaTradeSessionTests
 {

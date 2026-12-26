@@ -1,6 +1,6 @@
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Embedded 3D model attachment.

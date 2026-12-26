@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Top.Client.Cli.Core;
-using Top.Client.LegacyBridge;
-using Top.Logging;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.LegacyBridge;
+using OpenPKO.Logging;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 internal static class Program
 {

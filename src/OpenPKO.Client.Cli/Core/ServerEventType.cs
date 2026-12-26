@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public static class ServerEventType
 {

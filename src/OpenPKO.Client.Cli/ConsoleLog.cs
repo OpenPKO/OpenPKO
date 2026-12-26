@@ -1,7 +1,7 @@
 using System;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 internal class ConsoleLog : ILogWriter
 {

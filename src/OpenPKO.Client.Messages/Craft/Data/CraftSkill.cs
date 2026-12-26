@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Craft.Data
+namespace OpenPKO.Client.Messages.Craft.Data
 {
     public enum CraftSkill
     {

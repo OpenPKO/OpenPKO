@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public record NavigationStep(Vector2? Waypoint = null, bool HasArrived = false, bool IsStuck = false)
 {

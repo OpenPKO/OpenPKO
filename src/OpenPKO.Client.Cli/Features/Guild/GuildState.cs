@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Cli.Features.Guild;
+namespace OpenPKO.Client.Cli.Features.Guild;
 
 public class GuildState
 {

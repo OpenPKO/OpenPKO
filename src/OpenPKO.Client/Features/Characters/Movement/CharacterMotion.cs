@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public partial class CharacterMotion : Node
 {

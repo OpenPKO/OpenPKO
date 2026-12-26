@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Top.Legacy.Protocol.Messages.Forge
+namespace OpenPKO.Legacy.Protocol.Messages.Forge
 {
     public class ItemForgeGroup
     {

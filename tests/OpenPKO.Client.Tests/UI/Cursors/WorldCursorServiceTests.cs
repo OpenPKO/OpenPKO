@@ -1,8 +1,8 @@
 using Godot;
 using NUnit.Framework;
-using Top.Client.UI.Cursors;
+using OpenPKO.Client.UI.Cursors;
 
-namespace Top.Client.Tests.UI.Cursors
+namespace OpenPKO.Client.Tests.UI.Cursors
 {
     public class WorldCursorServiceTests
     {

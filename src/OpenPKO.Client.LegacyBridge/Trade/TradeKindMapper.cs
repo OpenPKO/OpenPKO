@@ -1,7 +1,7 @@
-using Top.Client.Messages.Trade.Data;
-using Top.Legacy.Protocol.Messages.CharacterTrade;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Legacy.Protocol.Messages.CharacterTrade;
 
-namespace Top.Client.LegacyBridge.Trade
+namespace OpenPKO.Client.LegacyBridge.Trade
 {
     public static class TradeKindMapper
     {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public partial class CraftingDie : Control
 {

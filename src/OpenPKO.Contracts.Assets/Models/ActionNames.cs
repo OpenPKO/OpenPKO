@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models
+namespace OpenPKO.Contracts.Assets.Models
 {
     /// <summary>
     /// The slug each character action number carries in a clip name.

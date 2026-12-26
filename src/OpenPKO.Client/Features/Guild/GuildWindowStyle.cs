@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public static class GuildWindowStyle
 {

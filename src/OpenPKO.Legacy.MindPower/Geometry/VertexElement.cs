@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// Vertex declaration element parsed by lwMeshInfo.

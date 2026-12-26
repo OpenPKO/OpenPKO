@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.UI.Theming;
-using Top.Logging;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public class CursorSkin
 {

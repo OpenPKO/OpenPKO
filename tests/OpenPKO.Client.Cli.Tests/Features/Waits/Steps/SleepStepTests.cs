@@ -2,10 +2,10 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Waits.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Waits.Steps;
 
 public class SleepStepTests : ScenarioTest
 {

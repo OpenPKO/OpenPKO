@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Skills;
-using Top.Client.Features.SkillStates;
-using Top.Client.Features.Stall;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Features.Stall;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class Nameplate : Control
 {

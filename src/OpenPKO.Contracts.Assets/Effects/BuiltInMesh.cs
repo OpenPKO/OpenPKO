@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Assets.Effects
+namespace OpenPKO.Contracts.Assets.Effects
 {
     public static class BuiltInMesh
     {

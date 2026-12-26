@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables
+namespace OpenPKO.Contracts.Tables
 {
     public class TableEntry
     {

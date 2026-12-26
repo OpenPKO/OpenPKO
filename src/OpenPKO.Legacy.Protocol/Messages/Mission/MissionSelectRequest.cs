@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Mission
+namespace OpenPKO.Legacy.Protocol.Messages.Mission
 {
     public class MissionSelectRequest
     {

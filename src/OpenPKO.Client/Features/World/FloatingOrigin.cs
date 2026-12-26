@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public class FloatingOrigin(Node3D worldRoot)
 {

@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Messages.Quests.Events;
-using Top.Legacy.Protocol.Messages.Mission;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Events;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Quests
+namespace OpenPKO.Client.LegacyBridge.Quests
 {
     public static class QuestLogDecoder
     {

@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Fields;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Fields;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public static class SceneSearchFieldStyle
 {

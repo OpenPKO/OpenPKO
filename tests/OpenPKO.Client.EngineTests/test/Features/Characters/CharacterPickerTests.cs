@@ -3,22 +3,22 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.EngineTests.Test.Features.Maps;
-using Top.Client.Features.Camera;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Combat;
-using Top.Client.Features.Maps;
-using Top.Client.Features.Skills;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.EngineTests.Test.Features.Maps;
+using OpenPKO.Client.Features.Camera;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Contracts.Assets.Maps;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Characters;
+namespace OpenPKO.Client.EngineTests.Test.Features.Characters;
 
 [TestSuite]
 [RequireGodotRuntime]

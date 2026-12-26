@@ -1,8 +1,8 @@
 using System.IO;
-using Top.Contracts.Assets.Effects;
-using Top.Conversion.Textures;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Conversion.Textures;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// The converted tree. One glTF file per model under its kind, rigs of

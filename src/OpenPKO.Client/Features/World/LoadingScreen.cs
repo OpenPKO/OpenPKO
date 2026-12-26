@@ -1,11 +1,11 @@
 using System;
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Maps;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public partial class LoadingScreen : Panel
 {

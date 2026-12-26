@@ -1,6 +1,6 @@
-using Top.Legacy.Tables.Records;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Legacy.Tables.Readers
+namespace OpenPKO.Legacy.Tables.Readers
 {
     public static class ElfSkillInfoReader
     {

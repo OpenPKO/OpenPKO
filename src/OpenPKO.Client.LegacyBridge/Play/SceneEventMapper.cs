@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Messages.Play.Data;
-using Top.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class SceneEventMapper
     {

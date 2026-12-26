@@ -26,18 +26,18 @@ From `NetRetCode.h`:
 | Group | 520 INVALIDDAT, 521 INERR, 522 NETEXCP, 524 INVALIDCHA, 525 TOMAXCHA, 526 SAMECHANAME, 527 INVALIDBIRTH, 528 TOOBIGCHANM, 529 KICKUSER, 530 ISGLDLEADER, 531 ERRCHANAME, 532 SERVERBUSY, 534 INVALID_PW2, 538 MULTICHA, 550 BADBOY |
 | Account | 1001 INVALIDUSER, 1002 INVALIDPWD, 1006 BANUSER, 1007 PBANUSER, 1100 UNKNOWN, 1104 ONLINE, 1105 SAVING, 1107 DISCONN, 1108 UNKNOWNCMD, 1109 TLSWRONG |
 
-`src/Top.Client.LegacyBridge/ServerError.cs` gives the text. Codes 6, 529, 1007 and 1100 can occur in these packets
+`src/OpenPKO.Client.LegacyBridge/ServerError.cs` gives the text. Codes 6, 529, 1007 and 1100 can occur in these packets
 and have no text.
 
 A `DisconnectedEvent` that is not `ClientClosed` goes to `ConnectionWatch.ReportLostConnection`
-(`src/Top.Client/Core/ConnectionWatch.cs:8-18`). That calls `SceneRouter.LeaveServer(text)`, which shows the main
+(`src/OpenPKO.Client/Core/ConnectionWatch.cs:8-18`). That calls `SceneRouter.LeaveServer(text)`, which shows the main
 menu with a "Connection lost" text.
 
 ---
 
 ## ServerPublicKey (943, server to client)
 
-- **Type:** `ServerPublicKey.Read` (`src/Top.Legacy.Protocol/Crypto/ServerPublicKey.cs:40-50`). Only
+- **Type:** `ServerPublicKey.Read` (`src/OpenPKO.Legacy.Protocol/Crypto/ServerPublicKey.cs:40-50`). Only
   `GateConnection.ExchangeKeys` (`GateConnection.cs:167-207`) reads it. It has no bridge decoder.
 - **Payload:** `u16` key size (read, not used), then `u16` length and bytes: an RSA public key in DER form, 3072 bit.
 - **Server:** the gate builds it in `ToClient::OnConnected` (`ToClient.cpp:212-249`), once per connection, and only
@@ -46,7 +46,7 @@ menu with a "Connection lost" text.
   - If any other exception occurs, the gate disconnects (`:243-247`).
   - The gate sends no error packet.
 - **Client:** the first packet must be 943. If it is not, we throw `InvalidDataException`, and `Close(HandshakeFailed)`
-  gives `DisconnectedEvent(HandshakeFailed)`. `LoginScreen.ShowDisconnect` (`src/Top.Client/Login/LoginScreen.cs:180-190`)
+  gives `DisconnectedEvent(HandshakeFailed)`. `LoginScreen.ShowDisconnect` (`src/OpenPKO.Client/Login/LoginScreen.cs:180-190`)
   shows a popup with the `Disconnection.GetLocalizedText` text.
 - **Gaps:**
   - If the gate has `g_rsaaes` off, no 943 arrives. The reader waits `ReadTimeout` (30 s) and closes with `TimedOut`.
@@ -165,7 +165,7 @@ HasSecondPassword = the account has a stored second password and the account row
 - **Send:** `LoginScreen.LogIn` (`LoginScreen.cs:101-112`) runs on the Log In button, on Enter in either field, or on
   `Block.AcceptRequested`. It calls `Connect(...)` and then sends `LogInCommand`.
 - **Success:** `LoginSucceededEvent` goes to `LoginScreen.CompleteLogin` (`:144-158`), which emits `LoggedIn`.
-  `MainMenuScene.CompleteLogin` (`src/Top.Client/MainMenu/MainMenuScene.cs:191-204`) remembers the login, fills
+  `MainMenuScene.CompleteLogin` (`src/OpenPKO.Client/MainMenu/MainMenuScene.cs:191-204`) remembers the login, fills
   `Session` and calls `GoToCharacterSelect(characters, slotCap, hasSecurityCode)`.
 - **Error:** `LoginFailedEvent(code, text)` goes to `LoginScreen.ShowFailure` (`:160-178`). It clears the password,
   closes the connection and opens the popup "Log in failed" with the text and the code. With no text it shows "The
@@ -215,7 +215,7 @@ HasSecondPassword = the account has a stored second password and the account row
 - **Client:**
   - The Log Out button on character select calls `CharacterSelectScreen.Leave` (`CharacterSelectScreen.cs:153`,
     `:559-569`). Then `CharacterSelectScene.GoBack` (`CharacterSelectScene.cs:73`, `:334-336`) calls
-    `SceneRouter.LeaveServer()` (`src/Top.Client/Core/SceneRouter.cs:66-73`), which closes the socket.
+    `SceneRouter.LeaveServer()` (`src/OpenPKO.Client/Core/SceneRouter.cs:66-73`), which closes the socket.
   - The world menu actions Log Out and Exit (`WorldScene.cs:404-416`) also call `LeaveServer()`.
   - The gate `ToClient::OnDisconnect` (`ToClient.cpp:251-259`) calls `CM_LOGOUT` on socket close. The server clean-up
     is the same.
@@ -433,7 +433,7 @@ ChangeSecondPassword (`:1369-1374`) when the client is not in selection.
 - `ToGameServer::MT_PALYEREXIT` (`ToGameServer.cpp:592-621`) is a second sender. It needs
   `m_exit == CharacterSelection`, and the gate never sets that value. This path is dead in this build.
 - **Client:**
-  - **Send:** `WorldScene.EndPlay` (`src/Top.Client/World/WorldScene.cs:434-441`) blocks input, clears the map and
+  - **Send:** `WorldScene.EndPlay` (`src/OpenPKO.Client/World/WorldScene.cs:434-441`) blocks input, clears the map and
     sends `EndPlayCommand`. Callers: `GameMenu.SwitchCharacterConfirmed` through `SwitchCharacter` (`:418-423`), and a
     map load failure through `LeaveWorld` (`:180`, `:425-432`).
   - **Success:** `PlayEndedEvent` goes to `ReturnToCharacterSelect` (`:443-447`). It calls

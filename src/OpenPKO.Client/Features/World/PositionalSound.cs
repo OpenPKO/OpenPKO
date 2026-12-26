@@ -1,10 +1,10 @@
 using System;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Camera;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Camera;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public class PositionalSound(AudioSystem audio, FollowCamera camera, Node3D worldRoot)
 {

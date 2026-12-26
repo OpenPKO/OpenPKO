@@ -1,5 +1,5 @@
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public record WorldPayload(MapEnteredEvent EnteredMap);

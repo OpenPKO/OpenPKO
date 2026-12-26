@@ -2,13 +2,13 @@ using System;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Inventory;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.NpcShop;
+namespace OpenPKO.Client.Features.NpcShop;
 
 public partial class NpcShopTradeBox : PanelContainer
 {

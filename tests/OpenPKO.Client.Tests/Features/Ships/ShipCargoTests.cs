@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Ships;
+namespace OpenPKO.Client.Tests.Features.Ships;
 
 public class ShipCargoTests
 {

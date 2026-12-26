@@ -1,7 +1,7 @@
 using System;
-using Top.Conversion.Pipeline;
+using OpenPKO.Conversion.Pipeline;
 
-namespace Top.Conversion.Cli
+namespace OpenPKO.Conversion.Cli
 {
     /// <summary>
     /// Represents the processing and progress tracking for a specific kind within a conversion pipeline.

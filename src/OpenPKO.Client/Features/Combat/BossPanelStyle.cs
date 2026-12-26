@@ -1,10 +1,10 @@
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Maps.Views;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public static class BossPanelStyle
 {

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Data;
 
-namespace Top.Client.LegacyBridge.Craft
+namespace OpenPKO.Client.LegacyBridge.Craft
 {
     public static class CraftSkillMapper
     {

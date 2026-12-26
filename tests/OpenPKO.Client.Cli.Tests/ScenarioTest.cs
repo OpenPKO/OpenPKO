@@ -3,16 +3,16 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Commands;
-using Top.Client.Messages.Account.Data;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Tests;
+namespace OpenPKO.Client.Cli.Tests;
 
 public abstract class ScenarioTest
 {

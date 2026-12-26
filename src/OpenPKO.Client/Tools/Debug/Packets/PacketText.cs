@@ -4,9 +4,9 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using Top.Client.LegacyBridge;
+using OpenPKO.Client.LegacyBridge;
 
-namespace Top.Client.Tools.Debug.Packets;
+namespace OpenPKO.Client.Tools.Debug.Packets;
 
 public static class PacketText
 {

@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Skills;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Skills;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class PlayerAttack : Node
 {

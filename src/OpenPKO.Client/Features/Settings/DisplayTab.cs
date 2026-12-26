@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Settings;
+namespace OpenPKO.Client.Features.Settings;
 
 public partial class DisplayTab : SettingsTab
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Conversion.Pipeline.Maps
+namespace OpenPKO.Conversion.Pipeline.Maps
 {
     /// <summary>
     /// The map edges where the server sends a ship to the next sea map.

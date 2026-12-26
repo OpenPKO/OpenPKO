@@ -1,7 +1,7 @@
 using Godot;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Assets.Effects;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public readonly record struct DrawKey(
     string Mesh,

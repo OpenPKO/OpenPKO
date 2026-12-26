@@ -1,9 +1,9 @@
 using System;
-using Top.Contracts.Assets.Models.Materials;
-using Top.Logging;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Contracts.Assets.Models.Materials;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Models.Materials
+namespace OpenPKO.Conversion.Models.Materials
 {
     /// <summary>
     /// Turns one material's MindPower render-state atoms into the contract's

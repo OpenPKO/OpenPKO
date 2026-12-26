@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Messages.Play.Commands
+namespace OpenPKO.Client.Messages.Play.Commands
 {
     public class ChooseRespawnCommand : IServerCommand
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-namespace Top.Legacy.Tables.Tests
+namespace OpenPKO.Legacy.Tables.Tests
 {
     public class TableTests
     {

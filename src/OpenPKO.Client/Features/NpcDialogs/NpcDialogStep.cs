@@ -1,8 +1,8 @@
 using System.Numerics;
-using Top.Client.Messages;
-using Top.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public record NpcDialogStep(
     IServerCommand? Command = null,

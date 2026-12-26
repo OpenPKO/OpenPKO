@@ -2,12 +2,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering.Effects;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Logging;
 
-namespace Top.Client.Tools;
+namespace OpenPKO.Client.Tools;
 
 public partial class MapViewer : Node3D
 {

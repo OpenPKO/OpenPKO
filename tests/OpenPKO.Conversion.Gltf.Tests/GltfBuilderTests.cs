@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
-namespace Top.Conversion.Gltf.Tests
+namespace OpenPKO.Conversion.Gltf.Tests
 {
     public class GltfBuilderTests
     {

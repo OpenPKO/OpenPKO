@@ -1,10 +1,10 @@
 using System;
 using NUnit.Framework;
-using Top.Client.Features.SkillStates;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Tests.Features.SkillStates;
+namespace OpenPKO.Client.Tests.Features.SkillStates;
 
 public class StateRestrictionsTests
 {

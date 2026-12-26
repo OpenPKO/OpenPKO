@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public record Blueprint(
     int Level,

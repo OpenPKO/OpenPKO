@@ -1,5 +1,5 @@
 using Godot;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public readonly record struct CursorPose(int FrameIndex, Vector2I Hotspot);

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.NpcShop;
+namespace OpenPKO.Client.Features.NpcShop;
 
 public static class NpcShopTradeBoxStyle
 {

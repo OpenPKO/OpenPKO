@@ -1,11 +1,11 @@
 using System.IO;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Settings;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Settings;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Settings;
+namespace OpenPKO.Client.EngineTests.Test.Features.Settings;
 
 [TestSuite]
 [RequireGodotRuntime]

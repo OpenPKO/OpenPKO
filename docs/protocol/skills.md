@@ -6,9 +6,9 @@ See [README.md](README.md) for the file path conventions.
 
 `CMD_MC_SYNSKILLBAG` = `CMD_MC_BASE + 10`. Server to client.
 
-**Type:** S→C game. Reader: `SkillBagSync` (`src/Top.Legacy.Protocol/Messages/Play/SkillBagSync.cs`). Decoder:
-`SkillBagSyncDecoder` (`src/Top.Client.LegacyBridge/Play/SkillBagSyncDecoder.cs`), with `SkillBagMapper`
-(`src/Top.Client.LegacyBridge/Play/SkillBagMapper.cs`).
+**Type:** S→C game. Reader: `SkillBagSync` (`src/OpenPKO.Legacy.Protocol/Messages/Play/SkillBagSync.cs`). Decoder:
+`SkillBagSyncDecoder` (`src/OpenPKO.Client.LegacyBridge/Play/SkillBagSyncDecoder.cs`), with `SkillBagMapper`
+(`src/OpenPKO.Client.LegacyBridge/Play/SkillBagMapper.cs`).
 
 **Payload.** Server: `SynSkillBag` (`Character.cpp:5429-5437`) writes the world id, then `WriteSkillbag`
 (`CharacterPacket.cpp:101-166`), the same block as in [EnterMap](view.md#entermap-516). Original client:
@@ -85,10 +85,10 @@ empty skill list.
 - The game client: `WorldScene.PlacePlayer` gives the EnterMap skill bag to `SkillBag.Change` and its default skill to
   `PlayerAttack.DefaultSkillId`. `WorldScene.ChangeSkillBag` does the same for this event when the world id is the
   player. A click on a monster casts the default skill ([SKILL](actions.md#skill-2)).
-- `SkillBag` (`src/Top.Client/Features/Skills/SkillBag.cs`): INIT replaces all skills. ADD and MODI change the given
+- `SkillBag` (`src/OpenPKO.Client/Features/Skills/SkillBag.cs`): INIT replaces all skills. ADD and MODI change the given
   skills in their place or add them at the end. Level 0 in ADD or MODI removes the skill. Each change raises
   `Changed`. `WorldScene` clears the bag at logout and at a character change.
-- `Top.Client.Cli` `PlayState` keeps the default skill from EnterMap and from this event. The `attack` step casts it.
+- `OpenPKO.Client.Cli` `PlayState` keeps the default skill from EnterMap and from this event. The `attack` step casts it.
   The `upgrade-skill` step waits for the MODI of its skill.
 
 **Gaps:**
@@ -107,8 +107,8 @@ empty skill list.
 
 `CMD_CM_SKILLUPGRADE` = `CMD_CM_BASE + 11` (`NetCommand.h:81`). Client to server.
 
-**Type:** C→S game. Writer: `SkillUpgradeRequest` (`src/Top.Legacy.Protocol/Messages/Play/SkillUpgradeRequest.cs`).
-Encoder: `UpgradeSkillEncoder` (`src/Top.Client.LegacyBridge/Play/UpgradeSkillEncoder.cs`), from
+**Type:** C→S game. Writer: `SkillUpgradeRequest` (`src/OpenPKO.Legacy.Protocol/Messages/Play/SkillUpgradeRequest.cs`).
+Encoder: `UpgradeSkillEncoder` (`src/OpenPKO.Client.LegacyBridge/Play/UpgradeSkillEncoder.cs`), from
 `UpgradeSkillCommand(SkillId)`.
 
 **Payload.** Original client: `CProCirculate::SkillUpgrade` (`ProCirculateCS.cpp:574-587`), from the "+" button of
@@ -135,7 +135,7 @@ AttributeSync REASSIGN with `SkillPoints` one lower.
 
 **Our client:**
 
-- `Top.Client.Cli` step `upgrade-skill <skill id>` sends `UpgradeSkillCommand` and waits for the
+- `OpenPKO.Client.Cli` step `upgrade-skill <skill id>` sends `UpgradeSkillCommand` and waits for the
   `SkillBagChangedEvent` MODI that holds the skill.
 - The game client does not send it yet. The skill window sends it.
 

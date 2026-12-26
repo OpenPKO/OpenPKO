@@ -2,12 +2,12 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Gltf;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     public class ModelTests
     {

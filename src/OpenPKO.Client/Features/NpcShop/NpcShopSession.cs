@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.NpcShop.Commands;
-using Top.Client.Messages.NpcShop.Data;
-using Top.Client.Messages.NpcShop.Events;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.NpcShop.Commands;
+using OpenPKO.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Events;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.NpcShop;
+namespace OpenPKO.Client.Features.NpcShop;
 
 public class NpcShopSession
 {

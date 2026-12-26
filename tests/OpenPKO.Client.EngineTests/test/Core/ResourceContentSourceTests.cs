@@ -1,10 +1,10 @@
 using System.IO;
 using System.Threading.Tasks;
 using GdUnit4;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Core;
+namespace OpenPKO.Client.EngineTests.Test.Core;
 
 [TestSuite]
 [RequireGodotRuntime]

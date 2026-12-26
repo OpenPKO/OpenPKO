@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
-using Top.Legacy.Tables.Records;
-using Top.Logging;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps stoneinfo rows to gems: the name, the gem item, the color its

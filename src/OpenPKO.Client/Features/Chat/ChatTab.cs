@@ -1,6 +1,6 @@
-using Top.Client.Messages.Chat;
+using OpenPKO.Client.Messages.Chat;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public abstract record ChatTab
 {

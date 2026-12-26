@@ -1,8 +1,8 @@
 using System.IO;
 using System.Numerics;
-using Top.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Animation;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// lwModelNodeInfo::Load/Save (lwExpObj.cpp).

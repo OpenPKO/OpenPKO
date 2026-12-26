@@ -1,10 +1,10 @@
 using System;
 using Godot;
-using Top.Contracts;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Rendering.Lights;
+namespace OpenPKO.Client.Rendering.Lights;
 
 public partial class SceneLight : OmniLight3D
 {

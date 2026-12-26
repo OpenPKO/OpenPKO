@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-namespace Top.Client.Cli.Tests;
+namespace OpenPKO.Client.Cli.Tests;
 
 public class ScenarioRunnerTests : ScenarioTest
 {

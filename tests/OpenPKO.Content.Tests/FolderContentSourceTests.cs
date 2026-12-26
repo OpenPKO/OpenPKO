@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 
-namespace Top.Content.Tests
+namespace OpenPKO.Content.Tests
 {
     public class FolderContentSourceTests : ContentSourceTests
     {

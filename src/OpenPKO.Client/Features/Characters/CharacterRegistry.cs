@@ -1,21 +1,21 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Combat;
-using Top.Client.Features.Maps;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class CharacterRegistry(
     Node3D characterRoot,

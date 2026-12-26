@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Tools.Debug.Packets;
+namespace OpenPKO.Client.Tools.Debug.Packets;
 
 public class PacketLogFeature(DebugOverlay overlay, PacketLog log) : DebugFeature
 {

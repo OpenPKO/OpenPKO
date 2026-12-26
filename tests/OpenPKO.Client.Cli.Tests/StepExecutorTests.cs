@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 
-namespace Top.Client.Cli.Tests;
+namespace OpenPKO.Client.Cli.Tests;
 
 public class StepExecutorTests
 {

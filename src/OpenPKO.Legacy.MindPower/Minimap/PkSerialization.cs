@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace Top.Legacy.MindPower.Minimap
+namespace OpenPKO.Legacy.MindPower.Minimap
 {
     /// <summary>
     /// A .pk directory tree on disk.

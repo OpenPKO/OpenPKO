@@ -1,7 +1,7 @@
 using System.IO;
 using NUnit.Framework;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class BinaryStringTests
     {

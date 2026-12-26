@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Top.Client.Features.Party;
+namespace OpenPKO.Client.Features.Party;
 
 public class InviteQueue
 {

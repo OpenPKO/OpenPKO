@@ -8,6 +8,6 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Legacy.MindPower\Top.Legacy.MindPower.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Legacy.MindPower\OpenPKO.Legacy.MindPower.csproj" />
   </ItemGroup>
 </Project>

@@ -1,10 +1,10 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Client.Core;
-using Top.Client.Features.Settings;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Settings;
 using GpuType = Godot.RenderingDevice.DeviceType;
 
-namespace Top.Client.Tests.Features.Settings;
+namespace OpenPKO.Client.Tests.Features.Settings;
 
 public class GraphicsSettingsTests
 {

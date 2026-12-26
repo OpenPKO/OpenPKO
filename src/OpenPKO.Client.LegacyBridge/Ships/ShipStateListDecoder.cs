@@ -1,11 +1,11 @@
 using System;
-using Top.Client.LegacyBridge.Play;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Events;
-using Top.Legacy.Protocol.Messages.Boats;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Play;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Legacy.Protocol.Messages.Boats;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Ships
+namespace OpenPKO.Client.LegacyBridge.Ships
 {
     public static class ShipStateListDecoder
     {

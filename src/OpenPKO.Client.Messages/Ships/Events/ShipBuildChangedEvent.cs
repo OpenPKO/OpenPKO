@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Ships.Data;
 
-namespace Top.Client.Messages.Ships.Events
+namespace OpenPKO.Client.Messages.Ships.Events
 {
     public class ShipBuildChangedEvent : IServerEvent
     {

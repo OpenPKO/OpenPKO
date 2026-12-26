@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Party.Data;
-using Top.Client.Messages.Party.Events;
-using Top.Legacy.Protocol.Messages.Party;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Legacy.Protocol.Messages.Party;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Party
+namespace OpenPKO.Client.LegacyBridge.Party
 {
     public static class PartyRefreshDecoder
     {

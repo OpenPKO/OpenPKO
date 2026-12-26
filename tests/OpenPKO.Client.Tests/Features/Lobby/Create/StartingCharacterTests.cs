@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Features.Lobby.Create;
-using Top.Contracts;
+using OpenPKO.Client.Features.Lobby.Create;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Tests.Features.Lobby.Create
+namespace OpenPKO.Client.Tests.Features.Lobby.Create
 {
     public class StartingCharacterTests
     {

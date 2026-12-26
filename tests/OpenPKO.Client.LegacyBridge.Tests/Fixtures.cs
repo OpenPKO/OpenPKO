@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     internal static class Fixtures
     {

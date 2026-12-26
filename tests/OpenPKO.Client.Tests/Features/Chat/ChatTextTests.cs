@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Chat;
+using OpenPKO.Client.Features.Chat;
 
-namespace Top.Client.Tests.Features.Chat;
+namespace OpenPKO.Client.Tests.Features.Chat;
 
 public class ChatTextTests
 {

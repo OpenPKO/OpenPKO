@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Trade
+namespace OpenPKO.Legacy.Protocol.Messages.Trade
 {
     public class BlackMarketExchangeAnswer
     {

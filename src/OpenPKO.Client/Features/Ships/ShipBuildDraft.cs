@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using Top.Client.Messages.Ships.Commands;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Messages.Ships.Commands;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Ships;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public class ShipBuildDraft(ShipBuild build, ShipEntry? ship)
 {

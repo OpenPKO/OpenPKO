@@ -14,8 +14,8 @@ player menu `CStartMgr::PopMenu` and `_evtPopMenu` (`UIStartForm.cpp`).
   player only. When both sides are locked, each player confirms (318): the server sends the confirm (811/817) to the
   other player only. When both players confirm, the server makes the trade and sends the result (811/818) to both.
 - The legacy protocol calls it the character trade (`CHARTRADE`). The protocol layer keeps that name
-  (`src/Top.Legacy.Protocol/Messages/CharacterTrade`). The client messages (`src/Top.Client.Messages/Trade`), the
-  bridge (`src/Top.Client.LegacyBridge/Trade`) and the client (`src/Top.Client/Features/Trade`) use "trade".
+  (`src/OpenPKO.Legacy.Protocol/Messages/CharacterTrade`). The client messages (`src/OpenPKO.Client.Messages/Trade`), the
+  bridge (`src/OpenPKO.Client.LegacyBridge/Trade`) and the client (`src/OpenPKO.Client/Features/Trade`) use "trade".
 - Each packet has the trade type: 0 `TRADE_CHAR` (two characters on land) or 1 `TRADE_BOAT` (two ships, the cargo
   trade). The client maps them to `TradeKind.Character` and `TradeKind.Ship` (`TradeKindMapper`). The client asks
   only for the character trade. The server refuses each request at sea, so the ship trade does not start on this
@@ -345,7 +345,7 @@ player menu `CStartMgr::PopMenu` and `_evtPopMenu` (`UIStartForm.cpp`).
 **Type**
 
 - S→C from the game server, opcode 811 (`CMD_MC_CHARTRADE`). Decoder: `TradeDecoder`
-  (`src/Top.Client.LegacyBridge/Trade/TradeDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Trade/TradeDecoder.cs`).
 
 **Payload**
 

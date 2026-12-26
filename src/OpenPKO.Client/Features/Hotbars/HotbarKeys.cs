@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace Top.Client.Features.Hotbars;
+namespace OpenPKO.Client.Features.Hotbars;
 
 public static class HotbarKeys
 {

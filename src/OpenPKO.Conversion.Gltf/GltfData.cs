@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     /// <summary>
     /// Resolves buffers (GLB chunk, data: URIs, external via callback) and

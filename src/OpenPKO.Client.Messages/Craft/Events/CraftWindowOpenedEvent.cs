@@ -1,6 +1,6 @@
-using Top.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Data;
 
-namespace Top.Client.Messages.Craft.Events
+namespace OpenPKO.Client.Messages.Craft.Events
 {
     public record CraftWindowOpenedEvent(CraftSkill Skill) : IServerEvent;
 }

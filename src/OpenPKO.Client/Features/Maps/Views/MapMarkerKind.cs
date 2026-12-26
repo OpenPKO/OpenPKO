@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public enum MapMarkerKind
 {

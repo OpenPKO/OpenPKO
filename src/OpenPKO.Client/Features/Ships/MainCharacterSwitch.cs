@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public class MainCharacterSwitch(uint boundId)
 {

@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Features.Characters;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Features.NpcShop;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.SeaTrade.Commands;
-using Top.Client.Messages.SeaTrade.Data;
-using Top.Client.Messages.SeaTrade.Events;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Features.NpcShop;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.SeaTrade.Commands;
+using OpenPKO.Client.Messages.SeaTrade.Data;
+using OpenPKO.Client.Messages.SeaTrade.Events;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.SeaTrade;
+namespace OpenPKO.Client.Features.SeaTrade;
 
 public class SeaTradeSession
 {

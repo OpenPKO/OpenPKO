@@ -4,12 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using Newtonsoft.Json.Linq;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Contracts.Assets.Models.Materials;
-using Top.Conversion.Gltf;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models.Materials;
+using OpenPKO.Conversion.Gltf;
 
-namespace Top.Conversion.Pipeline.Maps
+namespace OpenPKO.Conversion.Pipeline.Maps
 {
     public class MapImageMesh
     {

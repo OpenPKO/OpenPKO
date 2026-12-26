@@ -1,9 +1,9 @@
 using System;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class ZoneWatcher(MapEntry map, MapGrid mapGrid, DestinationLookup lookup)
 {

@@ -1,8 +1,8 @@
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class ServerContent
 {

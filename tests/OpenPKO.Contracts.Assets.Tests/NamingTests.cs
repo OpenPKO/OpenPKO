@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models;
 
-namespace Top.Contracts.Assets.Tests
+namespace OpenPKO.Contracts.Assets.Tests
 {
     /// <summary>
     /// Pins the agreement between each formatter and its matcher. The formats

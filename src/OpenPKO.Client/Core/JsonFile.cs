@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public static class JsonFile
 {

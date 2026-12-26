@@ -1,7 +1,7 @@
 using System.Numerics;
-using Top.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Commands;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public record StallRequestStep(ViewStallCommand? Request = null, Vector2? WalkTarget = null, Vector2? FaceTarget = null)
 {

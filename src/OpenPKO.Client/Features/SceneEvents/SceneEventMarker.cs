@@ -1,13 +1,13 @@
 using System.Threading;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public partial class SceneEventMarker : Node3D
 {

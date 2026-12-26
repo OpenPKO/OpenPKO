@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Logging
+namespace OpenPKO.Logging
 {
     public interface ILogWriter
     {

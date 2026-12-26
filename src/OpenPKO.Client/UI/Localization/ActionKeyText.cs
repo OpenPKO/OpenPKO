@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text;
 using Godot;
 
-namespace Top.Client.UI.Localization;
+namespace OpenPKO.Client.UI.Localization;
 
 public class ActionKeyText(Localizer localizer)
 {

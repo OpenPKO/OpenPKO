@@ -1,6 +1,6 @@
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Legacy.MindPower.Cursors
+namespace OpenPKO.Legacy.MindPower.Cursors
 {
     public class CursorFrame(RgbaImage image, int hotspotX, int hotspotY)
     {

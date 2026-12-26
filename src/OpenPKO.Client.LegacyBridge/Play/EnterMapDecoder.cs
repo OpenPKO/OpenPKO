@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.LegacyBridge.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class EnterMapDecoder
     {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public class ServerMotion
 {

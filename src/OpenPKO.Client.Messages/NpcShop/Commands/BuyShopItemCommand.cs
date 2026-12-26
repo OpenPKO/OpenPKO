@@ -1,6 +1,6 @@
-using Top.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Data;
 
-namespace Top.Client.Messages.NpcShop.Commands
+namespace OpenPKO.Client.Messages.NpcShop.Commands
 {
     public class BuyShopItemCommand : IServerCommand
     {

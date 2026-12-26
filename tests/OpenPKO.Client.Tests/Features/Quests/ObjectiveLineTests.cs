@@ -1,11 +1,11 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.Quests.Data;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Quests;
+namespace OpenPKO.Client.Tests.Features.Quests;
 
 public class ObjectiveLineTests
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     public class CharacterControlTypeTests
     {

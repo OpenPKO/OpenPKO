@@ -1,7 +1,7 @@
 using System.Numerics;
-using Top.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Commands;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public record TradeRequestStep(RequestTradeCommand? Request = null, Vector2? WalkTarget = null)
 {

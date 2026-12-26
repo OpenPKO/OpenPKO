@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Godot;
 
-namespace Top.Client.Rendering.Models.Animations;
+namespace OpenPKO.Client.Rendering.Models.Animations;
 
 public static class AnimationClock
 {

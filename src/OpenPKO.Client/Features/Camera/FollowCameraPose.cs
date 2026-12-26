@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace Top.Client.Features.Camera;
+namespace OpenPKO.Client.Features.Camera;
 
 public class FollowCameraPose(
     CameraRange distance,

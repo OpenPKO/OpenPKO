@@ -1,7 +1,7 @@
 using System.Numerics;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public record SceneEventRequestStep(TriggerSceneEventCommand? Trigger = null, Vector2? WalkTarget = null,
     TriggerEntityEventCommand? EntityTrigger = null, SceneEventSpot? TriggeredSpot = null)

@@ -1,5 +1,5 @@
 using System;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public record AccountEntry(string Name, DateTime? LastLogin);

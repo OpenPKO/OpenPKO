@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Conversion.Gltf;
-using Top.Logging;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// Compares the bones a converted part binds with the bones of its

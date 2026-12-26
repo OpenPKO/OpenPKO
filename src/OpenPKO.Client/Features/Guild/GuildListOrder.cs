@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Data;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public record GuildListOrder(GuildListColumn Column, bool IsDescending)
 {

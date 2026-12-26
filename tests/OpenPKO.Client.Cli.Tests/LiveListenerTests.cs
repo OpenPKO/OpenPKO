@@ -7,10 +7,10 @@ using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests;
+namespace OpenPKO.Client.Cli.Tests;
 
 public class LiveListenerTests : ScenarioTest
 {

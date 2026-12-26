@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Lobby.Create;
+namespace OpenPKO.Client.Features.Lobby.Create;
 
 public static class CharacterCreationStyle
 {

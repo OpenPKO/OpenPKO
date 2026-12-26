@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Poses;
+namespace OpenPKO.Client.Features.Poses;
 
 public class MainCharacterPose(uint worldId, TimeProvider timeProvider)
 {

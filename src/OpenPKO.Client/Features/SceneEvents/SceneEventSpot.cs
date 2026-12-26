@@ -1,7 +1,7 @@
 using System.Numerics;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public record SceneEventSpot(uint WorldId, int Handle, Vector2 Position, SceneEventEntry Entry)
 {

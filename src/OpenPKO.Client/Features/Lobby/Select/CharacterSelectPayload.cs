@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Data;
 
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public record CharacterSelectPayload(
     IReadOnlyList<CharacterSlot> Characters,

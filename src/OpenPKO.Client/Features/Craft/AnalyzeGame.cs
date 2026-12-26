@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using Godot;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public partial class AnalyzeGame : CraftGame
 {

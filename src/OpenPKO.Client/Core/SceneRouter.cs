@@ -1,21 +1,21 @@
 using System;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Features.Lobby.Create;
-using Top.Client.Features.Lobby.Select;
-using Top.Client.Features.MainMenu;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Features.Settings;
-using Top.Client.Features.World;
-using Top.Client.Messages;
-using Top.Client.Rendering.Effects;
-using Top.Client.Tools;
-using Top.Client.UI.Cursors;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
-using Top.Logging;
+using OpenPKO.Client.Features.Lobby.Create;
+using OpenPKO.Client.Features.Lobby.Select;
+using OpenPKO.Client.Features.MainMenu;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Tools;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Logging;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class SceneRouter(
     SceneTree tree,

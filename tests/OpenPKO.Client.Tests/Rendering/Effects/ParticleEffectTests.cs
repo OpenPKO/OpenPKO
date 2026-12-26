@@ -4,11 +4,11 @@ using System.Linq;
 using System.Threading;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Effects;
-using static Top.Client.Tests.Rendering.Effects.BatchInstances;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Effects;
+using static OpenPKO.Client.Tests.Rendering.Effects.BatchInstances;
 
-namespace Top.Client.Tests.Rendering.Effects;
+namespace OpenPKO.Client.Tests.Rendering.Effects;
 
 public class ParticleEffectTests
 {

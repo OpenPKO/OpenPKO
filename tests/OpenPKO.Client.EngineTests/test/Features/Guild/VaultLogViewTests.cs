@@ -3,14 +3,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Guild;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Guild;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Guild;
+namespace OpenPKO.Client.EngineTests.Test.Features.Guild;
 
 [TestSuite]
 [RequireGodotRuntime]

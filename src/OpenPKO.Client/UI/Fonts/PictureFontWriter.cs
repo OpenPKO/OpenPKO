@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Top.Client.UI.Fonts;
+namespace OpenPKO.Client.UI.Fonts;
 
 public static class PictureFontWriter
 {

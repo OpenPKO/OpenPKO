@@ -20,7 +20,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: >
-          dotnet test tests/Top.Conversion.Gltf.Tests/Top.Conversion.Gltf.Tests.csproj
+          dotnet test tests/OpenPKO.Conversion.Gltf.Tests/OpenPKO.Conversion.Gltf.Tests.csproj
           --configuration Release --filter "TestCategory=EmitSamples"
       - name: Validate emitted glTF
         run: |

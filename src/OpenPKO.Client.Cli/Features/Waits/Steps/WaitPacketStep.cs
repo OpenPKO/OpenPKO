@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Cli.Core;
-using Top.Client.LegacyBridge;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.LegacyBridge;
 
-namespace Top.Client.Cli.Features.Waits.Steps;
+namespace OpenPKO.Client.Cli.Features.Waits.Steps;
 
 public class WaitPacketStep(ushort opcode, TimeSpan timeLimit) : IParsableStep<WaitPacketStep>
 {

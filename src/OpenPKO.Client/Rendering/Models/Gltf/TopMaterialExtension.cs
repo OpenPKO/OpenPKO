@@ -4,12 +4,12 @@ using System.Runtime.CompilerServices;
 using Godot;
 using Godot.Collections;
 using Newtonsoft.Json.Linq;
-using Top.Client.Rendering.Models.Animations;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Logging;
+using OpenPKO.Client.Rendering.Models.Animations;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models.Gltf;
+namespace OpenPKO.Client.Rendering.Models.Gltf;
 
 [Tool]
 public partial class TopMaterialExtension : GltfDocumentExtension

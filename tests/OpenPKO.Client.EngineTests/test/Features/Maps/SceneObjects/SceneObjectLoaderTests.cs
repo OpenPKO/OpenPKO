@@ -3,13 +3,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Features.Maps.SceneObjects;
-using Top.Client.Rendering.Models;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps.SceneObjects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Contracts.Assets.Maps;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Maps.SceneObjects;
+namespace OpenPKO.Client.EngineTests.Test.Features.Maps.SceneObjects;
 
 [TestSuite]
 [RequireGodotRuntime]

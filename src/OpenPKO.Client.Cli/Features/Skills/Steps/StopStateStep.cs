@@ -1,8 +1,8 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Features.Skills.Steps;
+namespace OpenPKO.Client.Cli.Features.Skills.Steps;
 
 public class StopStateStep(int stateId) : IParsableStep<StopStateStep>
 {

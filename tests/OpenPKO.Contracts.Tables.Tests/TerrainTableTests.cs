@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using NUnit.Framework;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Contracts.Tables.Tests
+namespace OpenPKO.Contracts.Tables.Tests
 {
     public class TerrainTableTests
     {

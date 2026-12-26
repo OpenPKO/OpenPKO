@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public class SceneEventRegistry(Node3D markerRoot, PackedScene markerScene, MapGrid mapGrid,
     EffectRenderer effectRenderer, ModelFactory modelFactory)

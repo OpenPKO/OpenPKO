@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps tips lines to tip entries numbered by line.

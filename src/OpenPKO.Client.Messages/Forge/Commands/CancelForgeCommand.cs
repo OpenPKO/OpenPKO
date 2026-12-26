@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Forge.Commands
+namespace OpenPKO.Client.Messages.Forge.Commands
 {
     public record CancelForgeCommand : IServerCommand;
 }

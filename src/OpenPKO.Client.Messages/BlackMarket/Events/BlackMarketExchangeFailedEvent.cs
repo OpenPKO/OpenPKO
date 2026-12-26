@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.BlackMarket.Events
+namespace OpenPKO.Client.Messages.BlackMarket.Events
 {
     public class BlackMarketExchangeFailedEvent : IServerEvent
     {

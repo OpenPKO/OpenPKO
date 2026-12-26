@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public static class ExperienceText
 {

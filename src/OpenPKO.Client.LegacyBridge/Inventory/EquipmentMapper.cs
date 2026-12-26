@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts;
-using Top.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
 
-namespace Top.Client.LegacyBridge.Inventory
+namespace OpenPKO.Client.LegacyBridge.Inventory
 {
     public static class EquipmentMapper
     {

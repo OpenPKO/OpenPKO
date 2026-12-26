@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Features.SeaTrade;
+namespace OpenPKO.Client.Features.SeaTrade;
 
 public static class SaleTax
 {

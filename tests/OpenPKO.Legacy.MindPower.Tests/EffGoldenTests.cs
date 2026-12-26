@@ -1,8 +1,8 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Legacy.MindPower.Effects;
+using OpenPKO.Legacy.MindPower.Effects;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class EffGoldenTests
     {

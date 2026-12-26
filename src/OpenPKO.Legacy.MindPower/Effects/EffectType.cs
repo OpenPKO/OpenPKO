@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Effects
+namespace OpenPKO.Legacy.MindPower.Effects
 {
     /// <summary>
     /// Sub-effect rendering type stored per effect entry in an .eff file.

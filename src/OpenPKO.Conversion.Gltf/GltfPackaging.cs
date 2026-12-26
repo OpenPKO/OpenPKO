@@ -1,4 +1,4 @@
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     /// <summary>
     /// On-disk layout of a written glTF asset.

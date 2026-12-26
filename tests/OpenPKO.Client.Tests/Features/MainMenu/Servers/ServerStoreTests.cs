@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.MainMenu.Servers;
 
-namespace Top.Client.Tests.Features.MainMenu.Servers
+namespace OpenPKO.Client.Tests.Features.MainMenu.Servers
 {
     public class ServerStoreTests
     {

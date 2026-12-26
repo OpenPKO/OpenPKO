@@ -5,12 +5,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Newtonsoft.Json;
-using Top.Content;
-using Top.Contracts;
-using Top.Contracts.Assets.Effects;
-using Top.Logging;
+using OpenPKO.Content;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class EffectLibrary(IContentSource contentSource)
 {

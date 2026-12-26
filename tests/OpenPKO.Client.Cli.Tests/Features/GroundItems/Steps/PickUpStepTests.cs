@@ -2,16 +2,16 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Cli.Tests.Features.GroundItems.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.GroundItems.Steps;
 
 public class PickUpStepTests : ScenarioTest
 {

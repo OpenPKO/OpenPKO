@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.MainMenu.Lists;
+using OpenPKO.Client.Features.MainMenu.Lists;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.MainMenu.Lists;
+namespace OpenPKO.Client.EngineTests.Test.Features.MainMenu.Lists;
 
 [TestSuite]
 [RequireGodotRuntime]

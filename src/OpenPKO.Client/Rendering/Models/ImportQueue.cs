@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Godot;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models;
+namespace OpenPKO.Client.Rendering.Models;
 
 internal class ImportQueue(int workerCount, double mainThreadMilliseconds)
 {

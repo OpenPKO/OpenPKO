@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.LegacyBridge;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.LegacyBridge;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Waits.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Waits.Steps;
 
 public class WaitPacketStepTests : ScenarioTest
 {

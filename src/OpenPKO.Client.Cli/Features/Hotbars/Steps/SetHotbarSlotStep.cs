@@ -1,9 +1,9 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Cli.Features.Hotbars.Steps;
+namespace OpenPKO.Client.Cli.Features.Hotbars.Steps;
 
 public class SetHotbarSlotStep(int index, HotbarSlotType type, int gridId) : IParsableStep<SetHotbarSlotStep>
 {

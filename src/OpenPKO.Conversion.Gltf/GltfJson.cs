@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     public static class GltfJson
     {

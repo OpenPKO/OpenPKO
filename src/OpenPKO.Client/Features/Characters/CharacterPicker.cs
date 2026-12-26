@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using Godot;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class CharacterPicker(CharacterRegistry characterRegistry, uint mainCharacterId, float rayLength = 200f,
     float minimumRadius = 0.4f, float margin = 0.4f)

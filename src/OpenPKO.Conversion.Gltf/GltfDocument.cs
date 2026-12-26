@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     /// <summary>
     /// glTF 2.0 root. Unknown members survive in Rest

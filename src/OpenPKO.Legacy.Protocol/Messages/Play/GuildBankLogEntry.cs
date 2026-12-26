@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Messages.Play
+namespace OpenPKO.Legacy.Protocol.Messages.Play
 {
     public class GuildBankLogEntry
     {

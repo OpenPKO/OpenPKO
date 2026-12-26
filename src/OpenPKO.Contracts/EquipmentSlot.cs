@@ -1,4 +1,4 @@
-namespace Top.Contracts
+namespace OpenPKO.Contracts
 {
     public enum EquipmentSlot
     {

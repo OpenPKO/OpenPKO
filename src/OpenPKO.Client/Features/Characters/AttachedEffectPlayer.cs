@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Tables.Effects;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class AttachedEffectPlayer(EffectRenderer effectRenderer, IFollowedObject body, IReadOnlyList<int> effectIds)
 {

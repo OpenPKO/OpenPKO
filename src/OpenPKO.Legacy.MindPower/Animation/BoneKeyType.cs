@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Animation
+namespace OpenPKO.Legacy.MindPower.Animation
 {
     /// <summary>
     /// Bone key storage mode.

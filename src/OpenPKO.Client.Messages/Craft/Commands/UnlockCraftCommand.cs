@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Craft.Commands
+namespace OpenPKO.Client.Messages.Craft.Commands
 {
     public record UnlockCraftCommand : IServerCommand;
 }

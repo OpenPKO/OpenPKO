@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public partial class StateIconRow : HFlowContainer
 {

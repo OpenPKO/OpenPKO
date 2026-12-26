@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public record QueuedStateList(
     uint WorldId,

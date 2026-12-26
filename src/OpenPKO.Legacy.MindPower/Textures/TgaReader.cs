@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     /// <summary>
     /// Decodes TGA types 1/2/9/10: color-mapped and truecolor, raw and RLE,

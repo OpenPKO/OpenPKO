@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public partial class ObjectiveList : VBoxContainer
 {

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     /// <summary>
     /// Decodes DDS (DXT1/DXT3/DXT5 and uncompressed BGR/BGRA) top-level mip.

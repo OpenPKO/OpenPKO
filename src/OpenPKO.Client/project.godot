@@ -33,7 +33,7 @@ window/size/maximize_disabled=true
 
 [dotnet]
 
-project/assembly_name="Top.Client"
+project/assembly_name="OpenPKO.Client"
 
 [editor_plugins]
 

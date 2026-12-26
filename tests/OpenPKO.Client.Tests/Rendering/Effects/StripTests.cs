@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Effects;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Tables.Effects;
 
-namespace Top.Client.Tests.Rendering.Effects;
+namespace OpenPKO.Client.Tests.Rendering.Effects;
 
 public class StripTests
 {

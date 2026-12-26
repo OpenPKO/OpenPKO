@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace Top.Client.Tools.Debug;
+namespace OpenPKO.Client.Tools.Debug;
 
 public partial class DebugMenu : DebugWindow
 {

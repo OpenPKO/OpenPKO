@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages
+namespace OpenPKO.Client.Messages
 {
     public static class ServerText
     {

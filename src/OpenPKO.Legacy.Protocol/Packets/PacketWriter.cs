@@ -2,9 +2,9 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Protocol.Packets
+namespace OpenPKO.Legacy.Protocol.Packets
 {
     public class PacketWriter
     {

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Top.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Effects;
 
-namespace Top.Client.Tests.Rendering.Effects.Fidelity;
+namespace OpenPKO.Client.Tests.Rendering.Effects.Fidelity;
 
 /// <summary>
 /// A literal copy of the original particle system formulas for the Snow, Fire, Blast, Ripple, Model, Strip, Wind, Arrow,

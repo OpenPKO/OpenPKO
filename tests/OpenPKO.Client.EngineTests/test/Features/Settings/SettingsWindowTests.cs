@@ -5,14 +5,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.EngineTests.Test.UI;
-using Top.Client.Features.Settings;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.EngineTests.Test.UI;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Settings;
+namespace OpenPKO.Client.EngineTests.Test.Features.Settings;
 
 [TestSuite]
 [RequireGodotRuntime]

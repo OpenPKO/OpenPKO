@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps itempre rows to the name prefixes of equipment. The last two

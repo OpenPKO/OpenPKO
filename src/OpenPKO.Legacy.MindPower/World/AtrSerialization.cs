@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// One STILE_ATTRIB (TerrainAttrib.h:63)

@@ -1,6 +1,6 @@
 # Chat packets
 
-`Messages/` is short for `src/Top.Legacy.Protocol/Messages/`.
+`Messages/` is short for `src/OpenPKO.Legacy.Protocol/Messages/`.
 
 ## Say (1)
 
@@ -8,7 +8,7 @@
 
 - C→S, through the gate to the game server, opcode 1 (`CMD_CM_SAY`). Writer: `SayRequest`
   (`Messages/Chat/SayRequest.cs`) through `SendLocalMessageEncoder`
-  (`src/Top.Client.LegacyBridge/Chat/SendLocalMessageEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/SendLocalMessageEncoder.cs`).
 
 **Payload**
 
@@ -52,17 +52,17 @@
 
 **Client**
 
-- `SendLocalMessageCommand(Text)` (`src/Top.Client.Messages/Chat/Commands/SendLocalMessageCommand.cs`).
+- `SendLocalMessageCommand(Text)` (`src/OpenPKO.Client.Messages/Chat/Commands/SendLocalMessageCommand.cs`).
   `SendLocalMessageEncoder` writes each `#21` of the text as `#99`, because the gate drops a message that holds `#21`.
   The game client and the CLI use the same encoder.
-  - The game client: Enter in the chat input (`ChatPanel`, `src/Top.Client/Features/Chat/ChatPanel.cs`) while the send
+  - The game client: Enter in the chat input (`ChatPanel`, `src/OpenPKO.Client/Features/Chat/ChatPanel.cs`) while the send
     target is Local. `ChatLog.Submit` sends nothing for an empty text or a text of only spaces. `WorldScene` sends the
     command for `HudScreen.ChatSendRequested`. A message that starts with `/`, `&` or `$$` goes out as typed. The input
     accepts at most 100 characters (`ChatLog.LongestTextLength`). GBK uses 1 or 2 bytes for a character, so a message
     stays in the 200 bytes that the GroupServer accepts for the other channels (`GroupServerAppChat.cpp:129`, `:196`,
     `:246`). The gate and the game server have no length check for a Local message. The client adds no message at the
     send: the own message shows when the server returns it in 501.
-  - `Top.Client.Cli`: the `say <text...>` step. The step keeps the `--say-interval` (default 1 s) and 0.1 s more
+  - `OpenPKO.Client.Cli`: the `say <text...>` step. The step keeps the `--say-interval` (default 1 s) and 0.1 s more
     between two messages, so that the server does not drop a message.
 - **The original client** sends opcode 1 from the chat input on the sight channel (`UICozeForm.cpp:988-1013`), for a
   face with Ctrl and a digit (`UICozeForm.cpp:1436`, the text `***<digit>`), and from the face menus
@@ -83,7 +83,7 @@
 **Type**
 
 - S→C from the game server, opcode 501 (`CMD_MC_SAY`). Reader: `SayNotice` (`Messages/Chat/SayNotice.cs`) through
-  `SayNoticeDecoder` (`src/Top.Client.LegacyBridge/Chat/SayNoticeDecoder.cs`).
+  `SayNoticeDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/SayNoticeDecoder.cs`).
 
 **Payload**
 
@@ -133,7 +133,7 @@
   6404 (`CMD_CP_SAY2TEM`) and Guild 6405 (`CMD_CP_SAY2GUD`). Writers: `TradeSayRequest`, `WorldSayRequest`,
   `PartySayRequest` and `GuildSayRequest` (`Messages/Chat/<Channel>SayRequest.cs`) through `SendTradeMessageEncoder`,
   `SendWorldMessageEncoder`, `SendPartyMessageEncoder` and `SendGuildMessageEncoder`
-  (`src/Top.Client.LegacyBridge/Chat/Send<Channel>MessageEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/Send<Channel>MessageEncoder.cs`).
 
 **Payload**
 
@@ -172,16 +172,16 @@
 **Client**
 
 - `SendPartyMessageCommand(Text)`, `SendGuildMessageCommand(Text)`, `SendWorldMessageCommand(Text)` and
-  `SendTradeMessageCommand(Text)` (`src/Top.Client.Messages/Chat/Commands/`). No channel has the `#21` rule of Local:
+  `SendTradeMessageCommand(Text)` (`src/OpenPKO.Client.Messages/Chat/Commands/`). No channel has the `#21` rule of Local:
   the encoders write the text as typed.
-  - The game client: Enter in the chat input (`ChatPanel`, `src/Top.Client/Features/Chat/ChatPanel.cs`).
+  - The game client: Enter in the chat input (`ChatPanel`, `src/OpenPKO.Client/Features/Chat/ChatPanel.cs`).
     `ChatLog.Submit` finds the send target: on the Party and Guild tabs the tab channel
     (`ChatTab.FixedTarget`), on All and System a prefix at position 0 (`*` World, `^` Trade, `!` Party with a party,
     `%` Guild with a guild) or else the send choice of the send channel button. The prefix does not go to the server.
     A text of only spaces after the prefix sends nothing. World and Trade below level 10 of the own character send
     nothing, keep the text and show the toast "World chat needs level 10". The input accepts at most 100 characters,
     the prefix included. `WorldScene` sends the command for `HudScreen.ChatSendRequested`.
-  - `Top.Client.Cli`: the `say-party`, `say-guild`, `say-world` and `say-trade` steps. They do not wait for the
+  - `OpenPKO.Client.Cli`: the `say-party`, `say-guild`, `say-world` and `say-trade` steps. They do not wait for the
     `--say-interval` of the `say` step.
 - **The original client** sends the four packets from the chat input (`UICozeForm.cpp:1016-1095`). It stops World and
   Trade below level 10 (`:1019`, `:1044`, the level of the character, also on a ship) and in the first 60 s after the
@@ -205,7 +205,7 @@
 
 - C→S, through the gate to the group server, opcode 6403 (`CMD_CP_SAY2YOU`). Writer: `PrivateSayRequest`
   (`Messages/Chat/PrivateSayRequest.cs`) through `SendPrivateMessageEncoder`
-  (`src/Top.Client.LegacyBridge/Chat/SendPrivateMessageEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/SendPrivateMessageEncoder.cs`).
 
 **Payload**
 
@@ -230,16 +230,16 @@
 
 **Client**
 
-- `SendPrivateMessageCommand(TargetName, Text)` (`src/Top.Client.Messages/Chat/Commands/`). The encoder writes the
+- `SendPrivateMessageCommand(TargetName, Text)` (`src/OpenPKO.Client.Messages/Chat/Commands/`). The encoder writes the
   text as typed, with no `#21` rule.
-  - The game client: Enter in the chat input (`ChatPanel`, `src/Top.Client/Features/Chat/ChatPanel.cs`).
+  - The game client: Enter in the chat input (`ChatPanel`, `src/OpenPKO.Client/Features/Chat/ChatPanel.cs`).
     `ChatLog.Submit` finds the send target: `@name text` at position 0 on each tab, or the player of the selected PM tab
     (`PrivateMessageChatTab.FixedTarget`). The name ends at the first space. The prefix and the name do not go to the
     server. `@name` with no text sends nothing. It selects the tab of that player when the tab exists, and it makes no
     tab. A name of more than 16 characters sends nothing. The input accepts at most 100 characters, the prefix and the
     name included. `WorldScene` sends the command for `HudScreen.ChatPrivateMessageSendRequested`. The client adds no message at the send: the own message shows when
     the server returns 5403.
-  - `Top.Client.Cli`: the `pm <name> <text>` step. It does not wait for the `--say-interval` of the `say` step.
+  - `OpenPKO.Client.Cli`: the `pm <name> <text>` step. It does not wait for the `--say-interval` of the `say` step.
 - **The original client** sends 6403 from the chat input (`UICozeForm.cpp:938-973`): `@name text`, a name of at most
   37 bytes, a level of at least 9 or a ship. It keeps `@name ` in the input after the send. It also sends 6403 with the
   text `{x}*` as a reply to a private message while the player hides the private channel (`UICozeForm.cpp:645-649`).
@@ -259,7 +259,7 @@
 
 - S→C from the group server, opcode 5404 (`CMD_PC_SAY2TEM`). Reader: `PartySayNotice`
   (`Messages/Chat/PartySayNotice.cs`) through `PartySayNoticeDecoder`
-  (`src/Top.Client.LegacyBridge/Chat/PartySayNoticeDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/PartySayNoticeDecoder.cs`).
 
 **Payload**
 
@@ -298,7 +298,7 @@
 
 - S→C from the group server, opcode 5403 (`CMD_PC_SAY2YOU`). Reader: `PrivateSayNotice`
   (`Messages/Chat/PrivateSayNotice.cs`) through `PrivateSayNoticeDecoder`
-  (`src/Top.Client.LegacyBridge/Chat/PrivateSayNoticeDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/PrivateSayNoticeDecoder.cs`).
 
 **Payload**
 
@@ -343,7 +343,7 @@
 - S→C from the group server: Guild 5405 (`CMD_PC_SAY2GUD`), World 5402 (`CMD_PC_SAY2ALL`) and Trade 5401
   (`CMD_PC_SAY2TRADE`). Readers: `GuildSayNotice`, `WorldSayNotice` and `TradeSayNotice`
   (`Messages/Chat/<Channel>SayNotice.cs`) through `GuildSayNoticeDecoder`, `WorldSayNoticeDecoder` and
-  `TradeSayNoticeDecoder` (`src/Top.Client.LegacyBridge/Chat/<Channel>SayNoticeDecoder.cs`).
+  `TradeSayNoticeDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/<Channel>SayNoticeDecoder.cs`).
 
 **Payload**
 
@@ -386,7 +386,7 @@
 **Type**
 
 - S→C from the game server, the gate and the group server, opcode 517 (`CMD_MC_SYSINFO`). Reader: `SystemInfo`
-  (`Messages/Chat/SystemInfo.cs`) through `SystemInfoDecoder` (`src/Top.Client.LegacyBridge/Chat/SystemInfoDecoder.cs`).
+  (`Messages/Chat/SystemInfo.cs`) through `SystemInfoDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/SystemInfoDecoder.cs`).
 
 **Payload**
 
@@ -430,7 +430,7 @@
 
 - S→C from the game server, opcode 860 (`CMD_MC_BICKER_NOTICE`). Reader: `ScreenNotice`
   (`Messages/Chat/ScreenNotice.cs`) through `ScreenNoticeDecoder`
-  (`src/Top.Client.LegacyBridge/Chat/ScreenNoticeDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Chat/ScreenNoticeDecoder.cs`).
 
 **Payload**
 
@@ -464,7 +464,7 @@
 **Type**
 
 - S→C from the group server, opcode 5417 (`CMD_PC_GUILDNOTICE`). Reader: `GuildNotice`
-  (`Messages/Chat/GuildNotice.cs`) through `GuildNoticeDecoder` (`src/Top.Client.LegacyBridge/Chat/GuildNoticeDecoder.cs`).
+  (`Messages/Chat/GuildNotice.cs`) through `GuildNoticeDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/GuildNoticeDecoder.cs`).
 
 **Payload**
 
@@ -501,7 +501,7 @@
 **Type**
 
 - S→C from the group server, opcode 5400 (`CMD_PC_GM1SAY`). Reader: `Broadcast` (`Messages/Chat/Broadcast.cs`)
-  through `BroadcastDecoder` (`src/Top.Client.LegacyBridge/Chat/BroadcastDecoder.cs`).
+  through `BroadcastDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/BroadcastDecoder.cs`).
 
 **Payload**
 
@@ -523,7 +523,7 @@
 **Client**
 
 - `BroadcastDecoder` returns `BroadcastReceivedEvent(Text)`. `WorldScene` calls `HudScreen.ShowBroadcast`, and
-  `BroadcastBox` (`src/Top.Client/Features/Chat/BroadcastBox.cs`) shows the text below the scroll line for 120 s. A
+  `BroadcastBox` (`src/OpenPKO.Client/Features/Chat/BroadcastBox.cs`) shows the text below the scroll line for 120 s. A
   line break shows as a space, and an emoticon code shows as text. A new broadcast replaces the text, starts the
   120 s again and opens a box that the player closed. The box keeps its text and its time through a map change. While
   it shows, the HUD puts the zone banner and the toast 8 px below its bottom edge. The text does not go to chat.
@@ -543,7 +543,7 @@
 **Type**
 
 - S→C from the group server, opcode 5411 (`CMD_PC_GM1SAY1`). Reader: `ScrollText` (`Messages/Chat/ScrollText.cs`)
-  through `ScrollTextDecoder` (`src/Top.Client.LegacyBridge/Chat/ScrollTextDecoder.cs`).
+  through `ScrollTextDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/ScrollTextDecoder.cs`).
 
 **Payload**
 
@@ -566,9 +566,9 @@
 **Client**
 
 - `ScrollTextDecoder` returns `ScrollTextReceivedEvent(Text, Count)`. `WorldScene` calls `HudScreen.AddScrollText`.
-  `ScrollLine` (`src/Top.Client/Features/Chat/ScrollLine.cs`) moves the text from right to left through the plate at
+  `ScrollLine` (`src/OpenPKO.Client/Features/Chat/ScrollLine.cs`) moves the text from right to left through the plate at
   the top centre of the screen, the number of times that the count gives, at 18 characters each second. A new text
-  waits in `ScrollTextQueue` (`src/Top.Client/Features/Chat/ScrollTextQueue.cs`). The queue holds 5 texts that wait
+  waits in `ScrollTextQueue` (`src/OpenPKO.Client/Features/Chat/ScrollTextQueue.cs`). The queue holds 5 texts that wait
   and drops a text that arrives after that. A count below 1 or an empty text moves nothing. At a map change
   (`WorldScene.ResetWorldState`) the line stops and drops the texts that wait. The text does not go to chat.
 - **The original client** shows the text in the colour of the server (`CGameApp::ShowNotify1`,
@@ -587,7 +587,7 @@
 **Type**
 
 - S→C from the game server, opcode 568 (`CMD_MC_POPUP_NOTICE`). Reader: `PopupNotice`
-  (`Messages/Chat/PopupNotice.cs`) through `PopupNoticeDecoder` (`src/Top.Client.LegacyBridge/Chat/PopupNoticeDecoder.cs`).
+  (`Messages/Chat/PopupNotice.cs`) through `PopupNoticeDecoder` (`src/OpenPKO.Client.LegacyBridge/Chat/PopupNoticeDecoder.cs`).
 
 **Payload**
 
@@ -611,7 +611,7 @@
 **Client**
 
 - `PopupNoticeDecoder` returns `PopupNoticeReceivedEvent(Text)`. `WorldScene` calls `HudScreen.ShowPopupNotice`, and
-  `NoticePopup` (`src/Top.Client/Features/Chat/NoticePopup.cs`), a `MessagePopup` that is not modal, opens at the
+  `NoticePopup` (`src/OpenPKO.Client/Features/Chat/NoticePopup.cs`), a `MessagePopup` that is not modal, opens at the
   screen centre with the title "Notice" and an OK button. The player can drag it by its title bar. `\n` breaks the
   line. The width is the longest line plus 40 px, from 320 to 480 px. A new popup notice replaces the text in the open
   popup. OK, Enter or Esc closes it, and the Enter that closes it does not give focus to the chat input. The text does

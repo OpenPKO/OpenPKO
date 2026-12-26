@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public record ObjectiveLine(LocalizedText? Name, string Markup, int CurrentCount, int Count)
 {

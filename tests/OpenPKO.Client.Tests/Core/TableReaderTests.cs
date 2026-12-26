@@ -7,18 +7,18 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using Top.Client.Core;
-using Top.Content;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
-using Top.Contracts.Tables.Quests;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Core;
+using OpenPKO.Content;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Contracts.Tables.Quests;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Core
+namespace OpenPKO.Client.Tests.Core
 {
     public class TableReaderTests
     {

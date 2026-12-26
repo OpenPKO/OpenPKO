@@ -2,19 +2,19 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Quests;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Quests;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public partial class QuestWindow : WindowFrame
 {

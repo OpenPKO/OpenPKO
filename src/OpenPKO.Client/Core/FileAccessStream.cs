@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using FileAccess = Godot.FileAccess;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class FileAccessStream(FileAccess file) : Stream
 {

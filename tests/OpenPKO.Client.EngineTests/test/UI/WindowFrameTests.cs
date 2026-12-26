@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI;
+namespace OpenPKO.Client.EngineTests.Test.UI;
 
 [TestSuite]
 [RequireGodotRuntime]

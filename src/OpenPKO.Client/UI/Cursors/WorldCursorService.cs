@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public class WorldCursorService(CursorSkin skin)
 {

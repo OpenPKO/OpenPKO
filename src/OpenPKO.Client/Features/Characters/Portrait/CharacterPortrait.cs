@@ -1,18 +1,18 @@
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters.Portrait;
+namespace OpenPKO.Client.Features.Characters.Portrait;
 
 public partial class CharacterPortrait : SubViewportContainer
 {

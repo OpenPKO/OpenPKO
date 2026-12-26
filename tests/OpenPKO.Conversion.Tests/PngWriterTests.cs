@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using NUnit.Framework;
-using Top.Conversion.Textures;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     public class PngWriterTests
     {

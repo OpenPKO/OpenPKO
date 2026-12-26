@@ -1,8 +1,8 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Client.Features.Blocking;
+using OpenPKO.Client.Features.Blocking;
 
-namespace Top.Client.Tests.Features.Blocking;
+namespace OpenPKO.Client.Tests.Features.Blocking;
 
 public class BlockListTests
 {

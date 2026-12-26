@@ -1,7 +1,7 @@
 using System.IO;
-using Top.Content;
+using OpenPKO.Content;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class ContentRoot
 {

@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Respawn;
+namespace OpenPKO.Client.Features.Respawn;
 
 public record ReviveOffer(string Text, RespawnChoice Choice)
 {

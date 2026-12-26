@@ -1,4 +1,4 @@
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class RestPoseMapper
     {

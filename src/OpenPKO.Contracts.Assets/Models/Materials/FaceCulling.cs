@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models.Materials
+namespace OpenPKO.Contracts.Assets.Models.Materials
 {
     /// <summary>
     /// Which side of a triangle is discarded during rasterization, or none.

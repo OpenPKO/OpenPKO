@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// A .lxo scene-tree file.

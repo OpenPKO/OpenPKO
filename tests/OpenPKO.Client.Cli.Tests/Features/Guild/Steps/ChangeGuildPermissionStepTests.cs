@@ -1,10 +1,10 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Cli.Tests.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Guild.Steps;
 
 public class ChangeGuildPermissionStepTests : GuildStepTest
 {

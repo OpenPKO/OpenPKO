@@ -1,8 +1,8 @@
 using System;
 using Godot;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class GodotLogWriter : ILogWriter
 {

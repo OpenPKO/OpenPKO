@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Top.Conversion.Gltf;
-using Top.Conversion.Models.Characters;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Custom;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Conversion.Models.Characters;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Custom;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// Turns one of the original client's model shapes into a glTF document.

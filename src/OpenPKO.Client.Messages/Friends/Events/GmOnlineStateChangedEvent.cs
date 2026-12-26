@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Friends.Events
+namespace OpenPKO.Client.Messages.Friends.Events
 {
     public class GmOnlineStateChangedEvent : IServerEvent
     {

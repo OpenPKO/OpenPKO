@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.GroundItems;
+namespace OpenPKO.Client.Features.GroundItems;
 
 public partial class GroundItemSpawner : Node3D
 {

@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory;
 
-namespace Top.Client.Tests.Features.Inventory;
+namespace OpenPKO.Client.Tests.Features.Inventory;
 
 public class ItemRarityColorsTests
 {

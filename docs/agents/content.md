@@ -10,7 +10,7 @@ repo.
 Convert the changed kind into `artifacts/content` again:
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds <kind>
+dotnet run --project src/OpenPKO.Conversion.Cli -c Release -- --source <client root> --kinds <kind>
 ```
 
 ## Audio
@@ -22,7 +22,7 @@ it, Godot reads past the end of the file. Core audio picks the loader from the f
 use `.wav` and `.ogg` files.
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds audio
+dotnet run --project src/OpenPKO.Conversion.Cli -c Release -- --source <client root> --kinds audio
 ```
 
 ## Map images
@@ -33,10 +33,10 @@ on the CPU from the converted map, the tables and the scene models. Bake them ag
 
 
 ```sh
-dotnet run --project src/Top.Conversion.Cli -c Release -- --source <client root> --kinds mapimage
+dotnet run --project src/OpenPKO.Conversion.Cli -c Release -- --source <client root> --kinds mapimage
 ```
 
 
 The bake is a second renderer of the terrain, water and model shaders. Each change to `Terrain.gdshader`,
 `Water.gdshader`, `Model.gdshaderinc` or the values that the client gives them must also go into
-`src/Top.Conversion/Pipeline/Maps/MapImageRenderer.cs`. Then bake again with `--kinds mapimage`.
+`src/OpenPKO.Conversion/Pipeline/Maps/MapImageRenderer.cs`. Then bake again with `--kinds mapimage`.

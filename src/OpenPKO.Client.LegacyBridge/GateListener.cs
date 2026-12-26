@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using Top.Client.Messages;
-using Top.Client.Messages.Events;
-using Top.Legacy.Protocol.Packets;
-using Top.Legacy.Protocol.Transport;
-using Top.Logging;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Transport;
+using OpenPKO.Logging;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     internal class GateListener : IGateListener
     {

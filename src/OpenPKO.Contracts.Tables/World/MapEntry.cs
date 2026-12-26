@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public class MapEntry : TableEntry
     {

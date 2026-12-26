@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Client.Messages</RootNamespace>
+    <RootNamespace>OpenPKO.Client.Messages</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
   </ItemGroup>
 </Project>

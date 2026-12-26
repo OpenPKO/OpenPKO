@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Rigs
+namespace OpenPKO.Contracts.Tables.Rigs
 {
     public class RigTable : Table<RigEntry>
     {

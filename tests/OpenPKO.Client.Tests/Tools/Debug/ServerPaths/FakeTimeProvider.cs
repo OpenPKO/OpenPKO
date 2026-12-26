@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Tests.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
 
 public class FakeTimeProvider : TimeProvider
 {

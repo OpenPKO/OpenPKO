@@ -1,6 +1,6 @@
-using Top.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Animation;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// Every animation channel of a geometry object (16 subsets x 4 stages).

@@ -1,8 +1,8 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Guild.Commands;
 
-namespace Top.Client.Cli.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Features.Guild.Steps;
 
 public class ApplyToGuildStep(int guildId) : IParsableStep<ApplyToGuildStep>
 {

@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Text;
 using NUnit.Framework;
-using Top.Conversion.Pipeline;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Custom;
-using Original = Top.Legacy.MindPower.World;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Custom;
+using Original = OpenPKO.Legacy.MindPower.World;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     /// <summary>
     /// A throwaway client tree beside a throwaway output root. Original files

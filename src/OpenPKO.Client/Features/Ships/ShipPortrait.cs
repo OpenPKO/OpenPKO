@@ -1,14 +1,14 @@
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Models;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public partial class ShipPortrait : SubViewportContainer
 {

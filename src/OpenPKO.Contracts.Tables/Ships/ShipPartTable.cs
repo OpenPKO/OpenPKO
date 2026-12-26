@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Ships
+namespace OpenPKO.Contracts.Tables.Ships
 {
     public class ShipPartTable : Table<ShipPartEntry>
     {

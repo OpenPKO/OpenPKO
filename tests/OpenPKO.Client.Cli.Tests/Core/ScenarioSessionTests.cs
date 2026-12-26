@@ -1,12 +1,12 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Tests.Core;
+namespace OpenPKO.Client.Cli.Tests.Core;
 
 public class ScenarioSessionTests : ScenarioTest
 {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Top.Legacy.Tables.Readers;
-using Top.Legacy.Tables.Records;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Tables.Readers;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// Reads one row table from a stream, resolving the table's reader from

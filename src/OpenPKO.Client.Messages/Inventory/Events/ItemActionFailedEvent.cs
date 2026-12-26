@@ -1,6 +1,6 @@
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.Messages.Inventory.Events
+namespace OpenPKO.Client.Messages.Inventory.Events
 {
     public class ItemActionFailedEvent : IServerEvent
     {

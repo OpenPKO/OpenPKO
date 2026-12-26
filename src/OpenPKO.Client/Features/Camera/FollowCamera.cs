@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI;
-using Top.Client.UI.Cursors;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Cursors;
 
-namespace Top.Client.Features.Camera;
+namespace OpenPKO.Client.Features.Camera;
 
 public partial class FollowCamera : Camera3D
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     /// <summary>
     /// Decodes a texture file by content: DDS and BMP are detected by magic,

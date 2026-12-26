@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Party;
+namespace OpenPKO.Client.Features.Party;
 
 public enum InviteKind
 {

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public static class ManufacturingQuality
 {

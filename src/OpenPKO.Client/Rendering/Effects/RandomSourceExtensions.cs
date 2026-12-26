@@ -1,4 +1,4 @@
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public static class RandomSourceExtensions
 {

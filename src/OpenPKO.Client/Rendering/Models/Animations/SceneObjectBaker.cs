@@ -4,12 +4,12 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Godot;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Assets.Models;
-using Top.Logging;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models.Animations;
+namespace OpenPKO.Client.Rendering.Models.Animations;
 
 public static class SceneObjectBaker
 {

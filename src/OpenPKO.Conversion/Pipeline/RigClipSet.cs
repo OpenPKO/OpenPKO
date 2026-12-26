@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.Rigs;
-using Top.Conversion.Models;
-using Top.Legacy.Tables.Custom;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Conversion.Models;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// A logical action a main character plays in a stance, or in any stance

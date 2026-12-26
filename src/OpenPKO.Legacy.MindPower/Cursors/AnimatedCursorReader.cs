@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Cursors
+namespace OpenPKO.Legacy.MindPower.Cursors
 {
     public static class AnimatedCursorReader
     {

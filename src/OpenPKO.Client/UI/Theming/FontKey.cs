@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public record FontKey(string Name, string Description, IReadOnlyList<FontWeight> Weights) : ThemeKey(Name, Description)
 {

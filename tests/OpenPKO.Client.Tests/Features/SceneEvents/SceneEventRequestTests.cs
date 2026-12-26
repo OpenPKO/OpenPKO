@@ -1,9 +1,9 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.SceneEvents;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.SceneEvents;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.SceneEvents;
+namespace OpenPKO.Client.Tests.Features.SceneEvents;
 
 public class SceneEventRequestTests
 {

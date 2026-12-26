@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Tests.Features.Maps;
+namespace OpenPKO.Client.Tests.Features.Maps;
 
 public class MapSpaceTests
 {

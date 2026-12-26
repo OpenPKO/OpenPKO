@@ -5,15 +5,15 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Skills;
-using Top.Conversion.Pipeline;
-using Top.Conversion.Textures;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
-using SkillType = Top.Contracts.Tables.Skills.SkillType;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
+using SkillType = OpenPKO.Contracts.Tables.Skills.SkillType;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class SkillTableConverterTests
     {
@@ -51,7 +51,7 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 61, Name = "Inferno Blast", FightType = SkillFightType.Fight, JobRequirements = "4,10;12,10",
                 EquipRequirements = ["1,-1", "1,1;1,2", "1,-1"], ConchRequirements = "5,1,29", Phase = 1,
-                Type = Top.Legacy.Tables.Records.SkillType.Active, Helpful = false, LevelDemand = -1,
+                Type = OpenPKO.Legacy.Tables.Records.SkillType.Active, Helpful = false, LevelDemand = -1,
                 PrerequisiteSkills = "66,2", PointExpend = 1, SourceType = SkillSourceType.Human,
                 TargetHabitat = SkillTargetHabitat.Land, ApplyDistance = 600, ApplyTarget = SkillApplyTarget.Enemy,
                 ApplyType = 2, Angle = 45, Radius = 400, RangeShape = 2, PrepareScript = "Skill_Ssd_Prepare",
@@ -106,9 +106,9 @@ namespace Top.Conversion.Tests.Pipeline
         private void Convert(SkillInfoRecord[] skills = null, SkillEffectRecord[] states = null)
         {
             var tables = new ClientTables(null, null, null, null,
-                music: new Top.Legacy.Tables.Table<MusicInfoRecord>([..Sounds]),
-                skills: new Top.Legacy.Tables.Table<SkillInfoRecord>([..skills ?? []]),
-                skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([..states ?? []]));
+                music: new OpenPKO.Legacy.Tables.Table<MusicInfoRecord>([..Sounds]),
+                skills: new OpenPKO.Legacy.Tables.Table<SkillInfoRecord>([..skills ?? []]),
+                skillStates: new OpenPKO.Legacy.Tables.Table<SkillEffectRecord>([..states ?? []]));
 
             new TableConverter(_client.Settings(), tables).ConvertAll()
                 .Where(result => result.Name is "skills" or "skill-states")
@@ -368,7 +368,7 @@ namespace Top.Conversion.Tests.Pipeline
         public void A_skill_with_no_skill_type_has_no_type_and_is_logged()
         {
             var skill = Skill(42);
-            skill.Type = (Top.Legacy.Tables.Records.SkillType)(-1);
+            skill.Type = (OpenPKO.Legacy.Tables.Records.SkillType)(-1);
 
             Assert.That(EmittedSkill(skill).Type, Is.Null);
             Assert.That(_log.Warnings, Is.EqualTo(new[]
@@ -381,7 +381,7 @@ namespace Top.Conversion.Tests.Pipeline
         public void A_default_skill_has_the_default_type()
         {
             var skill = Skill(25);
-            skill.Type = Top.Legacy.Tables.Records.SkillType.Inborn;
+            skill.Type = OpenPKO.Legacy.Tables.Records.SkillType.Inborn;
 
             Assert.That(EmittedSkill(skill).Type, Is.EqualTo(SkillType.Default));
         }
@@ -743,7 +743,7 @@ namespace Top.Conversion.Tests.Pipeline
             };
             using var actions = new MemoryStream(Encoding.ASCII.GetBytes(
                 "12\n\t1\t0\t10\n\t7\t11\t20\n\t8\t21\t30\t25\n\t13\t0\t10\n\t16\t31\t40\n"));
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([monster]), null, null,
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([monster]), null, null,
                 CharacterActionTable.Read(actions));
 
             new TableConverter(_client.Settings(), tables).ConvertAll().Single(result => result.Name == "rigs");

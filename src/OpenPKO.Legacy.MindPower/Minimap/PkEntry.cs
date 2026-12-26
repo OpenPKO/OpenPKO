@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Minimap
+namespace OpenPKO.Legacy.MindPower.Minimap
 {
     /// <summary>
     /// One packed file inside a .pk container.

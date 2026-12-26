@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Tools.Debug;
+namespace OpenPKO.Client.Tools.Debug;
 
 public abstract class DebugFeature
 {

@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Core;
+namespace OpenPKO.Client.EngineTests.Test.Core;
 
 [TestSuite]
 [RequireGodotRuntime]

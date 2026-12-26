@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public partial class FollowRing : GroundRing
 {

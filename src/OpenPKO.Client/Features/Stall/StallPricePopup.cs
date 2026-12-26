@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI.Popups;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI.Popups;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public partial class StallPricePopup : PopupBase
 {

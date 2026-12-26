@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages;
-using Top.Legacy.Protocol.Messages.Guild;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Legacy.Protocol.Messages.Guild;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Guild
+namespace OpenPKO.Client.LegacyBridge.Guild
 {
     public static class GuildKickDecoder
     {

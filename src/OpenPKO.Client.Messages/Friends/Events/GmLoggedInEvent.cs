@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Friends.Data;
+using OpenPKO.Client.Messages.Friends.Data;
 
-namespace Top.Client.Messages.Friends.Events
+namespace OpenPKO.Client.Messages.Friends.Events
 {
     public class GmLoggedInEvent : IServerEvent
     {

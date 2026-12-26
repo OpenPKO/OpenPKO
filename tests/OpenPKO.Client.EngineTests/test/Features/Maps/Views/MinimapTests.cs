@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Maps.Views;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Maps.Views;
+namespace OpenPKO.Client.EngineTests.Test.Features.Maps.Views;
 
 [TestSuite]
 [RequireGodotRuntime]

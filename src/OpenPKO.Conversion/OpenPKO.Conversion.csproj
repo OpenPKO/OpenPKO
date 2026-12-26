@@ -1,16 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Conversion</RootNamespace>
+    <RootNamespace>OpenPKO.Conversion</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
-    <ProjectReference Include="..\Top.Contracts.Assets\Top.Contracts.Assets.csproj" />
-    <ProjectReference Include="..\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
-    <ProjectReference Include="..\Top.Legacy.MindPower\Top.Legacy.MindPower.csproj" />
-    <ProjectReference Include="..\Top.Conversion.Gltf\Top.Conversion.Gltf.csproj" />
-    <ProjectReference Include="..\Top.Legacy.Tables\Top.Legacy.Tables.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts.Assets\OpenPKO.Contracts.Assets.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts.Tables\OpenPKO.Contracts.Tables.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.MindPower\OpenPKO.Legacy.MindPower.csproj" />
+    <ProjectReference Include="..\OpenPKO.Conversion.Gltf\OpenPKO.Conversion.Gltf.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.Tables\OpenPKO.Legacy.Tables.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SixLabors.ImageSharp" />

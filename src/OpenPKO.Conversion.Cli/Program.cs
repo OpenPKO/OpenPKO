@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Conversion.Pipeline;
-using Top.Logging;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Cli
+namespace OpenPKO.Conversion.Cli
 {
     /// <summary>
     /// The main entry point for the application.

@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Legacy.Tables.Custom
+namespace OpenPKO.Legacy.Tables.Custom
 {
     /// <summary>
     /// Resolves an item's per-framework model module: iteminfo column

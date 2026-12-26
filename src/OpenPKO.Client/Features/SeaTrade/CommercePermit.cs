@@ -1,8 +1,8 @@
 using System.Linq;
-using Top.Client.Features.Inventory;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.SeaTrade;
+namespace OpenPKO.Client.Features.SeaTrade;
 
 public record CommercePermit(int Level, int TaxPoints)
 {

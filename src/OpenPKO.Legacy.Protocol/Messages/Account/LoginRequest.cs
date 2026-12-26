@@ -1,8 +1,8 @@
 using System;
-using Top.Legacy.Protocol.Crypto;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Crypto;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Account
+namespace OpenPKO.Legacy.Protocol.Messages.Account
 {
     public class LoginRequest
     {

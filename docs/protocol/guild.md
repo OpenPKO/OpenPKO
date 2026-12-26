@@ -1,6 +1,6 @@
 # Guild packets
 
-`Messages/` is short for `src/Top.Legacy.Protocol/Messages/`. `GroupServer/` is `sources/Server/GroupServer/src/` and
+`Messages/` is short for `src/OpenPKO.Legacy.Protocol/Messages/`. `GroupServer/` is `sources/Server/GroupServer/src/` and
 `GameServer/` is `sources/Server/GameServer/src/`. The client files (`NetPkGuild.cpp`, `NetGuild.cpp`,
 `UIGuildMgr.cpp`) are under `sources/Client/src/`.
 
@@ -9,7 +9,7 @@
 **Type**
 
 - S→C from the game server, opcode 913 (`CMD_MC_GUILD_INFO`). Reader: `GuildInfo` (`Messages/Guild/GuildInfo.cs`)
-  through `GuildInfoDecoder` (`src/Top.Client.LegacyBridge/Guild/GuildInfoDecoder.cs`).
+  through `GuildInfoDecoder` (`src/OpenPKO.Client.LegacyBridge/Guild/GuildInfoDecoder.cs`).
 
 **Payload**
 
@@ -61,7 +61,7 @@
 - S→C from the group server, opcode 5030 (`CMD_PC_GUILD`). The first byte is a sub-type
   (`NetCommand.h:824-829`). Readers in `Messages/Guild/`: `GuildMemberStart` (start), `GuildMemberAdd` (add),
   `GuildMemberChange` (delete, online, offline), `GuildMemberStop` (stop), with the row `GuildMemberInfo` and the
-  header `GuildHeader`. Decoder: `GuildMemberDecoder` (`src/Top.Client.LegacyBridge/Guild/GuildMemberDecoder.cs`).
+  header `GuildHeader`. Decoder: `GuildMemberDecoder` (`src/OpenPKO.Client.LegacyBridge/Guild/GuildMemberDecoder.cs`).
 
 **Payload**
 
@@ -112,7 +112,7 @@
 **Client**
 
 - Start: `GuildMemberDecoder` returns `GuildMemberPageReceivedEvent(PageIndex, Header, Members, IsLastPage)`. `WorldScene`
-  gives it to `GuildMemberList.ReceivePage` (`src/Top.Client/Features/Guild/GuildMemberList.cs`). Page index 0 starts
+  gives it to `GuildMemberList.ReceivePage` (`src/OpenPKO.Client/Features/Guild/GuildMemberList.cs`). Page index 0 starts
   a new list. The list changes only when the last page arrives, and then the guild window shows it again. A start with
   no guild gives an empty list.
 - Add: `GuildMemberAddedEvent(Member)`. `GuildMemberList.Add` adds the member, and ignores a member that is in the
@@ -145,7 +145,7 @@
 
 - S→C from the group server, opcode 5031 (`CMD_PC_GUILD_PERM`). Reader: `GuildMemberPermission`
   (`Messages/Guild/GuildMemberPermission.cs`) through `GuildMemberPermissionDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildMemberPermissionDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildMemberPermissionDecoder.cs`).
 
 **Payload**
 
@@ -177,7 +177,7 @@
 
 - C→S to the game server, opcode 404 (`CMD_CM_GUILD_LISTTRYPLAYER`). Writer: `GuildApplicantsRequest`
   (`Messages/Guild/GuildApplicantsRequest.cs`) through `ListGuildApplicantsEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ListGuildApplicantsEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ListGuildApplicantsEncoder.cs`).
 
 **Payload**
 
@@ -211,7 +211,7 @@
 
 - S→C from the game server, opcode 904 (`CMD_MC_GUILD_LISTTRYPLAYER`). Reader: `GuildApplicants`
   (`Messages/Guild/GuildApplicants.cs`), with the row `GuildApplicantInfo`, through `GuildApplicantsDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildApplicantsDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildApplicantsDecoder.cs`).
 
 **Payload**
 
@@ -250,7 +250,7 @@
 
 - S→C from the game server, opcode 901 (`CMD_MC_GUILD_GETNAME`). Reader: `GuildCreateAskNotice`
   (`Messages/Guild/GuildCreateAskNotice.cs`) through `GuildCreateAskDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildCreateAskDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildCreateAskDecoder.cs`).
 
 **Payload**
 
@@ -281,7 +281,7 @@
 
 - C→S to the game server, opcode 401 (`CMD_CM_GUILD_PUTNAME`). Writer: `GuildCreateAnswerRequest`
   (`Messages/Guild/GuildCreateAnswerRequest.cs`) through `GuildCreateAnswerEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildCreateAnswerEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildCreateAnswerEncoder.cs`).
 
 **Payload**
 
@@ -327,7 +327,7 @@
 
 - S→C from the game server, opcode 902 (`CMD_MC_LISTGUILD`). Reader: `GuildListPage`
   (`Messages/Guild/GuildListPage.cs`), with the row `GuildListEntry`, through `GuildListDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildListDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildListDecoder.cs`).
 
 **Payload**
 
@@ -364,7 +364,7 @@
 
 - C→S to the game server, opcode 402 (`CMD_CM_GUILD_TRYFOR`). Writer: `GuildApplyRequest`
   (`Messages/Guild/GuildApplyRequest.cs`) through `ApplyToGuildEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ApplyToGuildEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ApplyToGuildEncoder.cs`).
 
 **Payload**
 
@@ -396,7 +396,7 @@
 
 - S→C from the game server, opcode 903 (`CMD_MC_GUILD_TRYFORCFM`). Reader: `GuildApplyConfirmAskNotice`
   (`Messages/Guild/GuildApplyConfirmAskNotice.cs`) through `GuildApplyConfirmAskDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildApplyConfirmAskDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildApplyConfirmAskDecoder.cs`).
 
 **Payload**
 
@@ -425,7 +425,7 @@
 
 - C→S to the game server, opcode 403 (`CMD_CM_GUILD_TRYFORCFM`). Writer: `GuildApplyConfirmAnswerRequest`
   (`Messages/Guild/GuildApplyConfirmAnswerRequest.cs`) through `GuildApplyConfirmAnswerEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildApplyConfirmAnswerEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildApplyConfirmAnswerEncoder.cs`).
 
 **Payload**
 
@@ -457,7 +457,7 @@
 - C→S to the game server, opcode 405 (`CMD_CM_GUILD_APPROVE`) and opcode 406 (`CMD_CM_GUILD_REJECT`). Writers:
   `GuildApproveRequest` (`Messages/Guild/GuildApproveRequest.cs`) through `ApproveGuildApplicantEncoder`, and
   `GuildRejectRequest` (`Messages/Guild/GuildRejectRequest.cs`) through `RejectGuildApplicantEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/`).
 
 **Payload**
 
@@ -511,7 +511,7 @@
 
 - C→S to the game server, opcode 407 (`CMD_CM_GUILD_KICK`). Writer: `GuildKickRequest`
   (`Messages/Guild/GuildKickRequest.cs`) through `KickGuildMemberEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/KickGuildMemberEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/KickGuildMemberEncoder.cs`).
 
 **Payload**
 
@@ -551,7 +551,7 @@
 
 - C→S to the game server, opcode 408 (`CMD_CM_GUILD_LEAVE`). Writer: `GuildLeaveRequest`
   (`Messages/Guild/GuildLeaveRequest.cs`) through `LeaveGuildEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/LeaveGuildEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/LeaveGuildEncoder.cs`).
 
 **Payload**
 
@@ -588,7 +588,7 @@
 
 - C→S to the game server, opcode 409 (`CMD_CM_GUILD_DISBAND`). Writer: `GuildDisbandRequest`
   (`Messages/Guild/GuildDisbandRequest.cs`) through `DisbandGuildEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/DisbandGuildEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/DisbandGuildEncoder.cs`).
 
 **Payload**
 
@@ -631,7 +631,7 @@
 
 - C→S to the game server, opcode 410 (`CMD_CM_GUILD_MOTTO`). Writer: `GuildMottoRequest`
   (`Messages/Guild/GuildMottoRequest.cs`) through `ChangeGuildMottoEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ChangeGuildMottoEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ChangeGuildMottoEncoder.cs`).
 
 **Payload**
 
@@ -673,7 +673,7 @@
 
 - C→S to the game server, opcode 413 (`CMD_CM_GUILD_PERM`). Writer: `GuildPermissionRequest`
   (`Messages/Guild/GuildPermissionRequest.cs`) through `ChangeGuildPermissionEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ChangeGuildPermissionEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ChangeGuildPermissionEncoder.cs`).
 
 **Payload**
 
@@ -720,7 +720,7 @@
 
 - S→C from the game server, opcode 911 (`CMD_MC_GUILD_LEAVE`) and opcode 912 (`CMD_MC_GUILD_KICK`). Readers:
   `GuildLeaveNotice` (`Messages/Guild/GuildLeaveNotice.cs`) through `GuildLeaveDecoder`, and `GuildKickNotice`
-  (`Messages/Guild/GuildKickNotice.cs`) through `GuildKickDecoder` (`src/Top.Client.LegacyBridge/Guild/`).
+  (`Messages/Guild/GuildKickNotice.cs`) through `GuildKickDecoder` (`src/OpenPKO.Client.LegacyBridge/Guild/`).
 
 **Payload**
 
@@ -749,7 +749,7 @@
 
 - S→C from the game server, opcode 905 (`CMD_MC_GUILD_LISTCHALL`). Reader: `GuildChallengeList`
   (`Messages/Guild/GuildChallengeList.cs`), with the rank `GuildChallengeEntry`, through `GuildWarRanksDecoder`
-  (`src/Top.Client.LegacyBridge/Guild/GuildWarRanksDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/GuildWarRanksDecoder.cs`).
 
 **Payload**
 
@@ -809,7 +809,7 @@
 
 - C→S to the game server, opcode 411 (`CMD_CM_GUILD_CHALLENGE`). Writer: `GuildChallengeRequest`
   (`Messages/Guild/GuildChallengeRequest.cs`) through `ChallengeGuildWarRankEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ChallengeGuildWarRankEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ChallengeGuildWarRankEncoder.cs`).
 
 **Payload**
 
@@ -857,7 +857,7 @@
 
 - C→S to the game server, opcode 412 (`CMD_CM_GUILD_LEIZHU`). Writer: `GuildRankClaimRequest`
   (`Messages/Guild/GuildRankClaimRequest.cs`) through `ClaimGuildWarRankEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/ClaimGuildWarRankEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/ClaimGuildWarRankEncoder.cs`).
 
 **Payload**
 
@@ -894,9 +894,9 @@
 
 - C→S to the group server, opcode 6414 (`CMD_CP_GUILDBANK`). Writer of the item form: `GuildBankMoveRequest`
   (`Messages/Guild/GuildBankMoveRequest.cs`) through `MoveVaultItemEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/MoveVaultItemEncoder.cs`). Writer of the gold form: `GuildBankGoldRequest`
+  (`src/OpenPKO.Client.LegacyBridge/Guild/MoveVaultItemEncoder.cs`). Writer of the gold form: `GuildBankGoldRequest`
   (`Messages/Guild/GuildBankGoldRequest.cs`) through `VaultGoldEncoder`
-  (`src/Top.Client.LegacyBridge/Guild/VaultGoldEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Guild/VaultGoldEncoder.cs`).
 
 **Payload**
 
@@ -948,7 +948,7 @@
 
 **Client**
 
-- `StorageGrid` in `VaultView` (`src/Top.Client/Features/Guild/VaultView.cs`) and `InventoryWindow` start the moves with
+- `StorageGrid` in `VaultView` (`src/OpenPKO.Client/Features/Guild/VaultView.cs`) and `InventoryWindow` start the moves with
   the inputs of the bank. `Vault` checks the permission of the own row in the guild member list, the wait of 3 seconds,
   the locked bag, the locked item, the item that cannot be traded and the room, and gives a `MoveVaultItemCommand`.
   `WorldScene.SendVaultMove` sends it, or writes the system message. The vault shows the wait on its own slots, but the
@@ -958,7 +958,7 @@
   other window that takes bag items is open (`HudScreen.FindVaultTarget`). An open item menu keeps its target: when the
   target goes away, so does the entry. The count question of "Deposit" closes when one of the other windows opens. The
   count question of a drag onto a vault slot stays.
-- `VaultGoldActions` (`src/Top.Client/Features/Guild/VaultGoldActions.cs`) has "Deposit gold" and "Withdraw gold" on the
+- `VaultGoldActions` (`src/OpenPKO.Client/Features/Guild/VaultGoldActions.cs`) has "Deposit gold" and "Withdraw gold" on the
   Vault tab. Each button shows only with its permission and asks for the gold with `QuantityPopup`. `Vault` gives the
   limit: the gold of the player for a deposit, the smaller of the vault gold and 2,000,000,000 minus the gold of the
   player for a withdrawal. A limit of 0 and the wait disable the button, and its tooltip gives the reason. An open question
@@ -1003,7 +1003,7 @@ controls a ship can get no 893.
 
 **Client**
 
-- `VaultGoldDecoder` (`src/Top.Client.LegacyBridge/Guild/VaultGoldDecoder.cs`) gives `VaultGoldChangedEvent`. The
+- `VaultGoldDecoder` (`src/OpenPKO.Client.LegacyBridge/Guild/VaultGoldDecoder.cs`) gives `VaultGoldChangedEvent`. The
   subscriber is `WorldScene.ChangeVaultGold`, which keeps the gold in `Vault`, also with the guild window closed and during
   a map change. The gold goes away together with the vault contents.
 - `GuildWindow` shows the gold in the guild details on each tab, with the "View vault" permission of the own row. Before the

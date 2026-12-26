@@ -2,25 +2,25 @@ using System;
 using System.IO;
 using System.Linq;
 using Godot;
-using Top.Client.Features.MainMenu;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Features.Settings;
-using Top.Client.LegacyBridge;
-using Top.Client.Messages;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Stall.Events;
-using Top.Client.Tools.Debug;
-using Top.Client.Tools.Debug.Crowd;
-using Top.Client.Tools.Debug.Models;
-using Top.Client.Tools.Launch;
-using Top.Client.UI;
-using Top.Client.UI.Cursors;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
-using Top.Contracts.Tables.Characters;
-using Top.Logging;
+using OpenPKO.Client.Features.MainMenu;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.LegacyBridge;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Client.Tools.Debug;
+using OpenPKO.Client.Tools.Debug.Crowd;
+using OpenPKO.Client.Tools.Debug.Models;
+using OpenPKO.Client.Tools.Launch;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Logging;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public partial class App : Node
 {

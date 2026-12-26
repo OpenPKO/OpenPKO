@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.LegacyBridge.Quests
+namespace OpenPKO.Client.LegacyBridge.Quests
 {
     public static class NpcQuestMarkMapper
     {

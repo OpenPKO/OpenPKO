@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Core;
-using Top.Client.Features.Maps.Views;
-using Top.Client.Features.Settings;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Tests.Core
+namespace OpenPKO.Client.Tests.Core
 {
     public class ClientSettingsTests
     {

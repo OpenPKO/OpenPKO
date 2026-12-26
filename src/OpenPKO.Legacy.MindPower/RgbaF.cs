@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower
+namespace OpenPKO.Legacy.MindPower
 {
     /// <summary>
     /// Float RGBA material color.

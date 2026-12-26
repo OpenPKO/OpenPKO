@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Messages.Trade
+namespace OpenPKO.Legacy.Protocol.Messages.Trade
 {
     public record BlackTrade(
         ushort GiveItemId,

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Conversion.Pipeline;
+using OpenPKO.Conversion.Pipeline;
 
-namespace Top.Conversion.Cli
+namespace OpenPKO.Conversion.Cli
 {
     /// <summary>
-    /// Encapsulates command line arguments for the Top.Conversion.Cli application.
+    /// Encapsulates command line arguments for the OpenPKO.Conversion.Cli application.
     /// </summary>
     internal class Arguments
     {
@@ -15,7 +15,7 @@ namespace Top.Conversion.Cli
         private const int WaterQuadTiles = 4;
 
         public static readonly string Usage = $"""
-            usage: Top.Conversion.Cli --source <dir> [--out <dir>] [--kinds <list>] [--chunk-size <n>]
+            usage: OpenPKO.Conversion.Cli --source <dir> [--out <dir>] [--kinds <list>] [--chunk-size <n>]
 
               --source <dir>    original client root, required
               --out <dir>       converted tree root, default {DefaultOutput}

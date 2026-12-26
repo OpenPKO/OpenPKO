@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Legacy.Protocol.Messages.LifeSkill;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Legacy.Protocol.Messages.LifeSkill;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Craft
+namespace OpenPKO.Client.LegacyBridge.Craft
 {
     public static class CraftItemsEncoder
     {

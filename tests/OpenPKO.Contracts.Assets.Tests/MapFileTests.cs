@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using NUnit.Framework;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Contracts.Assets.Tests
+namespace OpenPKO.Contracts.Assets.Tests
 {
     public class MapFileTests
     {

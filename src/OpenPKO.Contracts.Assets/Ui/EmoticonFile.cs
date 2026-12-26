@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Ui
+namespace OpenPKO.Contracts.Assets.Ui
 {
     public static class EmoticonFile
     {

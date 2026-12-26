@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Events;
-using Top.Legacy.Protocol.Messages.Account;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Legacy.Protocol.Messages.Account;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Account
+namespace OpenPKO.Client.LegacyBridge.Account
 {
     public static class LoginDecoder
     {

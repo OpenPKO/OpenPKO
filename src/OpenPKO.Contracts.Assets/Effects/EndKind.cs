@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Effects
+namespace OpenPKO.Contracts.Assets.Effects
 {
     public enum EndKind
     {

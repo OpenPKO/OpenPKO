@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Guild.Data;
-using Top.Legacy.Protocol.Messages.Play;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Legacy.Protocol.Messages.Play;
 
-namespace Top.Client.LegacyBridge.Guild
+namespace OpenPKO.Client.LegacyBridge.Guild
 {
     public static class VaultLogMapper
     {

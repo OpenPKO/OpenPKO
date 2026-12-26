@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// The translation, rotation and scale one glTF node holds. A node scales

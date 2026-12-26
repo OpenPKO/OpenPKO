@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Messages;
-using Top.Client.Messages.Chat.Events;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Client.Messages.Craft.Events;
-using Top.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Chat.Events;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
 
-namespace Top.Client.Cli.Features.Craft.Steps;
+namespace OpenPKO.Client.Cli.Features.Craft.Steps;
 
 public class CraftStep(CraftSkill skill, string npcIdOrName, IReadOnlyList<int?> bagSlots, TimeSpan stopAfter,
     int? bet, TimeSpan timeLimit) : IParsableStep<CraftStep>

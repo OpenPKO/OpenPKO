@@ -5,6 +5,6 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Legacy.Text\Top.Legacy.Text.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Legacy.Text\OpenPKO.Legacy.Text.csproj" />
   </ItemGroup>
 </Project>

@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Contracts;
-using Top.Contracts.Assets.Effects;
-using Top.Conversion.Models.Gltf;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Effects;
-using Top.Legacy.MindPower.Geometry;
-using Top.Logging;
-using static Top.Conversion.Effects.EffectValues;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Effects;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Logging;
+using static OpenPKO.Conversion.Effects.EffectValues;
 
-namespace Top.Conversion.Effects
+namespace OpenPKO.Conversion.Effects
 {
     /// <summary>
     /// Turns a parsed .eff into a model effect. A sub-effect that cannot convert is skipped and logged, and the

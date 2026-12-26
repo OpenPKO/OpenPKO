@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Characters;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Content;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public partial class MapWindow : WindowFrame
 {

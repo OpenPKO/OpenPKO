@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public class SceneEventPicker(SceneEventRegistry sceneEventRegistry, bool isPlayerOnShip, float rayLength = 200f,
     float radius = 1.2f, float height = 2f)

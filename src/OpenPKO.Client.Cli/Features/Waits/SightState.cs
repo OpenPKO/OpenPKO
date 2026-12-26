@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Waits;
+namespace OpenPKO.Client.Cli.Features.Waits;
 
 public class SightState
 {

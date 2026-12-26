@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using Array = Godot.Collections.Array;
 
-namespace Top.Client.Features.Maps.Water;
+namespace OpenPKO.Client.Features.Maps.Water;
 
 public partial class WaterLoader : ChunkMeshLoader
 {

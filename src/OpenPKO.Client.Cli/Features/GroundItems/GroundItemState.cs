@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Cli.Features.GroundItems;
+namespace OpenPKO.Client.Cli.Features.GroundItems;
 
 public class GroundItemState
 {

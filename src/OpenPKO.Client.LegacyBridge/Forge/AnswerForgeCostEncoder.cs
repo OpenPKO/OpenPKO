@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Forge.Commands;
-using Top.Legacy.Protocol.Messages.Forge;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Forge.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Forge;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Forge
+namespace OpenPKO.Client.LegacyBridge.Forge
 {
     public static class AnswerForgeCostEncoder
     {

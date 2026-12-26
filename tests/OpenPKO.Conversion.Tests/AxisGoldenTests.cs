@@ -1,10 +1,10 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Gltf;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     /// <summary>
     /// The MindPower half of the axis change, pinned to literals.

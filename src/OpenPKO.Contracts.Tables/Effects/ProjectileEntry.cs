@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Effects
+namespace OpenPKO.Contracts.Tables.Effects
 {
     public class ProjectileEntry : TableEntry
     {

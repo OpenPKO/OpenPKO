@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Combat;
+using OpenPKO.Client.Features.Combat;
 
-namespace Top.Client.Tests.Features.Combat;
+namespace OpenPKO.Client.Tests.Features.Combat;
 
 public class AttackSendGuardTests
 {

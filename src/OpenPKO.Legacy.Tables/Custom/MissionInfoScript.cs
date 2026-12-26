@@ -3,9 +3,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables.Custom
+namespace OpenPKO.Legacy.Tables.Custom
 {
     public record MissionInfo(int Id, string Name, int Kind);
 

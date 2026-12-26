@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Cli.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Features.Guild.Steps;
 
 public class ApproveGuildApplicantStep(string applicantName, TimeSpan timeLimit)
     : IParsableStep<ApproveGuildApplicantStep>

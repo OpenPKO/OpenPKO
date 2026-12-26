@@ -3,11 +3,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Content;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Core;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.Terrain;
+namespace OpenPKO.Client.Features.Maps.Terrain;
 
 public class TerrainMaterialCache(IContentSource contentSource, TableReader tableReader)
 {

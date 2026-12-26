@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public partial class BlacksmithSlot : VBoxContainer
 {

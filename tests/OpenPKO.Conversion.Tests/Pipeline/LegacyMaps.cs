@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.MindPower.World;
+using OpenPKO.Legacy.MindPower.World;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     internal static class LegacyMaps
     {

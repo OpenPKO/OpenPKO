@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.NpcDialog.Commands;
-using Top.Legacy.Protocol.Messages.Mission;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.NpcDialog
+namespace OpenPKO.Client.LegacyBridge.NpcDialog
 {
     public static class AcceptQuestEncoder
     {

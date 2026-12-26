@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public readonly record struct NpcFullName(string Role, string Name)
 {

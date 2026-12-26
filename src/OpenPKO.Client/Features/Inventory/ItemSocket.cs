@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public record ItemSocket(LocalizedText Name, Color Color, IReadOnlyList<ItemRow> Bonuses);

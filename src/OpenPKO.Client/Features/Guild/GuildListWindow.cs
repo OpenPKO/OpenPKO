@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.UI;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class GuildListWindow : WindowFrame
 {

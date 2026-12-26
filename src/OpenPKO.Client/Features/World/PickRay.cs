@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public record PickRay(Vector3 Origin, Vector3 Direction)
 {

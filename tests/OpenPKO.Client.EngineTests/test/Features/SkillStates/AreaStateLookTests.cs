@@ -6,21 +6,21 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Characters;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Features.Settings;
-using Top.Client.Features.World;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Rendering.Effects;
-using Top.Client.UI.Cursors;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.SkillStates;
+namespace OpenPKO.Client.EngineTests.Test.Features.SkillStates;
 
 [TestSuite]
 [RequireGodotRuntime]

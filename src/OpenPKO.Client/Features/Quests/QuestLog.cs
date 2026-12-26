@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.Quests.Commands;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Messages.Quests.Events;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.Quests.Commands;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Events;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public class QuestLog
 {

@@ -2,7 +2,7 @@ using System;
 using Godot;
 using Monitor = Godot.Performance.Monitor;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public record FrameCounters(
     ulong Microseconds,

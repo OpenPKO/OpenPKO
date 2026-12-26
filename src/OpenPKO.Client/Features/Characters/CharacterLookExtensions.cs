@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public static class CharacterLookExtensions
 {

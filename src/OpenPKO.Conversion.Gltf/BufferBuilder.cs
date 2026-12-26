@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     /// <summary>
     /// Appends binary data to buffer 0 of a document, creating aligned

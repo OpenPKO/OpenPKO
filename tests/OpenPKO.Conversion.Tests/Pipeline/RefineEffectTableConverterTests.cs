@@ -3,14 +3,14 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
-using Top.Conversion.Pipeline;
-using Top.Conversion.Pipeline.Tables;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Conversion.Pipeline.Tables;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class RefineEffectTableConverterTests
     {
@@ -96,9 +96,9 @@ namespace Top.Conversion.Tests.Pipeline
             ItemLitTable itemLights, params int[] effectIds)
         {
             var tables = new ClientTables(null, null, null, null,
-                effects: new Top.Legacy.Tables.Table<SceneEffectInfoRecord>([..effectIds.Select(Effect)]),
-                refines: new Top.Legacy.Tables.Table<ItemRefineInfoRecord>([refine]),
-                refineEffects: new Top.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([..refineEffects]),
+                effects: new OpenPKO.Legacy.Tables.Table<SceneEffectInfoRecord>([..effectIds.Select(Effect)]),
+                refines: new OpenPKO.Legacy.Tables.Table<ItemRefineInfoRecord>([refine]),
+                refineEffects: new OpenPKO.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([..refineEffects]),
                 itemLights: itemLights);
             var settings = _client.Settings();
 

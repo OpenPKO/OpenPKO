@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.LifeSkill
+namespace OpenPKO.Legacy.Protocol.Messages.LifeSkill
 {
     public class LifeSkillItemRequest
     {

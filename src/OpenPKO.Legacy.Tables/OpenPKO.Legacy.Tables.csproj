@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Legacy.Tables</RootNamespace>
+    <RootNamespace>OpenPKO.Legacy.Tables</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
-    <ProjectReference Include="..\Top.Legacy.Text\Top.Legacy.Text.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.Text\OpenPKO.Legacy.Text.csproj" />
   </ItemGroup>
 </Project>

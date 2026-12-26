@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Party.Events
+namespace OpenPKO.Client.Messages.Party.Events
 {
     public class PartyInvitedEvent : IServerEvent
     {

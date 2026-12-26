@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.Protocol.Transport
+namespace OpenPKO.Legacy.Protocol.Transport
 {
     public class FrameFormat
     {

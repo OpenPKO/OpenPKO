@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class ModelEffectDefinition(IReadOnlyList<SubEffectDefinition> subEffects, AxisRotation? rotation = null)
 {

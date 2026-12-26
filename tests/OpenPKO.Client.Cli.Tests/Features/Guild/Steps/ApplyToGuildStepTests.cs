@@ -1,8 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Guild.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Guild.Steps;
 
 public class ApplyToGuildStepTests : GuildStepTest
 {

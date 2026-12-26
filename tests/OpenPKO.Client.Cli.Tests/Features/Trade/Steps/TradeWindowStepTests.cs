@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
-using Top.Contracts;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Cli.Tests.Features.Trade.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Trade.Steps;
 
 public class TradeWindowStepTests : ScenarioTest
 {

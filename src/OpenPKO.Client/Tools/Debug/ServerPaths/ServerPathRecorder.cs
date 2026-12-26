@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tools.Debug.ServerPaths;
 
 public class ServerPathRecorder(IServerConnection connection, TimeProvider timeProvider)
 {

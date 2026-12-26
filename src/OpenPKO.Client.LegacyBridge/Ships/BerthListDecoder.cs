@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Ships.Events;
-using Top.Legacy.Protocol.Messages.Boats;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Ships.Events;
+using OpenPKO.Legacy.Protocol.Messages.Boats;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Ships
+namespace OpenPKO.Client.LegacyBridge.Ships
 {
     public static class BerthListDecoder
     {

@@ -1,10 +1,10 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.Chat.Events;
-using Top.Legacy.Protocol.Messages.Chat;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Chat.Events;
+using OpenPKO.Legacy.Protocol.Messages.Chat;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Chat
+namespace OpenPKO.Client.LegacyBridge.Chat
 {
     public static class ScrollTextDecoder
     {

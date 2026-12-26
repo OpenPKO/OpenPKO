@@ -1,4 +1,4 @@
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public enum SkillStateListType
 {

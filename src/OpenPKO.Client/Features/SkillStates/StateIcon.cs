@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public partial class StateIcon : Panel
 {

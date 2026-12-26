@@ -1,15 +1,15 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Client.Messages.Quests.Commands;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Messages.Quests.Events;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Client.Messages.Quests.Commands;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Events;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Quests;
+namespace OpenPKO.Client.Tests.Features.Quests;
 
 public class QuestLogTests
 {

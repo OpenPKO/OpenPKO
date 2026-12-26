@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 
-namespace Top.Client.UI.Popups;
+namespace OpenPKO.Client.UI.Popups;
 
 public partial class PopupBase : PopupPanel
 {

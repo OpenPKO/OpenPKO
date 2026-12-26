@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     public class GltfFile
     {

@@ -154,7 +154,7 @@ See [README.md](README.md) for the file path conventions.
 **Client**
 
 - **Invite, leave, kick:** `InviteToPartyCommand(CharacterName)`, `LeavePartyCommand` and
-  `KickPartyMemberCommand(MemberId)`. `Top.Client.Cli` sends them with the `invite <name>`, `leave` and
+  `KickPartyMemberCommand(MemberId)`. `OpenPKO.Client.Cli` sends them with the `invite <name>`, `leave` and
   `kick <name>` steps. `kick` takes the member id from the last `PartyChangedEvent` member list.
 - **Player menu:** the Party invite entry of `PlayerMenu` sends `InviteToPartyCommand` with the target name
   (`WorldScene.InviteToParty`). Below level 8 it shows `party.invite.low-level` (string 866) and sends nothing. The
@@ -185,9 +185,9 @@ See [README.md](README.md) for the file path conventions.
 
 - A refused invite looks the same as an invite that is open: the 517 system message is the only answer, and the party
   state does not change.
-- The `invite` step of `Top.Client.Cli` does not check the `CanTeam` map flag or the level 8 rule. No sender checks
+- The `invite` step of `OpenPKO.Client.Cli` does not check the `CanTeam` map flag or the level 8 rule. No sender checks
   the 16-byte name limit. The server does not check the map flag or the level either.
-- A leave or a kick that the server ignores sends nothing back. `Top.Client.Cli` checks the party itself before it
+- A leave or a kick that the server ignores sends nothing back. `OpenPKO.Client.Cli` checks the party itself before it
   sends: it refuses a `leave` or a `kick` with no party, and a `kick` when another member leads the party.
 
 ---
@@ -352,7 +352,7 @@ See [README.md](README.md) for the file path conventions.
 - `i8` type (`enumFIGHT_TEAM` 1 party fight, `enumFIGHT_MONOMER` 2 duel, `CompCommand.h:321-322`), `u32` target world
   id, `u32` target handle. Confirmed against the client send (`PacketCmd_CS.cpp:776-784`, `CS_TeamFightAsk`) and the
   server read (`CharacterPrl.cpp:880-886`).
-- Checked live on 2026-11-12 with two `Top.Client.Cli` players on `garner`: out of the fight area a duel gave 00019
+- Checked live on 2026-11-12 with two `OpenPKO.Client.Cli` players on `garner`: out of the fight area a duel gave 00019
   "Please invite in designated range". In the fight area (2216, 2887) a party fight with no party gave 00025 "Not in
   party mode", and a duel with no Medal of Valor gave the Lua notice "Does not possess Medal of Valor. Unable to
   participate in challenge." So the server finds the target by the world id and the handle, and reads the type.
@@ -381,7 +381,7 @@ See [README.md](README.md) for the file path conventions.
 - `FightAskCommand(Kind, TargetWorldId, TargetHandle)` with `FightKind.PartyFight` (1) or `FightKind.Duel` (2).
 - The Duel and Party fight entries of `PlayerMenu` send it with the world id and the handle of the target
   (`WorldScene`, `Hud.FightRequested`). The client does no other check.
-- `Top.Client.Cli` sends it with the `fight duel|party <name>` step, for the nearest living character of that name in
+- `OpenPKO.Client.Cli` sends it with the `fight duel|party <name>` step, for the nearest living character of that name in
   sight.
 - **The original client** sends it from the player menu, entries `M VS M` (769) and `1 VS 1` (770)
   (`UIStartForm.cpp:1422-1433`), with `getAttachID()` and `lTag` of the target.
@@ -398,7 +398,7 @@ See [README.md](README.md) for the file path conventions.
 
 - S→C game, opcode 543 (`CMD_MC_TEAM_FIGHT_ASK`). Reader: `TeamFightAskNotice` with `TeamFightMember`
   (`Messages/Play/TeamFightAskNotice.cs`, `Messages/Play/TeamFightMember.cs`). Decoder: `FightInviteDecoder`
-  (`src/Top.Client.LegacyBridge/Play/FightInviteDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Play/FightInviteDecoder.cs`).
 
 **Payload**
 
@@ -414,7 +414,7 @@ See [README.md](README.md) for the file path conventions.
 - The fight count and the victory count come from the Lua functions `Get_ItemAttr_Join` and `Get_ItemAttr_Win` (the
   Medal of Valor). With no such function the server writes 0.
 - The packet has no fight kind.
-- Checked live on 2026-11-12 with two `Top.Client.Cli` players, GM2 (level 8, Newbie) and GM3 (level 2, Cleric), both
+- Checked live on 2026-11-12 with two `OpenPKO.Client.Cli` players, GM2 (level 8, Newbie) and GM3 (level 2, Cleric), both
   with a Medal of Valor, in the fight area of `garner`. After `fight duel GM3` both got `FightInvitedEvent` with GM2
   on the inviter side and GM3 on the target side, the right levels and classes, and 0 fights and 0 wins. A Decline of
   GM3 gave GM2 the notice "GM3Cancel PK request". After a second ask both answered yes, and both got `MapEnteredEvent`
@@ -446,7 +446,7 @@ See [README.md](README.md) for the file path conventions.
   sides, the inviter side on the left, and counts down from 30 s. An invited player answers with Accept or Decline;
   Close, Esc and the end of the time send Decline. The inviter sees no buttons. The window also closes on the map change
   and on the death of the main character, with no answer.
-- `Top.Client.Cli` keeps the newest open invite, party or fight, for the `accept` and `decline` steps.
+- `OpenPKO.Client.Cli` keeps the newest open invite, party or fight, for the `accept` and `decline` steps.
 - **The original client** (`stNetTeamFightAsk::Exec`, `NetProtocol.cpp:2836-2872`) drops the packet with no answer on
   `garner` when the main character is out of the tile box x 2194-2239, y 2872-2902. Our client has no such check: the
   server checks the area.
@@ -489,7 +489,7 @@ See [README.md](README.md) for the file path conventions.
 
 - `FightAnswerCommand(IsAccepted)`. `FightInviteWindow` sends it through `Hud.FightInviteAnswered`: Accept sends yes;
   Decline, Close, Esc and the end of the time send no. The inviter's client sends yes when the invite arrives.
-- `Top.Client.Cli` sends it with the `accept` and `decline` steps when the newest open invite is a fight invite.
+- `OpenPKO.Client.Cli` sends it with the `accept` and `decline` steps when the newest open invite is a fight invite.
 
 **Gaps**
 

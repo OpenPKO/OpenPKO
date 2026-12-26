@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public partial class ShipBuildPartRow : PanelContainer
 {

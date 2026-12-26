@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Numerics;
-using Top.Client.Messages.Guild.Data;
-using Top.Contracts;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Play.Data
+namespace OpenPKO.Client.Messages.Play.Data
 {
     public record CharacterState
     {

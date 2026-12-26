@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Trade.Data
+namespace OpenPKO.Client.Messages.Trade.Data
 {
     public enum TradeKind
     {

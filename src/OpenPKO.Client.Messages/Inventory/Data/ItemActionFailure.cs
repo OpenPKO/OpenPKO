@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Inventory.Data
+namespace OpenPKO.Client.Messages.Inventory.Data
 {
     public enum ItemActionFailure
     {

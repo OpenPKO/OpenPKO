@@ -1,7 +1,7 @@
 using System;
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Play.Commands
+namespace OpenPKO.Client.Messages.Play.Commands
 {
     public class SpendStatPointCommand : IServerCommand
     {

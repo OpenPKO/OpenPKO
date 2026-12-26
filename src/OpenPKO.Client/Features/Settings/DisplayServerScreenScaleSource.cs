@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Settings;
+namespace OpenPKO.Client.Features.Settings;
 
 public class DisplayServerScreenScaleSource : IScreenScaleSource
 {

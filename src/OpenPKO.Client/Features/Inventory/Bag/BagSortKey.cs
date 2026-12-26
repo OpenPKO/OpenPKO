@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Inventory.Bag;
+namespace OpenPKO.Client.Features.Inventory.Bag;
 
 public enum BagSortKey
 {

@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public partial class ServerForm : ExpandContainer
 {

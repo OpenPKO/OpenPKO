@@ -3,11 +3,11 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
-using Top.Legacy.Protocol.Crypto;
-using Top.Legacy.Protocol.Packets;
-using Top.Logging;
+using OpenPKO.Legacy.Protocol.Crypto;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Logging;
 
-namespace Top.Legacy.Protocol.Transport
+namespace OpenPKO.Legacy.Protocol.Transport
 {
     public class GateConnection : IGateConnection
     {

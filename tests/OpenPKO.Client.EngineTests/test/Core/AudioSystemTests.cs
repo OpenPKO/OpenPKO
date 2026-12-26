@@ -6,12 +6,12 @@ using System.Text;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Chat;
-using Top.Client.Features.MainMenu.Lists;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Chat;
+using OpenPKO.Client.Features.MainMenu.Lists;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Core;
+namespace OpenPKO.Client.EngineTests.Test.Core;
 
 [TestSuite]
 [RequireGodotRuntime]

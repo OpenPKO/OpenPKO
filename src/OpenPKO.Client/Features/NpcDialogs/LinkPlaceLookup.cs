@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.Quests.Data;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public class LinkPlaceLookup(MapTable maps, NpcTable npcs, AreaTable areas)
 {

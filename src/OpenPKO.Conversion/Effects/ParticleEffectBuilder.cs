@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using Top.Contracts;
-using Top.Contracts.Assets.Effects;
-using Top.Conversion.Models.Gltf;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.MindPower.Particles;
-using Top.Logging;
-using static Top.Conversion.Effects.EffectValues;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Particles;
+using OpenPKO.Logging;
+using static OpenPKO.Conversion.Effects.EffectValues;
 
-namespace Top.Conversion.Effects
+namespace OpenPKO.Conversion.Effects
 {
     /// <summary>
     /// Converts a parsed .par file into a particle effect. If a module set covers the original type of a system, the

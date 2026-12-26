@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Ships;
+namespace OpenPKO.Client.EngineTests.Test.Features.Ships;
 
 [TestSuite]
 [RequireGodotRuntime]

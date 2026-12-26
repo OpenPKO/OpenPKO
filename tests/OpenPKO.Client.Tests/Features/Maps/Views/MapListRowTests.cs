@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Maps.Views;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Maps.Views;
+namespace OpenPKO.Client.Tests.Features.Maps.Views;
 
 public class MapListRowTests
 {

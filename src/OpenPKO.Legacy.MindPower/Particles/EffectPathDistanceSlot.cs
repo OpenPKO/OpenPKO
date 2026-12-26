@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Per-segment distance slot on an emission path.

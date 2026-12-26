@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace Top.Client.Messages.Inventory.Commands
+namespace OpenPKO.Client.Messages.Inventory.Commands
 {
     public class ThrowBagItemCommand : IServerCommand
     {

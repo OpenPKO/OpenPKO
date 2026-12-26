@@ -1,11 +1,11 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Maps.Terrain;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Features.Maps.Terrain;
+using OpenPKO.Contracts.Assets.Maps;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Maps.Terrain;
+namespace OpenPKO.Client.EngineTests.Test.Features.Maps.Terrain;
 
 [TestSuite]
 [RequireGodotRuntime]

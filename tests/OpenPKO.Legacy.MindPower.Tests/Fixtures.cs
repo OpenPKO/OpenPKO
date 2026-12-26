@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Reflection;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     internal static class Fixtures
     {

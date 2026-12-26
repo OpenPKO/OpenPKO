@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public readonly record struct AxisRotation(Vector3 Axis, float Speed)
 {

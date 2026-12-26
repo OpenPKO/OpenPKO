@@ -1,12 +1,12 @@
 using System;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Characters
+namespace OpenPKO.Client.Tests.Features.Characters
 {
     public class MountSeatTests
     {

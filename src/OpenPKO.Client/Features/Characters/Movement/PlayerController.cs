@@ -1,21 +1,21 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Combat;
-using Top.Client.Features.GroundItems;
-using Top.Client.Features.Maps;
-using Top.Client.Features.Poses;
-using Top.Client.Features.SceneEvents;
-using Top.Client.Features.SkillStates;
-using Top.Client.Features.Skills;
-using Top.Client.Features.World;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
-using Top.Client.UI.Cursors;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.GroundItems;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.Poses;
+using OpenPKO.Client.Features.SceneEvents;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public partial class PlayerController : Node
 {

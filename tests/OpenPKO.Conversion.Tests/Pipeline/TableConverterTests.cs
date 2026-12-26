@@ -6,22 +6,22 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Quests;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
-using Top.Contracts.Tables.Skills;
-using Top.Contracts.Tables.World;
-using Top.Conversion.Pipeline;
-using Top.Conversion.Textures;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
-using Characters = Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Quests;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables.World;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
+using Characters = OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class TableConverterTests
     {
@@ -279,9 +279,9 @@ namespace Top.Conversion.Tests.Pipeline
 
         private TableConverter CharacterConverter(params CharacterInfoRecord[] characters)
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([..characters]), null, null,
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([..characters]), null, null,
                 ReadActions(ActionRows), clientAttributes: ReadClientAttributes(),
-                music: new Top.Legacy.Tables.Table<MusicInfoRecord>([..MusicRows]));
+                music: new OpenPKO.Legacy.Tables.Table<MusicInfoRecord>([..MusicRows]));
 
             return new TableConverter(_client.Settings(), tables);
         }
@@ -300,36 +300,36 @@ namespace Top.Conversion.Tests.Pipeline
             params SceneObjectInfoRecord[] rows)
         {
             var tables = new ClientTables(
-                new Top.Legacy.Tables.Table<CharacterInfoRecord>([..CharacterRows]),
-                new Top.Legacy.Tables.Table<ItemInfoRecord>([..items]),
-                new Top.Legacy.Tables.Table<SceneObjectInfoRecord>([..rows]), ReadActions(ActionRows),
-                new Top.Legacy.Tables.Table<TerrainInfoRecord>([..TerrainRows]),
-                new Top.Legacy.Tables.Table<MapInfoRecord>([..MapRows]),
-                new Top.Legacy.Tables.Table<ShipInfoRecord>([new ShipInfoRecord { Id = 1, Name = "Guppy", HullId = 43 }]),
-                new Top.Legacy.Tables.Table<ShipItemInfoRecord>([ShipPart(43, 2004000000)]),
-                new Top.Legacy.Tables.Table<AreaRecord>([..AreaRows]),
+                new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([..CharacterRows]),
+                new OpenPKO.Legacy.Tables.Table<ItemInfoRecord>([..items]),
+                new OpenPKO.Legacy.Tables.Table<SceneObjectInfoRecord>([..rows]), ReadActions(ActionRows),
+                new OpenPKO.Legacy.Tables.Table<TerrainInfoRecord>([..TerrainRows]),
+                new OpenPKO.Legacy.Tables.Table<MapInfoRecord>([..MapRows]),
+                new OpenPKO.Legacy.Tables.Table<ShipInfoRecord>([new ShipInfoRecord { Id = 1, Name = "Guppy", HullId = 43 }]),
+                new OpenPKO.Legacy.Tables.Table<ShipItemInfoRecord>([ShipPart(43, 2004000000)]),
+                new OpenPKO.Legacy.Tables.Table<AreaRecord>([..AreaRows]),
                 Tips,
                 ReadClientAttributes(),
-                new Top.Legacy.Tables.Table<StoneInfoRecord>([..StoneRows]),
-                new Top.Legacy.Tables.Table<ItemPreRecord>([..PrefixRows]),
+                new OpenPKO.Legacy.Tables.Table<StoneInfoRecord>([..StoneRows]),
+                new OpenPKO.Legacy.Tables.Table<ItemPreRecord>([..PrefixRows]),
                 ReadGemHints(),
-                npcs: new Top.Legacy.Tables.Table<NpcListRecord>([..NpcRows]),
+                npcs: new OpenPKO.Legacy.Tables.Table<NpcListRecord>([..NpcRows]),
                 quests: ReadQuestNames(),
-                sceneEvents: new Top.Legacy.Tables.Table<ObjectEventRecord>([..SceneEventRows]),
-                effects: new Top.Legacy.Tables.Table<SceneEffectInfoRecord>([]),
-                refines: new Top.Legacy.Tables.Table<ItemRefineInfoRecord>([]),
-                refineEffects: new Top.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([]),
-                projectiles: new Top.Legacy.Tables.Table<MagicSingleInfoRecord>([]),
-                projectileGroups: new Top.Legacy.Tables.Table<MagicGroupInfoRecord>([]),
-                skills: new Top.Legacy.Tables.Table<SkillInfoRecord>([]),
+                sceneEvents: new OpenPKO.Legacy.Tables.Table<ObjectEventRecord>([..SceneEventRows]),
+                effects: new OpenPKO.Legacy.Tables.Table<SceneEffectInfoRecord>([]),
+                refines: new OpenPKO.Legacy.Tables.Table<ItemRefineInfoRecord>([]),
+                refineEffects: new OpenPKO.Legacy.Tables.Table<ItemRefineEffectInfoRecord>([]),
+                projectiles: new OpenPKO.Legacy.Tables.Table<MagicSingleInfoRecord>([]),
+                projectileGroups: new OpenPKO.Legacy.Tables.Table<MagicGroupInfoRecord>([]),
+                skills: new OpenPKO.Legacy.Tables.Table<SkillInfoRecord>([]),
                 lightAnimations: LightAnimations(),
-                spawnAreas: new Top.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
-                monsterList: new Top.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
-                skillStates: new Top.Legacy.Tables.Table<SkillEffectRecord>([]),
+                spawnAreas: new OpenPKO.Legacy.Tables.Table<MonsterInfoRecord>([..SpawnAreaRows]),
+                monsterList: new OpenPKO.Legacy.Tables.Table<MonsterListRecord>([..MonsterListRows]),
+                skillStates: new OpenPKO.Legacy.Tables.Table<SkillEffectRecord>([]),
                 fairySkills: ReadFairySkills(),
-                mounts: new Top.Legacy.Tables.Table<MountInfoRecord>([..MountRows]),
+                mounts: new OpenPKO.Legacy.Tables.Table<MountInfoRecord>([..MountRows]),
                 nameFilter: ReadNameFilter(),
-                music: new Top.Legacy.Tables.Table<MusicInfoRecord>([..MusicInfoRows]));
+                music: new OpenPKO.Legacy.Tables.Table<MusicInfoRecord>([..MusicInfoRows]));
 
             return new TableConverter(_client.Settings(overwrite), tables);
         }
@@ -410,11 +410,11 @@ namespace Top.Conversion.Tests.Pipeline
             return MissionInfoScript.Read(stream);
         }
 
-        private static Top.Legacy.Tables.Table<ElfSkillInfoRecord> ReadFairySkills()
+        private static OpenPKO.Legacy.Tables.Table<ElfSkillInfoRecord> ReadFairySkills()
         {
             using var stream = File.OpenRead(Fixtures.Path("tables/elfskillinfo.txt"));
 
-            return Top.Legacy.Tables.TableFile.Read<ElfSkillInfoRecord>(stream);
+            return OpenPKO.Legacy.Tables.TableFile.Read<ElfSkillInfoRecord>(stream);
         }
 
         private static ClientAttributeScript ReadClientAttributes()
@@ -504,10 +504,10 @@ namespace Top.Conversion.Tests.Pipeline
             using var actions = File.OpenRead(Fixtures.Path("tables/CharacterAction.tx"));
 
             var tables = new ClientTables(
-                new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0], ship, tower]),
-                new Top.Legacy.Tables.Table<ItemInfoRecord>([..items]), null, CharacterActionTable.Read(actions),
-                ships: new Top.Legacy.Tables.Table<ShipInfoRecord>([..ships]),
-                shipParts: new Top.Legacy.Tables.Table<ShipItemInfoRecord>([..shipParts]));
+                new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0], ship, tower]),
+                new OpenPKO.Legacy.Tables.Table<ItemInfoRecord>([..items]), null, CharacterActionTable.Read(actions),
+                ships: new OpenPKO.Legacy.Tables.Table<ShipInfoRecord>([..ships]),
+                shipParts: new OpenPKO.Legacy.Tables.Table<ShipItemInfoRecord>([..shipParts]));
 
             return new TableConverter(_client.Settings(), tables);
         }
@@ -2410,7 +2410,7 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 455, Name = "Landing Sign", ModalType = CharacterModalType.Other, Model = 268, ActionId = 304,
             };
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], dock]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], dock]),
                 null, null, ReadActions(ActionRows + "\n304\n\\t1\\t0\\t75\n"));
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2428,7 +2428,7 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 7, Name = "Other Weird Monster", ModalType = CharacterModalType.Other, Model = 56, ActionId = 9,
             };
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
                 null, null, ReadActions(ActionRows));
             Run(new TableConverter(_client.Settings(), tables), "rigs");
 
@@ -2447,7 +2447,7 @@ namespace Top.Conversion.Tests.Pipeline
             {
                 Id = 7, Name = "Weird Monster Boss", ModalType = CharacterModalType.Other, Model = 55, ActionId = 4,
             };
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1], other]),
                 null, null, ReadActions(ActionRows));
             Run(new TableConverter(_client.Settings(), tables), "characters");
 
@@ -2484,7 +2484,7 @@ namespace Top.Conversion.Tests.Pipeline
             using (var characters = File.OpenRead(Fixtures.Path("tables/characterinfo.txt")))
             using (var actions = File.OpenRead(Fixtures.Path("tables/CharacterAction.tx")))
             {
-                tables = new ClientTables(Top.Legacy.Tables.TableFile.Read<CharacterInfoRecord>(characters),
+                tables = new ClientTables(OpenPKO.Legacy.Tables.TableFile.Read<CharacterInfoRecord>(characters),
                     null, null, CharacterActionTable.Read(actions));
             }
 
@@ -2529,7 +2529,7 @@ namespace Top.Conversion.Tests.Pipeline
             using (var characters = File.OpenRead(Fixtures.Path("tables/characterinfo.txt")))
             using (var actions = File.OpenRead(Fixtures.Path("tables/CharacterAction.tx")))
             {
-                tables = new ClientTables(Top.Legacy.Tables.TableFile.Read<CharacterInfoRecord>(characters),
+                tables = new ClientTables(OpenPKO.Legacy.Tables.TableFile.Read<CharacterInfoRecord>(characters),
                     null, null, CharacterActionTable.Read(actions));
             }
 
@@ -2558,7 +2558,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_main_character_pose_outside_the_stance_grid_is_reported_and_left_out()
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
                 null, null, ReadActions("4\n\\t1\\t10\\t20\n\\t379\\t30\\t40\n"));
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2573,7 +2573,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void Main_character_frame_ranges_a_frame_apart_are_reported_and_stay_two_clips()
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
                 null, null, ReadActions("4\n\\t1\\t10\\t20\n\\t2\\t11\\t21\n\\t3\\t13\\t21\n"));
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2590,7 +2590,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_rig_table_without_the_action_table_fails()
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([..CharacterRows]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([..CharacterRows]),
                 null, null, null);
 
             var result = Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2724,7 +2724,7 @@ namespace Top.Conversion.Tests.Pipeline
         {
             int[] actions = [1, 2, 4, 5, 6, 7, 11, 15, 16, 17, 28, 29, 38, 40, 41, 42];
             var rows = string.Concat(actions.Select(action => $"\\t{action}\\t{action * 10}\\t{action * 10 + 5}\\t{action * 10}\n"));
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1]]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1]]),
                 null, null, ReadActions($"9\n{rows}"));
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2741,7 +2741,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void Only_the_first_key_frame_of_a_run_is_a_footstep_and_the_others_are_marks()
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1]]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[1]]),
                 null, null, ReadActions("9\n\\t5\\t10\\t20\\t11\\t15\\t18\n\\t6\\t30\\t40\\t29\\t33\n"));
 
             Run(new TableConverter(_client.Settings(), tables), "rigs");
@@ -2757,7 +2757,7 @@ namespace Top.Conversion.Tests.Pipeline
         [Test]
         public void A_key_frame_outside_its_pose_is_reported_and_left_out()
         {
-            var tables = new ClientTables(new Top.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
+            var tables = new ClientTables(new OpenPKO.Legacy.Tables.Table<CharacterInfoRecord>([CharacterRows[0]]),
                 null, null, ReadActions("4\n\\t7\\t10\\t20\\t9\\t20\\t21\n"));
 
             var result = Run(new TableConverter(_client.Settings(), tables), "rigs");

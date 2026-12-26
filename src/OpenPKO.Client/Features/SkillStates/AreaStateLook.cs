@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public partial class AreaStateLook : Node
 {

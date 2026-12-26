@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Rigs
+namespace OpenPKO.Contracts.Tables.Rigs
 {
     public class RigEntry : TableEntry
     {

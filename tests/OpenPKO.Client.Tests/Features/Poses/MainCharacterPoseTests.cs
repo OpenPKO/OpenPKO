@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Poses;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Tests.Tools.Debug.ServerPaths;
+using OpenPKO.Client.Features.Poses;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
 
-namespace Top.Client.Tests.Features.Poses;
+namespace OpenPKO.Client.Tests.Features.Poses;
 
 public class MainCharacterPoseTests
 {

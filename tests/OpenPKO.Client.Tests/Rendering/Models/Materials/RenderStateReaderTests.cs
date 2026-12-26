@@ -1,10 +1,10 @@
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Contracts.Assets.Models.Materials;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models.Materials;
 
-namespace Top.Client.Tests.Rendering.Models.Materials
+namespace OpenPKO.Client.Tests.Rendering.Models.Materials
 {
     public class RenderStateReaderTests
     {

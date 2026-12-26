@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Tests.Features.Ships;
+namespace OpenPKO.Client.Tests.Features.Ships;
 
 public class LaunchListEntryTests
 {

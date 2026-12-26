@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public partial class QuestCard : PanelContainer
 {

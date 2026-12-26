@@ -1,8 +1,8 @@
 using System.Globalization;
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class HudBar : Control
 {

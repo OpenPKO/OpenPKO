@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Inventory.Commands
+namespace OpenPKO.Client.Messages.Inventory.Commands
 {
     public class TakeTemporaryBagItemCommand : IServerCommand
     {

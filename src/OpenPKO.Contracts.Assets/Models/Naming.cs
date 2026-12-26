@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Contracts.Assets.Models
+namespace OpenPKO.Contracts.Assets.Models
 {
     /// <summary>
     /// The names converted models carry: geometry and dummy nodes, helper and

@@ -1,4 +1,4 @@
-namespace Top.Conversion.Pipeline.Maps
+namespace OpenPKO.Conversion.Pipeline.Maps
 {
     /// <summary>
     /// The server switches a ship to the next sea map when it comes nearer than

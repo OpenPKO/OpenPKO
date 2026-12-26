@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Assets.Maps;
 using Array = Godot.Collections.Array;
 
-namespace Top.Client.Features.Maps.Terrain;
+namespace OpenPKO.Client.Features.Maps.Terrain;
 
 public partial class TerrainLoader : ChunkMeshLoader
 {

@@ -1,14 +1,14 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Messages.Quests.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Quests;
+namespace OpenPKO.Client.Tests.Features.Quests;
 
 public class QuestProgressAnnouncerTests
 {

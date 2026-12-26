@@ -2,12 +2,12 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Content;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.Terrain;
+namespace OpenPKO.Client.Features.Maps.Terrain;
 
 public static class TerrainMaterialReader
 {

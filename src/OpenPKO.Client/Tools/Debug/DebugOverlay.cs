@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Messages;
-using Top.Client.Tools.Debug.Crowd;
-using Top.Client.Tools.Debug.Effects;
-using Top.Client.Tools.Debug.MapOverlays;
-using Top.Client.Tools.Debug.Packets;
-using Top.Client.Tools.Debug.Performance;
-using Top.Client.Tools.Debug.ServerPaths;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Tools.Debug.Crowd;
+using OpenPKO.Client.Tools.Debug.Effects;
+using OpenPKO.Client.Tools.Debug.MapOverlays;
+using OpenPKO.Client.Tools.Debug.Packets;
+using OpenPKO.Client.Tools.Debug.Performance;
+using OpenPKO.Client.Tools.Debug.ServerPaths;
 
-namespace Top.Client.Tools.Debug;
+namespace OpenPKO.Client.Tools.Debug;
 
 public partial class DebugOverlay : CanvasLayer
 {

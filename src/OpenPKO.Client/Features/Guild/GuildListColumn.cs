@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public enum GuildListColumn
 {

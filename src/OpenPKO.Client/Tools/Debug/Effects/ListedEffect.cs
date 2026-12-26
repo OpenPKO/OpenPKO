@@ -1,4 +1,4 @@
-namespace Top.Client.Tools.Debug.Effects;
+namespace OpenPKO.Client.Tools.Debug.Effects;
 
 public record ListedEffect(string Name, bool IsParticleEffect)
 {

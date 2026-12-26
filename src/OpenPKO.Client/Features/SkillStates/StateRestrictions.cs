@@ -1,7 +1,7 @@
 using System.Linq;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public class StateRestrictions(SkillStateList states)
 {

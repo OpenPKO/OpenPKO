@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models
+namespace OpenPKO.Contracts.Assets.Models
 {
     /// <summary>
     /// The rate every converted animation plays at.

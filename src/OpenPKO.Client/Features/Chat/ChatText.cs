@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Assets.Ui;
+using OpenPKO.Contracts.Assets.Ui;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public class ChatText
 {

@@ -1,6 +1,6 @@
 /*
 !/.gitignore
 !/.runsettings
-!/Top.Client.EngineTests.csproj
+!/OpenPKO.Client.EngineTests.csproj
 !/project.godot
 !/test/

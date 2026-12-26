@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public static class BusyIndicatorStyle
 {

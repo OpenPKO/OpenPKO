@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Legacy.MindPower.Cursors
+namespace OpenPKO.Legacy.MindPower.Cursors
 {
     public static class IconReader
     {

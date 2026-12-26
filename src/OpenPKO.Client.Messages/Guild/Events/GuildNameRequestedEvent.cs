@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Guild.Events
+namespace OpenPKO.Client.Messages.Guild.Events
 {
     public record GuildNameRequestedEvent : IServerEvent;
 }

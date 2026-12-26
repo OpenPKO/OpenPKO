@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.BlackMarket.Data;
-using Top.Client.Messages.BlackMarket.Events;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.BlackMarket.Data;
+using OpenPKO.Client.Messages.BlackMarket.Events;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.BlackMarket
+namespace OpenPKO.Client.LegacyBridge.BlackMarket
 {
     public static class BlackMarketDecoder
     {

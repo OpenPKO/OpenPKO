@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public record ItemRefine(int RefineType, int TotalLevel)
 {

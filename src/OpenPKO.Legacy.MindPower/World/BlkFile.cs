@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// A .blk server obstacle bitmap.

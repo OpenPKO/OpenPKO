@@ -2,11 +2,11 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Combat;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Tests.Features.Combat;
+namespace OpenPKO.Client.Tests.Features.Combat;
 
 public class DamageNumberTests
 {

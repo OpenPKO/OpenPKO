@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Combat.Steps;
+namespace OpenPKO.Client.Cli.Features.Combat.Steps;
 
 public class CastStep(int skillId, string target, Vector2? groundPoint, TimeSpan timeLimit) : IParsableStep<CastStep>
 {

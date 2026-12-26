@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
-using Top.Client.UI.Cursors;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Tests.UI.Cursors
+namespace OpenPKO.Client.Tests.UI.Cursors
 {
     public class CursorEntriesTests
     {

@@ -1,8 +1,8 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class TextureReaderTests
     {

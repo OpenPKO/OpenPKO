@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.MainMenu.Lists;
+namespace OpenPKO.Client.Features.MainMenu.Lists;
 
 public partial class ConfirmListRow : VBoxContainer
 {

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class MapGrid(MapFileReader file, int chunkCacheCapacity) : ITerrain, IDisposable
 {

@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public enum SceneObjectKind
     {

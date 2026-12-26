@@ -5,15 +5,15 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using NUnit.Framework;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Pipeline;
-using Top.Conversion.Gltf;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class RigConverterTests
     {

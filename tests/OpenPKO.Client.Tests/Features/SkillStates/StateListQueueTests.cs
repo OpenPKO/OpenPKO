@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Combat;
-using Top.Client.Features.SkillStates;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Tests.Tools.Debug.ServerPaths;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
 
-namespace Top.Client.Tests.Features.SkillStates;
+namespace OpenPKO.Client.Tests.Features.SkillStates;
 
 public class StateListQueueTests
 {

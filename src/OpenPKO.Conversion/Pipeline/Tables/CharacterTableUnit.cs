@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Logging;
-using Original = Top.Legacy.Tables.Records;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Logging;
+using Original = OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps characterinfo rows to character entries, naming the model each one

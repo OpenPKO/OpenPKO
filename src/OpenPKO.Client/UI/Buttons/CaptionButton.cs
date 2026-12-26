@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.UI.Buttons;
+namespace OpenPKO.Client.UI.Buttons;
 
 public partial class CaptionButton : Button
 {

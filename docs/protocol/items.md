@@ -7,15 +7,15 @@ See [README.md](README.md) for the file path conventions. The kitbag syncs that 
 
 `CMD_CM_KITBAGTEMP_SYNC` = `CMD_CM_BASE + 35` (`NetCommand.h:103`), client to server. `CMD_MC_KITBAGTEMP_SYNC` =
 `CMD_MC_BASE + 54` (`NetCommand.h:349`), server to client. Our constants are `Opcode.TemporaryKitbagSync` and
-`Opcode.TemporaryKitbagSyncReply` (`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+`Opcode.TemporaryKitbagSyncReply` (`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs`).
 
 **Payload.**
 
 - Request: empty. Our writer is `TemporaryKitbagSyncRequest`
-  (`src/Top.Legacy.Protocol/Messages/Play/TemporaryKitbagSyncRequest.cs`).
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/TemporaryKitbagSyncRequest.cs`).
 - Reply: one `WriteKitbag` block with sync type INIT (`CharacterPrl.cpp:1414-1416`), so it carries the capacity. The
   block is the one in [actions.md](actions.md#kitbag-6-kitbagtmp-28-bank-26-guildbank-30). There is no world id. Our
-  reader is `TemporaryKitbagSyncReply` (`src/Top.Legacy.Protocol/Messages/Play/TemporaryKitbagSyncReply.cs`).
+  reader is `TemporaryKitbagSyncReply` (`src/OpenPKO.Legacy.Protocol/Messages/Play/TemporaryKitbagSyncReply.cs`).
 
 **Server.** The only handler is `CPlayer` command dispatch, `case CMD_CM_KITBAGTEMP_SYNC` (`CharacterPrl.cpp:1405-1428`),
 and it is the only writer of 554.
@@ -34,8 +34,8 @@ Captured on 2026-09-28 from the local stack for `T1`: `00 0020 FFFF`, an INIT sy
 **Client.**
 
 - `WorldScene._Ready` sends `SyncTemporaryBagCommand` once per world entry. `SyncTemporaryBagEncoder`
-  (`src/Top.Client.LegacyBridge/Inventory/SyncTemporaryBagEncoder.cs`) writes the empty request.
-- `TemporaryBagSyncDecoder` (`src/Top.Client.LegacyBridge/Inventory/TemporaryBagSyncDecoder.cs`) gives
+  (`src/OpenPKO.Client.LegacyBridge/Inventory/SyncTemporaryBagEncoder.cs`) writes the empty request.
+- `TemporaryBagSyncDecoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/TemporaryBagSyncDecoder.cs`) gives
   `TemporaryBagChangedEvent(BagSync)` with the capacity. The subscriber is `WorldScene.ChangeTemporaryBag`, which calls
   `CharacterInventory.ChangeTemporaryBag`.
 
@@ -51,15 +51,15 @@ Captured on 2026-09-28 from the local stack for `T1`: `00 0020 FFFF`, an INIT sy
 `CMD_CM_KITBAG_LOCK` = `CMD_CM_BASE + 31` (`NetCommand.h:99`) and `CMD_CM_KITBAG_UNLOCK` = `CMD_CM_BASE + 32`
 (`NetCommand.h:100`), client to server. `CMD_MC_KITBAG_CHECK_ASR` = `CMD_MC_BASE + 53` (`NetCommand.h:348`), server to
 client. Our constants are `Opcode.KitbagLock`, `Opcode.KitbagUnlock` and `Opcode.KitbagLockState`
-(`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+(`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs`).
 
 **Payload.**
 
-- Lock: empty. Our writer is `KitbagLockRequest` (`src/Top.Legacy.Protocol/Messages/Play/KitbagLockRequest.cs`).
+- Lock: empty. Our writer is `KitbagLockRequest` (`src/OpenPKO.Legacy.Protocol/Messages/Play/KitbagLockRequest.cs`).
 - Unlock: one string, the security code as plain text. Our writer is `KitbagUnlockRequest`
-  (`src/Top.Legacy.Protocol/Messages/Play/KitbagUnlockRequest.cs`).
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/KitbagUnlockRequest.cs`).
 - Lock state: one byte, 0 unlocked, 1 locked. There is no error code. Our reader is `KitbagLockStateReply`
-  (`src/Top.Legacy.Protocol/Messages/Play/KitbagLockStateReply.cs`).
+  (`src/OpenPKO.Legacy.Protocol/Messages/Play/KitbagLockStateReply.cs`).
 
 **Server.** `CPlayer` command dispatch reads 31 at `CharacterPrl.cpp:974-978` and 32 at `CharacterPrl.cpp:1116-1121`,
 and calls the main character. Each writer of 553 sends to self:
@@ -83,12 +83,12 @@ unlocks from the security-code form (`UIDoublePwdForm.cpp:244-247`), and reads 5
 
 - The Lock button in the Inventory title bar emits `InventoryWindow.BagLockRequested`. `HudScreen` passes it on, and
   `WorldScene.LockBag` sends `CharacterInventory.LockBag()`, a `LockBagCommand`. `LockBagEncoder`
-  (`src/Top.Client.LegacyBridge/Inventory/LockBagEncoder.cs`) writes the empty request.
+  (`src/OpenPKO.Client.LegacyBridge/Inventory/LockBagEncoder.cs`) writes the empty request.
 - While locked, the window shows `BagUnlockForm`, one strip with the notice, the code field and the Unlock button. The
   Locked button puts focus in the field. The Unlock button emits the code when `SecurityCode.IsValid` accepts it. `WorldScene.UnlockBag` sends `CharacterInventory.UnlockBag(code)`, an
   `UnlockBagCommand`, which marks the inventory as waiting for the unlock. `UnlockBagEncoder`
-  (`src/Top.Client.LegacyBridge/Inventory/UnlockBagEncoder.cs`) writes the code.
-- `BagLockDecoder` (`src/Top.Client.LegacyBridge/Inventory/BagLockDecoder.cs`) gives `BagLockReportedEvent(IsLocked)`
+  (`src/OpenPKO.Client.LegacyBridge/Inventory/UnlockBagEncoder.cs`) writes the code.
+- `BagLockDecoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/BagLockDecoder.cs`) gives `BagLockReportedEvent(IsLocked)`
   for every 553. The subscriber is `WorldScene.ChangeBagLock`, which calls `CharacterInventory.ChangeBagLock`. The
   inventory takes the lock state only from this reply and from EnterMap, never from the request. A locked reply
   while an unlock waits gives `BagLockResult.CodeRejected`: the form clears the field, keeps the focus in it, and the
@@ -106,10 +106,10 @@ unlocks from the security-code form (`UIDoublePwdForm.cpp:244-247`), and reads 5
 ## KitbagCapacitySync (551)
 
 `CMD_MC_KITBAG_CAPACITY` = `CMD_MC_BASE + 51` (`NetCommand.h:344`), server to client. Our constant is
-`Opcode.KitbagCapacity` (`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+`Opcode.KitbagCapacity` (`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs`).
 
 **Payload.** `u32 worldId, i16 capacity`. The capacity is the new total, not the number of added slots. Our reader is
-`KitbagCapacitySync` (`src/Top.Legacy.Protocol/Messages/Play/KitbagCapacitySync.cs`).
+`KitbagCapacitySync` (`src/OpenPKO.Legacy.Protocol/Messages/Play/KitbagCapacitySync.cs`).
 
 **Server.** The only writer is `CCharacter::SynKitbagCapacity` (`Character.cpp:6845-6852`), to self. Its only caller is
 `CCharacter::AddKitbagCapacity` (`Character.cpp:929-938`), which limits the capacity to 48. Two situations call it:
@@ -119,7 +119,7 @@ unlocks from the security-code form (`UIDoublePwdForm.cpp:244-247`), and reads 5
   the use at sea, and when the capacity is not the one that the item extends.
 - The GM command `addkb` (`CharacterSuperCmd.cpp:1025-1059`), for the GM or for the character with the given world id.
 
-**Client.** `BagCapacityDecoder` (`src/Top.Client.LegacyBridge/Inventory/BagCapacityDecoder.cs`) gives
+**Client.** `BagCapacityDecoder` (`src/OpenPKO.Client.LegacyBridge/Inventory/BagCapacityDecoder.cs`) gives
 `BagCapacityChangedEvent(WorldId, Capacity)`. The subscriber is `WorldScene.ChangeBagCapacity`, which calls
 `CharacterInventory.ChangeBagCapacity` and shows the inventory again. It is not a `BagChangedEvent`, because a sort of the
 bag takes each `BagChangedEvent` as the answer to its last move.
@@ -135,8 +135,8 @@ bag takes each `BagChangedEvent` as the answer to its last move.
 
 `CMD_MC_ITEM_USE_SUC` (`CMD_MC_BASE + 50`). Server to client.
 
-**Reader:** `ItemUseNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/ItemUseNotice.cs`). Decoder `ItemUseDecoder`
-(`src/Top.Client.LegacyBridge/Play/ItemUseDecoder.cs`).
+**Reader:** `ItemUseNotice.Read` (`src/OpenPKO.Legacy.Protocol/Messages/Play/ItemUseNotice.cs`). Decoder `ItemUseDecoder`
+(`src/OpenPKO.Client.LegacyBridge/Play/ItemUseDecoder.cs`).
 
 **Payload:** worldId u32, itemId i16. Server writer: `CCharacter::SynItemUseSuc` (`Character.cpp:6836-6843`). Original
 client: `SC_ItemUseSuc` (`PacketCmd_SC.cpp:2444-2451`), then `NetItemUseSuccess` (`NetProtocol.cpp:2946-2985`).

@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Messages.Boats
+namespace OpenPKO.Legacy.Protocol.Messages.Boats
 {
     public class BoatInfoPart
     {

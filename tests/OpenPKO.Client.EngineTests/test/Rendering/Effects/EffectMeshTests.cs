@@ -1,10 +1,10 @@
 using System.Threading.Tasks;
 using GdUnit4;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Effects;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Effects;
 
 [TestSuite]
 [RequireGodotRuntime]

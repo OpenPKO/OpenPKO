@@ -1,6 +1,6 @@
-using Top.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Effects;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public record EffectCounters(
     double ProcessMilliseconds,

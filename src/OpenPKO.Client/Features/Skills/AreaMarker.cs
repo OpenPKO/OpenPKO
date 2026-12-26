@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public partial class AreaMarker : MeshInstance3D
 {

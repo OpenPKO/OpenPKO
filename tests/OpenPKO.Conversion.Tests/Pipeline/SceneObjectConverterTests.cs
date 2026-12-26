@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using NUnit.Framework;
-using Top.Conversion.Pipeline;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class SceneObjectConverterTests
     {

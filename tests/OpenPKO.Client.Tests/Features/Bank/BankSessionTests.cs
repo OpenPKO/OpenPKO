@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Top.Client.Features.Bank;
-using Top.Client.Messages.Bank.Commands;
-using Top.Client.Messages.Bank.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts;
+using OpenPKO.Client.Features.Bank;
+using OpenPKO.Client.Messages.Bank.Commands;
+using OpenPKO.Client.Messages.Bank.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Tests.Features.Bank;
+namespace OpenPKO.Client.Tests.Features.Bank;
 
 public class BankSessionTests
 {

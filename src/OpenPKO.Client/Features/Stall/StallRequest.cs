@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using Top.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Commands;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public class StallRequest
 {

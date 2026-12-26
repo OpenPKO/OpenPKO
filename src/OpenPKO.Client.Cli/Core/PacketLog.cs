@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.LegacyBridge;
+using OpenPKO.Client.LegacyBridge;
 
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public class PacketLog : IPacketObserver
 {

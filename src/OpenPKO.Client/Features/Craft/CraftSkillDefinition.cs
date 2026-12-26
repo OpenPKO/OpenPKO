@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Data;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public record CraftSkillDefinition(
     CraftSkill Skill,

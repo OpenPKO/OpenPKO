@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Repair
+namespace OpenPKO.Legacy.Protocol.Messages.Repair
 {
     public class ItemRepairAskNotice
     {

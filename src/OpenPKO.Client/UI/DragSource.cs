@@ -1,4 +1,4 @@
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public enum DragSource
 {

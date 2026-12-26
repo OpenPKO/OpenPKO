@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     public class ServerErrorTests
     {

@@ -1,8 +1,8 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.NpcDialogs;
+using OpenPKO.Client.Features.NpcDialogs;
 
-namespace Top.Client.Tests.Features.NpcDialogs;
+namespace OpenPKO.Client.Tests.Features.NpcDialogs;
 
 public class NpcDialogRequestTests
 {

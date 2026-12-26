@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Top.Contracts;
-using Top.Conversion.Models;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Textures;
-using Top.Logging;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Records;
-using ShipSlots = Top.Contracts.Tables.Characters.Bodies.ShipSlots;
-using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
+using OpenPKO.Contracts;
+using OpenPKO.Conversion.Models;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Records;
+using ShipSlots = OpenPKO.Contracts.Tables.Characters.Bodies.ShipSlots;
+using TowerSlots = OpenPKO.Contracts.Tables.Characters.Bodies.TowerSlots;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// A characterinfo unit. A player character stays in pieces - a rig its
