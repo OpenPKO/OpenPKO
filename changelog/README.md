@@ -25,4 +25,4 @@ Describe what people will notice. Write "Fixed a crash when you open the chat", 
 
 If your change affects something that already has an entry here, update that entry.
 
-Don't edit `CHANGELOG.md`. A maintainer moves the entries there for each release.
+Don't edit `CHANGELOG.md`. The [release workflow](../docs/releasing.md) moves the entries there.
