@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class FightInviteWindow : WindowFrame
 {

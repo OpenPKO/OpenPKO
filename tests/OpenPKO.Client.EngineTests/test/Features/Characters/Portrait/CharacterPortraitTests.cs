@@ -4,15 +4,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Characters.Portrait;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Effects;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters.Portrait;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Characters.Portrait;
+namespace OpenPKO.Client.EngineTests.Test.Features.Characters.Portrait;
 
 [TestSuite]
 [RequireGodotRuntime]

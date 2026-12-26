@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Features.Respawn;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.Respawn;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Tests.Features.Respawn;
+namespace OpenPKO.Client.Tests.Features.Respawn;
 
 public class DeathPromptTests
 {

@@ -1,9 +1,9 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class QueryReliveTests
     {

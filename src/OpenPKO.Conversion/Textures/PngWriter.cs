@@ -1,8 +1,8 @@
 using System.IO;
 using System.IO.Compression;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Conversion.Textures
+namespace OpenPKO.Conversion.Textures
 {
     /// <summary>
     /// Minimal PNG encoder: 8-bit RGBA, filter 0, single IDAT.

@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Characters.Portrait;
-using Top.Client.Features.Party;
-using Top.Client.Features.SkillStates;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Features.Characters.Portrait;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class PartyFrame : Control
 {

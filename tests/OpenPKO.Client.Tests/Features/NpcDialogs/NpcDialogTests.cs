@@ -2,14 +2,14 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.NpcDialog.Commands;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Client.Messages.Quests.Data;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.NpcDialogs;
+namespace OpenPKO.Client.Tests.Features.NpcDialogs;
 
 public class NpcDialogTests
 {

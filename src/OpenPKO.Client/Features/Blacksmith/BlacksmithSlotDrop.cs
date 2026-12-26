@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public enum BlacksmithSlotDrop
 {

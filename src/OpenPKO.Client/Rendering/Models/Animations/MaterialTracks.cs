@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models.Extras;
 
-namespace Top.Client.Rendering.Models.Animations;
+namespace OpenPKO.Client.Rendering.Models.Animations;
 
 public static class MaterialTracks
 {

@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public partial class NoticePopup : MessagePopup
 {

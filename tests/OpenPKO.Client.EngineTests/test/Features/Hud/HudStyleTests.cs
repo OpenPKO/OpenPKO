@@ -1,11 +1,11 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Party;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Hud;
+namespace OpenPKO.Client.EngineTests.Test.Features.Hud;
 
 [TestSuite]
 [RequireGodotRuntime]

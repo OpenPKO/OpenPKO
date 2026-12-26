@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public class CursorKey(string name, CursorKey? fallback = null)
 {

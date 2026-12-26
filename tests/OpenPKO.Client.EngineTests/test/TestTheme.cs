@@ -1,10 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.EngineTests.Test;
+namespace OpenPKO.Client.EngineTests.Test;
 
 public static class TestTheme
 {

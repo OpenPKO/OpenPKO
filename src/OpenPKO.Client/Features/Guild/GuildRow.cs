@@ -1,6 +1,6 @@
-using Top.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Data;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public record GuildRow(uint CharacterId, string Name, string Job, int Level, bool IsOnline, bool IsLeader,
     bool IsPlayer)

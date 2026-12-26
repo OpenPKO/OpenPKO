@@ -5,7 +5,7 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Contracts\Top.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Contracts.Tables\OpenPKO.Contracts.Tables.csproj" />
   </ItemGroup>
 </Project>

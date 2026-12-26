@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public class AttackSendGuard(double interval, int maximumSendsWithoutFight, double startTime)
 {

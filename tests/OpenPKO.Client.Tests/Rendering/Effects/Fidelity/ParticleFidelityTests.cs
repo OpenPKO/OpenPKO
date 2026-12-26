@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Effects;
 using Original = System.Numerics;
 
-namespace Top.Client.Tests.Rendering.Effects.Fidelity;
+namespace OpenPKO.Client.Tests.Rendering.Effects.Fidelity;
 
 /// <summary>
 /// Each original system type runs two times: as the literal copy of its original formula and as its module set. Both

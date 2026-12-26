@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using Godot;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public static class ProjectTheme
 {

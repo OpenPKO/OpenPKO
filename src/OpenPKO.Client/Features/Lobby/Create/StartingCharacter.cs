@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Features.Lobby.Create;
+namespace OpenPKO.Client.Features.Lobby.Create;
 
 public record CharacterBranch(int JobId, IReadOnlyList<int> AdvancedJobIds);
 

@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.SkillStates;
-using Top.Client.Features.Skills;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Hotbars;
+namespace OpenPKO.Client.Features.Hotbars;
 
 public class Hotbar
 {

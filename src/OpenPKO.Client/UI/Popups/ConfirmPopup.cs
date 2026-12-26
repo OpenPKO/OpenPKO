@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Buttons;
+using OpenPKO.Client.UI.Buttons;
 
-namespace Top.Client.UI.Popups;
+namespace OpenPKO.Client.UI.Popups;
 
 public partial class ConfirmPopup : PopupBase
 {

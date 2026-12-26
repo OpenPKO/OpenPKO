@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// A DUMMY scene node: an id, a local matrix, and an optional per-frame matrix animation.

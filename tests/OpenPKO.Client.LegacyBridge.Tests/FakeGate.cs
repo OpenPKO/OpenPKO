@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Top.Legacy.Protocol.Packets;
-using Top.Legacy.Protocol.Transport;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Transport;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     public class FakeGate : IGateConnection
     {

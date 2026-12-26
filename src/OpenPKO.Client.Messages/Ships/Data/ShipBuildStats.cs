@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Ships.Data
+namespace OpenPKO.Client.Messages.Ships.Data
 {
     public record ShipBuildStats(
         int Cost,

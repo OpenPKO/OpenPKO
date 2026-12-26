@@ -9,9 +9,9 @@ See [README.md](README.md) for the file path conventions. `forge.lua` and `varia
   Upgrade and Gem Extraction. The packets are the six begin commands (834, 835, 836, 837, 849, 872), the ask (25),
   the cost (548), the answer (26) and the result (549).
 - The server calls the work of all six options the forge: the forge packets, the forge NPC and state 101 "Forging".
-  The client messages (`src/Top.Client.Messages/Forge`) and the bridge (`src/Top.Client.LegacyBridge/Forge`) use
+  The client messages (`src/OpenPKO.Client.Messages/Forge`) and the bridge (`src/OpenPKO.Client.LegacyBridge/Forge`) use
   the same word. `ForgeKind` is the option. The NPC window and its parts are the Blacksmith window
-  (`src/Top.Client/Features/Blacksmith`).
+  (`src/OpenPKO.Client/Features/Blacksmith`).
 - One flow for all six: the NPC option makes the server send a begin command, the client opens the Blacksmith window,
   the player puts bag items into its slots and sends the ask. The server sends the cost (548), the client asks the
   player and sends the answer, and the server sends the result (549). Combine has no cost: the server answers the
@@ -45,7 +45,7 @@ See [README.md](README.md) for the file path conventions. `forge.lua` and `varia
 | Equipment Upgrade | Equipment Upgrade | `OpenItemTiChun` | 849 | 7 | `can_tichun_item`, `get_item_tichun_money`, `begin_tichun_item` |
 | Gem Extraction | Gem Exctraction (the script spelling) | `OpenGetStone` | 872 | 9 | `can_getstone_item`, `get_item_getstone_money`, `begin_getstone_item` |
 
-The bridge maps the kind to the type in `ForgeKindMapper` (`src/Top.Client.LegacyBridge/Forge`). The server
+The bridge maps the kind to the type in `ForgeKindMapper` (`src/OpenPKO.Client.LegacyBridge/Forge`). The server
 also accepts types 4, 6, 8 and 10 (fusion, fairy rebirth, energy, tool repair). The client sends none of them.
 
 ### Server state
@@ -71,7 +71,7 @@ also accepts types 4, 6, 8 and 10 (fusion, fairy rebirth, energy, tool repair). 
 - S→C from the game server: 834 `CMD_MC_BEGIN_ITEM_UPGRADE`, 835 `CMD_MC_BEGIN_ITEM_FORGE`, 836
   `CMD_MC_BEGIN_ITEM_UNITE`, 837 `CMD_MC_BEGIN_ITEM_MILLING`, 849 `CMD_MC_BEGIN_ITEM_PURIFY`, 872
   `CMD_MC_BEGIN_GET_STONE`. Reader: `BeginForgeNotice` (`Messages/Forge/BeginForgeNotice.cs`) through
-  `ForgeOpenDecoder.For(kind)` (`src/Top.Client.LegacyBridge/Forge/ForgeOpenDecoder.cs`).
+  `ForgeOpenDecoder.For(kind)` (`src/OpenPKO.Client.LegacyBridge/Forge/ForgeOpenDecoder.cs`).
 
 **Payload**
 

@@ -1,11 +1,11 @@
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Messages;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class GuildCreateWindow : PopupBase
 {

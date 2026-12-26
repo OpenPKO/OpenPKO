@@ -1,7 +1,7 @@
-using Top.Client.Messages;
-using Top.Logging;
+using OpenPKO.Client.Messages;
+using OpenPKO.Logging;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     public static class ServerError
     {

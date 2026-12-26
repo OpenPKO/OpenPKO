@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
-using Top.Client.Features.Characters;
-using Top.Client.Messages.NpcDialog.Commands;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public partial class NpcDialog
 {

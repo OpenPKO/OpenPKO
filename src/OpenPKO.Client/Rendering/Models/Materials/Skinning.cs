@@ -1,4 +1,4 @@
-namespace Top.Client.Rendering.Models.Materials;
+namespace OpenPKO.Client.Rendering.Models.Materials;
 
 public enum Skinning
 {

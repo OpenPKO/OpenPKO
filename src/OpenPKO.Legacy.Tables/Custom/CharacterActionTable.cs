@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables.Custom
+namespace OpenPKO.Legacy.Tables.Custom
 {
     public struct CharacterAction
     {

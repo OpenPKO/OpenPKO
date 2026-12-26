@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Legacy.Tables.Tests
+namespace OpenPKO.Legacy.Tables.Tests
 {
     public class ItemModulesTests
     {

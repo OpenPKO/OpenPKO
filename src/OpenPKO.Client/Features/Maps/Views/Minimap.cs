@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using Top.Content;
+using OpenPKO.Content;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public partial class Minimap : Control
 {

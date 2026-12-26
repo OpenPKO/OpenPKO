@@ -1,4 +1,4 @@
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     public interface IPacketObserver
     {

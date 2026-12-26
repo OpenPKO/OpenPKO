@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.UI.Buttons;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Buttons;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class WindowBar : HBoxContainer
 {

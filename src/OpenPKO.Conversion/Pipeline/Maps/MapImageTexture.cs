@@ -5,7 +5,7 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 
-namespace Top.Conversion.Pipeline.Maps
+namespace OpenPKO.Conversion.Pipeline.Maps
 {
     public class MapImageTexture
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Conversion.Gltf
+namespace OpenPKO.Conversion.Gltf
 {
     /// <summary>
     /// Fluent builder for a glTF document and its binary buffer. Nodes, meshes,

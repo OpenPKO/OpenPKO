@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public record DamageNumber(uint WorldId, string Texture, int? Amount, int Order)
 {

@@ -5,11 +5,11 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI.Theming;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Logging;
 
-namespace Top.Client.Addons.ProjectTheme;
+namespace OpenPKO.Client.Addons.ProjectTheme;
 
 [Tool]
 public partial class ProjectThemePlugin : EditorPlugin

@@ -1,15 +1,15 @@
 using System;
 using Newtonsoft.Json.Linq;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Contracts.Assets.Models.Materials;
-using Top.Conversion.Models.Materials;
-using Top.Conversion.Textures;
-using Top.Conversion.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models.Materials;
+using OpenPKO.Conversion.Models.Materials;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// Writes the materials and textures of one model into a glTF document.

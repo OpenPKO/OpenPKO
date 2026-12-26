@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Stall.Commands;
-using Top.Client.Messages.Stall.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public class StallSetup
 {

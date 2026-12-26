@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Data;
 
-namespace Top.Client.Messages.Account.Commands
+namespace OpenPKO.Client.Messages.Account.Commands
 {
     public class CreateSecurityCodeCommand : IServerCommand
     {

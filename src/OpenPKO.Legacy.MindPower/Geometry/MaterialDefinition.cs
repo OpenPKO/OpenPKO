@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// D3DMATERIAL9 color set.

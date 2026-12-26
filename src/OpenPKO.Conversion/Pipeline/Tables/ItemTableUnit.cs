@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Contracts;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Items;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
-using Top.Logging;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps every iteminfo row to an item entry: the name and the icon, the

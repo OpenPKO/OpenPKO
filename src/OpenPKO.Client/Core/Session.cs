@@ -1,7 +1,7 @@
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Messages.Account.Events;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Messages.Account.Events;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class Session
 {

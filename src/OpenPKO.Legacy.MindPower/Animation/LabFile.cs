@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Animation
+namespace OpenPKO.Legacy.MindPower.Animation
 {
     /// <summary>
     /// Standalone .lab bone-animation file.

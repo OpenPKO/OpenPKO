@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// A .lmo model file.

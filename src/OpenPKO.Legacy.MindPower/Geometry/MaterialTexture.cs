@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// A material plus its (up to 4) texture stages.

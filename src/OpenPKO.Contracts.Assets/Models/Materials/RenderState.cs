@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models.Materials
+namespace OpenPKO.Contracts.Assets.Models.Materials
 {
     /// <summary>
     /// Represents the fully resolved state for rendering a material,

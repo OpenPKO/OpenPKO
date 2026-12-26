@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models.Materials
+namespace OpenPKO.Contracts.Assets.Models.Materials
 {
     /// <summary>
     /// The transparency variants the original client's materials pick from,

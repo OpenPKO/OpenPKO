@@ -3,11 +3,11 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Content;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Content;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public class ThemeLibrary(IContentSource source)
 {

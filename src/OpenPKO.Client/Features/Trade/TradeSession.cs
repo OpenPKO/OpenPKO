@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Party;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public class TradeSession(InviteQueue invites)
 {

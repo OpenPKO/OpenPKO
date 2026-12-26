@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public record CrowdSettings(
     int Count = 300,

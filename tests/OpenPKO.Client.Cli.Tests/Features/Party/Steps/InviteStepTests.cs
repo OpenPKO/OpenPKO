@@ -1,8 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Party.Commands;
+using OpenPKO.Client.Messages.Party.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Party.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Party.Steps;
 
 public class InviteStepTests : ScenarioTest
 {

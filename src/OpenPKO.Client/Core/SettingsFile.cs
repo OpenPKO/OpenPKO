@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 internal class SettingsFile(string path)
 {

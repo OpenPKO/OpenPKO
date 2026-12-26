@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public static class ObjectiveListStyle
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Quests
+namespace OpenPKO.Contracts.Tables.Quests
 {
     public class QuestTable : Table<QuestEntry>
     {

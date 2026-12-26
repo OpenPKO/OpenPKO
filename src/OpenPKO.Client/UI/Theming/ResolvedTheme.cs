@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public record ResolvedTheme(string Id, string Name, IReadOnlyDictionary<ThemeKey, object> Values)
 {

@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// A row-major terrain-attribute grid.

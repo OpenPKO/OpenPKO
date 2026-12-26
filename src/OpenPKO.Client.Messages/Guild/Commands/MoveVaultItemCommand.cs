@@ -1,6 +1,6 @@
-using Top.Client.Messages.Storage.Data;
+using OpenPKO.Client.Messages.Storage.Data;
 
-namespace Top.Client.Messages.Guild.Commands
+namespace OpenPKO.Client.Messages.Guild.Commands
 {
     public record MoveVaultItemCommand(StorageMove Move) : IServerCommand;
 }

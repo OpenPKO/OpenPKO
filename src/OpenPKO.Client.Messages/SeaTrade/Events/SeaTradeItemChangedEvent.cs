@@ -1,6 +1,6 @@
-using Top.Client.Messages.SeaTrade.Data;
+using OpenPKO.Client.Messages.SeaTrade.Data;
 
-namespace Top.Client.Messages.SeaTrade.Events
+namespace OpenPKO.Client.Messages.SeaTrade.Events
 {
     public class SeaTradeItemChangedEvent : IServerEvent
     {

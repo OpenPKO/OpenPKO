@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public class HitQueue(TimeProvider timeProvider, TimeSpan waitLimit)
 {

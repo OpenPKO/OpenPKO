@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Assets.Maps
+namespace OpenPKO.Contracts.Assets.Maps
 {
     public class MapChunk
     {

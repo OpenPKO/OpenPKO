@@ -1,8 +1,8 @@
 # Legacy protocol packets
 
 `docs/protocol/` is the record of every packet the client reads or writes. The packet and its record change in the
-same diff: a packet added to `src/Top.Legacy.Protocol`, or a decoder or encoder added or changed in
-`src/Top.Client.LegacyBridge`, updates its section in `docs/protocol/`. `docs/protocol/README.md` holds the file path
+same diff: a packet added to `src/OpenPKO.Legacy.Protocol`, or a decoder or encoder added or changed in
+`src/OpenPKO.Client.LegacyBridge`, updates its section in `docs/protocol/`. `docs/protocol/README.md` holds the file path
 conventions and says which file holds which packet group.
 
 ## A packet section
@@ -13,7 +13,7 @@ Each section has these parts, as the existing sections show:
 2. **Payload** - field order and types, and every variant and conditional branch.
 3. **Server** - every situation in which the original server sends the packet, or how it reacts to it: the function
    with file and line, and the field values that situation carries (sync type, state, error code).
-4. **Client** - for each situation: the decoder, the event (or `null`), the `Top.Client` subscribers and what they
+4. **Client** - for each situation: the decoder, the event (or `null`), the `OpenPKO.Client` subscribers and what they
    do. For a client-to-server packet: the UI action, command and encoder that send it.
 5. **Gaps** - each situation, field or variant the server can send that we skip, drop or mishandle.
 
@@ -31,14 +31,14 @@ A packet has many senders, and a section with one sender is not complete.
 
 ## Capturing packets from the server
 
-Pin reader tests on real server bytes. Use `Top.Client.Cli` (`docs/agents/client-cli.md`): its `wait-packet <opcode>`
+Pin reader tests on real server bytes. Use `OpenPKO.Client.Cli` (`docs/agents/client-cli.md`): its `wait-packet <opcode>`
 step shows the bytes of the next server packet with that opcode in hex, and the other steps make the server send it.
 Run 2 instances in live mode for 2 players. Pass the server address and the credentials in environment variables,
 never in a file.
 
 When a packet needs a step that the CLI does not have, add the step to the CLI. Write a scratchpad tool only for a
 packet that the bridge cannot send. That tool is a net10.0 console project with one `ProjectReference` to
-`src/Top.Legacy.Protocol`. It opens a `GateConnection`, implements `IGateListener`, sends `LoginRequest` and
+`src/OpenPKO.Legacy.Protocol`. It opens a `GateConnection`, implements `IGateListener`, sends `LoginRequest` and
 `BeginPlayRequest`, and prints `Convert.ToHexString` of every packet it wants.
 
 - Send end play (opcode 434, empty body) before closing. The server then sends one disappear (505) for each

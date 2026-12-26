@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using Newtonsoft.Json;
 
-namespace Top.Contracts
+namespace OpenPKO.Contracts
 {
     [JsonConverter(typeof(HexConverter))]
     public struct Rgb

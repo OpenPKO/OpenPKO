@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Client.Features.Ships;
+using OpenPKO.Client.Features.Ships;
 
-namespace Top.Client.Tests.Features.Ships;
+namespace OpenPKO.Client.Tests.Features.Ships;
 
 public class MainCharacterSwitchTests
 {

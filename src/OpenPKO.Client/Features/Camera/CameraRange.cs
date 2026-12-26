@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Camera;
+namespace OpenPKO.Client.Features.Camera;
 
 public readonly record struct CameraRange(float Start, float End)
 {

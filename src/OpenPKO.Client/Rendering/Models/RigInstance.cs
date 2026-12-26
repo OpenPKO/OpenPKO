@@ -1,5 +1,5 @@
 using Godot;
 
-namespace Top.Client.Rendering.Models;
+namespace OpenPKO.Client.Rendering.Models;
 
 public record RigInstance(Node3D Root, Skin Skin);

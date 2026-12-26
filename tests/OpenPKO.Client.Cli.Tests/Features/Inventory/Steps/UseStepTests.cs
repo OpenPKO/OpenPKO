@@ -1,12 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Inventory.Commands;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Inventory.Commands;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Inventory.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Inventory.Steps;
 
 public class UseStepTests : ScenarioTest
 {

@@ -1,9 +1,9 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class BlackMarketExchangeTests
     {

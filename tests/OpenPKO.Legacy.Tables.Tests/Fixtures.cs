@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Reflection;
 
-namespace Top.Legacy.Tables.Tests
+namespace OpenPKO.Legacy.Tables.Tests
 {
     internal static class Fixtures
     {

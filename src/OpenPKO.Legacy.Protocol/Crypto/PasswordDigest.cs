@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
+using OpenPKO.Legacy.Text;
 using Org.BouncyCastle.Crypto.Digests;
-using Top.Legacy.Text;
 
-namespace Top.Legacy.Protocol.Crypto
+namespace OpenPKO.Legacy.Protocol.Crypto
 {
     public static class PasswordDigest
     {

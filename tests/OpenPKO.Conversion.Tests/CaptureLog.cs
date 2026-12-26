@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     /// <summary>
     /// Installs itself as the log writer for the lifetime of a test and keeps

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Content</RootNamespace>
+    <RootNamespace>OpenPKO.Content</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
 </Project>

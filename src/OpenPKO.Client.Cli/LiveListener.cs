@@ -7,11 +7,11 @@ using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Top.Client.Cli.Core;
-using Top.Client.Messages;
-using Top.Logging;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages;
+using OpenPKO.Logging;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 public class LiveListener
 {

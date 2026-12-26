@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     internal static class Fixtures
     {

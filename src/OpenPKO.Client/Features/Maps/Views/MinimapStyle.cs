@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public static class MinimapStyle
 {

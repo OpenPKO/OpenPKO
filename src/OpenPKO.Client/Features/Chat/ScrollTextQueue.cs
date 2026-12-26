@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public class ScrollTextQueue
 {

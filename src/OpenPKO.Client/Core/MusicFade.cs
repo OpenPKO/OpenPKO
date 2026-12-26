@@ -1,4 +1,4 @@
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public enum MusicFade
 {

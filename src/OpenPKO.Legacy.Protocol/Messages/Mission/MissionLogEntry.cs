@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Messages.Mission
+namespace OpenPKO.Legacy.Protocol.Messages.Mission
 {
     public class MissionLogEntry
     {

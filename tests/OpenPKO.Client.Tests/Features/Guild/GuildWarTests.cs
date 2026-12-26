@@ -1,10 +1,10 @@
 using NUnit.Framework;
-using Top.Client.Features.Guild;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Features.Guild;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Tests.Features.Guild;
+namespace OpenPKO.Client.Tests.Features.Guild;
 
 public class GuildWarTests
 {

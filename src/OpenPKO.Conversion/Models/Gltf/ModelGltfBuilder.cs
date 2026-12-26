@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Contracts.Assets.Models;
-using Top.Conversion.Models.Characters;
-using Top.Conversion.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.MindPower.Geometry;
-using Top.Legacy.Tables.Custom;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Conversion.Models.Characters;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.Tables.Custom;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// Builds the glTF document for one model. It wraps <see cref="GltfBuilder"/>
@@ -20,7 +20,7 @@ namespace Top.Conversion.Models.Gltf
     /// </summary>
     public class ModelGltfBuilder
     {
-        private const string Generator = "Top.Conversion";
+        private const string Generator = "OpenPKO.Conversion";
 
         private static readonly Helper[] NoHelpers = Array.Empty<Helper>();
 

@@ -2,7 +2,7 @@
 // GBK (cp936) lead/trail -> UTF-16 lookup table, generated from the platform cp936 codepage.
 // Dense: lead 0x81..0xFE (126) x trail 0x40..0xFE (191); 0 = unmapped. Do not edit by hand.
 // </auto-generated>
-namespace Top.Legacy.Text
+namespace OpenPKO.Legacy.Text
 {
     internal static class Gbk936Table
     {

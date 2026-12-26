@@ -1,10 +1,10 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.UI.Popups;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI.Popups;
+namespace OpenPKO.Client.EngineTests.Test.UI.Popups;
 
 [TestSuite]
 [RequireGodotRuntime]

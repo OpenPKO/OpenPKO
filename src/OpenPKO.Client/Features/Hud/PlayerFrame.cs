@@ -1,15 +1,15 @@
 using System;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Characters.Portrait;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Models;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Features.Characters.Portrait;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class PlayerFrame : Control
 {

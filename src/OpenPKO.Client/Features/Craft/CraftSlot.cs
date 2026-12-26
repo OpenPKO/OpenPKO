@@ -1,11 +1,11 @@
 using System;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public partial class CraftSlot : VBoxContainer
 {

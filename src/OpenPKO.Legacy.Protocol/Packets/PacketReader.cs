@@ -1,9 +1,9 @@
 using System;
 using System.Buffers.Binary;
 using System.IO;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Protocol.Packets
+namespace OpenPKO.Legacy.Protocol.Packets
 {
     public class PacketReader
     {

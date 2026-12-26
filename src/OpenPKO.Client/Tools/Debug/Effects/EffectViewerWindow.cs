@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Effects;
 
-namespace Top.Client.Tools.Debug.Effects;
+namespace OpenPKO.Client.Tools.Debug.Effects;
 
 public partial class EffectViewerWindow : DebugWindow
 {

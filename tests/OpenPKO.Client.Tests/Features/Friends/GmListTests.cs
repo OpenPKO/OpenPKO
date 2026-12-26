@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Features.Friends;
-using Top.Client.Messages.Friends.Data;
+using OpenPKO.Client.Features.Friends;
+using OpenPKO.Client.Messages.Friends.Data;
 
-namespace Top.Client.Tests.Features.Friends;
+namespace OpenPKO.Client.Tests.Features.Friends;
 
 public class GmListTests
 {

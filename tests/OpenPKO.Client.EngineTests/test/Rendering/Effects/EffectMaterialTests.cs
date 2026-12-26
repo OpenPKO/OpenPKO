@@ -1,11 +1,11 @@
 using System.Linq;
 using GdUnit4;
 using Godot;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Effects;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Effects;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Effects;
 
 [TestSuite]
 [RequireGodotRuntime]

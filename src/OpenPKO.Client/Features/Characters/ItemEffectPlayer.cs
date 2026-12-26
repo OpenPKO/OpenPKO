@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Textures;
-using Top.Contracts;
-using Top.Contracts.Tables.Effects;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class ItemEffectPlayer(EffectRenderer effectRenderer, IFollowedObject wearer, CharacterBody body,
     int characterId, ItemTable itemTable, RefineEffectTable refineEffectTable, GemTable gemTable,

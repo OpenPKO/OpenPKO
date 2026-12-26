@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.MindPower
+namespace OpenPKO.Legacy.MindPower
 {
     /// <summary>
     /// lwBoundingBoxInfo (lwITypes2.h)

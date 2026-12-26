@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.SkillStates;
-using Top.Client.Features.Skills;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Tests.Features.Skills;
+namespace OpenPKO.Client.Tests.Features.Skills;
 
 public class CastCheckTests
 {

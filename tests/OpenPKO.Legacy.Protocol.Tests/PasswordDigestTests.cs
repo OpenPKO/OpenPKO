@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Legacy.Protocol.Crypto;
+using OpenPKO.Legacy.Protocol.Crypto;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class PasswordDigestTests
     {

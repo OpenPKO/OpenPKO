@@ -1,6 +1,6 @@
-using Top.Client.Cli.Core;
+using OpenPKO.Client.Cli.Core;
 
-namespace Top.Client.Cli.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Features.Play.Steps;
 
 public class QuitStep : IParsableStep<QuitStep>
 {

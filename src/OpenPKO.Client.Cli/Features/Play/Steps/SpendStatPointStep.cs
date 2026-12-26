@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Cli.Core;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Cli.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Features.Play.Steps;
 
 public class SpendStatPointStep(string name, CharacterStat stat, TimeSpan timeLimit)
     : IParsableStep<SpendStatPointStep>

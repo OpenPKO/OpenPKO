@@ -5,7 +5,7 @@ The death window and the revive offer. The client opens the death window when th
 
 ## QueryRelive (535)
 
-`CMD_MC_BASE + 35`. Server to client. Reader: `QueryRelive` (`src/Top.Legacy.Protocol/Messages/Play/QueryRelive.cs`).
+`CMD_MC_BASE + 35`. Server to client. Reader: `QueryRelive` (`src/OpenPKO.Legacy.Protocol/Messages/Play/QueryRelive.cs`).
 
 **Payload:** `u32 worldId, string text, u8 reliveType`. Server: `CCharacter::SetRelive` (`Character.cpp:656-680`).
 The text is empty when the caller gives none. The original client reads it as `szSrcChaName`
@@ -29,7 +29,7 @@ The text is empty when the caller gives none. The original client reads it as `s
 
 **Our handling**
 
-- `QueryReliveDecoder` (`src/Top.Client.LegacyBridge/Play/QueryReliveDecoder.cs`) makes
+- `QueryReliveDecoder` (`src/OpenPKO.Client.LegacyBridge/Play/QueryReliveDecoder.cs`) makes
   `ReviveOfferedEvent(worldId, text, (RespawnChoice)reliveType)`.
 - The subscriber is `WorldScene.ShowReviveOffer`. It logs the offer and calls `DeathPrompt.ReceiveOffer`.
   `HudScreen.ShowDeathPrompt` opens `ReviveOfferPopup`, a `ConfirmPopup` with the server text as it comes and the
@@ -43,12 +43,12 @@ The text is empty when the caller gives none. The original client reads it as `s
 ## DieReturn (10)
 
 `CMD_CM_BASE + 10`. Client to server. Writer: `DieReturnRequest`
-(`src/Top.Legacy.Protocol/Messages/Play/DieReturnRequest.cs`), encoder `DieReturnEncoder`
-(`src/Top.Client.LegacyBridge/Play/DieReturnEncoder.cs`) for `ChooseRespawnCommand`.
+(`src/OpenPKO.Legacy.Protocol/Messages/Play/DieReturnRequest.cs`), encoder `DieReturnEncoder`
+(`src/OpenPKO.Client.LegacyBridge/Play/DieReturnEncoder.cs`) for `ChooseRespawnCommand`.
 
 **Payload:** `u8 reliveType`. Original client: `CS_DieReturn` (`PacketCmd_CS.cpp:282-292`).
 
-**Values** (`EPlayerReliveType`, `CompCommand.h:286-291`, `RespawnChoice` in `Top.Client.Messages`):
+**Values** (`EPlayerReliveType`, `CompCommand.h:286-291`, `RespawnChoice` in `OpenPKO.Client.Messages`):
 
 | Value | Name | `RespawnChoice` | Sent by |
 |---|---|---|---|
@@ -72,7 +72,7 @@ The text is empty when the caller gives none. The original client reads it as `s
 
 **Our handling**
 
-- `DeathPrompt` (`src/Top.Client/Features/Respawn/DeathPrompt.cs`) makes the command. `WorldScene.ReturnToTown` and
+- `DeathPrompt` (`src/OpenPKO.Client/Features/Respawn/DeathPrompt.cs`) makes the command. `WorldScene.ReturnToTown` and
   `WorldScene.AnswerReviveOffer` send it.
 - The town button sends CITY once, then shows as disabled until the respawn. It closes an open offer, as
   `UIStartForm.cpp:762-774` does. The original client hides the death window at once; the approved design keeps it open

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public static class MapSpace
 {

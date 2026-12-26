@@ -1,7 +1,7 @@
 # Quest packets
 
 See [README.md](README.md) for the file path conventions. `Messages/` is short for
-`src/Top.Legacy.Protocol/Messages/`, and `MissionSdk.lua` and `NpcSdk.lua` are under
+`src/OpenPKO.Legacy.Protocol/Messages/`, and `MissionSdk.lua` and `NpcSdk.lua` are under
 `server/GameServer/resource/script/MisSdk/`.
 
 ## Summary
@@ -34,7 +34,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 
 - Writers: `MissionSelectRequest` (`Messages/Mission/MissionSelectRequest.cs`) through `SelectNpcDialogQuestEncoder`,
   and `MissionPageRequest` (`Messages/Mission/MissionPageRequest.cs`) through `AcceptQuestEncoder` and
-  `CompleteQuestEncoder` (`src/Top.Client.LegacyBridge/NpcDialog/`).
+  `CompleteQuestEncoder` (`src/OpenPKO.Client.LegacyBridge/NpcDialog/`).
 
 **Payload**
 
@@ -101,7 +101,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 **Types**
 
 - Reader: `MissionPage`, `MissionContent`, `MissionNeed`, `MissionPrize` (`Messages/Mission/`) through
-  `QuestPageDecoder` (`src/Top.Client.LegacyBridge/NpcDialog/QuestPageDecoder.cs`).
+  `QuestPageDecoder` (`src/OpenPKO.Client.LegacyBridge/NpcDialog/QuestPageDecoder.cs`).
 
 **Payload**
 
@@ -162,7 +162,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 **Types**
 
 - Writers: `MissionLogRequest`, `MissionLogInfoRequest`, `MissionLogClearRequest` (`Messages/Mission/`) through
-  `SyncQuestLogEncoder`, `SyncQuestDetailsEncoder`, `AbandonQuestEncoder` (`src/Top.Client.LegacyBridge/Quests/`).
+  `SyncQuestLogEncoder`, `SyncQuestDetailsEncoder`, `AbandonQuestEncoder` (`src/OpenPKO.Client.LegacyBridge/Quests/`).
 
 **Payload**
 
@@ -392,7 +392,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 **Types**
 
 - Reader: `NpcStateChange` (`Messages/Mission/NpcStateChange.cs`) through `NpcStateChangeDecoder`
-  (`src/Top.Client.LegacyBridge/Quests/NpcStateChangeDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Quests/NpcStateChangeDecoder.cs`).
 
 **Payload**
 
@@ -432,7 +432,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 ## Quest text markup and links
 
 The quest text of 827 and 829, the text objectives (need kind 5) and the NPC talk pages (801, 802) use the same
-markup. `MarkupParser` (`src/Top.Client/Features/NpcDialogs/MarkupParser.cs`) reads it. `QuestText` shows it.
+markup. `MarkupParser` (`src/OpenPKO.Client/Features/NpcDialogs/MarkupParser.cs`) reads it. `QuestText` shows it.
 
 **Original client**
 

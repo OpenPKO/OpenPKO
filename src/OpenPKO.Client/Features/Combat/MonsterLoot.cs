@@ -1,5 +1,5 @@
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public record MonsterLoot(ItemEntry Item, float Chance);

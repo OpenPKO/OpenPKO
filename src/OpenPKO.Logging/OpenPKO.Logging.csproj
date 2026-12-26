@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Logging</RootNamespace>
+    <RootNamespace>OpenPKO.Logging</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
 </Project>

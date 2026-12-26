@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.MindPower
+namespace OpenPKO.Legacy.MindPower
 {
     /// <summary>
     /// Thrown by the binary readers for expected-bad input.

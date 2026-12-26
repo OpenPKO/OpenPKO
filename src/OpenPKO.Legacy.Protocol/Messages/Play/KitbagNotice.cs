@@ -1,8 +1,8 @@
 using System;
-using Top.Legacy.Protocol.Messages.Characters;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Play
+namespace OpenPKO.Legacy.Protocol.Messages.Play
 {
     public class KitbagNotice : ActionNotice
     {

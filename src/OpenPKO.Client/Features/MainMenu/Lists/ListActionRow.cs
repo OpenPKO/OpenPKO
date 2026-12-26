@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Buttons;
+using OpenPKO.Client.UI.Buttons;
 
-namespace Top.Client.Features.MainMenu.Lists;
+namespace OpenPKO.Client.Features.MainMenu.Lists;
 
 public partial class ListActionRow : CaptionButton
 {

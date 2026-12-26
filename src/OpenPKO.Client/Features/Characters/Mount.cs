@@ -1,12 +1,12 @@
 using Godot;
-using Top.Client.Features.World;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Models;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class Mount : Node3D, IFollowedObject
 {

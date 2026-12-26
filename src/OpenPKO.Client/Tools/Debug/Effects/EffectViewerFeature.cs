@@ -1,11 +1,11 @@
 using System.Linq;
 using Godot;
-using Top.Client.Features.World;
-using Top.Client.Rendering.Effects;
-using Top.Contracts;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Effects;
 
-namespace Top.Client.Tools.Debug.Effects;
+namespace OpenPKO.Client.Tools.Debug.Effects;
 
 public class EffectViewerFeature(DebugOverlay overlay) : DebugFeature
 {

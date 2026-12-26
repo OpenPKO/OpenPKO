@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// A loaded row table: lookup by id and by name, enumeration in file

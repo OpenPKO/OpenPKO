@@ -5,11 +5,11 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Godot;
-using Top.Content;
-using Top.Contracts.Tables.World;
-using Top.Logging;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public class MapImages(string folder, IReadOnlySet<Vector2I> parts, bool hasOverview)
 {

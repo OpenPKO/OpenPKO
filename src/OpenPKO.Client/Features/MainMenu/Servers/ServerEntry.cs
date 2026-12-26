@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public class ServerEntry
 {

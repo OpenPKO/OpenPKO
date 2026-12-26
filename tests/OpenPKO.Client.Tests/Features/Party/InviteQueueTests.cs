@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Party;
+using OpenPKO.Client.Features.Party;
 
-namespace Top.Client.Tests.Features.Party;
+namespace OpenPKO.Client.Tests.Features.Party;
 
 public class InviteQueueTests
 {

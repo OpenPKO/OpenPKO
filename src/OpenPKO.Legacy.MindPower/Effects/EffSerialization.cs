@@ -1,7 +1,7 @@
 using System.IO;
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Effects
+namespace OpenPKO.Legacy.MindPower.Effects
 {
     /// <summary>
     /// One sub-effect's on-disk block.

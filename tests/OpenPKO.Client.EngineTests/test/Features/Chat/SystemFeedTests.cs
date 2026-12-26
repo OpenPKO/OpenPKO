@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
 using GdUnit4;
-using Top.Client.Features.Blocking;
-using Top.Client.Features.Chat;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Blocking;
+using OpenPKO.Client.Features.Chat;
+using OpenPKO.Client.UI.Localization;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Chat;
+namespace OpenPKO.Client.EngineTests.Test.Features.Chat;
 
 [TestSuite]
 [RequireGodotRuntime]

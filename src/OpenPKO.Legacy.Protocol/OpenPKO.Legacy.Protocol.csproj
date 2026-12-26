@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Legacy.Protocol</RootNamespace>
+    <RootNamespace>OpenPKO.Legacy.Protocol</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Legacy.Text\Top.Legacy.Text.csproj" />
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.Text\OpenPKO.Legacy.Text.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 </Project>

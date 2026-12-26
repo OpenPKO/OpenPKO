@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Data;
 
-namespace Top.Client.Messages.Play.Events
+namespace OpenPKO.Client.Messages.Play.Events
 {
     public class PlayEndedEvent : IServerEvent
     {

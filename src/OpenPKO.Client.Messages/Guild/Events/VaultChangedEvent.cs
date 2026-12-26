@@ -1,6 +1,6 @@
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.Messages.Guild.Events
+namespace OpenPKO.Client.Messages.Guild.Events
 {
     public record VaultChangedEvent(BagSync Sync) : IServerEvent;
 }

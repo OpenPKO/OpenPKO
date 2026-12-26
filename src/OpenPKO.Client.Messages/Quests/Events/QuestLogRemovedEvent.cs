@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Quests.Events
+namespace OpenPKO.Client.Messages.Quests.Events
 {
     public class QuestLogRemovedEvent : IServerEvent
     {

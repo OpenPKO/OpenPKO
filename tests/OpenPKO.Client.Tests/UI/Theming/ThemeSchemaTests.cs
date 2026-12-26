@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using NUnit.Framework;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Tests.UI.Theming
+namespace OpenPKO.Client.Tests.UI.Theming
 {
     public class ThemeSchemaTests
     {
@@ -64,7 +64,7 @@ namespace Top.Client.Tests.UI.Theming
         {
             for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
             {
-                if (File.Exists(Path.Combine(folder.FullName, "Top.slnx")))
+                if (File.Exists(Path.Combine(folder.FullName, "OpenPKO.slnx")))
                 {
                     return Path.Combine([folder.FullName, ..parts]);
                 }
@@ -75,7 +75,7 @@ namespace Top.Client.Tests.UI.Theming
 
         private static string FindThemePath(params string[] parts)
         {
-            return FindRepositoryPath(["src", "Top.Client", "UI", "Theming", "Themes", ..parts]);
+            return FindRepositoryPath(["src", "OpenPKO.Client", "UI", "Theming", "Themes", ..parts]);
         }
     }
 }

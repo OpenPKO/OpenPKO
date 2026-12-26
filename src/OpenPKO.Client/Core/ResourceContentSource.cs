@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using Top.Content;
+using OpenPKO.Content;
 using FileAccess = Godot.FileAccess;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class ResourceContentSource(string root) : IContentSource
 {

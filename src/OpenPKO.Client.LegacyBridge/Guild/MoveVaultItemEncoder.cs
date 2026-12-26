@@ -1,10 +1,10 @@
 using System;
-using Top.Client.LegacyBridge.Storage;
-using Top.Client.Messages.Guild.Commands;
-using Top.Legacy.Protocol.Messages.Guild;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Storage;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Guild;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Guild
+namespace OpenPKO.Client.LegacyBridge.Guild
 {
     public static class MoveVaultItemEncoder
     {

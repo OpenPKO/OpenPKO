@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.NpcShop;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.NpcShop;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.NpcShop;
+namespace OpenPKO.Client.EngineTests.Test.Features.NpcShop;
 
 [TestSuite]
 [RequireGodotRuntime]

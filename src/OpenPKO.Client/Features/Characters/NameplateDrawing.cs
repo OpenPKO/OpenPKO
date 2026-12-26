@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class NameplateDrawing
 {

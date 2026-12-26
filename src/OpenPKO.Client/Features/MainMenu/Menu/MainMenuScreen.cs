@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.UI;
-using Top.Client.UI.Buttons;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Buttons;
 
-namespace Top.Client.Features.MainMenu.Menu;
+namespace OpenPKO.Client.Features.MainMenu.Menu;
 
 public partial class MainMenuScreen : Screen
 {

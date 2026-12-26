@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Inventory.Tooltip;
+namespace OpenPKO.Client.Features.Inventory.Tooltip;
 
 public enum ItemRowKind
 {

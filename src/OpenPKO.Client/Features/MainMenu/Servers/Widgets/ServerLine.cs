@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.MainMenu.Servers.Widgets;
+namespace OpenPKO.Client.Features.MainMenu.Servers.Widgets;
 
 public partial class ServerLine : MarginContainer
 {

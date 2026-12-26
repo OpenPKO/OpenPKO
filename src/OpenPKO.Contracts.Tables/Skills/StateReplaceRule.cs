@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Skills
+namespace OpenPKO.Contracts.Tables.Skills
 {
     public enum StateReplaceRule
     {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Conversion.Gltf;
+using OpenPKO.Conversion.Gltf;
 
-namespace Top.Conversion.Tests
+namespace OpenPKO.Conversion.Tests
 {
     /// <summary>
     /// Poses the skin of a converted file as a glTF viewer does: each node at

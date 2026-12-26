@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public class CursorEntry(ThemeCursor cursor, int scaleFactor = 1)
 {

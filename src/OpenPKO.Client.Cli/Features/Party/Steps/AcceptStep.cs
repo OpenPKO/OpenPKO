@@ -1,6 +1,6 @@
-using Top.Client.Cli.Core;
+using OpenPKO.Client.Cli.Core;
 
-namespace Top.Client.Cli.Features.Party.Steps;
+namespace OpenPKO.Client.Cli.Features.Party.Steps;
 
 public class AcceptStep : IParsableStep<AcceptStep>
 {

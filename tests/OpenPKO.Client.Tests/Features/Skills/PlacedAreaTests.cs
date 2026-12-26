@@ -1,9 +1,9 @@
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Skills;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Tests.Features.Skills;
+namespace OpenPKO.Client.Tests.Features.Skills;
 
 public class PlacedAreaTests
 {

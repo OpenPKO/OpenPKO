@@ -1,16 +1,16 @@
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Party.Commands;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
+using OpenPKO.Client.Messages.Party.Commands;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
 
-namespace Top.Client.Cli.Tests.Features.Party.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Party.Steps;
 
 public class DeclineStepTests : ScenarioTest
 {

@@ -1,7 +1,7 @@
-using Top.Client.UI.Cursors;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public record PickedSceneEvent(SceneEventSpot Spot, bool IsClickable)
 {

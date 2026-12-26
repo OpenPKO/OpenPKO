@@ -1,4 +1,4 @@
-namespace Top.Client.Features.NpcShop;
+namespace OpenPKO.Client.Features.NpcShop;
 
 public enum BuyFailure
 {

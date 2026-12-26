@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Features.Characters;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Characters;
+namespace OpenPKO.Client.Tests.Features.Characters;
 
 public class ItemRefineTests
 {

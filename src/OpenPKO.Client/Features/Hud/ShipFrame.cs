@@ -1,15 +1,15 @@
 using System;
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Ships;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Models;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Features.Ships;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class ShipFrame : Control
 {

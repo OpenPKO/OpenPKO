@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Tools.Debug;
+namespace OpenPKO.Client.Tools.Debug;
 
 public partial class DebugDraw : Node3D
 {

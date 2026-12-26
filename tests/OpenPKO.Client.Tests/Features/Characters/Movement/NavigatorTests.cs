@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Tests.Features.Maps;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Tests.Features.Maps;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Tests.Features.Characters.Movement
+namespace OpenPKO.Client.Tests.Features.Characters.Movement
 {
     public class NavigatorTests
     {

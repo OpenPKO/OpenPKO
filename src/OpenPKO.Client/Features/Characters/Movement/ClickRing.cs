@@ -1,12 +1,12 @@
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering;
-using Top.Client.Rendering.Effects;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Assets.Effects;
-using Top.Logging;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public partial class ClickRing : MultiMeshInstance3D
 {

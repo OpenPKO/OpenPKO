@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public partial class ChoiceRow : NpcDialogRow
 {

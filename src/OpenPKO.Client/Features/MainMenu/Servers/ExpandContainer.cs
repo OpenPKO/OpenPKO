@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public partial class ExpandContainer : Container
 {

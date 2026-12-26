@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Settings;
+namespace OpenPKO.Client.Features.Settings;
 
 public partial class GraphicsTab : SettingsTab
 {

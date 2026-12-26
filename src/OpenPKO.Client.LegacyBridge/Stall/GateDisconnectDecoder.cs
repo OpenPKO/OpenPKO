@@ -1,10 +1,10 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.Stall.Events;
-using Top.Legacy.Protocol.Messages.Account;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Legacy.Protocol.Messages.Account;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Stall
+namespace OpenPKO.Client.LegacyBridge.Stall
 {
     public static class GateDisconnectDecoder
     {

@@ -3,15 +3,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.EngineTests.Test.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Features.Skills;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.EngineTests.Test.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Skills;
+namespace OpenPKO.Client.EngineTests.Test.Features.Skills;
 
 [TestSuite]
 [RequireGodotRuntime]

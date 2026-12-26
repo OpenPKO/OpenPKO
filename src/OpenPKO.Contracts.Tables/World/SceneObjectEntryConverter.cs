@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public class SceneObjectEntryConverter : JsonConverter
     {

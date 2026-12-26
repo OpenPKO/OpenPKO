@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Textures
+namespace OpenPKO.Legacy.MindPower.Textures
 {
     public class RgbaImage
     {

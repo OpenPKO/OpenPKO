@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Characters
+namespace OpenPKO.Contracts.Tables.Characters
 {
     public class CharacterSize
     {

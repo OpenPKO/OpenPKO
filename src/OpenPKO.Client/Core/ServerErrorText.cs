@@ -1,6 +1,6 @@
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public static class ServerErrorText
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public class TradeSide
 {

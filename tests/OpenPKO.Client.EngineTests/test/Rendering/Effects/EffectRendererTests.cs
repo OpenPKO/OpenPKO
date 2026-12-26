@@ -3,14 +3,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Rendering.Lights;
-using Top.Client.Features.Maps.Water;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Effects;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Client.Rendering.Lights;
+using OpenPKO.Client.Features.Maps.Water;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Tables.Effects;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Effects;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Effects;
 
 [TestSuite]
 [RequireGodotRuntime]

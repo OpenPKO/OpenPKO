@@ -4,85 +4,85 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Account.Commands;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Ships.Commands;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Ships.Events;
-using Top.Client.Messages.Chat;
-using Top.Client.Messages.Forge.Commands;
-using Top.Client.Messages.Forge.Data;
-using Top.Client.Messages.Forge.Events;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Client.Messages.Craft.Events;
-using Top.Client.Messages.Storage.Data;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
-using Top.Client.Messages.Stall.Commands;
-using Top.Client.Messages.Stall.Data;
-using Top.Client.Messages.Stall.Events;
-using Top.Client.Messages.Chat.Commands;
-using Top.Client.Messages.Chat.Events;
-using Top.Client.Messages.Friends.Data;
-using Top.Client.Messages.Friends.Events;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
-using Top.Client.Messages.Inventory.Commands;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.NpcDialog.Commands;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Client.Messages.NpcShop.Commands;
-using Top.Client.Messages.NpcShop.Data;
-using Top.Client.Messages.NpcShop.Events;
-using Top.Client.Messages.Bank.Commands;
-using Top.Client.Messages.Bank.Events;
-using Top.Client.Messages.BlackMarket.Commands;
-using Top.Client.Messages.BlackMarket.Data;
-using Top.Client.Messages.BlackMarket.Events;
-using Top.Client.Messages.SeaTrade.Commands;
-using Top.Client.Messages.SeaTrade.Data;
-using Top.Client.Messages.SeaTrade.Events;
-using Top.Client.Messages.Party.Commands;
-using Top.Client.Messages.Party.Data;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Messages.Quests.Commands;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.Messages.Quests.Events;
-using Top.Client.Messages.Repair.Commands;
-using Top.Client.Messages.Repair.Events;
-using Top.Contracts;
-using Top.Legacy.Protocol;
-using Top.Legacy.Protocol.Crypto;
-using Top.Legacy.Protocol.Messages.Characters;
-using Top.Legacy.Protocol.Messages.Account;
-using Top.Legacy.Protocol.Messages.Boats;
-using Top.Legacy.Protocol.Messages.Chat;
-using Top.Legacy.Protocol.Messages.Friends;
-using Top.Legacy.Protocol.Messages.CharacterTrade;
-using Top.Legacy.Protocol.Messages.Forge;
-using Top.Legacy.Protocol.Messages.LifeSkill;
-using Top.Legacy.Protocol.Messages.Mission;
-using Top.Legacy.Protocol.Messages.Party;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Messages.Repair;
-using Top.Legacy.Protocol.Messages.Stall;
-using Top.Legacy.Protocol.Messages.Talk;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
-using Top.Legacy.Protocol.Transport;
-using Top.Logging;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Ships.Commands;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Ships.Events;
+using OpenPKO.Client.Messages.Chat;
+using OpenPKO.Client.Messages.Forge.Commands;
+using OpenPKO.Client.Messages.Forge.Data;
+using OpenPKO.Client.Messages.Forge.Events;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Client.Messages.Storage.Data;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
+using OpenPKO.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Data;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Client.Messages.Chat.Commands;
+using OpenPKO.Client.Messages.Chat.Events;
+using OpenPKO.Client.Messages.Friends.Data;
+using OpenPKO.Client.Messages.Friends.Events;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
+using OpenPKO.Client.Messages.Inventory.Commands;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Client.Messages.NpcShop.Commands;
+using OpenPKO.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Events;
+using OpenPKO.Client.Messages.Bank.Commands;
+using OpenPKO.Client.Messages.Bank.Events;
+using OpenPKO.Client.Messages.BlackMarket.Commands;
+using OpenPKO.Client.Messages.BlackMarket.Data;
+using OpenPKO.Client.Messages.BlackMarket.Events;
+using OpenPKO.Client.Messages.SeaTrade.Commands;
+using OpenPKO.Client.Messages.SeaTrade.Data;
+using OpenPKO.Client.Messages.SeaTrade.Events;
+using OpenPKO.Client.Messages.Party.Commands;
+using OpenPKO.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Quests.Commands;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Events;
+using OpenPKO.Client.Messages.Repair.Commands;
+using OpenPKO.Client.Messages.Repair.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.Protocol;
+using OpenPKO.Legacy.Protocol.Crypto;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Legacy.Protocol.Messages.Account;
+using OpenPKO.Legacy.Protocol.Messages.Boats;
+using OpenPKO.Legacy.Protocol.Messages.Chat;
+using OpenPKO.Legacy.Protocol.Messages.Friends;
+using OpenPKO.Legacy.Protocol.Messages.CharacterTrade;
+using OpenPKO.Legacy.Protocol.Messages.Forge;
+using OpenPKO.Legacy.Protocol.Messages.LifeSkill;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Legacy.Protocol.Messages.Party;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Messages.Repair;
+using OpenPKO.Legacy.Protocol.Messages.Stall;
+using OpenPKO.Legacy.Protocol.Messages.Talk;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Transport;
+using OpenPKO.Logging;
 
-namespace Top.Client.LegacyBridge.Tests
+namespace OpenPKO.Client.LegacyBridge.Tests
 {
     public class ServerConnectionTests
     {
@@ -3930,7 +3930,7 @@ namespace Top.Client.LegacyBridge.Tests
             Subscribe<ShipInfoReceivedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.BoatInfo,
-                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(ShipWorldId, "Swordfish", "Galley",
+                Pack(packet => new OpenPKO.Legacy.Protocol.Messages.Boats.BoatInfo(ShipWorldId, "Swordfish", "Galley",
                     "Fast", "Argent", 3, new BoatInfoPart(0, 16, "Hull"), null, null, null,
                     new BoatInfoPart(1, 0, "Gun"), new BoatInfoPart(0, 0, "None"),
                     new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32)).Write(packet)));
@@ -4054,7 +4054,7 @@ namespace Top.Client.LegacyBridge.Tests
             Subscribe<ShipBuildStartedEvent>();
             _connection.Connect(Host, Port, true);
             Gate.Listener.OnReceived(Opcode.BoatCreateInfo,
-                Pack(packet => new Top.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast",
+                Pack(packet => new OpenPKO.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast",
                     "Argent", 3, new BoatInfoPart(0, 16, "Hull"), null, null, null, new BoatInfoPart(0, 0, "Gun"),
                     new BoatInfoPart(0, 0, "Net"),
                     new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32)).Write(packet)));
@@ -4103,9 +4103,9 @@ namespace Top.Client.LegacyBridge.Tests
             Assert.That(sent.Payload, Is.Empty);
         }
 
-        private static Top.Legacy.Protocol.Messages.Boats.BoatInfo BuildShipUnderConstruction()
+        private static OpenPKO.Legacy.Protocol.Messages.Boats.BoatInfo BuildShipUnderConstruction()
         {
-            return new Top.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast", "Argent", 3,
+            return new OpenPKO.Legacy.Protocol.Messages.Boats.BoatInfo(0, string.Empty, "Galley", "Fast", "Argent", 3,
                 new BoatInfoPart(0, 16, "Hull"), new BoatInfoPart(1, 17, "Bow"), new BoatInfoPart(2, 18, "Eng"),
                 new uint[] { 33, 0, 0, 0 }, new BoatInfoPart(3, 0, "Gun"), new BoatInfoPart(0, 0, "Net"),
                 new BoatInfoStats(100, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1200, 32));

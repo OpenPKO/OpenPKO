@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models;
 
-namespace Top.Contracts.Assets.Tests
+namespace OpenPKO.Contracts.Assets.Tests
 {
     public class ActionNamesTests
     {

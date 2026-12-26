@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// Sequential cursor over one table row's columns. Reads past

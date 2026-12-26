@@ -3,11 +3,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Maps.Views;
-using Top.Content;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Maps.Views;
+namespace OpenPKO.Client.Tests.Features.Maps.Views;
 
 public class MapImagesTests
 {

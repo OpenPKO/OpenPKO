@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public record ChatTextPart(string Text, int? EmoticonIndex = null)
 {

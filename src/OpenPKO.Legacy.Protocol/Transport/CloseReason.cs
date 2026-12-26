@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Transport
+namespace OpenPKO.Legacy.Protocol.Transport
 {
     public enum CloseReason
     {

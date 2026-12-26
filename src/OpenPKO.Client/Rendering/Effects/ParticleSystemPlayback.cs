@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Assets.Effects;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class ParticleSystemPlayback
 {

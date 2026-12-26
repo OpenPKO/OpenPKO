@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Storage;
+namespace OpenPKO.Client.Features.Storage;
 
 public enum StorageMoveFailure
 {

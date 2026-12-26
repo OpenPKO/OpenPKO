@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public static class StateIconStyle
 {

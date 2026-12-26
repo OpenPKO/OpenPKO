@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Tools;
+namespace OpenPKO.Client.Tools;
 
 public partial class FlyCamera : Camera3D
 {

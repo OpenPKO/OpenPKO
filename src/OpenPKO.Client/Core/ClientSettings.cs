@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Maps.Views;
-using Top.Client.Features.Settings;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class ClientSettings
 {

@@ -1,5 +1,5 @@
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public record TradeOutcome(LocalizedText? BagWarning, LocalizedText Result);

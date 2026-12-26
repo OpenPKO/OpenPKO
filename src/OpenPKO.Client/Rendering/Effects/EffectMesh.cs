@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Godot;
-using Top.Client.Rendering.Models.Animations;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Assets.Effects;
-using Top.Contracts.Assets.Models;
+using OpenPKO.Client.Rendering.Models.Animations;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Assets.Models;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public static class EffectMesh
 {

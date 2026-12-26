@@ -1,11 +1,11 @@
 using System;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Commands;
-using Top.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Commands;
+using OpenPKO.Client.Messages.Inventory.Events;
 
-namespace Top.Client.Cli.Features.Inventory.Steps;
+namespace OpenPKO.Client.Cli.Features.Inventory.Steps;
 
 public class UseStep(int bagSlot, TimeSpan timeLimit) : IParsableStep<UseStep>
 {

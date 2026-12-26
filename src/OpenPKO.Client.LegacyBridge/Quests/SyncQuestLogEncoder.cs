@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Quests.Commands;
-using Top.Legacy.Protocol.Messages.Mission;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Quests.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Quests
+namespace OpenPKO.Client.LegacyBridge.Quests
 {
     public static class SyncQuestLogEncoder
     {

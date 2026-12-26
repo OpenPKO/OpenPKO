@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Data;
 
-namespace Top.Client.Features.Lobby.Select.Widgets;
+namespace OpenPKO.Client.Features.Lobby.Select.Widgets;
 
 public partial class SecurityCodeEdit : LineEdit
 {

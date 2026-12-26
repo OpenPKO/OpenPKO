@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Lobby.Select.Widgets;
-using Top.Client.Messages.Account.Data;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Lobby.Select.Widgets;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Inventory.Bag;
+namespace OpenPKO.Client.Features.Inventory.Bag;
 
 public partial class BagUnlockForm : PanelContainer
 {

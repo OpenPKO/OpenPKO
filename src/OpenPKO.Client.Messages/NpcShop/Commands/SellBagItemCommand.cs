@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.NpcShop.Commands
+namespace OpenPKO.Client.Messages.NpcShop.Commands
 {
     public class SellBagItemCommand : IServerCommand
     {

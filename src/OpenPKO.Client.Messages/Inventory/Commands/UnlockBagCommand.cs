@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Data;
 
-namespace Top.Client.Messages.Inventory.Commands
+namespace OpenPKO.Client.Messages.Inventory.Commands
 {
     public class UnlockBagCommand : IServerCommand
     {

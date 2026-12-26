@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Minimap
+namespace OpenPKO.Legacy.MindPower.Minimap
 {
     /// <summary>
     /// A .pk minimap tile pack.

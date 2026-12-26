@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public partial class LaunchListRow : PressablePanel
 {

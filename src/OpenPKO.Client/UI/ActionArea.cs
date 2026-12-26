@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public partial class ActionArea : Control
 {

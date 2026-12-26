@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using Top.Legacy.Protocol.Packets;
-using Top.Legacy.Protocol.Transport;
+using OpenPKO.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Transport;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class LoopbackGate : IDisposable
     {

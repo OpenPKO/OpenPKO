@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Blacksmith;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Forge.Commands;
-using Top.Client.Messages.Forge.Data;
-using Top.Client.Messages.Forge.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Blacksmith;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Forge.Commands;
+using OpenPKO.Client.Messages.Forge.Data;
+using OpenPKO.Client.Messages.Forge.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Blacksmith;
+namespace OpenPKO.Client.Tests.Features.Blacksmith;
 
 public class BlacksmithSessionTests
 {

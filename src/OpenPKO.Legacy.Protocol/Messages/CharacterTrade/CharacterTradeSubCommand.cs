@@ -1,7 +1,7 @@
 using System.IO;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.CharacterTrade
+namespace OpenPKO.Legacy.Protocol.Messages.CharacterTrade
 {
     internal static class CharacterTradeSubCommand
     {

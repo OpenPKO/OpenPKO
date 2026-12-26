@@ -1,10 +1,10 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
 
-namespace Top.Client.Cli.Features.Trade.Steps;
+namespace OpenPKO.Client.Cli.Features.Trade.Steps;
 
 public class TradeStep(string playerName) : IParsableStep<TradeStep>
 {

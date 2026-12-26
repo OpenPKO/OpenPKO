@@ -6,13 +6,13 @@ using CancellationTokenSource = System.Threading.CancellationTokenSource;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.EngineTests.Test.Features.Characters;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Client.EngineTests.Test.Features.Characters;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Models;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Models;
 
 [TestSuite]
 [RequireGodotRuntime]

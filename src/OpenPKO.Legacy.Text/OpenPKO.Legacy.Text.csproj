@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Legacy.Text</RootNamespace>
+    <RootNamespace>OpenPKO.Legacy.Text</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
 </Project>

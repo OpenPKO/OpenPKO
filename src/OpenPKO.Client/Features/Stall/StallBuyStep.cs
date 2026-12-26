@@ -1,6 +1,6 @@
-using Top.Client.Messages.Stall.Commands;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Stall.Commands;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public record StallBuyStep(LocalizedText? Failure = null, BuyStallItemCommand? Command = null);

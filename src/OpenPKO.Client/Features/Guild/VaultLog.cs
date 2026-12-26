@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Top.Client.Messages.Guild.Commands;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.Messages.Guild.Events;
+using OpenPKO.Client.Messages.Guild.Commands;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Events;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public class VaultLog
 {

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Godot;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Client.Rendering.Models.Gltf;
+namespace OpenPKO.Client.Rendering.Models.Gltf;
 
 public static class MaterialDescriptions
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Talk
+namespace OpenPKO.Legacy.Protocol.Messages.Talk
 {
     public class FunctionPage
     {

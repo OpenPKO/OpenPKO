@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Storage.Data;
-using Top.Contracts.Tables.Items;
-using Top.Logging;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Storage.Data;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Storage;
+namespace OpenPKO.Client.Features.Storage;
 
 public class ItemStorage
 {

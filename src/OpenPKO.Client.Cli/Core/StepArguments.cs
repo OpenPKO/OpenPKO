@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public class StepArguments(IReadOnlyList<string> values)
 {

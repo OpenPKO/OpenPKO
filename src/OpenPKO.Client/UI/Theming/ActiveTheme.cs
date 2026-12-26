@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public class ActiveTheme(ThemeLibrary library, IReadOnlyList<StyleBuilder> builders)
 {

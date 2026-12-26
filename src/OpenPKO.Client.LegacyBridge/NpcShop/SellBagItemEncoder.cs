@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.NpcShop.Commands;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.NpcShop.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.NpcShop
+namespace OpenPKO.Client.LegacyBridge.NpcShop
 {
     public static class SellBagItemEncoder
     {

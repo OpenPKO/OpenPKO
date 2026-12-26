@@ -3,10 +3,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
-using Top.Contracts;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Contracts.Tables.Tests
+namespace OpenPKO.Contracts.Tables.Tests
 {
     public class SceneObjectTableTests
     {

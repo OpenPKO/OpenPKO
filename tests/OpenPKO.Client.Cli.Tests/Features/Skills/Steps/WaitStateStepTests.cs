@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Tests.Features.Skills.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Skills.Steps;
 
 public class WaitStateStepTests : ScenarioTest
 {

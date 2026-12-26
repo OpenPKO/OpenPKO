@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.SeaTrade.Commands
+namespace OpenPKO.Client.Messages.SeaTrade.Commands
 {
     public class SellCargoItemCommand : IServerCommand
     {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Ships;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps shipinfo rows to ship entries: the name of the ship type, the ship character, the hull, and the part

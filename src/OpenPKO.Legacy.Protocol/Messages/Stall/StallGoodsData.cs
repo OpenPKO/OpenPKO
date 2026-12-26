@@ -1,9 +1,9 @@
 using System;
-using Top.Legacy.Protocol.Messages.Characters;
-using Top.Legacy.Protocol.Messages.CharacterTrade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Legacy.Protocol.Messages.CharacterTrade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Stall
+namespace OpenPKO.Legacy.Protocol.Messages.Stall
 {
     public class StallGoodsData
     {

@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Ships.Commands;
-using Top.Legacy.Protocol.Messages.Boats;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Ships.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Boats;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Ships
+namespace OpenPKO.Client.LegacyBridge.Ships
 {
     public static class RequestShipInfoEncoder
     {

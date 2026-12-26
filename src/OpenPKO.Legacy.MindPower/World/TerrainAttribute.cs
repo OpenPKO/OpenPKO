@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// The 16 per-tile attribute bits.

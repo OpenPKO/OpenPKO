@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Conversion.Textures;
-using Top.Conversion.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Models
+namespace OpenPKO.Conversion.Models
 {
     /// <summary>
     /// What a built model became on disk.

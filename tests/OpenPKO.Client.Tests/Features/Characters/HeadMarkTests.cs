@@ -1,9 +1,9 @@
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Characters;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Tests.Features.Characters
+namespace OpenPKO.Client.Tests.Features.Characters
 {
     public class HeadMarkTests
     {

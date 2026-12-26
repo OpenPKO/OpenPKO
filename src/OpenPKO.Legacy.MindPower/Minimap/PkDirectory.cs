@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Minimap
+namespace OpenPKO.Legacy.MindPower.Minimap
 {
     /// <summary>
     /// Directory node in a .pk container.

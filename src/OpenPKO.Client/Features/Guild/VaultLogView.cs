@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class VaultLogView : VBoxContainer
 {

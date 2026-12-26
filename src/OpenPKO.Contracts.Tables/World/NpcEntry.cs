@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public class NpcEntry : TableEntry
     {

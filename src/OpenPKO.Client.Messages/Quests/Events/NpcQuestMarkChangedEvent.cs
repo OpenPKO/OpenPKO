@@ -1,6 +1,6 @@
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Messages.Quests.Events
+namespace OpenPKO.Client.Messages.Quests.Events
 {
     public class NpcQuestMarkChangedEvent : IServerEvent
     {

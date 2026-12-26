@@ -6,23 +6,23 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Lobby.Create;
-using Top.Client.Features.Lobby.Create.Widgets;
-using Top.Client.Features.Lobby.Select;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Features.Settings;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Commands;
-using Top.Client.Messages.Account.Data;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Cursors;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Lobby.Create;
+using OpenPKO.Client.Features.Lobby.Create.Widgets;
+using OpenPKO.Client.Features.Lobby.Select;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Cursors;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Lobby.Create;
+namespace OpenPKO.Client.EngineTests.Test.Features.Lobby.Create;
 
 [TestSuite]
 [RequireGodotRuntime]
@@ -172,7 +172,7 @@ public class CharacterCreationSceneTests
         var scene = await OpenPick();
         var skeleton = FindSkeleton(scene, AmiIndex);
         var ring = (Node3D)scene.WorldRoot.FindChild(
-            Top.Contracts.Assets.Models.Naming.Dummy(StartingCharacterList.Characters[AmiIndex].ScenePart.CarrierDummyId!.Value),
+            OpenPKO.Contracts.Assets.Models.Naming.Dummy(StartingCharacterList.Characters[AmiIndex].ScenePart.CarrierDummyId!.Value),
             recursive: true, owned: false)!;
         var before = ReadBonePoses(skeleton);
 
@@ -567,14 +567,14 @@ public class CharacterCreationSceneTests
 
     private static string Naming(int characterIndex)
     {
-        return Top.Contracts.Assets.Models.Naming.SkeletonContainer(
-            Top.Contracts.Assets.Models.Naming.Geometry(StartingCharacterList.Characters[characterIndex].ScenePart.PartId));
+        return OpenPKO.Contracts.Assets.Models.Naming.SkeletonContainer(
+            OpenPKO.Contracts.Assets.Models.Naming.Geometry(StartingCharacterList.Characters[characterIndex].ScenePart.PartId));
     }
 
     private static float ReadLight(CharacterCreationScene scene, int characterIndex)
     {
         var mesh = (MeshInstance3D)scene.WorldRoot.FindChild(
-            Top.Contracts.Assets.Models.Naming.Geometry(StartingCharacterList.Characters[characterIndex].ScenePart.PartId),
+            OpenPKO.Contracts.Assets.Models.Naming.Geometry(StartingCharacterList.Characters[characterIndex].ScenePart.PartId),
             recursive: true, owned: false)!;
         var tint = ((ShaderMaterial)mesh.Mesh.SurfaceGetMaterial(0)).GetShaderParameter("ambient_tint");
 

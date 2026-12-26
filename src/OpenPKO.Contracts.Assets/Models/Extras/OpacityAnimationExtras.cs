@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Assets.Models.Extras
+namespace OpenPKO.Contracts.Assets.Models.Extras
 {
     /// <summary>
     /// Sparse opacity keys, <see cref="KeyFrames"/> and <see cref="Values"/>

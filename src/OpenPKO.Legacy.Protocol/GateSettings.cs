@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Transport;
+using OpenPKO.Legacy.Protocol.Transport;
 
-namespace Top.Legacy.Protocol
+namespace OpenPKO.Legacy.Protocol
 {
     public class GateSettings
     {

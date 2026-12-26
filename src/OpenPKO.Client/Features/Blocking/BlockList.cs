@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Top.Client.Core;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Blocking;
+namespace OpenPKO.Client.Features.Blocking;
 
 public class BlockList
 {

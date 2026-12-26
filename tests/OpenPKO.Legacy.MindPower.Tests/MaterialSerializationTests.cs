@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text;
 using NUnit.Framework;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class MaterialSerializationTests
     {

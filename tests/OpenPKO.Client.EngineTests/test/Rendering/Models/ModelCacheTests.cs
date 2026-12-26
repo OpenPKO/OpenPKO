@@ -5,14 +5,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Rendering;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Materials;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Rendering;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Materials;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Rigs;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Models;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Models;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public partial class EmoticonCell : PressablePanel
 {

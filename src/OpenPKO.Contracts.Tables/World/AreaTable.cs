@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.World
+namespace OpenPKO.Contracts.Tables.World
 {
     public class AreaTable : Table<AreaEntry>
     {

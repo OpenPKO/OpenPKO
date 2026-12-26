@@ -1,9 +1,9 @@
 using System.Linq;
 using Godot;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.SceneObjects;
+namespace OpenPKO.Client.Features.Maps.SceneObjects;
 
 public class FadingSceneObject
 {

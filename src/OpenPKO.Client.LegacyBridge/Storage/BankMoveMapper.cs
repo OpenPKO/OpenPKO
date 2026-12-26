@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Messages.Storage.Data;
-using Top.Legacy.Protocol.Messages.Play;
+using OpenPKO.Client.Messages.Storage.Data;
+using OpenPKO.Legacy.Protocol.Messages.Play;
 
-namespace Top.Client.LegacyBridge.Storage
+namespace OpenPKO.Client.LegacyBridge.Storage
 {
     public static class BankMoveMapper
     {

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Events;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public static class Disconnection
 {

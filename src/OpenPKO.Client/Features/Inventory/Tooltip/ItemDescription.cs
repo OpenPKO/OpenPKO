@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Inventory.Tooltip;
+namespace OpenPKO.Client.Features.Inventory.Tooltip;
 
 public record ItemDescription(
     string Name,

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 internal class Setting<T>(SettingsFile file, string name, Func<T> createDefault, T value)
 {

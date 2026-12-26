@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Data;
 
-namespace Top.Client.Messages.NpcShop.Events
+namespace OpenPKO.Client.Messages.NpcShop.Events
 {
     public class NpcShopOpenedEvent : IServerEvent
     {

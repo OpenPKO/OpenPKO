@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Blocking;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Party;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Blocking;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class PlayerMenu : PanelContainer
 {

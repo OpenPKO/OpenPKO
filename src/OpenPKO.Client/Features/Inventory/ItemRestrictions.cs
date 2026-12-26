@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 [Flags]
 public enum ItemRestrictions

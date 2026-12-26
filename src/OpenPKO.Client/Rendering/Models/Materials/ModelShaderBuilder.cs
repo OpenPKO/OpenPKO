@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 using Newtonsoft.Json;
-using Top.Contracts.Assets.Models.Materials;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Models.Materials;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models.Materials;
+namespace OpenPKO.Client.Rendering.Models.Materials;
 
 public static class ModelShaderBuilder
 {

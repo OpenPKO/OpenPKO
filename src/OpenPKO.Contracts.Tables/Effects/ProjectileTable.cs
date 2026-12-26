@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Effects
+namespace OpenPKO.Contracts.Tables.Effects
 {
     public class ProjectileTable : Table<ProjectileEntry>
     {

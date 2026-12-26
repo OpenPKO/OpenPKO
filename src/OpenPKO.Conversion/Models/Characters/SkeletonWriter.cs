@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using Top.Contracts.Assets.Models;
-using Top.Conversion.Models.Gltf;
-using Top.Conversion.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.Tables.Custom;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.Tables.Custom;
 
-namespace Top.Conversion.Models.Characters
+namespace OpenPKO.Conversion.Models.Characters
 {
     /// <summary>
     /// Writes a skeleton and everything that hangs off it into a glTF document:

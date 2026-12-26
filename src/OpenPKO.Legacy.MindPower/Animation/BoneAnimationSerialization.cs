@@ -1,7 +1,7 @@
 using System.IO;
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Animation
+namespace OpenPKO.Legacy.MindPower.Animation
 {
     /// <summary>
     /// lwAnimDataBone::Load/Save (lwExpObj.cpp)

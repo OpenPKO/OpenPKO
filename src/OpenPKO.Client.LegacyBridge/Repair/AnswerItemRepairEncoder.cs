@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Repair.Commands;
-using Top.Legacy.Protocol.Messages.Repair;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Repair.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Repair;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Repair
+namespace OpenPKO.Client.LegacyBridge.Repair
 {
     public static class AnswerItemRepairEncoder
     {

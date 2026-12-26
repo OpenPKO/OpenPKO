@@ -1,7 +1,7 @@
 using Godot;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public record MountSeat(int CharacterId, int BoneId, int RiderActionId, float RiderHeight, Vector2 Offset)
 {

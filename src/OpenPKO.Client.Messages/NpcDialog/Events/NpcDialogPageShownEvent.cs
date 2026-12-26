@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Data;
 
-namespace Top.Client.Messages.NpcDialog.Events
+namespace OpenPKO.Client.Messages.NpcDialog.Events
 {
     public class NpcDialogPageShownEvent : IServerEvent
     {

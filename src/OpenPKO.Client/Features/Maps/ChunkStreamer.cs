@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class ChunkStreamer(MapGrid mapGrid, float viewRadius, params IChunkLoader[] chunkLoaders)
 {

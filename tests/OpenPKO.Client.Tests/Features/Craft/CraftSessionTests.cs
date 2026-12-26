@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Craft;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Client.Messages.Craft.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Craft;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Craft;
+namespace OpenPKO.Client.Tests.Features.Craft;
 
 public class CraftSessionTests
 {

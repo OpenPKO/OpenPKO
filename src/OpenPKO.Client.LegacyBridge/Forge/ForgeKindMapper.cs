@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Forge.Data;
+using OpenPKO.Client.Messages.Forge.Data;
 
-namespace Top.Client.LegacyBridge.Forge
+namespace OpenPKO.Client.LegacyBridge.Forge
 {
     public static class ForgeKindMapper
     {

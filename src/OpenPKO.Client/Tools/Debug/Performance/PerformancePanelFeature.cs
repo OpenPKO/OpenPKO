@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Tools.Debug.Performance;
+namespace OpenPKO.Client.Tools.Debug.Performance;
 
 public class PerformancePanelFeature(DebugOverlay overlay) : DebugFeature
 {

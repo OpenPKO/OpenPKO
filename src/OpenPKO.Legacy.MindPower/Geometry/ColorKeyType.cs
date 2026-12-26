@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// Color-key mode of a texture stage.

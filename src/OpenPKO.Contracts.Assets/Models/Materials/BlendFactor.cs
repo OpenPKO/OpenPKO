@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Models.Materials
+namespace OpenPKO.Contracts.Assets.Models.Materials
 {
     /// <summary>
     /// The factor a color is multiplied by in a blend stage; the values mirror

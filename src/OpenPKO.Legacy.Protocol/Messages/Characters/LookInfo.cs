@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Top.Legacy.Protocol.Messages.Account;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Account;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Characters
+namespace OpenPKO.Legacy.Protocol.Messages.Characters
 {
     public class LookInfo
     {

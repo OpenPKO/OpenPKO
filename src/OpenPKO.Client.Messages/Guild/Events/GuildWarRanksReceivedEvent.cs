@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Data;
 
-namespace Top.Client.Messages.Guild.Events
+namespace OpenPKO.Client.Messages.Guild.Events
 {
     public record GuildWarRanksReceivedEvent(bool IsLeader, IReadOnlyList<GuildWarRank> Ranks) : IServerEvent;
 }

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables.Custom
+namespace OpenPKO.Legacy.Tables.Custom
 {
     /// <summary>
     /// Reads scripts/lua/filter.clu, which fills the name table of the original client text filter with one

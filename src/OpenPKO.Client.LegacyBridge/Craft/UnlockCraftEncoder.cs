@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Craft.Commands;
-using Top.Legacy.Protocol.Messages.Forge;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Forge;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Craft
+namespace OpenPKO.Client.LegacyBridge.Craft
 {
     public static class UnlockCraftEncoder
     {

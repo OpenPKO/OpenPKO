@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Client.Messages.Craft.Events;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public class CraftSession
 {

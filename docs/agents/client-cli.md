@@ -1,14 +1,14 @@
-# Top.Client.Cli
+# OpenPKO.Client.Cli
 
-`Top.Client.Cli` is a scripted second player. It sends the same typed commands as the game client. It has two
+`OpenPKO.Client.Cli` is a scripted second player. It sends the same typed commands as the game client. It has two
 modes, which run the same steps:
 
 - File mode runs a scenario file and exits.
 - Live mode takes one step at a time over HTTP on `localhost`. See [Live mode](#live-mode).
 
 ```sh
-dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>
-dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --live [--port <port>]
+dotnet run --project src/OpenPKO.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>
+dotnet run --project src/OpenPKO.Client.Cli -- --server <host>:<port> --account <name> --password <text> --live [--port <port>]
 ```
 
 `--say-interval <seconds>` is optional: the server's minimum time between two chat lines, 1 s when not given. Keep

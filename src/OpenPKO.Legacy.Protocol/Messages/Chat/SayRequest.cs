@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Chat
+namespace OpenPKO.Legacy.Protocol.Messages.Chat
 {
     public class SayRequest
     {

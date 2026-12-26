@@ -1,7 +1,7 @@
 using System;
-using Top.Logging;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Cli
+namespace OpenPKO.Conversion.Cli
 {
     /// <summary>
     /// Provides a console-based implementation of the <see cref="ILogWriter"/> interface.

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public record MainCharacterSwitchStep(uint? BindId = null, uint? DetachId = null)
 {

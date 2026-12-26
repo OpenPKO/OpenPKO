@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Skills.Steps;
+namespace OpenPKO.Client.Cli.Features.Skills.Steps;
 
 public class WaitStateStep(int stateId, bool isOn, TimeSpan timeLimit) : IParsableStep<WaitStateStep>
 {

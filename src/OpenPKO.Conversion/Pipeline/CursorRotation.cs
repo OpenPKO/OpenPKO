@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Cursors;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Cursors;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     public static class CursorRotation
     {

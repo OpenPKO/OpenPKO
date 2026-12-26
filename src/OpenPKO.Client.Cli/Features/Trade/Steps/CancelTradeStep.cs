@@ -1,8 +1,8 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Waits;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Waits;
 
-namespace Top.Client.Cli.Features.Trade.Steps;
+namespace OpenPKO.Client.Cli.Features.Trade.Steps;
 
 public class CancelTradeStep : IParsableStep<CancelTradeStep>
 {

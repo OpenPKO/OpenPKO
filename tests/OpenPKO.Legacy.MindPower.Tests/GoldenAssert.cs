@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     internal static class GoldenAssert
     {

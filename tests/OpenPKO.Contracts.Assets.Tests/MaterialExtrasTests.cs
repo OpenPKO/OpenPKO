@@ -1,9 +1,9 @@
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Contracts.Assets.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models.Materials;
 
-namespace Top.Contracts.Assets.Tests
+namespace OpenPKO.Contracts.Assets.Tests
 {
     public class MaterialExtrasTests
     {

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Tables.Effects;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class ProjectileFlight
 {

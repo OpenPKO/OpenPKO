@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Guild.Data
+namespace OpenPKO.Client.Messages.Guild.Data
 {
     public record GuildWarRank(int Rank, bool IsHeld, bool IsClosed, string HolderGuildName,
         string ChallengerGuildName, int Bid)

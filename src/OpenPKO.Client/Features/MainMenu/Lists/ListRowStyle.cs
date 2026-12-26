@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.UI.Theming;
-using Top.Client.UI;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.MainMenu.Lists;
+namespace OpenPKO.Client.Features.MainMenu.Lists;
 
 public static class ListRowStyle
 {

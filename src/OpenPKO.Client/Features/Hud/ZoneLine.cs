@@ -1,9 +1,9 @@
 using System;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Hud;
+namespace OpenPKO.Client.Features.Hud;
 
 public partial class ZoneLine : HBoxContainer
 {

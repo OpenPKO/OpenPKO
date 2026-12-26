@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public partial class StallOfflinePopup : PopupBase
 {

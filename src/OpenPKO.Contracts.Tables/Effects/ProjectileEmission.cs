@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Effects
+namespace OpenPKO.Contracts.Tables.Effects
 {
     public enum ProjectileEmission
     {

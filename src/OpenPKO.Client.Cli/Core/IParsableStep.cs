@@ -1,4 +1,4 @@
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public interface IParsableStep<out TSelf> : IStep where TSelf : IParsableStep<TSelf>
 {

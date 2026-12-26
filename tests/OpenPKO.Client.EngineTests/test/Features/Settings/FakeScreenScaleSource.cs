@@ -1,6 +1,6 @@
-using Top.Client.Features.Settings;
+using OpenPKO.Client.Features.Settings;
 
-namespace Top.Client.EngineTests.Test.Features.Settings;
+namespace OpenPKO.Client.EngineTests.Test.Features.Settings;
 
 public class FakeScreenScaleSource : IScreenScaleSource
 {

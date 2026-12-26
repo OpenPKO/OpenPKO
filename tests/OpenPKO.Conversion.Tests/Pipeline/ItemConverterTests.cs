@@ -3,13 +3,13 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Conversion.Gltf;
-using Top.Conversion.Pipeline;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class ItemConverterTests
     {

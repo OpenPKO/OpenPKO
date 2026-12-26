@@ -1,9 +1,9 @@
 using System.IO;
 using Godot;
-using Top.Client.UI;
-using Top.Logging;
+using OpenPKO.Client.UI;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.MainMenu;
+namespace OpenPKO.Client.Features.MainMenu;
 
 public partial class MissingContentScreen : Screen
 {

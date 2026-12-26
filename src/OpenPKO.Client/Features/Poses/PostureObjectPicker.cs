@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps.SceneObjects;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps.SceneObjects;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Features.Poses;
+namespace OpenPKO.Client.Features.Poses;
 
 public class PostureObjectPicker(SceneObjectLoader sceneObjectLoader, CharacterPicker characterPicker)
 {

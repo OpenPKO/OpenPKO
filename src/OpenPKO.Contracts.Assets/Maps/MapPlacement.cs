@@ -1,4 +1,4 @@
-namespace Top.Contracts.Assets.Maps
+namespace OpenPKO.Contracts.Assets.Maps
 {
     public struct MapPlacement
     {

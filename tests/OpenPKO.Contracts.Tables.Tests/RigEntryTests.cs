@@ -2,9 +2,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Contracts.Tables.Tests
+namespace OpenPKO.Contracts.Tables.Tests
 {
     public class RigEntryTests
     {

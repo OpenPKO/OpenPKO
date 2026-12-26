@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public static class CapsuleShape
 {

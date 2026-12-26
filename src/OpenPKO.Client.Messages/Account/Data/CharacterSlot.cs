@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Messages.Account.Data
+namespace OpenPKO.Client.Messages.Account.Data
 {
     public class CharacterSlot
     {

@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Contracts.Tables</RootNamespace>
+    <RootNamespace>OpenPKO.Contracts.Tables</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Contracts\Top.Contracts.csproj" />
+    <ProjectReference Include="..\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
   </ItemGroup>
 </Project>

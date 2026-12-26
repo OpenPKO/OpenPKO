@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class GroundRing : MeshInstance3D
 {

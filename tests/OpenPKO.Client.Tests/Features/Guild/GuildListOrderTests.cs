@@ -1,9 +1,9 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Guild;
-using Top.Client.Messages.Guild.Data;
+using OpenPKO.Client.Features.Guild;
+using OpenPKO.Client.Messages.Guild.Data;
 
-namespace Top.Client.Tests.Features.Guild;
+namespace OpenPKO.Client.Tests.Features.Guild;
 
 public class GuildListOrderTests
 {

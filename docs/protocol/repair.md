@@ -22,7 +22,7 @@ See [README.md](README.md) for the file path conventions.
 
 - S→C from the game server, opcode 546 (`CMD_MC_BEGIN_ITEM_REPAIR`). Reader: `BeginItemRepairNotice`
   (`Messages/Repair/BeginItemRepairNotice.cs`) through `ItemRepairStartDecoder`
-  (`src/Top.Client.LegacyBridge/Repair/ItemRepairStartDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Repair/ItemRepairStartDecoder.cs`).
 
 **Payload**
 
@@ -70,7 +70,7 @@ See [README.md](README.md) for the file path conventions.
 
 - C→S to the game server, opcode 23 (`CMD_CM_ITEM_REPAIR_ASK`). Writer: `ItemRepairAskRequest`
   (`Messages/Repair/ItemRepairAskRequest.cs`) through `RepairItemEncoder`
-  (`src/Top.Client.LegacyBridge/Repair/RepairItemEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Repair/RepairItemEncoder.cs`).
 
 **Payload**
 
@@ -114,7 +114,7 @@ See [README.md](README.md) for the file path conventions.
 
 - S→C from the game server, opcode 544 (`CMD_MC_ITEM_REPAIR_ASK`). Reader: `ItemRepairAskNotice`
   (`Messages/Repair/ItemRepairAskNotice.cs`) through `ItemRepairAskDecoder`
-  (`src/Top.Client.LegacyBridge/Repair/ItemRepairAskDecoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Repair/ItemRepairAskDecoder.cs`).
 
 **Payload**
 
@@ -146,7 +146,7 @@ See [README.md](README.md) for the file path conventions.
 
 - C→S to the game server, opcode 24 (`CMD_CM_ITEM_REPAIR_ASR`). Writer: `ItemRepairAnswerRequest`
   (`Messages/Repair/ItemRepairAnswerRequest.cs`) through `AnswerItemRepairEncoder`
-  (`src/Top.Client.LegacyBridge/Repair/AnswerItemRepairEncoder.cs`).
+  (`src/OpenPKO.Client.LegacyBridge/Repair/AnswerItemRepairEncoder.cs`).
 
 **Payload**
 

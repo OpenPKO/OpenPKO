@@ -1,7 +1,7 @@
 using System.Numerics;
-using Top.Conversion.Gltf;
+using OpenPKO.Conversion.Gltf;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// The axis change from the original client's Z-up left-handed space to the

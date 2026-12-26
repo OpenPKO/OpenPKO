@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Rendering.Models.Gltf;
+namespace OpenPKO.Client.Rendering.Models.Gltf;
 
 public static class TopImportMarker
 {

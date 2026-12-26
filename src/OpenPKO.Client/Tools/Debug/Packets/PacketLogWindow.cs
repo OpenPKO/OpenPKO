@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.LegacyBridge;
+using OpenPKO.Client.LegacyBridge;
 
-namespace Top.Client.Tools.Debug.Packets;
+namespace OpenPKO.Client.Tools.Debug.Packets;
 
 public partial class PacketLogWindow : DebugWindow
 {

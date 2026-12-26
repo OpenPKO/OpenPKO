@@ -1,11 +1,11 @@
 using System.Threading;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Logging;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class AttackSign : Node3D
 {

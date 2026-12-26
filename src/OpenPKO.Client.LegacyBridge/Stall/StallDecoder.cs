@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.LegacyBridge.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Stall.Data;
-using Top.Client.Messages.Stall.Events;
-using Top.Contracts;
-using Top.Legacy.Protocol.Messages.Stall;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Stall.Data;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Contracts;
+using OpenPKO.Legacy.Protocol.Messages.Stall;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Stall
+namespace OpenPKO.Client.LegacyBridge.Stall
 {
     public static class StallDecoder
     {

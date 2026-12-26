@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Play.Steps;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Play.Steps;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Commands;
 
-namespace Top.Client.Cli.Features.GroundItems.Steps;
+namespace OpenPKO.Client.Cli.Features.GroundItems.Steps;
 
 public class PickUpStep(string itemName, TimeSpan timeLimit) : IParsableStep<PickUpStep>
 {

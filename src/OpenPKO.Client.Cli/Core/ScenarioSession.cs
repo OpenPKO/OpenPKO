@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
-using Top.Client.Messages;
-using Top.Client.Messages.Events;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Events;
 
-namespace Top.Client.Cli.Core;
+namespace OpenPKO.Client.Cli.Core;
 
 public class ScenarioSession : IDisposable
 {

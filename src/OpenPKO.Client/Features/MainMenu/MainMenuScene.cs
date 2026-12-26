@@ -1,19 +1,19 @@
 using System;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Lobby.Select;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Features.Settings;
-using Top.Client.Messages;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
-using Top.Client.UI.Theming;
-using Top.Contracts.Assets.Models;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Lobby.Select;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.MainMenu;
+namespace OpenPKO.Client.Features.MainMenu;
 
 public partial class MainMenuScene : Node
 {

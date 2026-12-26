@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Hud;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Tools.Debug.Performance;
+namespace OpenPKO.Client.Tools.Debug.Performance;
 
 public static class FpsLabelStyle
 {

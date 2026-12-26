@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Chat.Commands
+namespace OpenPKO.Client.Messages.Chat.Commands
 {
     public class SendLocalMessageCommand : IServerCommand
     {

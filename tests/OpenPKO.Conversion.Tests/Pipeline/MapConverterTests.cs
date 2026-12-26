@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Conversion.Pipeline;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Records;
-using Converted = Top.Contracts.Assets.Maps;
-using Original = Top.Legacy.MindPower.World;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Records;
+using Converted = OpenPKO.Contracts.Assets.Maps;
+using Original = OpenPKO.Legacy.MindPower.World;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class MapConverterTests
     {

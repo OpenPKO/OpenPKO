@@ -1,7 +1,7 @@
 using Godot;
-using Top.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models;
 
-namespace Top.Client.Rendering.Models.Gltf;
+namespace OpenPKO.Client.Rendering.Models.Gltf;
 
 [Tool]
 public partial class TopNamingExtension : GltfDocumentExtension

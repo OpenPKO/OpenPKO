@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Party;
+namespace OpenPKO.Client.Features.Party;
 
 public partial class InviteCard : Control
 {

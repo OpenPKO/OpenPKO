@@ -1,7 +1,7 @@
 using System.IO;
 using NUnit.Framework;
 
-namespace Top.Legacy.Text.Tests
+namespace OpenPKO.Legacy.Text.Tests
 {
     public class GbkTests
     {

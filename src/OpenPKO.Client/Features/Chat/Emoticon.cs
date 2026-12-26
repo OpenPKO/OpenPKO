@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public record Emoticon(int Index, Texture2D? Picture)
 {

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Assets.Models.Extras
+namespace OpenPKO.Contracts.Assets.Models.Extras
 {
     /// <summary>
     /// A texture swapped per frame, playing at <see cref="FramesPerSecond"/>

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.SeaTrade;
+namespace OpenPKO.Client.Features.SeaTrade;
 
 public enum SeaTradeFailure
 {

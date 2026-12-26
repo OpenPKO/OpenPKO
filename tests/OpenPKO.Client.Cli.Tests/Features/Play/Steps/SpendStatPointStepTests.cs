@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Contracts;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Cli.Tests.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Play.Steps;
 
 public class SpendStatPointStepTests : ScenarioTest
 {

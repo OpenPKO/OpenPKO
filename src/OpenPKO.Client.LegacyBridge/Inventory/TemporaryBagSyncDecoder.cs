@@ -1,10 +1,10 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.Inventory.Events;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Inventory
+namespace OpenPKO.Client.LegacyBridge.Inventory
 {
     public static class TemporaryBagSyncDecoder
     {

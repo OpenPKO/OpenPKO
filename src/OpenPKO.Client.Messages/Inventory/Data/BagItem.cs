@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Inventory.Data
+namespace OpenPKO.Client.Messages.Inventory.Data
 {
     public record BagItem(
         int ItemId,

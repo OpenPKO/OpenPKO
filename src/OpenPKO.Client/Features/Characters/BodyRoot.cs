@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class BodyRoot : Node3D
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// Structural violation of the table format. Thrown in the situations

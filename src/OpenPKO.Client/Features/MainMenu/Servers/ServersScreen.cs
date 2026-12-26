@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.MainMenu.Lists;
-using Top.Client.Features.MainMenu.Servers.Widgets;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Logging;
+using OpenPKO.Client.Features.MainMenu.Lists;
+using OpenPKO.Client.Features.MainMenu.Servers.Widgets;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public partial class ServersScreen : Screen
 {

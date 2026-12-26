@@ -1,7 +1,7 @@
 using System.IO;
 using System.Numerics;
 
-namespace Top.Legacy.MindPower
+namespace OpenPKO.Legacy.MindPower
 {
     internal static class BinaryWriterExtensions
     {

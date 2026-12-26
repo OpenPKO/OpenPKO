@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Play;
+namespace OpenPKO.Client.Cli.Features.Play;
 
 public class PlayState
 {

@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
-using Top.Content;
-using Top.Logging;
+using OpenPKO.Content;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public static class ThemeLoader
 {

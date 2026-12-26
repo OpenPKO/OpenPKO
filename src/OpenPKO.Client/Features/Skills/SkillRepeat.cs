@@ -1,7 +1,7 @@
 using System;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public class SkillRepeat
 {

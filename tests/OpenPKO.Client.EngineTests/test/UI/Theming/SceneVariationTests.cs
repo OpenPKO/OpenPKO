@@ -5,11 +5,11 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI.Theming;
+namespace OpenPKO.Client.EngineTests.Test.UI.Theming;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,8 +1,8 @@
 using System.IO;
 using System.Numerics;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Emitter/path/strip/model blocks of a .par file.

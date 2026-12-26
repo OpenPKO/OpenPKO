@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Data;
 
-namespace Top.Client.Messages.Party.Events
+namespace OpenPKO.Client.Messages.Party.Events
 {
     public class PartyMemberVitalsChangedEvent : IServerEvent
     {

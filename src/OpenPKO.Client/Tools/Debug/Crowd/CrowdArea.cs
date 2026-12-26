@@ -1,4 +1,4 @@
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public enum CrowdArea
 {

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class VaultGoldActions : HBoxContainer
 {

@@ -1,10 +1,10 @@
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public partial class RewardRow : PressablePanel
 {

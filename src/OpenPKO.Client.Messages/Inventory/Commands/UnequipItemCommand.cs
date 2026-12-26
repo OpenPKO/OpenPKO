@@ -1,7 +1,7 @@
 using System;
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Inventory.Commands
+namespace OpenPKO.Client.Messages.Inventory.Commands
 {
     public class UnequipItemCommand : IServerCommand
     {

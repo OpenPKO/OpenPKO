@@ -2,7 +2,7 @@ using System.IO;
 using System.Numerics;
 using System.Text;
 
-namespace Top.Legacy.MindPower.Effects
+namespace OpenPKO.Legacy.MindPower.Effects
 {
     /// <summary>
     /// A .eff model-effect file.

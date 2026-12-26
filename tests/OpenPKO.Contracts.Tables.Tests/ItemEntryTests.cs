@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Contracts.Tables.Tests
+namespace OpenPKO.Contracts.Tables.Tests
 {
     public class ItemEntryTests
     {

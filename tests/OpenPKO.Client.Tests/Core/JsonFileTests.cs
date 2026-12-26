@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using NUnit.Framework;
-using Top.Client.Core;
-using Top.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.MainMenu.Servers;
 
-namespace Top.Client.Tests.Core
+namespace OpenPKO.Client.Tests.Core
 {
     public class JsonFileTests
     {

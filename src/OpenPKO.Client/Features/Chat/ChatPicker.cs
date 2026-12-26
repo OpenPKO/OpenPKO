@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public partial class ChatPicker : PanelContainer
 {

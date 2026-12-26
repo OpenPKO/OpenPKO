@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Features.SkillStates;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public partial class SkillWindow : WindowFrame
 {

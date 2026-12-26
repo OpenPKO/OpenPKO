@@ -1,5 +1,5 @@
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public record CastFailure(LocalizedText? Text);

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.Tables.Records
+namespace OpenPKO.Legacy.Tables.Records
 {
     public class MapInfoRecord : TableRecord
     {

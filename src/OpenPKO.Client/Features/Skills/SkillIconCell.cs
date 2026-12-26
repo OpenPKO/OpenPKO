@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public partial class SkillIconCell : Panel
 {

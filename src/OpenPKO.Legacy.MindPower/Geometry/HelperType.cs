@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// Bit-mask of present helper sub-blocks.

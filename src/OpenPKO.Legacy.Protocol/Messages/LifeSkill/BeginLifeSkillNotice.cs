@@ -1,7 +1,7 @@
 using System;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.LifeSkill
+namespace OpenPKO.Legacy.Protocol.Messages.LifeSkill
 {
     public class BeginLifeSkillNotice
     {

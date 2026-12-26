@@ -2,18 +2,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Bag;
-using Top.Client.Features.Storage;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Inventory.Events;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Messages.Storage.Data;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Bag;
+using OpenPKO.Client.Features.Storage;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Events;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Storage.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Tests.Features.Storage;
+namespace OpenPKO.Client.Tests.Features.Storage;
 
 public class ItemStorageTests
 {

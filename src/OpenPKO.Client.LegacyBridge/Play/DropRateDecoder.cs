@@ -1,10 +1,10 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.Play.Events;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class DropRateDecoder
     {

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// One geometry object.

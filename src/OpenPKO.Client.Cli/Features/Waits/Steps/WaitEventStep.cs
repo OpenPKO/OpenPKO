@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Cli.Core;
-using Top.Client.Messages;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Cli.Features.Waits.Steps;
+namespace OpenPKO.Client.Cli.Features.Waits.Steps;
 
 public class WaitEventStep(Type eventType, TimeSpan timeLimit) : IParsableStep<WaitEventStep>
 {

@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using K4os.Compression.LZ4;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Contracts.Assets.Maps
+namespace OpenPKO.Contracts.Assets.Maps
 {
     public class MapFileReader : IDisposable
     {

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.BlackMarket;
+namespace OpenPKO.Client.Features.BlackMarket;
 
 public enum BlackMarketFailure
 {

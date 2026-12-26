@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Play.Data
+namespace OpenPKO.Client.Messages.Play.Data
 {
     public record ChangedAttributes
     {

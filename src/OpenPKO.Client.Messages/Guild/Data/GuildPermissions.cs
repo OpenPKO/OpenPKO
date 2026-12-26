@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Guild.Data
+namespace OpenPKO.Client.Messages.Guild.Data
 {
     [Flags]
     public enum GuildPermissions : uint

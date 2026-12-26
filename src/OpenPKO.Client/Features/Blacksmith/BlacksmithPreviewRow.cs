@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public record BlacksmithPreviewRow(
     string Label,

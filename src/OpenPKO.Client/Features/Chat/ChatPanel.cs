@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Messages.Chat;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
-using Top.Client.UI.Fonts;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Messages.Chat;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Fonts;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public partial class ChatPanel : Control
 {

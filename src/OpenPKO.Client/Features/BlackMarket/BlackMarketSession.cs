@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.BlackMarket.Commands;
-using Top.Client.Messages.BlackMarket.Data;
-using Top.Client.Messages.BlackMarket.Events;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.BlackMarket.Commands;
+using OpenPKO.Client.Messages.BlackMarket.Data;
+using OpenPKO.Client.Messages.BlackMarket.Events;
 
-namespace Top.Client.Features.BlackMarket;
+namespace OpenPKO.Client.Features.BlackMarket;
 
 public class BlackMarketSession
 {

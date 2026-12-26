@@ -1,6 +1,6 @@
-using Top.Client.Messages.Guild.Data;
+using OpenPKO.Client.Messages.Guild.Data;
 
-namespace Top.Client.Messages.Guild.Commands
+namespace OpenPKO.Client.Messages.Guild.Commands
 {
     public record ChangeGuildPermissionCommand(uint CharacterId, GuildPermissions Permission) : IServerCommand;
 }

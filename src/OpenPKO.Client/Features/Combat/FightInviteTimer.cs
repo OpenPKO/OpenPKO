@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class FightInviteTimer : Control
 {

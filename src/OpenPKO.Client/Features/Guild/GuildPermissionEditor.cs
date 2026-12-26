@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Guild.Data;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Guild.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class GuildPermissionEditor : WindowFrame
 {

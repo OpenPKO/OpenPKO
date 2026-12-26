@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Messages.BlackMarket.Data;
+using OpenPKO.Client.Messages.BlackMarket.Data;
 
-namespace Top.Client.Messages.BlackMarket.Commands
+namespace OpenPKO.Client.Messages.BlackMarket.Commands
 {
     public class ExchangeBlackMarketItemsCommand : IServerCommand
     {

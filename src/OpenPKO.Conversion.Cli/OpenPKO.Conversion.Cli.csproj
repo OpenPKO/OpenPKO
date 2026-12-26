@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Top.Conversion.Cli</RootNamespace>
+    <RootNamespace>OpenPKO.Conversion.Cli</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Conversion\Top.Conversion.csproj" />
-    <ProjectReference Include="..\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\OpenPKO.Conversion\OpenPKO.Conversion.csproj" />
+    <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 </Project>

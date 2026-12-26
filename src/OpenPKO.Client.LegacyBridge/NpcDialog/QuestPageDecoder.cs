@@ -1,12 +1,12 @@
 using System;
-using Top.Client.LegacyBridge.Quests;
-using Top.Client.Messages;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Legacy.Protocol.Messages.Mission;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.Quests;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Legacy.Protocol.Messages.Mission;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.NpcDialog
+namespace OpenPKO.Client.LegacyBridge.NpcDialog
 {
     public static class QuestPageDecoder
     {

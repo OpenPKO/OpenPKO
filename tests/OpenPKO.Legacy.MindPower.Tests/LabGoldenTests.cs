@@ -1,9 +1,9 @@
 using System.IO;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.MindPower.Animation;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class LabGoldenTests
     {

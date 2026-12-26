@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables
+namespace OpenPKO.Contracts.Tables
 {
     public class Table<TEntry> : IReadOnlyCollection<TEntry> where TEntry : TableEntry
     {

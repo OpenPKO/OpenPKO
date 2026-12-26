@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Top.Legacy.MindPower.Geometry;
-using Top.Logging;
+using OpenPKO.Legacy.MindPower.Geometry;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Textures
+namespace OpenPKO.Conversion.Textures
 {
     /// <summary>
     /// Answers whether the texture behind a material stage carries any

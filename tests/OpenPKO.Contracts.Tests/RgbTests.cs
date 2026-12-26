@@ -3,9 +3,9 @@ using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
 using NUnit.Framework;
-using Top.Contracts.Tables;
+using OpenPKO.Contracts.Tables;
 
-namespace Top.Contracts.Tests
+namespace OpenPKO.Contracts.Tests
 {
     public class RgbTests
     {

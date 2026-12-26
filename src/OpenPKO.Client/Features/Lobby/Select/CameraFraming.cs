@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public static class CameraFraming
 {

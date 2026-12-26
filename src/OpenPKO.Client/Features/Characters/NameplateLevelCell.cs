@@ -1,7 +1,7 @@
 using System.Globalization;
 using Godot;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class NameplateLevelCell : Control
 {

@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.BlackMarket.Commands;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.BlackMarket.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.BlackMarket
+namespace OpenPKO.Client.LegacyBridge.BlackMarket
 {
     public static class ExchangeBlackMarketItemsEncoder
     {

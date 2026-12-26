@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.UI.Buttons;
+namespace OpenPKO.Client.UI.Buttons;
 
 public partial class ActionButton : Button
 {

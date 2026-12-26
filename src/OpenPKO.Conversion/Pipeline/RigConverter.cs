@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Conversion.Gltf;
-using Top.Conversion.Models;
-using Top.Conversion.Models.Characters;
-using Top.Conversion.Models.Gltf;
-using Top.Logging;
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Animation;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Conversion.Gltf;
+using OpenPKO.Conversion.Models;
+using OpenPKO.Conversion.Models.Characters;
+using OpenPKO.Conversion.Models.Gltf;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Animation;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// What converting a skeleton came to: the rig, and one file for each clip

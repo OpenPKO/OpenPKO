@@ -1,6 +1,6 @@
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.LegacyBridge.Inventory
+namespace OpenPKO.Client.LegacyBridge.Inventory
 {
     public static class ItemActionFailureMapper
     {

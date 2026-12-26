@@ -1,3 +1,3 @@
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public record BlacksmithSlotItem(int BagSlot, int ItemId);

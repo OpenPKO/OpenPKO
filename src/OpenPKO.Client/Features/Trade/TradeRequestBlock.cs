@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public enum TradeRequestBlock
 {

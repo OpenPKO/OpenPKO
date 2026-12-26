@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Party.Data
+namespace OpenPKO.Client.Messages.Party.Data
 {
     public enum PartyChangeKind
     {

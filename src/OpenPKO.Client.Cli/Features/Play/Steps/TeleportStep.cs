@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Chat;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Chat;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Features.Play.Steps;
 
 public class TeleportStep(int x, int z, string mapName, TimeSpan timeLimit) : IParsableStep<TeleportStep>
 {

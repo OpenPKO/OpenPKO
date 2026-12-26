@@ -1,11 +1,11 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.NpcDialog.Events;
-using Top.Legacy.Protocol.Messages.Talk;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.NpcDialog.Events;
+using OpenPKO.Legacy.Protocol.Messages.Talk;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.NpcDialog
+namespace OpenPKO.Client.LegacyBridge.NpcDialog
 {
     public static class TalkPageDecoder
     {

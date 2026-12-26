@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Quests.Data
+namespace OpenPKO.Client.Messages.Quests.Data
 {
     public enum QuestObjectiveKind
     {

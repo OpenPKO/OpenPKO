@@ -1,8 +1,8 @@
 using System;
 using NUnit.Framework;
-using Top.Client.UI;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Tests.UI
+namespace OpenPKO.Client.Tests.UI
 {
     public class RelativeTimeTests
     {

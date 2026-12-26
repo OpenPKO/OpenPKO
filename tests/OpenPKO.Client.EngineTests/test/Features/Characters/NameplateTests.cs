@@ -1,16 +1,16 @@
 using System;
 using GdUnit4;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Characters;
-using Top.Client.Features.SkillStates;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.SkillStates;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Characters;
+namespace OpenPKO.Client.EngineTests.Test.Features.Characters;
 
 [TestSuite]
 [RequireGodotRuntime]

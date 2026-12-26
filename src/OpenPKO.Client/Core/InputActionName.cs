@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public static class InputActionName
 {

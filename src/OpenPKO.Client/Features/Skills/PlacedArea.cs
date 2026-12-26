@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public readonly record struct PlacedArea(CastArea Area, Vector2 Origin, Vector2 Direction)
 {

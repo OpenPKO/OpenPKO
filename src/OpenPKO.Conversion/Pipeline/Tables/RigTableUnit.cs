@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.Rigs;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
-using Top.Logging;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps the action sets characterinfo rows play to rig entries, one for

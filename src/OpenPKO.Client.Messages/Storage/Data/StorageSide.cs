@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Storage.Data
+namespace OpenPKO.Client.Messages.Storage.Data
 {
     public enum StorageSide
     {

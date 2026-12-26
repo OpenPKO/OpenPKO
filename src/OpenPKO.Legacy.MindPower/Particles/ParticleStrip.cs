@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Strip/ribbon trail block.

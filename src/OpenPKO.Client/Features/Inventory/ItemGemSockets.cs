@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public record ItemGemSockets(int OpenCount, IReadOnlyList<InsertedGem?> Gems)
 {

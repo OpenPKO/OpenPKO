@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Quests
+namespace OpenPKO.Contracts.Tables.Quests
 {
     public enum QuestKind
     {

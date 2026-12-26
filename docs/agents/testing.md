@@ -4,8 +4,8 @@ Do not write a temporary script, scene or console tool to check a result. Use th
 
 ## Engine tests
 
-`tests/Top.Client.EngineTests` runs GdUnit4Net tests inside Godot, headless, with no server. `dotnet test` from the
-repo root runs them with all other tests. `dotnet test tests/Top.Client.EngineTests` runs only them. The user
+`tests/OpenPKO.Client.EngineTests` runs GdUnit4Net tests inside Godot, headless, with no server. `dotnet test` from the
+repo root runs them with all other tests. `dotnet test tests/OpenPKO.Client.EngineTests` runs only them. The user
 environment variable `GODOT_BIN` must be the path of the Godot executable, not its folder.
 
 A new test goes under `test/`, in the folder that follows the client code, with `[TestSuite]` and
@@ -32,7 +32,7 @@ playing and that you did not start belongs to someone else: send it no evals and
   of 12 m. Get the tree from a node that stays in it, for example `get_tree().current_scene.get_tree()`.
 - To walk the player, click the ground: send a left button press and release at
   `camera.unproject_position(world_root.to_global(Vector3(x, height, y)))`, where `x` and `y` are map units. Keep the
-  point off the HUD. To put a character at a place before the check, use `teleport` of `Top.Client.Cli`.
+  point off the HUD. To put a character at a place before the check, use `teleport` of `OpenPKO.Client.Cli`.
 - A press held longer than `PlayerController.HoldDuration` (0.2 s) changes the move to follow-the-cursor mode: the
   player follows the cursor until the next click. A press and a release in two `game_manage input_mouse` calls can be
   more than 0.2 s apart. Send both in one `game_eval` with `Input.parse_input_event`, or send the next click to stop
@@ -53,7 +53,7 @@ In a debug build, or in a release export started with `--debug-mode`, a launch p
 { "Host": "127.0.0.1", "Port": 1973, "Account": "tester", "Password": "password", "CharacterName": "Hero" }
 ```
 
-- Shell: `<godot> --path src/Top.Client -- --launch-profile <name>`.
+- Shell: `<godot> --path src/OpenPKO.Client -- --launch-profile <name>`.
 - Release export: `artifacts/OpenPKO.exe -- --debug-mode --launch-profile <name>`.
 - Editor: `project_run`, then `game_eval` with `get_node("/root/App").StartProfileLaunch("<name>")` at the main menu.
   Do not await in that eval: the scene change removes the eval node and stops the game at a debugger break.
@@ -65,8 +65,8 @@ A failure logs `launch profile failed: <reason>` and shows the main menu.
 The `Windows x64` preset exports the client to `artifacts/OpenPKO.exe`, next to `artifacts/content`:
 
 ```sh
-dotnet build src/Top.Client/Top.Client.csproj &&
-"$GODOT_BIN" --headless --path src/Top.Client --export-release "Windows x64"
+dotnet build src/OpenPKO.Client/OpenPKO.Client.csproj &&
+"$GODOT_BIN" --headless --path src/OpenPKO.Client --export-release "Windows x64"
 ```
 
 ## Crowd benchmark
@@ -124,9 +124,9 @@ memory rows do not include the memory of the driver. To read all the dedicated G
 ((Get-Counter "\GPU Process Memory(pid_$((Get-Process OpenPKO).Id)_*)\Dedicated Usage").CounterSamples | Measure-Object CookedValue -Sum).Sum / 1MB
 ```
 
-## Top.Client.Cli
+## OpenPKO.Client.Cli
 
-`Top.Client.Cli` is a scripted second player on the live server. It runs a scenario file: log in, walk, wait for
+`OpenPKO.Client.Cli` is a scripted second player on the live server. It runs a scenario file: log in, walk, wait for
 actors and events, party actions, chat and GM commands, item use, attacks on monsters (`attack`, `wait-hit`), a duel
 or party fight ask to a player in sight (`fight duel|party <name>`), a trade request to a player in sight, the items, gold, lock
 and confirm of the open trade and its cancel (`trade <name>`, `trade-put`, `trade-take`, `trade-gold`, `lock-trade`,
@@ -136,7 +136,7 @@ casts on a monster, a resource, a building, on self or on a ground point
 picks (`pick-up <item name>`, `pick-up-all`), skill upgrades and stat point spends (`spend-stat-point <stat>`).
 
 ```sh
-dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>
+dotnet run --project src/OpenPKO.Client.Cli -- --server <host>:<port> --account <name> --password <text> --scenario <file>
 ```
 
 Live mode takes one step at a time over HTTP on `localhost`. Use it to try a flow step by step, when the next step
@@ -144,7 +144,7 @@ depends on the result of the last one. Start it as a background process, then se
 request returns the result of its step. `quit` ends the process.
 
 ```sh
-dotnet run --project src/Top.Client.Cli -- --server <host>:<port> --account <name> --password <text> --live
+dotnet run --project src/OpenPKO.Client.Cli -- --server <host>:<port> --account <name> --password <text> --live
 curl -s -d 'play Observer' localhost:7973/step
 curl -s -d 'say &make 481,1' localhost:7973/step
 curl -s -d 'wait-event PartyInvitedEvent 60' localhost:7973/step

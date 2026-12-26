@@ -18,12 +18,12 @@ readers `SC_Stall*` (`PacketCmd_SC.cpp:2236-2343`) with `NetStall*` (`NetProtoco
   unlocks the bag and sends the close (857) to the players near.
 - The seller of an open stall can ask for the offline mode (358). The gate then closes the connection with the reason
   -33 (7502), and the seller and the stall stay in the world.
-- The client keeps the seller side as `StallSetup` (`src/Top.Client/Features/Stall`) and the buyer side as
+- The client keeps the seller side as `StallSetup` (`src/OpenPKO.Client/Features/Stall`) and the buyer side as
   `StallView`. `StallRequest` walks the buyer near the seller before the view request. `StallSetupWindow` and
   `StallWindow` show them next to the bag. `StallStand` shows the stall model under each seller, and the nameplate
   shows the stall sign over the head.
-- The protocol layer uses the legacy names (`src/Top.Legacy.Protocol/Messages/Stall`). The client messages
-  (`src/Top.Client.Messages/Stall`) use set up, view, buy and close for the commands, and opened, shown, sold, closed
+- The protocol layer uses the legacy names (`src/OpenPKO.Legacy.Protocol/Messages/Stall`). The client messages
+  (`src/OpenPKO.Client.Messages/Stall`) use set up, view, buy and close for the commands, and opened, shown, sold, closed
   and name changed for the events.
 - `StallRequestTests` and `StallNoticeTests` pin the readers and writers on bytes that the test server sent in one
   stall: a setup with a stack and a weapon, a view, two buys and a close. `CharacterBeginSeeTests` pins a seller

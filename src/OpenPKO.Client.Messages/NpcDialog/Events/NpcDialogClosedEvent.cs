@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.NpcDialog.Events
+namespace OpenPKO.Client.Messages.NpcDialog.Events
 {
     public class NpcDialogClosedEvent : IServerEvent
     {

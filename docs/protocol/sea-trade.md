@@ -27,8 +27,8 @@ See [README.md](README.md) for the file path conventions.
 **Types**
 
 - Reader: `TradePage` (`Messages/Trade/TradePage.cs`) with `TradePageItems` and `TradeGoods`, through
-  `TradePageDecoder` (`src/Top.Client.LegacyBridge/NpcShop/TradePageDecoder.cs`), which gives the type 2 page to
-  `SeaTradeDecoder.ToOpened` (`src/Top.Client.LegacyBridge/SeaTrade/SeaTradeDecoder.cs`).
+  `TradePageDecoder` (`src/OpenPKO.Client.LegacyBridge/NpcShop/TradePageDecoder.cs`), which gives the type 2 page to
+  `SeaTradeDecoder.ToOpened` (`src/OpenPKO.Client.LegacyBridge/SeaTrade/SeaTradeDecoder.cs`).
 
 **Payload**
 

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Chat.Commands;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Chat.Commands;
 
-namespace Top.Client.Cli.Tests.Features.Chat.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Chat.Steps;
 
 public class ChannelSayStepTests : ScenarioTest
 {

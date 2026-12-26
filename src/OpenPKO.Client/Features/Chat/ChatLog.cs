@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Top.Client.Features.Blocking;
-using Top.Client.Messages.Chat;
+using OpenPKO.Client.Features.Blocking;
+using OpenPKO.Client.Messages.Chat;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public class ChatLog
 {

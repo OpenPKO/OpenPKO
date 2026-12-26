@@ -1,5 +1,5 @@
-using Top.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Data;
 
-namespace Top.Client.Features.Party;
+namespace OpenPKO.Client.Features.Party;
 
 public record PartyMember(uint CharacterId, string Name, bool IsLeader, PartyMemberVitals? Vitals);

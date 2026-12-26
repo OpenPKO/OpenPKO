@@ -1,8 +1,8 @@
 using System.IO;
 using NUnit.Framework;
-using Top.Legacy.MindPower.World;
+using OpenPKO.Legacy.MindPower.World;
 
-namespace Top.Legacy.MindPower.Tests
+namespace OpenPKO.Legacy.MindPower.Tests
 {
     public class BlkGoldenTests
     {

@@ -4,16 +4,16 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.UI.Localization;
-using Top.Client.Core;
-using Top.Client.Features.Characters;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Buttons;
-using Top.Client.UI.Theming;
-using Top.Content;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Buttons;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Content;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI.Theming;
+namespace OpenPKO.Client.EngineTests.Test.UI.Theming;
 
 [TestSuite]
 [RequireGodotRuntime]

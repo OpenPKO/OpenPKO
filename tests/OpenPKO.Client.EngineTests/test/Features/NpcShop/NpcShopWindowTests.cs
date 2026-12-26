@@ -3,19 +3,19 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Features.NpcShop;
-using Top.Client.Messages.NpcShop.Data;
-using Top.Client.Messages.NpcShop.Events;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Features.NpcShop;
+using OpenPKO.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Events;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.NpcShop;
+namespace OpenPKO.Client.EngineTests.Test.Features.NpcShop;
 
 [TestSuite]
 [RequireGodotRuntime]

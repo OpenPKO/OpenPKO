@@ -1,4 +1,4 @@
-namespace Top.Client.UI.Theming;
+namespace OpenPKO.Client.UI.Theming;
 
 public record ShapeKey(string Name, string Description) : ThemeKey(Name, Description)
 {

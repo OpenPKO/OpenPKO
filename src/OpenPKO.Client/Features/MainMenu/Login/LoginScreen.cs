@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Lobby.Select;
-using Top.Client.Features.MainMenu.Servers;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Commands;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Lobby.Select;
+using OpenPKO.Client.Features.MainMenu.Servers;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.MainMenu.Login;
+namespace OpenPKO.Client.Features.MainMenu.Login;
 
 public partial class LoginScreen : Screen
 {

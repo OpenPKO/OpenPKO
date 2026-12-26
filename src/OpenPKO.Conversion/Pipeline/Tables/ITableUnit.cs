@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Contracts.Tables;
+using OpenPKO.Contracts.Tables;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// A table the pipeline emits. Entries are null when the client is

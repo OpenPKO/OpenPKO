@@ -3,17 +3,17 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Messages.Chat.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Craft.Commands;
-using Top.Client.Messages.Craft.Data;
-using Top.Client.Messages.Craft.Events;
-using Top.Client.Messages.NpcDialog.Commands;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Chat.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Craft.Commands;
+using OpenPKO.Client.Messages.Craft.Data;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Client.Messages.NpcDialog.Commands;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Tests.Features.Craft.Steps;
+namespace OpenPKO.Client.Cli.Tests.Features.Craft.Steps;
 
 public class CraftStepTests : ScenarioTest
 {

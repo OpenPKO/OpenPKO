@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using Top.Client.Cli.Core;
+using OpenPKO.Client.Cli.Core;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 public static class ScenarioRunner
 {

@@ -1,8 +1,8 @@
 using System.Globalization;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Guild;
+namespace OpenPKO.Client.Features.Guild;
 
 public partial class VaultLogRowView : MarginContainer
 {

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
-using Top.Legacy.Text;
+using OpenPKO.Legacy.Text;
 
-namespace Top.Legacy.Tables.Custom
+namespace OpenPKO.Legacy.Tables.Custom
 {
     public record GemHint(string Text, int Factor);
 

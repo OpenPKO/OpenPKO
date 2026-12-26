@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Hud;
-using Top.Client.Features.Maps.Views;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Hud;
+using OpenPKO.Client.Features.Maps.Views;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public partial class BossPanel : VBoxContainer
 {

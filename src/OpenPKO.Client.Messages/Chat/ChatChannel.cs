@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.Chat;
+namespace OpenPKO.Client.Messages.Chat;
 
 public enum ChatChannel
 {

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public enum ZoneRule
 {

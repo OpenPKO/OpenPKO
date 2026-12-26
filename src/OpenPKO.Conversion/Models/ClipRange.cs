@@ -1,4 +1,4 @@
-namespace Top.Conversion.Models
+namespace OpenPKO.Conversion.Models
 {
     /// <summary>
     /// One distinct frame range of a timeline, played as a clip of its own.

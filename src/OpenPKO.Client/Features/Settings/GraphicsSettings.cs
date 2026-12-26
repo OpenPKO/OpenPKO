@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 
-namespace Top.Client.Features.Settings;
+namespace OpenPKO.Client.Features.Settings;
 
 public record GraphicsSettings(AntiAliasing AntiAliasing, int RenderScale, ShadowQuality ShadowQuality)
 {

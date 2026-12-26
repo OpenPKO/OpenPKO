@@ -1,7 +1,7 @@
 using System.IO;
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Geometry
+namespace OpenPKO.Legacy.MindPower.Geometry
 {
     /// <summary>
     /// The mesh sub-block of an .lgo/.lmo geometry object.

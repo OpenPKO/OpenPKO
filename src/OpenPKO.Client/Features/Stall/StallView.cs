@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.Stall.Commands;
-using Top.Client.Messages.Stall.Data;
-using Top.Client.Messages.Stall.Events;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Stall.Commands;
+using OpenPKO.Client.Messages.Stall.Data;
+using OpenPKO.Client.Messages.Stall.Events;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public class StallView
 {

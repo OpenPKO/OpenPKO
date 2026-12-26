@@ -1,8 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Guild;
+using OpenPKO.Client.Features.Guild;
 
-namespace Top.Client.Tests.Features.Guild;
+namespace OpenPKO.Client.Tests.Features.Guild;
 
 public class GuildRowOrderTests
 {

@@ -1,8 +1,8 @@
 using System;
 using NUnit.Framework;
-using Top.Client.Features.Camera;
+using OpenPKO.Client.Features.Camera;
 
-namespace Top.Client.Tests.Features.Camera
+namespace OpenPKO.Client.Tests.Features.Camera
 {
     public class FollowCameraPoseTests
     {

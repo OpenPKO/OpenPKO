@@ -2,11 +2,11 @@ using System;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Tools.Debug.ServerPaths;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Tools.Debug.ServerPaths;
 
-namespace Top.Client.Tests.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tests.Tools.Debug.ServerPaths;
 
 public class ServerPathRecorderTests
 {

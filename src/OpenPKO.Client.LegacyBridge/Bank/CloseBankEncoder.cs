@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Bank.Commands;
-using Top.Legacy.Protocol.Messages.Play;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Bank.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Play;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Bank
+namespace OpenPKO.Client.LegacyBridge.Bank
 {
     public static class CloseBankEncoder
     {

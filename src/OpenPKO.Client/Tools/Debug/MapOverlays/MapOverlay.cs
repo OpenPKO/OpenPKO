@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public partial class MapOverlay : Node3D, IChunkLoader
 {

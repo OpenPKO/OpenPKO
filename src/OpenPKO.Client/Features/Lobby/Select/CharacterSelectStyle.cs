@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Buttons;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Buttons;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public static class CharacterSelectStyle
 {

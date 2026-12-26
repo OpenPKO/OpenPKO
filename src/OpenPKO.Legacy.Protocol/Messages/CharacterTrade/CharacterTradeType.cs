@@ -1,4 +1,4 @@
-namespace Top.Legacy.Protocol.Messages.CharacterTrade
+namespace OpenPKO.Legacy.Protocol.Messages.CharacterTrade
 {
     public static class CharacterTradeType
     {

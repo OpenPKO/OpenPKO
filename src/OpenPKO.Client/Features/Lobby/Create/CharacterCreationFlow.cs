@@ -1,8 +1,8 @@
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Commands;
 
-namespace Top.Client.Features.Lobby.Create;
+namespace OpenPKO.Client.Features.Lobby.Create;
 
 public enum CreationStep
 {

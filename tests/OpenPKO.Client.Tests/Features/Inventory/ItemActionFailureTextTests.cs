@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.Tests.Features.Inventory;
+namespace OpenPKO.Client.Tests.Features.Inventory;
 
 public class ItemActionFailureTextTests
 {

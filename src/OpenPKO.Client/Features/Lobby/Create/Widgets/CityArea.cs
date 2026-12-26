@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Lobby.Create.Widgets;
+namespace OpenPKO.Client.Features.Lobby.Create.Widgets;
 
 public partial class CityArea : Control
 {

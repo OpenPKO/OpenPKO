@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Top.Logging;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// A placed world object: its sceneobjinfo row names the model file, and

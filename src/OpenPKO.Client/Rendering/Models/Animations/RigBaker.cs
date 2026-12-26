@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.Rigs;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models.Animations;
+namespace OpenPKO.Client.Rendering.Models.Animations;
 
 public static class RigBaker
 {

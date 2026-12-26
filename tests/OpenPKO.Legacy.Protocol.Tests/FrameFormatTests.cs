@@ -1,8 +1,8 @@
 using System;
 using NUnit.Framework;
-using Top.Legacy.Protocol.Transport;
+using OpenPKO.Legacy.Protocol.Transport;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class FrameFormatTests
     {

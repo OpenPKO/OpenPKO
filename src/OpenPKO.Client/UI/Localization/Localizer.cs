@@ -6,11 +6,11 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Godot;
-using Top.Client.Core;
-using Top.Content;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Content;
+using OpenPKO.Logging;
 
-namespace Top.Client.UI.Localization;
+namespace OpenPKO.Client.UI.Localization;
 
 public partial class Localizer
 {

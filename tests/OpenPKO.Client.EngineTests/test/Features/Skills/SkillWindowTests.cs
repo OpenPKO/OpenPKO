@@ -3,16 +3,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.EngineTests.Test.Features.Inventory;
-using Top.Client.Features.Skills;
-using Top.Client.Messages.Play.Data;
-using Top.Client.Messages.Play.Events;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.EngineTests.Test.Features.Inventory;
+using OpenPKO.Client.Features.Skills;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
+using OpenPKO.Contracts.Tables.Skills;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Skills;
+namespace OpenPKO.Client.EngineTests.Test.Features.Skills;
 
 [TestSuite]
 [RequireGodotRuntime]
@@ -237,7 +237,7 @@ public class SkillWindowTests
         AssertThat(window.Tooltip.NameLabel.Text).IsEqual("Strike");
         AssertThat(window.Tooltip.LevelLabel.Text).IsEqual("LV 8 / 10");
         AssertThat(window.Tooltip.CategoryLabel.ThemeTypeVariation)
-            .IsEqual(Top.Client.Features.Inventory.Tooltip.ItemTooltipStyle.UnmetRequirementTypeLine);
+            .IsEqual(OpenPKO.Client.Features.Inventory.Tooltip.ItemTooltipStyle.UnmetRequirementTypeLine);
 
         row.EmitSignal(Control.SignalName.MouseExited);
 

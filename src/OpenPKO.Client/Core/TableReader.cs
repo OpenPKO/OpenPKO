@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Top.Content;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Effects;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Quests;
-using Top.Contracts.Tables.Rigs;
-using Top.Contracts.Tables.Ships;
-using Top.Contracts.Tables.Skills;
-using Top.Contracts.Tables.World;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Quests;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Contracts.Tables.Ships;
+using OpenPKO.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 public class TableReader(IContentSource contentSource)
 {

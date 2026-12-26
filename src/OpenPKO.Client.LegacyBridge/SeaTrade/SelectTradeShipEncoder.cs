@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.SeaTrade.Commands;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.SeaTrade.Commands;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.SeaTrade
+namespace OpenPKO.Client.LegacyBridge.SeaTrade
 {
     public static class SelectTradeShipEncoder
     {

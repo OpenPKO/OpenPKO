@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Characters.Movement;
 
-namespace Top.Client.Features.GroundItems;
+namespace OpenPKO.Client.Features.GroundItems;
 
 public partial class GroundItemCollector : Node
 {

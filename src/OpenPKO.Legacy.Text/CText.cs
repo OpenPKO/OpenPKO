@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Top.Legacy.Text
+namespace OpenPKO.Legacy.Text
 {
     public class CText
     {

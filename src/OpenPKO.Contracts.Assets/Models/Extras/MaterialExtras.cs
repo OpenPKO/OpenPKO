@@ -1,9 +1,9 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
-using Top.Contracts.Assets.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Materials;
 
-namespace Top.Contracts.Assets.Models.Extras
+namespace OpenPKO.Contracts.Assets.Models.Extras
 {
     /// <summary>
     /// Everything the converter resolved about a material that standard glTF

@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Items
+namespace OpenPKO.Contracts.Tables.Items
 {
     public class RefineEffect
     {

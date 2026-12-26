@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     public static class MapPointMapper
     {

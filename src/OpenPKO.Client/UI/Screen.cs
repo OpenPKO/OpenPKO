@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Messages;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public partial class Screen : Control
 {

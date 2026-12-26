@@ -1,11 +1,11 @@
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Blocking;
-using Top.Client.Features.Chat;
-using Top.Client.Messages.Chat;
+using OpenPKO.Client.Features.Blocking;
+using OpenPKO.Client.Features.Chat;
+using OpenPKO.Client.Messages.Chat;
 
-namespace Top.Client.Tests.Features.Chat;
+namespace OpenPKO.Client.Tests.Features.Chat;
 
 public class ChatLogTests
 {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public class Navigator(MapGrid mapGrid, MovementTerrain terrain, Pathfinder pathfinder)
 {

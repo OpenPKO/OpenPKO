@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Top.Client.Features.Party;
-using Top.Client.Features.Trade;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Data;
-using Top.Client.Messages.Trade.Events;
-using Top.Client.UI.Localization;
-using Top.Contracts;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.Features.Trade;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Data;
+using OpenPKO.Client.Messages.Trade.Events;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Tests.Features.Trade;
+namespace OpenPKO.Client.Tests.Features.Trade;
 
 public class TradeSessionWindowTests
 {

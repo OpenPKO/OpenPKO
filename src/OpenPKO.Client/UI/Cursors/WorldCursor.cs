@@ -1,4 +1,4 @@
-namespace Top.Client.UI.Cursors;
+namespace OpenPKO.Client.UI.Cursors;
 
 public enum WorldCursor
 {

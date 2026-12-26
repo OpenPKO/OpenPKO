@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Friends.Data;
+using OpenPKO.Client.Messages.Friends.Data;
 
-namespace Top.Client.Features.Friends;
+namespace OpenPKO.Client.Features.Friends;
 
 public class GmList
 {

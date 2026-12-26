@@ -5,22 +5,22 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Lobby.Create;
-using Top.Client.Features.Settings;
-using Top.Client.Features.World;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Data;
-using Top.Client.Rendering.Effects;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Characters.Bodies;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Rigs;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Lobby.Create;
+using OpenPKO.Client.Features.Settings;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters.Bodies;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Lobby.Select;
+namespace OpenPKO.Client.Features.Lobby.Select;
 
 public partial class CharacterSelectScene : Node
 {

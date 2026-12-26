@@ -1,10 +1,10 @@
 using System;
 using Godot;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Maps;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public class MapOverlayFeature(string displayName, Func<MapGrid, Walkability, ChunkMeshBuilder> createMeshBuilder)
     : DebugFeature

@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.SeaTrade.Data
+namespace OpenPKO.Client.Messages.SeaTrade.Data
 {
     public enum SeaTradeList
     {

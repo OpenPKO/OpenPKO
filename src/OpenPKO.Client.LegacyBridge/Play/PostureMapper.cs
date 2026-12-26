@@ -1,7 +1,7 @@
-using Top.Client.Messages.Play.Data;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Play
+namespace OpenPKO.Client.LegacyBridge.Play
 {
     public static class PostureMapper
     {

@@ -1,8 +1,8 @@
 using System.Globalization;
 using Godot;
-using Top.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory;
 
-namespace Top.Client.Features.Stall;
+namespace OpenPKO.Client.Features.Stall;
 
 public partial class StallSlot : VBoxContainer
 {

@@ -1,11 +1,11 @@
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Commands;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Commands;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Events;
 
-namespace Top.Client.Cli.Features.Play.Steps;
+namespace OpenPKO.Client.Cli.Features.Play.Steps;
 
 public class PlayStep(string characterName) : IParsableStep<PlayStep>
 {

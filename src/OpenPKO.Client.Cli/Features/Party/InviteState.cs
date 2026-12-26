@@ -1,18 +1,18 @@
 using System;
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Messages;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Party.Commands;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Commands;
-using Top.Client.Messages.Play.Events;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Party.Commands;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Client.Messages.Play.Events;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Events;
 
-namespace Top.Client.Cli.Features.Party;
+namespace OpenPKO.Client.Cli.Features.Party;
 
 public class InviteState
 {

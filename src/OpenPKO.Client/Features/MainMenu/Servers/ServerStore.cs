@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Top.Client.Core;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.MainMenu.Servers;
+namespace OpenPKO.Client.Features.MainMenu.Servers;
 
 public class ServerStore
 {

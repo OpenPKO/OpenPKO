@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Top.Client.Core;
+namespace OpenPKO.Client.Core;
 
 internal class EnumNameConverter : JsonConverterFactory
 {

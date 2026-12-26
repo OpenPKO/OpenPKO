@@ -1,12 +1,12 @@
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Characters.Movement;
-using Top.Client.Features.Combat;
-using Top.Client.Features.Maps;
-using Top.Client.Rendering;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters.Movement;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Rendering;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public partial class SkillRangeIndicator : Node3D
 {

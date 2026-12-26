@@ -8,6 +8,6 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 </Project>

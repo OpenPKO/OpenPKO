@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class GateSettingsTests
     {

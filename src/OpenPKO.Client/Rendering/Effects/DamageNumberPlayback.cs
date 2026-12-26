@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 // TODO: Read the motion from effect 99 (miss2.par) when the converter writes its Blast2 system.
 public class DamageNumberPlayback : EffectPlayback

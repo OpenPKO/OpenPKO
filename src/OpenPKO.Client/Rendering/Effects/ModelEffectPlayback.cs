@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class ModelEffectPlayback : EffectPlayback
 {

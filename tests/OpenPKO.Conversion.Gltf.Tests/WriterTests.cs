@@ -4,7 +4,7 @@ using System.Numerics;
 using System.Text;
 using NUnit.Framework;
 
-namespace Top.Conversion.Gltf.Tests
+namespace OpenPKO.Conversion.Gltf.Tests
 {
     public class WriterTests
     {

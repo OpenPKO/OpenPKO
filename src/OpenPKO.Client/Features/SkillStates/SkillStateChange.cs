@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public record SkillStateChange(
     IReadOnlyList<SkillState> Added,

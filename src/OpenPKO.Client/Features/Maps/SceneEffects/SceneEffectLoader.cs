@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Rendering.Effects;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Rendering.Effects;
+using OpenPKO.Contracts.Assets.Maps;
 
-namespace Top.Client.Features.Maps.SceneEffects;
+namespace OpenPKO.Client.Features.Maps.SceneEffects;
 
 public class SceneEffectLoader(MapGrid mapGrid, EffectRenderer effectRenderer) : IChunkLoader
 {

@@ -1,4 +1,4 @@
-namespace Top.Legacy.MindPower.Effects
+namespace OpenPKO.Legacy.MindPower.Effects
 {
     /// <summary>
     /// Per-keyframe cylinder/cone geometry parameters.

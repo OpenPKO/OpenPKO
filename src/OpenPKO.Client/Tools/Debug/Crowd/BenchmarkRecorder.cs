@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public class BenchmarkRecorder(string step)
 {

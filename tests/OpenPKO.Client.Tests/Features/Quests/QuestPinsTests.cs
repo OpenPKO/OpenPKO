@@ -1,9 +1,9 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Tests.Features.Quests;
+namespace OpenPKO.Client.Tests.Features.Quests;
 
 public class QuestPinsTests
 {

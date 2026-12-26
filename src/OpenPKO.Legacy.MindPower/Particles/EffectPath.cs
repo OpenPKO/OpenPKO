@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Particles
+namespace OpenPKO.Legacy.MindPower.Particles
 {
     /// <summary>
     /// Spline path particles follow.

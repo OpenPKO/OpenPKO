@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public class SkillStateList(SkillStateTable table)
 {

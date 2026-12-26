@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Features.Lobby.Create;
+namespace OpenPKO.Client.Features.Lobby.Create;
 
 public static class StartingCityList
 {

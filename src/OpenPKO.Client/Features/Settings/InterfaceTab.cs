@@ -4,12 +4,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Settings;
+namespace OpenPKO.Client.Features.Settings;
 
 public partial class InterfaceTab : SettingsTab
 {

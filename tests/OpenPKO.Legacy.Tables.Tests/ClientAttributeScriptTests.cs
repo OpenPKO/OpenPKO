@@ -1,9 +1,9 @@
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Custom;
 
-namespace Top.Legacy.Tables.Tests
+namespace OpenPKO.Legacy.Tables.Tests
 {
     public class ClientAttributeScriptTests
     {

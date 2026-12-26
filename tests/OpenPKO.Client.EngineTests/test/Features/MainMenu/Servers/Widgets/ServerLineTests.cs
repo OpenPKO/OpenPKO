@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.MainMenu.Servers.Widgets;
+using OpenPKO.Client.Features.MainMenu.Servers.Widgets;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.MainMenu.Servers.Widgets;
+namespace OpenPKO.Client.EngineTests.Test.Features.MainMenu.Servers.Widgets;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.Inventory;
-using Top.Client.UI;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Craft;
+namespace OpenPKO.Client.Features.Craft;
 
 public static class CraftWindowStyle
 {

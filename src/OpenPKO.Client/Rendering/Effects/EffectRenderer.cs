@@ -6,16 +6,16 @@ using BitOperations = System.Numerics.BitOperations;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Rendering.Lights;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Assets.Effects;
-using Top.Contracts.Tables.Effects;
-using Top.Contracts.Tables.World;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Rendering.Lights;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Tables.World;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public partial class EffectRenderer : Node3D
 {

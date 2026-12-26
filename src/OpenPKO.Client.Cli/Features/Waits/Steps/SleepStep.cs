@@ -1,7 +1,7 @@
 using System;
-using Top.Client.Cli.Core;
+using OpenPKO.Client.Cli.Core;
 
-namespace Top.Client.Cli.Features.Waits.Steps;
+namespace OpenPKO.Client.Cli.Features.Waits.Steps;
 
 public class SleepStep(TimeSpan duration) : IParsableStep<SleepStep>
 {

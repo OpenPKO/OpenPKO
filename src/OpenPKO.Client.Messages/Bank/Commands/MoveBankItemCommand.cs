@@ -1,6 +1,6 @@
-using Top.Client.Messages.Storage.Data;
+using OpenPKO.Client.Messages.Storage.Data;
 
-namespace Top.Client.Messages.Bank.Commands
+namespace OpenPKO.Client.Messages.Bank.Commands
 {
     public record MoveBankItemCommand(uint WorldId, StorageMove Move) : IServerCommand;
 }

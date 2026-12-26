@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public enum AttackSignRing
 {

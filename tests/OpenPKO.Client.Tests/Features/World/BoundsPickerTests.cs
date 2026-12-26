@@ -1,8 +1,8 @@
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Tests.Features.World;
+namespace OpenPKO.Client.Tests.Features.World;
 
 public class BoundsPickerTests
 {

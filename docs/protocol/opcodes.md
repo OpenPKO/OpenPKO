@@ -26,7 +26,7 @@ of `prototype/godot`.
 - **Original client**: for S→C, "reads" gives the `case` in the client dispatch. For C→S, "sends" gives the site that
   writes the opcode.
 - **Ours**: "yes" links to the section that documents our reader or writer
-  (`src/Top.Legacy.Protocol/Packets/Opcode.cs`).
+  (`src/OpenPKO.Legacy.Protocol/Packets/Opcode.cs`).
 - A sub-command is an opcode value that goes inside the payload of another packet, not as the packet opcode. 302, 303,
   322 go inside 301. 309 and 51 go inside 308. 812-819 go inside 811.
 

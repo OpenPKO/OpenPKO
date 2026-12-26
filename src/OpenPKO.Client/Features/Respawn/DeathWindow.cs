@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Popups;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Popups;
 
-namespace Top.Client.Features.Respawn;
+namespace OpenPKO.Client.Features.Respawn;
 
 public partial class DeathWindow : Control
 {

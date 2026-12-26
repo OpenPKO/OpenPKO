@@ -1,10 +1,10 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.NpcDialogs;
+namespace OpenPKO.Client.EngineTests.Test.Features.NpcDialogs;
 
 [TestSuite]
 [RequireGodotRuntime]

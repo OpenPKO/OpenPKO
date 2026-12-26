@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Lobby.Select.Widgets;
-using Top.Client.Messages.Account.Data;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Lobby.Select.Widgets;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Lobby.Select.Forms;
+namespace OpenPKO.Client.Features.Lobby.Select.Forms;
 
 public partial class SecurityCodeForm : VBoxContainer
 {

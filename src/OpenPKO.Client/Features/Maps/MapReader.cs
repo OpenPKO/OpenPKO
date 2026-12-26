@@ -1,9 +1,9 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Top.Content;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Assets.Maps;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class MapReader(IContentSource contentSource)
 {

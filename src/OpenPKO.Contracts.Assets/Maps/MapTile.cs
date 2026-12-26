@@ -1,6 +1,6 @@
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Contracts.Assets.Maps
+namespace OpenPKO.Contracts.Assets.Maps
 {
     public struct MapTile
     {

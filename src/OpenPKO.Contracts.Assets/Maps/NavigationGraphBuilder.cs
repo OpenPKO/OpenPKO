@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Contracts.Assets.Maps
+namespace OpenPKO.Contracts.Assets.Maps
 {
     public class NavigationGraphBuilder(MapFile map, MovementTerrain terrain)
     {

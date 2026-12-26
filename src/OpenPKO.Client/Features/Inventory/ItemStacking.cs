@@ -1,8 +1,8 @@
 using System;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public static class ItemStacking
 {

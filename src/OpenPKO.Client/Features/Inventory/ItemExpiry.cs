@@ -1,5 +1,5 @@
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public record ItemExpiry(LocalizedText Text, ItemExpiryStage Stage);

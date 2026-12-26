@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using Top.Client.Messages.Account.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Legacy.Protocol.Messages.Account;
+using OpenPKO.Client.Messages.Account.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Legacy.Protocol.Messages.Account;
 
-namespace Top.Client.LegacyBridge.Account
+namespace OpenPKO.Client.LegacyBridge.Account
 {
     public static class CharacterSlotMapper
     {

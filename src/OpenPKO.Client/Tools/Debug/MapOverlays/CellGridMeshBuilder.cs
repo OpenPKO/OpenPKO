@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts.Assets.Maps;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public class CellGridMeshBuilder(MapGrid grid) : ChunkMeshBuilder(grid)
 {

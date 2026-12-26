@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 
-namespace Top.Conversion.Gltf.Tests
+namespace OpenPKO.Conversion.Gltf.Tests
 {
     [Category("EmitSamples")]
     public class SampleEmissionTests

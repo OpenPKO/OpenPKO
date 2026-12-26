@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.Core;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.UI;
+namespace OpenPKO.Client.UI;
 
 public partial class InlineConfirmation : MarginContainer
 {

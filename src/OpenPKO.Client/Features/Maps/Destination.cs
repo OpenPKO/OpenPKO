@@ -1,3 +1,3 @@
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public record Destination(string Title, ZoneType? ZoneType, ZoneRule ZoneRule);

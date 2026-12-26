@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public class LastHoveredTarget(double window, float maximumDistance)
 {

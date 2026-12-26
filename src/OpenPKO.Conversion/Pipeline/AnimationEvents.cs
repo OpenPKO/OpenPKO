@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using Top.Contracts.Assets.Models;
-using Top.Contracts.Tables.Rigs;
-using Top.Legacy.Tables.Custom;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Models;
+using OpenPKO.Contracts.Tables.Rigs;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// The key frames of a pose as events of its logical action, named after

@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Skills
+namespace OpenPKO.Contracts.Tables.Skills
 {
     public class LevelValueConverter : JsonConverter
     {

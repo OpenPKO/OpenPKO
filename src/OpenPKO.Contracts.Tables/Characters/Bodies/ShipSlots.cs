@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Characters.Bodies
+namespace OpenPKO.Contracts.Tables.Characters.Bodies
 {
     public static class ShipSlots
     {

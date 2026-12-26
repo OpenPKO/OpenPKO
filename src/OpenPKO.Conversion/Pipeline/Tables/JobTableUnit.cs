@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Characters;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Emits the job names by job index. The original keeps them in code

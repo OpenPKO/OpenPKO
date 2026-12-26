@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Combat;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Features.Combat;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public class StateListQueue(HitQueue hitQueue)
 {

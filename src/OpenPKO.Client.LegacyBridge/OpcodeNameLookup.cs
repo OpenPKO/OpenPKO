@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge
+namespace OpenPKO.Client.LegacyBridge
 {
     public static class OpcodeNameLookup
     {

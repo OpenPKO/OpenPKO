@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public record LaunchListEntry(string Name, DockShipState? State, CharacterState? OwnShip)
 {

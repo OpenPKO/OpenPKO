@@ -1,11 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Top.Contracts.Assets.Models.Extras;
-using Top.Contracts.Assets.Models.Materials;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Models.Extras;
+using OpenPKO.Contracts.Assets.Models.Materials;
+using OpenPKO.Logging;
 
-namespace Top.Client.Rendering.Models.Materials;
+namespace OpenPKO.Client.Rendering.Models.Materials;
 
 public static class RenderStateReader
 {

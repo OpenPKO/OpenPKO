@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 
-namespace Top.Client.EngineTests.Test;
+namespace OpenPKO.Client.EngineTests.Test;
 
 public static class TestContent
 {
-    private const string ConversionCommand = "dotnet run --project src/Top.Conversion.Cli -- --source <client root>";
+    private const string ConversionCommand = "dotnet run --project src/OpenPKO.Conversion.Cli -- --source <client root>";
 
     private static readonly Lazy<ServerContent> LoadedContent = new Lazy<ServerContent>(Load);
 

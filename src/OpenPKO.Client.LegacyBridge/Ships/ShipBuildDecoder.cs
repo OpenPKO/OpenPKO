@@ -1,12 +1,12 @@
 using System;
-using Top.Client.Messages;
-using Top.Client.Messages.Ships.Data;
-using Top.Client.Messages.Ships.Events;
-using Top.Legacy.Protocol.Messages.Boats;
-using Top.Legacy.Protocol.Packets;
-using ShipInfoPacket = Top.Legacy.Protocol.Messages.Boats.BoatInfo;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Ships.Data;
+using OpenPKO.Client.Messages.Ships.Events;
+using OpenPKO.Legacy.Protocol.Messages.Boats;
+using OpenPKO.Legacy.Protocol.Packets;
+using ShipInfoPacket = OpenPKO.Legacy.Protocol.Messages.Boats.BoatInfo;
 
-namespace Top.Client.LegacyBridge.Ships
+namespace OpenPKO.Client.LegacyBridge.Ships
 {
     public static class ShipBuildDecoder
     {

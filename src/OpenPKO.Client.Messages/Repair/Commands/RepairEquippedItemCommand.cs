@@ -1,6 +1,6 @@
-using Top.Contracts;
+using OpenPKO.Contracts;
 
-namespace Top.Client.Messages.Repair.Commands
+namespace OpenPKO.Client.Messages.Repair.Commands
 {
     public record RepairEquippedItemCommand(uint WorldId, int Handle, EquipmentSlot Slot) : IServerCommand;
 }

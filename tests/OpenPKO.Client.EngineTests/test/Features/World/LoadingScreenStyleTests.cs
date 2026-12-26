@@ -1,8 +1,8 @@
 using GdUnit4;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.World;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.World;
+namespace OpenPKO.Client.EngineTests.Test.Features.World;
 
 [TestSuite]
 [RequireGodotRuntime]

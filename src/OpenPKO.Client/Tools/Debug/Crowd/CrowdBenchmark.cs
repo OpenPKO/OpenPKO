@@ -1,9 +1,9 @@
 using System;
 using Godot;
-using Top.Client.Core;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Logging;
 
-namespace Top.Client.Tools.Debug.Crowd;
+namespace OpenPKO.Client.Tools.Debug.Crowd;
 
 public partial class CrowdBenchmark : Node
 {

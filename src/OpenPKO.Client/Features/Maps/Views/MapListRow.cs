@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public readonly record struct MapListRow(
     string Title,

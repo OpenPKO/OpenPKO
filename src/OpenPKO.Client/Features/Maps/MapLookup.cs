@@ -1,8 +1,8 @@
 using System.Linq;
-using Top.Content;
-using Top.Contracts.Tables.World;
+using OpenPKO.Content;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.Maps;
+namespace OpenPKO.Client.Features.Maps;
 
 public class MapLookup(MapTable maps, IContentSource contentSource)
 {

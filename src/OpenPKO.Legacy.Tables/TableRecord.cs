@@ -1,4 +1,4 @@
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// Base of every row-table record: the two structural columns all

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Top.Client.Rendering.Textures;
-using Top.Contracts.Assets.Ui;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Contracts.Assets.Ui;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public class EmoticonSet(IReadOnlyList<Emoticon> emoticons)
 {

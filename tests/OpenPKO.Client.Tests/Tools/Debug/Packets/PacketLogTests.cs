@@ -2,10 +2,10 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using Top.Client.LegacyBridge;
-using Top.Client.Tools.Debug.Packets;
+using OpenPKO.Client.LegacyBridge;
+using OpenPKO.Client.Tools.Debug.Packets;
 
-namespace Top.Client.Tests.Tools.Debug.Packets;
+namespace OpenPKO.Client.Tests.Tools.Debug.Packets;
 
 public class PacketLogTests
 {

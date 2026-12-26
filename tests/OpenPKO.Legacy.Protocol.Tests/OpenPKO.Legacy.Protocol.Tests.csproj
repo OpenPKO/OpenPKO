@@ -8,6 +8,6 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Legacy.Protocol\Top.Legacy.Protocol.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Legacy.Protocol\OpenPKO.Legacy.Protocol.csproj" />
   </ItemGroup>
 </Project>

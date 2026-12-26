@@ -1,8 +1,8 @@
 using System.IO;
-using Top.Client.Features.Maps;
-using Top.Contracts.Assets.Maps;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Contracts.Assets.Maps;
 
-namespace Top.Client.Tests.Features.Maps;
+namespace OpenPKO.Client.Tests.Features.Maps;
 
 public static class WrittenMap
 {

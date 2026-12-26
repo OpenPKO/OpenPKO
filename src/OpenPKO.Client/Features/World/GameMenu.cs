@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.UI;
-using Top.Client.UI.Buttons;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Buttons;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.World;
+namespace OpenPKO.Client.Features.World;
 
 public partial class GameMenu : Screen
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using Top.Client.Messages.Play.Commands;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Messages.Play.Commands;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Features.SceneEvents;
+namespace OpenPKO.Client.Features.SceneEvents;
 
 public class SceneEventRequest
 {

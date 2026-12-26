@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Chat;
-using Top.Client.UI;
-using Top.Client.UI.Buttons;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Messages.Chat;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Buttons;
+using OpenPKO.Client.UI.Theming;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public static class ChatPanelStyle
 {

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public enum CastKind
 {

@@ -1,4 +1,4 @@
-namespace Top.Client.Messages.NpcDialog.Commands
+namespace OpenPKO.Client.Messages.NpcDialog.Commands
 {
     public class CompleteQuestCommand : IServerCommand
     {

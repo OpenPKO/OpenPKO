@@ -74,16 +74,16 @@ jobs:
           "$GODOT" --version
       - name: Set version
         run: |
-          sed -i -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/Top.Client/project.godot
-          grep -qx "config/version=\"$VERSION\"" src/Top.Client/project.godot
-      - run: dotnet build src/Top.Client/Top.Client.csproj
-      - run: '"$GODOT" --headless --path src/Top.Client --import'
+          sed -i -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/OpenPKO.Client/project.godot
+          grep -qx "config/version=\"$VERSION\"" src/OpenPKO.Client/project.godot
+      - run: dotnet build src/OpenPKO.Client/OpenPKO.Client.csproj
+      - run: '"$GODOT" --headless --path src/OpenPKO.Client --import'
       - name: Export
         run: |
           out="$RUNNER_TEMP/export"
           mkdir -p "$out/windows/OpenPKO" "$out/linux/OpenPKO"
-          "$GODOT" --headless --path src/Top.Client --export-release "Windows x64" "$out/windows/OpenPKO/OpenPKO.exe"
-          "$GODOT" --headless --path src/Top.Client --export-release "Linux x64" "$out/linux/OpenPKO/OpenPKO.x86_64"
+          "$GODOT" --headless --path src/OpenPKO.Client --export-release "Windows x64" "$out/windows/OpenPKO/OpenPKO.exe"
+          "$GODOT" --headless --path src/OpenPKO.Client --export-release "Linux x64" "$out/linux/OpenPKO/OpenPKO.x86_64"
       - name: Archive
         run: |
           out="$RUNNER_TEMP/export"
@@ -152,14 +152,14 @@ jobs:
           echo "CREATE_DMG=$RUNNER_TEMP/create-dmg-${CREATE_DMG_VERSION}/create-dmg" >> "$GITHUB_ENV"
       - name: Set version
         run: |
-          sed -i '' -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/Top.Client/project.godot
-          grep -qx "config/version=\"$VERSION\"" src/Top.Client/project.godot
-      - run: dotnet build src/Top.Client/Top.Client.csproj
-      - run: '"$GODOT" --headless --path src/Top.Client --import'
+          sed -i '' -E "s/^config\/version=\".*\"$/config\/version=\"$VERSION\"/" src/OpenPKO.Client/project.godot
+          grep -qx "config/version=\"$VERSION\"" src/OpenPKO.Client/project.godot
+      - run: dotnet build src/OpenPKO.Client/OpenPKO.Client.csproj
+      - run: '"$GODOT" --headless --path src/OpenPKO.Client --import'
       - name: Export
         run: |
           mkdir -p "$RUNNER_TEMP/export"
-          "$GODOT" --headless --path src/Top.Client --export-release "$PRESET" "$RUNNER_TEMP/export/OpenPKO.app"
+          "$GODOT" --headless --path src/OpenPKO.Client --export-release "$PRESET" "$RUNNER_TEMP/export/OpenPKO.app"
       - name: Disk image
         run: |
           mkdir dist
@@ -182,7 +182,7 @@ jobs:
           echo "$signature"
           grep -qx 'Signature=adhoc' <<< "$signature"
           [ "$(lipo -archs "$app/Contents/MacOS/OpenPKO")" = "$ARCH" ]
-          [ "$(ls "$app/Contents/Resources" | grep '^data_')" = "data_Top.Client_macos_$ARCH" ]
+          [ "$(ls "$app/Contents/Resources" | grep '^data_')" = "data_OpenPKO.Client_macos_$ARCH" ]
           mkdir "$RUNNER_TEMP/home"
           HOME="$RUNNER_TEMP/home" arch "-$ARCH" "$app/Contents/MacOS/OpenPKO" --headless --quit
       - uses: actions/upload-artifact@v7
@@ -213,13 +213,13 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Publish
         run: >
-          dotnet publish src/Top.Conversion.Cli/Top.Conversion.Cli.csproj -c Release -r "$RID" --self-contained
+          dotnet publish src/OpenPKO.Conversion.Cli/OpenPKO.Conversion.Cli.csproj -c Release -r "$RID" --self-contained
           -p:PublishSingleFile=true -p:DebugType=embedded -p:Version="$VERSION"
           -o "$RUNNER_TEMP/publish"
       - name: Archive
         run: |
           name="OpenPKO-Conversion-$VERSION-$PLATFORM"
-          tool=Top.Conversion.Cli
+          tool=OpenPKO.Conversion.Cli
           if [ "$PLATFORM" = windows-x64 ]; then tool="$tool.exe"; fi
           mkdir dist
           if [ "$PLATFORM" = linux-x64 ]; then

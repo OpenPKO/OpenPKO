@@ -1,10 +1,10 @@
 using GdUnit4;
 using Godot;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Buttons;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Buttons;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.UI.Buttons;
+namespace OpenPKO.Client.EngineTests.Test.UI.Buttons;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,9 +1,9 @@
 using System.Globalization;
 using Godot;
-using Top.Client.Rendering.Textures;
-using Top.Client.UI;
+using OpenPKO.Client.Rendering.Textures;
+using OpenPKO.Client.UI;
 
-namespace Top.Client.Features.Hotbars;
+namespace OpenPKO.Client.Features.Hotbars;
 
 public partial class HotbarSlotCell : Panel
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public record MapPlacedSpawnArea(Rect2 Rect, LevelColor Color, IReadOnlyList<MapMonster> Monsters);

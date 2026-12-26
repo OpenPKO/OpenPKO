@@ -1,10 +1,10 @@
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using Top.Conversion.Pipeline;
-using Top.Conversion.Textures;
+using OpenPKO.Conversion.Pipeline;
+using OpenPKO.Conversion.Textures;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     public class UiTextureConverterTests
     {

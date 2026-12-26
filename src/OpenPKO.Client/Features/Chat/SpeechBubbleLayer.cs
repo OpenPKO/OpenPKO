@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
+using OpenPKO.Client.Features.Characters;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public partial class SpeechBubbleLayer : CanvasLayer
 {

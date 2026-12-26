@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Client.Features.Lobby.Create;
+namespace OpenPKO.Client.Features.Lobby.Create;
 
 public static class StartingCharacterList
 {

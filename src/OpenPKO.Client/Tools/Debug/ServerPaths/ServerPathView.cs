@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Features.Maps;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tools.Debug.ServerPaths;
 
 public partial class ServerPathView : Node3D
 {

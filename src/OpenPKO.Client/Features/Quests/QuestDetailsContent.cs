@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Features.NpcDialogs;
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Features.NpcDialogs;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Features.Quests;
+namespace OpenPKO.Client.Features.Quests;
 
 public record QuestDetailsContent(
     string State,

@@ -1,10 +1,10 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.MainMenu.Menu;
+using OpenPKO.Client.Features.MainMenu.Menu;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.MainMenu.Menu;
+namespace OpenPKO.Client.EngineTests.Test.Features.MainMenu.Menu;
 
 [TestSuite]
 [RequireGodotRuntime]

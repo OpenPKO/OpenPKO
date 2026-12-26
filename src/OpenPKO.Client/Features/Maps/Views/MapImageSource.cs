@@ -4,10 +4,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Top.Content;
-using Top.Logging;
+using OpenPKO.Content;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Maps.Views;
+namespace OpenPKO.Client.Features.Maps.Views;
 
 public class MapImageSource(IContentSource source) : IDisposable
 {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.MainMenu.Lists;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.MainMenu.Lists;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.MainMenu.Servers.Widgets;
+namespace OpenPKO.Client.Features.MainMenu.Servers.Widgets;
 
 public partial class ServerRow : ConfirmListRow
 {

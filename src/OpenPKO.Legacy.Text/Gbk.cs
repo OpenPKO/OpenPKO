@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace Top.Legacy.Text
+namespace OpenPKO.Legacy.Text
 {
     /// <summary>
     /// GBK (cp936) decoder backed by an embedded lead/trail table.

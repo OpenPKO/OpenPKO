@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Top.Legacy.MindPower.World
+namespace OpenPKO.Legacy.MindPower.World
 {
     /// <summary>
     /// The bit-packed obstacle grid that follows the two int32 dimensions.

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Top.Legacy.MindPower.Animation
+namespace OpenPKO.Legacy.MindPower.Animation
 {
     /// <summary>
     /// Per-bone keyframe track; concrete type matches the file's BoneKeyType.

@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.World;
+using OpenPKO.Client.Features.World;
 
-namespace Top.Client.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tools.Debug.ServerPaths;
 
 public class ServerPathFeature(DebugOverlay overlay, ServerPathRecorder recorder, ServerPathScope scope)
     : DebugFeature

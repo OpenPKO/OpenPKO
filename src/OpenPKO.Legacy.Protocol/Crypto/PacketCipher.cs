@@ -7,7 +7,7 @@ using Org.BouncyCastle.Crypto.Modes;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Security;
 
-namespace Top.Legacy.Protocol.Crypto
+namespace OpenPKO.Legacy.Protocol.Crypto
 {
     public class PacketCipher
     {

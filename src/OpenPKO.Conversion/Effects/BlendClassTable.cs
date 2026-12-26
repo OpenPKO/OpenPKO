@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Contracts.Assets.Effects;
-using Top.Legacy.MindPower.Geometry;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Legacy.MindPower.Geometry;
 
-namespace Top.Conversion.Effects
+namespace OpenPKO.Conversion.Effects
 {
     /// <summary>
     /// The blend class of each source and destination blend pair that the original effects use. The original back

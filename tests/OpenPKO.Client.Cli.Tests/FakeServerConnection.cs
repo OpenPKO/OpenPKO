@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Messages;
-using Top.Client.Messages.Events;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Events;
 
-namespace Top.Client.Cli.Tests;
+namespace OpenPKO.Client.Cli.Tests;
 
 public class FakeServerConnection : IServerConnection
 {

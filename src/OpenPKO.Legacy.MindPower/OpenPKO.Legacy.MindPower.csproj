@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Top.Legacy.MindPower</RootNamespace>
+    <RootNamespace>OpenPKO.Legacy.MindPower</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Top.Legacy.Text\Top.Legacy.Text.csproj" />
+    <ProjectReference Include="..\OpenPKO.Legacy.Text\OpenPKO.Legacy.Text.csproj" />
   </ItemGroup>
 </Project>

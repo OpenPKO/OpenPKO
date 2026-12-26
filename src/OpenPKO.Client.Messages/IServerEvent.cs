@@ -1,4 +1,4 @@
-namespace Top.Client.Messages
+namespace OpenPKO.Client.Messages
 {
     public interface IServerEvent
     {

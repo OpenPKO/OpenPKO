@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Messages;
-using Top.Client.Features.Lobby.Create;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Features.Lobby.Create;
 
-namespace Top.Client.Tests.Features.Lobby.Create
+namespace OpenPKO.Client.Tests.Features.Lobby.Create
 {
     public class CharacterCreationFlowTests
     {

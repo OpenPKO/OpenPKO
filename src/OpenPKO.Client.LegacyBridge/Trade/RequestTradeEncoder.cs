@@ -1,9 +1,9 @@
 using System;
-using Top.Client.Messages.Trade.Commands;
-using Top.Legacy.Protocol.Messages.CharacterTrade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Legacy.Protocol.Messages.CharacterTrade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Trade
+namespace OpenPKO.Client.LegacyBridge.Trade
 {
     public static class RequestTradeEncoder
     {

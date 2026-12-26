@@ -1,6 +1,6 @@
-using Top.Contracts.Assets.Models;
+using OpenPKO.Contracts.Assets.Models;
 
-namespace Top.Conversion.Models.Gltf
+namespace OpenPKO.Conversion.Models.Gltf
 {
     /// <summary>
     /// When each frame of a clip is sampled.

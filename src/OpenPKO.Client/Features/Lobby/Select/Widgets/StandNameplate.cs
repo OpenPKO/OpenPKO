@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Lobby.Select.Widgets;
+namespace OpenPKO.Client.Features.Lobby.Select.Widgets;
 
 public partial class StandNameplate : PanelContainer
 {

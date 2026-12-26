@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Rendering.Textures;
+namespace OpenPKO.Client.Rendering.Textures;
 
 public static class GreyscaleTexture
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.Protocol.Packets
+namespace OpenPKO.Legacy.Protocol.Packets
 {
     public readonly struct Point : IEquatable<Point>
     {

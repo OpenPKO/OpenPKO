@@ -1,13 +1,13 @@
 using System.IO;
 using System.Linq;
-using Top.Contracts.Assets.Maps;
-using Top.Conversion.Pipeline.Tables;
-using Top.Conversion.Textures;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Records;
-using Top.Logging;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Conversion.Pipeline.Tables;
+using OpenPKO.Conversion.Textures;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Logging;
 
-namespace Top.Conversion.Pipeline.Maps
+namespace OpenPKO.Conversion.Pipeline.Maps
 {
     /// <summary>
     /// Writes every terrain texture the table names, the mask sheet and the

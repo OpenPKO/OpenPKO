@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts;
-using Top.Contracts.Tables.Characters;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Items;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Inventory.Tooltip;
+namespace OpenPKO.Client.Features.Inventory.Tooltip;
 
 public class ItemTooltipMapper(
     ItemTable items,

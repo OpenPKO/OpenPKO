@@ -1,10 +1,10 @@
 using System.Threading;
 using Godot;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Gltf;
-using Top.Logging;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Gltf;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public partial class MoveTargetMarker : Node3D
 {

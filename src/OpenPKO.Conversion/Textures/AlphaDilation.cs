@@ -1,7 +1,7 @@
-using Top.Legacy.MindPower;
-using Top.Legacy.MindPower.Textures;
+using OpenPKO.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower.Textures;
 
-namespace Top.Conversion.Textures
+namespace OpenPKO.Conversion.Textures
 {
     /// <summary>
     /// Bleeds the nearest opaque color into fully transparent texels so that

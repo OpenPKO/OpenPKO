@@ -1,4 +1,4 @@
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// The unit a batch is about to convert and how far along it is.

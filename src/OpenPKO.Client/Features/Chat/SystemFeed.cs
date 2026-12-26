@@ -1,8 +1,8 @@
 using System;
-using Top.Client.UI.Localization;
-using Top.Logging;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public class SystemFeed(ChatLog chat, Localizer localizer)
 {

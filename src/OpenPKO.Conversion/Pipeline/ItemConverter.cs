@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Top.Logging;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// An iteminfo unit. The item's identity plus the module each player

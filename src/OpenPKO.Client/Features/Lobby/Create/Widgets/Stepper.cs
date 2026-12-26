@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Core;
+using OpenPKO.Client.Core;
 
-namespace Top.Client.Features.Lobby.Create.Widgets;
+namespace OpenPKO.Client.Features.Lobby.Create.Widgets;
 
 public partial class Stepper : VBoxContainer
 {

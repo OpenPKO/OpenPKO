@@ -1,8 +1,8 @@
 using System.Linq;
 using Godot;
-using Top.Client.UI.Fonts;
+using OpenPKO.Client.UI.Fonts;
 
-namespace Top.Client.Features.Chat;
+namespace OpenPKO.Client.Features.Chat;
 
 public static class EmoticonFont
 {

@@ -1,6 +1,6 @@
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Messages.Quests.Events
+namespace OpenPKO.Client.Messages.Quests.Events
 {
     public class QuestLogStateChangedEvent : IServerEvent
     {

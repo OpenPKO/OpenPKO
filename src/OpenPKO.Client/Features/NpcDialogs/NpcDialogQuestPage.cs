@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.NpcDialog.Data;
-using Top.Client.Messages.Quests.Data;
+using OpenPKO.Client.Messages.NpcDialog.Data;
+using OpenPKO.Client.Messages.Quests.Data;
 
-namespace Top.Client.Features.NpcDialogs;
+namespace OpenPKO.Client.Features.NpcDialogs;
 
 public record NpcDialogQuestPage(
     string Title,

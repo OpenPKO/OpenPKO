@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Contracts.Tables.Characters
+namespace OpenPKO.Contracts.Tables.Characters
 {
     public class CharacterTable : Table<CharacterEntry>
     {

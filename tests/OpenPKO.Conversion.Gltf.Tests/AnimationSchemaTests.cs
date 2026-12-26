@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using NUnit.Framework;
 
-namespace Top.Conversion.Gltf.Tests
+namespace OpenPKO.Conversion.Gltf.Tests
 {
     public class AnimationSchemaTests
     {

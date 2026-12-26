@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public class CellHeightMeshBuilder(MapGrid grid) : CellColorMeshBuilder(grid, Lift)
 {

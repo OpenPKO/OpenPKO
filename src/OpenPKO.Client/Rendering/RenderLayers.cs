@@ -1,4 +1,4 @@
-namespace Top.Client.Rendering;
+namespace OpenPKO.Client.Rendering;
 
 public static class RenderLayers
 {

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Features.Characters;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Features.Characters;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public partial class SkillStateLook : Node
 {

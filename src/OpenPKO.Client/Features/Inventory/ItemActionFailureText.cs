@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Top.Client.Messages.Inventory.Data;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Inventory;
+namespace OpenPKO.Client.Features.Inventory;
 
 public static class ItemActionFailureText
 {

@@ -1,4 +1,4 @@
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public enum LevelColor
 {

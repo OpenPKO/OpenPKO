@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace Top.Contracts.Tables.Characters.Bodies
+namespace OpenPKO.Contracts.Tables.Characters.Bodies
 {
     [JsonConverter(typeof(BodyConverter))]
     public abstract class Body

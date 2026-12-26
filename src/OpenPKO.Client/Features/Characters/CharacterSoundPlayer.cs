@@ -1,9 +1,9 @@
 using Godot;
-using Top.Client.Features.World;
-using Top.Contracts.Tables.Characters;
-using Top.Contracts.Tables.Rigs;
+using OpenPKO.Client.Features.World;
+using OpenPKO.Contracts.Tables.Characters;
+using OpenPKO.Contracts.Tables.Rigs;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public class CharacterSoundPlayer(CharacterSounds sounds, PositionalSound positionalSound)
 {

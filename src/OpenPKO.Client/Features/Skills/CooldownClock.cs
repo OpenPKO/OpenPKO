@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI.Localization;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public class CooldownClock
 {

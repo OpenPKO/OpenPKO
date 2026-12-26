@@ -1,8 +1,8 @@
 using System;
-using Top.Legacy.Protocol.Messages.Characters;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Legacy.Protocol.Messages.Characters;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Legacy.Protocol.Messages.Party
+namespace OpenPKO.Legacy.Protocol.Messages.Party
 {
     public class PartyMemberVitals
     {

@@ -1,13 +1,13 @@
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Respawn;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Features.Respawn;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Respawn;
+namespace OpenPKO.Client.EngineTests.Test.Features.Respawn;
 
 [TestSuite]
 [RequireGodotRuntime]

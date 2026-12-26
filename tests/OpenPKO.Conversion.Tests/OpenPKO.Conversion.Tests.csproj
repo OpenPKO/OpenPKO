@@ -8,6 +8,6 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Conversion\Top.Conversion.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Conversion\OpenPKO.Conversion.csproj" />
   </ItemGroup>
 </Project>

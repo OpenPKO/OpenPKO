@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Top.Legacy.MindPower;
+using OpenPKO.Legacy.MindPower;
 
-namespace Top.Conversion.Tests.Pipeline
+namespace OpenPKO.Conversion.Tests.Pipeline
 {
     /// <summary>
     /// One frame of a fixture cursor: a single color over the whole frame, with

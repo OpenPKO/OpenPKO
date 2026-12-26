@@ -1,4 +1,4 @@
-namespace Top.Contracts.Tables.Characters
+namespace OpenPKO.Contracts.Tables.Characters
 {
     public enum MovementTerrain
     {

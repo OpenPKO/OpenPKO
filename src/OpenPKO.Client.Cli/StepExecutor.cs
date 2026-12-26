@@ -1,29 +1,29 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Chat;
-using Top.Client.Cli.Features.Chat.Steps;
-using Top.Client.Cli.Features.Combat.Steps;
-using Top.Client.Cli.Features.Craft.Steps;
-using Top.Client.Cli.Features.GroundItems;
-using Top.Client.Cli.Features.GroundItems.Steps;
-using Top.Client.Cli.Features.Guild;
-using Top.Client.Cli.Features.Guild.Steps;
-using Top.Client.Cli.Features.Inventory.Steps;
-using Top.Client.Cli.Features.Party;
-using Top.Client.Cli.Features.Party.Steps;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Cli.Features.Play.Steps;
-using Top.Client.Cli.Features.Hotbars.Steps;
-using Top.Client.Cli.Features.Skills.Steps;
-using Top.Client.Cli.Features.Trade;
-using Top.Client.Cli.Features.Trade.Steps;
-using Top.Client.Cli.Features.Waits;
-using Top.Client.Cli.Features.Waits.Steps;
-using Top.Client.Messages;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Chat;
+using OpenPKO.Client.Cli.Features.Chat.Steps;
+using OpenPKO.Client.Cli.Features.Combat.Steps;
+using OpenPKO.Client.Cli.Features.Craft.Steps;
+using OpenPKO.Client.Cli.Features.GroundItems;
+using OpenPKO.Client.Cli.Features.GroundItems.Steps;
+using OpenPKO.Client.Cli.Features.Guild;
+using OpenPKO.Client.Cli.Features.Guild.Steps;
+using OpenPKO.Client.Cli.Features.Inventory.Steps;
+using OpenPKO.Client.Cli.Features.Party;
+using OpenPKO.Client.Cli.Features.Party.Steps;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Features.Play.Steps;
+using OpenPKO.Client.Cli.Features.Hotbars.Steps;
+using OpenPKO.Client.Cli.Features.Skills.Steps;
+using OpenPKO.Client.Cli.Features.Trade;
+using OpenPKO.Client.Cli.Features.Trade.Steps;
+using OpenPKO.Client.Cli.Features.Waits;
+using OpenPKO.Client.Cli.Features.Waits.Steps;
+using OpenPKO.Client.Messages;
 
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 public class StepExecutor : IDisposable
 {

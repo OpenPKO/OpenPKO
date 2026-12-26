@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Ships.Commands
+namespace OpenPKO.Client.Messages.Ships.Commands
 {
     public class BuildShipCommand : IServerCommand
     {

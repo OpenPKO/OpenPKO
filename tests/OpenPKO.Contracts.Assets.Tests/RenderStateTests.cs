@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Top.Contracts.Assets.Models.Materials;
+using OpenPKO.Contracts.Assets.Models.Materials;
 
-namespace Top.Contracts.Assets.Tests
+namespace OpenPKO.Contracts.Assets.Tests
 {
     public class RenderStateTests
     {

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Top.Contracts.Assets.Effects;
-using Top.Contracts.Tables.Effects;
+using OpenPKO.Contracts.Assets.Effects;
+using OpenPKO.Contracts.Tables.Effects;
 
-namespace Top.Client.Rendering.Effects;
+namespace OpenPKO.Client.Rendering.Effects;
 
 public class EffectManager : IDisposable
 {

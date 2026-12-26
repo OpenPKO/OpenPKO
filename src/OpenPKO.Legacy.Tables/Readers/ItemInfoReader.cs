@@ -1,8 +1,8 @@
 using System;
-using Top.Legacy.Tables.Records;
-using Top.Logging;
+using OpenPKO.Legacy.Tables.Records;
+using OpenPKO.Logging;
 
-namespace Top.Legacy.Tables.Readers
+namespace OpenPKO.Legacy.Tables.Readers
 {
     public static class ItemInfoReader
     {

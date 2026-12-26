@@ -1,10 +1,10 @@
 #if TOOLS
 using Godot;
-using Top.Client.Core;
-using Top.Client.Rendering.Models;
-using Top.Logging;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Logging;
 
-namespace Top.Client.Addons.TopGltf;
+namespace OpenPKO.Client.Addons.TopGltf;
 
 [Tool]
 public partial class TopGltfPlugin : EditorPlugin

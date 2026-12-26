@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Features.Inventory;
-using Top.Client.Messages;
-using Top.Client.Messages.Forge.Commands;
-using Top.Client.Messages.Forge.Data;
-using Top.Client.Messages.Forge.Events;
-using Top.Contracts.Tables.Items;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Forge.Commands;
+using OpenPKO.Client.Messages.Forge.Data;
+using OpenPKO.Client.Messages.Forge.Events;
+using OpenPKO.Contracts.Tables.Items;
 
-namespace Top.Client.Features.Blacksmith;
+namespace OpenPKO.Client.Features.Blacksmith;
 
 public class BlacksmithSession
 {

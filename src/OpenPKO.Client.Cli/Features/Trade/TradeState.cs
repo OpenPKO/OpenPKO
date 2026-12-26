@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Trade.Commands;
-using Top.Client.Messages.Trade.Events;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Trade.Commands;
+using OpenPKO.Client.Messages.Trade.Events;
 
-namespace Top.Client.Cli.Features.Trade;
+namespace OpenPKO.Client.Cli.Features.Trade;
 
 public class TradeState
 {

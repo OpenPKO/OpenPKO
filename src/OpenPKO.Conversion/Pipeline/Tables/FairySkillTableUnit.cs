@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     public class FairySkillTableUnit(ClientTables tables) : ITableUnit
     {

@@ -1,4 +1,4 @@
-namespace Top.Legacy.Tables.Records
+namespace OpenPKO.Legacy.Tables.Records
 {
     public class NotifyRecord : TableRecord
     {

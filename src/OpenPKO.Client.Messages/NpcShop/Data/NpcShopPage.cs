@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Top.Client.Messages.NpcShop.Data
+namespace OpenPKO.Client.Messages.NpcShop.Data
 {
     public class NpcShopPage
     {

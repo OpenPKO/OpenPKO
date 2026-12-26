@@ -1,4 +1,4 @@
-namespace Top.Client.Cli;
+namespace OpenPKO.Client.Cli;
 
 public static class ExitCode
 {

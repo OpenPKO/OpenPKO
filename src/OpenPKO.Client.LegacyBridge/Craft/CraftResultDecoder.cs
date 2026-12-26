@@ -1,9 +1,9 @@
-using Top.Client.Messages;
-using Top.Client.Messages.Craft.Events;
-using Top.Legacy.Protocol.Messages.LifeSkill;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.Craft.Events;
+using OpenPKO.Legacy.Protocol.Messages.LifeSkill;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.Craft
+namespace OpenPKO.Client.LegacyBridge.Craft
 {
     public static class CraftResultDecoder
     {

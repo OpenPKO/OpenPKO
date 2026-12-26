@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Top.Contracts;
-using Top.Logging;
-using Top.Legacy.Tables;
-using Top.Legacy.Tables.Custom;
-using Top.Legacy.Tables.Records;
-using ShipSlot = Top.Contracts.Tables.Characters.Bodies.ShipSlot;
-using ShipSlots = Top.Contracts.Tables.Characters.Bodies.ShipSlots;
-using TowerSlots = Top.Contracts.Tables.Characters.Bodies.TowerSlots;
+using OpenPKO.Contracts;
+using OpenPKO.Logging;
+using OpenPKO.Legacy.Tables;
+using OpenPKO.Legacy.Tables.Custom;
+using OpenPKO.Legacy.Tables.Records;
+using ShipSlot = OpenPKO.Contracts.Tables.Characters.Bodies.ShipSlot;
+using ShipSlots = OpenPKO.Contracts.Tables.Characters.Bodies.ShipSlots;
+using TowerSlots = OpenPKO.Contracts.Tables.Characters.Bodies.TowerSlots;
 
-namespace Top.Conversion.Pipeline
+namespace OpenPKO.Conversion.Pipeline
 {
     /// <summary>
     /// The client tables the pipeline resolves units from, read once per run

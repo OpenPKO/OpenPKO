@@ -2,11 +2,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Rendering.Models;
-using Top.Client.Rendering.Models.Animations;
+using OpenPKO.Client.Rendering.Models;
+using OpenPKO.Client.Rendering.Models.Animations;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Models.Animations;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Models.Animations;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,5 +1,6 @@
 using System.IO;
 using NUnit.Framework;
+using OpenPKO.Legacy.Protocol.Crypto;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Crypto.Encodings;
@@ -9,9 +10,8 @@ using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Math;
 using Org.BouncyCastle.Security;
 using Org.BouncyCastle.X509;
-using Top.Legacy.Protocol.Crypto;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     public class ServerPublicKeyTests
     {

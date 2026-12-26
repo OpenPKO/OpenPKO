@@ -1,5 +1,5 @@
-using Top.Client.Messages.Inventory.Data;
+using OpenPKO.Client.Messages.Inventory.Data;
 
-namespace Top.Client.Features.Trade;
+namespace OpenPKO.Client.Features.Trade;
 
 public record TradeItem(int BagSlot, BagItem Item);

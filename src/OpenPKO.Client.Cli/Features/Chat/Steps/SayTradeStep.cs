@@ -1,8 +1,8 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
-using Top.Client.Messages.Chat.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
+using OpenPKO.Client.Messages.Chat.Commands;
 
-namespace Top.Client.Cli.Features.Chat.Steps;
+namespace OpenPKO.Client.Cli.Features.Chat.Steps;
 
 public class SayTradeStep(string text) : IParsableStep<SayTradeStep>
 {

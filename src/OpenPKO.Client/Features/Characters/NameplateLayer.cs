@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Top.Client.Core;
-using Top.Client.Features.Camera;
-using Top.Client.Messages.Play.Data;
-using Top.Client.UI;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Camera;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Client.UI;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Characters;
+namespace OpenPKO.Client.Features.Characters;
 
 public partial class NameplateLayer : CanvasLayer
 {

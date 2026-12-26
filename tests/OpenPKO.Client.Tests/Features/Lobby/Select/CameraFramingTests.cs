@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Top.Client.Core;
-using Top.Client.Features.Lobby.Select;
+using OpenPKO.Client.Core;
+using OpenPKO.Client.Features.Lobby.Select;
 
-namespace Top.Client.Tests.Features.Lobby.Select
+namespace OpenPKO.Client.Tests.Features.Lobby.Select
 {
     public class CameraFramingTests
     {

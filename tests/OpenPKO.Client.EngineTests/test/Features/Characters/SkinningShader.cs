@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Top.Client.EngineTests.Test.Features.Characters;
+namespace OpenPKO.Client.EngineTests.Test.Features.Characters;
 
 internal static class SkinningShader
 {

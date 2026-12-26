@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Account.Events;
-using Top.Client.Messages.Events;
-using Top.Client.Messages.Party.Data;
-using Top.Client.Messages.Party.Events;
-using Top.Client.Messages.Play.Data;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Account.Events;
+using OpenPKO.Client.Messages.Events;
+using OpenPKO.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Events;
+using OpenPKO.Client.Messages.Play.Data;
 
-namespace Top.Client.Cli.Features.Party;
+namespace OpenPKO.Client.Cli.Features.Party;
 
 public class PartyState
 {

@@ -1,8 +1,8 @@
 using Godot;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Tables.Skills;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Tables.Skills;
 
-namespace Top.Client.Features.Skills;
+namespace OpenPKO.Client.Features.Skills;
 
 public partial class SkillRow : PanelContainer
 {

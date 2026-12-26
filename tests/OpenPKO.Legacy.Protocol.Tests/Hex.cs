@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Legacy.Protocol.Tests
+namespace OpenPKO.Legacy.Protocol.Tests
 {
     internal static class Hex
     {

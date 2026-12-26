@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Godot;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Tools.Debug.MapOverlays;
+namespace OpenPKO.Client.Tools.Debug.MapOverlays;
 
 public abstract class CellColorMeshBuilder(MapGrid grid, float lift) : ChunkMeshBuilder(grid)
 {

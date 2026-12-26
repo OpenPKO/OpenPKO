@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Top.Client.Features.Inventory;
-using Top.Client.Features.Inventory.Tooltip;
-using Top.Client.Messages.Inventory.Commands;
-using Top.Client.Messages.Inventory.Data;
-using Top.Contracts.Tables.Items;
-using Top.Logging;
+using OpenPKO.Client.Features.Inventory;
+using OpenPKO.Client.Features.Inventory.Tooltip;
+using OpenPKO.Client.Messages.Inventory.Commands;
+using OpenPKO.Client.Messages.Inventory.Data;
+using OpenPKO.Contracts.Tables.Items;
+using OpenPKO.Logging;
 
-namespace Top.Client.Features.Ships;
+namespace OpenPKO.Client.Features.Ships;
 
 public class ShipCargo
 {

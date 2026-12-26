@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
-using Top.Client.LegacyBridge.SeaTrade;
-using Top.Client.Messages;
-using Top.Client.Messages.NpcShop.Data;
-using Top.Client.Messages.NpcShop.Events;
-using Top.Legacy.Protocol.Messages.Trade;
-using Top.Legacy.Protocol.Packets;
+using OpenPKO.Client.LegacyBridge.SeaTrade;
+using OpenPKO.Client.Messages;
+using OpenPKO.Client.Messages.NpcShop.Data;
+using OpenPKO.Client.Messages.NpcShop.Events;
+using OpenPKO.Legacy.Protocol.Messages.Trade;
+using OpenPKO.Legacy.Protocol.Packets;
 
-namespace Top.Client.LegacyBridge.NpcShop
+namespace OpenPKO.Client.LegacyBridge.NpcShop
 {
     public static class TradePageDecoder
     {

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using Godot;
 using NUnit.Framework;
-using Top.Client.Features.Maps;
-using Top.Client.Messages.Play.Data;
-using Top.Contracts.Assets.Maps;
-using Top.Contracts.Tables.World;
+using OpenPKO.Client.Features.Maps;
+using OpenPKO.Client.Messages.Play.Data;
+using OpenPKO.Contracts.Assets.Maps;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Client.Tests.Features.Maps
+namespace OpenPKO.Client.Tests.Features.Maps
 {
     public class ZoneWatcherTests
     {

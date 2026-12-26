@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Top.Contracts.Tables;
-using Top.Contracts.Tables.World;
+using OpenPKO.Contracts.Tables;
+using OpenPKO.Contracts.Tables.World;
 
-namespace Top.Conversion.Pipeline.Tables
+namespace OpenPKO.Conversion.Pipeline.Tables
 {
     /// <summary>
     /// Maps the name table texts of filter.clu to name filter entries numbered by script order.

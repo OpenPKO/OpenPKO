@@ -1,6 +1,6 @@
 using System;
 
-namespace Top.Client.Messages.Play.Commands
+namespace OpenPKO.Client.Messages.Play.Commands
 {
     public class BeginPlayCommand : IServerCommand
     {

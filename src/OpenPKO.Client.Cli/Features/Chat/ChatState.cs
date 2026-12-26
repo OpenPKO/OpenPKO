@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
-using Top.Client.Cli.Core;
-using Top.Client.Messages.Chat.Commands;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Messages.Chat.Commands;
 
-namespace Top.Client.Cli.Features.Chat;
+namespace OpenPKO.Client.Cli.Features.Chat;
 
 public class ChatState(TimeSpan sayInterval)
 {

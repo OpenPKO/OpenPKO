@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using Top.Client.Features.Quests;
-using Top.Client.Messages.Quests.Data;
-using Top.Client.UI.Localization;
-using Top.Client.UI.Theming;
+using OpenPKO.Client.Features.Quests;
+using OpenPKO.Client.Messages.Quests.Data;
+using OpenPKO.Client.UI.Localization;
+using OpenPKO.Client.UI.Theming;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Features.Quests;
+namespace OpenPKO.Client.EngineTests.Test.Features.Quests;
 
 [TestSuite]
 [RequireGodotRuntime]

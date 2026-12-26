@@ -1,12 +1,12 @@
 using System.Linq;
 using NUnit.Framework;
-using Top.Client.Features.Party;
-using Top.Client.Messages.Party.Data;
-using Top.Client.Messages.Party.Events;
-using PartyMember = Top.Client.Features.Party.PartyMember;
-using PartyMemberMessage = Top.Client.Messages.Party.Data.PartyMember;
+using OpenPKO.Client.Features.Party;
+using OpenPKO.Client.Messages.Party.Data;
+using OpenPKO.Client.Messages.Party.Events;
+using PartyMember = OpenPKO.Client.Features.Party.PartyMember;
+using PartyMemberMessage = OpenPKO.Client.Messages.Party.Data.PartyMember;
 
-namespace Top.Client.Tests.Features.Party;
+namespace OpenPKO.Client.Tests.Features.Party;
 
 public class PartyManagerTests
 {

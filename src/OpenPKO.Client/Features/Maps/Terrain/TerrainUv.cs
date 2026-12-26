@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Top.Client.Features.Maps.Terrain;
+namespace OpenPKO.Client.Features.Maps.Terrain;
 
 public static class TerrainUv
 {

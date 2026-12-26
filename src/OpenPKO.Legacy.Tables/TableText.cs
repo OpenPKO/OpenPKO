@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Legacy.Tables
+namespace OpenPKO.Legacy.Tables
 {
     /// <summary>
     /// Text primitives shared by all table parsers: GBK decoding and the

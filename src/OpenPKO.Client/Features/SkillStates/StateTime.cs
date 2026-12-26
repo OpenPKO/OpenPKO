@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.SkillStates;
+namespace OpenPKO.Client.Features.SkillStates;
 
 public static class StateTime
 {

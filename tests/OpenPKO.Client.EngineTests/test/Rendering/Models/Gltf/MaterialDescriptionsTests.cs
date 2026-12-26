@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
-using Top.Client.Rendering.Models.Gltf;
+using OpenPKO.Client.Rendering.Models.Gltf;
 using static GdUnit4.Assertions;
 
-namespace Top.Client.EngineTests.Test.Rendering.Models.Gltf;
+namespace OpenPKO.Client.EngineTests.Test.Rendering.Models.Gltf;
 
 [TestSuite]
 [RequireGodotRuntime]

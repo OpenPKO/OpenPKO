@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Top.Legacy.MindPower.Cursors
+namespace OpenPKO.Legacy.MindPower.Cursors
 {
     /// <summary>
     /// The frames of a cursor and the animation steps that show them.

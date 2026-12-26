@@ -8,7 +8,7 @@
 
   <PropertyGroup>
     <EnableDefaultItems>false</EnableDefaultItems>
-    <ClientDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..', 'src', 'Top.Client'))</ClientDirectory>
+    <ClientDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..', 'src', 'OpenPKO.Client'))</ClientDirectory>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,17 +23,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Top.Client.LegacyBridge\Top.Client.LegacyBridge.csproj" />
-    <ProjectReference Include="..\..\src\Top.Client.Messages\Top.Client.Messages.csproj" />
-    <ProjectReference Include="..\..\src\Top.Content\Top.Content.csproj" />
-    <ProjectReference Include="..\..\src\Top.Contracts\Top.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\Top.Contracts.Assets\Top.Contracts.Assets.csproj" />
-    <ProjectReference Include="..\..\src\Top.Contracts.Tables\Top.Contracts.Tables.csproj" />
-    <ProjectReference Include="..\..\src\Top.Logging\Top.Logging.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Client.LegacyBridge\OpenPKO.Client.LegacyBridge.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Client.Messages\OpenPKO.Client.Messages.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Content\OpenPKO.Content.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Contracts\OpenPKO.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Contracts.Assets\OpenPKO.Contracts.Assets.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Contracts.Tables\OpenPKO.Contracts.Tables.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(DesignTimeBuild)' == 'true'">
-    <ProjectReference Include="..\..\src\Top.Client\Top.Client.csproj" />
+    <ProjectReference Include="..\..\src\OpenPKO.Client\OpenPKO.Client.csproj" />
   </ItemGroup>
 
   <Target Name="LinkClientFolders" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">

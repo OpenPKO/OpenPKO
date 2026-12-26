@@ -1,4 +1,4 @@
-namespace Top.Client.Tools.Debug.ServerPaths;
+namespace OpenPKO.Client.Tools.Debug.ServerPaths;
 
 public enum ServerPathScope
 {

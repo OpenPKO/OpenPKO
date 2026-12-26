@@ -1,7 +1,7 @@
-using Top.Client.Cli.Core;
-using Top.Client.Cli.Features.Play;
+using OpenPKO.Client.Cli.Core;
+using OpenPKO.Client.Cli.Features.Play;
 
-namespace Top.Client.Cli.Features.Trade.Steps;
+namespace OpenPKO.Client.Cli.Features.Trade.Steps;
 
 public class SetTradeGoldStep(int gold) : IParsableStep<SetTradeGoldStep>
 {

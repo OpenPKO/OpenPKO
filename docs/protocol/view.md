@@ -24,7 +24,7 @@ show as unreadable text. The code reads clearly.
 
 `CMD_MC_ENTERMAP` (`NetCommand.h:305`). Server to client.
 
-**Reader:** `EnterMapReply.Read` (`src/Top.Legacy.Protocol/Messages/Play/EnterMapReply.cs:123-168`). Decoder
+**Reader:** `EnterMapReply.Read` (`src/OpenPKO.Legacy.Protocol/Messages/Play/EnterMapReply.cs:123-168`). Decoder
 `EnterMapDecoder`, registered at `ServerConnection.Messages.cs:23`.
 
 ### Payload
@@ -84,7 +84,7 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 ### Our handling
 
-`EnterMapDecoder.Decode` (`src/Top.Client.LegacyBridge/Play/EnterMapDecoder.cs:19-27`):
+`EnterMapDecoder.Decode` (`src/OpenPKO.Client.LegacyBridge/Play/EnterMapDecoder.cs:19-27`):
 
 - **Refused:** `BeginPlayFailedEvent`. Only `CharacterSelectScreen` subscribes (`CharacterSelectScreen.cs:168`, handler
   `:513`). This never runs with this gate.
@@ -123,7 +123,7 @@ edge, `AfterStepMove` (`:1617`); `MoveCity` (`:1832`, called by `lua_MoveCity` `
 
 `EnterMapDecoder` puts defaultSkillId, skillBagType and skillBag in `MapEnteredEvent.SkillBag`, a
 `SkillBagChangedEvent` with the world id of the character, as [SkillBagSync 510](skills.md#skillbagsync-510) gives.
-The game client gives it to `SkillBag` and the default skill to `PlayerAttack.DefaultSkillId`. `Top.Client.Cli` reads
+The game client gives it to `SkillBag` and the default skill to `PlayerAttack.DefaultSkillId`. `OpenPKO.Client.Cli` reads
 the default skill for the `attack` step (`PlayState.DefaultSkillId`).
 
 `EnterMapDecoder` gives the 36 hotbar slots in index order as `MapEnteredEvent.HotbarSlots`
@@ -334,8 +334,8 @@ The subscriber is `WorldScene.RemoveCharacter`. If the world is not ready, it ig
 
 `CMD_MC_SIDE_INFO` (`CMD_MC_BASE + 42`). Server to client.
 
-**Reader:** `SideInfo.Read` (`src/Top.Legacy.Protocol/Messages/Characters/SideInfo.cs`). Decoder `SideInfoDecoder`
-(`src/Top.Client.LegacyBridge/Play/SideInfoDecoder.cs`).
+**Reader:** `SideInfo.Read` (`src/OpenPKO.Legacy.Protocol/Messages/Characters/SideInfo.cs`). Decoder `SideInfoDecoder`
+(`src/OpenPKO.Client.LegacyBridge/Play/SideInfoDecoder.cs`).
 
 **Payload:** worldId u32, side u8. Server writer: `CCharacter::SynSideInfo` (`Character.cpp:5493-5500`), with
 `WriteSideInfo` (`CharacterPacket.cpp:96-99`). Original client: `SC_SynSideInfo` (`PacketCmd_SC.cpp:2596-2603`),
@@ -378,8 +378,8 @@ The side is also in each [ActorCreate](#actorcreate) (field 22).
 
 `CMD_MC_CHAPLAYEFFECT` (`CMD_MC_BASE + 93`). Server to client.
 
-**Reader:** `CharacterEffectNotice.Read` (`src/Top.Legacy.Protocol/Messages/Play/CharacterEffectNotice.cs`). Decoder
-`CharacterEffectDecoder` (`src/Top.Client.LegacyBridge/Play/CharacterEffectDecoder.cs`).
+**Reader:** `CharacterEffectNotice.Read` (`src/OpenPKO.Legacy.Protocol/Messages/Play/CharacterEffectNotice.cs`). Decoder
+`CharacterEffectDecoder` (`src/OpenPKO.Client.LegacyBridge/Play/CharacterEffectDecoder.cs`).
 
 **Payload:** worldId u32, effectId i32. Original client: `SC_ChaPlayEffect` (`PacketCmd_SC.cpp:3214-3222`), then
 `NetChaPlayEffect` (`NetProtocol.cpp:3012-3020`), which calls `SelfEffect` with no dummy.
@@ -456,7 +456,7 @@ A captured static portal (the first row of `garnerswhmap.txt`):
 `B00028C4 03000000 000000C1 0002B9B6 000409F8 E269 0001 02 00000000 B00028C4 02 0001 000100`. Pinned in
 `ItemBeginSeeTests` and `ServerConnectionTests`.
 
-**Confirmed live on 2026-11-17** (`GM2` and `GM1` in `Top.Client.Cli`, garner near (2230, 2598)):
+**Confirmed live on 2026-11-17** (`GM2` and `GM1` in `OpenPKO.Client.Cli`, garner near (2230, 2598)):
 
 - `GM2` killed a Mystic Shrub 75. Both players got the loot Shriveled Leaf 1573 with appear type 0 (monster loot), the
   source id of the shrub and count 1. The item packet came before the SKILL_TAR hit that killed the shrub.
@@ -470,7 +470,7 @@ A captured static portal (the first row of `garnerswhmap.txt`):
 Position in metres, Angle, Count, AppearType, SourceId, SceneEvent)`. `Angle` is the yaw in degrees.
 `AppearType` is `GroundItemAppearType` (`Monster`, `Throw`, `Natural`), a cast of the byte. `SourceId` is the source
 as a `uint` world id. `SceneEvent` is `null` for event id 0, else `SceneEvent(eventId & 0x0FFF, name)`. The
-`Top.Client.Cli` event log shows all of these fields.
+`OpenPKO.Client.Cli` event log shows all of these fields.
 
 An item with no scene event goes to `GroundItemSpawner.Spawn` (`Features/GroundItems/GroundItemSpawner.cs`), with the
 source character when it is in sight. The spawner skips an item that the item table does not have, or that has no

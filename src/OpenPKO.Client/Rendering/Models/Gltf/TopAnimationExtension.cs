@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace Top.Client.Rendering.Models.Gltf;
+namespace OpenPKO.Client.Rendering.Models.Gltf;
 
 [Tool]
 public partial class TopAnimationExtension : GltfDocumentExtension

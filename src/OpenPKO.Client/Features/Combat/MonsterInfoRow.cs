@@ -1,5 +1,5 @@
-using Top.Client.UI.Localization;
+using OpenPKO.Client.UI.Localization;
 
-namespace Top.Client.Features.Combat;
+namespace OpenPKO.Client.Features.Combat;
 
 public record MonsterInfoRow(LocalizedText Label, LocalizedText Value);

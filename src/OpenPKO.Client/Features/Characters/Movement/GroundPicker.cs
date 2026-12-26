@@ -1,7 +1,7 @@
 using Godot;
-using Top.Client.Features.Maps;
+using OpenPKO.Client.Features.Maps;
 
-namespace Top.Client.Features.Characters.Movement;
+namespace OpenPKO.Client.Features.Characters.Movement;
 
 public class GroundPicker(MapGrid mapGrid, Node3D worldRoot, float rayLength = 70f, float step = 0.6f,
     float sideShift = 0.3f)

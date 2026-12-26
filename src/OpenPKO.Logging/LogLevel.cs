@@ -1,4 +1,4 @@
-namespace Top.Logging
+namespace OpenPKO.Logging
 {
     /// <summary>
     /// How much a message matters, ordered so a writer can drop everything

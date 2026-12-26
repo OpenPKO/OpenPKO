@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace Top.Contracts.Tables.Characters.Bodies
+namespace OpenPKO.Contracts.Tables.Characters.Bodies
 {
     public class BodyConverter : JsonConverter
     {
