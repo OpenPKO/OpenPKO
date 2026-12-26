@@ -17,3 +17,4 @@ Do not change the reference code.
 | Checking client behaviour in the engine, the editor or live                          | `docs/agents/testing.md`         |
 | Adding world hover, click interactions, NPC actions or UI drag                       | `docs/agents/cursors.md`         |
 | Changing the converter or the converted content                                      | `docs/agents/content.md`         |
+| Making a change that an end user can notice                                          | `changelog/README.md`            |

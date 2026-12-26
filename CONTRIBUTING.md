@@ -54,7 +54,8 @@ Every pull request should have a clear scope without unrelated changes.
 2. [Build OpenPKO from sources](docs/building.md).
 3. Branch off `develop`.
 4. Make your changes.
-5. Push your changes to your fork
+5. If change is not internal add a [changelog entry](changelog/README.md).
+6. Push your changes to your fork
    and [open a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/creating-a-pull-request-from-a-fork)
    against `develop`.
 
