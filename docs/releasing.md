@@ -21,6 +21,7 @@ The workflow then:
 1. Moves the entries from `changelog/` into `CHANGELOG.md` and commits that to `develop`.
 2. Builds all files from that commit.
 3. Creates the tag on that commit and the GitHub release with the changelog text of the version.
+4. Posts the changelog text to Discord.
 
 You can merge pull requests during the run. They are not part of the release.
 

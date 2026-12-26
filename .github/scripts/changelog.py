@@ -101,6 +101,16 @@ def format_entries(entries):
     return "\n\n".join(blocks)
 
 
+def cut_entries(entries, max_length, link):
+    """Returns the text of the entries. A text over the maximum length is cut after an entry and ends with the link."""
+    text = format_entries(entries)
+    kept = sorted(entries, key=lambda entry: SECTIONS.index(entry[0]))
+    while len(text) > max_length and kept:
+        kept.pop()
+        text = "\n\n".join(part for part in [format_entries(kept), f"[Full changelog]({link})"] if part)
+    return text
+
+
 def check():
     entries = read_waiting_entries(entry_files())
     print(f"Changelog is valid, entries: {len(entries)}")
@@ -127,13 +137,13 @@ def release(version, date):
         path.unlink()
 
 
-def print_text(version):
+def print_text(version, max_length=None, link=None):
     lines = read_lines(CHANGELOG)
     found = find_version(lines, version)
     if not found:
         sys.exit(f"{CHANGELOG} has no v{version}")
     entries = [(section, re.sub(r"\n +(?! |[-*+] )", " ", text)) for section, text in read_version(lines, *found)]
-    print(format_entries(entries))
+    print(format_entries(entries) if max_length is None else cut_entries(entries, max_length, link))
 
 
 if __name__ == "__main__":
@@ -144,5 +154,7 @@ if __name__ == "__main__":
             release(version, date)
         case ["text", version]:
             print_text(version)
+        case ["text", version, max_length, link]:
+            print_text(version, int(max_length), link)
         case _:
-            sys.exit("usage: changelog.py check | release <version> <date> | text <version>")
+            sys.exit("usage: changelog.py check | release <version> <date> | text <version> [<max length> <link>]")
