@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Godot;
 using OpenPKO.Client.Features.MainMenu;
+using OpenPKO.Client.Features.MainMenu.Changelog;
 using OpenPKO.Client.Features.MainMenu.Servers;
 using OpenPKO.Client.Features.Settings;
 using OpenPKO.Client.LegacyBridge;
@@ -133,8 +134,11 @@ public partial class App : Node
 
         _worldCursorService.Start(GetTree());
 
+        var changelog = ChangelogReader.ReadEmbedded();
+
         _router = new SceneRouter(GetTree(), ServerStore, _session, _connection,
-            Content, _worldCursorService, _localizer, _settings, mainWindow, _activeTheme, _audio);
+            Content, _worldCursorService, _localizer, _settings, mainWindow, _activeTheme, _audio,
+            changelog);
 
         _connectionWatch = new ConnectionWatch(_session, _router, _localizer);
 
@@ -290,7 +294,8 @@ public partial class App : Node
 
     private static string ReadContentFolder()
     {
-        var folder = ProjectSettings.GlobalizePath((string)ProjectSettings.GetSettingWithOverride(ContentFolderSetting));
+        var folder =
+            ProjectSettings.GlobalizePath((string)ProjectSettings.GetSettingWithOverride(ContentFolderSetting));
 
         var baseFolder = OS.HasFeature("macos") ? OS.GetUserDataDir() : OS.GetExecutablePath().GetBaseDir();
 

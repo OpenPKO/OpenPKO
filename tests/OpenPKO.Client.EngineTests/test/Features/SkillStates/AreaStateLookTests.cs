@@ -231,7 +231,7 @@ public class AreaStateLookTests
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
             settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared, []);
 
         _router.GoToWorld(new WorldPayload(CreateMapEntry()));
 

@@ -290,7 +290,7 @@ public class CharacterSelectSceneTests
 
         return new SceneRouter(_tree, _serverStore, _session, _connection, content,
             new WorldCursorService(new CursorSkin()), new Localizer("en"), settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), audio ?? TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), audio ?? TestAudioSystem.Shared, []);
     }
 
     private static ClientSettings CreateSettings()

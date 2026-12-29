@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using OpenPKO.Client.Core;
 using OpenPKO.Client.Features.Lobby.Select;
+using OpenPKO.Client.Features.MainMenu.Changelog;
 using OpenPKO.Client.Features.MainMenu.Servers;
 using OpenPKO.Client.Features.Settings;
 using OpenPKO.Client.Messages;
@@ -49,6 +51,10 @@ public partial class MainMenuScene : Node
 
     [Export] public SettingsWindow SettingsWindow { get; set; } = null!;
 
+    [Export] public VersionButton VersionButton { get; set; } = null!;
+
+    [Export] public ChangelogWindow ChangelogWindow { get; set; } = null!;
+
     [Export] public Node3D LoginModel { get; set; } = null!;
 
     [Export] public PackedScene MainMenuScreen { get; set; } = null!;
@@ -63,7 +69,8 @@ public partial class MainMenuScene : Node
 
     public void Setup(ServerStore serverStore, Session session, IServerConnection connection,
         SceneRouter router, ServerContent content, MainMenuPayload payload, Localizer localizer,
-        ClientSettings settings, MainWindow mainWindow, ActiveTheme activeTheme, AudioSystem audio)
+        ClientSettings settings, MainWindow mainWindow, ActiveTheme activeTheme, AudioSystem audio,
+        IReadOnlyList<ChangelogVersion> changelog)
     {
         _serverStore = serverStore;
         _session = session;
@@ -75,6 +82,7 @@ public partial class MainMenuScene : Node
         _audio = audio;
 
         SettingsWindow.Setup(settings, mainWindow, activeTheme, localizer);
+        ChangelogWindow.Setup(changelog);
     }
 
     public override void _EnterTree()
@@ -85,6 +93,7 @@ public partial class MainMenuScene : Node
     public override void _Ready()
     {
         ExitPopup.Confirmed += Quit;
+        VersionButton.Pressed += ChangelogWindow.ShowNewestVersion;
 
         SetRenderPrioritiesInPartOrder(LoginModel);
 
@@ -223,9 +232,15 @@ public partial class MainMenuScene : Node
 
             screen.ContinuePressed += Continue;
             screen.OnlinePressed += ShowServers;
-            screen.SettingsPressed += SettingsWindow.Show;
+            screen.SettingsPressed += ShowSettings;
             screen.ExitPressed += AskToQuit;
         });
+    }
+
+    private void ShowSettings()
+    {
+        ChangelogWindow.Hide();
+        SettingsWindow.Show();
     }
 
     private void Continue()

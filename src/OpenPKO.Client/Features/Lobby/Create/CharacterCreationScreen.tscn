@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://Features/Lobby/Create/Widgets/Stepper.tscn" id="6_stepper"]
 [ext_resource type="Script" path="res://Features/Lobby/Create/Widgets/ClassTree.cs" id="7_class_tree"]
 [ext_resource type="PackedScene" path="res://UI/BusyIndicator.tscn" id="11_busy"]
-[ext_resource type="Script" path="res://UI/VersionLabel.cs" id="12_version"]
 [ext_resource type="PackedScene" path="res://UI/Toast.tscn" id="13_toast"]
 [ext_resource type="PackedScene" path="res://UI/Popups/MessagePopup.tscn" id="14_message_popup"]
 
@@ -443,17 +442,6 @@ size_flags_vertical = 4
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SceneText"
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 40.0
-offset_bottom = -28.0
-grow_vertical = 0
-theme_type_variation = &"MonoSecondarySceneText"
-script = ExtResource("12_version")
 
 [node name="Toast" parent="." instance=ExtResource("13_toast")]
 layout_mode = 1

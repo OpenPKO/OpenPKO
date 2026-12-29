@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Changelog/ChangelogVersionView.cs" id="1_view"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Changelog/ChangelogSectionView.tscn" id="2_section"]
+
+[node name="ChangelogVersionView" type="VBoxContainer" node_paths=PackedStringArray("NameLabel", "Sections")]
+theme_override_constants/separation = 4
+script = ExtResource("1_view")
+NameLabel = NodePath("Name")
+Sections = NodePath("Sections")
+SectionScene = ExtResource("2_section")
+
+[node name="Name" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"ChangelogVersionName"
+text = "v0.1.0"
+
+[node name="Sections" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4

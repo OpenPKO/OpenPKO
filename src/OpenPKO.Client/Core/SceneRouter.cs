@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 using OpenPKO.Client.Features.Lobby.Create;
 using OpenPKO.Client.Features.Lobby.Select;
 using OpenPKO.Client.Features.MainMenu;
+using OpenPKO.Client.Features.MainMenu.Changelog;
 using OpenPKO.Client.Features.MainMenu.Servers;
 using OpenPKO.Client.Features.Settings;
 using OpenPKO.Client.Features.World;
@@ -28,7 +30,8 @@ public class SceneRouter(
     ClientSettings settings,
     MainWindow mainWindow,
     ActiveTheme activeTheme,
-    AudioSystem audio)
+    AudioSystem audio,
+    IReadOnlyList<ChangelogVersion> changelog)
 {
     private const string MainMenuScenePath = "res://Features/MainMenu/MainMenuScene.tscn";
 
@@ -113,7 +116,7 @@ public class SceneRouter(
     private void SetupMainMenu(MainMenuScene scene, MainMenuPayload payload)
     {
         scene.Setup(serverStore, session, connection, this, content, payload, localizer, settings, mainWindow,
-            activeTheme, audio);
+            activeTheme, audio, changelog);
     }
 
     private void GoTo<TScene>(string path, Action<TScene> setup, PackedScene? loaded = null) where TScene : Node

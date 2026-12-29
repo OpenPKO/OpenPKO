@@ -11621,7 +11621,7 @@ public class WorldSceneTests
             new ServerStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, _connection,
             TestContent.ServerContent, _cursorService, _localizer, settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), _audio ?? TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), _audio ?? TestAudioSystem.Shared, []);
 
         _router.GoToWorld(new WorldPayload(entered));
 

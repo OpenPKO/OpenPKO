@@ -97,7 +97,7 @@ public class ProfileLauncherTests
         _router = new SceneRouter(_tree, _serverStore, _session, _connection,
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), new Localizer("en"),
             settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared, []);
 
         _launcher = new ProfileLauncher(_connection, _session, TestContent.ServerContent, _router, _serverStore);
     }

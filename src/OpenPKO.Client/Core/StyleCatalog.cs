@@ -17,6 +17,7 @@ using OpenPKO.Client.Features.Lobby.Create.Widgets;
 using OpenPKO.Client.Features.Lobby.Select;
 using OpenPKO.Client.Features.Lobby.Select.Widgets;
 using OpenPKO.Client.Features.MainMenu;
+using OpenPKO.Client.Features.MainMenu.Changelog;
 using OpenPKO.Client.Features.Maps.Views;
 using OpenPKO.Client.Features.NpcShop;
 using OpenPKO.Client.Features.Hud;
@@ -93,6 +94,8 @@ public static class StyleCatalog
         SceneTextStyle.Build,
         LogoStyle.Build,
         ContinueButtonStyle.Build,
+        VersionButtonStyle.Build,
+        ChangelogStyle.Build,
         ServerFormStyle.Build,
         ServerLineStyle.Build,
         CharacterSelectStyle.Build,

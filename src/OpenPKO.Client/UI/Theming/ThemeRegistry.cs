@@ -139,7 +139,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey ControlBackgroundHover = new(
         "control.background.hover",
-        "Background of a control with no background at rest, under the pointer. For example a secondary button.");
+        "Background of a control with no background at rest, under the pointer. For example a secondary button. Also the background of the selected version in the changelog.");
 
     public static readonly ColorKey ControlBorder = new(
         "control.border",
@@ -279,7 +279,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey FocusRing = new(
         "focus.ring",
-        "Ring around the control on a window that has the keyboard focus, and the border of the selected ship in the launch list. Also the ring around the thumb of a slider under the pointer.");
+        "Ring around the control on a window that has the keyboard focus, and the border of the selected ship in the launch list and of the selected version in the changelog. Also the ring around the thumb of a slider under the pointer.");
 
     public static readonly ColorKey RaisedShadowColor = new(
         "raised.shadow",
@@ -403,7 +403,7 @@ public static class ThemeRegistry
 
     public static readonly ColorKey SceneHeaderDivider = new(
         "scene.header.divider",
-        "Line between the account and the log out button at the top of the character select screen.");
+        "Line between the account and the log out button at the top of the character select screen, and line under the version in the main menu at rest.");
 
     public static readonly ColorKey SceneServerLineText = new(
         "scene.server-line.text",

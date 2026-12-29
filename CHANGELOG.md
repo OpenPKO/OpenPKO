@@ -4,4 +4,4 @@
 
 ### Features
 
-- First public release. See [how to install OpenPKO](https://openpko.org/download/).
+- First public release.

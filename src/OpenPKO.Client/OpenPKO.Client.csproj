@@ -13,4 +13,7 @@
     <ProjectReference Include="..\OpenPKO.Contracts.Tables\OpenPKO.Contracts.Tables.csproj" />
     <ProjectReference Include="..\OpenPKO.Logging\OpenPKO.Logging.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+  </ItemGroup>
 </Project>

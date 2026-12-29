@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Changelog/VersionButton.cs" id="1_button"]
+
+[node name="VersionButton" type="Button" node_paths=PackedStringArray("Caption")]
+custom_minimum_size = Vector2(0, 24)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"VersionButton"
+script = ExtResource("1_button")
+Caption = NodePath("Caption")
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MonoSecondarySceneText"
+text = "v0.0.0"
+vertical_alignment = 1
