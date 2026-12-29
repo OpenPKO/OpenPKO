@@ -42,8 +42,7 @@ The research was done on 2026-09-27 against `sources/` of the reference repo and
 ## Conventions
 
 - File paths are relative to the root of the reference repo (see `CLAUDE.md`).
-- `sources/` is one server build. Other servers on the same protocol can differ. See "Porting" in
-  `docs/agents/standards.md`.
+- `sources/` is one server build. Other servers on the same protocol can differ.
 - A bare server file name is under `sources/Server/GameServer/src/`. `ToClient.cpp` and `ToGameServer.cpp` are
   under `sources/Server/GateServer/src/`. `GroupServerAppServ.cpp` is under
   `sources/Server/GroupServer/src/`. `AccountServer2.cpp` is under `sources/Server/AccountServer/src/`.

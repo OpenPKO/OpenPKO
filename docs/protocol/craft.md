@@ -11,7 +11,7 @@ See [README.md](README.md) for the file path conventions. `forge.lua` is
   (601), the Finish (81) and its result (602), and the unlock (29).
 - The original calls the packets "life skill" (`CMD_*_LIFESKILL_*`) and the forms compose (Manufacturing), break
   (Analyze), found (Crafting) and cooking. The client messages (`src/OpenPKO.Client.Messages/Craft`) and the bridge
-  (`src/OpenPKO.Client.LegacyBridge/Craft`) use the glossary words: craft skill, craft window. `CraftSkill` is the type.
+  (`src/OpenPKO.Client.LegacyBridge/Craft`) use the client words: craft skill, craft window. `CraftSkill` is the type.
   The window and its session are in `src/OpenPKO.Client/Features/Craft`.
 - One flow for the four types: the talk to a craft NPC makes the server send 600 and add state 101 "Forging". The
   player fills the slots from the bag and presses Start (80). The server checks the slots and sends a run time (601).

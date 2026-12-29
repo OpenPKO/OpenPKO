@@ -6,7 +6,7 @@ See [README.md](README.md) for the file path conventions.
 
 - This file covers the NPC shop: the trade page (805) and the request trade packet with the trade item sub-command
   (308 with 309) for a buy and for a sale.
-- The client uses the term "NPC shop" (`GLOSSARY.md`). The protocol layer keeps the legacy names (`TradePage`,
+- The client uses the term "NPC shop". The protocol layer keeps the legacy names (`TradePage`,
   `TradeBuyRequest`, `TradeSaleRequest`).
 - The reader and the writers are pinned on bytes built by hand from the confirmed C++ source and the Lua scripts. No
   capture from the server pins them yet.

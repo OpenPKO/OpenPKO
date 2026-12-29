@@ -14,7 +14,7 @@ The version is MAJOR.MINOR.PATCH:
 ## Release
 
 1. Open the Release workflow and select **Run workflow**.
-2. Select `develop`, type the version and leave **Build only** empty.
+2. Select `develop` and type the version.
 
 The workflow then:
 

@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version, for example 0.2.0
+        description: Version
         required: true
-      build-only:
-        description: Build only. Commits and publishes nothing.
+      dry-run:
+        description: Dry run
         type: boolean
         default: false
 
 concurrency:
-  group: ${{ inputs.build-only && format('build-only-{0}', github.run_id) || 'release' }}
+  group: ${{ inputs.dry-run && format('dry-run-{0}', github.run_id) || 'release' }}
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
       contents: write
     env:
       VERSION: ${{ inputs.version }}
-      BUILD_ONLY: ${{ inputs.build-only }}
+      DRY_RUN: ${{ inputs.dry-run }}
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
     steps:
@@ -41,7 +41,7 @@ jobs:
             echo "::error::'$VERSION' is not MAJOR.MINOR.PATCH"
             exit 1
           fi
-          if [ "$BUILD_ONLY" != true ] && [ "$GITHUB_REF" != refs/heads/develop ]; then
+          if [ "$DRY_RUN" != true ] && [ "$GITHUB_REF" != refs/heads/develop ]; then
             echo "::error::A release runs only on develop, not on $GITHUB_REF_NAME"
             exit 1
           fi
@@ -49,7 +49,7 @@ jobs:
         with:
           ref: ${{ github.ref }}
       - name: Check tag
-        if: ${{ !inputs.build-only }}
+        if: ${{ !inputs.dry-run }}
         run: |
           tag=$(git ls-remote origin "refs/tags/v$VERSION")
           if [ -n "$tag" ]; then
@@ -60,7 +60,7 @@ jobs:
         run: |
           status=0
           python3 .github/scripts/changelog.py release "$VERSION" "$(date -u +%F)" || status=$?
-          if [ "$status" = 3 ] && [ "$BUILD_ONLY" = true ]; then
+          if [ "$status" = 3 ] && [ "$DRY_RUN" = true ]; then
             echo "There are no changelog entries." > "$RUNNER_TEMP/changelog-text.md"
           elif [ "$status" != 0 ]; then
             exit "$status"
@@ -69,7 +69,7 @@ jobs:
           fi
           cat "$RUNNER_TEMP/changelog-text.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Commit to develop
-        if: ${{ !inputs.build-only }}
+        if: ${{ !inputs.dry-run }}
         run: |
           git add CHANGELOG.md changelog
           if git diff --cached --quiet; then
@@ -294,7 +294,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: ${{ !inputs.build-only }}
+    if: ${{ !inputs.dry-run }}
     needs: [changelog, client-windows-linux, client-macos, conversion]
     runs-on: ubuntu-latest
     permissions:

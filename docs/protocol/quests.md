@@ -8,7 +8,7 @@ See [README.md](README.md) for the file path conventions. `Messages/` is short f
 
 - This file covers the quest page of the NPC dialog (301 with the mission sub-command 322, and 827), the quest log
   (325, 326, 327 and 828 to 832), the quest progress (826) and the quest mark of an NPC (825).
-- The client uses the term "quest" (`GLOSSARY.md`). The protocol layer keeps the legacy name "mission".
+- The client uses the term "quest". The protocol layer keeps the legacy name "mission".
 - The readers and the writers are pinned on bytes built by hand from the C++ source and the Lua scripts. Only the
   825 reader is pinned on a capture from the server.
 - The legacy client has no quest tracking panel. `QuestCard` is new port UI from the design canvas. The HUD shows a

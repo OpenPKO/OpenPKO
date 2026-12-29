@@ -6,7 +6,7 @@ See [README.md](README.md) for the file path conventions.
 
 - This file covers the black market window: the exchange data (571 and 575), the exchange update (573), the exchange
   answer (572) and the request trade packet (308) with the black market exchange sub-command (51).
-- The client uses the terms "black market window" and "black market exchange" (`GLOSSARY.md`). The protocol layer
+- The client uses the terms "black market window" and "black market exchange". The protocol layer
   keeps the legacy names (`BlackTrade`, `BlackMarketExchangeList`, `BlackMarketExchangeRequest`,
   `BlackMarketExchangeAnswer`).
 - Both server paths (571 and 575) open the same window, as in the original client (`frmBlackTrade`,
