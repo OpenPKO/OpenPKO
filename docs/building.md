@@ -6,7 +6,8 @@ Run all commands from the root of the repo, unless a step says otherwise.
 
 - [Git](https://git-scm.com/downloads)
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/), the .NET version.
+- If you use Visual Studio: Visual Studio 2026. Older versions do not support .NET 10.
+- [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/), the .NET version.
 - The files of an original game client, to convert into content for OpenPKO
 
 The client must have its text tables, the
