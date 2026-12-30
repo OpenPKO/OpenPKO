@@ -534,6 +534,8 @@ public class SettingsWindowTests
     [TestCase]
     public void A_change_of_one_graphics_setting_by_hand_shows_custom_and_a_change_that_matches_a_preset_shows_it()
     {
+        GraphicsSettings.ChangePreset(_settings, GraphicsPreset.High);
+
         var window = AddWindow();
         var tab = window.GraphicsTab;
 

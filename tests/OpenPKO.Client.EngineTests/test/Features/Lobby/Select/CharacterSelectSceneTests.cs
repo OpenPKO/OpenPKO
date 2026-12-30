@@ -130,8 +130,8 @@ public class CharacterSelectSceneTests
 
         await WaitUntil(() => stands.All(stand => StandMeshes(stand).Any()));
 
-        AssertThat(stands.SelectMany(StandMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+        AssertThat(stands.SelectMany(StandMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.Off);
     }
 
     [TestCase]
