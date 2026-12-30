@@ -7,8 +7,7 @@ from pathlib import Path
 SECTIONS = ["Features", "Changes", "Optimizations", "Bugfixes"]
 CHANGELOG = Path("CHANGELOG.md")
 FOLDER = Path("changelog")
-LABELS_FILE = FOLDER / "labels.txt"
-NOT_ENTRIES = [FOLDER / "README.md", LABELS_FILE]
+README = FOLDER / "README.md"
 NOTHING_TO_RELEASE = 3
 
 
@@ -16,15 +15,11 @@ def read_lines(path):
     return path.read_text(encoding="utf-8-sig").splitlines()
 
 
-def read_labels():
-    return [line.strip() for line in read_lines(LABELS_FILE) if line.strip()]
-
-
 def entry_files():
-    return sorted(path for path in FOLDER.iterdir() if path not in NOT_ENTRIES)
+    return sorted(path for path in FOLDER.iterdir() if path != README)
 
 
-def parse_entries(numbered_lines, labels):
+def parse_entries(numbered_lines):
     """Returns the entries as (section, text) pairs, and the problems as (line number, message) pairs."""
     entries = []
     problems = []
@@ -42,10 +37,6 @@ def parse_entries(numbered_lines, labels):
                                      f"{', '.join(SECTIONS)}"))
         elif line.startswith("- "):
             entries.append((section, line))
-            # A name in brackets before "(" is a Markdown link, not a label.
-            label = re.match(r"- +\[([^\]]*)\](?!\()", line)
-            if label and label[1] not in labels:
-                problems.append((number, f"unknown label '{label[1]}'. Allowed: {', '.join(labels)}"))
         elif line.startswith("  ") and entries and entries[-1][0] == section:
             entries[-1] = (entries[-1][0], f"{entries[-1][1]}\n{line}")
         else:
@@ -61,11 +52,10 @@ def print_problems(path, problems):
 
 def read_waiting_entries(files):
     """Returns the entries of all files, or stops the script if a file has a problem."""
-    labels = read_labels()
     waiting = []
     failed = False
     for path in files:
-        entries, problems = parse_entries(enumerate(read_lines(path), start=1), labels)
+        entries, problems = parse_entries(enumerate(read_lines(path), start=1))
         waiting += entries
         print_problems(path, problems)
         failed = failed or bool(problems)
@@ -85,7 +75,7 @@ def find_version(lines, version):
 
 def read_version(lines, start, end):
     """Returns the entries of a version, or stops the script if it has a problem."""
-    entries, problems = parse_entries(enumerate(lines[start + 1:end], start=start + 2), read_labels())
+    entries, problems = parse_entries(enumerate(lines[start + 1:end], start=start + 2))
     if problems:
         print_problems(CHANGELOG, problems)
         sys.exit(1)
