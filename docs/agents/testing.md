@@ -12,16 +12,6 @@ A new test goes under `test/`, in the folder that follows the client code, with 
 `[RequireGodotRuntime]`. `TestContent` gives the converted content, and `FakeServerConnection` takes the place of the
 server.
 
-The full engine suite takes about 10 minutes in one process. `TestSessionTimeout` in its `.runsettings` stops a run
-after 30 minutes. To get the results sooner, build once, then start some `dotnet test --no-build` runs at the same time,
-each with a different `--filter`. One run uses about 1 GB of memory. `WorldSceneTests` has a third of the tests, so split
-it by test name. In a new checkout, let one filtered run end first: it installs the gdUnit test runner, and parallel
-first runs fail.
-
-Headless Godot ignores the window size of `project.godot` and gives the root window 64x64. The autoload
-`RootWindowSize` of the test project sets the size. The test project has its own `project.godot`: when you add an input
-action to the client, add it there too.
-
 The engine test project imports models on one worker (`top/import/worker_count=1`). The headless dummy renderer is
 not thread-safe: two workers that make meshes at the same time crash Godot in `GltfDocument.GenerateScene`.
 
