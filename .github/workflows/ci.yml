@@ -12,6 +12,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test tests.slnf --configuration Release
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/scripts/changelog.py check
   gltf-validator:
     runs-on: ubuntu-latest
     steps:

@@ -8,7 +8,7 @@ See [README.md](README.md) for the file path conventions.
   trade data (808), and the request trade packet (308) with the trade item sub-command (309) of type 2
   (`ROLE_TRADE_SALE_GOODS`), 3 (`ROLE_TRADE_BUY_GOODS`) and 4 (`ROLE_TRADE_SELECT_BOAT`).
 - The ship pick before the trade page uses the trade list (type 0) of [BerthList (841)](ships.md#berthlist-841).
-- The client uses the terms "sea trade window", "sea trade item", "Commerce Permit" and "sale tax" (`GLOSSARY.md`).
+- The client uses the terms "sea trade window", "sea trade item", "Commerce Permit" and "sale tax".
   The protocol layer keeps the legacy names (`TradeGoods`, `TradeGoodsBuyRequest`, `TradeGoodsSaleRequest`,
   `TradeBoatSelectRequest`, `TradeData`).
 - The readers and the writers are pinned on bytes built by hand from the C++ source and the Lua scripts. No capture

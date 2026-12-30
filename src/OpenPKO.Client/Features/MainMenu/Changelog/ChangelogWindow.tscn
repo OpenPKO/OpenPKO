@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/WindowFrame.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://Features/MainMenu/Changelog/ChangelogWindow.cs" id="2_window"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Changelog/ChangelogRow.tscn" id="3_row"]
+[ext_resource type="PackedScene" path="res://Features/MainMenu/Changelog/ChangelogVersionView.tscn" id="4_version_view"]
+
+[node name="ChangelogWindow" node_paths=PackedStringArray("CloseButton", "Rows", "VersionScroll", "VersionView") instance=ExtResource("1_frame")]
+custom_minimum_size = Vector2(760, 0)
+script = ExtResource("2_window")
+CloseButton = NodePath("Layout/TitleBar/Row/Close")
+Rows = NodePath("Layout/Body/Columns/RowScroll/Margin/Rows")
+VersionScroll = NodePath("Layout/Body/Columns/VersionScroll")
+VersionView = NodePath("Layout/Body/Columns/VersionScroll/Margin/Version")
+RowScene = ExtResource("3_row")
+IsDraggable = true
+
+[node name="Title" parent="Layout/TitleBar/Row/Heading" index="0"]
+text = "Changelog"
+metadata/text_key = "main-menu.changelog.title"
+
+[node name="Close" type="Button" parent="Layout/TitleBar/Row"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "close"
+
+[node name="Body" parent="Layout" index="1"]
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Columns" type="HBoxContainer" parent="Layout/Body"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="RowScroll" type="ScrollContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(216, 440)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Columns/RowScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Body/Columns/RowScroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="VersionScroll" type="ScrollContainer" parent="Layout/Body/Columns"]
+custom_minimum_size = Vector2(0, 440)
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/Columns/VersionScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 16
+
+[node name="Version" parent="Layout/Body/Columns/VersionScroll/Margin" instance=ExtResource("4_version_view")]
+layout_mode = 2

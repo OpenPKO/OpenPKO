@@ -1,14 +1,18 @@
 name: Release
 
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       version:
         description: Version
         required: true
-        default: 0.0.0
+      dry-run:
+        description: Dry run
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ inputs.dry-run && format('dry-run-{0}', github.run_id) || 'release' }}
 
 permissions:
   contents: read
@@ -21,38 +25,82 @@ env:
   GODOT_TEMPLATES_SHA512: bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a
 
 jobs:
-  version:
+  changelog:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry-run }}
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - name: Check version and branch
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::'$VERSION' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          if [ "$DRY_RUN" != true ] && [ "$GITHUB_REF" != refs/heads/develop ]; then
+            echo "::error::A release runs only on develop, not on $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+      - name: Check tag
+        if: ${{ !inputs.dry-run }}
+        run: |
+          tag=$(git ls-remote origin "refs/tags/v$VERSION")
+          if [ -n "$tag" ]; then
+            echo "::error::The tag v$VERSION already exists"
+            exit 1
+          fi
+      - name: Update changelog
+        run: |
+          status=0
+          python3 .github/scripts/changelog.py release "$VERSION" "$(date -u +%F)" || status=$?
+          if [ "$status" = 3 ] && [ "$DRY_RUN" = true ]; then
+            echo "There are no changelog entries." > "$RUNNER_TEMP/changelog-text.md"
+          elif [ "$status" != 0 ]; then
+            exit "$status"
+          else
+            python3 .github/scripts/changelog.py text "$VERSION" > "$RUNNER_TEMP/changelog-text.md"
+          fi
+          cat "$RUNNER_TEMP/changelog-text.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit to develop
+        if: ${{ !inputs.dry-run }}
+        run: |
+          git add CHANGELOG.md changelog
+          if git diff --cached --quiet; then
+            echo "The changelog is already on develop"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update changelog for v$VERSION"
+          git push origin HEAD:refs/heads/develop
+      - id: commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: CHANGELOG.md
+          archive: false
+          if-no-files-found: error
+
+  client-windows-linux:
+    needs: changelog
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-      - id: version
-        env:
-          EVENT: ${{ github.event_name }}
-          TAG: ${{ github.ref_name }}
-          INPUT: ${{ inputs.version }}
-        run: |
-          if [ "$EVENT" = push ]; then version="${TAG#v}"; else version="$INPUT"; fi
-          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::'$version' is not MAJOR.MINOR.PATCH"
-            exit 1
-          fi
-          if [ "$EVENT" = push ] && ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop; then
-            echo "::error::$TAG is not on develop"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-  client-windows-linux:
-    needs: version
-    runs-on: ubuntu-latest
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
+          ref: ${{ needs.changelog.outputs.commit }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: CHANGELOG.md
+          skip-decompress: true
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -105,7 +153,7 @@ jobs:
           if-no-files-found: error
 
   client-macos:
-    needs: version
+    needs: changelog
     runs-on: self-hosted
     strategy:
       fail-fast: false
@@ -114,7 +162,7 @@ jobs:
           - { arch: arm64, platform: macos-arm64, preset: macOS arm64 }
           - { arch: x86_64, platform: macos-x64, preset: macOS x64 }
     env:
-      VERSION: ${{ needs.version.outputs.version }}
+      VERSION: ${{ inputs.version }}
       ARCH: ${{ matrix.arch }}
       PLATFORM: ${{ matrix.platform }}
       PRESET: ${{ matrix.preset }}
@@ -122,6 +170,12 @@ jobs:
       CREATE_DMG_SHA256: c50d2bc97c3d6292642bac55f530d247eaf4bf65ee605f26b4caf339383e381c
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changelog.outputs.commit }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: CHANGELOG.md
+          skip-decompress: true
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -192,7 +246,7 @@ jobs:
           if-no-files-found: error
 
   conversion:
-    needs: version
+    needs: changelog
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -203,11 +257,13 @@ jobs:
           - { rid: osx-arm64, platform: macos-arm64 }
           - { rid: osx-x64, platform: macos-x64 }
     env:
-      VERSION: ${{ needs.version.outputs.version }}
+      VERSION: ${{ inputs.version }}
       RID: ${{ matrix.rid }}
       PLATFORM: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changelog.outputs.commit }}
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -238,21 +294,44 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push'
-    needs: [version, client-windows-linux, client-macos, conversion]
+    if: ${{ !inputs.dry-run }}
+    needs: [changelog, client-windows-linux, client-macos, conversion]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ needs.changelog.outputs.commit }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changelog.outputs.commit }}
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: OpenPKO-*
           merge-multiple: true
           skip-decompress: true
-      - env:
+      - name: Publish
+        env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: >
-          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag
-          --title "OpenPKO $VERSION"
+        run: |
+          python3 .github/scripts/changelog.py text "$VERSION" > "$RUNNER_TEMP/changelog-text.md"
+          gh release create "v$VERSION" dist/* --target "$COMMIT" --title "OpenPKO $VERSION" \
+            --notes-file "$RUNNER_TEMP/changelog-text.md"
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::No post on Discord: the secret DISCORD_RELEASE_WEBHOOK is missing"
+            exit 0
+          fi
+          trap 'echo "::warning::The post on Discord failed. The release is published."; exit 0' ERR
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
+          # The description of a Discord embed holds 4096 characters.
+          text=$(python3 .github/scripts/changelog.py text "$VERSION" 4096 "$link")
+          # Without "wait", Discord does not report a message that it could not save.
+          jq -n --arg title "OpenPKO $VERSION" --arg url "$link" --arg description "$text" \
+            '{embeds: [{$title, $url, $description}], allowed_mentions: {parse: []}}' |
+            curl -fsS --max-time 60 -o /dev/null --json @- "$WEBHOOK?wait=true"

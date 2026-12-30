@@ -54,7 +54,7 @@ public class ConnectionWatchTests
                 Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())), session, new FakeServerConnection(),
             TestContent.ServerContent, new WorldCursorService(new CursorSkin()), localizer,
             settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared, []);
 
         _watch = new ConnectionWatch(session, router, localizer);
     }

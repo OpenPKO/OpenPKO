@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Changelog/ChangelogEntryLabel.cs" id="1_entry"]
+
+[node name="ChangelogEntryLabel" type="RichTextLabel"]
+theme_type_variation = &"ChangelogEntry"
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+script = ExtResource("1_entry")
+
+[node name="Bullet" type="Label" parent="."]
+layout_mode = 0
+theme_type_variation = &"ChangelogEntryBullet"
+text = "•"

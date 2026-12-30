@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Features/MainMenu/Changelog/ChangelogRow.cs" id="1_row"]
+
+[node name="ChangelogRow" type="BaseButton" node_paths=PackedStringArray("NameLabel", "ReleaseDateLabel")]
+custom_minimum_size = Vector2(0, 40)
+focus_neighbor_left = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_next = NodePath(".")
+focus_previous = NodePath(".")
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChangelogRow"
+toggle_mode = true
+script = ExtResource("1_row")
+NameLabel = NodePath("Layout/Name")
+ReleaseDateLabel = NodePath("Layout/ReleaseDate")
+
+[node name="Layout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ChangelogRowName"
+text = "v0.1.0"
+vertical_alignment = 1
+
+[node name="ReleaseDate" type="Label" parent="Layout"]
+layout_mode = 2
+theme_type_variation = &"ChangelogRowReleaseDate"
+text = "2026-12-24"
+vertical_alignment = 1

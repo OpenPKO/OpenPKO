@@ -89,7 +89,7 @@ public class CharacterCreationSceneTests
             _session, _connection, TestContent.ServerContent, new WorldCursorService(new CursorSkin()),
             new Localizer("en"),
             settings, mainWindow,
-            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared);
+            new ActiveTheme(ThemeLibrary.BuiltIn, StyleCatalog.Builders), TestAudioSystem.Shared, []);
     }
 
     [AfterTest]
