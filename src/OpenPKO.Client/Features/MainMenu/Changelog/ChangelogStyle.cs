@@ -18,8 +18,6 @@ public static class ChangelogStyle
 
     public static readonly StringName EntryBullet = "ChangelogEntryBullet";
 
-    public static readonly StringName LabelColorName = "label_color";
-
     public static readonly StringName ProgramNameColorName = "program_name_color";
 
     public static readonly StringName LinkColorName = "link_color";
@@ -75,12 +73,9 @@ public static class ChangelogStyle
         RichTextLabelStyleFactory.Add(theme, Entry, context.Get(ThemeRegistry.TextSecondary), font, EntryFontSize);
         theme.SetStylebox("normal", Entry, box);
         theme.SetConstant("line_separation", Entry, EntryLineSpacing);
-        theme.SetFont("bold_font", Entry, context.Get(ThemeRegistry.Body, FontWeight.SemiBold));
-        theme.SetFontSize("bold_font_size", Entry, EntryFontSize);
         theme.SetFont("mono_font", Entry, context.Get(ThemeRegistry.Mono, FontWeight.Medium));
         theme.SetFontSize("mono_font_size", Entry, ProgramNameFontSize);
 
-        theme.SetColor(LabelColorName, Entry, context.Get(ThemeRegistry.AccentText));
         theme.SetColor(ProgramNameColorName, Entry, context.Get(ThemeRegistry.TextPrimary));
         theme.SetColor(LinkColorName, Entry, context.Get(ThemeRegistry.TextLink));
 

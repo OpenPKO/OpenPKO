@@ -12,13 +12,12 @@ Create a `.md` file here with any name:
 
 ### Bugfixes
 
-- [Conversion tool] Fixed a crash during map conversion. (#123)
+- Fixed a crash of the conversion tool during map conversion. (#123)
 ```
 
 The allowed headings are `Features`, `Changes`, `Optimizations` and `Bugfixes`. Use only the ones you need.
 
-Game changes don't need a label. If you changed another tool, start the entry with its label from
-[labels.txt](labels.txt). If the tool has no label, add one to that file.
+If you changed another tool than the game, name the tool in the entry.
 
 Describe what people will notice. Write "Fixed a crash when you open the chat", not "Fixed a null reference in
 `ChatPresenter`".

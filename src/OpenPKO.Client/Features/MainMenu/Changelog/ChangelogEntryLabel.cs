@@ -44,16 +44,9 @@ public partial class ChangelogEntryLabel : RichTextLabel
     {
         Clear();
 
-        var label = LabelPattern().Match(_entry);
+        var end = 0;
 
-        if (label.Success)
-        {
-            AddLabel(label.Value);
-        }
-
-        var end = label.Length;
-
-        foreach (Match part in PartPattern().Matches(_entry, end))
+        foreach (Match part in PartPattern().Matches(_entry))
         {
             AddText(_entry[end..part.Index]);
 
@@ -70,15 +63,6 @@ public partial class ChangelogEntryLabel : RichTextLabel
         }
 
         AddText(_entry[end..]);
-    }
-
-    private void AddLabel(string text)
-    {
-        PushBold();
-        PushColor(GetThemeColor(ChangelogStyle.LabelColorName));
-        AddText(text);
-        Pop();
-        Pop();
     }
 
     private void AddProgramName(string text)
@@ -98,9 +82,6 @@ public partial class ChangelogEntryLabel : RichTextLabel
         Pop();
         Pop();
     }
-
-    [GeneratedRegex(@"^\[[^\]]+\](?!\()")]
-    private static partial Regex LabelPattern();
 
     [GeneratedRegex(@"`(?<program>[^`]+)`|\[(?<text>[^\]]+)\]\((?<address>[^)]+)\)")]
     private static partial Regex PartPattern();

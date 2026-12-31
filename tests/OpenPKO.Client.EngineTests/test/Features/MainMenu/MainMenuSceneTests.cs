@@ -30,7 +30,7 @@ public class MainMenuSceneTests
 
         ### Changes
 
-        - [Conversion tool] Changed the name of the program to `Converter`. Read
+        - Changed the name of the conversion tool to `Converter`. Read
           [the guide](https://openpko.org/guide/).
 
         ### Bugfixes
@@ -124,7 +124,7 @@ public class MainMenuSceneTests
         AssertThat(window.VersionView.NameLabel.Text).IsEqual("v0.2.0");
         AssertThat(ListSectionTitles(window)).ContainsExactly("Changes", "Bugfixes");
         AssertThat(ListEntryTexts(window)).ContainsExactly(
-            "[Conversion tool] Changed the name of the program to Converter. Read the guide.",
+            "Changed the name of the conversion tool to Converter. Read the guide.",
             "Fixed a crash in the chat.");
     }
 
