@@ -37,7 +37,7 @@ The [product vision](docs/vision.md) describes the full plan.
 
 ## Build from sources
 
-You need the .NET 10 SDK, the .NET version of Godot 4.7.2, and the files of an original client. See the
+You need the .NET 11 SDK, the .NET version of Godot 4.8, and the files of an original client. See the
 [build guide](docs/building.md).
 
 ## Contributing

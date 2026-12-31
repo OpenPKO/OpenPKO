@@ -37,7 +37,7 @@ Run 2 instances in live mode for 2 players. Pass the server address and the cred
 never in a file.
 
 When a packet needs a step that the CLI does not have, add the step to the CLI. Write a scratchpad tool only for a
-packet that the bridge cannot send. That tool is a net10.0 console project with one `ProjectReference` to
+packet that the bridge cannot send. That tool is a net11.0 console project with one `ProjectReference` to
 `src/OpenPKO.Legacy.Protocol`. It opens a `GateConnection`, implements `IGateListener`, sends `LoginRequest` and
 `BeginPlayRequest`, and prints `Convert.ToHexString` of every packet it wants.
 

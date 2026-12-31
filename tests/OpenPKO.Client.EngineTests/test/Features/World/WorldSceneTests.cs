@@ -396,6 +396,9 @@ public class WorldSceneTests
 
     private const float ClickGroundTolerance = 2f;
 
+    // GroundPicker can miss a point that is exactly on the edge of a tile triangle.
+    private static readonly Vector2 InsideTileOffset = new Vector2(0.02f, 0.01f);
+
     private const string FontColorName = "font_color";
 
     private const int WoodcuttingSkillId = 200;
@@ -1018,13 +1021,13 @@ public class WorldSceneTests
 
         OpenBank();
         world.PlayerAttack.UseSkill(WillOfSteelSkillId);
-        world.Hud.EmitSignal(HudScreen.SignalName.OwnMenuRequested, menuPoint);
+        RightClickMouse(world, menuPoint);
 
         AssertThat(world.PlayerAttack.Target).IsNull();
         AssertThat(world.Hud.PlayerMenu.Visible).IsFalse();
 
         PressKey(world, Key.Escape);
-        world.Hud.EmitSignal(HudScreen.SignalName.OwnMenuRequested, menuPoint);
+        RightClickMouse(world, menuPoint);
         world.PlayerAttack.UseSkill(WillOfSteelSkillId);
 
         AssertThat(world.Hud.PlayerMenu.Visible).IsTrue();
@@ -1327,6 +1330,7 @@ public class WorldSceneTests
         var world = await EnterWorld(EnterWithBag(new BagSlot(0, BuildItem(ShortSwordItemId))));
 
         JoinGuild(EachVaultPermission);
+        FillVault();
         OpenVault(world);
         world.Hud.InventoryWindow.Show();
         await WaitForFrames(LayoutFrames);
@@ -4515,6 +4519,8 @@ public class WorldSceneTests
         AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
 
         world.PlayerAttack.ArmedSkill.Cancel();
+        CancelPlayerMove(world);
+        await WaitUntil(() => !world.Player!.Motion.IsMoving);
         _connection.Publish(new GroundItemAppearedEvent(GroundAppleWorldId, GroundAppleHandle, AppleItemId, position,
             0, 1, GroundItemAppearType.Natural, 0, null));
         await WaitForFrames(SceneChangeFrames);
@@ -4836,7 +4842,7 @@ public class WorldSceneTests
         _connection.Publish(new CharacterAppearedEvent(world.CharacterRegistry.Find(StartShipId)!.State with
         {
             WorldId = RaiderId, Name = RaiderName, OwnerId = StrangerId, OwnerName = RaiderCaptainName,
-            Handle = RaiderHandle, Position = StartPosition + new System.Numerics.Vector2(12f, 0f),
+            Handle = RaiderHandle, Position = StartPosition - new System.Numerics.Vector2(12f, 0f),
         }, SeeType.New, null));
 
         var ship = world.CharacterRegistry.Find(StartShipId)!;
@@ -5222,6 +5228,7 @@ public class WorldSceneTests
         AssertThat(_connection.Sent.OfType<CastSkillCommand>().Last().SkillId).IsEqual(BreakArmorSkillId);
         AssertThat(world.Hud.FollowLabel.Visible).IsFalse();
 
+        await WaitForSeconds(world.PlayerController.RepeatWindow);
         AltClick(world, stranger);
 
         AssertThat(world.Hud.FollowLabel.Visible).IsTrue();
@@ -5589,7 +5596,7 @@ public class WorldSceneTests
     private void JoinPartyOfStranger()
     {
         _connection.Publish(new PartyChangedEvent(PartyChangeKind.Joined, StrangerName,
-            [new PartyMemberMessage(StartPlayerId, PlayerName), new PartyMemberMessage(StrangerId, StrangerName)]));
+            [new PartyMemberMessage(StrangerId, StrangerName), new PartyMemberMessage(StartPlayerId, PlayerName)]));
     }
 
     private static void AltClick(WorldScene world, Character character)
@@ -6676,6 +6683,7 @@ public class WorldSceneTests
         AssertThat(menu.TargetNameLabel.Text).IsEqual(RaiderCaptainName);
         AssertThat(VisibleEntryTexts(menu)).ContainsExactly("Party invite", "PM", "Duel", "Block", "Follow");
 
+        await WaitForFrames(1);
         await ClickControl(world, menu.PartyInviteButton);
 
         AssertThat(_connection.Sent.OfType<InviteToPartyCommand>().Single().CharacterName)
@@ -10514,19 +10522,19 @@ public class WorldSceneTests
         var stranger = await AddStranger(world, StartPosition + new System.Numerics.Vector2(0f, 1.5f));
         var characters = new[] { world.Player!, stranger };
 
-        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.On);
 
         PressAltKey(world, Key.O);
         world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Off");
 
-        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.Off);
 
         world.SettingsWindow.GraphicsTab.ShadowQualityDropdown.Choose("Low");
 
-        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.On);
     }
 
     [TestCase]
@@ -10543,15 +10551,15 @@ public class WorldSceneTests
 
         AssertThat(sun.ShadowEnabled).IsTrue();
         AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel2Splits);
-        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.On);
 
         world.SettingsWindow.GraphicsTab.PresetDropdown.Choose("High");
 
         AssertThat(sun.ShadowEnabled).IsTrue();
         AssertThat(sun.DirectionalShadowMode).IsEqual(DirectionalLight3D.ShadowMode.Parallel4Splits);
-        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.On);
+        AssertThat(characters.SelectMany(BodyMeshes).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.On);
         AssertThat(GraphicsSettings.FindPreset(new ClientSettings(_settingsPath)))
             .IsEqual(GraphicsPreset.High);
     }
@@ -10575,8 +10583,8 @@ public class WorldSceneTests
 
         await WaitUntil(() => stranger.IsBodyShown && MountMeshes(stranger).Any());
 
-        AssertThat(BodyMeshes(stranger).Concat(MountMeshes(stranger)).Select(mesh => mesh.CastShadow))
-            .ContainsOnly(GeometryInstance3D.ShadowCastingSetting.Off);
+        AssertThat(BodyMeshes(stranger).Concat(MountMeshes(stranger)).Select(mesh => mesh.CastShadow).Distinct())
+            .ContainsExactly(GeometryInstance3D.ShadowCastingSetting.Off);
     }
 
     [TestCase]
@@ -10925,8 +10933,8 @@ public class WorldSceneTests
 
     private static Vector2 PointAtGround(WorldScene world, System.Numerics.Vector2 mapPoint)
     {
-        return world.Camera.UnprojectPosition(
-            world.WorldRoot.ToGlobal(world.Map.Grid.GroundPointAt(new Vector2(mapPoint.X, mapPoint.Y))));
+        return world.Camera.UnprojectPosition(world.WorldRoot.ToGlobal(
+            world.Map.Grid.GroundPointAt(new Vector2(mapPoint.X, mapPoint.Y) + InsideTileOffset)));
     }
 
     private void EndCast(int skillId, System.Numerics.Vector2 position)

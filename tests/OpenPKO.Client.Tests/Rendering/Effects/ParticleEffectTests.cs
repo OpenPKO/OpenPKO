@@ -14,6 +14,8 @@ public class ParticleEffectTests
 {
     private const float Tolerance = 1e-4f;
 
+    private const int AllocationRunLimit = 40;
+
     // With this number, NextFloat gives 0.5 for a range of 1, and NextSign gives the negative sign.
     private const int HalfNumber = 500;
 
@@ -1220,16 +1222,30 @@ public class ParticleEffectTests
             threaded.Step(0.05f);
         }
 
-        probe.Reset();
+        var allocated = 0L;
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-
-        for (var step = 0; step < 50; step++)
+        // .NET makes the objects behind a lock at the first wait or contention, which can come in a later step. So one
+        // run without allocations is enough: a step that always allocates fails each run.
+        for (var run = 0; run < AllocationRunLimit; run++)
         {
-            threaded.Step(0.05f);
+            probe.Reset();
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+
+            for (var step = 0; step < 50; step++)
+            {
+                threaded.Step(0.05f);
+            }
+
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            if (allocated == 0 && probe.Allocated == 0)
+            {
+                break;
+            }
         }
 
-        Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero, "the main thread allocated");
+        Assert.That(allocated, Is.Zero, "the main thread allocated");
         Assert.That(probe.Allocated, Is.Zero, "a thread that takes random numbers allocated");
     }
 

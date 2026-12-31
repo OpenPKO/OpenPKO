@@ -21,12 +21,12 @@ public partial class CrowdWindow : DebugWindow
 
     private readonly SpinBox _circleRadius = new SpinBox
     {
-        MinValue = 1, MaxValue = MaxRadius, Value = Defaults.CircleRadius, Suffix = "m"
+        MinValue = 1, MaxValue = MaxRadius, Value = Defaults.CircleRadius, Format = "%s m"
     };
 
     private readonly SpinBox _walkerPercent = new SpinBox
     {
-        MinValue = 0, MaxValue = MaxPercent, Value = Defaults.WalkerPercent, Suffix = "%"
+        MinValue = 0, MaxValue = MaxPercent, Value = Defaults.WalkerPercent, Format = "%s %%"
     };
 
     private readonly CheckBox _hasEffects = new CheckBox { ButtonPressed = Defaults.HasEffects };

@@ -32,7 +32,9 @@ public class ModelCacheTests
 
     private static readonly string[] ItemImages = [ChangedImage, "textures/item/1.png"];
 
-    private const string VersionSetting = "application/config/version";
+    private const string OtherVersionId = "00000000";
+
+    private const int DeletionFrameLimit = 600;
 
     private const string BakedLinePrefix = "baked ";
 
@@ -305,26 +307,28 @@ public class ModelCacheTests
     [TestCase]
     public async Task Changed_client_version_imports_again()
     {
-        var version = ProjectSettings.GetSetting(VersionSetting);
         var first = CreateFactory(ContentFolder);
 
         await first.Import(HeldItem, ImportLevel.Needed, default);
         await first.WaitForCacheWrites();
 
-        try
+        var folder = ProjectSettings.GlobalizePath(first.CacheFolder!);
+        var otherVersionFolder = Path.Combine(Path.GetDirectoryName(folder)!, OtherVersionId);
+
+        Directory.Move(folder, otherVersionFolder);
+
+        var second = CreateFactory(ContentFolder);
+
+        await second.Import(HeldItem, ImportLevel.Needed, default);
+
+        AssertThat(AutoFree(second.Instantiate(HeldItem)!)!.SceneFilePath).IsEmpty();
+
+        for (var frame = 0; frame < DeletionFrameLimit && Directory.Exists(otherVersionFolder); frame++)
         {
-            ProjectSettings.SetSetting(VersionSetting, $"{version.AsString()}-changed");
-
-            var second = CreateFactory(ContentFolder);
-
-            await second.Import(HeldItem, ImportLevel.Needed, default);
-
-            AssertThat(AutoFree(second.Instantiate(HeldItem)!)!.SceneFilePath).IsEmpty();
+            await WaitForFrames(1);
         }
-        finally
-        {
-            ProjectSettings.SetSetting(VersionSetting, version);
-        }
+
+        AssertThat(Directory.Exists(otherVersionFolder)).IsFalse();
     }
 
     [TestCase]

@@ -130,7 +130,8 @@ public class CharacterRegistryTests
 
     private const double ClipTimeTolerance = 0.001;
 
-    private const float PartPoseTolerance = 0.001f;
+    // Quaternion.AngleTo gives up to about 0.0014 rad for equal poses, because of float rounding near zero.
+    private const float PartPoseTolerance = 0.003f;
 
     private const double HullRockSeconds = 0.8;
 
